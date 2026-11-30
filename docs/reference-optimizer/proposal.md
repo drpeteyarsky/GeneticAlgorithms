@@ -4,7 +4,7 @@
 
 The purpose of the current work is to propose a reference (baseline) optimizer for the toy boiling water reactor (BWR) model that copies the genetic algorithm (GA) of Mueterthies et al. [1], so that the developers can later compare the sexual-selection GA (SSGA) against an established method on the same problem.  The scope is limited to the bundle reload (how many fresh, once-burned and twice-burned bundles are loaded, and which fresh bundle type) and the shuffling sequence (where each burned bundle goes in the next cycle).  The toy model already sets the control rod pattern at every depletion state with its Haling-target, octant-symmetric critical search, so the rod and core flow genes of [1] are dropped, and the toy model replaces both PARCS/PATHS and the neural network surrogates.
 
-The developers propose to keep the four-part loading-pattern genome of [1] (a batch assignment for a "mixed" region, fresh-type genes, and padded permutations for the once- and twice-burned bundles), its region-based crossover and six mutation moves, fitness-proportional selection, a hall of fame, and the population and generation settings of [1] (75 genomes, 75 generations).  The fitness keeps the form of Equation (1) of [1].  However, the three thermal-limit terms are replaced by one term for the peak bundle power ratio (i.e., PBPR, the peak bundle power over the 9.0 MWt bundle power limit), and the fitness adds a term for the cold shutdown margin (SDM), a cycle-length term in effective full-power days (EFPD), and the fresh-fuel cost.
+The developers propose to keep the four-part loading-pattern genome of [1] (a batch assignment for a "mixed" region, fresh-type genes, and padded permutations for the once- and twice-burned bundles), its region-based crossover and six mutation moves, fitness-proportional selection, a hall of fame, one elite per generation, and the population and generation settings of [1] (75 genomes, 75 generations).  The fitness keeps the form of Equation (1) of [1].  However, the three thermal-limit terms are replaced by one term for the peak bundle power ratio (i.e., PBPR, the peak bundle power over the 9.0 MWt bundle power limit), and the fitness adds a term for the cold shutdown margin (SDM), a cycle-length term in effective full-power days (EFPD), and the fresh-fuel cost.
 
 The developers recommend running the reference in an equilibrium-cycle mode, in which the same reload and shuffle genome is applied cycle after cycle until the beginning-of-cycle (BOC) exposures settle, because the shuffle genes of [1] only have meaning across cycles.  A single-cycle mode, which loads the fixed inventory of the data file, falls out of the same code with one cycle and is roughly eight times cheaper.  Based on timings of the current toy model, one equilibrium-mode run on the 240-bundle core takes approximately 2 min on one processor core, and approximately 12 and 18 min on the 560- and 764-bundle cores.
 
@@ -66,6 +66,7 @@ The GA reached an equilibrium cycle, but it struggled to hold criticality and to
 | Neural network surrogates, PARCS checks and bias correction | Dropped; every genome is evaluated with the toy model | The toy model is fast and has no bias relative to itself |
 | Thermal-limit references of 0.85 | Set to 1.0 | The 0.85 setting only compensated for surrogate bias |
 | Fitness-proportional selection, F0, hall of fame | Kept | Core of the method |
+| Elitism (not stated in [1]) | One elite per generation | Pete's decision; matches the SSGA |
 | 75 genomes, 75 generations | Kept | Table 4 of [1] |
 
 ### 3.2 Regions on the 240-Bundle Core
@@ -74,11 +75,11 @@ The data file's reference pattern already encodes the low-leakage and checkerboa
 
 ### 3.3 Cycles, Inventory and the Shuffle
 
-In equilibrium mode, cycle 1 loads from the data-file inventory: its once-burned and twice-burned candidates are ordered by candidate number in place of a previous core location, and fresh bundles are drawn by type as the fresh-type genes ask.  Each cycle is then depleted to the fixed target exposure (620 EFPD, the toy model's target, in place of the 540 days of [1]).  The EOC exposures are carried forward: the bundles that were fresh become the once-burned supply of the next cycle, ordered by their positions in raster order, and the once-burned bundles become the twice-burned supply.  Bundles not picked by the shuffle genes are discharged, and twice-burned bundles are always discharged, as in a three-batch core.  The same genome is applied for a fixed number of cycles (eight is proposed, close to the nine of [1]), and the BOC exposure change between the last two cycles is recorded as a convergence check.
+In equilibrium mode, cycle 1 loads from the data-file inventory, which represents a core historically operated at a 40% reload fraction (24 once-burned bundles at 15 to 19 GWd/t and 24 twice-burned bundles at 31 to 37 GWd/t per quarter core).  Its once-burned and twice-burned candidates are ordered by candidate number in place of a previous core location, and fresh bundles are drawn by type as the fresh-type genes ask.  Each cycle is then depleted to the fixed target exposure (620 EFPD, the toy model's target, in place of the 540 days of [1]).  The EOC exposures are carried forward: the bundles that were fresh become the once-burned supply of the next cycle, ordered by their positions in raster order, and the once-burned bundles become the twice-burned supply.  Bundles not picked by the shuffle genes are discharged, and twice-burned bundles are always discharged, as in a three-batch core.  The same genome is applied for a fixed number of cycles (eight is proposed, close to the nine of [1]), and the BOC exposure change between the last two cycles is recorded as a convergence check.
 
 In single-cycle mode, the same decoding runs once with the data-file inventory, so that the shuffle genes become a permutation of the 24 once-burned and 24 twice-burned candidates.  This mode is cheap and close to the existing BWR-cost problem, but it does not exercise the shuffle in the sense of [1].
 
-A batch-size rule arises in equilibrium that [1] does not discuss: a cycle cannot load more once-burned bundles than the previous cycle loaded fresh ones, or more twice-burned bundles than the previous cycle loaded once-burned ones.  The developers propose a deterministic repair in the decoder: when a genome asks for too many once-burned (or twice-burned) positions, the excess Region 3 positions, last in scan order, are changed to the next younger batch.  A penalty term is the alternative (Section 5).
+A batch-size rule arises in equilibrium that [1] does not discuss: a cycle cannot load more once-burned bundles than the previous cycle loaded fresh ones, or more twice-burned bundles than the previous cycle loaded once-burned ones.  The developers propose a deterministic repair in the decoder: when a genome asks for too many once-burned (or twice-burned) positions, the excess Region 3 positions, last in scan order, are changed to the next younger batch.  A penalty term is the alternative (Section 5.2).
 
 The toy model needs one change for this: an evaluation entry point that takes bundle types and BOC exposures per position (rather than candidate numbers from the data file) and returns the EOC exposures at the target, interpolated between depletion steps.  The physics is unchanged.
 
@@ -115,7 +116,7 @@ In equilibrium mode, a shuffle label refers to a bundle by its order in the prev
 | Selection | Fitness-proportional | [1] |
 | Crossover probability | 0.8 (assumed) | Not stated in [1] |
 | Mutation probability | 0.2 per child, one of six moves at random (assumed) | Not stated in [1] |
-| Replacement | Generational, no elitism (assumed) | Not stated in [1] |
+| Replacement | Generational, with the most fit genome kept as one elite | Pete's decision; not stated in [1] |
 | Hall of fame | 5 best genomes | [1] uses a hall of fame; the size is assumed to match the 5 genomes checked with PARCS |
 | Cycles in equilibrium mode | 8 | Close to the 9 cycles of [1] |
 | Random seeds per comparison | 20 | Developers' choice |
@@ -132,19 +133,27 @@ The developers timed the current toy model on one processor core of the developm
 
 These estimates exclude the decoding and operator overhead, which the developers expect to be small, and they may change by about 50% once the code exists.  For context, the surrogates of [1] were trained on approximately 28,000 PARCS cycles on two computing clusters.
 
-## 5. Open Questions for Pete
+## 5. Decisions and Open Questions
 
-1. **Equilibrium or single cycle.**  The developers recommend equilibrium mode as the reference, with single-cycle mode for quick checks.  Should the fitness score only the last (equilibrium) cycle, as proposed, or average over all eight cycles as [1] does?  Reference [1] suggests that equal weighting hurt its equilibrium cycle.
-2. **Regions.**  Is the proposed layout (12 peripheral twice-burned positions, a 4 × 4 central checkerboard and 32 mixed positions) acceptable, or should the 40% reload pattern of the data file be enforced more strictly?
-3. **Batch sizes.**  Reference [1] lets the batch sizes float; the proposal does too, within the supply rule of Section 3.3.  Should the reload fraction instead be held at 40%?  Should a supply violation be repaired, as proposed, or penalized?
-4. **Weights and F0.**  Are the carried-over weights (w1 = 100, w2 = w3 = 160, w5 = 1, w7 = 0.2) acceptable as the faithful baseline, given that the cost units of [1] are unknown?
-5. **Unstated GA settings.**  Crossover and mutation probabilities, replacement and elitism are not stated in [1].  The proposal assumes 0.8, 0.2 and generational replacement without elitism.  Since the SSGA relies on elitism, should the reference keep that assumption, or carry elites over so that the comparison isolates the effect of mate choice?
-6. **Fair comparison.**  The developers propose that the SSGA be run on the same genome, operators, fitness and evaluation budget, so that only parent selection and mating differ.  In that case, the SSGA's attractiveness would score a nice-to-have taken out of F (for example, cost or PBPR margin).  Does that match the study Pete has in mind?
-7. **Core sizes.**  The 560- and 764-bundle cores are not yet usable as constrained problems because peaking grows with core size without void feedback.  Should the reference be developed on the 240-bundle core only for now?
+### 5.1 Decisions (Pete, 2026-11-30)
+
+1. **Scoring.**  The fitness scores only the equilibrium (last) cycle, as Section 3.4 describes, rather than averaging over all cycles as [1] does.
+2. **Batch sizes.**  The batch sizes float as part of the genome (through the Region 3 batch genes and mutation moves 4 to 6), as in [1].  The starting exposures, from which the convergence cycles begin, assume that the core was historically operated at a 40% reload fraction; this is the data-file inventory described in Section 3.3.
+3. **Elitism.**  The most fit genome is carried into the next generation unchanged in every generation (one elite).  Reference [1] does not state its elitism, so this is a stated departure from a purely generational scheme, and it also matches the elitism of the SSGA, so that the comparison isolates parent selection and mate choice.
+
+### 5.2 Open Questions for Pete
+
+1. **Regions.**  Is the proposed layout (12 peripheral twice-burned positions, a 4 × 4 central checkerboard and 32 mixed positions) acceptable, or should the 40% reload pattern of the data file be enforced more strictly?
+2. **Supply rule.**  Should a genome that asks for more once- or twice-burned bundles than the previous cycle supplies be repaired, as proposed in Section 3.3, or penalized?
+3. **Weights and F0.**  Are the carried-over weights (w1 = 100, w2 = w3 = 160, w5 = 1, w7 = 0.2) acceptable as the faithful baseline, given that the cost units of [1] are unknown?
+4. **Fair comparison.**  The developers propose that the SSGA be run on the same genome, operators, fitness and evaluation budget, so that only parent selection and mating differ.  In that case, the SSGA's attractiveness would score a nice-to-have taken out of F (for example, cost or PBPR margin).  Does that match the study Pete has in mind?
+5. **Core sizes.**  The 560- and 764-bundle cores are not yet usable as constrained problems because peaking grows with core size without void feedback.  Should the reference be developed on the 240-bundle core only for now?
+
+The crossover and mutation probabilities (0.8 and 0.2) remain assumptions because [1] does not state them; the developers will use them unless Pete prefers other values.
 
 ## 6. Next Steps
 
-After Pete answers the questions in Section 5, the developers will add the per-position evaluation entry point to the toy model, implement the genome, decoder and operators as a separate reference module next to the SSGA harness, test the decoder and operators against hand-worked cases, and run the reference on the 240-bundle core before any comparison with the SSGA.
+After Pete answers the questions in Section 5.2, the developers will add the per-position evaluation entry point to the toy model, implement the genome, decoder and operators as a separate reference module next to the SSGA harness, test the decoder and operators against hand-worked cases, and run the reference on the 240-bundle core before any comparison with the SSGA.
 
 ## References
 
