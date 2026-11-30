@@ -66,16 +66,13 @@
   "linear_slope_dk_per_GWd_t": 0.008
  },
  "limits": {
-  "OLMCPR": 1.2,
-  "CPR0": 2.35,
-  "Rfac_fresh_extra": 0.08,
-  "Rfac_E_scale": 12.0,
+  "bundle_power_limit_MWt": 9.0,
   "SDM_min": 0.01,
   "rod_worth_dk_inf": 0.16
  },
  "control": {
   "enabled": true,
-  "mode": "sequence",
+  "mode": "ceiling",
   "ceiling_width": 0.4,
   "k_crit": 1.0,
   "rod_worth_hot_dk_inf": 0.16,
@@ -83,7 +80,7 @@
   "max_iter": 16,
   "x_guess": 4.0,
   "pc": true,
-  "rank_by": "power"
+  "rank_by": "haling"
  },
  "inventory": [
   {

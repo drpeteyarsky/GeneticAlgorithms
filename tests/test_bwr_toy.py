@@ -100,13 +100,23 @@ def test_problem_interface():
         assert np.all(np.isfinite(c)) and np.all(np.isfinite(s)) and np.all(c >= 0) and np.all(cv >= 0)
 
 
-def test_rod_fraction_sequence_hottest_first():
-    """Sequence mode: x = 2.4 fully rods the two hottest cells and 40 % of the third."""
-    m = b.model()
-    rank = np.arange(m.n_cells, dtype=float)[None]
+def _mirror_index(m):
+    """Index of each node's mirror image across the core diagonal."""
+    pos = {tuple(p): k for k, p in enumerate(m.nodes)}
+    return np.array([pos[(j, i)] for i, j in m.nodes])
+
+
+def test_rod_fraction_sequence_and_octant_symmetry():
+    """Sequence mode: x = 2.4 fully rods the first two rod groups and 40 % of the third, and every
+    rod group (a cell and its mirror across the diagonal) gives an octant-symmetric rod pattern."""
+    m = b.ToyBWR()
+    m.ctl["mode"] = "sequence"
+    rank = np.arange(m.n_groups, dtype=float)[None]
     f = m.rod_fraction(np.array([2.4]), rank)[0]
-    cf = np.array([f[m.cell == c][0] for c in range(m.n_cells)])
-    assert np.allclose(cf[:3], [1.0, 1.0, 0.4]) and np.allclose(cf[3:], 0.0)
+    gf = np.array([f[m.cell_group[m.cell] == g][0] for g in range(m.n_groups)])
+    assert np.allclose(gf[:3], [1.0, 1.0, 0.4]) and np.allclose(gf[3:], 0.0)
+    assert np.allclose(f, f[_mirror_index(m)])
+    assert m.n_groups < m.n_cells
 
 
 def test_critical_search_holds_keff_and_matches_solve_core():
@@ -152,19 +162,45 @@ def test_core_size_variants_load_and_evaluate():
         assert np.all(np.isfinite(r["L_efpd"])) and np.all(np.isfinite(r["cv"])) and np.all(r["cv"] >= 0)
 
 
-def test_rod_order_follows_power_by_default_and_kinf_on_request():
-    """Sequence mode: the first rodded cell is the one with the highest mean all-rods-out power
-    (default), or with the highest mean hot k-inf when rank_by is "kinf"."""
-    for rank_by in ("power", "kinf"):
+def test_rod_order_follows_haling_target_by_default_and_power_or_kinf_on_request():
+    """Rod groups are keyed by all-rods-out power over the Haling target (default), by all-rods-out
+    power, or by hot k-inf; the group with the highest key gets the deepest (sequence: first) rods,
+    and the rodded pattern is octant symmetric."""
+    mir = None
+    for rank_by, mode in (("haling", "ceiling"), ("haling", "sequence"), ("power", "sequence"), ("kinf", "sequence")):
         m = b.ToyBWR()
-        m.ctl["rank_by"] = rank_by
+        mir = _mirror_index(m)
+        m.ctl.update(rank_by=rank_by, mode=mode)
         pat = m.decode(np.random.default_rng(7).random((20, m.n_cand)))
-        kin = m.kinf_hot(m.cand_type[pat], m.cand_E0[pat])
+        t, E = m.cand_type[pat], m.cand_E0[pat]
+        kin = m.kinf_hot(t, E)
         k_aro, phi = b.power_iteration(m.Ainv_hot, kin, tol=1e-9, max_iter=50000)
-        x, _, _, f = m.critical_search(kin, phi, k_aro, np.full(len(pat), m.ctl["x_guess"]))
-        key = (kin if rank_by == "kinf" else phi * kin) @ m.cell_onehot / m.cell_size
-        for i in np.flatnonzero(x >= 1.0):
-            assert np.allclose(f[i][m.cell == int(np.argmax(key[i]))], 1.0)
+        p_h = m.haling_shape(t, E)
+        x, _, _, f = m.critical_search(kin, phi, k_aro, np.full(len(pat), m.ctl["x_guess"]), p_target=p_h)
+        pw = phi * kin
+        pw = pw / pw.mean(axis=1, keepdims=True)
+        node = {"haling": pw, "power": pw, "kinf": kin}[rank_by]
+        gm = lambda v: ((v @ m.cell_onehot) @ m.group_onehot) / (m.cell_size @ m.group_onehot)
+        key = gm(node) / gm(p_h) if rank_by == "haling" else gm(node)
+        assert np.allclose(f, f[:, mir])
+        for i in np.flatnonzero(x > 0):
+            gf = (f[i] @ m.cell_onehot @ m.group_onehot) / (m.cell_size @ m.group_onehot)
+            assert gf[int(np.argmax(key[i]))] >= gf.max() - 1e-12
+
+
+def test_haling_shape_is_self_consistent():
+    """The Haling shape reproduces itself as the end-of-cycle all-rods-out shape when every node is
+    depleted at that shape to the target exposure."""
+    for name in ("bwr_toy_data.json", "bwr_toy_data_764.json"):
+        m = b.ToyBWR(os.path.join(os.path.dirname(b.DATA_PATH), name))
+        pat = m.decode(np.random.default_rng(3).random((10, m.n_cand)))
+        t, E = m.cand_type[pat], m.cand_E0[pat]
+        p = m.haling_shape(t, E)
+        kin = m.kinf_hot(t, E + p * m.target_E)
+        _, phi = b.power_iteration(m.Ainv_hot, kin, tol=1e-9, max_iter=50000)
+        pn = phi * kin
+        assert np.abs(pn / pn.mean(axis=1, keepdims=True) - p).max() < 0.01
+        assert np.allclose(p.mean(axis=1), 1.0)
 
 
 def test_reference_pattern_has_40_percent_reload_checkerboard_and_burned_periphery():
