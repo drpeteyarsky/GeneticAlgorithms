@@ -13,7 +13,6 @@ import matplotlib.pyplot as plt
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", "..", ".."))
 sys.path.insert(0, ROOT)
 from ssga import bwr_toy as b  # noqa: E402
-from ssga.algorithms import run  # noqa: E402
 
 OUT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "figures")
 os.makedirs(OUT, exist_ok=True)
@@ -24,7 +23,7 @@ plt.rcParams.update({"font.size": 9, "axes.edgecolor": INK2, "axes.labelcolor": 
 m = b.model()
 
 # --- Figure: geometry, loading order and control cells -------------------------------
-fig, ax = plt.subplots(figsize=(4.6, 4.6))
+fig, (ax, axr) = plt.subplots(1, 2, figsize=(7.4, 3.9))
 n = m.mask.shape[0]
 rank = np.empty(m.n_pos, int)
 rank[m.order] = np.arange(m.n_pos)
@@ -42,20 +41,34 @@ ax.set_xlabel("column j (column 0 lies on a symmetry plane)")
 ax.set_ylabel("row i (row 0 lies on a symmetry plane)")
 ax.spines["left"].set_visible(False); ax.spines["bottom"].set_visible(False)
 ax.tick_params(length=0)
+ax.set_title("loading order and control cells", fontsize=9, color=INK)
+# right: reference loading pattern
+ref = m.reference_pattern
+style = {"fresh": ("#257de0", "white"), "once": ("#cfe0f7", INK), "twice": ("#c8c8c8", INK)}
+for k, (i, j) in enumerate(m.nodes):
+    c = ref[k]
+    bt = m.cand_batch[c]
+    fc, tc = style[bt]
+    lab = m.types[m.cand_type[c]] if bt == "fresh" else ("1" if bt == "once" else "2")
+    axr.add_patch(plt.Rectangle((j, i), 1, 1, facecolor=fc, edgecolor="white", lw=2))
+    axr.text(j + 0.5, i + 0.5, lab, ha="center", va="center", fontsize=8, color=tc)
+axr.set_xlim(0, n); axr.set_ylim(n, 0); axr.set_aspect("equal")
+axr.set_xticks(np.arange(n) + 0.5, [str(x) for x in range(n)])
+axr.set_yticks(np.arange(n) + 0.5, [str(x) for x in range(n)])
+axr.set_xlabel("column j")
+axr.spines["left"].set_visible(False); axr.spines["bottom"].set_visible(False)
+axr.tick_params(length=0)
+axr.set_title("reference loading pattern", fontsize=9, color=INK)
 fig.tight_layout()
 fig.savefig(os.path.join(OUT, "fig-geometry.png"), dpi=200)
 plt.close(fig)
 
-# --- Example pattern: cheapest acceptable pattern of one optimization run on BWR-cost (seed 6) --
-prob = b.BWR_PROBLEMS["BWR-cost"]
-summ, trace, (X, c, s, cv) = run(prob, "GA", seed=6)
-ok = (cv <= 0) & (c <= prob.tol)
-i = np.flatnonzero(ok)[np.argmin(s[ok])] if ok.any() else int(np.argmin(c + 1e3 * cv))
-pat = m.decode(X[i:i + 1])
+# --- Example pattern: the reference loading pattern of the data file -----------------------
+pat = m.reference_pattern[None]
 r = m.evaluate_patterns(pat)
 Ex = np.arange(m.n_steps + 1) * m.dE
-print("example: L_efpd %.1f shortfall %.1f cost %.2f n_fresh %d MFLCPR %.3f MAPRAT %.3f RPFmax %.3f SDM %.4f R %.4f cv %.3f"
-      % (r["L_efpd"][0], r["shortfall"][0], r["cost"][0], r["n_fresh"][0], r["mflcpr"][0], r["maprat"][0],
+print("example: L_efpd %.1f shortfall %.1f cost %.2f n_fresh %d MFLCPR %.3f RPFmax %.3f SDM %.4f R %.4f cv %.3f"
+      % (r["L_efpd"][0], r["shortfall"][0], r["cost"][0], r["n_fresh"][0], r["mflcpr"][0],
          r["rpf_max"][0], r["sdm"][0], r["R"][0], r["cv"][0]))
 print("keff ARO", np.round(r["keff"][0], 4))
 print("keff rod", np.round(r["keff_rod"][0], 4))
@@ -83,7 +96,7 @@ plt.close(fig)
 fig, (a1, a2) = plt.subplots(1, 2, figsize=(7.2, 3.0), gridspec_kw=dict(width_ratios=[1.15, 1]))
 Eg = np.linspace(0, 50, 501)
 labels = {t: m.data["fuel_types"][t]["label"] for t in m.types}
-for k, (t, col) in enumerate(zip(m.types, (BLUE, ORANGE, "#00b894"))):
+for k, (t, col) in enumerate(zip(m.types, (BLUE, ORANGE))):
     a1.plot(Eg, m.kinf_hot(np.full(Eg.shape, k), Eg), color=col, lw=2, label=f"{t}: {labels[t]}")
 a1.axhline(1.0, color=GRAY, lw=1)
 a1.set_xlabel("exposure (GWd/t)")
@@ -101,7 +114,7 @@ a2.set_xticks(range(P0.shape[1])); a2.set_yticks(range(P0.shape[0]))
 a2.tick_params(length=0)
 for sp in a2.spines.values():
     sp.set_visible(False)
-a2.set_title("rodded BOC relative power, example pattern", fontsize=8, color=INK)
+a2.set_title("rodded BOC relative power, reference pattern", fontsize=8, color=INK)
 fig.colorbar(im, ax=a2, fraction=0.046, pad=0.04)
 fig.tight_layout()
 fig.savefig(os.path.join(OUT, "fig-kinf-and-power.png"), dpi=200)

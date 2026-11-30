@@ -140,10 +140,11 @@ def test_rods_off_gives_all_rods_out_shapes():
 
 
 def test_core_size_variants_load_and_evaluate():
-    """The 240-, 560- and 764-assembly variants have the stated positions, an outline symmetric about
-    the diagonal, and give finite results."""
+    """The 240-assembly base and the 560- and 764-assembly variants have the stated positions, an
+    outline symmetric about the diagonal, and give finite results."""
     for size in (240, 560, 764):
-        m = b.ToyBWR(os.path.join(os.path.dirname(b.DATA_PATH), f"bwr_toy_data_{size}.json"))
+        name = "bwr_toy_data.json" if size == 240 else f"bwr_toy_data_{size}.json"
+        m = b.ToyBWR(os.path.join(os.path.dirname(b.DATA_PATH), name))
         assert 4 * m.n_pos == size
         assert np.array_equal(m.mask, m.mask.T)
         assert m.n_cand > m.n_pos
@@ -151,15 +152,38 @@ def test_core_size_variants_load_and_evaluate():
         assert np.all(np.isfinite(r["L_efpd"])) and np.all(np.isfinite(r["cv"])) and np.all(r["cv"] >= 0)
 
 
-def test_rods_go_in_first_between_the_most_reactive_bundles():
-    """Sequence mode with rank_by "kinf": the first rodded cell is the one whose bundles have the
-    highest mean hot k-inf."""
-    m = b.model()
-    pat = m.decode(np.random.default_rng(7).random((20, m.n_cand)))
-    kin = m.kinf_hot(m.cand_type[pat], m.cand_E0[pat])
-    k_aro, phi = b.power_iteration(m.Ainv_hot, kin, tol=1e-9, max_iter=50000)
-    x, _, _, f = m.critical_search(kin, phi, k_aro, np.full(len(pat), m.ctl["x_guess"]))
-    cellk = (kin @ m.cell_onehot) / m.cell_size
-    for i in np.flatnonzero(x >= 1.0):
-        first = int(np.argmax(cellk[i]))
-        assert np.allclose(f[i][m.cell == first], 1.0)
+def test_rod_order_follows_power_by_default_and_kinf_on_request():
+    """Sequence mode: the first rodded cell is the one with the highest mean all-rods-out power
+    (default), or with the highest mean hot k-inf when rank_by is "kinf"."""
+    for rank_by in ("power", "kinf"):
+        m = b.ToyBWR()
+        m.ctl["rank_by"] = rank_by
+        pat = m.decode(np.random.default_rng(7).random((20, m.n_cand)))
+        kin = m.kinf_hot(m.cand_type[pat], m.cand_E0[pat])
+        k_aro, phi = b.power_iteration(m.Ainv_hot, kin, tol=1e-9, max_iter=50000)
+        x, _, _, f = m.critical_search(kin, phi, k_aro, np.full(len(pat), m.ctl["x_guess"]))
+        key = (kin if rank_by == "kinf" else phi * kin) @ m.cell_onehot / m.cell_size
+        for i in np.flatnonzero(x >= 1.0):
+            assert np.allclose(f[i][m.cell == int(np.argmax(key[i]))], 1.0)
+
+
+def test_reference_pattern_has_40_percent_reload_checkerboard_and_burned_periphery():
+    """Each core's reference loading pattern loads 40 percent fresh fuel (all with gadolinium), places
+    fresh and once-burned fuel in a checkerboard in the interior and twice-burned fuel on the outer
+    boundary, and decodes back from reference_keys."""
+    for name in ("bwr_toy_data.json", "bwr_toy_data_560.json", "bwr_toy_data_764.json"):
+        m = b.ToyBWR(os.path.join(os.path.dirname(b.DATA_PATH), name))
+        ref = m.reference_pattern
+        batch = m.cand_batch[ref]
+        assert np.array_equal(m.decode(m.reference_keys()[None])[0], ref)
+        assert (batch == "fresh").sum() == round(0.4 * m.n_pos) == (batch == "once").sum()
+        assert all(m.data["fuel_types"][t]["E_bo"] > 0 for t in m.types)
+        pos = {tuple(p): k for k, p in enumerate(m.nodes)}
+        for k, (i, j) in enumerate(m.nodes):
+            if (i + 1, j) not in pos or (i, j + 1) not in pos:
+                assert batch[k] == "twice"
+        # interior neighbors: fresh never shares a face with fresh in the reference pattern
+        for (i, j), k in pos.items():
+            for q in ((i + 1, j), (i, j + 1)):
+                if q in pos and batch[k] == "fresh":
+                    assert batch[pos[q]] != "fresh"
