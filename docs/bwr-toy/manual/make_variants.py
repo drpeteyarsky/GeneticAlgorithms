@@ -168,7 +168,7 @@ def search(m, seed, pop=100, gens=200):
     i = int(np.argmin(key + 1e-6 * s))
     r = m.evaluate_patterns(m.decode(X[i:i + 1]))
     return {k: float(np.atleast_1d(r[k])[0]) for k in
-            ("L_efpd", "shortfall", "mflcpr", "rpf_max", "sdm", "cost", "n_fresh", "cv")}
+            ("L_efpd", "shortfall", "pbpr", "rpf_max", "sdm", "cost", "n_fresh", "cv")}
 
 
 def characterize(sizes=SIZES):
@@ -193,11 +193,11 @@ def characterize(sizes=SIZES):
         v = r["violations"] > 0
         res["random"] = dict(L_efpd_median=float(np.median(r["L_efpd"])), L_efpd_p90=float(np.percentile(r["L_efpd"], 90)),
                              share_infeasible=float(np.mean(v.any(axis=1))),
-                             share_by_limit=dict(zip(("MFLCPR", "SDM"), map(float, v.mean(axis=0)))),
+                             share_by_limit=dict(zip(("bundle power", "SDM"), map(float, v.mean(axis=0)))),
                              rpf_median=float(np.median(r["rpf_max"])))
         rf = m.evaluate_patterns(m.reference_pattern[None])
         res["reference"] = {k: float(np.atleast_1d(rf[k])[0]) for k in
-                            ("L_efpd", "shortfall", "mflcpr", "rpf_max", "sdm", "R", "cost", "n_fresh", "cv")}
+                            ("L_efpd", "shortfall", "pbpr", "rpf_max", "sdm", "R", "cost", "n_fresh", "cv")}
         res["reference"]["rod_x_boc"] = float(rf["rod_x"][0, 0])
         res["search_base_limits"] = search(m, seed=1)
         print(size, json.dumps(res, indent=None)[:900], flush=True)

@@ -67,8 +67,8 @@ plt.close(fig)
 pat = m.reference_pattern[None]
 r = m.evaluate_patterns(pat)
 Ex = np.arange(m.n_steps + 1) * m.dE
-print("example: L_efpd %.1f shortfall %.1f cost %.2f n_fresh %d MFLCPR %.3f RPFmax %.3f SDM %.4f R %.4f cv %.3f"
-      % (r["L_efpd"][0], r["shortfall"][0], r["cost"][0], r["n_fresh"][0], r["mflcpr"][0],
+print("example: L_efpd %.1f shortfall %.1f cost %.2f n_fresh %d PBPR %.3f RPFmax %.3f SDM %.4f R %.4f cv %.3f"
+      % (r["L_efpd"][0], r["shortfall"][0], r["cost"][0], r["n_fresh"][0], r["pbpr"][0],
          r["rpf_max"][0], r["sdm"][0], r["R"][0], r["cv"][0]))
 print("keff ARO", np.round(r["keff"][0], 4))
 print("keff rod", np.round(r["keff_rod"][0], 4))
@@ -82,9 +82,12 @@ a1.set_xlabel("core-average cycle exposure (GWd/t)")
 a1.set_ylabel("hot all-rods-out k-eff")
 a1.text(r["L_efpd"][0] / m.efpd_per_gwdt + 0.2, a1.get_ylim()[1] - 0.004, "end of cycle\n%.0f EFPD" % r["L_efpd"][0],
         va="top", fontsize=8, color=INK2)
-a2.plot(Ex, r["rod_x"][0], color=ORANGE, lw=2, marker="o", ms=4)
+a2.plot(Ex, r["rpf_states"][0].max(axis=1), color=ORANGE, lw=2, marker="o", ms=4, label="rodded peak relative power")
+a2.axhline(r["p_haling"][0].max(), color=BLUE, lw=1.5, ls="--", label="peak of the Haling target")
+a2.axhline(m.lim["bundle_power_limit_MWt"] / m.p_assy, color=INK2, lw=1, ls=":", label="bundle power limit")
 a2.set_xlabel("core-average cycle exposure (GWd/t)")
-a2.set_ylabel("rod-sequence position x (rodded cells)")
+a2.set_ylabel("peak relative bundle power")
+a2.legend(fontsize=7, frameon=False, loc="lower right")
 a2.set_ylim(bottom=0)
 for a in (a1, a2):
     a.grid(axis="y", color="#ececec", lw=0.8)

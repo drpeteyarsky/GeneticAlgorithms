@@ -18,8 +18,8 @@ A cheap surrogate of BWR reload design, vectorized over a GA population:
   held at k_crit; the depletion and the thermal limits use the rodded shapes;
 * a few depletion steps; cycle length where hot all-rods-out k-eff falls to
   k_target (the core can no longer be held critical);
-* one thermal limit, MFLCPR (a simple CPR correlation against an OLMCPR), and the cold
-  shutdown margin with a stuck rod; the radial peaking is reported but not limited.
+* one surrogate thermal limit, the peak bundle power ratio (peak bundle power over a bundle
+  power limit), and the cold shutdown margin with a stuck rod.
 
 ``evaluate`` returns (c, s, cv) as the harness expects: c = cycle-length
 shortfall in EFPD, s = the nice-to-have, cv = sum of normalized violations.
@@ -232,6 +232,15 @@ class ToyBWR:
         self.n_cells = self.cell.max() + 1
         self.cell_onehot = np.eye(self.n_cells)[self.cell]            # (n_pos, n_cells)
         self.cell_size = self.cell_onehot.sum(axis=0)                  # nodes per cell in the quarter
+        # octant symmetry of the rod pattern: a cell and its mirror image across the diagonal form
+        # one rod group and always share one insertion fraction
+        blk = np.stack([self.nodes[:, 0] // cs, self.nodes[:, 1] // cs], axis=1)
+        cell_blk = np.array([blk[self.cell == c][0] for c in range(self.n_cells)])
+        lookup = {tuple(b_): c for c, b_ in enumerate(cell_blk)}
+        mirror = np.array([lookup[(b_[1], b_[0])] for b_ in cell_blk])
+        _, self.cell_group = np.unique(np.minimum(np.arange(self.n_cells), mirror), return_inverse=True)
+        self.n_groups = self.cell_group.max() + 1
+        self.group_onehot = np.eye(self.n_groups)[self.cell_group]     # (n_cells, n_groups)
         # first-order importance (flux^2 of a uniform cold core) for picking the stuck rod
         _, phi0 = power_iteration(self.Ainv_cold, np.ones((1, self.n_pos)), tol=1e-12, max_iter=20000)
         self.importance = phi0[0] ** 2
@@ -250,7 +259,8 @@ class ToyBWR:
         cy = d["cycle"]
         self.dE, self.n_steps = cy["dE_step_GWd_t"], cy["n_steps"]
         self.k_target = cy["k_target"]
-        self.efpd_per_gwdt = 1000.0 * cy["assembly_mass_tHM"] / cy["assembly_power_MWt"]
+        self.p_assy = cy["assembly_power_MWt"]
+        self.efpd_per_gwdt = 1000.0 * cy["assembly_mass_tHM"] / self.p_assy
         self.target_E = cy["target_EFPD"] / self.efpd_per_gwdt
         self.lin_slope = cy["linear_slope_dk_per_GWd_t"]
         self.lim = d["limits"]
@@ -276,8 +286,8 @@ class ToyBWR:
         c = self.ctl
         if c.get("mode") not in ("sequence", "ceiling"):
             raise ValueError("control mode must be 'sequence' or 'ceiling'")
-        if c.get("rank_by", "power") not in ("kinf", "power"):
-            raise ValueError("control rank_by must be 'kinf' or 'power'")
+        if c.get("rank_by", "haling") not in ("haling", "kinf", "power"):
+            raise ValueError("control rank_by must be 'haling', 'kinf' or 'power'")
         for k in ("k_crit", "rod_worth_hot_dk_inf", "search_tol_dk", "x_guess", "ceiling_width"):
             if not isinstance(c.get(k), (int, float)) or not np.isfinite(c[k]) or c[k] < 0:
                 raise ValueError(f"control field {k!r} must be a finite number >= 0")
@@ -327,7 +337,10 @@ class ToyBWR:
         return self.kinf_hot(t, E) + self.tp["cold_swing0"][t] - self.tp["cold_swing_slope"][t] * E
 
     def rod_fraction(self, x, rank):
-        """Node rod-insertion fractions for rod-search parameters x (P,) and cell keys rank (P, n_cells).
+        """Node rod-insertion fractions for rod-search parameters x (P,) and rod-group keys rank (P, n_groups).
+
+        A rod group is a control cell and its mirror image across the core diagonal (octant
+        symmetry); both get the same fraction.
 
         mode "sequence": rank is the cell's place in the rod order (0 = first in) and the
         cell fraction is clip(x - rank, 0, 1), so x = 2.4 means the first two cells fully inserted
@@ -340,17 +353,36 @@ class ToyBWR:
             f = np.clip(x[:, None] - rank, 0.0, 1.0)
         else:
             f = np.clip((rank - 1.0 + x[:, None]) / self.ctl["ceiling_width"], 0.0, 1.0)
-        return f[:, self.cell]
+        return f[:, self.cell_group][:, self.cell]
 
-    def critical_search(self, kin, phi_aro, keff_aro, x0, phi0=None):
+    def haling_shape(self, t, E0, n_iter=60, damp=0.1):
+        """Haling target power shape (P, n_pos), mean 1, for fuel types t and BOC exposures E0.
+
+        The Haling shape is the power shape that, held constant over the whole cycle, reproduces
+        itself as the all-rods-out shape at the end of the cycle (target exposure): p = shape of
+        k-inf(E0 + p * E_target).  Found by damped fixed-point iteration from a flat shape.
+        """
+        p = np.ones_like(E0, dtype=float)
+        phi = None
+        for _ in range(n_iter):
+            kin = self.kinf_hot(t, E0 + p * self.target_E)
+            _, phi = power_iteration(self.Ainv_hot, kin, phi0=phi, tol=1e-6, beta=self.beta_hot)
+            pn = phi * kin
+            p = (1.0 - damp) * p + damp * pn / pn.mean(axis=1, keepdims=True)
+        return p
+
+    def critical_search(self, kin, phi_aro, keff_aro, x0, phi0=None, p_target=None):
         """Find the rod pattern that holds hot k-eff at k_crit for nodal k-inf kin (P, n_pos).
 
-        Rod sequence (mode "sequence"): control cells ranked highest first by the mean all-rods-out
-        power of their bundles (control "rank_by" = "power", the default; the blade between the
-        highest-power bundles goes in first) or by their mean unrodded hot k-inf ("rank_by" = "kinf");
-        in mode "ceiling" the cells are keyed by all-rods-out power; a rodded node has hot k-inf reduced by f * rod_worth_hot (f = insertion
+        Rod groups (a control cell and its mirror image across the diagonal, octant symmetry) are
+        keyed, highest first, by control "rank_by": "haling" (default) uses the ratio of the group's
+        mean all-rods-out power to its mean Haling target power p_target (P, n_pos), so rods go
+        first where the power most exceeds the Haling target; "power" uses the mean all-rods-out
+        power; "kinf" the mean unrodded hot k-inf.  Mode "sequence" inserts the groups in that
+        order; mode "ceiling" rods every group whose key exceeds a ceiling in proportion to its
+        excess.  A rodded node has hot k-inf reduced by f * rod_worth_hot (f = insertion
         fraction, an axial-average stand-in for the rod depth).  The search finds the
-        sequence position x in [0, n_cells] with k-eff(x) = k_crit by a bracketed secant
+        sequence position x in [0, n_groups] with k-eff(x) = k_crit by a bracketed secant
         (regula falsi, Illinois variant) on the patterns whose all-rods-out k-eff exceeds k_crit.
         x0 (P,) is the starting guess (the previous state's x); phi0 an optional warm-start flux.
         Returns (x (P,), keff (P,), phi (P, n_pos), f_node (P, n_pos)); patterns that need no
@@ -359,16 +391,22 @@ class ToyBWR:
         ctl = self.ctl
         kc, W, tol = ctl["k_crit"], ctl["rod_worth_hot_dk_inf"], ctl["search_tol_dk"]
         P = len(kin)
-        cellpow = ((phi_aro * kin) @ self.cell_onehot) / self.cell_size
-        if ctl["mode"] == "sequence":
-            # rod order: by default the blade between the highest-power bundles (highest mean
-            # all-rods-out power of the cell) goes in first; rank_by "kinf" orders by mean hot k-inf
-            key = (kin @ self.cell_onehot) / self.cell_size if ctl.get("rank_by", "power") == "kinf" else cellpow
-            rank = np.empty((P, self.n_cells))
-            rank[np.arange(P)[:, None], np.argsort(-key, axis=1, kind="stable")] = np.arange(self.n_cells)
-            xmax = float(self.n_cells)
+        gsize = self.cell_size @ self.group_onehot
+        gmean = lambda v: ((v @ self.cell_onehot) @ self.group_onehot) / gsize   # group mean of a nodal field
+        how = ctl.get("rank_by", "haling")
+        if how == "kinf":
+            key = gmean(kin)
+        elif how == "power" or p_target is None:
+            key = gmean(phi_aro * kin)
         else:
-            rank = cellpow / cellpow.max(axis=1, keepdims=True)
+            pw = phi_aro * kin
+            key = gmean(pw / pw.mean(axis=1, keepdims=True)) / gmean(p_target)
+        if ctl["mode"] == "sequence":
+            rank = np.empty((P, self.n_groups))
+            rank[np.arange(P)[:, None], np.argsort(-key, axis=1, kind="stable")] = np.arange(self.n_groups)
+            xmax = float(self.n_groups)
+        else:
+            rank = key / key.max(axis=1, keepdims=True)
             xmax = 1.0 + ctl["ceiling_width"]
         x = np.zeros(P)
         keff = keff_aro.copy()
@@ -411,21 +449,21 @@ class ToyBWR:
         x[act], keff[act], phi[act] = xa, ka, ph
         return x, keff, phi, self.rod_fraction(x, rank)
 
-    def state_solve(self, kin, phi0=None, x0=None, phi_r0=None):
+    def state_solve(self, kin, phi0=None, x0=None, phi_r0=None, p_target=None):
         """Hot solves at one depletion state: all-rods-out, then the critical rod search.
 
         kin: (P, n_pos) unrodded hot k-inf; phi0, phi_r0: warm-start fluxes (ARO, rodded);
         x0: (P,) first guess of the rod position.  With control disabled the rodded results
         equal the all-rods-out ones.
         Returns (keff_aro, phi_aro, x, keff_rod, phi_rod, rpf) with rpf the rodded power shape
-        (mean 1), the shape used for depletion and the MFLCPR.
+        (mean 1), the shape used for depletion and the bundle power limit.
         """
         k_aro, phi = power_iteration(self.Ainv_hot, kin, phi0=phi0, tol=1e-6, beta=self.beta_hot)
         if not self.ctl["enabled"]:
             rpf = phi * kin
             return k_aro, phi, np.zeros(len(kin)), k_aro, phi, rpf / rpf.mean(axis=1, keepdims=True)
         x0 = np.full(len(kin), self.ctl["x_guess"]) if x0 is None else x0
-        x, k_rod, phi_r, f = self.critical_search(kin, phi, k_aro, x0, phi_r0)
+        x, k_rod, phi_r, f = self.critical_search(kin, phi, k_aro, x0, phi_r0, p_target)
         rpf = phi_r * (kin - self.ctl["rod_worth_hot_dk_inf"] * f)
         return k_aro, phi, x, k_rod, phi_r, rpf / rpf.mean(axis=1, keepdims=True)
 
@@ -434,13 +472,15 @@ class ToyBWR:
 
         At each depletion state: an all-rods-out (ARO) hot solve gives k-eff ARO (for the cycle
         length); a critical search (``critical_search``) then finds the rod pattern that holds
-        hot k-eff at k_crit, and that rodded power shape is used for the MFLCPR and the
+        hot k-eff at k_crit, and that rodded power shape is used for the bundle power limit and the
         depletion step.  With control "pc" on, each step uses the mean of the start-of-step shape
         and the rodded shape predicted at the end of the step (predictor-corrector).
         Keys: keff (P, steps+1) all-rods-out hot k-eff; keff_rod (P, steps+1) rodded hot k-eff;
-        rod_x (P, steps+1) rod-sequence position (number of fully rodded cells, fractional);
-        L_efpd, shortfall, mflcpr, rpf_max (worst over the states up to the target, rodded
-        shapes), sdm, R, k_stuck, cost, n_fresh, violations (P, 2) normalized (MFLCPR, SDM), cv,
+        rod_x (P, steps+1) rod-search parameter x of the critical search; p_haling (P, n_pos) Haling
+        target shape (None unless rank_by is "haling");
+        L_efpd, shortfall, pbpr (peak bundle power over the bundle power limit), rpf_max (both the
+        worst over the states up to the target, rodded shapes), sdm, R, k_stuck, cost, n_fresh,
+        violations (P, 2) normalized (bundle power, SDM), cv,
         rpf_boc (P, n_pos) BOC all-rods-out shape, rpf_states (P, steps+1, n_pos) rodded shapes.
         """
         pat = np.atleast_2d(pat)
@@ -453,28 +493,26 @@ class ToyBWR:
         keff_rod = np.empty((P, S + 1))
         rod_x = np.zeros((P, S + 1))
         rpf_states = np.empty((P, S + 1, self.n_pos))
-        mfl = np.zeros(P)
         rpfm = np.zeros(P)
         n_lim_steps = min(self.n_steps, int(np.ceil(self.target_E / self.dE - 1e-9))) + 1  # states up to the first one at or past the target
         phi = phi_r = None
         x_prev = np.full(P, self.ctl["x_guess"])
         rpf_boc = None
+        p_hal = self.haling_shape(t, E) if self.ctl.get("rank_by", "haling") == "haling" else None
         for s in range(S + 1):
             kin = self.kinf_hot(t, E)
-            keff[:, s], phi, rod_x[:, s], keff_rod[:, s], phi_r, rpf = self.state_solve(kin, phi, x_prev, phi_r)
+            keff[:, s], phi, rod_x[:, s], keff_rod[:, s], phi_r, rpf = self.state_solve(kin, phi, x_prev, phi_r, p_hal)
             x_prev = np.where(rod_x[:, s] > 0, rod_x[:, s], x_prev)
             if s == 0:
                 rpf_boc = phi * kin / (phi * kin).mean(axis=1, keepdims=True)
             rpf_states[:, s] = rpf
             if s < n_lim_steps:
-                rfac = 1.0 + lim["Rfac_fresh_extra"] * np.maximum(0.0, 1.0 - E / lim["Rfac_E_scale"])
-                mfl = np.maximum(mfl, (lim["OLMCPR"] * rpf * rfac / lim["CPR0"]).max(axis=1))
                 rpfm = np.maximum(rpfm, rpf.max(axis=1))
             if s < S:
                 if self.ctl["enabled"] and self.ctl["pc"]:
                     # predictor-corrector: deplete with the mean of the start shape and the rodded
                     # shape predicted at the end of the step
-                    *_, rpf_end = self.state_solve(self.kinf_hot(t, E + rpf * self.dE), phi, x_prev, phi_r)
+                    *_, rpf_end = self.state_solve(self.kinf_hot(t, E + rpf * self.dE), phi, x_prev, phi_r, p_hal)
                     E = E + 0.5 * (rpf + rpf_end) * self.dE
                 else:
                     E = E + rpf * self.dE
@@ -494,15 +532,15 @@ class ToyBWR:
         R = np.maximum(0.0, keff[:, :n_lim].max(axis=1) - keff[:, 0])
         sdm = 1.0 - k_stuck - R
         viol = np.stack([
-            np.maximum(0.0, mfl - 1.0),
+            np.maximum(0.0, rpfm * self.p_assy / lim["bundle_power_limit_MWt"] - 1.0),
             np.maximum(0.0, lim["SDM_min"] - sdm) / lim["SDM_min"],
         ], axis=1)
         L_efpd = L * self.efpd_per_gwdt
         target = self.target_E * self.efpd_per_gwdt
         return dict(keff=keff, keff_rod=keff_rod, rod_x=rod_x, L_efpd=L_efpd, shortfall=np.maximum(0.0, target - L_efpd),
-                    mflcpr=mfl, rpf_max=rpfm, sdm=sdm, R=R, k_stuck=k_stuck,
+                    pbpr=rpfm * self.p_assy / lim["bundle_power_limit_MWt"], rpf_max=rpfm, sdm=sdm, R=R, k_stuck=k_stuck,
                     cost=self.cand_cost[pat].sum(axis=1), n_fresh=self.cand_fresh[pat].sum(axis=1),
-                    violations=viol, cv=viol.sum(axis=1), rpf_boc=rpf_boc, rpf_states=rpf_states)
+                    violations=viol, cv=viol.sum(axis=1), p_haling=p_hal, rpf_boc=rpf_boc, rpf_states=rpf_states)
 
     def _cycle_length(self, keff):
         """Core-average cycle exposure (GWd/t) where hot k-eff falls to k_target.
@@ -559,10 +597,10 @@ def _f_cost(X):
 
 
 def _f_margin(X):
-    """Harness function for BWR-margin: c = EFPD shortfall, s = MFLCPR, cv."""
+    """Harness function for BWR-margin: c = EFPD shortfall, s = peak bundle power ratio, cv."""
     m = model()
     r = m.evaluate_patterns(m.decode(X))
-    return r["shortfall"], r["mflcpr"], r["cv"]
+    return r["shortfall"], r["pbpr"], r["cv"]
 
 
 def make_problems():
@@ -572,13 +610,13 @@ def make_problems():
     lo, hi = np.zeros(n), np.ones(n)
     return {
         "BWR-cost": Problem(
-            "BWR-cost", "Toy BWR reload: cycle-length shortfall in EFPD with MFLCPR and SDM constraints "
+            "BWR-cost", "Toy BWR reload: cycle-length shortfall in EFPD with bundle power and SDM constraints "
             "(critical) + fresh-fuel cost in M$ (nice-to-have)",
             lo, hi, _f_cost, c_star=0.0, tol=5.0, s_best_acceptable=float("nan"),
             hv_ref=(150.0, 50.0), hv_ideal=(0.0, 0.0), weight=0.5),
         "BWR-margin": Problem(
-            "BWR-margin", "Toy BWR reload: cycle-length shortfall in EFPD with MFLCPR and SDM constraints "
-            "(critical) + MFLCPR (nice-to-have)",
+            "BWR-margin", "Toy BWR reload: cycle-length shortfall in EFPD with bundle power and SDM constraints "
+            "(critical) + peak bundle power ratio (nice-to-have)",
             lo, hi, _f_margin, c_star=0.0, tol=5.0, s_best_acceptable=float("nan"),
             hv_ref=(150.0, 1.0), hv_ideal=(0.0, 0.7), weight=10.0),
     }
@@ -629,10 +667,10 @@ def main(argv=None):
         print(f"error: {type(e).__name__}: {e}", file=sys.stderr)
         return 2
     r = m.evaluate_patterns(m.decode(X))
-    print("pattern  L_EFPD  shortfall  n_fresh  cost_M$  MFLCPR  RPFmax   SDM     cv")
+    print("pattern  L_EFPD  shortfall  n_fresh  cost_M$  PBPR    RPFmax   SDM     cv")
     for i in range(len(X)):
         print(f"{i:7d} {r['L_efpd'][i]:7.1f} {r['shortfall'][i]:9.1f} {r['n_fresh'][i]:8d} {r['cost'][i]:8.2f} "
-              f"{r['mflcpr'][i]:7.3f} {r['rpf_max'][i]:7.3f} {r['sdm'][i]:7.4f} {r['cv'][i]:6.3f}")
+              f"{r['pbpr'][i]:7.3f} {r['rpf_max'][i]:7.3f} {r['sdm'][i]:7.4f} {r['cv'][i]:6.3f}")
     return 0
 
 
