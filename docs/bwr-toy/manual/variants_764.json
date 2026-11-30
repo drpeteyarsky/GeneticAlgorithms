@@ -1,0 +1,66 @@
+{
+ "quarter_nodes": 191,
+ "assemblies": 764,
+ "rows": [
+  16,
+  16,
+  15,
+  15,
+  15,
+  15,
+  14,
+  14,
+  13,
+  12,
+  11,
+  10,
+  9,
+  8,
+  6,
+  2
+ ],
+ "control_cells": 52,
+ "candidates": 314,
+ "n_fresh_available": 127,
+ "equiv_diameter_m": 4.753206754564281,
+ "uniform_keff_kinf110": 1.0908876637842875,
+ "uniform_rpf": 1.9367470054545848,
+ "dominance_hot": 0.971992375881092,
+ "ms_per_pattern": 27.963446776072185,
+ "search_miss_share": 0.0008748906386701663,
+ "random": {
+  "L_efpd_median": 709.1979372852775,
+  "L_efpd_p90": 880.4347826086956,
+  "share_infeasible": 1.0,
+  "share_by_limit": {
+   "MFLCPR": 1.0,
+   "MAPRAT": 1.0,
+   "RPF": 1.0,
+   "SDM": 0.6466666666666666
+  },
+  "rpf_median": 6.13097482131897
+ },
+ "search_base_limits": {
+  "L_efpd": 620.249727604308,
+  "shortfall": 0.0,
+  "mflcpr": 1.5336739503539025,
+  "maprat": 1.627861535348463,
+  "rpf_max": 3.0006664246054617,
+  "sdm": 0.011676603879417269,
+  "cost": 80.05,
+  "n_fresh": 73.0,
+  "cv": 1.7835173368404527
+ },
+ "random_realistic_share_infeasible": 1.0,
+ "search_realistic_limits": {
+  "L_efpd": 619.7600850357954,
+  "shortfall": 0.2399149642045586,
+  "mflcpr": 1.9843064381304463,
+  "maprat": 2.1063883751090935,
+  "rpf_max": 2.9477015928749384,
+  "sdm": 0.021556718712542833,
+  "cost": 80.25,
+  "n_fresh": 73.0,
+  "cv": 3.1665410054049894
+ }
+}

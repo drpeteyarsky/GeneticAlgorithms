@@ -2,7 +2,8 @@
 
 A cheap surrogate of BWR reload design, vectorized over a GA population:
 
-* quarter core (mirror symmetry) of 39 assembly nodes on a 7 x 7 grid;
+* quarter core (mirror symmetry) of 39 assembly nodes on a 7 x 7 grid (156 assemblies); larger
+  variants (240, 560, 764 assemblies) give the outline as quarter_row_lengths in their data files;
 * a candidate inventory (fresh types A, B, C plus once-, twice-, thrice-burned
   assemblies) larger than the number of positions;
 * random-key encoding: one gene per candidate; sort the keys, load the first
@@ -194,9 +195,20 @@ class ToyBWR:
             d = json.load(f)
         self.data = d
         g = d["geometry"]
-        n, R = g["quarter_grid"], g["core_radius_nodes"]
-        ii, jj = np.meshgrid(np.arange(n), np.arange(n), indexing="ij")
-        self.mask = (ii + 0.5) ** 2 + (jj + 0.5) ** 2 <= R * R
+        if "quarter_row_lengths" in g:
+            # explicit staircase outline: number of fuel nodes in each quarter-core row, from the
+            # symmetry plane outward (used by the larger core variants)
+            rows = [int(r) for r in g["quarter_row_lengths"]]
+            if not rows or min(rows) < 1 or any(a < b for a, b in zip(rows, rows[1:])):
+                raise ValueError("quarter_row_lengths must be positive and non-increasing")
+            n = max(len(rows), rows[0])
+            self.mask = np.zeros((n, n), bool)
+            for i, r in enumerate(rows):
+                self.mask[i, :r] = True
+        else:
+            n, R = g["quarter_grid"], g["core_radius_nodes"]
+            ii, jj = np.meshgrid(np.arange(n), np.arange(n), indexing="ij")
+            self.mask = (ii + 0.5) ** 2 + (jj + 0.5) ** 2 <= R * R
         self.h = g["node_width_cm"]
         hot, cold = d["diffusion"]["hot"], d["diffusion"]["cold"]
         self.hot = dict(D=hot["D_cm"], sigma_a=hot["sigma_a_per_cm"], h=self.h, albedo=hot["albedo"], symmetry="quarter")
