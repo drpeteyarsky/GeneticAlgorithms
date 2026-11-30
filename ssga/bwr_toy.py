@@ -2,23 +2,24 @@
 
 A cheap surrogate of BWR reload design, vectorized over a GA population:
 
-* quarter core (mirror symmetry) of 39 assembly nodes on a 7 x 7 grid (156 assemblies); larger
-  variants (240, 560, 764 assemblies) give the outline as quarter_row_lengths in their data files;
+* quarter core (mirror symmetry) of 60 assembly nodes (240 assemblies) in the base data; the
+  outline is given as quarter_row_lengths, and larger variants (560, 764 assemblies) use their own
+  data files;
 * a candidate inventory (fresh types A, B, C plus once-, twice-, thrice-burned
   assemblies) larger than the number of positions;
 * random-key encoding: one gene per candidate; sort the keys, load the first
-  39 candidates into the positions in a fixed (centre-outward) order;
+  n_pos candidates into the positions in a fixed (centre-outward) order;
 * two-mode linear reactivity model for nodal k-inf vs exposure;
 * one-group, 2D coarse-mesh finite-difference nodal diffusion solve
   (``solve_core``) for k-eff and the radial flux/power;
 * a hot control-rod treatment: at each depletion state a critical search
-  inserts rods in 2 x 2 control cells, starting with the blade between the most
-  reactive bundles (highest mean k-inf), until hot k-eff is
+  inserts rods in 2 x 2 control cells, starting with the blade between the
+  highest-power bundles, until hot k-eff is
   held at k_crit; the depletion and the thermal limits use the rodded shapes;
 * a few depletion steps; cycle length where hot all-rods-out k-eff falls to
   k_target (the core can no longer be held critical);
-* simple correlations for MFLCPR, MAPLHGR ratio, radial peaking and cold
-  shutdown margin with a stuck rod.
+* one thermal limit, MFLCPR (a simple CPR correlation against an OLMCPR), and the cold
+  shutdown margin with a stuck rod; the radial peaking is reported but not limited.
 
 ``evaluate`` returns (c, s, cv) as the harness expects: c = cycle-length
 shortfall in EFPD, s = the nice-to-have, cv = sum of normalized violations.
@@ -254,6 +255,8 @@ class ToyBWR:
         self.lin_slope = cy["linear_slope_dk_per_GWd_t"]
         self.lim = d["limits"]
         self.ctl = dict(d["control"])
+        ref = d.get("reference_pattern")
+        self.reference_pattern = None if ref is None else np.array(ref, int)
         self._validate()
 
     def _validate(self):
@@ -273,13 +276,17 @@ class ToyBWR:
         c = self.ctl
         if c.get("mode") not in ("sequence", "ceiling"):
             raise ValueError("control mode must be 'sequence' or 'ceiling'")
-        if c.get("rank_by", "kinf") not in ("kinf", "power"):
+        if c.get("rank_by", "power") not in ("kinf", "power"):
             raise ValueError("control rank_by must be 'kinf' or 'power'")
         for k in ("k_crit", "rod_worth_hot_dk_inf", "search_tol_dk", "x_guess", "ceiling_width"):
             if not isinstance(c.get(k), (int, float)) or not np.isfinite(c[k]) or c[k] < 0:
                 raise ValueError(f"control field {k!r} must be a finite number >= 0")
         if not isinstance(c.get("max_iter"), int) or c["max_iter"] < 1 or not all(isinstance(c.get(k), bool) for k in ("enabled", "pc")):
             raise ValueError("control needs an integer max_iter >= 1 and booleans enabled and pc")
+        rp = self.reference_pattern
+        if rp is not None and (rp.shape != (self.n_pos,) or rp.min() < 0 or rp.max() >= self.n_cand
+                               or len(np.unique(rp)) != self.n_pos):
+            raise ValueError("reference_pattern must list n_pos distinct candidate ids, one per position")
         kmin = self.kinf_hot(self.cand_type, self.cand_E0 + self.n_steps * self.dE * 3).min()
         if kmin <= 0:
             raise ValueError("k-inf curves go non-positive within the exposure range of a cycle")
@@ -303,6 +310,12 @@ class ToyBWR:
         keys[unused] = np.linspace(0.6, 0.99, len(unused))
         keys[pattern[self.order]] = np.linspace(0.01, 0.5, self.n_pos)
         return keys
+
+    def reference_keys(self):
+        """One key vector (n_cand,) that decodes to the reference loading pattern of the data file."""
+        if self.reference_pattern is None:
+            raise ValueError("the data file has no reference_pattern")
+        return self.encode(self.reference_pattern)
 
     # -- physics ------------------------------------------------------------
     def kinf_hot(self, t, E):
@@ -332,9 +345,9 @@ class ToyBWR:
     def critical_search(self, kin, phi_aro, keff_aro, x0, phi0=None):
         """Find the rod pattern that holds hot k-eff at k_crit for nodal k-inf kin (P, n_pos).
 
-        Rod sequence (mode "sequence"): control cells ranked highest first by the mean unrodded hot
-        k-inf of their bundles (control "rank_by" = "kinf", the default; the blade between the most
-        reactive bundles goes in first) or by their mean all-rods-out power ("rank_by" = "power");
+        Rod sequence (mode "sequence"): control cells ranked highest first by the mean all-rods-out
+        power of their bundles (control "rank_by" = "power", the default; the blade between the
+        highest-power bundles goes in first) or by their mean unrodded hot k-inf ("rank_by" = "kinf");
         in mode "ceiling" the cells are keyed by all-rods-out power; a rodded node has hot k-inf reduced by f * rod_worth_hot (f = insertion
         fraction, an axial-average stand-in for the rod depth).  The search finds the
         sequence position x in [0, n_cells] with k-eff(x) = k_crit by a bracketed secant
@@ -348,9 +361,9 @@ class ToyBWR:
         P = len(kin)
         cellpow = ((phi_aro * kin) @ self.cell_onehot) / self.cell_size
         if ctl["mode"] == "sequence":
-            # rod order: by default the blade between the most reactive bundles (highest mean
-            # unrodded hot k-inf of the cell) goes in first; rank_by "power" orders by ARO power
-            key = cellpow if ctl.get("rank_by", "kinf") == "power" else (kin @ self.cell_onehot) / self.cell_size
+            # rod order: by default the blade between the highest-power bundles (highest mean
+            # all-rods-out power of the cell) goes in first; rank_by "kinf" orders by mean hot k-inf
+            key = (kin @ self.cell_onehot) / self.cell_size if ctl.get("rank_by", "power") == "kinf" else cellpow
             rank = np.empty((P, self.n_cells))
             rank[np.arange(P)[:, None], np.argsort(-key, axis=1, kind="stable")] = np.arange(self.n_cells)
             xmax = float(self.n_cells)
@@ -405,7 +418,7 @@ class ToyBWR:
         x0: (P,) first guess of the rod position.  With control disabled the rodded results
         equal the all-rods-out ones.
         Returns (keff_aro, phi_aro, x, keff_rod, phi_rod, rpf) with rpf the rodded power shape
-        (mean 1), the shape used for depletion and thermal limits.
+        (mean 1), the shape used for depletion and the MFLCPR.
         """
         k_aro, phi = power_iteration(self.Ainv_hot, kin, phi0=phi0, tol=1e-6, beta=self.beta_hot)
         if not self.ctl["enabled"]:
@@ -421,13 +434,13 @@ class ToyBWR:
 
         At each depletion state: an all-rods-out (ARO) hot solve gives k-eff ARO (for the cycle
         length); a critical search (``critical_search``) then finds the rod pattern that holds
-        hot k-eff at k_crit, and that rodded power shape is used for the thermal limits and the
+        hot k-eff at k_crit, and that rodded power shape is used for the MFLCPR and the
         depletion step.  With control "pc" on, each step uses the mean of the start-of-step shape
         and the rodded shape predicted at the end of the step (predictor-corrector).
         Keys: keff (P, steps+1) all-rods-out hot k-eff; keff_rod (P, steps+1) rodded hot k-eff;
         rod_x (P, steps+1) rod-sequence position (number of fully rodded cells, fractional);
-        L_efpd, shortfall, mflcpr, maprat, rpf_max (worst over the states up to the target, rodded
-        shapes), sdm, R, k_stuck, cost, n_fresh, violations (P, 4) normalized, cv,
+        L_efpd, shortfall, mflcpr, rpf_max (worst over the states up to the target, rodded
+        shapes), sdm, R, k_stuck, cost, n_fresh, violations (P, 2) normalized (MFLCPR, SDM), cv,
         rpf_boc (P, n_pos) BOC all-rods-out shape, rpf_states (P, steps+1, n_pos) rodded shapes.
         """
         pat = np.atleast_2d(pat)
@@ -441,7 +454,6 @@ class ToyBWR:
         rod_x = np.zeros((P, S + 1))
         rpf_states = np.empty((P, S + 1, self.n_pos))
         mfl = np.zeros(P)
-        mapr = np.zeros(P)
         rpfm = np.zeros(P)
         n_lim_steps = min(self.n_steps, int(np.ceil(self.target_E / self.dE - 1e-9))) + 1  # states up to the first one at or past the target
         phi = phi_r = None
@@ -457,9 +469,6 @@ class ToyBWR:
             if s < n_lim_steps:
                 rfac = 1.0 + lim["Rfac_fresh_extra"] * np.maximum(0.0, 1.0 - E / lim["Rfac_E_scale"])
                 mfl = np.maximum(mfl, (lim["OLMCPR"] * rpf * rfac / lim["CPR0"]).max(axis=1))
-                aplhgr = lim["avg_LHGR_kW_ft"] * lim["axial_peak"] * rpf
-                limit = lim["MAPLHGR_flat_kW_ft"] - lim["MAPLHGR_slope"] * np.maximum(0.0, E - lim["MAPLHGR_knee_GWd_t"])
-                mapr = np.maximum(mapr, (aplhgr / limit).max(axis=1))
                 rpfm = np.maximum(rpfm, rpf.max(axis=1))
             if s < S:
                 if self.ctl["enabled"] and self.ctl["pc"]:
@@ -486,14 +495,12 @@ class ToyBWR:
         sdm = 1.0 - k_stuck - R
         viol = np.stack([
             np.maximum(0.0, mfl - 1.0),
-            np.maximum(0.0, mapr - 1.0),
-            np.maximum(0.0, rpfm - lim["RPF_max"]) / lim["RPF_max"],
             np.maximum(0.0, lim["SDM_min"] - sdm) / lim["SDM_min"],
         ], axis=1)
         L_efpd = L * self.efpd_per_gwdt
         target = self.target_E * self.efpd_per_gwdt
         return dict(keff=keff, keff_rod=keff_rod, rod_x=rod_x, L_efpd=L_efpd, shortfall=np.maximum(0.0, target - L_efpd),
-                    mflcpr=mfl, maprat=mapr, rpf_max=rpfm, sdm=sdm, R=R, k_stuck=k_stuck,
+                    mflcpr=mfl, rpf_max=rpfm, sdm=sdm, R=R, k_stuck=k_stuck,
                     cost=self.cand_cost[pat].sum(axis=1), n_fresh=self.cand_fresh[pat].sum(axis=1),
                     violations=viol, cv=viol.sum(axis=1), rpf_boc=rpf_boc, rpf_states=rpf_states)
 
@@ -552,10 +559,10 @@ def _f_cost(X):
 
 
 def _f_margin(X):
-    """Harness function for BWR-margin: c = EFPD shortfall, s = worst thermal-limit ratio, cv."""
+    """Harness function for BWR-margin: c = EFPD shortfall, s = MFLCPR, cv."""
     m = model()
     r = m.evaluate_patterns(m.decode(X))
-    return r["shortfall"], np.maximum(r["mflcpr"], r["maprat"]), r["cv"]
+    return r["shortfall"], r["mflcpr"], r["cv"]
 
 
 def make_problems():
@@ -565,13 +572,13 @@ def make_problems():
     lo, hi = np.zeros(n), np.ones(n)
     return {
         "BWR-cost": Problem(
-            "BWR-cost", "Toy BWR reload: cycle-length shortfall in EFPD with thermal and SDM constraints "
+            "BWR-cost", "Toy BWR reload: cycle-length shortfall in EFPD with MFLCPR and SDM constraints "
             "(critical) + fresh-fuel cost in M$ (nice-to-have)",
             lo, hi, _f_cost, c_star=0.0, tol=5.0, s_best_acceptable=float("nan"),
-            hv_ref=(150.0, 30.0), hv_ideal=(0.0, 0.0), weight=0.5),
+            hv_ref=(150.0, 50.0), hv_ideal=(0.0, 0.0), weight=0.5),
         "BWR-margin": Problem(
-            "BWR-margin", "Toy BWR reload: cycle-length shortfall in EFPD with thermal and SDM constraints "
-            "(critical) + worst thermal-limit ratio max(MFLCPR, MAPRAT) (nice-to-have)",
+            "BWR-margin", "Toy BWR reload: cycle-length shortfall in EFPD with MFLCPR and SDM constraints "
+            "(critical) + MFLCPR (nice-to-have)",
             lo, hi, _f_margin, c_star=0.0, tol=5.0, s_best_acceptable=float("nan"),
             hv_ref=(150.0, 1.0), hv_ideal=(0.0, 0.7), weight=10.0),
     }
@@ -622,10 +629,10 @@ def main(argv=None):
         print(f"error: {type(e).__name__}: {e}", file=sys.stderr)
         return 2
     r = m.evaluate_patterns(m.decode(X))
-    print("pattern  L_EFPD  shortfall  n_fresh  cost_M$  MFLCPR  MAPRAT  RPFmax   SDM     cv")
+    print("pattern  L_EFPD  shortfall  n_fresh  cost_M$  MFLCPR  RPFmax   SDM     cv")
     for i in range(len(X)):
         print(f"{i:7d} {r['L_efpd'][i]:7.1f} {r['shortfall'][i]:9.1f} {r['n_fresh'][i]:8d} {r['cost'][i]:8.2f} "
-              f"{r['mflcpr'][i]:7.3f} {r['maprat'][i]:7.3f} {r['rpf_max'][i]:7.3f} {r['sdm'][i]:7.4f} {r['cv'][i]:6.3f}")
+              f"{r['mflcpr'][i]:7.3f} {r['rpf_max'][i]:7.3f} {r['sdm'][i]:7.4f} {r['cv'][i]:6.3f}")
     return 0
 
 
