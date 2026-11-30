@@ -79,7 +79,7 @@ In equilibrium mode, cycle 1 loads from the data-file inventory, which represent
 
 In single-cycle mode, the same decoding runs once with the data-file inventory, so that the shuffle genes become a permutation of the 24 once-burned and 24 twice-burned candidates.  This mode is cheap and close to the existing BWR-cost problem, but it does not exercise the shuffle in the sense of [1].
 
-A batch-size rule arises in equilibrium that [1] does not discuss: a cycle cannot load more once-burned bundles than the previous cycle loaded fresh ones, or more twice-burned bundles than the previous cycle loaded once-burned ones.  The developers propose a deterministic repair in the decoder: when a genome asks for too many once-burned (or twice-burned) positions, the excess Region 3 positions, last in scan order, are changed to the next younger batch.  A penalty term is the alternative (Section 5.2).
+A batch-size rule arises in equilibrium that [1] does not discuss: a cycle cannot load more once-burned bundles than the previous cycle loaded fresh ones, or more twice-burned bundles than the previous cycle loaded once-burned ones.  The developers propose a deterministic repair in the decoder: when a genome asks for too many once-burned (or twice-burned) positions, the excess Region 3 positions, last in scan order, are changed to the next younger batch.  Pete chose this repair over a penalty term (Section 5).
 
 The toy model needs one change for this: an evaluation entry point that takes bundle types and BOC exposures per position (rather than candidate numbers from the data file) and returns the EOC exposures at the target, interpolated between depletion steps.  The physics is unchanged.
 
@@ -133,7 +133,7 @@ The developers timed the current toy model on one processor core of the developm
 
 These estimates exclude the decoding and operator overhead, which the developers expect to be small, and they may change by about 50% once the code exists.  For context, the surrogates of [1] were trained on approximately 28,000 PARCS cycles on two computing clusters.
 
-## 5. Decisions and Open Questions
+## 5. Decisions
 
 ### 5.1 Decisions (Pete, 2026-11-30)
 
@@ -141,19 +141,18 @@ These estimates exclude the decoding and operator overhead, which the developers
 2. **Batch sizes.**  The batch sizes float as part of the genome (through the Region 3 batch genes and mutation moves 4 to 6), as in [1].  The starting exposures, from which the convergence cycles begin, assume that the core was historically operated at a 40% reload fraction; this is the data-file inventory described in Section 3.3.
 3. **Elitism.**  The most fit genome is carried into the next generation unchanged in every generation (one elite).  Reference [1] does not state its elitism, so this is a stated departure from a purely generational scheme, and it also matches the elitism of the SSGA, so that the comparison isolates parent selection and mate choice.
 
-### 5.2 Open Questions for Pete
+4. **Regions.**  The proposed layout of Section 3.2 is accepted: 12 peripheral twice-burned positions (Region 2), a 4 × 4 central checkerboard of 8 fresh (Region 0) and 8 once-burned (Region 1) positions, and 32 mixed positions (Region 3).
+5. **Supply rule.**  A genome that asks for more once- or twice-burned bundles than the previous cycle supplies is repaired in the decoder, as Section 3.3 describes, rather than penalized.
+6. **Weights.**  The weights of [1] are carried over where a term has a counterpart (w1 = 100, w2 = 160, w5 = 1, w7 = 0.2), and the SDM weight equals the thermal-limit weight (w3 = 160).
+7. **Core size.**  The reference is developed on the 240-bundle core only for now.  The cost estimates for the 560- and 764-bundle cores in Section 4 are kept for later use.
 
-1. **Regions.**  Is the proposed layout (12 peripheral twice-burned positions, a 4 × 4 central checkerboard and 32 mixed positions) acceptable, or should the 40% reload pattern of the data file be enforced more strictly?
-2. **Supply rule.**  Should a genome that asks for more once- or twice-burned bundles than the previous cycle supplies be repaired, as proposed in Section 3.3, or penalized?
-3. **Weights and F0.**  Are the carried-over weights (w1 = 100, w2 = w3 = 160, w5 = 1, w7 = 0.2) acceptable as the faithful baseline, given that the cost units of [1] are unknown?
-4. **Fair comparison.**  The developers propose that the SSGA be run on the same genome, operators, fitness and evaluation budget, so that only parent selection and mating differ.  In that case, the SSGA's attractiveness would score a nice-to-have taken out of F (for example, cost or PBPR margin).  Does that match the study Pete has in mind?
-5. **Core sizes.**  The 560- and 764-bundle cores are not yet usable as constrained problems because peaking grows with core size without void feedback.  Should the reference be developed on the 240-bundle core only for now?
+### 5.2 Remaining Items
 
-The crossover and mutation probabilities (0.8 and 0.2) remain assumptions because [1] does not state them; the developers will use them unless Pete prefers other values.
+The crossover and mutation probabilities (0.8 and 0.2) remain assumptions because [1] does not state them.  The comparison with the SSGA (in particular, whether it runs on the same genome, operators, fitness and evaluation budget) is deferred until the reference GA is settled.
 
 ## 6. Next Steps
 
-After Pete answers the questions in Section 5.2, the developers will add the per-position evaluation entry point to the toy model, implement the genome, decoder and operators as a separate reference module next to the SSGA harness, test the decoder and operators against hand-worked cases, and run the reference on the 240-bundle core before any comparison with the SSGA.
+With the decisions of Section 5 settled, the developers will add the per-position evaluation entry point to the toy model, implement the genome, decoder and operators as a separate reference module next to the SSGA harness, test the decoder and operators against hand-worked cases, and run the reference on the 240-bundle core before any comparison with the SSGA.
 
 ## References
 
