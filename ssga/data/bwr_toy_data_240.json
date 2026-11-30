@@ -1,0 +1,687 @@
+{
+ "about": "Made-up toy BWR data, 240-assembly variant (quarter core, mirror symmetry). Not a real plant. Units in keys.",
+ "geometry": {
+  "quarter_row_lengths": [
+   9,
+   9,
+   8,
+   8,
+   7,
+   7,
+   6,
+   4,
+   2
+  ],
+  "node_width_cm": 15.24,
+  "control_cell": 2
+ },
+ "diffusion": {
+  "hot": {
+   "D_cm": 1.3,
+   "sigma_a_per_cm": 0.013,
+   "albedo": 0.85
+  },
+  "cold": {
+   "D_cm": 1.1,
+   "sigma_a_per_cm": 0.0156,
+   "albedo": 0.85
+  }
+ },
+ "fuel_types": {
+  "A": {
+   "label": "4.2 wt% U-235, 8 Gd rods",
+   "k0": 1.04,
+   "E_bo": 12.0,
+   "k_peak": 1.21,
+   "b": 0.009,
+   "cold_swing0": 0.03,
+   "cold_swing_slope": 0.0003,
+   "cost_Musd": 1.3
+  },
+  "B": {
+   "label": "3.6 wt% U-235, 5 Gd rods",
+   "k0": 1.07,
+   "E_bo": 9.0,
+   "k_peak": 1.17,
+   "b": 0.0095,
+   "cold_swing0": 0.03,
+   "cold_swing_slope": 0.0003,
+   "cost_Musd": 1.1
+  },
+  "C": {
+   "label": "3.2 wt% U-235, no Gd",
+   "k0": 1.25,
+   "E_bo": 0.0,
+   "k_peak": 1.25,
+   "b": 0.011,
+   "cold_swing0": 0.03,
+   "cold_swing_slope": 0.0003,
+   "cost_Musd": 0.85
+  }
+ },
+ "cycle": {
+  "assembly_power_MWt": 4.6,
+  "assembly_mass_tHM": 0.18,
+  "dE_step_GWd_t": 2.5,
+  "n_steps": 7,
+  "k_target": 1.0,
+  "target_EFPD": 620.0,
+  "linear_slope_dk_per_GWd_t": 0.008
+ },
+ "limits": {
+  "OLMCPR": 1.38,
+  "CPR0": 2.7,
+  "Rfac_fresh_extra": 0.08,
+  "Rfac_E_scale": 12.0,
+  "avg_LHGR_kW_ft": 4.65,
+  "axial_peak": 1.4,
+  "MAPLHGR_flat_kW_ft": 12.0,
+  "MAPLHGR_knee_GWd_t": 15.0,
+  "MAPLHGR_slope": 0.09,
+  "RPF_max": 1.85,
+  "SDM_min": 0.01,
+  "rod_worth_dk_inf": 0.16
+ },
+ "control": {
+  "enabled": true,
+  "mode": "sequence",
+  "ceiling_width": 0.4,
+  "k_crit": 1.0,
+  "rod_worth_hot_dk_inf": 0.16,
+  "search_tol_dk": 0.0005,
+  "max_iter": 16,
+  "x_guess": 4.0,
+  "pc": true,
+  "rank_by": "kinf"
+ },
+ "inventory": [
+  {
+   "type": "A",
+   "exposure": 0.0,
+   "batch": "fresh",
+   "id": 0
+  },
+  {
+   "type": "A",
+   "exposure": 0.0,
+   "batch": "fresh",
+   "id": 1
+  },
+  {
+   "type": "A",
+   "exposure": 0.0,
+   "batch": "fresh",
+   "id": 2
+  },
+  {
+   "type": "A",
+   "exposure": 0.0,
+   "batch": "fresh",
+   "id": 3
+  },
+  {
+   "type": "A",
+   "exposure": 0.0,
+   "batch": "fresh",
+   "id": 4
+  },
+  {
+   "type": "A",
+   "exposure": 0.0,
+   "batch": "fresh",
+   "id": 5
+  },
+  {
+   "type": "A",
+   "exposure": 0.0,
+   "batch": "fresh",
+   "id": 6
+  },
+  {
+   "type": "A",
+   "exposure": 0.0,
+   "batch": "fresh",
+   "id": 7
+  },
+  {
+   "type": "A",
+   "exposure": 0.0,
+   "batch": "fresh",
+   "id": 8
+  },
+  {
+   "type": "A",
+   "exposure": 0.0,
+   "batch": "fresh",
+   "id": 9
+  },
+  {
+   "type": "A",
+   "exposure": 0.0,
+   "batch": "fresh",
+   "id": 10
+  },
+  {
+   "type": "A",
+   "exposure": 0.0,
+   "batch": "fresh",
+   "id": 11
+  },
+  {
+   "type": "A",
+   "exposure": 0.0,
+   "batch": "fresh",
+   "id": 12
+  },
+  {
+   "type": "A",
+   "exposure": 0.0,
+   "batch": "fresh",
+   "id": 13
+  },
+  {
+   "type": "A",
+   "exposure": 0.0,
+   "batch": "fresh",
+   "id": 14
+  },
+  {
+   "type": "B",
+   "exposure": 0.0,
+   "batch": "fresh",
+   "id": 15
+  },
+  {
+   "type": "B",
+   "exposure": 0.0,
+   "batch": "fresh",
+   "id": 16
+  },
+  {
+   "type": "B",
+   "exposure": 0.0,
+   "batch": "fresh",
+   "id": 17
+  },
+  {
+   "type": "B",
+   "exposure": 0.0,
+   "batch": "fresh",
+   "id": 18
+  },
+  {
+   "type": "B",
+   "exposure": 0.0,
+   "batch": "fresh",
+   "id": 19
+  },
+  {
+   "type": "B",
+   "exposure": 0.0,
+   "batch": "fresh",
+   "id": 20
+  },
+  {
+   "type": "B",
+   "exposure": 0.0,
+   "batch": "fresh",
+   "id": 21
+  },
+  {
+   "type": "B",
+   "exposure": 0.0,
+   "batch": "fresh",
+   "id": 22
+  },
+  {
+   "type": "B",
+   "exposure": 0.0,
+   "batch": "fresh",
+   "id": 23
+  },
+  {
+   "type": "B",
+   "exposure": 0.0,
+   "batch": "fresh",
+   "id": 24
+  },
+  {
+   "type": "B",
+   "exposure": 0.0,
+   "batch": "fresh",
+   "id": 25
+  },
+  {
+   "type": "B",
+   "exposure": 0.0,
+   "batch": "fresh",
+   "id": 26
+  },
+  {
+   "type": "B",
+   "exposure": 0.0,
+   "batch": "fresh",
+   "id": 27
+  },
+  {
+   "type": "B",
+   "exposure": 0.0,
+   "batch": "fresh",
+   "id": 28
+  },
+  {
+   "type": "B",
+   "exposure": 0.0,
+   "batch": "fresh",
+   "id": 29
+  },
+  {
+   "type": "C",
+   "exposure": 0.0,
+   "batch": "fresh",
+   "id": 30
+  },
+  {
+   "type": "C",
+   "exposure": 0.0,
+   "batch": "fresh",
+   "id": 31
+  },
+  {
+   "type": "C",
+   "exposure": 0.0,
+   "batch": "fresh",
+   "id": 32
+  },
+  {
+   "type": "C",
+   "exposure": 0.0,
+   "batch": "fresh",
+   "id": 33
+  },
+  {
+   "type": "C",
+   "exposure": 0.0,
+   "batch": "fresh",
+   "id": 34
+  },
+  {
+   "type": "C",
+   "exposure": 0.0,
+   "batch": "fresh",
+   "id": 35
+  },
+  {
+   "type": "C",
+   "exposure": 0.0,
+   "batch": "fresh",
+   "id": 36
+  },
+  {
+   "type": "C",
+   "exposure": 0.0,
+   "batch": "fresh",
+   "id": 37
+  },
+  {
+   "type": "C",
+   "exposure": 0.0,
+   "batch": "fresh",
+   "id": 38
+  },
+  {
+   "type": "A",
+   "exposure": 10.26,
+   "batch": "once",
+   "id": 39
+  },
+  {
+   "type": "B",
+   "exposure": 10.69,
+   "batch": "once",
+   "id": 40
+  },
+  {
+   "type": "A",
+   "exposure": 10.94,
+   "batch": "once",
+   "id": 41
+  },
+  {
+   "type": "B",
+   "exposure": 11.2,
+   "batch": "once",
+   "id": 42
+  },
+  {
+   "type": "A",
+   "exposure": 11.21,
+   "batch": "once",
+   "id": 43
+  },
+  {
+   "type": "B",
+   "exposure": 11.64,
+   "batch": "once",
+   "id": 44
+  },
+  {
+   "type": "A",
+   "exposure": 11.64,
+   "batch": "once",
+   "id": 45
+  },
+  {
+   "type": "B",
+   "exposure": 11.65,
+   "batch": "once",
+   "id": 46
+  },
+  {
+   "type": "A",
+   "exposure": 12.29,
+   "batch": "once",
+   "id": 47
+  },
+  {
+   "type": "B",
+   "exposure": 12.32,
+   "batch": "once",
+   "id": 48
+  },
+  {
+   "type": "A",
+   "exposure": 13.12,
+   "batch": "once",
+   "id": 49
+  },
+  {
+   "type": "B",
+   "exposure": 13.47,
+   "batch": "once",
+   "id": 50
+  },
+  {
+   "type": "A",
+   "exposure": 13.59,
+   "batch": "once",
+   "id": 51
+  },
+  {
+   "type": "B",
+   "exposure": 13.68,
+   "batch": "once",
+   "id": 52
+  },
+  {
+   "type": "A",
+   "exposure": 13.75,
+   "batch": "once",
+   "id": 53
+  },
+  {
+   "type": "B",
+   "exposure": 14.16,
+   "batch": "once",
+   "id": 54
+  },
+  {
+   "type": "A",
+   "exposure": 14.22,
+   "batch": "once",
+   "id": 55
+  },
+  {
+   "type": "B",
+   "exposure": 14.36,
+   "batch": "once",
+   "id": 56
+  },
+  {
+   "type": "A",
+   "exposure": 14.51,
+   "batch": "once",
+   "id": 57
+  },
+  {
+   "type": "B",
+   "exposure": 14.71,
+   "batch": "once",
+   "id": 58
+  },
+  {
+   "type": "A",
+   "exposure": 15.01,
+   "batch": "once",
+   "id": 59
+  },
+  {
+   "type": "B",
+   "exposure": 15.59,
+   "batch": "once",
+   "id": 60
+  },
+  {
+   "type": "A",
+   "exposure": 21.1,
+   "batch": "twice",
+   "id": 61
+  },
+  {
+   "type": "B",
+   "exposure": 21.48,
+   "batch": "twice",
+   "id": 62
+  },
+  {
+   "type": "A",
+   "exposure": 21.53,
+   "batch": "twice",
+   "id": 63
+  },
+  {
+   "type": "B",
+   "exposure": 21.76,
+   "batch": "twice",
+   "id": 64
+  },
+  {
+   "type": "A",
+   "exposure": 22.12,
+   "batch": "twice",
+   "id": 65
+  },
+  {
+   "type": "B",
+   "exposure": 22.86,
+   "batch": "twice",
+   "id": 66
+  },
+  {
+   "type": "A",
+   "exposure": 23.15,
+   "batch": "twice",
+   "id": 67
+  },
+  {
+   "type": "B",
+   "exposure": 23.46,
+   "batch": "twice",
+   "id": 68
+  },
+  {
+   "type": "A",
+   "exposure": 24.1,
+   "batch": "twice",
+   "id": 69
+  },
+  {
+   "type": "B",
+   "exposure": 24.49,
+   "batch": "twice",
+   "id": 70
+  },
+  {
+   "type": "A",
+   "exposure": 24.63,
+   "batch": "twice",
+   "id": 71
+  },
+  {
+   "type": "B",
+   "exposure": 24.78,
+   "batch": "twice",
+   "id": 72
+  },
+  {
+   "type": "A",
+   "exposure": 26.23,
+   "batch": "twice",
+   "id": 73
+  },
+  {
+   "type": "B",
+   "exposure": 26.55,
+   "batch": "twice",
+   "id": 74
+  },
+  {
+   "type": "A",
+   "exposure": 26.61,
+   "batch": "twice",
+   "id": 75
+  },
+  {
+   "type": "B",
+   "exposure": 26.67,
+   "batch": "twice",
+   "id": 76
+  },
+  {
+   "type": "A",
+   "exposure": 27.48,
+   "batch": "twice",
+   "id": 77
+  },
+  {
+   "type": "B",
+   "exposure": 27.83,
+   "batch": "twice",
+   "id": 78
+  },
+  {
+   "type": "A",
+   "exposure": 28.03,
+   "batch": "twice",
+   "id": 79
+  },
+  {
+   "type": "B",
+   "exposure": 28.09,
+   "batch": "twice",
+   "id": 80
+  },
+  {
+   "type": "A",
+   "exposure": 28.62,
+   "batch": "twice",
+   "id": 81
+  },
+  {
+   "type": "B",
+   "exposure": 28.62,
+   "batch": "twice",
+   "id": 82
+  },
+  {
+   "type": "A",
+   "exposure": 31.01,
+   "batch": "thrice",
+   "id": 83
+  },
+  {
+   "type": "B",
+   "exposure": 31.12,
+   "batch": "thrice",
+   "id": 84
+  },
+  {
+   "type": "A",
+   "exposure": 31.17,
+   "batch": "thrice",
+   "id": 85
+  },
+  {
+   "type": "B",
+   "exposure": 31.27,
+   "batch": "thrice",
+   "id": 86
+  },
+  {
+   "type": "A",
+   "exposure": 31.8,
+   "batch": "thrice",
+   "id": 87
+  },
+  {
+   "type": "B",
+   "exposure": 31.97,
+   "batch": "thrice",
+   "id": 88
+  },
+  {
+   "type": "A",
+   "exposure": 32.05,
+   "batch": "thrice",
+   "id": 89
+  },
+  {
+   "type": "B",
+   "exposure": 34.18,
+   "batch": "thrice",
+   "id": 90
+  },
+  {
+   "type": "A",
+   "exposure": 34.24,
+   "batch": "thrice",
+   "id": 91
+  },
+  {
+   "type": "B",
+   "exposure": 34.35,
+   "batch": "thrice",
+   "id": 92
+  },
+  {
+   "type": "A",
+   "exposure": 34.72,
+   "batch": "thrice",
+   "id": 93
+  },
+  {
+   "type": "B",
+   "exposure": 34.96,
+   "batch": "thrice",
+   "id": 94
+  },
+  {
+   "type": "A",
+   "exposure": 36.59,
+   "batch": "thrice",
+   "id": 95
+  },
+  {
+   "type": "B",
+   "exposure": 36.87,
+   "batch": "thrice",
+   "id": 96
+  },
+  {
+   "type": "A",
+   "exposure": 37.66,
+   "batch": "thrice",
+   "id": 97
+  }
+ ]
+}

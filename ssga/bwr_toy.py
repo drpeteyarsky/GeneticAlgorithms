@@ -2,7 +2,8 @@
 
 A cheap surrogate of BWR reload design, vectorized over a GA population:
 
-* quarter core (mirror symmetry) of 39 assembly nodes on a 7 x 7 grid;
+* quarter core (mirror symmetry) of 39 assembly nodes on a 7 x 7 grid (156 assemblies); larger
+  variants (240, 560, 764 assemblies) give the outline as quarter_row_lengths in their data files;
 * a candidate inventory (fresh types A, B, C plus once-, twice-, thrice-burned
   assemblies) larger than the number of positions;
 * random-key encoding: one gene per candidate; sort the keys, load the first
@@ -11,7 +12,8 @@ A cheap surrogate of BWR reload design, vectorized over a GA population:
 * one-group, 2D coarse-mesh finite-difference nodal diffusion solve
   (``solve_core``) for k-eff and the radial flux/power;
 * a hot control-rod treatment: at each depletion state a critical search
-  inserts rods in 2 x 2 control cells, hottest cell first, until hot k-eff is
+  inserts rods in 2 x 2 control cells, starting with the blade between the most
+  reactive bundles (highest mean k-inf), until hot k-eff is
   held at k_crit; the depletion and the thermal limits use the rodded shapes;
 * a few depletion steps; cycle length where hot all-rods-out k-eff falls to
   k_target (the core can no longer be held critical);
@@ -194,9 +196,20 @@ class ToyBWR:
             d = json.load(f)
         self.data = d
         g = d["geometry"]
-        n, R = g["quarter_grid"], g["core_radius_nodes"]
-        ii, jj = np.meshgrid(np.arange(n), np.arange(n), indexing="ij")
-        self.mask = (ii + 0.5) ** 2 + (jj + 0.5) ** 2 <= R * R
+        if "quarter_row_lengths" in g:
+            # explicit staircase outline: number of fuel nodes in each quarter-core row, from the
+            # symmetry plane outward (used by the larger core variants)
+            rows = [int(r) for r in g["quarter_row_lengths"]]
+            if not rows or min(rows) < 1 or any(a < b for a, b in zip(rows, rows[1:])):
+                raise ValueError("quarter_row_lengths must be positive and non-increasing")
+            n = max(len(rows), rows[0])
+            self.mask = np.zeros((n, n), bool)
+            for i, r in enumerate(rows):
+                self.mask[i, :r] = True
+        else:
+            n, R = g["quarter_grid"], g["core_radius_nodes"]
+            ii, jj = np.meshgrid(np.arange(n), np.arange(n), indexing="ij")
+            self.mask = (ii + 0.5) ** 2 + (jj + 0.5) ** 2 <= R * R
         self.h = g["node_width_cm"]
         hot, cold = d["diffusion"]["hot"], d["diffusion"]["cold"]
         self.hot = dict(D=hot["D_cm"], sigma_a=hot["sigma_a_per_cm"], h=self.h, albedo=hot["albedo"], symmetry="quarter")
@@ -260,6 +273,8 @@ class ToyBWR:
         c = self.ctl
         if c.get("mode") not in ("sequence", "ceiling"):
             raise ValueError("control mode must be 'sequence' or 'ceiling'")
+        if c.get("rank_by", "kinf") not in ("kinf", "power"):
+            raise ValueError("control rank_by must be 'kinf' or 'power'")
         for k in ("k_crit", "rod_worth_hot_dk_inf", "search_tol_dk", "x_guess", "ceiling_width"):
             if not isinstance(c.get(k), (int, float)) or not np.isfinite(c[k]) or c[k] < 0:
                 raise ValueError(f"control field {k!r} must be a finite number >= 0")
@@ -301,8 +316,8 @@ class ToyBWR:
     def rod_fraction(self, x, rank):
         """Node rod-insertion fractions for rod-search parameters x (P,) and cell keys rank (P, n_cells).
 
-        mode "sequence": rank is the cell's place in the hottest-first order (0 = hottest) and the
-        cell fraction is clip(x - rank, 0, 1), so x = 2.4 means the two hottest cells fully inserted
+        mode "sequence": rank is the cell's place in the rod order (0 = first in) and the
+        cell fraction is clip(x - rank, 0, 1), so x = 2.4 means the first two cells fully inserted
         and the third 40 % inserted.  mode "ceiling": rank is the cell's all-rods-out power over the
         hottest cell's power (p in (0, 1]) and the cell fraction is clip((p - 1 + x) / width, 0, 1):
         x sets a power ceiling, and every cell above it is rodded in proportion to its excess, so the
@@ -317,8 +332,10 @@ class ToyBWR:
     def critical_search(self, kin, phi_aro, keff_aro, x0, phi0=None):
         """Find the rod pattern that holds hot k-eff at k_crit for nodal k-inf kin (P, n_pos).
 
-        Rod sequence: control cells ranked by their mean all-rods-out power (phi_aro * kin),
-        highest first; a rodded node has hot k-inf reduced by f * rod_worth_hot (f = insertion
+        Rod sequence (mode "sequence"): control cells ranked highest first by the mean unrodded hot
+        k-inf of their bundles (control "rank_by" = "kinf", the default; the blade between the most
+        reactive bundles goes in first) or by their mean all-rods-out power ("rank_by" = "power");
+        in mode "ceiling" the cells are keyed by all-rods-out power; a rodded node has hot k-inf reduced by f * rod_worth_hot (f = insertion
         fraction, an axial-average stand-in for the rod depth).  The search finds the
         sequence position x in [0, n_cells] with k-eff(x) = k_crit by a bracketed secant
         (regula falsi, Illinois variant) on the patterns whose all-rods-out k-eff exceeds k_crit.
@@ -331,8 +348,11 @@ class ToyBWR:
         P = len(kin)
         cellpow = ((phi_aro * kin) @ self.cell_onehot) / self.cell_size
         if ctl["mode"] == "sequence":
+            # rod order: by default the blade between the most reactive bundles (highest mean
+            # unrodded hot k-inf of the cell) goes in first; rank_by "power" orders by ARO power
+            key = cellpow if ctl.get("rank_by", "kinf") == "power" else (kin @ self.cell_onehot) / self.cell_size
             rank = np.empty((P, self.n_cells))
-            rank[np.arange(P)[:, None], np.argsort(-cellpow, axis=1)] = np.arange(self.n_cells)
+            rank[np.arange(P)[:, None], np.argsort(-key, axis=1, kind="stable")] = np.arange(self.n_cells)
             xmax = float(self.n_cells)
         else:
             rank = cellpow / cellpow.max(axis=1, keepdims=True)

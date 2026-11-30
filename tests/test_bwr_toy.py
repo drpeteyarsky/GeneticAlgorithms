@@ -137,3 +137,29 @@ def test_rods_off_gives_all_rods_out_shapes():
     pat = m.decode(np.random.default_rng(6).random((10, m.n_cand)))
     r = m.evaluate_patterns(pat)
     assert np.allclose(r["rpf_states"][:, 0], r["rpf_boc"]) and np.all(r["rod_x"] == 0)
+
+
+def test_core_size_variants_load_and_evaluate():
+    """The 240-, 560- and 764-assembly variants have the stated positions, an outline symmetric about
+    the diagonal, and give finite results."""
+    for size in (240, 560, 764):
+        m = b.ToyBWR(os.path.join(os.path.dirname(b.DATA_PATH), f"bwr_toy_data_{size}.json"))
+        assert 4 * m.n_pos == size
+        assert np.array_equal(m.mask, m.mask.T)
+        assert m.n_cand > m.n_pos
+        r = m.evaluate_patterns(m.decode(np.random.default_rng(size).random((3, m.n_cand))))
+        assert np.all(np.isfinite(r["L_efpd"])) and np.all(np.isfinite(r["cv"])) and np.all(r["cv"] >= 0)
+
+
+def test_rods_go_in_first_between_the_most_reactive_bundles():
+    """Sequence mode with rank_by "kinf": the first rodded cell is the one whose bundles have the
+    highest mean hot k-inf."""
+    m = b.model()
+    pat = m.decode(np.random.default_rng(7).random((20, m.n_cand)))
+    kin = m.kinf_hot(m.cand_type[pat], m.cand_E0[pat])
+    k_aro, phi = b.power_iteration(m.Ainv_hot, kin, tol=1e-9, max_iter=50000)
+    x, _, _, f = m.critical_search(kin, phi, k_aro, np.full(len(pat), m.ctl["x_guess"]))
+    cellk = (kin @ m.cell_onehot) / m.cell_size
+    for i in np.flatnonzero(x >= 1.0):
+        first = int(np.argmax(cellk[i]))
+        assert np.allclose(f[i][m.cell == first], 1.0)
