@@ -1,0 +1,208 @@
+$ python3 calcs/make_data.py
+wrote /home/user/ga/.quickdev/bwr-toy/bundle/data/bwr_toy_data.json with 64 candidate assemblies
+exit: 0  (1 s)
+
+$ python3 -m pytest -q src/test_bwr_toy.py
+...........                                                              [100%]
+11 passed in 0.22s
+exit: 0  (0 s)
+
+$ python3 calcs/s3_trends.py
+== Solver sanity (one-group 2D nodal diffusion) ==
+hot: D = 1.3 cm, Sigma_a = 0.013 /cm, M^2 = 100.0 cm^2, node width h = 15.24 cm, outer albedo = 0.85, symmetry planes reflective
+cold: D = 1.1 cm, Sigma_a = 0.0156 /cm, M^2 = 70.5 cm^2, node width h = 15.24 cm, outer albedo = 0.85, symmetry planes reflective
+  case=uniform kinf=0.95, all reflective, keff=0.95, err=1.11e-16, flux_dev=4.44e-16
+  case=uniform kinf=0.95, outer albedo=0.0, keff=0.906, err=0.044, flux_centre=2.22, flux_edge_min=0.146, peak_at_centre=True
+  case=uniform kinf=0.95, outer albedo=0.85, keff=0.92, err=0.0296, flux_centre=1.65, flux_edge_min=0.473, peak_at_centre=True
+  case=uniform kinf=1.1, all reflective, keff=1.1, err=4.44e-16, flux_dev=8.88e-16
+  case=uniform kinf=1.1, outer albedo=0.0, keff=1.05, err=0.0509, flux_centre=2.22, flux_edge_min=0.146, peak_at_centre=True
+  case=uniform kinf=1.1, outer albedo=0.85, keff=1.07, err=0.0343, flux_centre=1.65, flux_edge_min=0.473, peak_at_centre=True
+
+== Two-mode linear reactivity model (hot k-inf) ==
+  A (4.2 wt% U-235, 8 Gd rods): k0=1.06, poison burnout E_bo=11.0 GWd/t, peak=1.2, decline=0.0085/GWd/t; k-inf at 0/5/E_bo/20/35 GWd/t = 1.060 / 1.124 / 1.200 / 1.123 / 0.996
+  B (3.6 wt% U-235, 5 Gd rods): k0=1.09, poison burnout E_bo=8.0 GWd/t, peak=1.165, decline=0.009/GWd/t; k-inf at 0/5/E_bo/20/35 GWd/t = 1.090 / 1.137 / 1.165 / 1.057 / 0.922
+  C (3.2 wt% U-235, no Gd): k0=1.15, poison burnout E_bo=0.0 GWd/t, peak=1.15, decline=0.0095/GWd/t; k-inf at 0/5/E_bo/20/35 GWd/t = 1.150 / 1.102 / 1.150 / 0.960 / 0.817
+
+== Base pattern (12 fresh scattered on a checkerboard at mid radius) ==
+  L_efpd=548.359, mflcpr=1.059, maprat=1.133, rpf_max=2.072, sdm=0.004, cost=13.700, cv=0.957
+
+(a) Swap each thrice-burned assembly for an unused fresh A:
+  position (6, 1): L 548.4 -> 564.8 EFPD  (raises: True)
+  position (2, 6): L 548.4 -> 562.9 EFPD  (raises: True)
+  position (6, 2): L 548.4 -> 558.4 EFPD  (raises: True)
+
+(b) Same assemblies, fresh clustered in one block vs scattered:
+  block around (2.5, 2.5): RPFmax 2.072 -> 1.929, MFLCPR 1.059 -> 0.986, MAPRAT 1.133 -> 1.072  (worse: False)
+  block around (1.5, 3.5): RPFmax 2.072 -> 2.177, MFLCPR 1.059 -> 1.113, MAPRAT 1.133 -> 1.218  (worse: True)
+  block around (3.5, 1.5): RPFmax 2.072 -> 2.270, MFLCPR 1.059 -> 1.160, MAPRAT 1.133 -> 1.267  (worse: True)
+
+(c) Move fresh fuel from the interior to the periphery:
+  all 12 fresh on the outermost positions: L 548.4 -> 435.5 EFPD  (lowers: True)
+  swap fresh at (1, 1) with burned at edge (6, 2): L 548.4 -> 509.4 EFPD  (lowers: True)
+  swap fresh at (0, 2) with burned at edge (2, 6): L 548.4 -> 514.1 EFPD  (lowers: True)
+  swap fresh at (2, 0) with burned at edge (6, 1): L 548.4 -> 513.6 EFPD  (lowers: True)
+  swap fresh at (2, 2) with burned at edge (1, 6): L 548.4 -> 531.5 EFPD  (lowers: True)
+
+(d) The four most reactive (cold) assemblies in one control cell vs spread over four cells:
+  top-4 cold k-inf assemblies: once A E=12.3, once A E=10.0, once A E=12.8, once A E=13.0
+  cell 0 (mean radius 1.5 nodes): SDM spread -0.0091 -> clustered -0.0674 dk (worse when clustered: True)
+  cell 5 (mean radius 4.3 nodes): SDM spread -0.0044 -> clustered -0.0054 dk (worse when clustered: True)
+
+Summary: (a) PASS, (b) FAIL, (c) PASS, (d) PASS
+exit: 0  (1 s)
+
+$ python3 calcs/s3b_cluster_diagnosis.py
+Shipped control setting: {'enabled': True, 'mode': 'sequence', 'ceiling_width': 0.4, 'k_crit': 1.0, 'rod_worth_hot_dk_inf': 0.16, 'search_tol_dk': 0.0005, 'max_iter': 8, 'x_guess': 1.5, 'pc': True}
+
+(1) The checker's three pairs, shipped rodded model:
+  pair 1 clustered: peak RPF 2.307 at state 5, node (1, 1) (fresh); MFLCPR 1.179, MAPRAT 1.384; rod position by state [2.9, 2.2, 1.55, 0.99, 0.26, 0.0, 0.0, 0.0]; L 431 EFPD
+  pair 2 clustered: peak RPF 2.073 at state 5, node (0, 0) (once); MFLCPR 1.060, MAPRAT 1.248; rod position by state [2.85, 2.21, 1.69, 1.13, 0.18, 0.0, 0.0, 0.0]; L 416 EFPD
+  pair 3 clustered: peak RPF 2.275 at state 4, node (0, 0) (once); MFLCPR 1.163, MAPRAT 1.328; rod position by state [2.93, 2.28, 1.61, 0.7, 0.0, 0.0, 0.0, 0.0]; L 381 EFPD
+  pair 1 scattered: peak RPF 2.215 at state 4, node (0, 2) (fresh); MFLCPR 1.132, MAPRAT 1.327; rod position by state [2.89, 2.28, 1.67, 1.05, 0.19, 0.0, 0.0, 0.0]; L 419 EFPD
+  pair 2 scattered: peak RPF 2.053 at state 5, node (0, 0) (once); MFLCPR 1.049, MAPRAT 1.238; rod position by state [2.79, 2.23, 1.66, 1.06, 0.14, 0.0, 0.0, 0.0]; L 411 EFPD
+  pair 3 scattered: peak RPF 2.257 at state 4, node (0, 0) (once); MFLCPR 1.154, MAPRAT 1.320; rod position by state [2.92, 2.24, 1.4, 0.66, 0.0, 0.0, 0.0, 0.0]; L 378 EFPD
+  clustered worse in all three: [True, True, True]
+
+(2) Clustered worse in max RPF, MFLCPR and MAPRAT (all three), by pattern family:
+  setting                                   checker 3   my r1 3   own 12-fresh 3   checker-style 60   wide 150 (low/random/high)
+  rods out (round-1 model)                  0/3 nnn    0/3       3/3 YYY          22/60              90/150 (14/38/38)
+  shipped (sequence, W 0.16, pred.-corr.)   3/3 YYY    3/3       2/3 nYY          29/60              91/150 (26/29/36)
+  sequence, W 0.16, no pred.-corr.          3/3 YYY    3/3       0/3 nnn          25/60              93/150 (25/32/36)
+  sequence, W 0.12, pred.-corr.             0/3 nnn    0/3       2/3 nYY          24/60              90/150 (24/30/36)
+  sequence, W 0.20, pred.-corr.             3/3 YYY    3/3       2/3 nYY          31/60              87/150 (25/26/36)
+  ceiling 0.5, W 0.16, pred.-corr.          1/3 Ynn    2/3       2/3 nYY          21/60              96/150 (24/35/37)
+
+(3) Where the cycle peak sits for 500 random patterns (states up to the target):
+  rods out (round-1 model)                  peak at BOC 36.0% (on once-burned fuel at BOC 25.0%); median peak RPF 2.053; peak state counts [180, 6, 141, 138, 24, 10, 1, 0]
+  shipped (sequence, W 0.16, pred.-corr.)   peak at BOC 6.8% (on once-burned fuel at BOC 4.8%); median peak RPF 2.053; peak state counts [34, 9, 18, 52, 88, 201, 91, 7]
+  sequence, W 0.16, no pred.-corr.          peak at BOC 4.8% (on once-burned fuel at BOC 3.4%); median peak RPF 2.143; peak state counts [24, 7, 14, 33, 80, 216, 113, 13]
+  sequence, W 0.12, pred.-corr.             peak at BOC 5.4% (on once-burned fuel at BOC 4.2%); median peak RPF 1.975; peak state counts [27, 7, 20, 48, 102, 209, 83, 4]
+  sequence, W 0.20, pred.-corr.             peak at BOC 8.8% (on once-burned fuel at BOC 5.6%); median peak RPF 2.086; peak state counts [44, 13, 22, 46, 76, 198, 92, 9]
+  ceiling 0.5, W 0.16, pred.-corr.          peak at BOC 1.8% (on once-burned fuel at BOC 1.2%); median peak RPF 1.897; peak state counts [9, 1, 3, 19, 107, 262, 95, 4]
+exit: 0  (4 s)
+
+$ python3 calcs/s1_timing.py
+SSGA on BWR-cost, seed 0: 15.72 s  (best c = 0.0 EFPD, cheapest acceptable cost = 22.80 M$)
+SSGA on BWR-cost, seed 1: 16.94 s  (best c = 47.4 EFPD, cheapest acceptable cost = inf M$)
+SSGA on BWR-cost, seed 2: 15.34 s  (best c = 0.1 EFPD, cheapest acceptable cost = 21.10 M$)
+max 16.94 s; limit 60 s; pass: True
+exit: 0  (48 s)
+
+$ python3 calcs/s4_s5_constraints_and_conflict.py
+(1) 2000 random patterns: share violating MFLCPR 65.2%, MAPLHGR 83.5%, peaking 80.4%, cold SDM 61.6%; at least one: 91.7%
+    feasible random patterns: 166, of which meeting the target (620 EFPD): 0
+
+(2) All ten algorithms on BWR-cost, seed 0 (pop 100, 200 generations):
+    GA-plain     best c = 0.0 EFPD, feasible with c = 0: True, cheapest acceptable cost = 21.10 M$
+    GA           best c = 0.0 EFPD, feasible with c = 0: True, cheapest acceptable cost = 23.50 M$
+    Lex          best c = 0.0 EFPD, feasible with c = 0: True, cheapest acceptable cost = 22.65 M$
+    EpsLex       best c = 0.0 EFPD, feasible with c = 0: True, cheapest acceptable cost = 21.95 M$
+    FeasFirst    best c = 0.0 EFPD, feasible with c = 0: True, cheapest acceptable cost = 22.40 M$
+    Weighted     best c = 0.0 EFPD, feasible with c = 0: True, cheapest acceptable cost = 22.40 M$
+    NSGA-II      best c = 5.0 EFPD, feasible with c = 0: False, cheapest acceptable cost = inf M$
+    SSGA         best c = 0.0 EFPD, feasible with c = 0: True, cheapest acceptable cost = 22.80 M$
+    SSGA-anneal  best c = 0.0 EFPD, feasible with c = 0: True, cheapest acceptable cost = 23.05 M$
+    SSGA-2sex    best c = 0.0 EFPD, feasible with c = 0: True, cheapest acceptable cost = 21.95 M$
+
+(3) Cost-only search (GA, constraints kept, cycle length ignored), seeds 0-2:
+    seed 0: cheapest feasible cost 10.00 M$ (9 fresh), cycle length 331.1 EFPD (target 620)
+    seed 1: cheapest feasible cost 7.60 M$ (7 fresh), cycle length 217.7 EFPD (target 620)
+    seed 2: cheapest feasible cost 11.75 M$ (10 fresh), cycle length 408.1 EFPD (target 620)
+
+(4) Pooled feasible patterns: 1294 (from 3300 evaluated).
+    non-dominated (cycle length max, cost min): 24 distinct points
+    non-dominated (shortfall min, cost min):    22 distinct points
+    cheapest feasible pattern: cost 7.60 M$, cycle length 227.7 EFPD, meets the target: False
+    front (cycle length EFPD, cost M$): (228, 7.60); (234, 8.90); (340, 10.00); (378, 11.10); (392, 11.30); (417, 11.75); (425, 12.20); (430, 12.40); (442, 13.50); (513, 14.30); (522, 15.40); (533, 15.60); (550, 17.40); (553, 18.25); (575, 18.50); (575, 18.70); (579, 19.35); (587, 19.60); (601, 19.80); (614, 20.65); (615, 21.10); (624, 21.95); (624, 23.05); (634, 23.25)
+exit: 0  (186 s)
+
+$ python3 src/run_bwr_benchmark.py run --seeds 20 --problems BWR-cost BWR-margin --out out/bench/raw.json.gz
+wrote 400 runs to out/bench/raw.json.gz
+exit: 0  (1440 s)
+
+$ python3 src/run_bwr_benchmark.py analyze --raw out/bench/raw.json.gz --out out/bench
+# Benchmark results
+
+Runs per configuration: 20 (seeds 0 to 19).  Values are medians over runs.  "Acceptable" is the share of runs whose final population holds at least one solution with c <= c_star + tol.  A dash means fewer than half of the runs found an acceptable solution.
+
+## BWR-cost
+
+| Algorithm | best c | acceptable runs | best s (acceptable) | best s (within tol of own best c) | hypervolume | diversity |
+|---|---|---|---|---|---|---|
+| GA-plain | 0 | 65% | 23.800 | 22.575 | 0.2524 | 0.1605 |
+| GA | 0 | 70% | 24.025 | 22.400 | 0.2499 | 0.1487 |
+| Lex | 0 | 70% | 23.925 | 22.200 | 0.2499 | 0.1231 |
+| EpsLex | 0.6553 | 60% | 23.275 | 21.950 | 0.2683 | 0.1517 |
+| FeasFirst | 0 | 70% | 23.250 | 22.175 | 0.2551 | 0.1309 |
+| Weighted | 0.6771 | 65% | 23.900 | 22.525 | 0.2499 | 0.1497 |
+| NSGA-II | 29.039 | 10% | — | 20.750 | 0.3350 | 2.245 |
+| SSGA | 0.0534 | 60% | 23.700 | 21.975 | 0.2393 | 0.1566 |
+| SSGA-anneal | 10.586 | 40% | — | 21.950 | 0.2390 | 0.1390 |
+| SSGA-2sex | 0 | 60% | 23.575 | 22.500 | 0.2524 | 0.1289 |
+
+## BWR-margin
+
+| Algorithm | best c | acceptable runs | best s (acceptable) | best s (within tol of own best c) | hypervolume | diversity |
+|---|---|---|---|---|---|---|
+| GA-plain | 0 | 65% | 0.9790 | 0.9790 | 0.1565 | 0.1605 |
+| GA | 0 | 70% | 0.9843 | 0.9791 | 0.1814 | 0.1487 |
+| Lex | 0 | 70% | 0.9802 | 0.9741 | 0.2058 | 0.1516 |
+| EpsLex | 0 | 60% | 0.9574 | 0.9384 | 0.2158 | 0.1609 |
+| FeasFirst | 0 | 70% | 0.9480 | 0.9389 | 0.2459 | 0.1712 |
+| Weighted | 3.153 | 55% | 0.9955 | 0.9784 | 0.2143 | 0.1388 |
+| NSGA-II | 0 | 65% | 0.9408 | 0.9396 | 0.5477 | 1.413 |
+| SSGA | 0 | 80% | 0.9749 | 0.9735 | 0.2516 | 0.1657 |
+| SSGA-anneal | 0 | 65% | 0.9793 | 0.9744 | 0.2727 | 0.1464 |
+| SSGA-2sex | 0 | 70% | 0.9800 | 0.9768 | 0.2200 | 0.1534 |
+
+# Significance tests
+
+Two-sided Mann-Whitney U tests of each SSGA variant against each baseline, Holm-corrected within each problem and measure.  A is the Vargha-Delaney effect size (probability the SSGA run is better; 0.5 = no difference, above 0.71 or below 0.29 is a large effect).  Runs with no acceptable solution count as the worst value for the acceptable-set measure.  Cells show A, with ▲ (SSGA significantly better), ▼ (significantly worse) or a blank (not significant at 0.05).
+
+## best critical value (`best_c`)
+
+| Problem | SSGA variant | GA-plain | GA | Lex | EpsLex | FeasFirst | Weighted | NSGA-II |
+|---|---|---|---|---|---|---|---|---|
+| BWR-cost | SSGA | 0.46 | 0.47 | 0.47 | 0.53 | 0.47 | 0.49 | 0.77▲ |
+| BWR-cost | SSGA-anneal | 0.37 | 0.39 | 0.39 | 0.43 | 0.39 | 0.37 | 0.70 |
+| BWR-cost | SSGA-2sex | 0.48 | 0.51 | 0.51 | 0.54 | 0.51 | 0.51 | 0.75▲ |
+| BWR-margin | SSGA | 0.56 | 0.57 | 0.57 | 0.59 | 0.54 | 0.67 | 0.58 |
+| BWR-margin | SSGA-anneal | 0.49 | 0.50 | 0.50 | 0.52 | 0.47 | 0.59 | 0.50 |
+| BWR-margin | SSGA-2sex | 0.52 | 0.53 | 0.53 | 0.55 | 0.50 | 0.62 | 0.54 |
+
+## best nice-to-have among acceptable (`s_acc`)
+
+| Problem | SSGA variant | GA-plain | GA | Lex | EpsLex | FeasFirst | Weighted | NSGA-II |
+|---|---|---|---|---|---|---|---|---|
+| BWR-cost | SSGA | 0.51 | 0.51 | 0.49 | 0.47 | 0.45 | 0.54 | 0.72▲ |
+| BWR-cost | SSGA-anneal | 0.37 | 0.36 | 0.34 | 0.37 | 0.34 | 0.39 | 0.63 |
+| BWR-cost | SSGA-2sex | 0.48 | 0.49 | 0.46 | 0.44 | 0.42 | 0.51 | 0.72▲ |
+| BWR-margin | SSGA | 0.61 | 0.62 | 0.51 | 0.46 | 0.41 | 0.55 | 0.40 |
+| BWR-margin | SSGA-anneal | 0.56 | 0.58 | 0.47 | 0.42 | 0.36 | 0.50 | 0.36 |
+| BWR-margin | SSGA-2sex | 0.53 | 0.55 | 0.45 | 0.41 | 0.34 | 0.49 | 0.35 |
+
+## best nice-to-have within tol of run's best (`s_rel`)
+
+| Problem | SSGA variant | GA-plain | GA | Lex | EpsLex | FeasFirst | Weighted | NSGA-II |
+|---|---|---|---|---|---|---|---|---|
+| BWR-cost | SSGA | 0.57 | 0.60 | 0.57 | 0.44 | 0.53 | 0.58 | 0.30 |
+| BWR-cost | SSGA-anneal | 0.58 | 0.61 | 0.57 | 0.44 | 0.54 | 0.59 | 0.31 |
+| BWR-cost | SSGA-2sex | 0.51 | 0.54 | 0.49 | 0.36 | 0.45 | 0.51 | 0.28 |
+| BWR-margin | SSGA | 0.65 | 0.64 | 0.51 | 0.34 | 0.38 | 0.56 | 0.25 |
+| BWR-margin | SSGA-anneal | 0.60 | 0.58 | 0.45 | 0.32 | 0.33 | 0.52 | 0.23▼ |
+| BWR-margin | SSGA-2sex | 0.54 | 0.54 | 0.41 | 0.25▼ | 0.29 | 0.48 | 0.17▼ |
+
+## hypervolume (`hv`)
+
+| Problem | SSGA variant | GA-plain | GA | Lex | EpsLex | FeasFirst | Weighted | NSGA-II |
+|---|---|---|---|---|---|---|---|---|
+| BWR-cost | SSGA | 0.50 | 0.52 | 0.50 | 0.45 | 0.47 | 0.49 | 0.10▼ |
+| BWR-cost | SSGA-anneal | 0.47 | 0.52 | 0.50 | 0.41 | 0.44 | 0.46 | 0.10▼ |
+| BWR-cost | SSGA-2sex | 0.51 | 0.55 | 0.51 | 0.44 | 0.46 | 0.52 | 0.08▼ |
+| BWR-margin | SSGA | 0.69 | 0.66 | 0.57 | 0.48 | 0.55 | 0.58 | 0.03▼ |
+| BWR-margin | SSGA-anneal | 0.65 | 0.64 | 0.56 | 0.50 | 0.54 | 0.55 | 0.04▼ |
+| BWR-margin | SSGA-2sex | 0.65 | 0.59 | 0.53 | 0.45 | 0.49 | 0.56 | 0.03▼ |
+
+exit: 0  (1 s)
+
+ALLDONE

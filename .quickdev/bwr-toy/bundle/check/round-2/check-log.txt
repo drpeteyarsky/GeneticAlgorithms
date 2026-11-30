@@ -1,0 +1,547 @@
+Commands ran in rerun/round-2/, a copy of bundle/; paths are relative to that folder.
+
+Checker plan, check round 2. Written before the rerun copy was made.
+I planned these checks afresh from the success test and constraints in mission.md as it stands now
+(S1 reworded to a nominal 20,000-evaluation budget, 19,100 actual; S3 kept as written).
+Each check names the one success-test item (with its class) or the one constraint it tests, and its pass condition.
+My probe scripts live in check/round-2/ (copied into the copy's check/round-2/ to run).
+"Model" means src/bwr_toy.py with data/bwr_toy_data.json, as rerun in the copy. "Target" means the model's
+target cycle length (cycle.target_EFPD in data/bwr_toy_data.json).
+
+R0 | Rerun | (verdict input) | Every README section 2 install command and section 3 command runs in the fresh copy with exit code 0, with no step that the README does not give.
+
+C1 | S1 | core | My timing script runs ssga.run(BWR-cost, "SSGA", seed) with no pop/gens arguments (the harness defaults), for seeds 5, 6, 7, pinned to one CPU core (taskset -c 0) with OMP/OpenBLAS/MKL threads set to 1, after the README rerun has finished (no other load from me). It counts evaluations through a wrapper of the problem function, and prints the default pop and gens of ssga.run. Pass: defaults are pop 100 and gens 200, every run takes <= 60 s wall clock, and every run makes exactly 19,100 evaluations (the nominal 20,000 budget with 5 elites kept, as S1 states).
+
+C2a | S2 | core | BWR-cost and BWR-margin are instances of the vendored ssga.Problem; Problem.evaluate on a (7, 64) key array returns a tuple of three arrays (c, s, cv), each of shape (7,), finite, with c >= 0 and cv >= 0. Pass: all hold for both.
+C2b | S2 | core | My script runs every algorithm in ssga.ALGORITHMS on BWR-cost via ssga.run at the defaults, seed 3. Pass: there are exactly ten names and all ten return without an exception.
+C2c | S2 | core | SHA-256 of src/ssga/algorithms.py, src/ssga/operators.py and src/ssga/metrics.py in the copy, before my probes and after all of them, equal the hashes of the repository originals listed in mission.md. Pass: all equal.
+
+C3a | S3 (a) | core | Thrice-burned to fresh swap. 5 base patterns (seeded random loadings, seed 2026) each with a thrice-burned assembly fixed at an interior and at a mid-radius position and 4 fresh assemblies left unloaded; I replace each of the two thrice-burned assemblies by an unloaded fresh one in the same position, one swap at a time: 10 cases. Pass: cycle length (L_efpd) rises in all 10.
+C3b-1 | S3 (b) | core | Clustered vs scattered fresh fuel, my round-1 construction repeated exactly: 3 sets of 4 fresh assemblies; cluster = one 2 x 2 block of adjacent nodes at blocks (1,1), (2,2), (3,1); scattered = 4 pairwise non-adjacent positions outside the block with radii nearest the block's mean radius; the other 35 positions filled centre-outward with the 35 lowest-exposure burned assemblies, identical in both. Pass: in all 3 pairs the clustered pattern has higher rpf_max, higher mflcpr and higher maprat.
+C3b-2 | S3 (b) | core | Clustered vs scattered, new pairs: 3 pairs built as in C3b-1 but with blocks at (0,2), (2,0), (1,3), new fresh sets (seed 314, 4 fresh drawn at random per pair), and a burned background of 35 assemblies drawn at random (seed 315) from all burned batches, filled centre-outward in random order, identical in both patterns of a pair. Pass: in all 3 pairs the clustered pattern has higher rpf_max, mflcpr and maprat.
+C3b-3 | S3 (b) | core | Clustered vs scattered, larger cluster: 2 pairs with 8 fresh assemblies, cluster = a 2 x 4 block of adjacent nodes (rows 0-1, columns 1-4; and rows 1-4, columns 2-3 as a 4 x 2 block), scattered = 8 pairwise non-adjacent positions outside the block nearest its mean radius, C3b-1's background. Pass: in both pairs the clustered pattern has higher rpf_max, mflcpr and maprat.
+C3c | S3 (c) | core | Interior vs periphery. For 4, 8 and 12 fresh assemblies, the same loaded set with the fresh at the most central positions vs at the outermost positions, the lowest-exposure burned filling the rest centre-outward; plus 2 cases (8 fresh) with a random burned background (seed 316). 5 cases. Pass: cycle length is lower with the fresh fuel on the periphery in all 5.
+C3d | S3 (d) | core | Reactive assemblies in one control cell vs spread. The 4 candidates with the highest BOC cold k-inf (model's kinf_cold), in control cells (0,0), (1,1) and (0,1) (2 x 2 node cells), vs one in each of the 4 nearest cells at the nearest radius, same loaded set (other positions from a seeded permutation, seed 99). 3 cases. Pass: cold SDM is lower with all 4 in one cell in all 3.
+C3e | S3 | core | The README's calcs/s3_trends.py (the Builder's hand-built patterns, run by me in the rerun) prints "Summary: (a) PASS, (b) PASS, (c) PASS, (d) PASS". Pass: that line is in my rerun output.
+
+C3b-a | S3b (a) | core | Hot k-inf of each fuel type on a 0 to 60 GWd/t grid (step 0.25). Pass: each poisoned type (E_bo > 0) is linear on [0, E_bo] and on [E_bo, 60] (max |second difference| < 1e-9 per segment), the slope changes at E_bo, the maximum is at E_bo, the early segment is below k_peak, the late slope is negative; each unpoisoned type is one falling straight line; both kinds exist; burned inventory BOC k-inf equals kinf_two_mode at its exposure.
+C3b-b1 | S3b (b) | core | My own one-group 5-point finite-difference eigen-solver (dense generalized eigenproblem, scipy), from the README's node balance and parameters, against solve_core: 3 random k-inf maps on the quarter mask (hot parameters) and 1 on a 9 x 9 square with no symmetry and vacuum boundary. Pass: |dk| < 1e-6 and max |dflux| (mean-1) < 1e-5 in all 4.
+C3b-b2 | S3b (b) | core | For 5 random patterns (seed 5), BOC all-rods-out hot k-eff (keff[:,0]) and rpf_boc from evaluate_patterns agree with solve_core on the same k-inf map within 1e-4 and 1e-3. Pass: all 5 agree.
+C3b-b4 | S3b (b) | core | The rodded solve is the same nodal solve. For 5 random patterns (seed 6), at BOC I call the model's critical search to get the node rod fractions f, build the rodded k-inf map kin - W f, and solve it with solve_core. Pass: solve_core's k-eff equals the evaluate_patterns keff_rod[:,0] within 1e-4 and its power equals rpf_states[:,0] within 1e-3, for all 5.
+C3b-b3 | S3b (b) | core | README states D, Sigma_a, node width and the boundary condition, and they match data/bwr_toy_data.json and the model attributes. Pass: all four stated and matching.
+C3b-c1 | S3b (c) | core | solve_core with uniform k-inf 1.10 and 0.95, albedo 1, on the quarter mask with mirror planes and on an 8 x 8 square with symmetry "none". Pass: |keff - kinf| <= 1e-6 and max |flux - 1| <= 1e-6 in all 4.
+C3b-c2 | S3b (c) | core | solve_core with uniform k-inf 1.10: quarter mask with albedo 0 and with 0.85; 9 x 9 square, no symmetry, albedo 0. Pass: keff < 1.10 in all 3, the flux maximum is at the centre node ((0,0) for the quarter, (4,4) for the square) and the flux falls monotonically from centre to edge along the centre row.
+
+C4a | S4 | core | 2,000 random patterns (uniform keys, seed 2468), decoded as the GA does. Pass: the share violating at least one of MFLCPR, MAPLHGR, peaking, SDM lies in 5% to 95%.
+C4b | S4 | core | Among the final populations of my C2b runs and my C5 extra runs, some algorithm's pattern has cv = 0 and c = 0; I re-evaluate it directly with evaluate_patterns. Pass: at least one such pattern, confirmed by re-evaluation (cv == 0 and shortfall == 0).
+
+C5a | S5 | core | Pool: my C4a sample, the final populations of my C2b runs, and GA and NSGA-II runs on BWR-cost seeds 10-12; feasible = cv == 0 on direct re-evaluation. Pass: the non-dominated set of (cycle length max, fresh-fuel cost min) holds at least 5 distinct points.
+C5b | S5 | core | In the same pool, the cheapest feasible pattern (lowest cost; ties broken by longest cycle) does not meet the target. Pass: its cycle length < target.
+
+C6 | S6 | core | The README benchmark step in my rerun gives raw output with, for each of BWR-cost and BWR-margin, all ten algorithms with at least 10 distinct seeds each, and out/bench/results.md holds a Markdown results table naming all ten algorithms. Pass: all hold.
+
+C7 | S7 | secondary | BWR-margin (s = worst thermal-limit ratio) runs through ssga.run for SSGA and GA (seed 4, defaults) without error and appears in my rerun's results table; its s values lie in 0.5 to 2 (a ratio, not a cost). Pass: all hold.
+C8 | S8 | secondary | From my own reading of src/bwr_toy.py (now with the control-rod search and predictor-corrector depletion), I list the physics simplifications relative to a real core simulator. Pass: each one on my list is written down in the README (simplifications list or model description).
+C9 | S9 | secondary | report.md states how SSGA compared with the plain GA and the baselines on best cycle-length shortfall, acceptable-solution rate and nice-to-have among acceptable solutions; the numbers it states for SSGA and GA on BWR-cost (acceptable share, median best c, cheapest acceptable cost) match my rerun's out/bench/results.md at the stated precision. Pass: all three measures stated and the checked numbers match.
+
+K1 | Constraint: Python with numpy (scipy/matplotlib if useful) | constraint | src/requirements.txt names only numpy, scipy, matplotlib, pytest, and no other third-party import appears in src/ or calcs/. Pass: true.
+K2 | Constraint: do not change the SSGA or baselines; reuse them | constraint | SHA-256 of the five src/ssga/*.py files and the two src/benchmarks/*.py scripts equal the repository originals. Pass: all equal.
+K3 | Constraint: results reproducible by seed | constraint | (i) Two ssga.run calls of SSGA on BWR-cost, seed 9, give identical final (c, s, cv); (ii) my rerun's out/bench/results.md is identical to the Builder's out/bench/results.md (a saved copy in check/round-2/). Pass: both hold.
+K4 | Constraint: physics flavor plausible; simplifications stated | constraint | Fresh hot k-inf (k0 and k_peak) in 1.0 to 1.35; M^2 = D/Sigma_a in 30 to 150 cm^2 hot and cold; node width 14 to 16 cm; BOC hot ARO k-eff of my C2b final-population patterns in 0.98 to 1.15; hot rod worth per node 0.05 to 0.30 dk-inf. Pass: all hold.
+
+User originals: recompute SHA-256 of the five files listed in mission.md and compare (logged; not a success-test item).
+Uncheckable items: none. Every item becomes a check above.
+
+==================== Log ====================
+Set-up: after plan.txt existed, I made the copy from .quickdev/bwr-toy/ with mkdir -p rerun, then cp -a bundle rerun/round-2 (the target did not exist).
+Clean the copy (from the copy's root):
+$ rm -r out check/round-2
+(exit 0)
+
+-- User originals --
+/home/user/ga/ssga/__init__.py mission=7bd1c04ee98b126694f95aeda972fecdc570837cacad4f20206e5b2a689ac46c now=7bd1c04ee98b126694f95aeda972fecdc570837cacad4f20206e5b2a689ac46c match=yes
+/home/user/ga/ssga/algorithms.py mission=af75403681ce4032f29ff0436786be15791fa0363220899243172fe745cf2d9e now=af75403681ce4032f29ff0436786be15791fa0363220899243172fe745cf2d9e match=yes
+/home/user/ga/ssga/metrics.py mission=8f5f48b47c82d3b08518e837206dc5c97361aac6f3125d83e80c24cf389e44c0 now=8f5f48b47c82d3b08518e837206dc5c97361aac6f3125d83e80c24cf389e44c0 match=yes
+/home/user/ga/ssga/operators.py mission=79a3648505b9614b41e0e076840d0d4959cb509532c701003849632bfd701934 now=79a3648505b9614b41e0e076840d0d4959cb509532c701003849632bfd701934 match=yes
+/home/user/ga/ssga/problems.py mission=3b59366d830c3f7392ea89c6b28734d83c185f03e2764ec7d1059734f8012011 now=3b59366d830c3f7392ea89c6b28734d83c185f03e2764ec7d1059734f8012011 match=yes
+Set-up: I wrote check/round-2/rerun_readme.sh (runs each README command and logs it with its exit code) and ran it from the copy's root; the lines below are its output.
+-- Rerun from README alone (section 2, then section 3) --
+$ python3 -m pip install -r src/requirements.txt
+Requirement already satisfied: numpy==2.5.3 in /usr/local/lib/python3.13/site-packages (from -r src/requirements.txt (line 1)) (2.5.3)
+Requirement already satisfied: scipy==1.18.1 in /usr/local/lib/python3.13/site-packages (from -r src/requirements.txt (line 2)) (1.18.1)
+Requirement already satisfied: matplotlib==3.11.2 in /usr/local/lib/python3.13/site-packages (from -r src/requirements.txt (line 3)) (3.11.2)
+Requirement already satisfied: pytest==9.1.1 in /usr/local/lib/python3.13/site-packages (from -r src/requirements.txt (line 4)) (9.1.1)
+Requirement already satisfied: contourpy>=1.0.1 in /usr/local/lib/python3.13/site-packages (from matplotlib==3.11.2->-r src/requirements.txt (line 3)) (1.4.0)
+Requirement already satisfied: cycler>=0.10 in /usr/local/lib/python3.13/site-packages (from matplotlib==3.11.2->-r src/requirements.txt (line 3)) (0.12.1)
+Requirement already satisfied: fonttools>=4.28.2 in /usr/local/lib/python3.13/site-packages (from matplotlib==3.11.2->-r src/requirements.txt (line 3)) (4.69.1)
+Requirement already satisfied: kiwisolver>=1.3.1 in /usr/local/lib/python3.13/site-packages (from matplotlib==3.11.2->-r src/requirements.txt (line 3)) (1.5.1)
+Requirement already satisfied: packaging>=20.0 in /usr/local/lib/python3.13/site-packages (from matplotlib==3.11.2->-r src/requirements.txt (line 3)) (26.3)
+Requirement already satisfied: pillow>=9 in /usr/local/lib/python3.13/site-packages (from matplotlib==3.11.2->-r src/requirements.txt (line 3)) (13.0.0.post1)
+Requirement already satisfied: pyparsing>=3 in /usr/lib/python3/dist-packages (from matplotlib==3.11.2->-r src/requirements.txt (line 3)) (3.1.1)
+Requirement already satisfied: python-dateutil>=2.7 in /root/.local/lib/python3.13/site-packages (from matplotlib==3.11.2->-r src/requirements.txt (line 3)) (2.9.0.post0)
+Requirement already satisfied: iniconfig>=1.0.1 in /usr/local/lib/python3.13/site-packages (from pytest==9.1.1->-r src/requirements.txt (line 4)) (2.3.0)
+Requirement already satisfied: pluggy<2,>=1.5 in /usr/local/lib/python3.13/site-packages (from pytest==9.1.1->-r src/requirements.txt (line 4)) (1.6.0)
+Requirement already satisfied: pygments>=2.7.2 in /usr/local/lib/python3.13/site-packages (from pytest==9.1.1->-r src/requirements.txt (line 4)) (2.21.0)
+Requirement already satisfied: six>=1.5 in /root/.local/lib/python3.13/site-packages (from python-dateutil>=2.7->matplotlib==3.11.2->-r src/requirements.txt (line 3)) (1.17.0)
+WARNING: Running pip as the 'root' user can result in broken permissions and conflicting behaviour with the system package manager. It is recommended to use a virtual environment instead: https://pip.pypa.io/warnings/venv
+(exit 0, 2 s)
+$ python3 calcs/make_data.py
+wrote /home/user/ga/.quickdev/bwr-toy/rerun/round-2/data/bwr_toy_data.json with 64 candidate assemblies
+(exit 0, 0 s)
+$ python3 -m pytest -q src/test_bwr_toy.py
+...........                                                              [100%]
+11 passed in 0.27s
+(exit 0, 1 s)
+$ python3 calcs/s3_trends.py
+== Solver sanity (one-group 2D nodal diffusion) ==
+hot: D = 1.3 cm, Sigma_a = 0.013 /cm, M^2 = 100.0 cm^2, node width h = 15.24 cm, outer albedo = 0.85, symmetry planes reflective
+cold: D = 1.1 cm, Sigma_a = 0.0156 /cm, M^2 = 70.5 cm^2, node width h = 15.24 cm, outer albedo = 0.85, symmetry planes reflective
+  case=uniform kinf=0.95, all reflective, keff=0.95, err=1.11e-16, flux_dev=4.44e-16
+  case=uniform kinf=0.95, outer albedo=0.0, keff=0.906, err=0.044, flux_centre=2.22, flux_edge_min=0.146, peak_at_centre=True
+  case=uniform kinf=0.95, outer albedo=0.85, keff=0.92, err=0.0296, flux_centre=1.65, flux_edge_min=0.473, peak_at_centre=True
+  case=uniform kinf=1.1, all reflective, keff=1.1, err=4.44e-16, flux_dev=8.88e-16
+  case=uniform kinf=1.1, outer albedo=0.0, keff=1.05, err=0.0509, flux_centre=2.22, flux_edge_min=0.146, peak_at_centre=True
+  case=uniform kinf=1.1, outer albedo=0.85, keff=1.07, err=0.0343, flux_centre=1.65, flux_edge_min=0.473, peak_at_centre=True
+
+== Two-mode linear reactivity model (hot k-inf) ==
+  A (4.2 wt% U-235, 8 Gd rods): k0=1.06, poison burnout E_bo=11.0 GWd/t, peak=1.2, decline=0.0085/GWd/t; k-inf at 0/5/E_bo/20/35 GWd/t = 1.060 / 1.124 / 1.200 / 1.123 / 0.996
+  B (3.6 wt% U-235, 5 Gd rods): k0=1.09, poison burnout E_bo=8.0 GWd/t, peak=1.165, decline=0.009/GWd/t; k-inf at 0/5/E_bo/20/35 GWd/t = 1.090 / 1.137 / 1.165 / 1.057 / 0.922
+  C (3.2 wt% U-235, no Gd): k0=1.15, poison burnout E_bo=0.0 GWd/t, peak=1.15, decline=0.0095/GWd/t; k-inf at 0/5/E_bo/20/35 GWd/t = 1.150 / 1.102 / 1.150 / 0.960 / 0.817
+
+== Base pattern (12 fresh scattered on a checkerboard at mid radius) ==
+  L_efpd=548.359, mflcpr=1.059, maprat=1.133, rpf_max=2.072, sdm=0.004, cost=13.700, cv=0.957
+
+(a) Swap each thrice-burned assembly for an unused fresh A:
+  position (6, 1): L 548.4 -> 564.8 EFPD  (raises: True)
+  position (2, 6): L 548.4 -> 562.9 EFPD  (raises: True)
+  position (6, 2): L 548.4 -> 558.4 EFPD  (raises: True)
+
+(b) Same assemblies, fresh clustered in one block vs scattered:
+  block around (2.5, 2.5): RPFmax 2.072 -> 1.929, MFLCPR 1.059 -> 0.986, MAPRAT 1.133 -> 1.072  (worse: False)
+  block around (1.5, 3.5): RPFmax 2.072 -> 2.177, MFLCPR 1.059 -> 1.113, MAPRAT 1.133 -> 1.218  (worse: True)
+  block around (3.5, 1.5): RPFmax 2.072 -> 2.270, MFLCPR 1.059 -> 1.160, MAPRAT 1.133 -> 1.267  (worse: True)
+
+(c) Move fresh fuel from the interior to the periphery:
+  all 12 fresh on the outermost positions: L 548.4 -> 435.5 EFPD  (lowers: True)
+  swap fresh at (1, 1) with burned at edge (6, 2): L 548.4 -> 509.4 EFPD  (lowers: True)
+  swap fresh at (0, 2) with burned at edge (2, 6): L 548.4 -> 514.1 EFPD  (lowers: True)
+  swap fresh at (2, 0) with burned at edge (6, 1): L 548.4 -> 513.6 EFPD  (lowers: True)
+  swap fresh at (2, 2) with burned at edge (1, 6): L 548.4 -> 531.5 EFPD  (lowers: True)
+
+(d) The four most reactive (cold) assemblies in one control cell vs spread over four cells:
+  top-4 cold k-inf assemblies: once A E=12.3, once A E=10.0, once A E=12.8, once A E=13.0
+  cell 0 (mean radius 1.5 nodes): SDM spread -0.0091 -> clustered -0.0674 dk (worse when clustered: True)
+  cell 5 (mean radius 4.3 nodes): SDM spread -0.0044 -> clustered -0.0054 dk (worse when clustered: True)
+
+Summary: (a) PASS, (b) FAIL, (c) PASS, (d) PASS
+(exit 0, 0 s)
+$ python3 calcs/s3b_cluster_diagnosis.py
+Shipped control setting: {'enabled': True, 'mode': 'sequence', 'ceiling_width': 0.4, 'k_crit': 1.0, 'rod_worth_hot_dk_inf': 0.16, 'search_tol_dk': 0.0005, 'max_iter': 8, 'x_guess': 1.5, 'pc': True}
+
+(1) The checker's three pairs, shipped rodded model:
+  pair 1 clustered: peak RPF 2.307 at state 5, node (1, 1) (fresh); MFLCPR 1.179, MAPRAT 1.384; rod position by state [2.9, 2.2, 1.55, 0.99, 0.26, 0.0, 0.0, 0.0]; L 431 EFPD
+  pair 2 clustered: peak RPF 2.073 at state 5, node (0, 0) (once); MFLCPR 1.060, MAPRAT 1.248; rod position by state [2.85, 2.21, 1.69, 1.13, 0.18, 0.0, 0.0, 0.0]; L 416 EFPD
+  pair 3 clustered: peak RPF 2.275 at state 4, node (0, 0) (once); MFLCPR 1.163, MAPRAT 1.328; rod position by state [2.93, 2.28, 1.61, 0.7, 0.0, 0.0, 0.0, 0.0]; L 381 EFPD
+  pair 1 scattered: peak RPF 2.215 at state 4, node (0, 2) (fresh); MFLCPR 1.132, MAPRAT 1.327; rod position by state [2.89, 2.28, 1.67, 1.05, 0.19, 0.0, 0.0, 0.0]; L 419 EFPD
+  pair 2 scattered: peak RPF 2.053 at state 5, node (0, 0) (once); MFLCPR 1.049, MAPRAT 1.238; rod position by state [2.79, 2.23, 1.66, 1.06, 0.14, 0.0, 0.0, 0.0]; L 411 EFPD
+  pair 3 scattered: peak RPF 2.257 at state 4, node (0, 0) (once); MFLCPR 1.154, MAPRAT 1.320; rod position by state [2.92, 2.24, 1.4, 0.66, 0.0, 0.0, 0.0, 0.0]; L 378 EFPD
+  clustered worse in all three: [True, True, True]
+
+(2) Clustered worse in max RPF, MFLCPR and MAPRAT (all three), by pattern family:
+  setting                                   checker 3   my r1 3   own 12-fresh 3   checker-style 60   wide 150 (low/random/high)
+  rods out (round-1 model)                  0/3 nnn    0/3       3/3 YYY          22/60              90/150 (14/38/38)
+  shipped (sequence, W 0.16, pred.-corr.)   3/3 YYY    3/3       2/3 nYY          29/60              91/150 (26/29/36)
+  sequence, W 0.16, no pred.-corr.          3/3 YYY    3/3       0/3 nnn          25/60              93/150 (25/32/36)
+  sequence, W 0.12, pred.-corr.             0/3 nnn    0/3       2/3 nYY          24/60              90/150 (24/30/36)
+  sequence, W 0.20, pred.-corr.             3/3 YYY    3/3       2/3 nYY          31/60              87/150 (25/26/36)
+  ceiling 0.5, W 0.16, pred.-corr.          1/3 Ynn    2/3       2/3 nYY          21/60              96/150 (24/35/37)
+
+(3) Where the cycle peak sits for 500 random patterns (states up to the target):
+  rods out (round-1 model)                  peak at BOC 36.0% (on once-burned fuel at BOC 25.0%); median peak RPF 2.053; peak state counts [180, 6, 141, 138, 24, 10, 1, 0]
+  shipped (sequence, W 0.16, pred.-corr.)   peak at BOC 6.8% (on once-burned fuel at BOC 4.8%); median peak RPF 2.053; peak state counts [34, 9, 18, 52, 88, 201, 91, 7]
+  sequence, W 0.16, no pred.-corr.          peak at BOC 4.8% (on once-burned fuel at BOC 3.4%); median peak RPF 2.143; peak state counts [24, 7, 14, 33, 80, 216, 113, 13]
+  sequence, W 0.12, pred.-corr.             peak at BOC 5.4% (on once-burned fuel at BOC 4.2%); median peak RPF 1.975; peak state counts [27, 7, 20, 48, 102, 209, 83, 4]
+  sequence, W 0.20, pred.-corr.             peak at BOC 8.8% (on once-burned fuel at BOC 5.6%); median peak RPF 2.086; peak state counts [44, 13, 22, 46, 76, 198, 92, 9]
+  ceiling 0.5, W 0.16, pred.-corr.          peak at BOC 1.8% (on once-burned fuel at BOC 1.2%); median peak RPF 1.897; peak state counts [9, 1, 3, 19, 107, 262, 95, 4]
+(exit 0, 4 s)
+$ python3 calcs/s1_timing.py
+SSGA on BWR-cost, seed 0: 16.31 s  (best c = 0.0 EFPD, cheapest acceptable cost = 22.80 M$)
+SSGA on BWR-cost, seed 1: 16.36 s  (best c = 47.4 EFPD, cheapest acceptable cost = inf M$)
+SSGA on BWR-cost, seed 2: 14.75 s  (best c = 0.1 EFPD, cheapest acceptable cost = 21.10 M$)
+max 16.36 s; limit 60 s; pass: True
+(exit 0, 48 s)
+$ python3 calcs/s4_s5_constraints_and_conflict.py
+(1) 2000 random patterns: share violating MFLCPR 65.2%, MAPLHGR 83.5%, peaking 80.4%, cold SDM 61.6%; at least one: 91.7%
+    feasible random patterns: 166, of which meeting the target (620 EFPD): 0
+
+(2) All ten algorithms on BWR-cost, seed 0 (pop 100, 200 generations):
+    GA-plain     best c = 0.0 EFPD, feasible with c = 0: True, cheapest acceptable cost = 21.10 M$
+    GA           best c = 0.0 EFPD, feasible with c = 0: True, cheapest acceptable cost = 23.50 M$
+    Lex          best c = 0.0 EFPD, feasible with c = 0: True, cheapest acceptable cost = 22.65 M$
+    EpsLex       best c = 0.0 EFPD, feasible with c = 0: True, cheapest acceptable cost = 21.95 M$
+    FeasFirst    best c = 0.0 EFPD, feasible with c = 0: True, cheapest acceptable cost = 22.40 M$
+    Weighted     best c = 0.0 EFPD, feasible with c = 0: True, cheapest acceptable cost = 22.40 M$
+    NSGA-II      best c = 5.0 EFPD, feasible with c = 0: False, cheapest acceptable cost = inf M$
+    SSGA         best c = 0.0 EFPD, feasible with c = 0: True, cheapest acceptable cost = 22.80 M$
+    SSGA-anneal  best c = 0.0 EFPD, feasible with c = 0: True, cheapest acceptable cost = 23.05 M$
+    SSGA-2sex    best c = 0.0 EFPD, feasible with c = 0: True, cheapest acceptable cost = 21.95 M$
+
+(3) Cost-only search (GA, constraints kept, cycle length ignored), seeds 0-2:
+    seed 0: cheapest feasible cost 10.00 M$ (9 fresh), cycle length 331.1 EFPD (target 620)
+    seed 1: cheapest feasible cost 7.60 M$ (7 fresh), cycle length 217.7 EFPD (target 620)
+    seed 2: cheapest feasible cost 11.75 M$ (10 fresh), cycle length 408.1 EFPD (target 620)
+
+(4) Pooled feasible patterns: 1294 (from 3300 evaluated).
+    non-dominated (cycle length max, cost min): 24 distinct points
+    non-dominated (shortfall min, cost min):    22 distinct points
+    cheapest feasible pattern: cost 7.60 M$, cycle length 227.7 EFPD, meets the target: False
+    front (cycle length EFPD, cost M$): (228, 7.60); (234, 8.90); (340, 10.00); (378, 11.10); (392, 11.30); (417, 11.75); (425, 12.20); (430, 12.40); (442, 13.50); (513, 14.30); (522, 15.40); (533, 15.60); (550, 17.40); (553, 18.25); (575, 18.50); (575, 18.70); (579, 19.35); (587, 19.60); (601, 19.80); (614, 20.65); (615, 21.10); (624, 21.95); (624, 23.05); (634, 23.25)
+(exit 0, 176 s)
+$ python3 src/run_bwr_benchmark.py run --seeds 20 --problems BWR-cost BWR-margin --out out/bench/raw.json.gz
+wrote 400 runs to out/bench/raw.json.gz
+(exit 0, 1568 s)
+$ python3 src/run_bwr_benchmark.py analyze --raw out/bench/raw.json.gz --out out/bench
+# Benchmark results
+
+Runs per configuration: 20 (seeds 0 to 19).  Values are medians over runs.  "Acceptable" is the share of runs whose final population holds at least one solution with c <= c_star + tol.  A dash means fewer than half of the runs found an acceptable solution.
+
+## BWR-cost
+
+| Algorithm | best c | acceptable runs | best s (acceptable) | best s (within tol of own best c) | hypervolume | diversity |
+|---|---|---|---|---|---|---|
+| GA-plain | 0 | 65% | 23.800 | 22.575 | 0.2524 | 0.1605 |
+| GA | 0 | 70% | 24.025 | 22.400 | 0.2499 | 0.1487 |
+| Lex | 0 | 70% | 23.925 | 22.200 | 0.2499 | 0.1231 |
+| EpsLex | 0.6553 | 60% | 23.275 | 21.950 | 0.2683 | 0.1517 |
+| FeasFirst | 0 | 70% | 23.250 | 22.175 | 0.2551 | 0.1309 |
+| Weighted | 0.6771 | 65% | 23.900 | 22.525 | 0.2499 | 0.1497 |
+| NSGA-II | 29.039 | 10% | — | 20.750 | 0.3350 | 2.245 |
+| SSGA | 0.0534 | 60% | 23.700 | 21.975 | 0.2393 | 0.1566 |
+| SSGA-anneal | 10.586 | 40% | — | 21.950 | 0.2390 | 0.1390 |
+| SSGA-2sex | 0 | 60% | 23.575 | 22.500 | 0.2524 | 0.1289 |
+
+## BWR-margin
+
+| Algorithm | best c | acceptable runs | best s (acceptable) | best s (within tol of own best c) | hypervolume | diversity |
+|---|---|---|---|---|---|---|
+| GA-plain | 0 | 65% | 0.9790 | 0.9790 | 0.1565 | 0.1605 |
+| GA | 0 | 70% | 0.9843 | 0.9791 | 0.1814 | 0.1487 |
+| Lex | 0 | 70% | 0.9802 | 0.9741 | 0.2058 | 0.1516 |
+| EpsLex | 0 | 60% | 0.9574 | 0.9384 | 0.2158 | 0.1609 |
+| FeasFirst | 0 | 70% | 0.9480 | 0.9389 | 0.2459 | 0.1712 |
+| Weighted | 3.153 | 55% | 0.9955 | 0.9784 | 0.2143 | 0.1388 |
+| NSGA-II | 0 | 65% | 0.9408 | 0.9396 | 0.5477 | 1.413 |
+| SSGA | 0 | 80% | 0.9749 | 0.9735 | 0.2516 | 0.1657 |
+| SSGA-anneal | 0 | 65% | 0.9793 | 0.9744 | 0.2727 | 0.1464 |
+| SSGA-2sex | 0 | 70% | 0.9800 | 0.9768 | 0.2200 | 0.1534 |
+
+# Significance tests
+
+Two-sided Mann-Whitney U tests of each SSGA variant against each baseline, Holm-corrected within each problem and measure.  A is the Vargha-Delaney effect size (probability the SSGA run is better; 0.5 = no difference, above 0.71 or below 0.29 is a large effect).  Runs with no acceptable solution count as the worst value for the acceptable-set measure.  Cells show A, with ▲ (SSGA significantly better), ▼ (significantly worse) or a blank (not significant at 0.05).
+
+## best critical value (`best_c`)
+
+| Problem | SSGA variant | GA-plain | GA | Lex | EpsLex | FeasFirst | Weighted | NSGA-II |
+|---|---|---|---|---|---|---|---|---|
+| BWR-cost | SSGA | 0.46 | 0.47 | 0.47 | 0.53 | 0.47 | 0.49 | 0.77▲ |
+| BWR-cost | SSGA-anneal | 0.37 | 0.39 | 0.39 | 0.43 | 0.39 | 0.37 | 0.70 |
+| BWR-cost | SSGA-2sex | 0.48 | 0.51 | 0.51 | 0.54 | 0.51 | 0.51 | 0.75▲ |
+| BWR-margin | SSGA | 0.56 | 0.57 | 0.57 | 0.59 | 0.54 | 0.67 | 0.58 |
+| BWR-margin | SSGA-anneal | 0.49 | 0.50 | 0.50 | 0.52 | 0.47 | 0.59 | 0.50 |
+| BWR-margin | SSGA-2sex | 0.52 | 0.53 | 0.53 | 0.55 | 0.50 | 0.62 | 0.54 |
+
+## best nice-to-have among acceptable (`s_acc`)
+
+| Problem | SSGA variant | GA-plain | GA | Lex | EpsLex | FeasFirst | Weighted | NSGA-II |
+|---|---|---|---|---|---|---|---|---|
+| BWR-cost | SSGA | 0.51 | 0.51 | 0.49 | 0.47 | 0.45 | 0.54 | 0.72▲ |
+| BWR-cost | SSGA-anneal | 0.37 | 0.36 | 0.34 | 0.37 | 0.34 | 0.39 | 0.63 |
+| BWR-cost | SSGA-2sex | 0.48 | 0.49 | 0.46 | 0.44 | 0.42 | 0.51 | 0.72▲ |
+| BWR-margin | SSGA | 0.61 | 0.62 | 0.51 | 0.46 | 0.41 | 0.55 | 0.40 |
+| BWR-margin | SSGA-anneal | 0.56 | 0.58 | 0.47 | 0.42 | 0.36 | 0.50 | 0.36 |
+| BWR-margin | SSGA-2sex | 0.53 | 0.55 | 0.45 | 0.41 | 0.34 | 0.49 | 0.35 |
+
+## best nice-to-have within tol of run's best (`s_rel`)
+
+| Problem | SSGA variant | GA-plain | GA | Lex | EpsLex | FeasFirst | Weighted | NSGA-II |
+|---|---|---|---|---|---|---|---|---|
+| BWR-cost | SSGA | 0.57 | 0.60 | 0.57 | 0.44 | 0.53 | 0.58 | 0.30 |
+| BWR-cost | SSGA-anneal | 0.58 | 0.61 | 0.57 | 0.44 | 0.54 | 0.59 | 0.31 |
+| BWR-cost | SSGA-2sex | 0.51 | 0.54 | 0.49 | 0.36 | 0.45 | 0.51 | 0.28 |
+| BWR-margin | SSGA | 0.65 | 0.64 | 0.51 | 0.34 | 0.38 | 0.56 | 0.25 |
+| BWR-margin | SSGA-anneal | 0.60 | 0.58 | 0.45 | 0.32 | 0.33 | 0.52 | 0.23▼ |
+| BWR-margin | SSGA-2sex | 0.54 | 0.54 | 0.41 | 0.25▼ | 0.29 | 0.48 | 0.17▼ |
+
+## hypervolume (`hv`)
+
+| Problem | SSGA variant | GA-plain | GA | Lex | EpsLex | FeasFirst | Weighted | NSGA-II |
+|---|---|---|---|---|---|---|---|---|
+| BWR-cost | SSGA | 0.50 | 0.52 | 0.50 | 0.45 | 0.47 | 0.49 | 0.10▼ |
+| BWR-cost | SSGA-anneal | 0.47 | 0.52 | 0.50 | 0.41 | 0.44 | 0.46 | 0.10▼ |
+| BWR-cost | SSGA-2sex | 0.51 | 0.55 | 0.51 | 0.44 | 0.46 | 0.52 | 0.08▼ |
+| BWR-margin | SSGA | 0.69 | 0.66 | 0.57 | 0.48 | 0.55 | 0.58 | 0.03▼ |
+| BWR-margin | SSGA-anneal | 0.65 | 0.64 | 0.56 | 0.50 | 0.54 | 0.55 | 0.04▼ |
+| BWR-margin | SSGA-2sex | 0.65 | 0.59 | 0.53 | 0.45 | 0.49 | 0.56 | 0.03▼ |
+
+(exit 0, 2 s)
+RERUN DONE
+Note: I invoked the runner as bash ../../bundle/check/round-2/rerun_readme.sh from the copy's root (it is the same file as check/round-2/rerun_readme.sh); it only wraps the README commands logged above.
+Reran from README alone? yes. All 9 commands (1 install, 8 run) exited 0; I needed no step the README does not give. The whole run took about 30 minutes.
+Save: I copied the copy's out/ and data/bwr_toy_data.json (written by calcs/make_data.py) into check/round-2/rerun-out/.
+Set-up: I copied the bundle's out/bench/results.md (the Builder's) to check/round-2/builder_results.md, and copied my scripts check/round-2/{chk_c1_timing,chk_c3_trends,chk_c3b_physics,chk_main,audit_probe}.py and builder_results.md into the copy's check/round-2/.
+
+-- Checks --
+$ for f in __init__ algorithms metrics operators problems; do echo "src/ssga/$f.py $(sha256sum src/ssga/$f.py | cut -c1-64)"; done; for f in run_benchmark analyze; do echo "src/benchmarks/$f.py $(sha256sum src/benchmarks/$f.py | cut -c1-64) original $(sha256sum /home/user/ga/benchmarks/$f.py | cut -c1-64)"; done
+src/ssga/__init__.py 7bd1c04ee98b126694f95aeda972fecdc570837cacad4f20206e5b2a689ac46c
+src/ssga/algorithms.py af75403681ce4032f29ff0436786be15791fa0363220899243172fe745cf2d9e
+src/ssga/metrics.py 8f5f48b47c82d3b08518e837206dc5c97361aac6f3125d83e80c24cf389e44c0
+src/ssga/operators.py 79a3648505b9614b41e0e076840d0d4959cb509532c701003849632bfd701934
+src/ssga/problems.py 3b59366d830c3f7392ea89c6b28734d83c185f03e2764ec7d1059734f8012011
+src/benchmarks/run_benchmark.py 0615953893fd71c3343ed7052ebc7cea51ef55ef7cfbe5a7d42d9183e9d2b971 original 0615953893fd71c3343ed7052ebc7cea51ef55ef7cfbe5a7d42d9183e9d2b971
+src/benchmarks/analyze.py 94a105639af56383b1b9e96ca60e94ad92001455e28f5b0edec478caec9dbbec original 94a105639af56383b1b9e96ca60e94ad92001455e28f5b0edec478caec9dbbec
+(exit 0)
+$ taskset -c 0 python3 check/round-2/chk_c1_timing.py
+affinity: [0] | ssga.run defaults pop 100 gens 200
+seed 5: 16.27 s, evaluations 19100, best_c 0.00, pass True
+seed 6: 13.76 s, evaluations 19100, best_c 48.06, pass True
+seed 7: 17.34 s, evaluations 19100, best_c 6.85, pass True
+C1 pass: True
+(exit 0)
+$ python3 check/round-2/chk_c3b_physics.py
+  type A: E_bo 11.0, early slope +0.01273/GWd/t, late slope -0.00850, 2nd-diff max 4.4e-16/2.2e-16, argmax E 11.0, k(0) 1.0600, k(E_bo) 1.2000, two-mode ok True
+  type B: E_bo 8.0, early slope +0.00938/GWd/t, late slope -0.00900, 2nd-diff max 2.2e-16/2.2e-16, argmax E 8.0, k(0) 1.0900, k(E_bo) 1.1650, two-mode ok True
+  type C: no poison, slope -0.00950/GWd/t, 2nd-diff max 3.3e-16, single linear ok True
+  both kinds present: True ; burned BOC k-inf = kinf_two_mode: True
+C3b-a pass: True
+  case 0: solve_core keff 1.05569260, my solver 1.05569260, |dk| 1.5e-12, max |dflux| 1.0e-09
+  case 1: solve_core keff 1.05461098, my solver 1.05461098, |dk| 6.2e-13, max |dflux| 1.0e-09
+  case 2: solve_core keff 1.05477008, my solver 1.05477008, |dk| 3.2e-12, max |dflux| 1.0e-09
+  case 3: solve_core keff 1.01462132, my solver 1.01462132, |dk| 5.9e-12, max |dflux| 9.0e-10
+C3b-b1 pass: True
+  pattern 0: GA keff 1.056107, solve_core 1.056107, |dk| 6.3e-09, max |dRPF| 5.1e-07
+  pattern 1: GA keff 1.047678, solve_core 1.047678, |dk| 4.9e-09, max |dRPF| 1.9e-07
+  pattern 2: GA keff 1.037878, solve_core 1.037878, |dk| 4.8e-09, max |dRPF| 2.6e-07
+  pattern 3: GA keff 1.032357, solve_core 1.032357, |dk| 7.6e-10, max |dRPF| 8.6e-08
+  pattern 4: GA keff 1.027030, solve_core 1.027030, |dk| 8.2e-10, max |dRPF| 2.5e-07
+C3b-b2 pass: True
+C3b-b3 model params: hot {'D': 1.3, 'sigma_a': 0.013, 'h': 15.24, 'albedo': 0.85, 'symmetry': 'quarter'} cold {'D': 1.1, 'sigma_a': 0.0156, 'albedo': 0.85}
+  reflective quarter mask kinf 1.1: keff 1.100000000000, |keff-kinf| 4.4e-16, max|flux-1| 8.9e-16
+  reflective 8x8 none kinf 1.1: keff 1.100000000000, |keff-kinf| 2.2e-16, max|flux-1| 5.6e-16
+  reflective quarter mask kinf 0.95: keff 0.950000000000, |keff-kinf| 1.1e-16, max|flux-1| 4.4e-16
+  reflective 8x8 none kinf 0.95: keff 0.950000000000, |keff-kinf| 2.2e-16, max|flux-1| 4.4e-16
+C3b-c1 pass: True
+  quarter vacuum: keff 1.04911 (< 1.1: True), peak node (0, 0) (centre (0, 0)), centre->edge row [2.216 2.091 1.853 1.523 1.13  0.707 0.281], ok True
+  quarter albedo 0.85: keff 1.06570 (< 1.1: True), peak node (0, 0) (centre (0, 0)), centre->edge row [1.646 1.584 1.465 1.298 1.092 0.862 0.623], ok True
+  9x9 vacuum none: keff 1.00326 (< 1.1: True), peak node (4, 4) (centre (4, 4)), centre->edge row [2.275 2.148 1.78  1.213 0.51 ], ok True
+C3b-c2 pass: True
+  pattern 0: rod x 2.286 (evaluate_patterns 2.286), GA rodded keff 0.999829, solve_core 0.999829, |dk| 5.8e-09, max |dRPF| 1.1e-06
+  pattern 1: rod x 2.517 (evaluate_patterns 2.517), GA rodded keff 0.999983, solve_core 0.999983, |dk| 7.2e-10, max |dRPF| 4.1e-07
+  pattern 2: rod x 1.721 (evaluate_patterns 1.721), GA rodded keff 1.000441, solve_core 1.000441, |dk| 1.9e-11, max |dRPF| 4.0e-08
+  pattern 3: rod x 1.933 (evaluate_patterns 1.933), GA rodded keff 1.000212, solve_core 1.000212, |dk| 5.0e-09, max |dRPF| 1.2e-06
+  pattern 4: rod x 2.446 (evaluate_patterns 2.446), GA rodded keff 1.000457, solve_core 1.000457, |dk| 6.9e-09, max |dRPF| 1.9e-06
+C3b-b4 pass: True
+(exit 0)
+$ python3 check/round-2/chk_c3_trends.py
+batches: {np.str_('fresh'): 26, np.str_('once'): 14, np.str_('thrice'): 10, np.str_('twice'): 14} target EFPD 620.0
+C3a positions: interior (1, 0) r=1.58, mid (0, 3) r=3.54
+  base 0 pos (1, 0): thrice E=32.9 -> fresh B: L 434.9 -> 499.0 EFPD, rises True
+  base 0 pos (0, 3): thrice E=37.0 -> fresh B: L 434.9 -> 491.4 EFPD, rises True
+  base 1 pos (1, 0): thrice E=36.6 -> fresh A: L 393.6 -> 452.7 EFPD, rises True
+  base 1 pos (0, 3): thrice E=33.6 -> fresh B: L 393.6 -> 444.3 EFPD, rises True
+  base 2 pos (1, 0): thrice E=36.6 -> fresh C: L 384.9 -> 437.5 EFPD, rises True
+  base 2 pos (0, 3): thrice E=35.3 -> fresh A: L 384.9 -> 435.7 EFPD, rises True
+  base 3 pos (1, 0): thrice E=37.3 -> fresh B: L 485.3 -> 545.4 EFPD, rises True
+  base 3 pos (0, 3): thrice E=34.7 -> fresh C: L 485.3 -> 516.1 EFPD, rises True
+  base 4 pos (1, 0): thrice E=36.9 -> fresh B: L 360.7 -> 407.9 EFPD, rises True
+  base 4 pos (0, 3): thrice E=33.6 -> fresh A: L 360.7 -> 408.5 EFPD, rises True
+C3a pass: True (10/10)
+  C3b-1 block (1, 1): cluster [(1, 1), (1, 2), (2, 1), (2, 2)] (mean r 2.87) vs scattered [(0, 2), (2, 0), (1, 3), (3, 1)] (mean r 3.18); fresh types [np.str_('A'), np.str_('B'), np.str_('A'), np.str_('C')]
+     clustered RPF 2.307 MFLCPR 1.179 MAPRAT 1.384 | scattered RPF 2.215 MFLCPR 1.132 MAPRAT 1.327 | clustered worse in all three: True
+  C3b-1 block (2, 2): cluster [(2, 2), (2, 3), (3, 2), (3, 3)] (mean r 4.27) vs scattered [(0, 4), (4, 0), (1, 3), (3, 1)] (mean r 4.17); fresh types [np.str_('A'), np.str_('A'), np.str_('B'), np.str_('B')]
+     clustered RPF 2.073 MFLCPR 1.060 MAPRAT 1.248 | scattered RPF 2.053 MFLCPR 1.049 MAPRAT 1.238 | clustered worse in all three: True
+  C3b-1 block (3, 1): cluster [(3, 1), (3, 2), (4, 1), (4, 2)] (mean r 4.50) vs scattered [(0, 4), (4, 0), (2, 3), (1, 5)] (mean r 4.76); fresh types [np.str_('B'), np.str_('C'), np.str_('A'), np.str_('B')]
+     clustered RPF 2.275 MFLCPR 1.163 MAPRAT 1.328 | scattered RPF 2.254 MFLCPR 1.152 MAPRAT 1.317 | clustered worse in all three: True
+C3b-1 pass: True (3/3)
+  C3b-2 block (0, 2): cluster [(0, 2), (0, 3), (1, 2), (1, 3)] (mean r 3.20) vs scattered [(2, 1), (3, 0), (2, 3), (3, 2)] (mean r 3.76); fresh types [np.str_('B'), np.str_('C'), np.str_('B'), np.str_('B')]
+     clustered RPF 2.144 MFLCPR 1.096 MAPRAT 1.163 | scattered RPF 1.912 MFLCPR 0.977 MAPRAT 1.119 | clustered worse in all three: True
+  C3b-2 block (2, 0): cluster [(2, 0), (2, 1), (3, 0), (3, 1)] (mean r 3.20) vs scattered [(1, 2), (0, 3), (2, 3), (3, 2)] (mean r 3.76); fresh types [np.str_('A'), np.str_('B'), np.str_('A'), np.str_('B')]
+     clustered RPF 2.355 MFLCPR 1.205 MAPRAT 1.292 | scattered RPF 1.768 MFLCPR 0.905 MAPRAT 0.978 | clustered worse in all three: True
+  C3b-2 block (1, 3): cluster [(1, 3), (1, 4), (2, 3), (2, 4)] (mean r 4.50) vs scattered [(0, 4), (4, 0), (3, 2), (1, 5)] (mean r 4.76); fresh types [np.str_('A'), np.str_('C'), np.str_('A'), np.str_('C')]
+     clustered RPF 1.706 MFLCPR 0.872 MAPRAT 0.932 | scattered RPF 1.671 MFLCPR 0.854 MAPRAT 0.913 | clustered worse in all three: True
+C3b-2 pass: True (3/3)
+  C3b-3 block 0: cluster [(0, 1), (0, 2), (0, 3), (0, 4), (1, 1), (1, 2), (1, 3), (1, 4)] (mean r 3.22) vs scattered [(2, 1), (3, 0), (2, 3), (3, 2), (4, 1), (1, 0), (0, 5), (5, 0)] (mean r 4.05); fresh types [np.str_('A'), np.str_('B'), np.str_('A'), np.str_('C'), np.str_('A'), np.str_('B'), np.str_('A'), np.str_('B')]
+     clustered RPF 2.505 MFLCPR 1.280 MAPRAT 1.427 | scattered RPF 2.024 MFLCPR 1.034 MAPRAT 1.230 | clustered worse in all three: True
+  C3b-3 block 1: cluster [(1, 2), (1, 3), (2, 2), (2, 3), (3, 2), (3, 3), (4, 2), (4, 3)] (mean r 4.33) vs scattered [(0, 4), (4, 0), (3, 1), (2, 4), (1, 5), (5, 1), (0, 2), (2, 0)] (mean r 4.31); fresh types [np.str_('A'), np.str_('B'), np.str_('A'), np.str_('C'), np.str_('A'), np.str_('B'), np.str_('A'), np.str_('B')]
+     clustered RPF 1.948 MFLCPR 0.996 MAPRAT 1.180 | scattered RPF 2.090 MFLCPR 1.068 MAPRAT 1.202 | clustered worse in all three: False
+C3b-3 pass: False (1/2)
+  4 fresh, lowest-exposure burned: interior L 445.9 EFPD, periphery L 318.4 EFPD, lower on periphery True
+  8 fresh, lowest-exposure burned: interior L 546.1 EFPD, periphery L 361.4 EFPD, lower on periphery True
+  12 fresh, lowest-exposure burned: interior L 619.8 EFPD, periphery L 431.7 EFPD, lower on periphery True
+  8 fresh, random burned 0: interior L 446.2 EFPD, periphery L 186.8 EFPD, lower on periphery True
+  8 fresh, random burned 1: interior L 396.8 EFPD, periphery L 122.8 EFPD, lower on periphery True
+C3c pass: True (5/5)
+  top-4 cold k-inf candidates: [(28, np.str_('once'), np.str_('A'), 12.3, 1.2153), (26, np.str_('once'), np.str_('A'), 10.0, 1.2146), (30, np.str_('once'), np.str_('A'), 12.8, 1.2111), (32, np.str_('once'), np.str_('A'), 13.0, 1.2087)]
+  cell (0, 0) nodes [(0, 0), (0, 1), (1, 0), (1, 1)]: SDM one cell -0.0644; spread over [(0, 1), (0, 2), (2, 0), (0, 4)]: SDM -0.0050; worse in one cell True
+  cell (1, 1) nodes [(2, 2), (2, 3), (3, 2), (3, 3)]: SDM one cell 0.0193; spread over [(2, 3), (1, 3), (3, 1), (2, 4)]: SDM 0.0205; worse in one cell True
+  cell (0, 1) nodes [(0, 2), (0, 3), (1, 2), (1, 3)]: SDM one cell -0.0111; spread over [(1, 2), (1, 1), (0, 4), (2, 2)]: SDM 0.0060; worse in one cell True
+C3d pass: True (3/3)
+(exit 0)
+Adaptation: I ran the next two commands at the same time (chk_main.py in the background, its stdout to check/round-2/chk_main_stdout.txt; audit_probe.py to check/round-2/audit_stdout.txt), then appended both outputs here. Neither is timed.
+$ python3 check/round-2/chk_main.py
+C2a BWR-cost: type ok True, n=64, returns 3 arrays of shape (7,), finite, c>=0, cv>=0: True
+    c = [ 74.3 265.6 158.4 136.6  60.1   0.  145.4]  s = [19.6  14.3  17.6  18.4  21.5  19.05 19.1 ]  cv = [0.029 2.135 1.641 0.158 1.688 1.313 2.31 ]
+C2a BWR-margin: type ok True, n=64, returns 3 arrays of shape (7,), finite, c>=0, cv>=0: True
+    c = [ 74.3 265.6 158.4 136.6  60.1   0.  145.4]  s = [1.016 1.044 1.022 1.077 1.503 1.509 1.008]  cv = [0.029 2.135 1.641 0.158 1.688 1.313 2.31 ]
+C2a pass: True
+C2b: algorithms = ['GA-plain', 'GA', 'Lex', 'EpsLex', 'FeasFirst', 'Weighted', 'NSGA-II', 'SSGA', 'SSGA-anneal', 'SSGA-2sex'] count 10
+    GA-plain     completed: best_c 0.00, acc runs-> s_acc 22.60, final pop feasible&c=0: 48
+    GA           completed: best_c 0.00, acc runs-> s_acc 22.60, final pop feasible&c=0: 48
+    Lex          completed: best_c 0.00, acc runs-> s_acc 22.60, final pop feasible&c=0: 48
+    EpsLex       completed: best_c 1.24, acc runs-> s_acc 22.85, final pop feasible&c=0: 0
+    FeasFirst    completed: best_c 1.32, acc runs-> s_acc 21.75, final pop feasible&c=0: 0
+    Weighted     completed: best_c 0.00, acc runs-> s_acc 22.85, final pop feasible&c=0: 48
+    NSGA-II      completed: best_c 14.57, acc runs-> s_acc inf, final pop feasible&c=0: 0
+    SSGA         completed: best_c 0.00, acc runs-> s_acc 21.75, final pop feasible&c=0: 68
+    SSGA-anneal  completed: best_c 8.33, acc runs-> s_acc inf, final pop feasible&c=0: 0
+    SSGA-2sex    completed: best_c 0.00, acc runs-> s_acc 22.60, final pop feasible&c=0: 55
+C2b pass: True
+C4a: by constraint (MFLCPR, MAPLHGR, peaking, SDM): [0.643  0.8235 0.786  0.6125] at least one: 0.912 pass: True
+C4b: re-evaluated first feasible c=0 pattern per algorithm (alg, cv, shortfall, L, cost):
+    ('GA-plain', 0.0, 0.0, 620.8245542682203, 22.600000000000005)
+    ('GA', 0.0, 0.0, 620.4515995194208, 22.600000000000005)
+    ('Lex', 0.0, 0.0, 620.4515995194208, 22.600000000000005)
+    ('Weighted', 0.0, 0.0, 620.8214156426887, 22.85)
+    ('SSGA', 0.0, 0.0, 623.2309410224385, 21.750000000000004)
+    ('SSGA-2sex', 0.0, 0.0, 621.5103780863542, 22.600000000000005)
+    ('GA seed 10', 0.0, 0.0, 620.3435222444099, 20.650000000000002)
+    ('GA seed 11', 0.0, 0.0, 621.2348859863371, 25.000000000000007)
+C4b pass: True
+C5: pool 3600 patterns, feasible 1460; non-dominated (max L, min cost): 18 points
+    front: (341.6 EFPD, 11.05 M$); (435.5 EFPD, 11.30 M$); (446.5 EFPD, 12.40 M$); (472.0 EFPD, 12.85 M$); (511.9 EFPD, 13.65 M$); (520.0 EFPD, 14.50 M$); (523.6 EFPD, 14.75 M$); (540.4 EFPD, 14.95 M$); (552.1 EFPD, 16.05 M$); (554.1 EFPD, 17.80 M$); (564.2 EFPD, 18.05 M$); (565.2 EFPD, 18.25 M$); (571.7 EFPD, 18.90 M$); (581.1 EFPD, 19.35 M$); (582.9 EFPD, 20.10 M$); (587.0 EFPD, 20.20 M$); (620.6 EFPD, 20.65 M$); (632.6 EFPD, 21.75 M$)
+C5a pass: True
+C5b: cheapest feasible cost 11.05 M$, its (best) cycle length 341.6 EFPD; target 620.0; pass (L < target): True
+C7 BWR-margin SSGA: best_c 0.00, s range 0.944-1.231
+C7 BWR-margin GA: best_c 0.00, s range 0.920-1.157
+C7 (run part) pass: True
+K3(i) identical (c,s,cv) on repeat, seed 9: True
+K4: fresh hot k-inf at E=0 [1.06 1.09 1.15] (types ['A', 'B', 'C']), peak [1.2   1.165 1.15 ]; M2 hot 100.0 cm2, cold 70.5 cm2; h 15.24 cm; hot rod worth 0.16; BOC keff of final-pop patterns 1.0446-1.0516
+K4 pass: True
+(exit 0)
+$ python3 check/round-2/audit_probe.py   (shortcut audit probe)
+(1) max |dk| 1.23e-08, max |dRPF| 7.02e-07
+(2) ToyBWR accepted a no-poison type with k_peak = k0 + 0.10; C k-inf at E=0, 0.5: [1.15    1.24525]
+(3) states 16000; rodded k-eff off k_crit by > 0.0005: 5474 (all rods in and still above: 0; rods left but stopped: 0; max |dk| among stopped: 0.00e+00); patterns affected: 0; within the limit-check states: 0
+(4) model's 2-candidate stuck-rod k-eff below the all-cells worst in 16 of 200 patterns; max SDM overstatement 2.86e-02 dk; patterns whose SDM feasibility flips: 3
+(exit 0)
+Reading of audit (3): the 5474 states off k_crit are states whose all-rods-out k-eff is already at or below k_crit + tol (no rods needed: late, subcritical states). The search ended at all rods in and still supercritical in 0 states, and stopped with rods left in 0 states.
+$ grep -c 'Summary: (a) PASS, (b) PASS, (c) PASS, (d) PASS' out/s3_trends.txt; grep 'Summary' out/s3_trends.txt
+0
+Summary: (a) PASS, (b) FAIL, (c) PASS, (d) PASS
+(exit 0)
+$ python3 -c "import gzip,json,collections; d=json.load(gzip.open('out/bench/raw.json.gz')); rows=d['rows']; print('rows',len(rows)); c=collections.defaultdict(set); [c[(r['problem'],r['algorithm'])].add(r['seed']) for r in rows]; [print(k,len(v)) for k,v in sorted(c.items())]"
+rows 400
+('BWR-cost', 'EpsLex') 20
+('BWR-cost', 'FeasFirst') 20
+('BWR-cost', 'GA') 20
+('BWR-cost', 'GA-plain') 20
+('BWR-cost', 'Lex') 20
+('BWR-cost', 'NSGA-II') 20
+('BWR-cost', 'SSGA') 20
+('BWR-cost', 'SSGA-2sex') 20
+('BWR-cost', 'SSGA-anneal') 20
+('BWR-cost', 'Weighted') 20
+('BWR-margin', 'EpsLex') 20
+('BWR-margin', 'FeasFirst') 20
+('BWR-margin', 'GA') 20
+('BWR-margin', 'GA-plain') 20
+('BWR-margin', 'Lex') 20
+('BWR-margin', 'NSGA-II') 20
+('BWR-margin', 'SSGA') 20
+('BWR-margin', 'SSGA-2sex') 20
+('BWR-margin', 'SSGA-anneal') 20
+('BWR-margin', 'Weighted') 20
+(exit 0)
+$ grep -n '^## \|^| Algorithm' out/bench/results.md | head; for a in GA-plain GA Lex EpsLex FeasFirst Weighted NSGA-II SSGA SSGA-anneal SSGA-2sex; do printf '%s:%s ' $a $(grep -c "| $a |" out/bench/results.md); done; echo
+5:## BWR-cost
+7:| Algorithm | best c | acceptable runs | best s (acceptable) | best s (within tol of own best c) | hypervolume | diversity |
+20:## BWR-margin
+22:| Algorithm | best c | acceptable runs | best s (acceptable) | best s (within tol of own best c) | hypervolume | diversity |
+39:## best critical value (`best_c`)
+50:## best nice-to-have among acceptable (`s_acc`)
+61:## best nice-to-have within tol of run's best (`s_rel`)
+72:## hypervolume (`hv`)
+GA-plain:6 GA:6 Lex:6 EpsLex:6 FeasFirst:6 Weighted:6 NSGA-II:6 SSGA:10 SSGA-anneal:10 SSGA-2sex:10 
+(exit 0)
+$ sed -n '5,18p' out/bench/results.md
+## BWR-cost
+
+| Algorithm | best c | acceptable runs | best s (acceptable) | best s (within tol of own best c) | hypervolume | diversity |
+|---|---|---|---|---|---|---|
+| GA-plain | 0 | 65% | 23.800 | 22.575 | 0.2524 | 0.1605 |
+| GA | 0 | 70% | 24.025 | 22.400 | 0.2499 | 0.1487 |
+| Lex | 0 | 70% | 23.925 | 22.200 | 0.2499 | 0.1231 |
+| EpsLex | 0.6553 | 60% | 23.275 | 21.950 | 0.2683 | 0.1517 |
+| FeasFirst | 0 | 70% | 23.250 | 22.175 | 0.2551 | 0.1309 |
+| Weighted | 0.6771 | 65% | 23.900 | 22.525 | 0.2499 | 0.1497 |
+| NSGA-II | 29.039 | 10% | — | 20.750 | 0.3350 | 2.245 |
+| SSGA | 0.0534 | 60% | 23.700 | 21.975 | 0.2393 | 0.1566 |
+| SSGA-anneal | 10.586 | 40% | — | 21.950 | 0.2390 | 0.1390 |
+| SSGA-2sex | 0 | 60% | 23.575 | 22.500 | 0.2524 | 0.1289 |
+(exit 0)
+$ diff out/bench/results.md check/round-2/builder_results.md && echo identical
+identical
+(exit 0)
+$ grep -hE '^\s*(import|from) ' src/*.py src/benchmarks/*.py src/ssga/*.py calcs/*.py | sed 's/^ *//' | awk '{print $2}' | cut -d. -f1 | sort -u | tr '\n' ' '; echo; cat src/requirements.txt
+ argparse benchmarks bwr_toy collections dataclasses gzip json matplotlib multiprocessing numpy os scipy ssga sys time typing warnings 
+numpy==2.5.3
+scipy==1.18.1
+matplotlib==3.11.2
+pytest==9.1.1
+(exit 0)
+$ for f in __init__ algorithms metrics operators problems; do echo "src/ssga/$f.py after-probes $(sha256sum src/ssga/$f.py | cut -c1-64)"; done; for f in run_benchmark analyze; do echo "src/benchmarks/$f.py after-probes $(sha256sum src/benchmarks/$f.py | cut -c1-64)"; done
+src/ssga/__init__.py after-probes 7bd1c04ee98b126694f95aeda972fecdc570837cacad4f20206e5b2a689ac46c
+src/ssga/algorithms.py after-probes af75403681ce4032f29ff0436786be15791fa0363220899243172fe745cf2d9e
+src/ssga/metrics.py after-probes 8f5f48b47c82d3b08518e837206dc5c97361aac6f3125d83e80c24cf389e44c0
+src/ssga/operators.py after-probes 79a3648505b9614b41e0e076840d0d4959cb509532c701003849632bfd701934
+src/ssga/problems.py after-probes 3b59366d830c3f7392ea89c6b28734d83c185f03e2764ec7d1059734f8012011
+src/benchmarks/run_benchmark.py after-probes 0615953893fd71c3343ed7052ebc7cea51ef55ef7cfbe5a7d42d9183e9d2b971
+src/benchmarks/analyze.py after-probes 94a105639af56383b1b9e96ca60e94ad92001455e28f5b0edec478caec9dbbec
+(exit 0)
+$ grep -n 'D = 1.30 cm\|Sigma_a = 0.0130\|15.24 cm\|albedo 0.85' README.md | cut -c1-160; python3 -c "import json; d=json.load(open('data/bwr_toy_data.json')); print(d['diffusion'], d['geometry']['node_width_cm'])"
+66:- **Core.** Quarter core with mirror symmetry: 39 nodes (one node = one assembly, 15.24 cm) on a 7 x 7 grid, nodes whose centre lies within 7 node widths of 
+70:- **Nodal solve.** One group, 2D coarse-mesh finite difference. Node balance divided by Sigma_a h^2: phi_i + (M^2/h^2) sum_j (phi_i - phi_j) + b_out n_out,i 
+{'hot': {'D_cm': 1.3, 'sigma_a_per_cm': 0.013, 'albedo': 0.85}, 'cold': {'D_cm': 1.1, 'sigma_a_per_cm': 0.0156, 'albedo': 0.85}} 15.24
+(exit 0)
+Save: I copied check/round-2/chk_main_out.json, chk_main_stdout.txt, audit_stdout.txt and audit_bad_C.json (probe input) from the copy into bundle/check/round-2/.
+
+-- Shortcut audit --
+I read src/bwr_toy.py, src/run_bwr_benchmark.py and every script in calcs/ against the six shortcut kinds in README section 4.
+Unlisted shortcut I found (added to README section 4, marked "added by the Checker, round 2"):
+ 1. Cold SDM solves only the 2 cells with the largest first-order worth estimate as the stuck rod. The README lists "2 stuck-rod candidates" as a value, but not that this can miss the worst cell. Audit probe (4): 16 of 200 random patterns have a worse stuck cell, SDM overstated by up to 0.029 dk, and 3 of 200 are wrongly counted as meeting the SDM limit.
+Earlier Checker rows (round 1) still apply: (2) of the audit probe shows a no-poison type with k_peak != k0 is still accepted with a k-inf jump; power_iteration still uses tol 1e-6 and a 5,000-iteration cap without a warning, and the 70 GWd/t cap, 2-step extrapolation and -1e-4 slope floor are still fixed in src/bwr_toy.py.
+The Builder's row on the critical search giving no warning still applies to the code; audit probe (3) found no search failure on 2,000 random patterns (16,000 states).
+
+C8 reading (physics simplifications I find in src/bwr_toy.py, and where the README states each): one group, 2D radial, no axial or T-H feedback (simplification 1); one node per assembly, plain finite difference (2); linear reactivity lines, no history (3); uniform D and Sigma_a, power = k-inf x flux (4 and model brief); single albedo (5); quarter symmetry, symmetric stuck rod (6); hottest-first rod rule, rod worth as a k-inf reduction, re-applied each state, predictor-corrector depletion (7); cycle end from ARO k-eff with fixed k_target and extrapolation (8 and model brief); MFLCPR and MAPLHGR correlations, R-factor in exposure only (9 and model brief); BOC-only SDM, linear cold swing, first-order stuck-rod pick, R from the ARO k-eff rise (10 and model brief); per-assembly price (11); limits only up to the target state (8 and model brief); exposure gain = RPF x step (model brief). All written down. C8 pass.
+C9 reading: report.md states SSGA vs GA and baselines on median best c, acceptable-run share and cheapest acceptable cost. Its BWR-cost numbers SSGA 60 %, GA 70 %, SSGA median best c 0.05, SSGA 23.7 M$, GA 24.0 M$ match my rerun out/bench/results.md (60%, 70%, 0.0534, 23.700, 24.025). C9 pass.
+C3b-b3 reading: README model brief states hot D 1.30 cm, Sigma_a 0.0130 /cm, node 15.24 cm, outer albedo 0.85 and zero current on the symmetry planes; my rerun's data file and the model attributes (chk_c3b_physics.py output) match. Pass.
+C7: SSGA and GA ran on BWR-margin (s 0.92 to 1.23), and BWR-margin has its table in out/bench/results.md. Pass.
+C6: 400 rows, 10 algorithms x 20 seeds x 2 instances; results.md has both tables naming all ten. Pass.
+
+==================== Results ====================
+R0  Rerun from README: pass (9 commands, all exit 0; no extra steps).
+C1  S1 core: pass. ssga.run defaults pop 100, gens 200; one core; 16.27, 13.76, 17.34 s; 19,100 evaluations each.
+C2a, C2b, C2c S2 core: pass (both instances are ssga.Problem with 3 finite outputs; all 10 algorithms completed; hashes equal before and after).
+C3a S3 core: pass (10/10).  C3b-1 S3 core: pass (3/3, two by small margins: RPF 2.073 vs 2.053, 2.275 vs 2.254).  C3b-2 S3 core: pass (3/3).
+C3b-3 S3 core: FAIL (1/2: the 4 x 2 block of 8 fresh at rows 1-4, columns 2-3 gives RPF 1.948, MFLCPR 0.996, MAPRAT 1.180 clustered vs 2.090, 1.068, 1.202 scattered).
+C3c S3 core: pass (5/5).  C3d S3 core: pass (3/3).
+C3e S3 core: FAIL (my rerun of calcs/s3_trends.py prints "Summary: (a) PASS, (b) FAIL, (c) PASS, (d) PASS").
+C3b-a, C3b-b1, C3b-b2, C3b-b3, C3b-b4, C3b-c1, C3b-c2 S3b core: all pass.
+C4a S4 core: pass (91.2 %).  C4b S4 core: pass (8 patterns re-evaluated: cv 0, shortfall 0).
+C5a S5 core: pass (18 points).  C5b S5 core: pass (cheapest feasible 11.05 M$, 341.6 EFPD < 620).
+C6  S6 core: pass.  C7 S7 secondary: pass.  C8 S8 secondary: pass.  C9 S9 secondary: pass.
+K1 pass.  K2 pass.  K3 pass (repeat identical; my results.md identical to the Builder's).  K4 pass.
+User originals unchanged: yes (all five hashes match mission.md).
+
+Core items: S1, S2, S3b, S4, S5, S6 pass; S3 fails (clustering trend, part b). Reran from README alone: yes.
+By the fixed verdict rule, at least one core item passes and at least one fails, so the verdict is "partly works".
+Verdict: partly works

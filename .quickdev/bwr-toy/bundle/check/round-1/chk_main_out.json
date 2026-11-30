@@ -1,0 +1,21 @@
+{
+ "C2a": true,
+ "C2b": true,
+ "C4a": {
+  "share": 0.9055,
+  "pass_": true
+ },
+ "C4b": true,
+ "C5a": {
+  "n": 21,
+  "pass_": true
+ },
+ "C5b": {
+  "cost": 10.45,
+  "L": 342.47370388746566,
+  "pass_": true
+ },
+ "C7run": true,
+ "K3i": true,
+ "K4": true
+}
