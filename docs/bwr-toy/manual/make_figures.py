@@ -1,6 +1,6 @@
 """Make the extra figures for the toy BWR model manual.  Run from the repository root:
     python docs/bwr-toy/manual/make_figures.py
-Writes docs/bwr-toy/manual/figures/fig-geometry.png and fig-cycle-history.png and prints
+Writes docs/bwr-toy/manual/figures/fig-geometry.png, fig-kinf-and-power.png and fig-cycle-history.png and prints
 the numbers quoted in the manual for the example pattern."""
 import os
 import sys
@@ -46,9 +46,9 @@ fig.tight_layout()
 fig.savefig(os.path.join(OUT, "fig-geometry.png"), dpi=200)
 plt.close(fig)
 
-# --- Example pattern: best acceptable pattern of one GA run on BWR-cost ---------------
+# --- Example pattern: cheapest acceptable pattern of one optimization run on BWR-cost (seed 6) --
 prob = b.BWR_PROBLEMS["BWR-cost"]
-summ, trace, (X, c, s, cv) = run(prob, "GA", seed=0)
+summ, trace, (X, c, s, cv) = run(prob, "GA", seed=6)
 ok = (cv <= 0) & (c <= prob.tol)
 i = np.flatnonzero(ok)[np.argmin(s[ok])] if ok.any() else int(np.argmin(c + 1e3 * cv))
 pat = m.decode(X[i:i + 1])
@@ -77,4 +77,32 @@ for a in (a1, a2):
     a.grid(axis="y", color="#ececec", lw=0.8)
 fig.tight_layout()
 fig.savefig(os.path.join(OUT, "fig-cycle-history.png"), dpi=200)
+plt.close(fig)
+
+# --- Figure: k-inf curves and the rodded BOC power of the example pattern --------------------
+fig, (a1, a2) = plt.subplots(1, 2, figsize=(7.2, 3.0), gridspec_kw=dict(width_ratios=[1.15, 1]))
+Eg = np.linspace(0, 50, 501)
+labels = {t: m.data["fuel_types"][t]["label"] for t in m.types}
+for k, (t, col) in enumerate(zip(m.types, (BLUE, ORANGE, "#00b894"))):
+    a1.plot(Eg, m.kinf_hot(np.full(Eg.shape, k), Eg), color=col, lw=2, label=f"{t}: {labels[t]}")
+a1.axhline(1.0, color=GRAY, lw=1)
+a1.set_xlabel("exposure (GWd/t)")
+a1.set_ylabel("hot k-inf (45% void, rods out)")
+a1.legend(fontsize=7, frameon=False, loc="lower left")
+a1.grid(axis="y", color="#ececec", lw=0.8)
+P0 = np.full(m.mask.shape, np.nan)
+P0[tuple(m.nodes.T)] = r["rpf_states"][0, 0]
+im = a2.imshow(P0, cmap="Blues", vmin=0, vmax=np.nanmax(P0))
+for (i, j), v in np.ndenumerate(P0):
+    if np.isfinite(v):
+        a2.text(j, i, f"{v:.2f}", ha="center", va="center", fontsize=6,
+                color="white" if v > 0.6 * np.nanmax(P0) else INK)
+a2.set_xticks(range(P0.shape[1])); a2.set_yticks(range(P0.shape[0]))
+a2.tick_params(length=0)
+for sp in a2.spines.values():
+    sp.set_visible(False)
+a2.set_title("rodded BOC relative power, example pattern", fontsize=8, color=INK)
+fig.colorbar(im, ax=a2, fraction=0.046, pad=0.04)
+fig.tight_layout()
+fig.savefig(os.path.join(OUT, "fig-kinf-and-power.png"), dpi=200)
 plt.close(fig)

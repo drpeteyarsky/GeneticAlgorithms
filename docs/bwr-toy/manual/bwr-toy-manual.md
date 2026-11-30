@@ -8,9 +8,9 @@ date: "November 30, 2026"
 
 The purpose of the current work is to document the toy boiling water reactor (BWR) core-loading model in `ssga/bwr_toy.py`.  The model is a computationally cheap surrogate of BWR reload design, built so that methods for loading-pattern design and optimization can be developed and tested without the cost of a production core simulator.  This document gives the physics the model represents, shows how to use it, and states where its answers can and cannot be trusted.  The model gives the flavor of the real problem, with a requirement on cycle length, hard operating limits, and secondary performance measures (fresh-fuel cost and thermal margin) that conflict with the cycle length, at a cost of less than 1 ms per loading pattern.
 
-The developers built the model as a chain of simple physics models.  A two-mode form of the linear reactivity model (Reference 1) gives the hot infinite multiplication factor (i.e., k-inf) of each assembly as a function of exposure, with the burnable poison suppressing reactivity early in life and then burning out.  A two-dimensional (2D), one-group, coarse-mesh nodal diffusion solution (References 2 and 3) gives the core effective multiplication factor (i.e., k-eff) and the radial flux and power.  At each depletion state, a critical search inserts control rods, hottest control cell first, until the hot core is critical, and the rodded power shape drives the depletion and the thermal limits.  Simple correlations then give the minimum fraction of limiting critical power ratio (MFLCPR), the maximum average planar linear heat generation rate ratio (MAPRAT), the radial peaking factor (RPF) and the cold shutdown margin (SDM) with a stuck rod.
+The developers built the model as a chain of simple physics models.  A two-mode form of the linear reactivity model (Reference 1) gives the hot infinite multiplication factor (i.e., k-inf) of each assembly as a function of exposure, with the burnable poison suppressing reactivity early in life and then burning out.  A two-dimensional (2D), one-group, coarse-mesh nodal diffusion solution (References 2 and 3) gives the core effective multiplication factor (i.e., k-eff) and the radial flux and power.  At each depletion state, a critical search inserts control rods, starting with the blades between the most reactive bundles, until the hot core is critical, and the rodded power shape drives the depletion and the thermal limits.  Simple correlations then give the minimum fraction of limiting critical power ratio (MFLCPR), the maximum average planar linear heat generation rate ratio (MAPRAT), the radial peaking factor (RPF) and the cold shutdown margin (SDM) with a stuck rod.
 
-The nodal solver matches an independent dense eigenvalue solution to within 6 × 10⁻¹² in k-eff, and every unit test of the model passes.  An independent check confirmed all but one of the requirements set for the model.  However, one expected physics trend is not robust: clustering fresh assemblies does not reliably raise the core-wide peaking in the base core, because the position of the fresh fuel and the rod history matter more to the core-wide peak than the clustering itself.  The operating limits of the base core are also looser than in a real large BWR (a critical power ratio at unit peaking, CPR0, of 2.70; an average linear heat generation rate of 4.65 kW/ft; and an RPF limit of 1.85), because a small core of 156 assemblies has a strongly center-peaked flux.  Appendices B to E describe variants of the model for cores of 240, 560 and 764 assemblies, which keep the same physics with larger core outlines and inventories.  The 240-assembly variant behaves like the base core, but the power peaking grows with core size, and the 560- and 764-assembly variants cannot yet meet the thermal limits.  Therefore, while the model is a toy whose numbers are not plant numbers, it is a fair test problem with realistic conflicting objectives, with those limitations stated.
+The nodal solver matches an independent dense eigenvalue solution to within 6 × 10⁻¹² in k-eff, and every unit test of the model passes.  An independent check confirmed all but one of the requirements set for the model.  However, one expected physics trend is not robust: clustering fresh assemblies does not reliably raise the core-wide peaking in the base core, because the position of the fresh fuel and the rod history matter more to the core-wide peak than the clustering itself.  The operating limits of the base core are also looser than in a real large BWR (a critical power ratio at unit peaking, CPR0, of 2.70; an average linear heat generation rate of 4.65 kW/ft; and an RPF limit of 1.85), because a small core of 156 assemblies has a strongly center-peaked flux.  Appendices B to E describe variants of the model for cores of 240, 560 and 764 assemblies, which keep the same physics with larger core outlines and inventories.  The 240-assembly variant behaves like the base core.  Power peaking grows with core size, but with the rods inserted first between the most reactive bundles, the 560- and 764-assembly variants come close to meeting the thermal limits.  Therefore, while the model is a toy whose numbers are not plant numbers, it is a fair test problem with realistic conflicting objectives, with those limitations stated.
 
 The rest of this document describes the role of the model (Section 2), its structure (Section 3) and theory (Section 4), its input data (Section 5), its code interface and outputs (Section 6), and its use as an optimization test problem (Section 7).  Section 8 gives the verification results, Section 9 works through an example loading pattern, and Sections 10 to 12 cover the limitations, how to reproduce the results and future work.
 
@@ -31,7 +31,7 @@ Table: **Table 1.**  Steps of one evaluation of the toy model.
 | 1 | Decode the random keys into a loading pattern (which 39 of the 64 candidates are loaded, and where) | `ToyBWR.decode` |
 | 2 | Compute the nodal hot k-inf from the fuel type and exposure (two-mode linear reactivity) | `kinf_two_mode`, `ToyBWR.kinf_hot` |
 | 3 | Solve the hot all-rods-out (ARO) core for k-eff and flux (one-group nodal diffusion) | `power_iteration` |
-| 4 | Insert rods, hottest control cell first, until hot k-eff is 1.000 (critical search) | `ToyBWR.critical_search` |
+| 4 | Insert rods, starting between the most reactive bundles, until hot k-eff is 1.000 (critical search) | `ToyBWR.critical_search` |
 | 5 | Evaluate MFLCPR, MAPRAT and RPF on the rodded power shape | `ToyBWR.evaluate_patterns` |
 | 6 | Deplete each node by its rodded power (predictor-corrector) and repeat steps 2 to 5 for seven steps | `ToyBWR.evaluate_patterns` |
 | 7 | Find the cycle length where the ARO k-eff falls to 1.000 | `ToyBWR._cycle_length` |
@@ -89,19 +89,19 @@ k_\infty^{cold}(E) = k_\infty^{hot}(E) + s_0 - s_1 E
 \tag{2}
 $$
 
-with $s_0 = 0.030$ and $s_1 = 0.0003$ per GWd/t for all three fuel types.  Table 3 gives the parameters, and the left panel of Figure 2 shows the three lines.
+with $s_0 = 0.030$ and $s_1 = 0.0003$ per GWd/t for all three fuel types.  The developers chose the parameters to be roughly representative of BWR lattices at a void fraction of 45 percent with all rods out, the average condition of the core during operation.  Fuel with more gadolinium starts lower and burns out later, and unpoisoned fuel starts at the highest k-inf and falls fastest.  The values are made up for the toy model and are not taken from any lattice calculation.  Table 3 gives the parameters, and the left panel of Figure 2 shows the three lines.
 
-Table: **Table 3.**  Two-mode linear reactivity parameters.
+Table: **Table 3.**  Two-mode linear reactivity parameters (hot, 45 percent void, rods out).
 
 | Type | $k_0$ | $E_{bo}$ (GWd/t) | $k_{peak}$ | $b$ (per GWd/t) |
 |---|---|---|---|---|
-| A | 1.06 | 11.0 | 1.20 | 0.0085 |
-| B | 1.09 | 8.0 | 1.165 | 0.009 |
-| C | 1.15 | 0 (no poison) | 1.15 | 0.0095 |
+| A | 1.04 | 12.0 | 1.21 | 0.0090 |
+| B | 1.07 | 9.0 | 1.17 | 0.0095 |
+| C | 1.25 | 0 (no poison) | 1.25 | 0.0110 |
 
-![](../figures/fig-kinf-and-power.png){width=92%}
+![](figures/fig-kinf-and-power.png){width=96%}
 
-**Figure 2.**  Two-mode linear reactivity model (left) and the rodded beginning-of-cycle (BOC) radial power distribution of a base loading pattern in the quarter core (right; row and column 0 lie on the symmetry planes).
+**Figure 2.**  Two-mode linear reactivity model at 45 percent void (left) and the rodded beginning-of-cycle (BOC) radial power distribution of the example loading pattern of Section 9 in the quarter core (right; row and column 0 lie on the symmetry planes).
 
 ## 4.4 Two-Dimensional One-Group Nodal Diffusion
 
@@ -146,23 +146,23 @@ The relative power in node $i$ is $p_i = k_{\infty,i}\,\phi_i$, normalized to a 
 
 ## 4.5 Control Rods and the Critical Search
 
-A real BWR holds the core critical during the cycle with control rods and shapes the power with the rod pattern.  The toy model represents this with a hottest-first critical search at each depletion state.  The model first solves the hot core with all rods out.  It then ranks the 13 control cells by their mean ARO power, hottest first, and inserts rods in that order.  A single sequence position $x \in [0, 13]$ sets the insertion fraction $f_c$ of every cell $c$:
+A real BWR holds the core critical during the cycle with control rods and shapes the power with the rod pattern.  The toy model represents this with a critical search at each depletion state that inserts rods first at the blade locations between the most reactive bundles.  The model first solves the hot core with all rods out.  It then ranks the 13 control cells by the mean unrodded hot k-inf of the bundles around each blade, highest first, and inserts rods in that order.  Ranking by reactivity, rather than by power, puts the first rods into the fresh fuel near its gadolinium burnout peak wherever it sits in the core, and not only where the flux is high.  A single sequence position $x \in [0, 13]$ sets the insertion fraction $f_c$ of every cell $c$:
 
 $$
 f_c = \min\!\left[1, \max(0,\; x - r_c)\right]
 \tag{6}
 $$
 
-where $r_c$ is the rank of cell $c$ (0 for the hottest).  For example, $x = 2.4$ fully inserts the two hottest cells and inserts the third to 40 percent.  The fraction is an axial-average stand-in for the rod depth.  A rodded node loses $W f_c$ in hot k-inf, with a rod worth $W = 0.16$:
+where $r_c$ is the rank of cell $c$ (0 for the most reactive).  For example, $x = 2.4$ fully inserts the two most reactive cells and inserts the third to 40 percent.  The fraction is an axial-average stand-in for the rod depth.  A rodded node loses $W f_c$ in hot k-inf, with a rod worth $W = 0.16$:
 
 $$
 k_{\infty,i}^{rod} = k_{\infty,i}^{hot} - W f_{c(i)}
 \tag{7}
 $$
 
-The search finds the $x$ at which the rodded hot k-eff equals the critical eigenvalue $k_{crit} = 1.000$, within 5 × 10⁻⁴, using a bracketed secant method (regula falsi, Illinois variant, Reference 7) with at most eight iterations.  Before a bracket exists, the search extrapolates along the line through the ARO point and the last iterate.  It starts from the previous state's $x$, and patterns whose ARO k-eff is already at or below $k_{crit}$ get no rods.  The ranking is fixed at the ARO shape of each state, so the same cell order applies throughout one search.
+The search finds the $x$ at which the rodded hot k-eff equals the critical eigenvalue $k_{crit} = 1.000$, within 5 × 10⁻⁴, using a bracketed secant method (regula falsi, Illinois variant, Reference 7) with at most 16 iterations.  Before a bracket exists, the search extrapolates along the line through the ARO point and the last iterate.  It starts from the previous state's $x$ (from $x = 4$ at BOC), and patterns whose ARO k-eff is already at or below $k_{crit}$ get no rods.  The ranking is fixed at the unrodded k-inf of each state, so the same cell order applies throughout one search, and it changes from state to state as the fuel depletes.
 
-The data file also offers a "ceiling" mode, in which every cell whose ARO power exceeds a power ceiling is rodded in proportion to its excess.  The shipped setting is the sequence mode described above.
+The data file offers two alternatives for testing.  Setting `rank_by` to "power" ranks the cells by their mean ARO power instead (the hottest-first rule of the earlier version of the model), and the "ceiling" mode rods every cell whose ARO power exceeds a power ceiling in proportion to its excess.  The shipped setting is the sequence mode ranked by k-inf.
 
 ## 4.6 Depletion
 
@@ -268,10 +268,10 @@ Table: **Table 5.**  Sections of the data file.
 | `fuel_types` | `A`, `B`, `C`, each with `label`, `k0`, `E_bo`, `k_peak`, `b`, `cold_swing0` 0.03, `cold_swing_slope` 0.0003 and `cost_Musd` (Tables 2 and 3) |
 | `cycle` | `assembly_power_MWt` 4.6, `assembly_mass_tHM` 0.18, `dE_step_GWd_t` 2.5, `n_steps` 7, `k_target` 1.0, `target_EFPD` 620.0, `linear_slope_dk_per_GWd_t` 0.008 |
 | `limits` | `OLMCPR` 1.38, `CPR0` 2.7, `Rfac_fresh_extra` 0.08, `Rfac_E_scale` 12.0, `avg_LHGR_kW_ft` 4.65, `axial_peak` 1.4, `MAPLHGR_flat_kW_ft` 12.0, `MAPLHGR_knee_GWd_t` 15.0, `MAPLHGR_slope` 0.09, `RPF_max` 1.85, `SDM_min` 0.01, `rod_worth_dk_inf` 0.16 (cold) |
-| `control` | `enabled` true, `mode` "sequence", `ceiling_width` 0.4, `k_crit` 1.0, `rod_worth_hot_dk_inf` 0.16, `search_tol_dk` 0.0005, `max_iter` 8, `x_guess` 1.5, `pc` true (predictor-corrector) |
+| `control` | `enabled` true, `mode` "sequence", `ceiling_width` 0.4, `k_crit` 1.0, `rod_worth_hot_dk_inf` 0.16, `search_tol_dk` 0.0005, `max_iter` 16, `x_guess` 4.0, `rank_by` "kinf", `pc` true (predictor-corrector) |
 | `inventory` | 64 entries, each with `id`, `type`, `batch` and BOC `exposure` |
 
-The operating point in `limits` is looser than in a real large BWR.  With realistic values (a CPR0 of 2.05, 5.94 kW/ft and an RPF limit of 1.42), no random pattern was feasible, because the RPF of a uniform core of this size is already 1.65.  Therefore, the developers loosened the limits to CPR0 = 2.70, 4.65 kW/ft and an RPF limit of 1.85, so that the constraints bind but can be met.  With these limits, 91.2 percent of 2,000 random patterns violate at least one constraint, and the GA finds feasible patterns that meet the target.
+The operating point in `limits` is looser than in a real large BWR.  With realistic values (a CPR0 of 2.05, 5.94 kW/ft and an RPF limit of 1.42), no random pattern was feasible, because the RPF of a uniform core of this size is already 1.65.  Therefore, the developers loosened the limits to CPR0 = 2.70, 4.65 kW/ft and an RPF limit of 1.85, so that the constraints bind but can be met.  With the current data, 99.0 percent of 300 random patterns violate at least one constraint, and two of six optimization runs of 19,100 evaluations each found feasible patterns that meet the 620 EFPD target; the other four came within 3 to 70 EFPD of it.
 
 # 6. Code Interface and Outputs
 
@@ -370,12 +370,14 @@ The file `tests/test_bwr_toy.py` holds 12 unit tests of the model, and all of th
 5. The Chebyshev-accelerated solver agrees with the plain power method within 10⁻⁶ in k-eff.
 6. Decoded patterns load distinct candidates, and `encode` inverts `decode`.
 7. Each instance returns finite $(c, s, cv)$ with $c \ge 0$ and $cv \ge 0$.
-8. The rod fraction of Equation 6 fully rods the two hottest cells and 40 percent of the third at $x = 2.4$.
+8. The rod fraction of Equation 6 fully rods the first two cells in the rod order and 40 percent of the third at $x = 2.4$, and the first cell rodded is the one whose bundles have the highest mean k-inf.
 9. The critical search holds hot k-eff at $k_{crit}$ within the tolerance, and `solve_core` on the rodded k-inf map gives the same k-eff and power.
 10. With control disabled, the shapes used for the limits are the ARO shapes.
 11. Each core-size variant (Appendices C to E) loads with the stated number of positions and an outline symmetric about the diagonal, and evaluates to finite results.
 
 ## 8.2 Independent Check
+
+The independent check described in this section and in Sections 8.3 and 8.4 ran on an earlier version of the model, which ranked the rods by ARO power (the hottest-first rule) and used k-inf curves with lower reactivity for the unpoisoned fuel ($k_0$ of 1.06, 1.09 and 1.15 and $k_{peak}$ of 1.20, 1.165 and 1.15 for types A, B and C).  The nodal solver, the reactivity-model form and the interface have not changed since, and the unit tests of Section 8.1 pass on the current version.  However, the developers have not rerun the physics-trend checks with the current rod rule and k-inf curves.
 
 The developers built the base model as a proof of concept, in which one agent built the model and a second agent, which did not build it, planned its checks from the requirements, reran everything from the instructions alone in a fresh copy and set the verdict by a fixed rule (Reference 12).  The check ran twice; the second round followed a repair that added the control-rod treatment.  Table 9 summarizes the second round for the requirements on the model itself.
 
@@ -401,17 +403,17 @@ Clustering does raise the peak among the fresh assemblies themselves in every ca
 
 ## 8.4 Other Known Shortcuts
 
-The independent check also found that the first-order choice of the stuck cell (Section 4.9) misses a worse stuck cell in 16 of 200 random patterns, overstates the SDM by up to 0.029 Δk, and wrongly counts 3 of 200 patterns as meeting the SDM limit.  The power iteration uses a fixed tolerance and iteration cap and gives no warning if it stops early, and the critical search gives no warning if it fails to converge; the check found no search failure in 2,000 random patterns (16,000 states).
+The independent check also found that the first-order choice of the stuck cell (Section 4.9) misses a worse stuck cell in 16 of 200 random patterns, overstates the SDM by up to 0.029 Δk, and wrongly counts 3 of 200 patterns as meeting the SDM limit.  The power iteration uses a fixed tolerance and iteration cap and gives no warning if it stops early, and the critical search gives no warning if it fails to converge; the check found no search failure in 2,000 random patterns (16,000 states) with the earlier rod rule.  With the current rule and the limit of 16 iterations, the search reached its tolerance in every rodded state of 300 random patterns in the base core.
 
 # 9. Example Loading Pattern
 
-To show the model at work, the developers took the cheapest acceptable pattern found by a short optimization run on BWR-cost.  The pattern loads 20 fresh assemblies at a cost of 23.50 M\$ and reaches 621.9 EFPD, which meets the 620 EFPD target.  It is feasible, with an MFLCPR of 0.893, a MAPRAT of 0.973 (the binding limit), a maximum RPF of 1.747 and a cold SDM of 0.0183 Δk.  Figure 3 shows its cycle history.
+To show the model at work, the developers took the cheapest acceptable pattern found by one optimization run on BWR-cost.  The pattern loads 19 fresh assemblies at a cost of 21.75 M\$ and reaches 622.4 EFPD, which meets the 620 EFPD target.  It is feasible, with an MFLCPR of 0.918, a MAPRAT of 0.990 (the binding limit), a maximum RPF of 1.796 and a cold SDM of 0.0140 Δk.  The right panel of Figure 2 shows its rodded BOC power, and Figure 3 shows its cycle history.
 
 ![](figures/fig-cycle-history.png){width=92%}
 
 **Figure 3.**  Cycle history of the example pattern: hot ARO k-eff (left), with the cycle end where it crosses 1.000, and the rod-sequence position found by the critical search (right).
 
-The results show the expected behavior of a gadolinium-loaded core.  The ARO k-eff stays nearly flat near 1.047 for the first 10 GWd/t, because the gadolinium burnout in the fresh fuel offsets the depletion of the burned fuel, and it rises by 0.0019 above its BOC value; that rise is the $R$ in the SDM.  Once the poison is gone, k-eff falls steadily and crosses 1.000 at 15.9 GWd/t.  The critical search holds the core at 1.000 with between two and three rodded cells early in the cycle and withdraws the rods as the excess reactivity falls; by the last state, the core is subcritical with all rods out.
+The results show the expected behavior of a gadolinium-loaded core.  The ARO k-eff rises from 1.040 at BOC to 1.051 at 7.5 GWd/t, because the gadolinium burnout in the fresh fuel more than offsets the depletion of the burned fuel; that rise of 0.0102 is the $R$ in the SDM.  Once the poison is gone, k-eff falls steadily and crosses 1.000 at 15.9 GWd/t.  The critical search holds the core at 1.000 with approximately six rodded cells at BOC and withdraws the rods as the excess reactivity falls; by the last state, the core is subcritical with all rods out.
 
 # 10. Simplifications and Limitations
 
@@ -423,13 +425,13 @@ The model is a toy, and its numbers are not plant numbers.  The developers made 
 4. The same $D$ and $\Sigma_a$ in every node; only k-inf varies.
 5. The reflector is replaced by a single albedo on each outer face.
 6. Quarter-core mirror symmetry, so one stuck rod is a symmetric set of stuck rods, which is conservative.
-7. Control rods follow a simple hottest-first rule applied at each 2.5 GWd/t state, not a designed rod pattern; there are no sequence exchanges, no Haling target (Reference 11) and no axial rod depth, and the rod worth is a fixed reduction in k-inf.
+7. Control rods follow a simple rule (the blades between the most reactive bundles first) applied at each 2.5 GWd/t state, not a designed rod pattern; there are no sequence exchanges, no Haling target (Reference 11) and no axial rod depth, and the rod worth is a fixed reduction in k-inf.
 8. Cycle length comes from the ARO k-eff crossing a fixed target eigenvalue, with no eigenvalue bias curve and no coastdown.
 9. MFLCPR uses a constant critical power ratio at unit peaking times an R-factor that depends on exposure only, with no critical-power correlation; MAPLHGR uses the RPF times a fixed axial peak and one limit curve for all fuel types.
 10. The cold SDM is evaluated at BOC only, with a linear cold swing, and the stuck cell is chosen among the two cells with the largest first-order worth estimate (Section 8.4).
 11. Fresh-fuel cost is a per-assembly price, with no back-end or carrying cost; burned fuel is free.
 12. The operating limits of the base core are looser than in a real large BWR (Section 5), and the fresh-fuel clustering trend is not robust in the base core (Section 8.3).
-13. Without void feedback or a designed rod pattern, power peaking grows with core size, and the 560- and 764-assembly variants cannot yet meet the thermal limits (Appendix B.3).
+13. Without void feedback, power peaking grows with core size, and one search did not quite meet the thermal limits in the 560- and 764-assembly variants (Appendix B.3).
 
 # 11. Reproducing the Results
 
@@ -450,7 +452,7 @@ The `make_figures.py` and `make_variants.py` scripts regenerate the figures, the
 
 # 12. Future Work
 
-Future work will build on the current model in three directions.  First, a designed rod pattern (sequence exchanges toward a Haling target, Reference 11) in place of the hottest-first rule, together with void feedback, would likely make the clustering trend hold.  Second, the 560- and 764-assembly variants (Appendices D and E) need a power (void) feedback on the nodal k-inf and a distributed rod pattern before they can meet the thermal limits (Appendix B.3); those changes would also allow a move toward realistic operating limits.  The developers have not yet run an independent check on the variants.  Third, a pin-power reconstruction or a two-group solution would allow local peaking to be represented directly rather than through a fixed axial peak and a correlation.
+Future work will build on the current model in three directions.  First, a designed rod pattern (sequence exchanges toward a Haling target, Reference 11) in place of the simple rod rule, together with void feedback, would likely make the clustering trend hold.  Second, a power (void) feedback on the nodal k-inf would limit the flux tilt in the 560- and 764-assembly variants (Appendix B.3) and would allow a move toward realistic operating limits.  The developers have not yet run an independent check on the variants.  Third, a pin-power reconstruction or a two-group solution would allow local peaking to be represented directly rather than through a fixed axial peak and a correlation.
 
 # References
 
@@ -487,7 +489,7 @@ Future work will build on the current model in three directions.  First, a desig
 | $p_i$ | relative power of node $i$ (mean 1) | — |
 | $R$ | reactivity rise over the cycle (Equation 13) | Δk |
 | $R_i$ | exposure-dependent R-factor (Equation 11) | — |
-| $r_c$ | hottest-first rank of control cell $c$ | — |
+| $r_c$ | rank of control cell $c$ in the rod order (0 = most reactive) | — |
 | $W$ | hot rod worth | Δk-inf |
 | $x$ | rod-sequence position | rodded cells |
 
@@ -497,11 +499,10 @@ The purpose of Appendices B to E is to describe three variants of the toy model 
 
 ## B.1 How the Variants Are Built
 
-Each variant keeps every physics model and every fuel and diffusion parameter of the base model (Sections 4 and 5), and changes only three things:
+Each variant keeps every physics model and every fuel and diffusion parameter of the base model (Sections 4 and 5), and changes only two things:
 
 1. **The core outline.**  A circular outline cannot give exactly 60, 140 or 191 nodes in the quarter, so each variant gives its outline as a list of row lengths, `quarter_row_lengths`, in the `geometry` section of its data file.  The developers built each outline by adding nodes in order of distance from the core center, while keeping the outline a staircase that is symmetric about the diagonal (i.e., octant symmetry, as in a real core).  The same rule applied to 39 nodes gives back the outline of the base core.
 2. **The candidate inventory.**  The number of assemblies in each batch is the base number scaled by the number of positions and rounded, so that the batch shares match the base inventory (about 40 percent fresh, 22 percent once-burned, 22 percent twice-burned and 16 percent thrice-burned).  The exposures of the burned assemblies are drawn uniformly over the base ranges (10 to 16, 21 to 29 and 31 to 38 GWd/t) with a fixed seed for each size.
-3. **The critical search.**  The larger cores have more control cells, so the maximum number of critical-search iterations rises from 8 to 12.
 
 The cycle-length target (620 EFPD), the assembly power and mass, the depletion steps, the operating limits and the control-rod data are unchanged.  The script `docs/bwr-toy/manual/make_variants.py` writes the three data files (`ssga/data/bwr_toy_data_240.json`, `_560.json` and `_764.json`) and computes every result quoted in these appendices.  The model reads a variant through its data file:
 
@@ -536,18 +537,20 @@ Table: **Table B-1.**  Comparison of the base core and the three variants (base 
 | Uniform core: hot k-eff at k-inf 1.10 | 1.0657 | 1.0753 | 1.0882 | 1.0909 |
 | Uniform core: RPF | 1.65 | 1.75 | 1.87 | 1.94 |
 | Hot dominance ratio (uniform core) | 0.904 | 0.927 | 0.963 | 0.972 |
-| Cost per pattern (batch of 300, one core) | 0.8 ms | 1.8 ms | 12 ms | 28 ms |
-| Random patterns: median cycle length | 464 EFPD | 535 EFPD | 648 EFPD | 709 EFPD |
-| Random patterns: median RPF | 2.03 | 2.56 | 4.56 | 6.13 |
-| Random patterns violating a limit | 92.7% | 99.3% | 100% | 100% |
-| Best pattern of one search: cycle length | 557 EFPD | 573 EFPD | 694 EFPD | 620 EFPD |
-| Best pattern of one search: RPF; constraint violation $cv$ | 1.84; 0 | 1.83; 0 | 2.47; 0.96 | 3.00; 1.78 |
+| Cost per pattern (batch of 300, one core) | 1.0 ms | 1.9 ms | 12 ms | 24 ms |
+| Random patterns: median cycle length | 487 EFPD | 529 EFPD | 608 EFPD | 640 EFPD |
+| Random patterns: median RPF | 2.42 | 2.77 | 3.77 | 4.30 |
+| Random patterns violating a limit | 99.0% | 100% | 100% | 100% |
+| Best pattern of one search: cycle length | 585 EFPD | 591 EFPD | 585 EFPD | 609 EFPD |
+| Best pattern of one search: RPF; constraint violation $cv$ | 1.78; 0 | 1.80; 0 | 1.86; 0.017 | 1.99; 0.175 |
 | Realistic limits: random patterns violating a limit | 100% | 100% | 100% | 100% |
-| Realistic limits, best pattern of one search: cycle length; $cv$ | 438 EFPD; 0 | 382 EFPD; 0.034 | 696 EFPD; 2.13 | 620 EFPD; 3.17 |
+| Realistic limits, best pattern of one search: cycle length; $cv$ | 458 EFPD; 0.077 | 480 EFPD; 0.317 | 599 EFPD; 0.823 | 637 EFPD; 1.227 |
 
-The results show two opposing trends.  First, leakage falls as the core grows, so the same fuel gives a longer cycle: the median cycle length of random patterns rises from 464 EFPD in the base core to 709 EFPD in the 764-assembly core, and the larger cores reach the 620 EFPD target easily.  Second, and contrary to the expectation that motivated the variants, the power peaking grows with core size.  The uniform-core RPF rises from 1.65 to 1.94, because the flux shape of a larger core with the same reflector albedo approaches the shape of a bare core, and the RPF of random patterns rises from 2.03 to 6.13.  This is because the dominance ratio rises toward 1 as the core grows (i.e., the core becomes loosely coupled), so a local excess of reactivity produces a large tilt in the flux.  In a real BWR, two mechanisms that the toy model does not represent limit that tilt: the strong negative void feedback, which lowers the reactivity of a node as its power rises, and a designed control-rod pattern, which places many partly inserted rods across the core.  The hottest-first rule of Section 4.5 holds the core critical with a few deeply inserted cells, which flattens the power far less.  The developers also tried the ceiling rod mode (Section 4.5) and a hand-built checkerboard loading on the 764-assembly core; the lowest RPF found was approximately 2.0, still above every limit set.
+The results show two opposing trends.  First, leakage falls as the core grows, so the same fuel gives a longer cycle: the median cycle length of random patterns rises from 487 EFPD in the base core to 640 EFPD in the 764-assembly core.  Second, the power peaking grows with core size.  The uniform-core RPF rises from 1.65 to 1.94, because the flux shape of a larger core with the same reflector albedo approaches the shape of a bare core, and the RPF of random patterns rises from 2.42 to 4.30.  This is because the dominance ratio rises toward 1 as the core grows (i.e., the core becomes loosely coupled), so a local excess of reactivity produces a large tilt in the flux.  In a real BWR, the strong negative void feedback lowers the reactivity of a node as its power rises and limits that tilt; the toy model does not represent void feedback.
 
-Therefore, the 240-assembly variant is usable with the base operating limits, but the 560- and 764-assembly variants are not yet usable as constrained test problems: no search found a pattern that meets the thermal limits, with either set of limits.  The developers recommend adding a power (void) feedback to the nodal k-inf and a distributed rod pattern before those variants are used (Section 12).  The variants are still usable as unconstrained cycle-length and cost problems, and as test cases for the nodal solver on larger, more loosely coupled cores.
+The rod rule matters most in the large cores.  With the earlier hottest-first rule (rods ranked by ARO power), the median RPF of random patterns was 4.56 in the 560-assembly core and 6.13 in the 764-assembly core, and the best patterns of one search had RPFs of 2.47 and 3.00, far above every limit.  With the rods inserted first between the most reactive bundles, the median RPF falls to 3.77 and 4.30, and the best patterns of one search come close to every limit: an RPF of 1.86 and a constraint violation of 0.017 in the 560-assembly core, and an RPF of 1.99 and a violation of 0.175 in the 764-assembly core.  This is because the reactivity-ranked rule rods the fresh fuel near its gadolinium burnout peak wherever it sits, which suppresses the local reactivity excess before it can tilt the flux, while the hottest-first rule rods only where the power is already high.
+
+Therefore, the 240-assembly variant is usable with the base operating limits, and the 560- and 764-assembly variants are close to usable: one search came within 2 percent of the MAPRAT limit in the 560-assembly core and within 8 percent in the 764-assembly core.  A longer search, or slightly looser limits for those two sizes (for example, an RPF limit of 2.0), would likely give feasible patterns.  None of the four sizes can meet the realistic limits with the current physics.  The variants are also usable as unconstrained cycle-length and cost problems, and as test cases for the nodal solver on larger, more loosely coupled cores.
 
 # Appendix C. 240-Assembly Variant
 
@@ -562,7 +565,7 @@ Table: **Table C-1.**  Candidate inventory of the 240-assembly variant.
 | Twice-burned | 22 | 11 A, 11 B | 21.10 to 28.62 |
 | Thrice-burned | 15 | 8 A, 7 B | 31.01 to 37.66 |
 
-The variant behaves much like the base core.  A uniform core has a hot k-eff of 1.0753 at a k-inf of 1.10 and an RPF of 1.75.  Random patterns reach a median of 535 EFPD, and 99.3 percent violate at least one limit, most often MFLCPR, MAPRAT and RPF.  With the base limits, one optimization run found a feasible pattern that loads 26 fresh assemblies (30.05 M\$) and reaches 573 EFPD, with an MFLCPR of 0.935, a MAPRAT of 0.990, an RPF of 1.83 and an SDM of 0.0225 Δk.  That pattern falls 47 EFPD short of the target; a longer search, or a target lowered to approximately 570 EFPD, would likely give a problem in which the target and the limits bind together, as in the base core.  With realistic limits, the best pattern found reaches only 382 EFPD and still violates the MAPRAT limit slightly ($cv$ = 0.034).  Therefore, the 240-assembly variant is ready to use with the base limits, and a cycle-length target of approximately 570 EFPD is recommended until a longer search shows that 620 EFPD can be met.
+The variant behaves much like the base core.  A uniform core has a hot k-eff of 1.0753 at a k-inf of 1.10 and an RPF of 1.75.  Random patterns reach a median of 529 EFPD, and every one violates at least one limit, most often MFLCPR, MAPRAT and RPF.  With the base limits, one optimization run found a feasible pattern that loads 26 fresh assemblies (29.75 M\$) and reaches 591 EFPD, with an MFLCPR of 0.923, a MAPRAT of 0.995, an RPF of 1.80 and an SDM of 0.0245 Δk.  That pattern falls 29 EFPD short of the target.  In the base core, one run in three reached the target (Section 5), so a few more runs would likely reach it here as well.  With realistic limits, the best pattern found reaches only 480 EFPD and still violates the MFLCPR and MAPRAT limits ($cv$ = 0.317).  Therefore, the 240-assembly variant is ready to use with the base limits.
 
 # Appendix D. 560-Assembly Variant
 
@@ -577,7 +580,7 @@ Table: **Table D-1.**  Candidate inventory of the 560-assembly variant.
 | Twice-burned | 50 | 25 A, 25 B | 21.01 to 28.93 |
 | Thrice-burned | 36 | 18 A, 18 B | 31.33 to 37.94 |
 
-A uniform core has a hot k-eff of 1.0882 at a k-inf of 1.10 and an RPF of 1.87, and the hot dominance ratio is 0.963.  Random patterns reach a median of 648 EFPD, so the cycle-length target is easy to meet, but every random pattern violates the MFLCPR, MAPRAT and RPF limits, with a median RPF of 4.56.  The best pattern of one optimization run reaches 694 EFPD with 60 fresh assemblies (67.80 M\$), but its RPF is 2.47, its MFLCPR 1.26 and its MAPRAT 1.37 ($cv$ = 0.96).  The run with realistic limits gives a similar pattern ($cv$ = 2.13).  One evaluation costs approximately 12 ms per pattern, so a search of 20,000 evaluations takes approximately 4 minutes on one core.  Therefore, the 560-assembly variant is not yet usable as a constrained problem; it needs the feedback and rod-pattern changes described in Appendix B.3.
+A uniform core has a hot k-eff of 1.0882 at a k-inf of 1.10 and an RPF of 1.87, and the hot dominance ratio is 0.963.  Random patterns reach a median of 608 EFPD, but every random pattern violates the MFLCPR, MAPRAT and RPF limits, with a median RPF of 3.77.  The best pattern of one optimization run loads 55 fresh assemblies (61.00 M\$) and reaches 585 EFPD, with an MFLCPR of 1.000, a MAPRAT of 1.012, an RPF of 1.86 and an SDM of 0.0165 Δk; it misses the limits by a constraint violation of only 0.017.  The critical search stopped short of its tolerance in 0.05 percent of the rodded states of the random sample.  One evaluation costs approximately 12 ms per pattern, so a search of 20,000 evaluations takes approximately 4 minutes on one core.  Therefore, the 560-assembly variant is close to usable as a constrained problem; a longer search, or an RPF limit of approximately 1.9, would likely give feasible patterns.
 
 # Appendix E. 764-Assembly Variant
 
@@ -592,4 +595,4 @@ Table: **Table E-1.**  Candidate inventory of the 764-assembly variant.
 | Twice-burned | 69 | 35 A, 34 B | 21.03 to 28.53 |
 | Thrice-burned | 49 | 25 A, 24 B | 31.06 to 37.62 |
 
-A uniform core has a hot k-eff of 1.0909 at a k-inf of 1.10 and an RPF of 1.94, and the hot dominance ratio is 0.972, the highest of the four sizes.  Because the uniform-core dominance ratio plus the usual margin exceeds the cap of 0.995 on the Chebyshev bound (Section 4.4), the accelerated solver runs at the cap; the developers confirmed that it still agrees with the plain power method within 10⁻⁸ in k-eff on 20 random patterns.  In 0.09 percent of the rodded states of the random sample, the critical search stopped before reaching the tolerance.  Random patterns reach a median of 709 EFPD (the 90th percentile of 880 EFPD is the cap that the extrapolation of Section 4.7 places at two steps past the last state), and every one violates the MFLCPR, MAPRAT and RPF limits, with a median RPF of 6.13.  The best pattern of one optimization run meets the 620 EFPD target with 73 fresh assemblies (80.05 M\$), but its RPF is 3.00, its MFLCPR 1.53 and its MAPRAT 1.63 ($cv$ = 1.78).  One evaluation costs approximately 28 ms per pattern, so a search of 20,000 evaluations takes approximately 9 minutes on one core.  Therefore, like the 560-assembly variant, the 764-assembly variant is not yet usable as a constrained problem, and it is the variant in which the missing flattening mechanisms matter most.
+A uniform core has a hot k-eff of 1.0909 at a k-inf of 1.10 and an RPF of 1.94, and the hot dominance ratio is 0.972, the highest of the four sizes.  Because the uniform-core dominance ratio plus the usual margin exceeds the cap of 0.995 on the Chebyshev bound (Section 4.4), the accelerated solver runs at the cap; the developers confirmed that it still agrees with the plain power method within 10⁻⁸ in k-eff on 20 random patterns.  Random patterns reach a median of 640 EFPD, and every one violates the MFLCPR, MAPRAT and RPF limits, with a median RPF of 4.30.  The best pattern of one optimization run loads 81 fresh assemblies (89.90 M\$) and reaches 609 EFPD, with an MFLCPR of 1.019, a MAPRAT of 1.080, an RPF of 1.99 and an SDM of 0.0103 Δk ($cv$ = 0.175).  One evaluation costs approximately 24 ms per pattern, so a search of 20,000 evaluations takes approximately 8 minutes on one core.  Therefore, the 764-assembly variant is the furthest of the three from feasibility, and it is the variant in which the missing void feedback matters most; an RPF limit of approximately 2.0 and a MAPRAT margin of approximately 10 percent would be needed with the current physics, unless a longer search does better.

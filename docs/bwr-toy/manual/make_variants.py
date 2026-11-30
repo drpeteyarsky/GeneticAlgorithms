@@ -5,8 +5,8 @@ Run from the repository root:
     python docs/bwr-toy/manual/make_variants.py characterize [SIZE ...]   # variants_<size>.json, variants.json, figure
     python docs/bwr-toy/manual/make_variants.py merge          # variants.json and figure from the per-size files
 Each variant keeps the physics and fuel data of the 156-assembly base model and changes only the core
-outline, the size of the candidate inventory (scaled with the number of positions, same batch shares)
-and, where stated, the operating limits.
+outline and the size of the candidate inventory (scaled with the number of positions, same batch
+shares); the characterization also tries realistic operating limits.
 """
 import copy
 import json
@@ -74,7 +74,6 @@ def write():
         d["geometry"] = dict(quarter_row_lengths=rows, node_width_cm=base["geometry"]["node_width_cm"],
                              control_cell=base["geometry"]["control_cell"])
         d["inventory"] = inventory(size // 4, 20261130 + size)
-        d["control"]["max_iter"] = 12  # more control cells: allow a few more critical-search iterations
         path = os.path.join(DATA, f"bwr_toy_data_{size}.json")
         with open(path, "w") as f:
             json.dump(d, f, indent=1)
