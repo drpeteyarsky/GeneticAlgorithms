@@ -42,6 +42,8 @@ where (Δr_k, Δθ_k) is the move of the bundle that is in location k at EOC, an
 
 The genome also holds one global gene, D_max, in [0.5, 4] pitches, which sets how poor a snap must be before a bundle is discharged (Section 4.3, rule 4).  A larger D_max gives fewer discharges and therefore fewer fresh bundles, so the value of D_max maps monotonically onto the batch fraction.  This gives the CPGA a direct control of the batch size, as the Region 3 batch genes do for the reference GA.
 
+D_max carries a freeze flag, as the sounding board recommended.  When the flag is set, D_max is held at 2 pitches in every genome and is neither blended nor mutated; when the flag is cleared, D_max evolves like any other gene.  The developers will fix the frozen value of 2 pitches before any CPGA fitness results are available, and will run the CPGA first with D_max frozen.  D_max stays frozen only if both of the following hold: (a) in a sweep of the frozen value from 0.5 to 4 pitches, the fresh count of the best designs changes little, so that D_max is not the main control of the batch size; and (b) in the frozen runs, the fresh count of the best design changes over the generations, ends near the reference GA's value of approximately 20, and differs between seeds.  Otherwise, D_max is unfrozen, and the locality measures of Section 6 are reported both with and without D_max mutations.
+
 Therefore, the gene at a location describes where the bundle at that location goes, not where the bundle in that location comes from.  The developers chose the four-number gene over a three-number gene with a shuffle/fresh flag because a single location must carry both pieces of information: a fresh bundle loaded in location F moves on in the next cycle, so the gene at F must hold a move, and F must also be refilled with a fresh design.
 
 ### 3.3 Expressed and Unexpressed Genes
@@ -112,16 +114,16 @@ Values are clipped to their bounds.  Unexpressed parts (the fresh design at a lo
 
 ### 5.3 Initial Population
 
-The initial genes are drawn uniformly within their bounds.  The prototype will report the batch fraction of the initial population, because a uniform Δr sends many targets off the core and may give a large fresh fraction at the start.
+The initial genes are drawn uniformly within their bounds, except that the initial Δr is drawn from [−3, +3] pitches, because a uniform draw over [−9, +9] pitches sends most targets off the core and would make most initial designs nearly all fresh.  The prototype will report the batch fraction of the initial population.
 
 ## 6. Comparison and Measures
 
 The CPGA and the reference GA are run with the same five seeds, and the comparison reports:
 
-1. the best fitness and its five terms, the cycle length (EFPD), the peak bundle power ratio (PBPR), the shutdown margin (SDM), the fresh count and the fresh-fuel cost of the best design of each run;
+1. the number of evaluations needed to reach a target fitness, and the best fitness and its five terms, the cycle length (EFPD), the peak bundle power ratio (PBPR), the shutdown margin (SDM), the fresh count and the fresh-fuel cost of the best design of each run;
 2. convergence of the best and mean fitness against generation and against the number of fitness evaluations;
 3. run time per run;
-4. a direct test of the CPGA idea: for every parent-child pair, the distance between parent and child genes and the change in fitness, for both GAs.  If the CPGA works as intended, a small gene change should give a small fitness change more often in the CPGA than in the reference GA;
+4. a direct test of the CPGA idea: for every parent-child pair, the phenotype distance (the number of locations whose contents changed) and the change in fitness, for both GAs, recorded by generation.  If the CPGA works as intended, a small change should give a small fitness change more often in the CPGA than in the reference GA.  The sounding board was concerned that the sequential snap may cascade, so that one small gene change moves many bundles.  Pete expects such cascades early in the search, while the GA explores, and expects them to fade as the gene pool converges toward an optimum.  Therefore, the locality measures are reported by generation, so that the results show whether the cascades fade as the population converges.  No separate decoder-only check is run before the GA;
 5. CPGA diagnostics: the mean snap distance, the number of poor-match, off-core and forced discharges, the number of repairs in Section 4.4, the number of face-adjacent once-burned pairs in the interior of the best designs, and how often an unexpressed fresh design becomes expressed in a child.
 
 ## 7. Limitations and Later Work
@@ -131,8 +133,11 @@ The CPGA has the following known limitations in this specification:
 1. The snap order and the reference ages come from a single reference state (Section 4.1), not from the equilibrium state of each genome.
 2. Unexpressed fresh-design genes may still carry poorly adapted values that are expressed when a child's shuffle changes (Section 3.3).
 3. With only two fresh designs, the fresh-design snap is coarse, so the CPGA can only show its benefit through the shuffle genes.  Later stages will repeat the comparison with larger libraries of fresh designs, given equally to both GAs, so that the developers can see how the comparison changes as the choice of fresh design grows.
-4. D_max is one global gene, so it cannot set a different discharge threshold for different parts of the core.
-5. The twice-burned periphery of the reference GA (Region 2) is not enforced in the CPGA; the low-leakage loading is left to the fitness.
+4. D_max is one global gene, so it cannot set a different discharge threshold for different parts of the core, and a change in D_max can discharge several bundles at once.
+5. The CPGA changes the encoding, the crossover, the mutation and the expert-knowledge rules (Region 0 reservation and face adjacency in place of the Region 2 periphery) together, so a difference in performance cannot be credited to locality alone.  An ablation arm that keeps the CPGA genome but uses operators closer to those of the reference GA would separate these effects, and is left for later work.
+6. A single blend weight per mating pulls children toward the line between the parents, which may reduce the diversity of the population, and averaging an inward move with an outward move gives a move that neither parent asked for.
+7. The closest prior art is the heuristic tie-breaking crossover of Poon and Parks, which also blends parents in a real-valued space and then assigns locations by rank; the report will compare the CPGA with it.
+8. The twice-burned periphery of the reference GA (Region 2) is not enforced in the CPGA; the low-leakage loading is left to the fitness.
 
 ## 8. Implementation Plan
 
