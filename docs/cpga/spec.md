@@ -90,6 +90,16 @@ This guarantees that no bundle is in the core for more than three cycles, which 
 
 Each fresh location takes the available design closest to its desired (u_k, d_k), with both numbers scaled to the range between designs B and A (u from 3.6 to 4.2 wt%, d from 5 to 8 rods) so that neither dominates the distance.  With designs A and B only, the scaled point (0, 0) is B and (1, 1) is A, and the snap picks the nearer of the two.
 
+### 4.6 Writing the Snapped Values Back into the Genome
+
+After a genome is decoded, the decoder writes the snapped values back into the genome, so that each gene holds what was actually expressed rather than the off-grid value that crossover or mutation produced:
+
+* For a bundle that is moved, (Δr_k, Δθ_k) is replaced by the exact polar displacement from location k to the location the bundle was snapped to, in canonical form (the destination taken in the quarter core, so that the folded and unfolded forms of the same move give the same gene).
+* For a fresh location, (u_k, d_k) is replaced by the values of the design it was snapped to (4.2 wt% and 8 rods for A; 3.6 wt% and 5 rods for B).
+* Gene parts that were not expressed are left unchanged: the move of a bundle that is discharged (off the core, on a poor match, after its third cycle, or by the repair of Section 4.4), and the fresh design at a location that holds burned fuel.  D_max is not snapped.
+
+This applies to every genome when it is first decoded, including the initial population, so the genes of every genome in the population always match its phenotype.  Therefore, a child's genes start from real core locations and real fresh designs, and blend crossover and mutation act on those values in the next generation.
+
 ## 5. Operators
 
 ### 5.1 Blend Crossover
@@ -98,7 +108,7 @@ For two parents a and b, a weight w is drawn uniformly from 0 to 1, and the two 
 
 child 1 = w a + (1 − w) b,  child 2 = (1 − w) a + w b,
 
-applied to all four numbers of every gene and to D_max.  Because every gene has the same four-number form, there is no flag to disagree on, and every gene can be blended.  The children are then decoded by Section 4, which snaps their moves onto the grid and their fresh designs onto A or B.
+applied to all four numbers of every gene and to D_max.  Because every gene has the same four-number form, there is no flag to disagree on, and every gene can be blended.  The children are then decoded by Section 4, which snaps their moves onto the grid and their fresh designs onto A or B and writes the snapped values back into their genes (Section 4.6).
 
 ### 5.2 Mutation with Drift Protection
 
