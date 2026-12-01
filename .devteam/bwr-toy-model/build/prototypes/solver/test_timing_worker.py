@@ -5,7 +5,9 @@ What they check
     the pairs keep R first in odd pairs; the slot assignment follows the fixed cycle of four series;
     every series gets two fresh worker processes, closed before the next series starts; the trace of
     a "C first" (and an "R first") series is the trace of CALC-011 v3's ``s3_series``; the rule 2c
-    replacement and flag; the series interleaving across comparisons; the n_s floor; the v6 plan.
+    replacement and flag; the series interleaving across comparisons; the n_s floor; the v6 plan;
+    and (D-0013) the contents of the WT-AA, WT-2 and WT-P plans, that a session passes each
+    configuration's n_s to its series, and the ``session --plan-only`` listing.
 
 How
     ``FakeWorker`` replaces ``timing_worker.Worker``. It starts no process. It appends one event per
@@ -357,6 +359,102 @@ def test_session_refuses_existing_raw_file(tmp_path):
     """The session subcommand never overwrites a raw file."""
     raw = tmp_path / "raw.json"
     raw.write_text("{}")
-    rc = tw.main(["session", "--window", "WT-2", "--compare", "v0=c1", "--out", str(raw), "--dry-run",
+    rc = tw.main(["session", "--window", "WT-2", "--compare", "v0=L4", "--out", str(raw), "--dry-run",
                   "--configs", "240/75/1"])
     assert rc == 2 and raw.read_text() == "{}"
+
+
+# -- 7. the D-0013 plans (decision #14; F-0233 option 1 reduced; F-0210) -----------------------------------
+
+def plan_rows(plan):
+    """Return the plan's configurations as (core, P, cycles, k, n_s, judged?) tuples, in run order."""
+    return [(c["core"], c["P"], c["cycles"], c["k"], c["n_s"], c["judged"] is not None) for c in plan["configurations"]]
+
+
+def test_d0013_plan_wtaa():
+    """WT-AA: v0 against va, the headline only, 4 x 65, one comparison, the stop rule in the plan; 86 s."""
+    plan = tw.d0013_plan("WT-AA")
+    assert plan["comparisons"] == [["v0", "va"]]
+    assert plan_rows(plan) == [(240, 75, 1, 4, 65, True)]
+    hl = plan["configurations"][0]
+    assert hl["k"] >= 4 and hl["n_s"] == tw.V6_RULE_2B[(240, 75, 1)][1] == 65     # rule 2b headline n_s
+    assert "comparisons" not in hl and "F-0210" in hl["judged"]
+    assert "excludes 1" in plan["stop_rule"] and "WT-2" in plan["stop_rule"]
+    assert tw.planned_length(plan) == dict(known_s=86, unknown=[])
+
+
+def test_d0013_plan_wt2():
+    """WT-2: v0 against L4; the headline 3 x 65 judged; P = 1 on each core, one series each, information."""
+    plan = tw.d0013_plan("WT-2")
+    assert plan["comparisons"] == [["v0", "L4"]]
+    assert plan_rows(plan) == [(240, 75, 1, 3, 65, True), (240, 1, 1, 1, None, False), (560, 1, 1, 1, None, False),
+                               (764, 1, 1, 1, None, False)]
+    assert plan["configurations"][0]["judged"] == "11.3 (a), 1.1x bar"
+    length = tw.planned_length(plan)
+    assert length["known_s"] == 65 and len(length["unknown"]) == 3 and "per_comparison_s" not in length
+
+
+def test_d0013_plan_wtp():
+    """WT-P: v0 against Lv; the headline 4 x 65 judged; the five 11.7 item 3 information series; about 222 s."""
+    plan = tw.d0013_plan("WT-P")
+    assert plan["comparisons"] == [["v0", "Lv"]]
+    assert plan_rows(plan) == [(240, 75, 1, 4, 65, True), (560, 75, 1, 1, None, False), (764, 75, 1, 1, None, False),
+                               (240, 1, 1, 1, None, False), (560, 1, 1, 1, None, False), (764, 1, 1, 1, None, False)]
+    assert plan["configurations"][0]["judged"] == "11.7, 1.05"
+    assert tw.planned_length(plan) == dict(known_s=86 + 25 + 45 + 3 * 22, unknown=[])
+
+
+def test_d0013_plans_names_equal_length():
+    """Every version name in each window has two characters (11.1 rule 2c); WT-AA's two names differ."""
+    for w in ("WT-AA", "WT-2", "WT-P"):
+        names = {v for c in tw.d0013_plan(w)["comparisons"] for v in c}
+        assert {len(n) for n in names} == {2}
+    assert tw.d0013_plan("WT-AA")["comparisons"][0][0] != tw.d0013_plan("WT-AA")["comparisons"][0][1]
+    with pytest.raises(ValueError):
+        tw.d0013_plan("WT-Q")
+
+
+@pytest.mark.parametrize("r_time,pairs", [(0.5, 65), (0.2, 65), (0.1, 100), (0.05, 200)])
+def test_session_passes_n_s(r_time, pairs):
+    """WT-AA through ``run_session``: every series gets n_s = 65 and stops when both n_s and rule 2 are met.
+
+    With R calls of 0.5 or 0.2 s, 10 s of R time is reached before 65 pairs, so n_s decides (65 pairs);
+    with 0.1 or 0.05 s calls rule 2's 10 s decides (100 or 200 pairs). The four series fill the four
+    cells of the cycle.
+    """
+    FakeWorker.time_fn = staticmethod(lambda w, n: r_time)
+    rec = tw.run_session(tw.d0013_plan("WT-AA"), make_args(slots=True))
+    assert [len(s["ratios"]) for s in rec["series"]] == [pairs] * 4
+    assert all(s["n_s"] == 65 for s in rec["series"])
+    assert [(s["spawn_first"], s["r_slot"]) for s in rec["series"]] == list(tw.SERIES_CYCLE)
+    c = rec["configurations"][0]
+    assert (c["k"], c["n_s"], c["reference"], c["candidate"]) == (4, 65, "v0", "va")
+
+
+def test_session_wt2_info_series_use_rule_2_only():
+    """WT-2: the headline series stop at n_s = 65; each P = 1 series at rule 2's own floor (7 pairs, 10 s)."""
+    FakeWorker.time_fn = staticmethod(lambda w, n: 0.5)            # 10 s of R time at 20 pairs
+    rec = tw.run_session(tw.d0013_plan("WT-2"), make_args(slots=True))
+    got = [(s["cfg"]["core"], s["cfg"]["P"], len(s["ratios"]), s["n_s"]) for s in rec["series"]]
+    assert got == [(240, 75, 65, 65)] * 3 + [(240, 1, 20, None), (560, 1, 20, None), (764, 1, 20, None)]
+
+
+@pytest.mark.parametrize("window", ["WT-AA", "WT-2", "WT-P"])
+def test_session_plan_only_listing(window, tmp_path, capsys):
+    """``session --plan-only`` lists the D-0013 plan with its k and n_s, runs no worker, and accepts the
+    window's own comparisons with ``--compare``."""
+    out = tmp_path / "plan.json"
+    comp = "=".join(tw.d0013_plan(window)["comparisons"][0])
+    assert tw.main(["session", "--window", window, "--compare", comp, "--out", str(out), "--plan-only"]) == 0
+    assert FakeWorker.serial == 0
+    res = json.load(open(out))
+    assert res["mode"] == "plan" and res["plan"] == tw.d0013_plan(window)
+    assert "planned length" in capsys.readouterr().out
+
+
+def test_session_refuses_other_comparisons(tmp_path):
+    """A window runs only its own comparisons: any other ``--compare`` is refused before anything runs."""
+    out = tmp_path / "raw.json"
+    for window, comp in (("WT-AA", ["v0=v0"]), ("WT-2", ["v0=L1", "v0=L4"]), ("WT-P", ["v0=Lv", "L1=Lp"])):
+        assert tw.main(["session", "--window", window, "--compare", *comp, "--out", str(out), "--plan-only"]) == 2
+    assert not out.exists() and FakeWorker.serial == 0

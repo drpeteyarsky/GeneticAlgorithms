@@ -1,0 +1,114 @@
+Commands ran in rerun/round-2/, a copy of bundle/; paths are relative to that folder.
+
+Planned checks, round 2 (re-check after the confirmed mission change of 2026-12-01 05:16Z: S3 settling test reworded;
+unfrozen-D_max arm added under S6). I wrote this plan from the success test and the constraints in mission.md as they
+now stand, before making the copy. I plan every item again; I do not carry any round-1 result over.
+Probe scripts are mine and live in check/round-2/ (some adapted from my round-1 probes). "Probe genomes" means at least
+1000 genomes made by my own script: initial-population draws, blended children of decoded parents, mutated children,
+and genomes drawn uniformly over the full gene bounds (dr in [-9, 9]), each with D_max frozen at 2. "Best genomes"
+means the five D_max = 2 best genomes saved by my own README rerun in out/run_seed<s>.json.
+
+C1a | S1 (core) | every quarter-core location holds exactly one bundle after decoding
+    | Pass: for every probe genome and every best genome, each of the 60 locations receives exactly one bundle
+    | (one moved bundle or one fresh bundle, never two, never none); no two bundles share a destination.
+C1b | S1 (core) | no bundle stays in the core more than 3 cycles
+    | Pass: in every probe genome's decoded map, every chain from a fresh location has at most 3 locations and there are
+    | no closed loops; and in an 8-cycle evaluation of 20 probe genomes and the 5 best genomes, tracked by my own script
+    | cycle by cycle, no bundle's age exceeds 3 in any cycle.
+C1c | S1 (core) | the 8 Region 0 locations always hold fresh fuel
+    | Pass: Region 0 (the reference GA's Region 0) has exactly 8 quarter-core locations, and in every probe genome's map
+    | and in every cycle 2-8 loading of the evaluated genomes of C1b, all 8 hold fresh bundles.
+C1d | S1 (core) | targets are folded by mirror reflection
+    | Pass: the decoder's fold gives (r, th) -> (|r|, th) for negative r, -10 deg -> 10 deg, 100 deg -> 80 deg, -90 -> 90,
+    | 180 -> 0; and for 200 probe genomes, a twin genome whose every move is replaced by its mirror image (theta* -> -theta*,
+    | or r* -> -r*) decodes to the identical map and fresh designs.
+C1e | S1 (core) | the decoded shuffle map is the same in every equilibrium cycle of a genome
+    | Pass: for the evaluated genomes of C1b, in each cycle 2-8 every burned bundle in location j came from the map's
+    | source of j in the previous cycle; in cycles 4-8 the set of fresh locations equals the map's fresh set; in cycles 2-3
+    | any extra fresh location is only where the map's incoming bundle would otherwise exceed 3 cycles.
+C1f | S1 (core) | fresh designs are only A or B
+    | Pass: every fresh location in every probe map and in every cycle loading of C1b holds design A or design B (the two
+    | design indices of the data file), and the data file's designs A and B are 4.2 wt%/8 Gd and 3.6 wt%/5 Gd.
+C1g | S1 (core) | with the freeze flag set D_max is 2 pitches in every genome
+    | Pass: every genome created in a short frozen GA run (all generations, all children, seen through the run's hook) and
+    | every best and hall-of-fame genome in the frozen rerun outputs has D_max == 2.0 exactly; every history row of the
+    | frozen rerun has best_dmax == 2.0; and blend and mutation of frozen genomes in the probe never change D_max.
+C1h | S1 (core) | expressed genes are written back to the snapped values
+    | Pass: for every probe genome after decoding, and for every genome in every generation of a short GA run seen
+    | through its hook, moved bundles' (dr, dth) equal r(dest)-r(k), th(dest)-th(k) to 1e-9 (quarter-core canonical
+    | form), fresh locations' (u, d) equal (4.2, 8) for A or (3.6, 5) for B, and also for the 5 best genomes.
+C1i | S1 (core) | re-decoding a written-back genome gives the same loading
+    | Pass: for every probe genome, every hooked GA genome and the 5 best genomes, decoding the written-back genome again
+    | gives the identical destination map and fresh designs.
+C2a | S2 (core) | same GA settings as ssga/reference_ga.py
+    | Pass: the CPGA's population 75, generations 75, hall of fame 5, crossover probability 0.8, mutation probability 0.2,
+    | F0 800, cycles and the selection floor are the reference GA module's own values, and every rerun CPGA JSON (frozen)
+    | records pop 75, gen 75, pc 0.8, pm 0.2 with 76 history rows (initial plus 75) and a hall of fame of 5.
+C2b | S2 (core) | same fitness function and weights
+    | Pass: the CPGA computes fitness by calling the reference GA's fitness function (by import, no copy of its weights);
+    | and for the 5 best CPGA designs evaluated together in one batch of 5, feeding their cycle-8 loadings to the toy model
+    | in one batch of 5 and then to reference_ga.fitness_terms in my own script gives F equal to the CPGA's F within 1e-9.
+C2c | S2 (core) | same selection (roulette) and one elite
+    | Pass: the CPGA generation loop selects parents with probability proportional to max(F, floor) as the reference GA
+    | does, keeps exactly one unchanged elite per generation (hooked run), and in every rerun history best F never decreases.
+C2d | S2 (core) | mutation never changes an unexpressed gene part
+    | Pass: over at least 5000 mutations of decoded probe genomes, no mutation changes (u, d) at a location that holds
+    | burned fuel, the move of a force-discharged bundle, or a frozen D_max.
+C3a | S3 (core) | the CPGA runs for seeds 0-4 on the 240-bundle core with D_max frozen at 2, results saved
+    | Pass: the README rerun writes a run report and JSON for each of seeds 0-4 in out/, with D_max 2 and freeze on.
+C3b | S3 (core) | each run's best design has its cycle 7 to 8 BOC exposure change reported
+    | Pass: for each of seeds 0-4, the rerun's run report (out/run_seed<s>.txt) and JSON give the cycle 7 -> 8 BOC
+    | exposure change of the best design, and my own recomputation from the per-cycle loadings of my own 8-cycle
+    | evaluation agrees within 1e-3 GWd/t (max over locations).
+C3c | S3 (core) | the best design's scores are settled: run on to 24 cycles with the same map, F changes by less than
+    | 0.01 and EFPD by less than 2
+    | Pass: for each of seeds 0-4, my own script evaluates the saved best genome (each genome alone, batch of 1) for
+    | 8 cycles and for 24 cycles; |F(24) - F(8)| < 0.01 and |EFPD(24) - EFPD(8)| < 2 for all 5 seeds; and my own
+    | cycle-by-cycle tracking of the 24-cycle run shows that every cycle 4-24 follows the same map (each burned bundle
+    | from the map's source, fresh set equal to the map's fresh set). As a cross-check only (not a pass condition), the
+    | rerun's out/comparison/convergence_check.txt is compared with my numbers.
+C4a | S4 (core) | side-by-side converged equilibrium cycle for both GAs and all 5 seeds
+    | Pass: the comparison output from my rerun gives, for both GAs and all 5 seeds, the loading map by batch and fresh
+    | design, batch counts, EFPD, PBPR, SDM and cost, and the CPGA values agree with the run JSONs and with my own
+    | re-evaluation of each best genome (F within 1e-3, EFPD within 0.5).
+C4b | S4 (core) | best and mean fitness against generation for both GAs, as a figure and a table
+    | Pass: my rerun produces a figure file and a table that hold best and mean F for every generation 0-75 for both GAs
+    | and all 5 seeds; the table values equal the run JSON histories; the figure shows both GAs (I look at it).
+C5  | S5 (secondary) | locality by generation for both GAs
+    | Pass: the comparison output gives, for both GAs, phenotype distance and |dF| of parent-child pairs summarized by
+    | generation, and my own recomputation of one generation block's summary from the pair logs agrees.
+C6a | S6 (secondary) | D_max freeze decision data, frozen part
+    | Pass: the rerun gives the best design's fresh count for frozen D_max 0.5, 1, 2, 3 and 4 (at least one seed each) and
+    | the best design's fresh count for every generation of the 5 D_max = 2 runs.
+C6b | S6 (secondary) | the unfrozen-D_max arm (seeds 0-4) in the comparison
+    | Pass: the rerun writes out/unfrozen/run_seed<s>_unfrozen.json for seeds 0-4 with freeze off and 75 x 75; in each,
+    | every history row's best and mean D_max lie in [0.5, 4] and the best genome's D_max is the saved best_dmax of the
+    | last row; at least one seed's best D_max differs from 2; in my probe, blend and mutation of unfrozen genomes do change
+    | D_max and keep it in [0.5, 4]; and comparison.txt holds an unfrozen-arm table with a row for each seed 0-4 whose
+    | F, EFPD and fresh count agree with the unfrozen JSONs, beside the frozen run and the reference GA.
+C7  | S7 (secondary) | evaluations to target, run time per run, CPGA diagnostics
+    | Pass: the rerun output gives evaluations to reach a target fitness and run time for every run of both GAs, and the
+    | six diagnostics of the spec (mean snap distance; poor-match, off-core and forced discharges; repairs; face-adjacent
+    | once-burned pairs in the interior of the best designs; how often an unexpressed fresh design becomes expressed);
+    | my own count of face-adjacent interior once-burned pairs for the 5 best designs agrees.
+K1  | constraint | Python with numpy/matplotlib as in the repo
+    | Pass: src/ and calcs/ import nothing outside the Python standard library, numpy, matplotlib and the ssga package
+    | (pytest for tests).
+K2  | constraint | reference_ga.py behaviour and the toy model unchanged
+    | Pass: the bundle's reference_ga.py differs from the repository's only by the optional hook; bwr_toy.py and the
+    | data file are byte-identical to the repository's; the repository's ssga, benchmarks, results and tests are
+    | unchanged against git HEAD; and my rerun of the reference GA reproduces results/reference-ga best F and history for
+    | all 5 seeds.
+K3  | constraint | file layout: src/ssga/cpga.py, src/run_cpga.py, src/tests/test_cpga.py, outputs in out/
+    | Pass: these files exist and the README commands write their outputs under out/.
+K4  | constraint | fitness reused by import, not copy-and-edit
+    | Pass: cpga.py imports the reference GA module and holds no fitness weights or fitness formula of its own.
+K5  | constraint | the reference GA is rerun with a logging hook for the parent-child records
+    | Pass: my rerun writes out/reference-ga/pairs_seed0..4.json with parent-child records.
+K6  | constraint | total compute modest (each 75 x 75 run about 1 min)
+    | Pass: each CPGA run in my rerun (frozen, sweep and unfrozen) reports a run time of 180 s or less.
+K7  | constraint | no final report written in docs/
+    | Pass: docs/cpga/ in the repository holds no file other than spec.md (listing and git status).
+
+User originals: the spec's SHA-256 is recomputed and compared with mission.md.
+Uncheckable items: none. Every item above has a pass condition I can test.

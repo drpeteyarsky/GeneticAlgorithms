@@ -1,0 +1,10 @@
+seed 0 relax off fresh/once/twice 22/21/17 (map changes 1)  EFPD c8 539.0 c16 539.0 c24 539.0  max|dE| c7->8 0.018 c15->16 0.000 c23->24 0.000
+seed 1 relax off fresh/once/twice 21/20/19 (map changes 4)  EFPD c8 530.2 c16 530.2 c24 530.2  max|dE| c7->8 0.015 c15->16 0.000 c23->24 0.000
+seed 2 relax off fresh/once/twice 20/20/20 (map changes 6)  EFPD c8 490.3 c16 489.9 c24 489.9  max|dE| c7->8 0.138 c15->16 0.000 c23->24 0.000
+seed 3 relax off fresh/once/twice 20/20/20 (map changes 6)  EFPD c8 515.1 c16 515.0 c24 515.0  max|dE| c7->8 0.073 c15->16 0.000 c23->24 0.000
+seed 4 relax off fresh/once/twice 20/20/20 (map changes 7)  EFPD c8 485.4 c16 485.2 c24 485.2  max|dE| c7->8 0.054 c15->16 0.000 c23->24 0.000
+seed 0 relax on  fresh/once/twice 22/21/17 (map changes 1)  EFPD c8 541.3 c16 540.3 c24 540.0  max|dE| c7->8 0.094 c15->16 0.022 c23->24 0.010
+seed 1 relax on  fresh/once/twice 21/20/19 (map changes 4)  EFPD c8 532.5 c16 531.5 c24 531.1  max|dE| c7->8 0.099 c15->16 0.020 c23->24 0.009
+seed 2 relax on  fresh/once/twice 20/20/20 (map changes 6)  EFPD c8 497.7 c16 494.9 c24 493.8  max|dE| c7->8 0.176 c15->16 0.049 c23->24 0.025
+seed 3 relax on  fresh/once/twice 20/20/20 (map changes 6)  EFPD c8 519.0 c16 517.6 c24 517.0  max|dE| c7->8 0.071 c15->16 0.022 c23->24 0.011
+seed 4 relax on  fresh/once/twice 20/20/20 (map changes 7)  EFPD c8 491.8 c16 489.1 c24 488.2  max|dE| c7->8 0.162 c15->16 0.043 c23->24 0.021

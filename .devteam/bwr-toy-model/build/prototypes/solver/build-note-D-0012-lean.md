@@ -214,3 +214,34 @@ I collected v0 and each lean export with `class_check.py` v3 (SHA-256 `94ee792f�
 - **Cap check.** Every seam solve of every lean export set its flags (1,562 solves per export), and no report lists a case whose cap hits are not observable.
 - **Re-checks of the carried-over verdicts.** I also ran `compare` with v3 on L1, Lb and Lv against v0, and on Lp against L1 (`outputs/<export>/class_check_report.md`). Each gives its D-0009 export's verdict under all five modes. For Lv and Lp every worst ratio equals the D-0009 report's, record for record.
 - **Not covered.** The headline population of the Engineer's identity check is not part of the class check, so I did not repeat it. Lb's four-thread and reversed runs were not collected again, because C1b is already class S at one thread. CALC-012 for L4 is group B's.
+
+## Addendum D-0013 (Engineer): the A/A copy `va` and the reduced window plans (F-0233)
+
+*Appended by the Engineer, D-0013. No timing was run. The details are in F-0233's Resolution.*
+
+| Path | What it is |
+|---|---|
+| `build/prototypes/solver/va/` | Byte copy (`cp -a`) of `v0/`, for the name-offset A/A run (11.1 rule 2c, F-0210). Tree SHA-256 `9ae9360fb4c0107e3e93f6dc234a392d9b67426f11c96e980dc76bf1ab27419e`, 675 files, the same as v0 |
+| `build/prototypes/solver/slot-a/va/`, `slot-b/va/` | Its slot copies, made by `timing_worker.py slots --versions va --hash-list slot-hashes-D-0013.tsv` |
+| `build/prototypes/solver/slot-hashes-D-0013.tsv` | 675 file lines, all "ok" (SHA-256 `7aad9ec814dc7af71487a495c458f3de6c70fd78639018f8b6019e1985be66d4`). The `va` lines equal the `v0` lines of `slot-hashes-D-0011.tsv` |
+| `build/prototypes/solver/timing_worker.py` | `d0013_plan`; `session --window WT-AA / WT-2 / WT-P` runs these plans only. SHA-256 `fce0098619f912c798fc5cc09d4a19e96cc641379c413c9ce497551f97ac421a` |
+| `build/prototypes/solver/test_timing_worker.py` | 34 tests, all pass. SHA-256 `222b5c4499f6d9e3be31973785771b78df4fff5c71da0929ee5408c59666517b` |
+| `_runs/D-0013-engA/` | The diff of the worker and its tests against the D-0012 versions, both earlier versions, the plan listings, and the slot and check outputs |
+
+**Slot check.** I did the same checks as D-0012:
+- `diff -rq --no-dereference` finds `slot-a/va` and `slot-b/va` identical to `va` and to `v0`;
+- `check_slots` passes for v0, va, L4 and Lv;
+- v0, `slot-a/v0` and `slot-b/v0` keep digest `9ae9360f…419e`.
+
+**Plans** (`session --plan-only`, each exit 0):
+- **WT-AA:** v0 / va, headline 4 × 65, 86 s, with the stop rule in the plan record.
+- **WT-2:** v0 / L4. Headline 3 × 65 (judged, 65 s), then P = 1 on 240, 560 and 764, one series each (information, no planned time in the spec).
+- **WT-P:** v0 / Lv. Headline 4 × 65 (judged, 86 s), then 560 / 75, 764 / 75 and P = 1 on each core, one series each (25, 45 and 3 × 22 s). 222 s in all.
+
+`--compare` is optional and must name the window's own comparisons. `--info` is removed.
+
+**n_s.** `session` passes each configuration's n_s. A series stops when both n_s and rule 2's floor (7 pairs, 10 s of R time) are met. The unit tests check this through `run_session`. `paired` still passes `n_s=None` and is not used for these windows.
+
+**Unchanged.** `paired_series` and `run_session` are unchanged. So are every export, the D-0011 and D-0012 slot copies and their hash lists. `py_compile` refreshed `build/prototypes/solver/__pycache__/timing_worker.cpython-313.pyc`. That is the tool's own folder, not an export. Nothing was written to the repository outside `.devteam/`.
+
+**Before the windows.** QA re-reviews the worker change (F-0233). SPEC-TECH-001 v6.2 still describes the larger plans (F-0241).

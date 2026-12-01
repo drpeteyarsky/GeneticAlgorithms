@@ -1,0 +1,62 @@
+CPGA, seed 0: population 75, generations 75, cycles 8, pc 0.8, pm 0.2, D_max frozen at 4 pitches
+run time 58.3 s, distinct phenotypes evaluated 3561
+initial population: mean fresh count 29.4 (batch fraction 49.1%)
+
+BEST DESIGN (equilibrium, last cycle)
+  F = 800.5773  (F_raw = 0.5773, F0 = 800.0)
+  terms: f_k = 0.00208  f_pbpr = 0.00000  f_sdm = 0.0000  f_eoc = 1.0175  f_cost = 1.1597
+  PBPR (worst state to target) = 0.9546   SDM = +0.01567 dk   cycle length = 630.9 EFPD   fresh cost = 33.40 M$
+  batch sizes (quarter core, last cycle): fresh 28 (A 13, B 15), once 21, twice 11  -> reload fraction 46.7%
+  decoder: forced 12, off-core 2, poor-match 6 discharges; repairs chain 6, loop 2; adjacency fallbacks 7; mean snap distance 0.222 pitch; face-adjacent once-burned interior pairs 3
+  convergence residual (BOC exposure change, cycle 7 -> 8): max 0.1673 GWd/t, mean 0.0224 GWd/t
+  per cycle EFPD: 701 644 660 643 639 634 632 631   (cycle 1 = reference pattern)
+  per cycle PBPR: 1.260 1.052 1.031 0.973 0.974 0.960 0.956 0.955
+  per cycle fresh count: 24 28 29 28 28 28 28 28
+  GA fitness at selection time: 800.577345   D_max 4.000   re-decoding the written-back genome gives the same map: True
+
+  last-cycle core map (quarter core; f/o/t = fresh/once/twice; fresh shows design, burned shows BOC GWd/t; * = Region 0):
+t33.9  f   B* t26.8  f   A* o20.3  f   A  f   A  t36.5  o17.8 
+f   B* o13.2  f   A* o17.3  f   B  f   A  o20.4  f   B  t37.8 
+t35.6  f   B* o19.0  f   B* f   A  o20.6  t34.7  o22.0    .   
+f   A* o17.8  f   A* o13.2  o20.0  o22.6  f   B  f   B    .   
+f   B  f   B  o21.0  f   B  f   B  f   A  o17.5    .      .   
+t34.9  f   B  t36.9  o16.3  f   A  f   A  o20.0    .      .   
+t37.7  f   B  o18.9  f   A  t39.5  o23.2    .      .      .   
+o14.5  f   B  o20.3  t31.4    .      .      .      .      .   
+o18.7  f   A    .      .      .      .      .      .      .   
+
+  shuffle chains (row, col), fresh location first:
+    (0,1) -> (1,1) -> (0,2) -> out  [B]
+    (0,3) -> (2,2) -> (5,2) -> out  [A]
+    (0,5) -> (6,5) -> out  [A]
+    (0,6) -> out  [A]
+    (1,0) -> (3,3) -> (7,3) -> out  [B]
+    (1,2) -> (3,1) -> (2,0) -> out  [A]
+    (1,4) -> (2,7) -> out  [B]
+    (1,5) -> (3,5) -> out  [A]
+    (1,7) -> out  [B]
+    (2,1) -> (1,3) -> (0,0) -> out  [B]
+    (2,3) -> (0,4) -> out  [B]
+    (2,4) -> out  [A]
+    (3,0) -> (6,2) -> (5,0) -> out  [A]
+    (3,2) -> (7,2) -> out  [A]
+    (3,6) -> out  [B]
+    (3,7) -> out  [B]
+    (4,0) -> (3,4) -> (1,8) -> out  [B]
+    (4,1) -> (1,6) -> (0,7) -> out  [B]
+    (4,3) -> (4,2) -> (6,0) -> out  [B]
+    (4,4) -> out  [B]
+    (4,5) -> (2,5) -> (6,4) -> out  [A]
+    (5,1) -> (8,0) -> out  [B]
+    (5,4) -> (5,6) -> out  [A]
+    (5,5) -> (0,8) -> out  [A]
+    (6,1) -> (4,6) -> out  [B]
+    (6,3) -> (5,3) -> (2,6) -> out  [A]
+    (7,1) -> (7,0) -> out  [B]
+    (8,1) -> out  [A]
+
+best F by generation (every 5th):
+  759.488 800.111 800.440 800.440 800.577 800.577 800.577 800.577 800.577 800.577 800.577 800.577 800.577 800.577 800.577 800.577
+best design's fresh count by generation (every 5th):
+  26 25 28 28 28 28 28 28 28 28 28 28 28 28 28 28
+hall of fame F: 800.5773 800.5772 800.5482 800.5476 800.4737

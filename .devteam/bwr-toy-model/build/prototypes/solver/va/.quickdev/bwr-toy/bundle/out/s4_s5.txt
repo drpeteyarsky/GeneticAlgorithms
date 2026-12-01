@@ -1,0 +1,25 @@
+(1) 2000 random patterns: share violating MFLCPR 65.2%, MAPLHGR 83.5%, peaking 80.4%, cold SDM 61.6%; at least one: 91.7%
+    feasible random patterns: 166, of which meeting the target (620 EFPD): 0
+
+(2) All ten algorithms on BWR-cost, seed 0 (pop 100, 200 generations):
+    GA-plain     best c = 0.0 EFPD, feasible with c = 0: True, cheapest acceptable cost = 21.10 M$
+    GA           best c = 0.0 EFPD, feasible with c = 0: True, cheapest acceptable cost = 23.50 M$
+    Lex          best c = 0.0 EFPD, feasible with c = 0: True, cheapest acceptable cost = 22.65 M$
+    EpsLex       best c = 0.0 EFPD, feasible with c = 0: True, cheapest acceptable cost = 21.95 M$
+    FeasFirst    best c = 0.0 EFPD, feasible with c = 0: True, cheapest acceptable cost = 22.40 M$
+    Weighted     best c = 0.0 EFPD, feasible with c = 0: True, cheapest acceptable cost = 22.40 M$
+    NSGA-II      best c = 5.0 EFPD, feasible with c = 0: False, cheapest acceptable cost = inf M$
+    SSGA         best c = 0.0 EFPD, feasible with c = 0: True, cheapest acceptable cost = 22.80 M$
+    SSGA-anneal  best c = 0.0 EFPD, feasible with c = 0: True, cheapest acceptable cost = 23.05 M$
+    SSGA-2sex    best c = 0.0 EFPD, feasible with c = 0: True, cheapest acceptable cost = 21.95 M$
+
+(3) Cost-only search (GA, constraints kept, cycle length ignored), seeds 0-2:
+    seed 0: cheapest feasible cost 10.00 M$ (9 fresh), cycle length 331.1 EFPD (target 620)
+    seed 1: cheapest feasible cost 7.60 M$ (7 fresh), cycle length 217.7 EFPD (target 620)
+    seed 2: cheapest feasible cost 11.75 M$ (10 fresh), cycle length 408.1 EFPD (target 620)
+
+(4) Pooled feasible patterns: 1294 (from 3300 evaluated).
+    non-dominated (cycle length max, cost min): 24 distinct points
+    non-dominated (shortfall min, cost min):    22 distinct points
+    cheapest feasible pattern: cost 7.60 M$, cycle length 227.7 EFPD, meets the target: False
+    front (cycle length EFPD, cost M$): (228, 7.60); (234, 8.90); (340, 10.00); (378, 11.10); (392, 11.30); (417, 11.75); (425, 12.20); (430, 12.40); (442, 13.50); (513, 14.30); (522, 15.40); (533, 15.60); (550, 17.40); (553, 18.25); (575, 18.50); (575, 18.70); (579, 19.35); (587, 19.60); (601, 19.80); (614, 20.65); (615, 21.10); (624, 21.95); (624, 23.05); (634, 23.25)

@@ -1,6 +1,18 @@
 #!/usr/bin/env python3
 """Timing worker for the M3.3 solver-speed prototype (T-M3.3-2; SPEC-TECH-001 v6 sections 11.1, 11.3, 11.6, 11.7).
 
+Change note (D-0013, F-0233 option 1 reduced, F-0210; decision #14)
+    ``session`` now runs the three reduced D-0013 window plans of ``d0013_plan``, and only those:
+    ``--window WT-AA`` (the name-offset A/A run of 11.1 rule 2c: v0 against its byte copy ``va`` at the
+    headline, 4 x 65), ``WT-2`` (v0 against L4: the headline 3 x 65, judged, and P = 1 on each core,
+    one series each, information) and ``WT-P`` (v0 against Lv: the headline 4 x 65, judged, and the
+    five 11.7 item 3 information series). Each window's comparisons are fixed in the plan;
+    ``--compare`` is optional and, if given, must name exactly the plan's comparisons. ``--info`` is
+    removed. ``planned_length`` sums the plan's own planned times for a D-0013 plan. ``v6_plan`` (the
+    full v6 WT-2 grid and the v6 WT-P) is kept as a library function but no longer reachable from the
+    command line. The series engine (``paired_series``, ``run_session``) is unchanged: it passes each
+    configuration's n_s, and a series stops when both n_s and rule 2's own floor are met.
+
 Change note (D-0011, F-0186, F-0187; SPEC-TECH-001 v6 11.1 rules 2 to 2c)
     ``paired_series`` takes ``first`` ("R" or "C"): the worker started first is also loaded and
     warmed up first, as CALC-011 v3's ``s3_series``. It takes ``r_slot`` ("a" or "b"): R runs from
@@ -46,9 +58,9 @@ Subcommands
                  median of the ratios, its RSE estimate (11.6), the cost-ratio view c_i = 1 / r_i, and
                  each side's own statistics. Rule 3 applies to IQR / median of the ratios, per series
                  (rule 2c: a series above the limit is replaced once; a second one above flags it).
-    ``session``  One timing window of the v6 plan (``--window WT-2`` for 11.3, ``WT-P`` for 11.7),
-                 with the k x n_s of 11.1 rule 2b, comparisons interleaved series by series, and
-                 always from the export slots. It writes the raw file after every series and never
+    ``session``  One timing window of the D-0013 plan (``--window WT-AA``, ``WT-2`` or ``WT-P``; see
+                 ``d0013_plan``), with the k x n_s of 11.1 rule 2b, comparisons interleaved series by
+                 series, and always from the export slots. It writes the raw file after every series and never
                  overwrites one. ``--plan-only`` prints the plan and its planned length;
                  ``--dry-run`` runs a tiny copy (``--k``, ``--n-s``, ``--configs``) that is not judged.
                  The worker does not compute M, SE or the slot difference D (11.6.1); the raw file
@@ -1038,18 +1050,87 @@ def v6_plan(window, comparisons, info=None):
     return dict(window=window, comparisons=[list(c) for c in comparisons], configurations=cfgs)
 
 
+# -- the D-0013 plans (decision #14; F-0233 option 1 reduced; F-0210) -----------------------------
+
+# SPEC-TECH-001 v6.2, 11.7 item 3: planned time per information series, at A/A call times, s. The
+# spec states them as "about 25 s", "about 45 s" and "about 22 s at each P = 1 configuration" (F-0229).
+V62_INFO_117_S = {(560, 75, 1): 25.0, (764, 75, 1): 45.0, (240, 1, 1): 22.0, (560, 1, 1): 22.0, (764, 1, 1): 22.0}
+D0013_P1 = [(240, 1, 1), (560, 1, 1), (764, 1, 1)]      # "P = 1 on each core", one series each
+D0013_AA_RULE = "11.1 rule 2c name-offset A/A (F-0210): bound g, |M - 1| vs 2 x SE"
+D0013_AA_STOP = ("Apply before the WT-2 candidate series start: compute M and M +/- 2 x SE from this raw file "
+                 "(11.6.1). If the interval contains 1, record |g| <= |M - 1| + 2 x SE. If it excludes 1, the "
+                 "WT-2 candidate series do not start; report to the Team Lead and the Liaison.")
+D0013_COMPARISONS = {"WT-AA": [["v0", "va"]], "WT-2": [["v0", "L4"]], "WT-P": [["v0", "Lv"]]}
+
+
+def d0013_plan(window):
+    """Return the reduced D-0013 plan of one timing window (a ``run_session`` plan).
+
+    The three plans are those of dispatch D-0013 (decision #14; F-0233 option 1, reduced; F-0210):
+
+    * ``WT-AA``: the name-offset A/A run of 11.1 rule 2c. R = ``v0``, C = ``va`` (a byte copy of v0 under
+      a different two-character name). The headline (240 / P = 75 / 1 cycle) only, k = 4, n_s = 65: the
+      rule 2b headline n_s, with k raised from 3 to 4 so that the four-series cycle completes ("at least
+      4 series"); this is the rule 2b row 4 x 65, planned 86 s. 560 / P = 16 is not run (D-0013). It runs
+      as its own raw file; the plan carries the stop rule, which the notebook applies.
+    * ``WT-2``: R = ``v0``, C = ``L4``. The headline with the rule 2b row for 11.3 (a), 3 x 65, judged;
+      then P = 1 on each core (240, 560, 764), one series each, under rule 2's own stopping rule
+      (n_s None), information only. Nothing else.
+    * ``WT-P``: R = ``v0``, C = ``Lv``. The headline 4 x 65, judged (11.7 item 1); then the 11.7 item 3
+      information series (560 and 764 at P = 75, and P = 1 on each core), one series each.
+
+    Judged configurations come first in each window, as in the v6 WT-P plan.
+
+    Args:
+        window: "WT-AA", "WT-2" or "WT-P".
+
+    Returns:
+        the plan dict, with ``basis`` "D-0013", ``comparisons`` (fixed per window) and
+        ``configurations``; each configuration carries ``k``, ``n_s``, ``planned_s`` (the spec's planned
+        time for all its k series, or None where the spec gives none) and ``judged`` (the rule it is
+        judged under, or None for information). WT-AA's plan also carries ``stop_rule``.
+
+    Raises:
+        ValueError: for another window name.
+    """
+    if window not in D0013_COMPARISONS:
+        raise ValueError(f"unknown window {window!r} (WT-AA, WT-2 or WT-P)")
+    hl = dict(core=240, P=75, cycles=1)
+    k3, n3, t3, rule3 = V6_RULE_2B[(240, 75, 1)]         # 3 x 65, 65 s, 11.3 (a)
+    k4, n4, t4, rule4 = V6_HEADLINE_117                  # 4 x 65, 86 s, 11.7
+    plan = dict(window=window, basis="D-0013", comparisons=[list(c) for c in D0013_COMPARISONS[window]])
+    if window == "WT-AA":
+        # "At least 4 series" with the headline n_s: 4 x 65 is also the rule 2b row whose time (86 s)
+        # the spec gives at A/A call times, which is what this run is.
+        k, n_s = max(k3, 4), n3
+        assert (k, n_s) == (k4, n4)
+        cfgs = [dict(hl, k=k, n_s=n_s, planned_s=t4, judged=D0013_AA_RULE)]
+        plan["stop_rule"] = D0013_AA_STOP
+    elif window == "WT-2":
+        cfgs = [dict(hl, k=k3, n_s=n3, planned_s=t3, judged=rule3)]
+        # No planned time: the spec's 22 s per P = 1 series is for 11.7 item 3 (PL on v0's method).
+        cfgs += [dict(core=c, P=P, cycles=cy, k=1, n_s=None, planned_s=None, judged=None) for c, P, cy in D0013_P1]
+    else:
+        cfgs = [dict(hl, k=k4, n_s=n4, planned_s=t4, judged=rule4)]
+        cfgs += [dict(core=c, P=P, cycles=cy, k=1, n_s=None, planned_s=V62_INFO_117_S[(c, P, cy)], judged=None)
+                 for c, P, cy in V6_INFO_117]
+    plan["configurations"] = cfgs
+    return plan
+
+
 def planned_length(plan):
     """Return the planned length of a window from the v6 numbers, in seconds.
 
     Returns:
         dict with ``known_s`` (sum of the spec's planned times that exist), ``unknown`` (configurations
-        and comparisons with no planned time in v6) and, for WT-2, ``per_comparison_s`` = the 11.3
-        judged-grid figure (2206 s), which already includes the 13 one-series configurations that the
-        rule 2b table does not list.
+        and comparisons with no planned time in v6) and, for the v6 WT-2 plan, ``per_comparison_s`` = the
+        11.3 judged-grid figure (2206 s), which already includes the 13 one-series configurations that
+        the rule 2b table does not list. A D-0013 plan (``basis`` "D-0013") is always summed from its own
+        configurations' planned times.
     """
     known, unknown = 0.0, []
     ncomp = len(plan["comparisons"])
-    if plan["window"] == "WT-2":
+    if plan["window"] == "WT-2" and plan.get("basis", "v6") == "v6":
         return dict(known_s=V6_GRID_S * ncomp, per_comparison_s=V6_GRID_S, unknown=[],
                     judged_table_s=sum(c["planned_s"] for c in plan["configurations"] if c["planned_s"]) * ncomp)
     for c in plan["configurations"]:
@@ -1084,18 +1165,26 @@ def dry_run_plan(plan, k, n_s, keep=None, limit_at=None):
 
 
 def run_session_cmd(args):
-    """The ``session`` subcommand: build the v6 plan of one window, print its planned length, and run it."""
-    comps = [c.split("=", 1) for c in args.compare]
-    if any(len(c) != 2 for c in comps):
-        raise WorkerError("--compare takes REF=CAND")
-    info = None if args.info is None else [comps.index(c.split("=", 1)) for c in args.info]
-    plan = v6_plan(args.window, comps, info)
+    """The ``session`` subcommand: build the D-0013 plan of one window, print its planned length, and run it.
+
+    Raises:
+        WorkerError: if ``--compare`` is given and does not name exactly the plan's comparisons, in order,
+            or if the raw file exists.
+    """
+    plan = d0013_plan(args.window)
+    if args.compare is not None:
+        comps = [c.split("=", 1) for c in args.compare]
+        if any(len(c) != 2 for c in comps):
+            raise WorkerError("--compare takes REF=CAND")
+        if comps != plan["comparisons"]:
+            want = " ".join("=".join(c) for c in plan["comparisons"])
+            raise WorkerError(f"{args.window} compares {want} (D-0013 plan); --compare named {' '.join(args.compare)}")
     length = planned_length(plan)
     if args.dry_run:
         limit_at = dict(x.split("=", 1) for x in args.limit_at or [])
         plan = dry_run_plan(plan, args.k, args.n_s, args.configs, {k: float(v) for k, v in limit_at.items()})
-    print(f"planned length of {args.window} (v6 numbers): {length['known_s']:.0f} s"
-          + (f"; no v6 planned time for {', '.join(length['unknown'])}" if length["unknown"] else ""))
+    print(f"planned length of {args.window} (D-0013 plan, spec numbers): {length['known_s']:.0f} s"
+          + (f"; no planned time for {', '.join(length['unknown'])}" if length["unknown"] else ""))
     if args.plan_only:
         return dict(mode="plan", window=args.window, plan=plan, planned_length=length)
     if os.path.exists(args.out):
@@ -1235,6 +1324,12 @@ def print_summary(res):
               [[cfg_name(c), ",".join(map(str, c.get("comparisons", range(len(res["plan"]["comparisons"]))))),
                 c["k"], c["n_s"] or "-", "-" if c["planned_s"] is None else f"{c['planned_s']:.1f}",
                 c["judged"] or "-"] for c in res["plan"]["configurations"]])
+        print(f"comparisons: {', '.join(f'{i}: {r} / {c}' for i, (r, c) in enumerate(res['plan']['comparisons']))}; "
+              f"planned length {res['planned_length']['known_s']:.0f} s"
+              + (f"; no planned time for {', '.join(res['planned_length']['unknown'])}"
+                 if res["planned_length"]["unknown"] else ""))
+        if res["plan"].get("stop_rule"):
+            print(f"stop rule: {res['plan']['stop_rule']}")
     elif res["mode"] == "slots":
         table(["version", "files", "mismatches", "tree SHA-256 (source = slot a = slot b)"],
               [[n, v["files"], v["mismatches"],
@@ -1317,16 +1412,15 @@ def main(argv=None):
     p.add_argument("--cand", nargs="+", required=True)
     p.add_argument("--k", type=int, default=1, help="series per configuration and candidate (rule 2c cycle)")
     p.add_argument("--window", default="paired", help="label of the timing window in the record")
-    p = sub.add_parser("session", help="one timing window of the v6 session plan (11.1 rules 2 to 2c, 11.3, 11.7)")
+    p = sub.add_parser("session", help="one timing window of the D-0013 session plan (11.1 rules 2 to 2c, 11.3, 11.7)")
     p.add_argument("--threads", default="1", choices=("1",))
     p.add_argument("--out", required=True, help="raw file, written after every series; never overwritten")
     timing(p)
     pairing(p)
-    p.add_argument("--window", required=True, choices=("WT-2", "WT-P"))
-    p.add_argument("--compare", nargs="+", required=True, metavar="REF=CAND",
-                   help="comparisons in run order, e.g. v0=c1 v0=c1b v0=c4 (WT-2) or v0=pl-cheb-v0 c1=pl-c1 (WT-P)")
-    p.add_argument("--info", nargs="+", default=None, metavar="REF=CAND",
-                   help="WT-P: comparisons that also run the 11.7 item 3 information series (default: the first)")
+    p.add_argument("--window", required=True, choices=tuple(D0013_COMPARISONS))
+    p.add_argument("--compare", nargs="+", default=None, metavar="REF=CAND",
+                   help="optional check: must name the window's fixed comparisons "
+                        "(WT-AA v0=va, WT-2 v0=L4, WT-P v0=Lv)")
     p.add_argument("--plan-only", action="store_true", help="print the plan and its planned length; run nothing")
     p.add_argument("--dry-run", action="store_true", help="untimed dry run: --k series of --n-s pairs, --configs only")
     p.add_argument("--k", type=int, default=2)
