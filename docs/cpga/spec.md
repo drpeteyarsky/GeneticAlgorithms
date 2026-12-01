@@ -23,7 +23,7 @@ The following settings are taken unchanged from `ssga/reference_ga.py` and `docs
 | Fixed map | the shuffle is decoded once per genome and used in every cycle (no state-dependent repair) |
 | Exposure under-relaxation | available as an option, off by default |
 | Selection | fitness-proportional (roulette), one elite, hall of fame of 5 |
-| Population and generations | 75 × 75, crossover probability 0.8, mutation probability 0.2 |
+| Population and generations | 75 designs per generation for 75 generations (written "75 × 75" elsewhere; this is not a core size), crossover probability 0.8, mutation probability 0.2 |
 | Seeds | 0, 1, 2, 3 and 4 |
 
 ## 3. Genome
