@@ -7,6 +7,9 @@ Options: --pop, --gen, --cycles, --pc, --pm (defaults: the proposal's settings),
 the exposure under-relaxation; off by default), --data (default
 ssga/data/bwr_toy_data.json), --out (default results/reference-ga/), --workers (default 4).
 With --relax the output files get the tag "_relax" (run_seed0_relax.txt, ...).
+--log-pairs attaches the parent-child logger (ssga/pairlog.py) as the GA's hook and writes
+pairs_seed<seed>.json next to the run files; the logger draws no random numbers, so the results are
+the same with or without it.
 Each process runs numpy on one thread, so a single run uses one processor core.
 """
 import os
@@ -23,7 +26,7 @@ import numpy as np  # noqa: E402
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, ROOT)
-from ssga import bwr_toy, reference_ga as R  # noqa: E402
+from ssga import bwr_toy, pairlog, reference_ga as R  # noqa: E402
 
 SCALARS = ("F", "F_raw", "f_k", "f_pbpr", "f_sdm", "f_eoc", "f_cost", "pbpr", "sdm", "L_efpd", "cost",
            "n_fresh", "n_once", "n_twice", "n_A", "n_B", "n_repair", "resid_max", "resid_mean")
@@ -72,8 +75,12 @@ def one_run(args_tuple):
     """Run one seed and write out/run_seed<seed>.json and .txt.  Returns the summary dict."""
     seed, a = args_tuple
     m = bwr_toy.ToyBWR(a.data)
+    hook = None
+    if a.log_pairs:
+        lay0 = R.Layout(m)
+        hook = pairlog.PairLogger(lambda g: pairlog.ref_phenotype(lay0, g), lambda g: g.key())
     out = R.run(seed=seed, pop_size=a.pop, n_gen=a.gen, p_cross=a.pc, p_mut=a.pm, n_cycles=a.cycles, model=m,
-                verbose=a.verbose, relax=a.relax)
+                verbose=a.verbose, relax=a.relax, hook=hook)
     lay = out["layout"]
     g_best = out["best"][0]
     # re-evaluate the best and the reference genome alone with the loadings kept (for the report)
@@ -103,6 +110,9 @@ def one_run(args_tuple):
                        hof=[dict(genome=g.as_dict(), F=r["F"]) for g, r in out["hof"]],
                        reference_equilibrium=strip(ref), reference_single_cycle=strip(ref1),
                        history=out["history"]), f, indent=1)
+    if hook is not None:
+        with open(os.path.join(a.out, f"pairs_seed{seed}{tag(a)}.json"), "w") as f:
+            json.dump(hook.as_dict(), f)
     return dict(seed=seed, time_s=out["time_s"], **{k: best[k] for k in SCALARS}), text
 
 
@@ -118,10 +128,11 @@ def main(argv=None):
     ap.add_argument("--pc", type=float, default=R.P_CROSS)
     ap.add_argument("--pm", type=float, default=R.P_MUT)
     ap.add_argument("--data", default=os.path.join(ROOT, "ssga", "data", "bwr_toy_data.json"))
-    ap.add_argument("--out", default=os.path.join(ROOT, "results", "reference-ga"))
+    ap.add_argument("--out", default=os.path.join(ROOT, *"results/reference-ga".split("/")))
     ap.add_argument("--workers", type=int, default=4)
     ap.add_argument("--verbose", action="store_true")
     ap.add_argument("--relax", action="store_true", help="switch on the exposure under-relaxation")
+    ap.add_argument("--log-pairs", action="store_true", help="log parent-child pairs (pairs_seed<seed>.json)")
     a = ap.parse_args(argv)
     try:
         if a.pop < 2 or a.gen < 0 or a.cycles < 2 or not (0 <= a.pc <= 1) or not (0 <= a.pm <= 1) or a.workers < 1:
