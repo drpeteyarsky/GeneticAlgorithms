@@ -1,0 +1,3 @@
+compared 60 rows (30 call-count rows, 30 iteration rows): 0 mismatches
+cap hits in the profile: 0
+solver: ['cheb-v0']  BLAS threads: [1]

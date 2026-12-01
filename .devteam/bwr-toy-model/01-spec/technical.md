@@ -2,17 +2,42 @@
 id: SPEC-TECH-001
 type: spec-technical
 author_role: architect
-milestone: M2.7
-version: 3
+milestone: M2.8
+version: 4
 status: in-review
 owner: team
-inputs: [BRIEF-001 (v5), UC-001, SPEC-BEH-001 (v3), SPEC-TECH-001 (v2), PLAN-MS-001 (v2), EXT-CPGA-001, CALC-002 (v2), F-0021, F-0022, F-0023, F-0060, F-0080, F-0112, F-0120, F-0125, F-0126, "decision #11", D-0007]
+inputs: [BRIEF-001 (v5), UC-001, SPEC-BEH-001 (v4), SPEC-TECH-001 (v3), PLAN-MS-001 (v3), RCR-001, EXT-CPGA-001, CALC-001 (v2), CALC-002 (v2), F-0020, F-0021, F-0022, F-0023, F-0080, F-0125, F-0126, F-0127, F-0128, F-0132, F-0154, "decision #12", "decision #13", D-0008]
 visible_to: [team-lead, architect, planner, engineer, test-engineer, qa-reviewer, writer, researcher, release-manager]
 ---
 
 # Technical specification: toy BWR core model, hardened for GA comparisons
 
 ## 0. Change notes
+
+### 0.0 Version 4 (dispatch D-0008, milestone M2.8, 2026-12-01)
+
+I revised this layer for Pete's decisions #12 and #13, as the Team Lead gave them in D-0008 (I did not read `log/decisions.md`), for the Team Lead's decisions on F-0127 and F-0128, and for F-0132 and F-0154. SPEC-BEH-001 v4 records the behaviour side.
+
+| Section | Change |
+|---|---|
+| 1 | Sources and terms: internal step, final version, pre-release identifier, per-loading convergence, paired timing, seed loadings, rank flip, round-off level. |
+| 2.3 | New rows: pre-release identifiers; the order of the number-moving steps; per-loading convergence after the solver; no model-side objective functions; how the stamp reaches saved GA results; analysis refuses mixed identifiers; paired timing. |
+| 2.4, 2.5 (new) | F-0023 B is decided. New 2.5 specifies per-loading convergence as a stopping rule at the seam. |
+| 3.4, 3.11 | Diagnostic keys decided (F-0023 B). A BWR `Problem` carries the identifier as an added attribute. |
+| 5.1, 5.2, 5.4 | The settings suffix is `.modified` (was `+modified`), so the identifier holds one valid semantic version. |
+| 5.5, 5.6 | Rewritten (decision #12): internal steps with pre-release identifiers `2.0.0-dev.N` in landing order, one final version `2.0.0`; class N row 1a after the seam (F-0132); solver before per-loading convergence, with reasons. |
+| 5.7, 5.8 (new) | The identifier in every saved GA result of the repository's scripts; what the Liaison asks the CPGA thread to record. |
+| 6.1, 6.4, 6.7 | F-0020: V-05 now judges against the BM-07-2D values reproduced in CALC-001 v2. V-14 split: (a) stays in CALC-006, (b) is CALC-012. |
+| 6.9 | Rewritten: CALC-012, the batch-dependence measurement and standing check, with its seeding, rank flips, round-off rule and fast pytest subset. |
+| 6.10 | CALC-011 to CALC-014 with owners. |
+| 7.3, 7.5, 7.6, 7.7 | Baselines named by version; every step's baseline kept as the record; float32 is class S unless shown otherwise; batch-dependence rule through CALC-012; reports CALC-009, CALC-010, CALC-013 and the cumulative CALC-014. |
+| 9.10 | Marked historical: F-0125 A and F-0126 A are decided. |
+| 9.11, 9.12 (new) | Optimizer-neutral review of the `toybwr` interface (decision #12 (3)); what makes the folder liftable, and what F-0125 option B would add later. |
+| 10 | New model-side test of batch dependence; stamp tests for the GA scripts; objective-equality test. |
+| 11 | Paired-timing rule (decision #13, F-0128 decision); proceed rule (b) in paired terms; F-0080 B bars on paired medians; float32 class S; open statement on class S at 1.3x on the 240 core; M3.6 cost rule (new 11.7); committee's other speed ideas as notes; F-0154 fixes in 11.2, 11.3 and 11.6. Paired-rule values marked "to be confirmed from CALC-011". |
+| 13 to 15 | Glossary, findings (F-0135, F-0136) and traceability (decisions #12, #13). |
+
+**Order of the number-moving steps.** I moved per-loading convergence after a class S solver, against PLAN-MS-001 v3 (reasons in 2.3 and 5.6). The Planner aligns `tasks.md`; the Team Lead may revert it.
 
 ### 0.1 Version 3 (dispatch D-0007, milestone M2.7, 2026-12-01)
 
@@ -63,6 +88,7 @@ Notebook ids that do not exist yet (CALC-006 to CALC-010) are my suggestions; th
 This layer says how the team meets the behaviour layer (SPEC-BEH-001 v3). It covers: the frozen public interface (AC-2), the solver boundary (AC-2, AC-9), the error rules (AC-6), the version stamp and model version sequence (AC-10, AC-1), the verification of the diffusion solve (AC-3), the regression lock, the accuracy classes for a solver change and the before/after report (AC-1, AC-9), a physics record taken from the code (AC-4, AC-11, F-0002, F-0005), the package split and the `ssga.bwr_toy` adapter (AC-15, AC-2, decision #11), the timing protocols (AC-9), and the test and documentation hooks (AC-5, AC-7, AC-8, AC-12 to AC-14).
 
 ### 1.2 What I read
+- **For version 4:** brief v5, the use cases, SPEC-BEH-001 v3 and SPEC-TECH-001 v3, PLAN-MS-001 v3, RCR-001, EXT-CPGA-001, CALC-001 v2 and CALC-002 v2 (recorded outputs; I ran neither, because this dispatch is reading and writing only and timing runs may be under way), and findings F-0020, F-0021, F-0022, F-0023, F-0080, F-0125 to F-0128, F-0132 and F-0154. In the repository (read only): `ssga/bwr_toy.py`, `ssga/problems.py`, `ssga/reference_ga.py`, `benchmarks/run_benchmark.py`, `benchmarks/run_bwr_benchmark.py`, `benchmarks/run_reference_ga.py` and `benchmarks/analyze.py`. I did not read `tests/test_reference_ga.py`, `ssga/algorithms.py` or the CPGA code for this version; 5.7 names the two checks this leaves for the M4.4 component spec.
 - **For version 3:** brief v5, the use cases, SPEC-BEH-001 v2 and SPEC-TECH-001 v2, PLAN-MS-001 v2 (milestones), EXT-CPGA-001, CALC-002 v2 (with its recorded outputs), and findings F-0021, F-0022, F-0023, F-0060, F-0080, F-0112, F-0120, F-0125 and F-0126. In the repository (read only): `ssga/bwr_toy.py`, `ssga/__init__.py`, `ssga/problems.py`, `ssga/reference_ga.py`, the three data files, `tests/test_bwr_toy.py`, `tests/test_reference_ga.py`, `tests/test_ssga.py`, `benchmarks/run_bwr_benchmark.py`, `benchmarks/run_benchmark.py`, `benchmarks/run_reference_ga.py`, `benchmarks/analyze.py`, `README.md` and `requirements.txt`. The repository has no install file (`setup.py` or `pyproject.toml`); every entry point puts the repository root on `sys.path` or runs from it.
 - **For version 2 (unchanged where v3 does not touch it):** brief v3, use cases, literature review v2 (RES-LIT-001, references R1 to R34 cited as [Rn]), literature addendum 01 (RES-LIT-002, references R35 onward), QA-CIT-002, benchmarks (RES-BEN-001, cited as BM-nn), EXT-CPGA-001 (the CPGA thread's account of its use of the model), CALC-001, CALC-002 (method and configuration; the copy I had held no outputs and its Conclusions cell said PENDING), and findings F-0001 to F-0005, F-0020 to F-0025, F-0040, F-0041, F-0060 and F-0061.
 - In the repository (read only): `ssga/bwr_toy.py`, `ssga/data/bwr_toy_data.json`, `bwr_toy_data_560.json`, `bwr_toy_data_764.json`, `ssga/reference_ga.py`, `ssga/__init__.py`, `ssga/problems.py`, `tests/test_bwr_toy.py`, `tests/test_reference_ga.py`, `tests/test_ssga.py`, `benchmarks/run_bwr_benchmark.py`, `benchmarks/run_reference_ga.py`, `benchmarks/run_benchmark.py`, `benchmarks/analyze.py`, `docs/bwr-toy/manual/bwr-toy-manual.md` and `README.md`.
@@ -85,11 +111,19 @@ This layer says how the team meets the behaviour layer (SPEC-BEH-001 v3). It cov
 - **Batch dependence:** a loading's outputs changing with the other loadings in its batch (F-0021).
 - **Adversarial set:** a fixed, stored set of deliberately difficult loadings (high dominance ratio, decoupled, strong checkerboard, fresh on the periphery) on which every solve method must converge and meet its class (section 6.6).
 - **Headline case:** the timing configuration that decides AC-9: one-cycle `ssga.reference_ga.evaluate_population` on the 240 core at P = 75 (section 11.3).
-- **Speed-up:** median wall time of the old method over the median of the new one, same machine, same configuration.
+- **Speed-up:** the median over pairs of the ratio old time / new time, from paired timings on the same machine, same configuration and fixed thread count (11.1). v3 used the ratio of two medians.
 - **BLAS thread count:** the number of processor threads the linear-algebra library (OpenBLAS here) uses for one matrix product; fixed by `OMP_NUM_THREADS`, `OPENBLAS_NUM_THREADS` and `MKL_NUM_THREADS` before numpy is imported.
 - **Kendall tau:** a rank-correlation coefficient between two orderings of the same items; 1 means the same order.
 - **Top-10% overlap:** the share of the best tenth of a population under one version that is also in the best tenth under the other.
-- **Model version vN:** v0 is current main before any change; 1.0.0, 2.0.0, 3.0.0 are the `MODEL_VERSION` values of section 5.6.
+- **Model version vN:** v0 is current main before any change (the export the team uses is recorded in the B0 metadata, 7.3); 1.0.0, 1.x, `2.0.0-dev.N` and 2.0.0 are the `MODEL_VERSION` values of section 5.6.
+- **Internal step:** a model version on the team branch that brings in one approved change; each number-moving step has its own identifier, baseline and before/after report (AC-1). Not merged to main and not released to GA users (decision #12).
+- **Final version:** `2.0.0`, the one version released to GA users, on the numbers of the last internal step (decision #12; M4.12).
+- **Pre-release identifier:** a semantic version with a hyphen part, here `2.0.0-dev.N`. By semantic-versioning precedence it sorts after every 1.x and before `2.0.0`, so a step can never be mistaken for the final version.
+- **Per-loading convergence (per-row stopping):** each row of a batched solve stops on its own convergence test and leaves the active batch; F-0021 option B (section 2.5).
+- **Paired timing:** the candidate and the reference are timed one right after the other inside each pair, alternating which goes first; each pair gives one ratio; the judged number is the median ratio, reported with its IQR (11.1 rule 2).
+- **Seed loadings (CALC-012):** the slowest-converging loadings found on a core, placed in batches to provoke batch dependence (6.9).
+- **Rank flip:** two loadings of one batch whose order under an objective differs between their in-batch scores and their scores alone (6.9).
+- **Round-off level (batch dependence):** every in-batch versus alone difference within the lock tolerance of 7.4, and no rank flip except between loadings whose objective values differ by no more than that tolerance (6.9).
 - **Package split:** moving the model's code, data files and tests out of the GA package `ssga` into the package `toybwr`, which imports nothing from `ssga` (AC-15).
 - **Adapter:** the module `ssga.bwr_toy` after the split. It re-exports the model's objects under their old names and holds the GA glue (section 9.3).
 - **GA glue:** the parts of today's `ssga/bwr_toy.py` that exist only for the GA harness: `Problem` (imported), `_MODEL`, `model()`, `_f_cost`, `_f_margin`, `make_problems`, `BWR_PROBLEMS` and `register`.
@@ -138,7 +172,7 @@ The internal functions must contain the exact arithmetic of today's code, in the
 | Checks at public entry points only | Checks inside every function | Checks inside `power_iteration` would run hundreds of times per evaluation and break AC-9 for small batches. |
 | New exception class subclassing `ValueError` | Plain `ValueError`; a new class not under `ValueError` | Existing callers (the CLI, `run_reference_ga.py`) catch `ValueError`; a subclass keeps them working (B-2.5) and lets new callers catch model input errors alone. |
 | Move the implementation into `toybwr`; `ssga.bwr_toy` becomes an adapter that re-exports the model names and keeps the GA glue (decision #11) | (a) v2's alias: keep the code in `ssga.bwr_toy` and let `toybwr` re-export it; (b) copy the code into `toybwr` and keep the old copy in `ssga` | (a) fails AC-15: importing `toybwr` would import `ssga`. (b) would give two classes and two sets of numbers to keep in step. v2 rejected the move for four risks; v3 answers each: **module identity**, by re-exporting the same objects and stating identity rules and the rebinding rule (9.4, 9.5); **the `_MODEL` singleton**, which stays in the adapter, built from the frozen `ssga/data` path, as GA glue (9.3); **`DATA_PATH`**, which keeps its frozen `ssga/data` value in the adapter, while `toybwr.DATA_PATH` names the model's own copy and a guard keeps the two copies byte-identical (9.2); **the relative import of `Problem`**, which stays in the adapter, so `ssga.bwr_toy.Problem` and `register()` work as today (9.3). EXT-CPGA-001 shows the CPGA uses only attributes, methods and result keys of the model, all reached through the same class. |
-| Canonical data files in `toybwr/data/`, guarded byte-identical copies in `ssga/data/` | (a) one copy in `ssga/data/`, read by `toybwr`; (b) one copy in `toybwr/data/` and symbolic links in `ssga/data/`; (c) one copy in `toybwr/data/` and the adapter's `DATA_PATH` pointing there, with `ssga/data/` removed | (a) makes the model depend on the GA folder, so it cannot be used or moved on its own (AC-15). (b) git stores links, but a checkout on a system without link support (for example Windows with `core.symlinks` off) gets small text files instead of data, and the failure is a JSON error far from the cause. (c) breaks frozen users: `DATA_PATH` is frozen as the `ssga/data` path (TB), the benchmark scripts' default `--data` is `ssga/data/...`, and the CPGA names `ssga/data/bwr_toy_data.json`. Copies cost one test and a two-file edit at each data change (only 2.0.0 plans one). Section 9.2. |
+| Canonical data files in `toybwr/data/`, guarded byte-identical copies in `ssga/data/` | (a) one copy in `ssga/data/`, read by `toybwr`; (b) one copy in `toybwr/data/` and symbolic links in `ssga/data/`; (c) one copy in `toybwr/data/` and the adapter's `DATA_PATH` pointing there, with `ssga/data/` removed | (a) makes the model depend on the GA folder, so it cannot be used or moved on its own (AC-15). (b) git stores links, but a checkout on a system without link support (for example Windows with `core.symlinks` off) gets small text files instead of data, and the failure is a JSON error far from the cause. (c) breaks frozen users: `DATA_PATH` is frozen as the `ssga/data` path (TB), the benchmark scripts' default `--data` is `ssga/data/...`, and the CPGA names `ssga/data/bwr_toy_data.json`. Copies cost one test and a two-file edit at each data change (only the hot-worth step `2.0.0-dev.1` plans one). Section 9.2. |
 | `ssga.bwr_toy.model()` keeps its own cache, built from the adapter's `DATA_PATH` | Delegate to a cached model inside `toybwr` | A module-level cached model is GA glue (it serves `BWR_PROBLEMS` and the harness), and decision #11 keeps GA glue on the GA side. `toybwr` then has no global state and builds nothing at import. Section 9.3. |
 | `ssga.bwr_toy.main` is a small adapter function that calls `toybwr.cli.main` with the frozen `ssga/data` default | Re-export `toybwr.main` itself | Re-exporting would silently change the default `--data` of `python -m ssga.bwr_toy` to the `toybwr` copy. The output would be the same, but section 3.6 freezes the default as `DATA_PATH`. Section 9.7. |
 | Model tests in `toybwr/tests/`, run in their own process with `ssga` blocked; `tests/test_toybwr_suite.py` runs them so `python -m pytest tests` still runs everything | `tests/toybwr/` inside the GA test folder | Tests inside `tests/` would run in the same process as GA tests, where `ssga` is importable and usually already imported, so they could not show that the model stands alone; and copying `toybwr/` out would leave its tests behind. Section 10. |
@@ -152,6 +186,12 @@ The internal functions must contain the exact arithmetic of today's code, in the
 | Hot worth change applied to all three data files | Change the 240 file only | All physics values are identical in the three files (section 8); keeping them identical keeps the appendix cores comparable with the primary core. |
 | M3.3 candidates limited to the RES-LIT-002 section 1.5 shortlist | Also time nodal, CMFD-nodal, Wielandt, sparse and dense eigensolvers | RES-LIT-002 sections 1.4 and 1.5 rule these out for speed with stated evidence; nodal and CMFD-nodal also move k by hundreds of pcm [RES-LIT-002 §1.2; R20, R40, R42], outside decision #9. I follow the review. |
 | Per-loading adaptive Chebyshev bound only | A population-based bound (RES-LIT-002 C1a lists "a bound from a quick estimate of each batch's dominance ratio") | A batch-wide bound makes each loading's numbers depend on the rest of the batch, which F-0021 forbids for new methods. This is my one departure from the review's wording; the per-loading form keeps the review's mechanism. |
+| Internal steps numbered as semantic-versioning pre-releases of the final version, `2.0.0-dev.N` in landing order; final `2.0.0` (v4, decision #12) | (a) a new MAJOR per step (2.0.0, 3.0.0, 4.0.0, final 5.0.0); (b) build metadata, e.g. `2.0.0+step.1`; (c) a fixed number per change (`-hotworth`, `-solver`) | (a) GA users would meet a "5.0.0" after never seeing 2 to 4, and an internal 2.0.0 could be taken for a release. (b) Semantic versioning ignores build metadata for order, so steps would not sort, and the identifier already uses `+` for the data hash (5.1). (c) Conditional steps (M4.6, M4.11) would leave gaps and names that sort alphabetically, not in landing order. Pre-releases sort before the final, after 1.x and among themselves numerically (dev.2 < dev.10), and the `-dev.` part marks them as not final. Checked against 5.1 in 5.6. |
+| Class S solver before per-loading convergence (v4) | PLAN-MS-001 v3 order: per-loading convergence (M4.11) before a class S solver (M4.6) | (1) Decision #13 drops per-loading convergence to option C if it would delay the final version; as the last step it can be dropped without redoing a later step's baseline and report. (2) M3.3 judges candidates on v0's batch-wide stopping rule; landing the solver first lands what M3.3 measured, and CALC-010 compares like with like. (3) Per-row stopping lives in the method's own stopping test (C4 already stops per row; C1a has per-row bounds), so it is written once, on the method that ships. M3.6 times it on top of each proceeding candidate as well as v0 (11.7), so nothing is lost by the order. The Team Lead may revert; the rules of 2.5, 5.6 and 11.7 hold in either order. |
+| `toybwr` exposes no objective functions; `_f_cost`, `_f_margin` stay GA glue (v4, decision #12 (3)) | Expose bit-identical plain functions `toybwr.cost_objective`, `toybwr.margin_objective` | Each is three result keys of one `evaluate_patterns(decode(X))` call: (`shortfall`, `cost`, `cv`) and (`shortfall`, `pbpr`, `cv`); a function adds no computation. The (c, s, cv) triple, with its "critical" and "nice-to-have" roles, is the SSGA harness's convention, so it would put one optimizer family's framing into the model; an annealer builds a scalar energy and a multi-objective method a vector from the same keys. New public names are frozen for good (AC-2). Decision #11 keeps the `Problem` wrappers GA side. The user guide shows the key mapping, and a test proves it bit-identical (10.2). Section 9.11. |
+| Stamp reaches benchmark rows through an added `model_version` attribute on each BWR `Problem` instance (v4) | (a) a new dataclass field in `ssga/problems.py`; (b) `run_bwr_benchmark.py` passing the identifier into `run_benchmark.main`; (c) `run_benchmark.py` importing `ssga.bwr_toy` | (a) changes the GA package's problem class. (b) misses any other route that registers the problems, and spawn workers would not see it. (c) ties a generic harness to one problem. An instance attribute set by the adapter's `make_problems` leaves `ssga/problems.py` unchanged, travels with the object into every worker, and is read generically with `getattr(..., None)`. Section 5.7. |
+| `analyze.py` refuses mixed identifiers by default, with an override that reports them (v4) | Report only | B-8.6 item 7 and B-12.9 say results of different identifiers are not compared together; a refusal makes an accidental mix impossible, and `--allow-mixed-models` keeps a deliberate comparison possible and visible at the top of the report. No file saved before 1.0.0 is refused, because all its rows have one value, "not recorded". Section 5.7. |
+| Paired timings for every judged comparison (v4, decision #13) | v3: each version in its own block, ratio of medians | Decision #13 judges the F-0080 bars on medians of repeated paired timings. Pairing cancels slow drift in machine speed between the two versions, and the spread of the pair ratios measures the noise of the very quantity judged. I apply it to CALC-004 too, so one rule serves every judged ratio. Section 11.1. |
 
 ### 2.4 Solver boundary (AC-2, AC-9)
 
@@ -164,7 +204,7 @@ ToyBWR._solve(which, kin, phi0=None, tol=1e-6)  ->  (keff (P,), phi (P, n_pos))
 - `which` is `"hot"` or `"cold"`; it selects `Ainv_hot` and `beta_hot`, or `Ainv_cold` and `beta_cold`, plus any data the method precomputes at model build (for example a float32 copy of the inverse).
 - `kin` is the (P, n_pos) nodal k-inf of the rows to solve; `phi0` an optional (P, n_pos) warm-start flux of the same rows.
 - It returns k-eff and a flux normalised to mean 1 per row, exactly the contract of `power_iteration`.
-- When F-0023 option B is chosen, it also records, per row, whether the solve hit its iteration cap (a private side output that `evaluate_loading` adds up into `n_solve_unconverged`).
+- It also records, per row, whether the solve hit its iteration cap (a private side output that `evaluate_loading` adds up into `n_solve_unconverged`; F-0023 option B, decided at #13).
 
 The five call sites that use it (section 8.9) are `haling_shape`, the all-rods-out solve in `state_solve`, each step of `critical_search`, the predictor solves (through `state_solve`), and the two cold stuck-rod solves in `evaluate_loading`. Their signatures do not change.
 
@@ -177,7 +217,7 @@ The five call sites that use it (section 8.9) are `haling_shape`, the all-rods-o
 
 **Selecting the method.** A private module constant in `toybwr/model.py` (for example `_SOLVER = "cheb-v0"`) names the method; `ToyBWR.__init__` copies it to a private attribute so that tests and notebooks can switch one model instance for comparisons. The v0 method stays in the code under its name after a new one is adopted, so the before/after notebooks and V-13 can run both.
 
-**First step (class N, bit-identical).** At the M4 hardening build, `_solve` with `"cheb-v0"` calls the same arithmetic as today's `power_iteration(Ainv, kin, phi0=phi0, tol=1e-6, beta=β)` at every call site. If F-0023 B is chosen, `_solve` carries its own copy of that arithmetic so it can report the cap; the regression lock proves it bit-identical.
+**First step (class N, bit-identical).** At the M4 hardening build, `_solve` with `"cheb-v0"` calls the same arithmetic as today's `power_iteration(Ainv, kin, phi0=phi0, tol=1e-6, beta=β)` at every call site. Because F-0023 B is decided, `_solve` carries its own copy of that arithmetic so it can report the cap; the regression lock proves it bit-identical.
 
 **What a new method must keep (both classes).**
 - No public name, argument, default or result key changes; new result keys only if a decision adds them (AC-2, B-2.7).
@@ -186,6 +226,24 @@ The five call sites that use it (section 8.9) are `haling_shape`, the all-rods-o
 - No added batch dependence (F-0021): a row's bound, shift, step count or stopping rule must not depend on other rows' values. A per-row adaptive bound or per-row stopping is allowed. Rounding differences from BLAS kernel blocking at different batch sizes exist today and are measured by V-14, not forbidden.
 - Warm starts only from the same loading's own earlier solves in the same evaluation. Warm starts across loadings or across `evaluate_loading` calls are batch or history dependence and are not allowed.
 - Every existing test passes unchanged. Note that `test_critical_search_holds_keff_and_matches_solve_core` requires the rodded k-eff of the GA path within 1e-5 of `solve_core`, and `test_chebyshev_matches_plain_power_iteration` keeps testing the unchanged public function. So in practice every solve must still converge to about 1 pcm; the 20 pcm allowance of class S covers differences that build up through the rod search and depletion, not a looser per-solve tolerance.
+
+### 2.5 Per-loading convergence (F-0021, decision #13)
+
+**What it is.** A stopping rule at the seam, not a new method. Inside `_solve`, every row (loading) of the batch carries its own convergence test; a row that passes it is finished, keeps its final iterate, gets its k-eff estimate from that iterate, and leaves the active batch; the iteration continues on the remaining rows only. SciPy's elementwise root finders use the same pattern: a per-row mask of active rows, and finished rows taken out of the work.
+
+**Rules.**
+1. **Per-row test.** For the Chebyshev method of v0: after the first step, in blocks of 4 as today (8.8), row p is finished when max over nodes of |x_p^m − x_p^{m−1}| · n < tol. The Chebyshev weights depend only on the step number and β (or on the row's own β_p for C1a), so a row's sequence of iterates is the same whatever other rows are active. For a method with its own per-row test (C4 stops on each row's residual), that test is used as it is.
+2. **Active-row compaction.** Each product uses only the active rows (`x[act] * kin[act] @ Ainv`). Finished rows are written back to the output arrays once.
+3. **Per-row cap.** Each row stops at `max_iter` on its own; the cap flag of F-0023 B is per row.
+4. **Rod search.** `critical_search` already drops converged rows (`todo`); with per-row solves each row's search path depends only on that row.
+5. **What stays.** Public `power_iteration`, `solve_core` and the importance solve keep their arithmetic (2.4). Warm starts only from the same loading (2.4).
+6. **Expected effect on numbers.** A row no longer runs extra iterations for a slow neighbour, so outputs move by about the solver tolerance (1e-6 in the flux test). That is outside the B-8.2 ceiling in places (F-0021), so it is a number-moving step judged by the class S limits of 7.5, with its own identifier, baseline and report (CALC-013).
+7. **What remains of batch dependence.** BLAS kernels may round a row's product differently for different numbers of rows. That is round-off, and CALC-012 measures it (6.9).
+8. **Cost.** Compaction copies the active rows each iteration; at n = 60 most of `power_iteration`'s time is already outside the product (CALC-002 Conclusions item 2: product about 23% of the total on the 240 core). So the net cost or saving is not known; M3.6 measures it (11.7).
+
+**Adoption (decision #13; M3.6, the Team Lead's call).** It goes into the final version only if all hold: the class S limits of 7.5 on the regression cases and the adversarial set; CALC-012 shows batch dependence at round-off level (6.9); the cost is at most 5% on the 240-assembly headline case under the paired rule of 11.7; and it does not delay the final version (M4.12). Otherwise option C: the manual states the CALC-012 effect of the final version, and CALC-012 stays a standing check.
+
+**Why it matters beyond the GA (reasoning, not a requirement).** An optimizer that scores one loading at a time, such as simulated annealing, evaluates each loading alone; a GA evaluates it inside a population. Under today's batch-wide stopping test the two can give the same loading slightly different numbers (F-0021). So batch dependence is also a comparability question between optimizers (decision #12 (3)), and per-loading convergence would remove it. CALC-012 reports the "alone" scores for this reason.
 
 ## 3. Frozen public interface (AC-2)
 
@@ -308,7 +366,7 @@ The low-level methods `kinf_hot`, `kinf_cold`, `rod_fraction`, `haling_shape`, `
 | `E_states` | float (P, S+1, n_pos) | exposure per state, GWd/t | TR |
 | `E_target` | float (P, n_pos) | exposure at the target exposure, GWd/t | RG, TR |
 
-New key (additive): `model_version`, str (section 5.4). If F-0023 option B is chosen, also `n_solve_unconverged` (int (P,)) and `search_converged` (bool (P, S+1)).
+New keys (additive): `model_version`, str (section 5.4); `n_solve_unconverged` (int (P,)) and `search_converged` (bool (P, S+1)) (F-0023 option B, decided at #13). The quick start of the user guide tells users to check the two diagnostic keys (B-11.8).
 
 The CPGA reads `E_target`, `L_efpd`, `pbpr`, `sdm`, `cost`, `keff_rod`, `n_lim` and `rpf_states` (EXT-CPGA-001), all frozen above.
 
@@ -344,7 +402,7 @@ Files: `bwr_toy_data.json` (240), `bwr_toy_data_560.json`, `bwr_toy_data_764.jso
 | `control.mode` | "ceiling" or "sequence" | rod rule | "ceiling" |
 | `control.ceiling_width` | float | band width w | 0.4 |
 | `control.k_crit` | float | critical-search target | 1.0 |
-| `control.rod_worth_hot_dk_inf` | float | hot blade worth, Δk-inf per fully rodded node | 0.16 up to version 1.x; 0.22 (proposed, decision #3) from version 2.0.0 (section 5.6) |
+| `control.rod_worth_hot_dk_inf` | float | hot blade worth, Δk-inf per fully rodded node | 0.16 up to version 1.x; 0.22 (proposed, decision #3) from the hot-worth step `2.0.0-dev.1`, and so in the final 2.0.0 (section 5.6) |
 | `control.search_tol_dk` | float | search tolerance on k | 0.0005 |
 | `control.max_iter` | int | search iterations | 16 |
 | `control.x_guess` | float | first guess of x | 4.0 |
@@ -434,6 +492,7 @@ Harness use:
 - `benchmarks/run_benchmark.py` (RB) imports `ALGORITHMS`, `PROBLEMS` and `run` from `ssga`, takes problem names from `--problems` (default: every key of `PROBLEMS`), and calls `run(PROBLEMS[name], alg, seed=, pop=, gens=, **kw)` in a `multiprocessing.Pool`. It sees the BWR problems only because RBB calls `bwr_toy.register()` at import time ("so worker processes see the toy problems too"). Each worker evaluates through the module-level shared model (`model()`, built from `DATA_PATH`), with batches of the GA's population size (default 100). Raw rows store the problem name.
 - `benchmarks/analyze.py` (AN) imports `PROBLEMS`, reads raw rows by problem name, and uses `PROBLEMS[name].c_star` and `.tol` (figure 1). Through RBB `analyze`, the BWR problems are registered first.
 - So frozen: the names "BWR-cost" and "BWR-margin"; `register()` working at import of RBB; `BWR_PROBLEMS` built at import of `ssga.bwr_toy` (section 3.8); `model()` building from `DATA_PATH`; every `Problem` member above. All of these stay in the adapter after the split (9.3).
+- Added in v4 (from M4.4): each of the two BWR `Problem` instances carries an instance attribute `model_version` (str, the identifier of `model()`), set in `make_problems`. It is not a dataclass field, so `ssga/problems.py`, the field list, `==`, `repr` and `dataclasses.asdict` are unchanged; it pickles with the instance. The T1 to T4 problems have no such attribute. Section 5.7.
 - What crosses a process boundary (checked for the split, 9.6): RB sends each worker a tuple of a problem name, an algorithm name, a seed and settings, and the worker looks the problem up in its own `ssga.PROBLEMS`, which RBB's import-time `register()` fills (under the fork start method by inheritance, under spawn or forkserver by re-importing RBB as the worker's main module). No `Problem` object is pickled in the code I read. RRG sends `(seed, argparse.Namespace)` and builds its own `ToyBWR(a.data)` in the worker; it returns dicts of numbers and a text. No `ToyBWR` crosses a process boundary.
 
 ### 3.12 `tests/test_ssga.py`
@@ -520,7 +579,9 @@ So no customer finding is needed on the checks.
 ## 5. Version stamp (AC-10)
 
 ### 5.1 Identifier format
-`bwr-toy-<MODEL_VERSION>+data.<first 12 hex of data hash>`, for example `bwr-toy-1.0.0+data.0123456789ab` (illustrative). Version 3 keeps this format. The prefix `bwr-toy` names the model, not the Python package, so it does not change with the package name (`toybwr`, or another name if Pete picks one under F-0125), and an identifier means the same thing whichever name produced it. `MODEL_VERSION` follows semantic versioning `MAJOR.MINOR.PATCH`. If the loaded data file is not a released one, the string ends with `.local` (for example `bwr-toy-1.0.0+data.89abcdef0123.local`).
+`bwr-toy-<MODEL_VERSION>+data.<first 12 hex of data hash>`, for example `bwr-toy-1.0.0+data.0123456789ab` (illustrative). Versions 3 and 4 keep this format (v4 changes only the settings suffix, below). The prefix `bwr-toy` names the model, not the Python package, so it does not change with the package name, and an identifier means the same thing whichever name produced it. `MODEL_VERSION` follows semantic versioning 2.0.0: `MAJOR.MINOR.PATCH`, with a pre-release part `-dev.N` for internal number-moving steps (5.6). If the loaded data file is not a released one, the string ends with `.local` (for example `bwr-toy-1.0.0+data.89abcdef0123.local`). In a result whose settings were changed at run time it also ends with `.modified` (5.4).
+
+**Grammar (v4).** `bwr-toy-` + `<MODEL_VERSION>` + `+data.<12 hex>` + optional `.local` + optional `.modified`. Everything after `bwr-toy-` is then one valid semantic version: the pre-release (`-dev.N`) comes before the single `+`, and the data hash and the two suffixes are dot-separated build-metadata identifiers. v3 wrote the settings suffix as `+modified`, which put a second `+` into the string and made it invalid; no released version used it, so the change breaks nobody. Order between identifiers is by `MODEL_VERSION` (precedence ignores build metadata), so a `.local` or `.modified` identifier sorts with its version. Examples: `bwr-toy-1.0.0+data.<h0>`; `bwr-toy-2.0.0-dev.1+data.<h1>`; `bwr-toy-2.0.0-dev.1+data.<h1>.local.modified`; `bwr-toy-2.0.0+data.<h1>`. `test_version.py` parses each against this grammar.
 
 ### 5.2 Where it is exposed
 Everything is defined in `toybwr` (`toybwr/version.py` and the class in `toybwr/model.py`). The adapter re-exports the module-level objects; it defines none of its own.
@@ -533,7 +594,7 @@ Everything is defined in `toybwr` (`toybwr/version.py` and the class in `toybwr/
 | Module | `toybwr.data_sha256` and `ssga.bwr_toy.data_sha256` (the same function) | canonical hash (5.3) |
 | Model | `ToyBWR.version` | full identifier (5.1); the same for a model built from either copy of a file |
 | Model | `ToyBWR.data_sha256`, `ToyBWR.data_is_released`, `ToyBWR.data_path` | hash; True when `data_sha256` is one of the values of `RELEASED_DATA_SHA256` (so it does not depend on the file's name or folder); the absolute path the model was built from |
-| Result | `model_version` | `ToyBWR.version`, plus `+modified` if `ctl` or `lim` differ from the loaded file (5.4) |
+| Result | `model_version` | `ToyBWR.version`, plus `.modified` if `ctl` or `lim` differ from the loaded file (5.4) |
 | CLI | `--version` of `python -m toybwr` and of `python -m ssga.bwr_toy` | the identifier on standard output, exit 0 |
 | CLI | table runs of either command | `model: <identifier>` on standard error |
 
@@ -552,35 +613,68 @@ No frozen user reads `data_path` (it is new in 1.0.0), and every frozen value (r
 SHA-256 of `json.dumps(d, sort_keys=True, separators=(",", ":"), ensure_ascii=True, allow_nan=False)` encoded as UTF-8, where `d` is the loaded data with the top-level `about` key removed. The hash is computed once at load, before any later change to `ctl` or `lim`.
 
 ### 5.4 Modified settings at run time
-At load the model stores deep copies of `data["control"]` and `data["limits"]`. In each evaluation it compares `self.ctl` and `self.lim` with those copies (a small dict comparison, microseconds). If either differs, `model_version` in the result gets the suffix `+modified`. Fuel tables and other attributes changed by hand are not tracked; the docstring says so.
+At load the model stores deep copies of `data["control"]` and `data["limits"]`. In each evaluation it compares `self.ctl` and `self.lim` with those copies (a small dict comparison, microseconds). If either differs, `model_version` in the result gets the suffix `.modified` (v3: `+modified`; 5.1). Fuel tables and other attributes changed by hand are not tracked; the docstring says so.
 
 ### 5.5 What increments it
 | Part | Increment when | Needs |
 |---|---|---|
-| MAJOR | an approved physics change (a change to a shipped data value, a default change), or a class S solver change (section 7.5) | Pete's decision in `log/decisions.md` (decisions #3 and #9 cover the two planned ones); new baseline (7.6); before/after report (7.7); new `RELEASED_DATA_SHA256` if data changed |
-| MINOR | an additive interface change (new function, option, attribute or result key), or a class N solver change, with every output within the B-8.2 limits of the version it replaces | Team Lead; for a class N solver change, also the comparison of section 7.3 |
+| Pre-release step `2.0.0-dev.N` (v4) | each approved number-moving change on the team branch: the hot worth, a class S solver change (7.5), per-loading convergence (2.5); and any class N change that lands after the first of these. N counts up by one per step, in landing order | Pete's decision in `log/decisions.md` (#3, #9, #13); the step's own baseline (7.6); its before/after report (7.7) for a number-moving step; new `RELEASED_DATA_SHA256` if data changed |
+| MAJOR (final) | the release of the number-moving steps to GA users: `2.0.0`, on the numbers of the last step (decision #12) | M4.12: final baseline, CALC-014, the check-in with Pete |
+| MINOR | an additive interface change (new function, option, attribute or result key), or a class N solver change before the first number-moving step, with every output within the B-8.2 limits of the version it replaces | Team Lead; for a class N solver change, also the comparison of section 7.3 |
 | PATCH | docs, messages, tests or internal refactoring with the regression lock passing unchanged | Team Lead |
 
-The first hardened release is `1.0.0`. Main before hardening (v0) has no stamp; the baseline metadata records its commit so `1.0.0` is tied to it. A data-file change is always visible in the `+data.<hash>` part, whether or not anyone bumps `MODEL_VERSION`.
+All of 1.0.0, 1.x and `2.0.0-dev.N` are internal: they are tagged on the team branch and never merged to main (decision #12 (2)). The first version GA users meet is `2.0.0`. Main before hardening (v0) has no stamp; the baseline metadata records its commit so `1.0.0` is tied to it. A data-file change is always visible in the `+data.<hash>` part, whether or not anyone bumps `MODEL_VERSION`. If no number-moving step lands (for example, CALC-005 does not reproduce 0.22 and Pete stops the hot worth), there is no `2.0.0`: the last 1.x is the final version, and GA results need no rerun for numbers.
 
 ### 5.6 Model version sequence
-Each number-changing change comes in alone, in this order (B-8.4, B-8.5):
+Each number-changing change comes in alone (B-8.4, B-8.5). Every version below except v0 and the final one is internal to the team branch; only the final version is released to GA users, and nothing merges to main before the single pull request at M7 (decision #12). AC-1 is met as written: each approved change comes in on its own, with its own identifier (model version), baseline and before/after report to Pete.
 
-| Step | Version | What changes | Baseline | Compared with | Gate |
-|---|---|---|---|---|---|
-| 0 | v0 | nothing: current main | B0, captured at M3.1 from main before any change (7.3) | — | — |
-| 1 | 1.0.0 | hardening, in this order: the package split (M4.10, first change to product code, right after the lock of M4.1; bit-identical against B0), then checks, version stamp, solver seam (bit-identical), F-0022 and F-0023 options as decided, all in `toybwr` | B0 (lock passes against it, through both names) | v0, B-8.2 limits; the split itself must be bit-identical (9.9) | regression lock in place; M3.5 proceed decision for the split |
-| 1a (optional) | 1.x.0 | a class N solver change, if M3.3 selects one. It may land at any point after the regression lock exists, before or after step 2 | unchanged, or re-generated under 7.3 | the version it replaces, B-8.2 limits | M3.3 selection; 7.3 comparison |
-| 2 | 2.0.0 | hot worth only: `control.rod_worth_hot_dk_inf` 0.16 → 0.22 in all three data files in `toybwr/data/` and their copies in `ssga/data/` (same commit; the guard of 9.2 checks it), `RELEASED_DATA_SHA256`, `MODEL_VERSION`. Nothing else, including `limits.rod_worth_dk_inf` (stays 0.16) | B1, generated from 2.0.0 | the last 1.x version, before/after report (7.7) | CALC-005 (F-0040) reproduces 0.22; version stamp and regression lock merged |
-| 3 | 3.0.0 | the solve method, if M3.3 selects a class S method; plus F-0021 option B if Pete picks it (same version, same report) | B2, generated from 3.0.0 | 2.0.0, class S limits (7.5), before/after report | M3.3 selection; class S check passed |
+| Step | Version | What changes | Baseline (7.6) | Report | Compared with | Gate |
+|---|---|---|---|---|---|---|
+| 0 | v0 | nothing: current main | B0 `_v0`, captured at M3.1 (7.3) | — | — | — |
+| 1 | 1.0.0 (internal) | hardening, in this order: the package split (M4.10, first change to product code, right after the lock of M4.1; bit-identical against B0), then checks, version stamp (including 5.7), solver seam (bit-identical), F-0022 A and F-0023 B, all in `toybwr` | B0 (lock passes against it, through both names) | none (no number moves) | v0, B-8.2 limits; the split itself bit-identical (9.9) | regression lock in place; M3.5 proceed decision |
+| 1a (optional) | 1.1.0 (internal) | a class N solver change, if M3.3 selects one. It lands after the solver seam exists (M4.4), before or after step 2 (F-0132). If it lands after step 2, it takes the next `2.0.0-dev.N` instead | `_v0`, or `_1.1.0` under 7.3 (b) | the 7.3 (b) comparison | the version it replaces, B-8.2 limits | M3.3 selection; seam in place (M4.4) |
+| 2 | `2.0.0-dev.1` (internal) | hot worth only: `control.rod_worth_hot_dk_inf` 0.16 → 0.22 in all three data files in `toybwr/data/` and their copies in `ssga/data/` (same commit; the guard of 9.2 checks it), `RELEASED_DATA_SHA256`, `MODEL_VERSION`. Nothing else, including `limits.rod_worth_dk_inf` (stays 0.16) | `_2.0.0-dev.1` | CALC-009 | the last 1.x version | CALC-005 (F-0040) reproduces 0.22; stamp and lock in place (M4.4); M4.5 |
+| 3 (conditional) | next `2.0.0-dev.N` (internal) | the solve method, if M3.3 selects a class S method (M4.6) | `_2.0.0-dev.N` | CALC-010 | the previous step, class S limits (7.5) | M3.3 selection; class S check passed; CALC-012 not worse (6.9) |
+| 4 (conditional) | next `2.0.0-dev.N` (internal) | per-loading convergence (2.5), if M3.6 adopts it (M4.11) | `_2.0.0-dev.N` | CALC-013 | the previous step, class S limits (7.5) | M3.6 adoption; CALC-012 at round-off level; cost re-timed (11.7); no delay to M4.12 |
+| 5 | `2.0.0` (final, released) | `MODEL_VERSION` only; the numbers are those of the last step (M4.12) | `_2.0.0`, bit-identical in every number to the last step's baseline | CALC-014 (cumulative, v0 → 2.0.0, step reports attached) | v0 | M4.12; one check-in with Pete; GA developers and the CPGA thread told once, before the pull request |
 
-If M3.3 selects no class S method, there is no step 3. If F-0021 option B is chosen and no class S solver change happens, option B is its own MAJOR step after step 2, judged by the class S limits, since it is a change of stopping rule (M4.11).
+**Identifiers in landing order.** N is assigned when a step lands, so conditional steps leave no gaps: with hot worth, a class S solver and per-loading convergence the steps are `-dev.1`, `-dev.2`, `-dev.3`; with only the hot worth and per-loading convergence they are `-dev.1`, `-dev.2`. The step identifiers are full identifiers under 5.1 (for example `bwr-toy-2.0.0-dev.2+data.<h1>`); the hot-worth step changes the data hash, later steps keep it.
+
+**Why the order is hot worth, then solver, then per-loading convergence.** The hot worth comes first, as B-8.4 says. A class S solver comes before per-loading convergence for the three reasons of 2.3: per-loading convergence is the step decision #13 lets the Team Lead drop if it would delay the final version, and as the last step it can be dropped without redoing another step; M3.3 judged the solver on v0's stopping rule, so CALC-010 compares what was measured; and per-row stopping is written once, in the stopping test of the method that ships. A class N solver may land at any time after M4.4 (F-0132).
+
+**Pete's reports.** Pete receives every step report (CALC-009, CALC-010, CALC-013) and CALC-014. He may receive them together at one check-in before the pull request; the Liaison owns the check-in plan.
 
 The package split gets no version of its own: it changes no number and comes before the first stamped release, so it is part of 1.0.0. The `ssga.bwr_toy` adapter carries no version of its own either; it reports the model's (5.2).
 
-Risks to check at each step: the existing tests must still pass unchanged (B-2.3) on the new numbers. I read nothing in TB or TR that pins a value depending on the hot worth (the checks are relations such as "the critical search holds k-eff at k_crit" and "evaluate_population equals evaluate_loading"), but the Test Engineer confirms on 2.0.0 before merge.
+Risks to check at each step: the existing tests must still pass unchanged (B-2.3) on the new numbers. I read nothing in TB or TR that pins a value depending on the hot worth (the checks are relations such as "the critical search holds k-eff at k_crit" and "evaluate_population equals evaluate_loading"), but the Test Engineer confirms on each number-moving step before it is tagged, and on 2.0.0 before the pull request.
 
-Before each merge that changes numbers, the Liaison tells the GA developers, including the CPGA thread, the new version identifier and what changes (B-8.9).
+Once, before the pull request, the Liaison tells the GA developers, including the CPGA thread, the final identifier and what changes (CALC-014; B-8.9). No internal step is announced as a release.
+
+### 5.7 The identifier in saved GA results (decision #13, B-5.9; lands at M4.4)
+Decision #13 asks that every saved GA result carry the model version ("as the COCO optimizer-benchmarking suite does", in the committee's words), so that results from different versions cannot be mixed unnoticed. Every change below is additive: no key, column, file or option that exists today changes, and files saved before this change load as before (AC-2). `ssga/reference_ga.py` and `ssga/problems.py` do not change (B-0.4).
+
+| Script | What it saves today | What it adds |
+|---|---|---|
+| `ssga/bwr_toy.py` (adapter, GA glue) | — | `make_problems` sets `p.model_version = m.version` on both BWR `Problem` instances (3.11). The shared model is never re-configured by the harness, so the identifier has no `.modified` suffix |
+| `benchmarks/run_benchmark.py` (RB) | `raw.json[.gz]`: `{"config": vars(args), "rows": [...]}`; each row `problem`, `algorithm`, `seed`, the `run()` summary keys, `trace` | in `job()` (so the process that scored the run stamps it): `model_version` in the row when `getattr(PROBLEMS[prob], "model_version", None)` is not None; rows of T1 to T4 are unchanged. At the top level, `"model_versions": {problem: identifier}` for the problems run that carry one. `config` is unchanged |
+| `benchmarks/run_bwr_benchmark.py` (RBB) | — | nothing: the stamp comes with the problems it registers |
+| `benchmarks/analyze.py` (AN) | `results.md`, `significance.json`, figures | reads `model_version` per row (missing means "not recorded"). Writes a new file `model_versions.json` in `--out`: per problem, each identifier (or "not recorded") with its run count. `results.md` gains one line under each problem heading, `Model version: <identifier> (<n> runs)`, when that problem's rows carry an identifier. `significance.json` and the figures are unchanged |
+| `benchmarks/run_reference_ga.py` (RRG) | `run_seed<s>[_relax].json` (a dict), `.txt`, and for several seeds `multiseed_summary[_relax].json` (a list of row dicts) and `.txt` | the run JSON gains the top-level key `model_version` (`m.version` of the model built in `one_run`); each summary row gains `model_version`; each text report ends with one added line `model: <identifier>` (the same line format as the model's command line, 3.6). The run text is printed to standard output, so that output gains the same last line |
+
+**Mixed identifiers: `analyze.py` refuses by default.** Before writing anything, it groups rows by problem. If one problem's rows carry more than one value ("not recorded" counts as a value), it prints `error: results for <problem> come from more than one model version: <id1> (<n1> runs), <id2> (<n2> runs); analyse them separately, or pass --allow-mixed-models to combine them` on standard error and exits with code 2. The new option `--allow-mixed-models` lets it go on; `results.md` then starts with a line naming each mixed problem and its identifiers, and `model_versions.json` lists them. Reason: 2.3. A raw file saved before 1.0.0 has no stamps, so every problem has the one value "not recorded" and is analysed exactly as today.
+
+**How any caller gets the identifier (optimizer-neutral; nothing new to add).** From 1.0.0, `toybwr` already gives: `ToyBWR(path).version` (the identifier for a data file, built in 3 to 26 ms, CALC-002 item 3); `result["model_version"]` from every evaluation, which also carries `.modified` if settings were changed, so it is the value to save with a result; `toybwr.MODEL_VERSION`; and `python -m toybwr --version [--data PATH]`. None of these assumes a GA. I add no function: a caller that holds a model or a result already has the identifier, and one that holds only a path builds a model in milliseconds. The user guide says to save `result["model_version"]` (or, once per run, `model.version` when settings are not changed) with every saved result, whatever the optimizer (9.11).
+
+**Two checks for the M4.4 component spec, from files I did not read:** that no key of `ssga.run`'s summary (in `ssga/algorithms.py`) is named `model_version`; and that `tests/test_reference_ga.py` pins neither the RRG text report nor the key set of its JSON files. If either check fails, the stamp moves to a key or line that does not collide, and the component spec says which.
+
+**Tests (GA side, M4.4):** `tests/test_saved_results_stamp.py`: an RB `job` on BWR-cost with tiny settings gives a row with `model_version` equal to `ssga.bwr_toy.model().version`, and a T1 row without it; AN on a synthetic raw file with no stamps writes the same `results.md` text as today plus `model_versions.json`; AN on a mixed file exits 2 with the message, and with `--allow-mixed-models` writes the warning line; RRG `main` with `--pop 2 --gen 0 --cycles 2` into a temporary folder writes `model_version` in its JSON.
+
+### 5.8 What the Liaison asks the CPGA thread to record
+The CPGA code is not ours (B-0.4), so the Liaison asks the CPGA thread to:
+1. save the identifier in every result file it writes (run results, pair logs from `ssga/pairlog.py`, summaries): `res["model_version"]` from `evaluate_loading` per evaluation, or `m.version` once per run when it does not change `m.ctl` or `m.lim`;
+2. until the final version reaches it, mark results scored on today's model as such: `getattr(m, "version", None)` is None on v0, so record `"v0"` plus the commit of the GA repository the run used. This keeps working unchanged when 2.0.0 arrives;
+3. not mix results with different identifiers in one comparison, and rerun once on `2.0.0` (decision #12 (1)), using CALC-014 to see what the rerun changes.
+The same notice (B-8.9) tells the CPGA thread that no internal step will reach main, so it needs no action before the pull request.
 
 ## 6. Diffusion solve verification (AC-3)
 
@@ -589,7 +683,7 @@ The verification covers the coarse-mesh finite-difference diffusion solve (one n
 
 The verification also covers the solver seam `ToyBWR._solve` (section 2.4) with whatever method each model version uses.
 
-- Expected values come from `build/calcs/CALC-001-benchmark-expected-values.ipynb` (the F-0004 notebook; 62 of 62 checks reproduce RES-BEN-001, confirmed by the Researcher). BM-07-2D values are being added to it (F-0020).
+- Expected values come from `build/calcs/CALC-001-benchmark-expected-values.ipynb` (the F-0004 notebook). Version 2 reproduces every BM-02 to BM-09 value, every BM-07-2D value and the 8-digit BM-06 code-run values of RES-BEN-001 v2: 137 of 137 checks pass (F-0020).
 - The checks against the code run in `build/calcs/CALC-006-diffusion-verification.ipynb` (template C13). Version 1 (M3.2) imports `ssga.bwr_toy` from a `git archive` export of v0 in the workspace (7.3); version 2 (M4.2, after the split) imports `toybwr` only, so the verification needs no GA code. It uses the expected values from CALC-001, and contains an independent sparse reference solver (scipy.sparse, written from the formulas of section 8.2, not from the code) for meshes too large for the code's dense inverse.
 - A fast subset (meshes with m ≤ 4) also goes into the pytest suite (section 10).
 
@@ -610,7 +704,7 @@ To refine by m, the notebook builds a mask with `np.kron(mask, ones((m, m)))`, s
 | V-02 | Analytic eigenvalue with albedo boundary; code equals the FD reference scheme | BM-02, BM-03, BM-04 at m = 1 (N × N square of k-inf 1.10) | code vs FD-reference value ≤ 1e-6 (the printed precision); error vs analytic reported (expected +6.3e-5 for BM-02) |
 | V-03 | Albedo formula over its full range | BM-05 (α = 0, Marshak vacuum), plus α ∈ {0, 0.25, 0.5, 0.85, 1} | refined (Richardson m = 4, 8) vs analytic ≤ 2e-6; k rises monotonically with α; α = 1 equals V-01 |
 | V-04 | Mesh refinement, uniform core (second order) | BM-06: BM-02 refined m = 1, 2, 4, 8 on the code; m = 16 on the sparse reference | observed order in [1.8, 2.2]; m = 8 and the Richardson value within 2e-6 of 1.077260 |
-| V-05 | Heterogeneous coarse-mesh error and material interfaces | BM-07-2D: N = 8 square, k-inf 1.15 in columns 0 to 3 and 1.00 in columns 4 to 7 for every row, hot constants, α = 0.85 on both outer faces; refined m = 1 to 8 (F-0020) | code at m = 1, 2, 4, 8 equals the BM-07-2D FD-reference values in CALC-001 to ≤ 1e-6; converges to the CALC-001 BM-07-2D analytic value within 5e-6 (Richardson m = 4, 8); observed order in [1.8, 2.2]; m = 1 coarse-mesh error reported (expected of the same order as BM-07's 79 pcm). Pass/fail only once the Researcher's values are reproduced in CALC-001 (F-0020) |
+| V-05 | Heterogeneous coarse-mesh error and material interfaces | BM-07-2D: N = 8 square, k-inf 1.15 in columns 0 to 3 and 1.00 in columns 4 to 7 for every row, hot constants, α = 0.85 on both outer faces; refined m = 1 to 8 (F-0020) | Expected values: CALC-001 v2 (reproduced; F-0020). (1) Code at m = 1, 2, 4, 8 equals the FD reference k to ≤ 1e-6: 1.10496671, 1.10436050, 1.10420531, 1.10416628. (2) The code's own Richardson value R(4, 8) = (4 k₈ − k₄)/3 is within 5e-6 of the analytic k = 1.10415325; CALC-001 gives R(4, 8) = 1.10415327 on the reference scheme (2.1e-8 off). The m = 8 value alone is 1.3e-5 off, so it is not judged against 5e-6. (3) Observed order in [1.8, 2.2] (reference: 1.973 to 2.000). (4) Reported, not judged: the m = 1 coarse-mesh error (reference +8.1e-4, about 81 pcm) and the node-averaged x shape against the CALC-001 FD node shapes at m = 1 and 8 and the analytic node averages |
 | V-06 | Flux and power shape, normalisation | BM-08: BM-02 and BM-03 power maps | m = 1: 1D shape vs analytic node averages within 5e-4, centre/average within 2e-3; m = 8 (sub-nodes summed): within 2e-5 and 1e-4 |
 | V-07 | Reflective symmetry boundary | Quarter vs full core: for each real outline and 20 random k-inf maps, unfold the quarter map to the full core (symmetry "none"), solve both | \|Δk\| ≤ 1e-10; flux of each full-core quadrant equals the quarter flux within 1e-8 |
 | V-08 | Octant symmetry | Diagonal-symmetric k-inf maps on each outline | flux symmetric about the diagonal within 1e-10 |
@@ -619,7 +713,7 @@ To refine by m, the notebook builds a mask with `np.kron(mask, ones((m, m)))`, s
 | V-11 | Convergence rate of plain power iteration | BM-09: run plain iteration on BM-02 and BM-03 one step at a time (`max_iter` = j, tol = 0) and fit the asymptotic error ratio | fitted ratio within 0.005 of `dominance_estimate`; `dominance_estimate` within 0.01 of the analytic 0.9170 (hot) and 0.9377 (cold), difference reported |
 | V-12 | Converged answer vs stopping tolerance | k and φ at tol ∈ {1e-4 … 1e-12} vs the dense eigensolution, for BM-02, uniform real cores and 50 random loadings per core, plain and Chebyshev | at the GA tol 1e-6: \|Δk\| ≤ 1e-5 and max \|Δφ\| ≤ 1e-4; curves reported |
 | V-13 | GA-path solve vs plain, including the adversarial set (6.6) | (a) public `power_iteration` with β_hot or β_cold, tol 1e-6; runs at M3.2 on v0 (CALC-006 v1); (b) the seam `toybwr.ToyBWR._solve` with the method of the version under test, hot and cold, with and without warm starts; runs from M4.2, once the M4.4 seam exists (F-0112 item 4); each vs plain tol 1e-12 | \|Δk\| ≤ 1e-6 and max \|Δφ\| ≤ 1e-4 (the existing TB thresholds); no solve hits its cap; every case's true DR reported against β (or against the method's own per-loading bound) |
-| V-14 | Vectorised vs single-case agreement (6.9) | `solve_core` 3D vs 2D; `evaluate_patterns` on a batch vs one loading at a time vs shuffled batch order | `solve_core`: \|Δk\| ≤ 1e-9, \|Δφ\| ≤ 1e-7; `evaluate_patterns`: within the B-8.2 limits; measured spread reported for F-0021 |
+| V-14 | Vectorised vs single-case agreement (6.9) | (a) `solve_core` 3D vs 2D, in CALC-006; (b) `evaluate_patterns` in batches vs one loading at a time, measured once, in CALC-012 (6.9); CALC-006 cites CALC-012's table and does not measure it again | (a) \|Δk\| ≤ 1e-9, \|Δφ\| ≤ 1e-7; (b) the rules of 6.9 |
 | V-15 | Coarse-mesh error on the real cores (report, not pass/fail) | reference loading of each core at BOC, all rods out, refined m = 1, 2, 4 (m = 8 for 240 only) | Δk and assembly-power error at m = 1 vs the Richardson value, reported for the manual (B-8.1) |
 
 BM-10 (IAEA 2D) is not applicable (two-group). BM-11 to BM-15 are input-data checks; they belong to the AC-4 documentation, not to the solver verification.
@@ -642,29 +736,59 @@ The loadings of step 2 (as candidate-id patterns per core, with the seeds) are s
 Pass rule: V-13 holds for every case. If any case fails, or any DR exceeds β, I want a finding raised with `owner: customer` that says so, since changing β or the iteration would change outputs (AC-1).
 
 ### 6.7 Coarse-mesh error reporting (F-0003)
-CALC-006 reports, in plain numbers for the manual: BM-06 m = 1 error (expected +6.3 pcm), BM-07-2D m = 1 error (expected tens of pcm), and V-15 for each real core. The manual uses the precise term and states that these errors are what "no nodal correction" costs.
+CALC-006 reports, in plain numbers for the manual: BM-06 m = 1 error (expected +6.3 pcm), BM-07-2D m = 1 error (expected about +81 pcm, CALC-001 v2), and V-15 for each real core. The manual uses the precise term and states that these errors are what "no nodal correction" costs.
 
 ### 6.8 Eigenvalue and flux convergence
 V-11 (rate), V-12 (answer vs tolerance) and V-13 (accelerated vs plain) together show that the iteration converges to the right answer, how fast, and how close the GA-path stopping rule gets. V-12 also tests the review's point that convergence should be judged on both eigenvalue and source shape [RES-LIT-001 §7.2].
 
-### 6.9 Vectorised versus single case
-The code stops the power iteration when the largest flux change over the **whole batch** is below tol, and the critical search passes a shrinking subset of the batch to each solve. So a loading's numbers can depend slightly on the other loadings in its batch. V-14 measures this: for 100 random loadings per core, evaluate (a) as one batch, (b) one at a time, (c) as the batch in reversed and shuffled orders, and (d) inside batches with 10 extreme loadings added. It reports the largest difference in every result key. F-0021 asks Pete what to do if the difference matters; the spec makes no change to the iteration now. Recommended option C stands. If Pete picks option B (per-row stopping inside `_solve`), it rides with the class S solver version (5.6, step 3) and is judged by the class S limits; V-14 then must show differences at round-off level only. No M3.3 candidate may add batch dependence (2.4, 7.5).
+### 6.9 Batch dependence: CALC-012 (F-0021, decision #13; V-14 (b))
+The code stops the power iteration when the largest flux change over the **whole batch** is below tol, and the critical search passes a shrinking subset of the batch to each solve (8.8). So a loading's numbers can depend slightly on the other loadings in its batch. Decision #13 has it measured now, on batches seeded with the slowest-converging loadings, rank flips included, and kept as a standing check.
+
+**Notebook.** `build/calcs/CALC-012-batch-dependence.ipynb`, template C13, Test Engineer. Version 1 runs at M3.2 on the v0 export (it imports `ssga.bwr_toy`), after the adversarial set of 6.6 exists. Light compute (about 5 minutes for one cycle on all three cores, estimated from CALC-002 item 1 times); not alongside a timing run.
+
+**1. Seed loadings, per core (up to 8).**
+- From each of the three adversarial searches of 6.6 (hot ARO, hot rodded, cold stuck rod), the loading with the largest dominance ratio: up to 3.
+- The loadings with the largest iteration counts: evaluate every loading of the adversarial set and the 300 random-key loadings of 7.7 (`default_rng(3240)`, `3560`, `3764`) **alone**, with the seam (or, on v0, `power_iteration`) instrumented as in CALC-002; rank by the most iterations of any single solve; add the top loadings until the core has 8 seeds (duplicates kept once).
+
+**2. Batches.** Per core, 10 batches of P = 75 (the reference GA's population size): the seeds plus 75 − n_seeds random-key loadings decoded from `default_rng(4240 + b)`, `4560 + b`, `4764 + b` (b = 0 … 9), positions in the batch shuffled with the same generator. Each batch is evaluated in three orders: as built, reversed, and reshuffled with `default_rng(4999 + b)`. Every distinct loading is also evaluated **alone** (P = 1). One cycle, `evaluate_patterns`, shipped settings. The batch set (candidate-id patterns per core, with the seeds) is stored as `toybwr/tests/data/bwr_toy_batch_set.json` (written in the workspace at M3.2; M4.1 copies it with B0).
+
+**3. What it reports, per core.**
+- For every result key of 3.4, the largest and the median |in-batch − alone| over all loadings, batches and orders, for the seeds and the fillers separately; and the largest difference between the orders of one batch. Headline rows: `keff` and `keff_rod` (all states), `L_efpd`, `pbpr`, `sdm`, `cv`.
+- The objectives: BWR-cost (`shortfall`, `cost`, `cv`) and BWR-margin (`shortfall`, `pbpr`, `cv`). On the 240 core through the GA side on v0, `ssga.bwr_toy._f_cost(X)` and `_f_margin(X)` on the batch's keys against the same call on each row alone; on the 560 and 764 cores from the same result keys (identical by definition, 9.11).
+- **Rank flips.** In each batch and order, sort the 75 loadings under each objective by the ordering of 7.7 (lexicographic on cv, then c), once with their in-batch values and once with their alone values. Report the number of discordant pairs (rank flips), Kendall tau, whether the best loading changes, and the top-10% overlap. Report separately the flips between loadings whose sort values differ by more than the lock tolerance of 7.4.
+- The iterations per solve of each seed alone and in its batches, so the cause is visible.
+
+**4. Rules.**
+- **(R1) v0 against B-8.2 (the V-14 (b) rule of v3).** Every in-batch − alone difference within the B-8.2 ceiling. If v0 fails it, B-1.9 does not hold for today's model: a customer-owned finding with options (B-8.3).
+- **(R2) Not worse (every solver candidate and every solver change; B-10.7, 7.5).** For each key, the candidate's largest difference is at most the larger of the replaced version's largest difference and the key's lock tolerance (7.4), and its total rank flips (beyond tolerance) are at most the replaced version's. The evaluation is deterministic, so a rerun on the same machine repeats exactly; there is no noise allowance. A candidate that fails R2 is not admissible unless the Team Lead decides otherwise on the evidence.
+- **(R3) Round-off level (M3.6 and M4.11 adoption, 2.5).** Every difference within its key's lock tolerance of 7.4 (as CALC-003 sets it), and no rank flip except between loadings whose sort values differ by no more than that tolerance.
+
+**5. Standing check: when it reruns.** Every M3.3 candidate (CALC-007), M3.6 (per-loading convergence on v0's method and on each proceeding candidate), M4.6 and M4.11 (on the product), and M4.12 (the final version: the number the manual states under option C, and a row of CALC-014). Each rerun is a new version of CALC-012 or a section of the notebook that calls it, with the version identifier (or export) it ran on.
+
+**6. Fast subset in pytest (from M4.10).** `toybwr/tests/test_batch_dependence.py`, 240 core only: the stored seeds and the first stored batch, as built and reversed, against each seed alone. It asserts, per key, |Δ| within the bound of the running version: the B-8.2 ceiling under option C, or the lock tolerance (R3) once per-loading convergence is in. Under one second (CALC-002: 0.19 s per P = 75 call, 0.027 s per P = 1 call on the 240 core).
+
+**7. V-14.** V-14 (a), `solve_core` 3D against 2D, stays in CALC-006. V-14 (b), `evaluate_patterns` in a batch against alone, is this notebook; CALC-006 cites its table. v3's recipe for V-14 (b) (100 random loadings, 10 extreme loadings added) is replaced by the seeded design above, so nothing is measured twice under two rules.
+
+**Why seeds.** A loading in a batch with a slow neighbour gets more iterations than it would alone (F-0021; CALC-002 Conclusions item 4: the maximum iterations per call rise with P, for example the 764 state solve reaches 237 iterations at P ≥ 64 against 109 at P = 16). Random batches rarely hold the slowest loadings, so they would understate the effect.
 
 ### 6.10 Notebooks
 | Notebook | Holds | Owner (by dispatch) |
 |---|---|---|
-| `build/calcs/CALC-001-benchmark-expected-values.ipynb` | BM-02 to BM-09 expected values (exists, F-0004 closed); BM-07-2D being added (F-0020) | Test Engineer, confirmed by Researcher |
-| `build/calcs/CALC-002-solver-cost-profile.ipynb` | cost profile of the current solver; the M3.3 baseline (section 11.3) | Engineer (exists) |
+| `build/calcs/CALC-001-benchmark-expected-values.ipynb` | BM-02 to BM-09 expected values (F-0004 closed); BM-07-2D and the BM-06 code-run values (v2, F-0020; 137 of 137 checks pass) | Test Engineer, confirmed by Researcher |
+| `build/calcs/CALC-002-solver-cost-profile.ipynb` | cost profile of the current solver; the M3.3 baseline (section 11.3). Stays the v0 record; not reopened | Engineer (exists) |
 | `build/calcs/CALC-003-regression-noise-floor.ipynb` | lock tolerances (section 7.4) | Test Engineer |
 | `build/calcs/CALC-004-timing-overhead.ipynb` | the 10% budget (section 11.2) | Engineer or Test Engineer |
 | `build/calcs/CALC-005-research-addendum-checks.ipynb` | RES-LIT-002 numbers: hot worth 0.22, CPR note, solver sketch (F-0040) | Test Engineer |
 | `build/calcs/CALC-006-diffusion-verification.ipynb` | V-01 to V-15 | Test Engineer |
 | `build/calcs/CALC-007-solver-candidates.ipynb` | M3.3 timing and accuracy of the candidate set (section 11.3 to 11.5) | Engineer |
 | `build/calcs/CALC-008-class-s-derived-limits.ipynb` | limits for derived outputs under class S (section 7.5, F-0082) | Test Engineer |
-| `build/calcs/CALC-009-before-after-hot-worth.ipynb`, `CALC-010-before-after-solver.ipynb` | before/after reports (section 7.7) | Engineer, checked by Test Engineer |
-| Timing calibration (F-0127; id for the Team Lead to assign, or a new section of CALC-002) | the dry run of the 11.1 rules on v0 before M3.3 and CALC-004 judge anything (11.1 rule 8) | Engineer |
+| `build/calcs/CALC-009-before-after-hot-worth.ipynb`, `CALC-010-before-after-solver.ipynb` | before/after reports of the hot-worth and class S solver steps (section 7.7) | Engineer, checked by Test Engineer |
+| `build/calcs/CALC-011-timing-calibration.ipynb` | the dry run of the 11.1 rules on v0 before M3.3 and CALC-004 judge anything (F-0127), including the A/A paired run that sets the paired-rule values (11.1 rule 2a, T-M3.3-18) | Engineer |
+| `build/calcs/CALC-012-batch-dependence.ipynb` | batch dependence, seeded; rank flips; the standing check (6.9) | Test Engineer |
+| `build/calcs/CALC-013-before-after-per-loading-convergence.ipynb` | before/after report of the per-loading convergence step (7.7), if M3.6 adopts it | Engineer, checked by Test Engineer |
+| `build/calcs/CALC-014-final-version-report.ipynb` | cumulative report v0 → final version, with the step reports attached (7.7, M4.12) | Engineer, checked by Test Engineer |
 
-Notebooks that instrument the code follow where the code is. CALC-002 (M2.4) and the M3 notebooks run on a v0 export, where the model is `ssga.bwr_toy`. Notebooks of M4 and later (CALC-004 reruns, CALC-006 v2, CALC-010) instrument `toybwr.model` or the seam `toybwr.ToyBWR._solve`; rebinding a name on `ssga.bwr_toy` no longer reaches the model (9.5). CALC-002's worker rebinds `ssga.bwr_toy.power_iteration`; it is valid on v0 only. Run on the split code it would record no solves and fail its own sanity check 2, so it cannot pass silently.
+Notebooks that instrument the code follow where the code is. CALC-002 (M2.4) and the M3 notebooks run on a v0 export, where the model is `ssga.bwr_toy`. Notebooks of M4 and later (CALC-004 reruns, CALC-006 v2, CALC-010, CALC-012 reruns, CALC-013, CALC-014) instrument `toybwr.model` or the seam `toybwr.ToyBWR._solve`; rebinding a name on `ssga.bwr_toy` no longer reaches the model (9.5). CALC-002's worker rebinds `ssga.bwr_toy.power_iteration`; it is valid on v0 only. Run on the split code it would record no solves and fail its own sanity check 2, so it cannot pass silently.
 
 ## 7. Regression lock (AC-1)
 
@@ -688,7 +812,7 @@ Every key of the result dictionary (section 3.4) except the new `model_version`,
   - `tests/test_bwr_toy_regression.py` (GA side, lands at M4.1, through `ssga.bwr_toy`; unchanged by the split): every case of 7.1, including the `BWR-cost` and `BWR-margin` triples and the CLI text of `python -m ssga.bwr_toy`. This is the lock of record.
   - `toybwr/tests/test_regression.py` (model side, lands at M4.10, imports only `toybwr`): every case of 7.1 except the problem triples, which are GA glue and are listed as skipped by name; the CLI cases run `python -m toybwr` with the same arguments and `--data` pointing at the `toybwr/data/` file of each core, and must match the baseline's `python -m ssga.bwr_toy` text byte for byte.
 - **Data-hash check.** Each reader first compares data hashes with the baseline metadata. The GA-side test checks the three files in `ssga/data/` and, once `toybwr/data/` exists, the three files there. The model-side test checks `toybwr/data/` only, since it may not assume `ssga` exists. On a mismatch either fails with `<path> differs from the released data file used for the baseline; regenerate the baseline only with an approved MAJOR version change` (B-5.6). Then it compares every output and, on failure, names the case, key, loading index, largest difference and both numpy versions (B-5.7). The byte-equality guard of the two copies is a separate test (9.2).
-- Regeneration is allowed only in two cases. (a) A MAJOR version change approved by Pete (section 5.5), recorded in `log/decisions.md`; the regenerated metadata cites the decision, and the baseline of the old version is kept (7.6). (b) A class N solver change (7.5) whose outputs exceed the lock tolerance but stay within the B-8.2 ceiling: the Team Lead approves; before regenerating, a comparison run shows every output of the new version within the B-8.2 ceiling of the old baseline, on the regression cases and the adversarial set; the metadata records the comparison and the old baseline's commit. The lock tolerances themselves do not change.
+- Regeneration is allowed only in two cases. (a) A number-moving step approved by Pete (a `2.0.0-dev.N` step or the final version, section 5.5), recorded in `log/decisions.md`; the new baseline is a new file named by its version, its metadata cites the decision, and the baselines of earlier versions are kept (7.6). (b) A class N solver change (7.5) whose outputs exceed the lock tolerance but stay within the B-8.2 ceiling: the Team Lead approves; before regenerating, a comparison run shows every output of the new version within the B-8.2 ceiling of the old baseline, on the regression cases and the adversarial set; the metadata records the comparison and the old baseline's commit. The lock tolerances themselves do not change.
 
 ### 7.4 Tolerances
 Two levels:
@@ -703,7 +827,7 @@ These replace the class N / class D draft of D-0004. Every candidate solve metho
 **Both classes must:**
 - converge on every seeded and adversarial loading: no seam solve hits its iteration cap, and the rod search reaches its tolerance in every state where the replaced version does;
 - keep every existing test passing unchanged (B-2.3) and the determinism of B-1.8;
-- add no batch dependence (section 2.4; F-0021): a candidate's bound, shift or stopping rule must not depend on which other loadings share the batch. A per-loading adaptive bound is allowed. V-14 is rerun and must not show a larger spread than the replaced version beyond its own run-to-run noise;
+- add no batch dependence (section 2.4; F-0021): a candidate's bound, shift or stopping rule must not depend on which other loadings share the batch. A per-loading adaptive bound is allowed. CALC-012 is rerun on the candidate and must pass its rule R2 (6.9);
 - keep counts, costs, `n_fresh` and `n_lim` identical.
 
 **Class N (no number change).** Every regression output within the B-8.2 ceiling of the version it replaces: k-type 1e-5; relative powers and PBPR 1e-4; exposures and `rod_x` 1e-3; cycle length and shortfall 0.1 EFPD; violations 1e-4. No physics version bump: a MINOR version (5.5); rebaseline only under 7.3 (b).
@@ -727,20 +851,27 @@ Derived outputs follow from the primary limits. The limits below are **provision
 | `rod_x` | reported, not judged | the rod search stops anywhere within `search_tol_dk` = 5e-4 of k_crit, which is wider than 20 pcm; a sub-pcm change can move the stopping point. Its effect is judged through `keff_rod`, the powers and the exposures |
 | `keff_rod` | ≤ 2.0e-4, or both versions within `search_tol_dk` of k_crit at that state | the search target, not the solve, sets it |
 
-A class S change gets a new MAJOR version, its own baseline (7.6) and a before/after report (7.7). Rank agreement (11.3) is reported for every class S candidate; a Kendall tau below 0.99 or a top-10% overlap below 90% on any core is raised to the Team Lead as a finding, even if the limits above hold.
+A class S change gets its own internal step identifier `2.0.0-dev.N` (5.5, 5.6), its own baseline (7.6) and a before/after report (7.7).
+
+**Single precision is class S unless shown otherwise (decision #13).** A candidate that computes any part of a solve in float32 (C1b, or a combination with it) is judged as class S, against the 1.3x bar (11.3), unless it passes the class N check above in full and, in addition, on the same cases with BLAS at one and at four threads and with each batch in reversed order (the variations of CALC-003). Single-precision sums depend more on summation order than double-precision ones, so a pass at one thread and one order alone does not show it. The burden is on the candidate: with no complete class N evidence, it is class S. Rank agreement (11.3) is reported for every class S candidate; a Kendall tau below 0.99 or a top-10% overlap below 90% on any core is raised to the Team Lead as a finding, even if the limits above hold.
 
 **Outside class S.** Any method whose outputs exceed a class S limit is not admissible under AC-9 without a new decision from Pete. This includes, by the evidence in RES-LIT-002 section 1.2 and 1.4 (C6 to C8), nodal, CMFD-accelerated nodal and finer-mesh discretisations, which move k-eff by about 200 to 400 pcm and node power by up to about 8% on GA-like loadings.
 
 **Riskiest assumption.** That sub-pcm eigenvalue differences do not get amplified by the discrete parts of an evaluation: the rod-search stopping point (above), the stuck-cell choice (kept off the seam, section 2.4), and the cycle-length interpolation case. The class check on the adversarial set tests it.
 
 ### 7.6 Baselines per model version
-- Files: `toybwr/tests/data/bwr_toy_regression_baseline_v<MAJOR>.npz` and `.json`: `_v0` (B0, from main), `_v2` (B1, from 2.0.0) and `_v3` (B2, from 3.0.0, or from the M4.11 version if F-0021 option B comes without a class S solver). B0 is the file of 7.3. The 1.x versions use `_v0`.
-- Both readers of 7.3 compare the running version with the baseline of its own MAJOR version; for 1.x that is B0. Older baselines stay in the repository as the record behind each before/after report.
+- Files: `toybwr/tests/data/bwr_toy_regression_baseline_<tag>.npz` and `.json`, one pair per baseline:
+  - `_v0`: B0, from main (the file of 7.3, name fixed by F-0112);
+  - `_1.1.0`: only if a class N step needs one under 7.3 (b);
+  - `_2.0.0-dev.N`: one per internal step, generated from that step (the hot worth step, a class S solver step, the per-loading convergence step, and a later class N step if any);
+  - `_2.0.0`: the final baseline, generated from 2.0.0 at M4.12. Every number in it equals the last step's baseline bit for bit; only the metadata (identifier, commit, decision) differs. M4.12 checks this before the lock is switched to it.
+- Which baseline a reader uses: the one tagged with the running `MODEL_VERSION`; 1.0.0 and a 1.x without its own file use `_v0`. On the merged branch `MODEL_VERSION` is `2.0.0`, so the lock reads `_2.0.0`.
+- **All baseline files stay in the repository** as the record behind each step report and CALC-014: B0, every step's baseline and the final one. The steps are internal, but one pull request may be squash-merged, so the branch history is not a safe record; the files are. Each pair is about 2 MB or less (estimated from the array sizes of 7.1: about 21 loadings × 8 states × 60 nodes × 8 bytes per per-state array on the 240 core, less on the others); the Test Engineer reports the real size of B0 at M4.1, and if the set would exceed about 10 MB the Team Lead may move step baselines (not B0 or the final) to the workspace record instead.
 - `tests/make_bwr_regression_baseline.py` produces every baseline unchanged; the metadata records the version identifier, the commit and the decision.
 - `RELEASED_DATA_SHA256` holds the hashes of the data files of the running version; the baseline metadata of each version holds that version's hashes, so the B-5.6 message can say which version a file belongs to.
 
-### 7.7 Before/after report (B-8.6, B-8.7)
-One notebook per approved number-changing change (CALC-009 hot worth, CALC-010 solver), template C13, run on one machine with both versions in two worktrees (allowed from M4.1 on; both changes come after M4.10, so both versions are `toybwr`). Contents, in this order:
+### 7.7 Before/after report (B-8.6, B-8.7, B-8.10)
+One notebook per approved number-moving step: CALC-009 (hot worth), CALC-010 (class S solver), CALC-013 (per-loading convergence), each comparing the step with the version before it; and CALC-014, the cumulative report from v0 to the final version (M4.12). Template C13, run on one machine with both versions in two worktrees (allowed from M4.1 on; every step comes after M4.10, so both versions of a step are `toybwr`; CALC-014's v0 side is the v0 export of 7.3). Contents, in this order:
 1. **Change and versions:** decision number, what changed, both version identifiers and commits.
 2. **Reference loading, each core:** a table of `L_efpd`, `shortfall`, `pbpr`, `rpf_max`, `sdm`, `k_stuck`, `R`, `cost`, `n_fresh`, `cv`, and per state `keff` and `rod_x`, old / new / difference.
 3. **Regression loadings and 300 random-key loadings per core** (`default_rng(3240)`, `3560`, `3764`): per scoring output, the largest and the median absolute change; counts of loadings that change feasibility (cv = 0 ↔ cv > 0) and that cross the 620 EFPD target.
@@ -748,7 +879,11 @@ One notebook per approved number-changing change (CALC-009 hot worth, CALC-010 s
 5. **Core maps (240 core, reference loading):** rodded relative power at BOC and at the state of highest PBPR, and the rod insertion fractions, old and new.
 6. **For a solver change:** the speed-up table of 11.3 and the largest |Δk| and bundle-power change found against the class limits.
 7. **Comparability statement:** results scored by the two versions are not to be mixed in one comparison; the version identifier tells them apart.
-The Liaison turns sections 1 to 7 into the one-page summary for Pete.
+8. **For per-loading convergence (CALC-013):** the CALC-012 tables before and after, and the paired cost of 11.7.
+
+**CALC-014 (final version, M4.12)** has items 1 to 7 for v0 against `2.0.0`, and in addition: a table of each step's contribution (largest and median change of each scoring output per step, from CALC-009, CALC-010 and CALC-013); the CALC-012 result of the final version; the speed-up of the final version against v0 under 11.1, if a solver step landed; a short section "What one rerun changes" for GA developers (which outputs move, by how much, how rankings move, and how to tell old from new results by the identifier, 5.7); and the step reports attached. Engineer, checked by the Test Engineer.
+
+The Liaison turns sections 1 to 7 of each report into the one-page summary for Pete; Pete may receive all of them together at one check-in before the pull request (5.6).
 
 ## 8. Physics record (from the code, for the Writer and Researcher)
 
@@ -795,7 +930,7 @@ The data `about` text says the hot curves are "roughly representative of 45% voi
 - **Cold** (SDM): every node k∞ = k∞_cold − W_cold, with W_cold = `limits.rod_worth_dk_inf` = 0.16, except the nodes of the stuck cell, which keep k∞_cold. Rods are fully inserted (f = 1).
 - Both 0.16 in all three files up to version 1.x. Literature comparison: F-0001, BM-11.
 - **How the model applies a worth (answers RES-LIT-002 section 5 and QA-CIT-002 section 2).** `rod_fraction` gives one insertion fraction per rod group, and every node of every cell in the group gets it; the rodded k-inf of each such node is lowered by W·f. So each assembly next to a fully inserted blade (up to four per cell) has its k-inf lowered by the full worth W. This is the convention of the R8 and R9 lattice calculations (reflective single-assembly lattice with the blade at one corner), so the published lattice Δk is the right input without conversion.
-- **Hot worth from version 2.0.0 (decision #3, AC-11):** W_hot = 0.22 Δk on k-inf at about 45% void, hot; range about 0.19 to 0.28; median of six lattice values interpolated linearly in void between 40% and 70% (R8) or 80% (R9) [RES-LIT-002 §2.2, §2.3; verified by QA-CIT-002 §2]. Proposed until CALC-005 (F-0040) reproduces it. Only `control.rod_worth_hot_dk_inf` changes; W_cold stays 0.16 (R8 cold values 0.149 to 0.152). The R8/R9 lattices are all BOL with gadolinia, which R46 suggests is low relative to a cycle average [RES-LIT-002 §2.5]; GE-14 appears twice in the six (QA-CIT-002 §2). The Writer records these points under AC-14 (section 12).
+- **Hot worth from the step `2.0.0-dev.1` (decision #3, AC-11):** W_hot = 0.22 Δk on k-inf at about 45% void, hot; range about 0.19 to 0.28; median of six lattice values interpolated linearly in void between 40% and 70% (R8) or 80% (R9) [RES-LIT-002 §2.2, §2.3; verified by QA-CIT-002 §2]. Proposed until CALC-005 (F-0040) reproduces it. Only `control.rod_worth_hot_dk_inf` changes; W_cold stays 0.16 (R8 cold values 0.149 to 0.152). The R8/R9 lattices are all BOL with gadolinia, which R46 suggests is low relative to a cycle average [RES-LIT-002 §2.5]; GE-14 appears twice in the six (QA-CIT-002 §2). The Writer records these points under AC-14 (section 12).
 
 ### 8.6 Critical search, depletion and cycle length
 - k_crit = 1.0, tolerance 5e-4, at most 16 iterations, `x_guess` 4.0, rank by the ratio of ARO power to the Haling target (60 damped iterations, damping 0.1), predictor-corrector depletion on.
@@ -854,7 +989,7 @@ CALC-002 item 2 counts these per evaluation (exact and repeatable) and checks th
 - `ssga/bwr_toy.py` becomes a thin adapter: it re-exports the model's objects under their old names and keeps the GA glue (2.1, 9.3). It stays permanently and warns about nothing (F-0126 option A).
 - Dependence runs one way only: `ssga` → `toybwr`. Every frozen name and data path of section 3 keeps working for the reference GA, the CPGA (EXT-CPGA-001), the benchmark scripts and the existing tests (AC-2, B-2.1 to B-2.3); 9.4 gives the route and rule for each.
 - The split changes no number. It is the first product change of 1.0.0 (5.6), made at M4.10 right after the lock of M4.1, and proven bit-identical against B0.
-- Section 9.10 says what changes under the other options of F-0125 and F-0126.
+- Both options are decided (decision #13); section 9.10 keeps the other options as a historical record.
 
 ### 9.2 Data files
 **Choice: canonical files in `toybwr/data/`; guarded byte-identical copies in `ssga/data/`.** The options and the reasons are in section 2.3: a single copy in `ssga/data/` makes the model depend on the GA folder; symbolic links fail silently on checkouts without link support; pointing the adapter at `toybwr/data/` breaks the frozen `DATA_PATH`, the benchmark scripts' default `--data` and the CPGA's data path. Two copies under a byte-equality test cost the least and keep every path.
@@ -862,7 +997,7 @@ CALC-002 item 2 counts these per evaluation (exact and repeatable) and checks th
 | Item | Value or rule |
 |---|---|
 | Canonical files | `toybwr/data/bwr_toy_data.json`, `bwr_toy_data_560.json`, `bwr_toy_data_764.json`. Data changes are made here first. |
-| Copies | `ssga/data/` holds the same three file names, byte-identical. A data change copies the file over in the same commit (only 2.0.0 plans one, 5.6). |
+| Copies | `ssga/data/` holds the same three file names, byte-identical. A data change copies the file over in the same commit (only the hot-worth step plans one, 5.6). |
 | `toybwr.DATA_PATH` | absolute path of `toybwr/data/bwr_toy_data.json`, computed from `toybwr/model.py`'s own location |
 | `ssga.bwr_toy.DATA_PATH` | absolute path of `ssga/data/bwr_toy_data.json`, computed as today from `ssga/bwr_toy.py`'s location (frozen, unchanged value) |
 | `ToyBWR()` with no argument | loads `toybwr.DATA_PATH`, through either name, because one class serves both names and has one default (9.4) |
@@ -972,7 +1107,9 @@ M3.5 tests it on a `git archive` export of main in `build/prototypes/split/` (no
 - the pickle round trips of 9.6 work;
 - the `toybwr` tests pass with `ssga` not importable.
 
-### 9.10 If Pete picks another option
+### 9.10 Options not taken (historical)
+Pete chose F-0125 option A (the folder `toybwr/` in this repository, name `toybwr`) and F-0126 option A (a permanent adapter with no warnings) at the M2 gate (decision #13). The text below is kept only as the record of what the other options would have changed. Option B of F-0125 remains a later step; 9.12 says what it would add.
+
 **F-0125 (where the model lives, and its name).**
 - *Another name than `toybwr`:* the new name replaces `toybwr` in sections 2.1, 3, 5.2, 7, 9, 10 and 12. Nothing else changes; the identifier prefix `bwr-toy` stays (5.1).
 - *Option B (its own install file now):* add an install file that builds only the model package, so it can be installed with pip on its own. The import name, the package layout, the adapter, the identity rules, the data guard and the tests stay. The `conftest.py` path rule still serves a checkout without installation. A test checks that the install file's version equals `MODEL_VERSION`. The M4.10 component spec places the file and says how `requirements.txt` refers to it.
@@ -981,6 +1118,40 @@ M3.5 tests it on a `git archive` export of main in `build/prototypes/split/` (no
 **F-0126 (the future of `ssga.bwr_toy`).**
 - *Option B (deprecate the model names):* the adapter keeps every name but warns (`DeprecationWarning`) on first use of a model name, through a module `__getattr__` (PEP 562) that returns the same objects, so the identity rules still hold. The GA glue moves to a new GA-side module (for example `ssga/bwr_problems.py`), and the adapter re-exports it. The reference GA, the CPGA, the benchmark scripts and the existing tests keep working but show warnings; B-2.3 still holds unless a test treats warnings as errors. The CPGA changes its imports before the removal version. The adapter test's "no warning" check (10.2) is replaced by a check that each warning names the replacement.
 - *Option C (`ssga.bwr_toy` stays the main documented name):* no code change; only the M4.8 documents change: the user guide documents `ssga.bwr_toy` first and `toybwr` for use outside the GA. The manual stays GA-agnostic and describes `toybwr` (B-11.3).
+
+### 9.11 Optimizer-neutral review of `toybwr` (decision #12 (3); B-12.10, B-12.11)
+Decision #12 (3): `toybwr` is for any optimizer, not only GAs (Pete names annealing as an example). I reviewed the planned public interface (3.1 to 3.6 as reached through `toybwr`), today's docstrings in `ssga/bwr_toy.py` lines 1 to 611 (the code that moves, 2.1), the result keys and the command-line text for GA-only assumptions: GA words (population, genome, fitness, generation), GA state or caches, and any assumption of generational batches. Rule for the M4 build: **new names, docstrings and messages are neutral; frozen names stay as they are, through the adapter (AC-2).**
+
+| Item | Finding | Decision |
+|---|---|---|
+| Module docstring of today's `ssga/bwr_toy.py` | "Toy BWR core-loading problem for the SSGA harness", "vectorized over a GA population", and the harness paragraph on `evaluate` returning (c, s, cv) | `toybwr/model.py` gets a neutral docstring: "toy BWR core model ... vectorised over a batch of loadings"; the harness paragraph moves to the adapter (12, as v3). The wrong fuel-type list (A, B, C, thrice-burned) is F-0024's fix |
+| `ToyBWR.decode`, `encode`, `reference_keys` | Random keys come from the GA literature (Bean 1994), but the encoding is a plain map from a real vector in [0, 1]^n_cand to a loading, usable by any optimizer that searches a continuous space; an optimizer on discrete loadings can call `evaluate_patterns` or `evaluate_loading` directly | Names frozen. Docstrings and the user guide describe them as "an encoding of a loading as a real vector, for optimizers that search a continuous space" |
+| `evaluate_patterns`, `evaluate_loading`, and "P" in docstrings | Neutral names. Today's docstrings say "patterns" and "P" without "population" | Docstrings define P as "the number of loadings in the batch, 1 or more"; "population" does not appear in `toybwr` docstrings or messages |
+| Result keys (3.4), including the new `model_version`, `n_solve_unconverged`, `search_converged` | Physics and diagnostic quantities; `shortfall`, `violations` and `cv` are defined from the physics and limits (8.7), not from a GA | No change |
+| GA state or caches | None in the model code: the shared `model()`, `_MODEL`, the problems and `register` are GA glue and stay in the adapter (9.3); the reference GA's genome cache is in `ssga/reference_ga.py` | `toybwr` keeps no state between calls and builds nothing at import (3.8, 9.3) |
+| Generational batches | The only batch assumption is the batch-wide stopping test (F-0021). Performance is tuned for batches but nothing requires one | Batch dependence is measured and either removed or documented (2.5, 6.9) |
+| Command line (`python -m toybwr`) | Text and options are neutral ("random-key vectors", "pattern" in the frozen table header) | No change; the header stays byte-identical (3.6) |
+| Objective scalars `_f_cost`, `_f_margin` | GA glue; each is three result keys of one evaluation | Not exposed by `toybwr` (reasons in 2.3). The user guide's section "Using the results in an optimizer" shows that BWR-cost is (`shortfall`, `cost`, `cv`) and BWR-margin (`shortfall`, `pbpr`, `cv`) of `evaluate_patterns(decode(X))`, and that a scalar for an annealer or a weighted sum is the optimizer's own choice. `tests/test_bwr_toy_adapter.py` asserts `_f_cost(X)` and `_f_margin(X)` equal those keys bit for bit (10.2) |
+| One-loading evaluation | `evaluate_loading` and `evaluate_patterns` accept (1, n) and, with F-0022 A, 1D input; `decode` too. It is deterministic (B-1.8). Alone and in-batch numbers differ by the batch dependence that CALC-012 reports (6.9), or by round-off if per-loading convergence is adopted (2.5) | First-class path. P = 1 stays in every timing grid (11.2, 11.3). CALC-002 item 1 shows its cost per loading: 27 ms against 2.5 ms at P = 75 (240 core), 91 against 19 ms (560), 135 against 38 ms (764), so an optimizer that scores one loading at a time pays about 4 to 11 times more per loading; M3.3 reports the P = 1 speed-up beside the headline (11.3). Whether P = 1 also gets a no-slowdown bar is Pete's choice (F-0135) |
+| Version identifier | Neutral (5.1); reachable from a model, a result and the command line (5.7) | Nothing to add (5.7) |
+| Optimizer features | — | None added: no move generators, neighbourhoods, annealer or population tools. The manual describes `toybwr` for any optimizer, with the GA as one use (B-11.3) |
+
+M3.5 checks this table on the split prototype; M4.10 applies it.
+
+### 9.12 Packaging ready for later reuse (decision #12 (3), F-0125 A)
+**What already makes the folder liftable** (copy `toybwr/` into another repository and it works):
+1. It imports nothing from `ssga`, and a test proves it (9.8).
+2. Its data files are inside it (`toybwr/data/`), with `toybwr.DATA_PATH` and `core_data_path` computed from its own location (9.2).
+3. Its tests are inside it, find the package from any working directory with no install file, and run with `ssga` blocked (10.1).
+4. Its regression baselines, the adversarial set and the batch set are inside it (`toybwr/tests/data/`, 6.6, 6.9, 7.6).
+5. It has its own command line (`python -m toybwr`, 9.7).
+6. Its module paths (`toybwr.model`, `toybwr.checks`) are stable, so pickles have a fixed address (9.6).
+7. The identifier prefix `bwr-toy` does not depend on the package or repository name (5.1).
+8. It needs only numpy and scipy (B-0.3).
+
+**What it does not yet carry**, and what a move would need: the manual lives in `docs/bwr-toy/manual/`; the two generator scripts (`tests/make_bwr_regression_baseline.py`, `tests/make_bwr_adversarial_set.py`) live on the GA side, because they must run on v0 and the regression generator records the GA problem triples; and the calculation notebooks live in the workspace.
+
+**What F-0125 option B would add later** (not now; Pete chose A): a `pyproject.toml` that builds only `toybwr`, with its version read from `toybwr.version.MODEL_VERSION`, dependencies numpy and scipy, the `data/*.json` files as package data, and an optional console script `toybwr = toybwr.cli:main`; a test that the install file's version equals `MODEL_VERSION`; a model-only baseline generator inside `toybwr/` (the GA triples left to the GA side); and, if the package is to be installed as a zip, data access through `importlib.resources` instead of paths from `__file__`. None of this changes a name, a number or the adapter.
 
 ## 10. Test suite outline (AC-5, AC-15)
 
@@ -991,24 +1162,26 @@ The Test Engineer owns the test plan; this is the structure the spec needs.
   1. puts the parent folder of the `toybwr` folder first on `sys.path`, so the tests find the package with no install file and from any working directory (the same pattern as the existing tests' `sys.path.insert`);
   2. installs a `sys.meta_path` finder that raises `ModuleNotFoundError` for `ssga` and every `ssga.*` module, so the GA code cannot be imported during the model tests;
   3. stops the run with `pytest.exit("toybwr tests must run in their own process (ssga is already imported): python -m pytest toybwr/tests")` if any `ssga` module is already in `sys.modules` when it loads, because a module already imported cannot be blocked.
-- `test_physics.py`: V-01 to V-09 at m ≤ 4, V-11, a fast V-13 (including the seam on a fast subset of the stored adversarial set) and V-14.
+- `test_physics.py`: V-01 to V-09 at m ≤ 4, V-11, a fast V-13 (including the seam on a fast subset of the stored adversarial set) and V-14 (a).
+- `test_batch_dependence.py`: the fast CALC-012 subset of 6.9 item 6 (V-14 (b)).
 - `test_cycle.py`: critical search, depletion, cycle length, thermal limit, SDM, symmetry, determinism.
 - `test_errors.py`: every rule of section 4 with its message.
-- `test_version.py`: section 5 through `toybwr`; `RELEASED_DATA_SHA256` matches the files in `toybwr/data/`; each released baseline file exists and its metadata names the version and decision (7.6).
+- `test_version.py`: section 5 through `toybwr`; the identifier and `MODEL_VERSION` parse under the grammar of 5.1; `RELEASED_DATA_SHA256` matches the files in `toybwr/data/`; each baseline file of 7.6 exists and its metadata names the version and decision; the reader picks the baseline of the running version (7.6).
 - `test_data_files.py`: every shipped file has a `label` for every fuel type (3.5, 3.10); shipped files pass every load rule (4.2).
 - `test_regression.py`: the model-side reader of 7.3.
 - `test_isolation.py`: checks 1 to 3 of 9.8.
 - `test_cli.py`: `python -m toybwr` options, errors and exit codes (3.6, 4.4).
-- `data/`: the baselines (7.6) and the adversarial set (6.6).
+- `data/`: the baselines (7.6), the adversarial set (6.6) and the batch set (6.9).
 - Run alone: `python -m pytest toybwr/tests`.
 
 ### 10.2 GA side: `tests/`
 - Unchanged, and passing in every model version: `test_bwr_toy.py`, `test_reference_ga.py`, `test_ssga.py` (B-2.3).
 - `test_bwr_toy_regression.py` (M4.1): the GA-side reader of 7.3, through `ssga.bwr_toy`; valid before and after the split.
-- `test_bwr_toy_adapter.py` (M4.10): every row of 9.4, the completeness list, the `model()` rule (9.3), the command-line equivalence of 9.7, and, in a fresh process, that `import ssga.bwr_toy` and a use of each re-exported name raise no warning (F-0126 A).
+- `test_bwr_toy_adapter.py` (M4.10): every row of 9.4, the completeness list, the `model()` rule (9.3), the command-line equivalence of 9.7, and, in a fresh process, that `import ssga.bwr_toy` and a use of each re-exported name raise no warning (F-0126 A). Also (9.11): `_f_cost(X)` and `_f_margin(X)` equal (`shortfall`, `cost`, `cv`) and (`shortfall`, `pbpr`, `cv`) of `toybwr.ToyBWR(ssga.bwr_toy.DATA_PATH).evaluate_patterns(decode(X))` bit for bit; and from M4.4 each BWR `Problem` has `model_version == model().version` (3.11).
+- `test_saved_results_stamp.py` (M4.4): the stamp in saved GA results (5.7).
 - `test_bwr_toy_data_copies.py` (M4.10): the guard of 9.2.
 - `test_toybwr_suite.py` (M4.10): runs `python -m pytest -q toybwr/tests` in a fresh subprocess from the repository root, asserts exit code 0, and shows the tail of its output on failure. This is how `python -m pytest tests` keeps running the whole suite (B-5.1).
-- Generator scripts, not collected by pytest: `make_bwr_regression_baseline.py` (7.3) and `make_bwr_adversarial_set.py` (6.6). They stay on the GA side because they must run unchanged on main, where only `ssga.bwr_toy` exists.
+- Generator scripts, not collected by pytest: `make_bwr_regression_baseline.py` (7.3) and `make_bwr_adversarial_set.py` (6.6). The batch set of 6.9 is written by CALC-012, not by a script. They stay on the GA side because they must run unchanged on main, where only `ssga.bwr_toy` exists.
 - Integration (M4.9): the reference GA, the benchmark scripts and the CPGA usage of EXT-CPGA-001 (shim test), through `ssga.bwr_toy`.
 
 ### 10.3 The regression design stays valid
@@ -1026,17 +1199,30 @@ The Test Engineer owns the test plan; this is the structure the spec needs.
 
 AC-9 has two parts (B-10.1 to B-10.8): a speed-up goal for the solve method (M3.3, sections 11.3 to 11.5), and a 10% budget for the other hardening work (CALC-004, section 11.2). Both are measured under the same rules (11.1). Section 11.6 gives the basis of every number in this section; root-cause review RCR-001 explains why v2 of this section had to be fixed three times.
 
-### 11.1 Common timing rules (F-0060, F-0061, F-0120)
-**Scope.** These rules apply to every judged timing: CALC-004 (11.2), CALC-007 (11.3) and the timing calibration of rule 8. Each notebook's own entry points, populations and cycles are stated in its own subsection; nothing here sets them.
+### 11.1 Common timing rules (F-0060, F-0061, F-0120; paired in v4, decision #13)
+**Scope.** These rules apply to every judged timing: CALC-004 (11.2), CALC-007 (11.3), the per-loading convergence cost of M3.6 and M4.11 (11.7), the re-timing of M4.6, and the timing calibration CALC-011 (rule 8). Each notebook's own entry points, populations and cycles are stated in its own subsection; nothing here sets them.
 
 1. **One BLAS thread.** `OMP_NUM_THREADS`, `OPENBLAS_NUM_THREADS` and `MKL_NUM_THREADS` = 1, set in the environment of a fresh Python process before numpy is imported (as CALC-002 does with one subprocess per configuration). The process records the thread count OpenBLAS actually uses; a run with the wrong count is void. This matches how RRG and RBB run.
-2. **Warm-up and repeats.** For each configuration and each code version: one untimed warm-up, then timed repeats, each after `gc.collect()`, with `time.perf_counter` around the timed call only (model and `Layout` builds excluded; they are reported as setup cost). Repeats continue until **both** at least **7** repeats are done **and** the timed repeats add up to at least **10 s**. Short configurations therefore get more repeats (about 54 for the headline case). The judged number is the median. The report gives n, the median, the 25th and 75th percentiles, IQR / median, min, max and range / median.
-3. **Stability.** The stability statistic is IQR / median, with percentiles from `numpy.percentile` (default linear interpolation). The limit is **0.25**. A configuration whose statistic is above 0.25 for any version in a comparison is rerun once, for all versions, later in the same session, in fresh processes, under rule 2; the rerun's numbers are judged and both runs are reported. If it is still above 0.25, it is **flagged**: it goes to the Team Lead with both runs, the load averages and the call that depends on it, and the Team Lead decides (judge on the rerun's medians, rerun later, or leave that call open). A flagged configuration is never dropped silently, and no proceed or selection call that depends on it is made before that decision. The range (max − min) / median is reported for information and never judged. This replaces v2's rule on the range, which one slow repeat could trip (F-0120).
+2. **Paired timing (v4, decision #13; replaces v3's separate blocks).** For each configuration, the reference (R: v0, or the version a step replaces) and the candidate (C) each run in their own fresh worker process with one BLAS thread (rule 1), held open for the configuration. The parent drives them one call at a time, so only one ever runs:
+   - one untimed warm-up in each worker (R first, then C);
+   - then **pairs**: in pair i, both run one timed call back to back; R goes first in odd pairs and C first in even pairs. Each call runs after `gc.collect()`, with `time.perf_counter` around the timed call only (model and `Layout` builds excluded; they are reported as setup cost);
+   - pair i gives the speed-up ratio r_i = t_R,i / t_C,i (for a cost judgement, 11.2 and 11.7, the cost ratio c_i = t_C,i / t_R,i = 1 / r_i);
+   - pairs continue until **both** at least **7** pairs are done **and** R's timed calls add up to at least **10 s** (so about 54 pairs at the headline case);
+   - **judged number:** the median of the ratios. **Spread stated:** the 25th and 75th percentiles of the ratios (Q1, Q3, `numpy.percentile` default) and IQR / median of the ratios.
+   - The report also gives, per version, n, the median, Q1, Q3, IQR / median, min, max and range / median of its own times, as v3 did.
+   - With several candidates in a session, each candidate gets its own paired series against its own fresh R worker; the candidates run in the same order in every configuration.
+2a. **Paired-rule values: to be confirmed from CALC-011.** The A/A paired run of CALC-011 (v0 against an identical second v0 export, as above; headline case and 560 core at P = 64, one cycle) measures the noise of a ratio. The Engineer reports its median ratio, Q1, Q3 and n. I then confirm or replace each value below in the next spec version (T-M3.3-18); until then they are provisional:
+   - the pair floor (7) and the minimum R time (10 s) of rule 2;
+   - the stability limit on the ratios (rule 3): IQR / median of the ratios ≤ 0.25, the same number as v3's per-version limit;
+   - A/A acceptance: median A/A ratio within 1.00 ± 0.02 and its IQR band containing 1.00; otherwise the protocol has a bias between the two worker positions, and the Engineer reports to the Team Lead and me before any candidate is judged;
+   - **resolution, two measures from the A/A run:** (i) the band half-width δ = the larger of 1 − Q1 and Q3 − 1 of the A/A pair ratios, which is what the band tests of 11.2, 11.3 and 11.7 see with no real effect; (ii) the precision of the median ratio, 2 × RSE with RSE ≈ 0.93 × (IQR / median of the ratios) / √n (11.6), which is how far a median can be trusted. A band test can tell a value from its threshold only by more than δ; a median, only by more than 2 × RSE.
+   - **If the A/A band is wide.** Single pairs keep the noise of single calls (CALC-002 shows IQR / median up to 20.9% per version at the headline), so δ may exceed the gaps the rules need (0.10 for the 1.1x bar, 0.05 for M3.6's 5% limit) even where the median is precise. In that case the band tests would leave most such configurations unresolved. In T-M3.3-18 I will then propose to the Team Lead that the band conditions of 11.2, 11.3 (a) and (b) and 11.7 be judged on the median's two-standard-error interval instead of the pair-ratio IQR band. Until that decision, unresolved configurations go to the Team Lead as stated, and the notebook states the smallest effect it can resolve (risk R10).
+3. **Stability.** The stability statistic is IQR / median of the pair ratios (v4; provisional limit, rule 2a), with percentiles from `numpy.percentile` (default linear interpolation). The limit is **0.25**. A configuration whose statistic is above 0.25 is rerun once, for all versions, later in the same session, in fresh processes, under rule 2; the rerun's numbers are judged and both runs are reported. If it is still above 0.25, it is **flagged**: it goes to the Team Lead with both runs, the load averages and the call that depends on it, and the Team Lead decides (judge on the rerun's medians, rerun later, or leave that call open). A flagged configuration is never dropped silently, and no proceed or selection call that depends on it is made before that decision. The range (max − min) / median is reported for information and never judged. This replaces v2's rule on the range, which one slow repeat could trip (F-0120).
 4. **Idle machine.** No other notebook, test run or heavy job on the machine (PLAN-MS-001 timing rule). The notebook records `os.getloadavg()` before and after each configuration and the machine details (CPU, logical processors, OS, Python, numpy, scipy, BLAS build).
-5. **Same machine, same session, interleaved.** The versions compared run on the same machine in the same session. In M3 (CALC-007 and the calibration) each version is a `git archive` export in the workspace, because nothing is written to the repository and no worktree is made before M4.1 (F-0112 item 1). From M4.1 on (CALC-004), worktrees or exports may be used. For each configuration, one round runs v0 and then each candidate in turn, each in its own fresh process; rounds go configuration by configuration, so slow drift in machine speed affects every version alike.
+5. **Same machine, same session, paired.** The versions compared run on the same machine in the same session. In M3 (CALC-007, CALC-011 and M3.6) each version is a `git archive` export in the workspace, because nothing is written to the repository and no worktree is made before M4.1 (F-0112 item 1). From M4.1 on (CALC-004, M4.6, M4.11), worktrees or exports may be used. The pairs of rule 2 put the two versions next to each other in time, so slow drift in machine speed falls on both alike and cancels in each ratio; configurations run one after another.
 6. **Default-thread timings** (thread variables unset) are for information only and never judged (F-0061; CALC-002 Conclusions item 6 records stalls of 10 to 35 times the median in an earlier run). In CALC-007 they cover the one-cycle grid only, with 1 warm-up and 7 repeats, no minimum time and no stability rule. CALC-004 does not need them.
 7. **Wall times are not reproducible across machines.** Only ratios from one session on one machine are judged; iteration and solve counts are exact and must repeat.
-8. **Calibration before judging.** Before a notebook judges anything, it applies rules 2 and 3 to its own v0 runs and reports n, IQR / median and any flag for each configuration. Once, before M3.3 timing starts, the Engineer runs a calibration on v0 alone (F-0127): the default grid of 11.3 under these rules, plus a second pass of the headline case, to confirm that few configurations are flagged, that the budgets of 11.2 and 11.3 hold, and that the medians of the two headline passes agree within about 2 × the RSE of 11.6. If the calibration flags the headline case, or more than 3 of the 24 judged configurations of 11.3 (CALC-002 had 3 above 0.25), the Engineer reports to the Team Lead and to me before M3.3 timing starts.
+8. **Calibration before judging.** Before a notebook judges anything, it applies rules 2 and 3 to its own runs and reports n, IQR / median and any flag for each configuration. Once, before M3.3 timing starts, the Engineer runs `build/calcs/CALC-011-timing-calibration.ipynb` on v0 (F-0127, Team Lead's decision): items 1 to 5 of F-0127 (the default grid of 11.3 under rules 2 and 3 with every raw time kept, a second pass of the headline case and of the 560 core at P = 64, the CALC-002 recomputation, the wall time against the budgets, and a conclusion), plus the A/A paired run of rule 2a. If it flags the headline case, or more than 3 of the 24 judged configurations of 11.3 (CALC-002 had 3 above 0.25), or the A/A run fails rule 2a, the Engineer reports to the Team Lead and to me before M3.3 timing starts.
 9. **CALC-002 stays a v0 record.** It is not rerun on the split code; its instrumentation reaches the model only on v0 (6.10, 9.5).
 
 ### 11.2 CALC-004: the 10% budget for the other hardening work (B-10.8)
@@ -1046,15 +1232,21 @@ AC-9 has two parts (B-10.1 to B-10.8): a speed-up goal for the solve method (M3.
 
 | Entry point | Cores | P | Judged |
 |---|---|---|---|
-| `m.evaluate_patterns(m.decode(X))`, X the first P rows of `default_rng(2026).random((300, n_cand))` (nested, as CALC-002) | 240, 560, 764 | 1, 10, 75, 100, 300 | P = 75 and 100: hardened median ≤ 1.10 × main median. P = 1, 10 and 300 are reported, not judged |
-| one-cycle `ssga.reference_ga.evaluate_population(lay, genomes, n_cycles=1)`, genomes as in 11.3 (the reference genome plus P − 1 random genomes from `default_rng(2026)`) | 240, 560, 764 | 75 | hardened median ≤ 1.10 × main median, so the GA path is covered |
-| the check functions alone, the decode step, and the F-0023 diagnostics if chosen | 240, 560, 764 | 75, 100 | checks alone ≤ 2% of the evaluation |
+| `m.evaluate_patterns(m.decode(X))`, X the first P rows of `default_rng(2026).random((300, n_cand))` (nested, as CALC-002) | 240, 560, 764 | 1, 10, 75, 100, 300 | P = 75 and 100: median paired cost ratio (hardened / main) ≤ 1.10. P = 1, 10 and 300 are reported, not judged |
+| one-cycle `ssga.reference_ga.evaluate_population(lay, genomes, n_cycles=1)`, genomes as in 11.3 (the reference genome plus P − 1 random genomes from `default_rng(2026)`) | 240, 560, 764 | 75 | median paired cost ratio ≤ 1.10, so the GA path is covered |
+| the check functions alone, the decode step, and the F-0023 B diagnostics | 240, 560, 764 | 75, 100 | checks alone ≤ 2% of the evaluation |
 
 On the hardened side the GA path goes through the adapter and `evaluate_patterns` is the one class's method; the adapter adds no per-call cost (4.6).
 
-**Budget (derived; 11.6).** Per side, rule 2 costs Σ [warm-up + max(7 × median, 10 s)]. With CALC-002's one-thread medians (P = 10, 100 and 300 estimated from its per-loading cost), the `evaluate_patterns` grid takes about 294 s and the three `evaluate_population` runs about 44 s: about 5.6 minutes per side, 11.3 minutes for both, plus a few seconds for the checks alone. That is within the 20-minute notebook budget.
+**Pass rule in paired terms (v4).** For each judged configuration: pass when the median cost ratio is ≤ 1.10; a **clear** fail when the whole IQR band of the cost ratios lies above 1.10 (Q1 > 1.10); otherwise (median above 1.10, Q1 at or below it) **unresolved**: rerun once under rule 3, and if still unresolved it goes to the Team Lead.
 
-**Noise.** Under rules 2 and 3 a judged median's RSE is at most about 3.2% at the stability limit, so a hardened/main ratio's RSE is at most about 4.5% (11.6). A branch with no real slowdown then reads above 1.10 with a probability of about 1.3%. A ratio above 1.10 is rerun once (as under rule 3) before it counts as a fail.
+**Budget (derived; 11.6).** Per side, rule 2 costs Σ [warm-up + max(7 × median, 10 s)]; pairing interleaves the two sides but does not change the total. With CALC-002's one-thread medians (P = 10, 100 and 300 estimated from its per-loading cost), the `evaluate_patterns` grid takes about 294 s and the three `evaluate_population` runs about 44 s: about 5.6 minutes per side, 11.3 minutes for both, plus a few seconds for the checks alone. That is within the 20-minute notebook budget.
+
+**Noise (corrected in v4, F-0154).** The precision of a judged ratio depends on n, and n depends on the configuration. In v3 I stated one bound for all; it holds only where n is about 54. By case, with RSE ≈ 0.93 × (IQR / median) / √n and the ratio's RSE about √2 times one median's when the two sides are timed independently (11.6):
+- **Short configurations** (R's median ≤ about 0.185 s, so n ≈ 54 under rule 2): at the stability limit the ratio's RSE is ≤ about 4.5%, and a branch with no real slowdown reads above 1.10 about 1.3% of the time.
+- **Where the 7-pair floor binds** (R's median ≥ 1.43 s: CALC-004's judged configurations on the 560 and 764 cores): the bound rests on the observed dispersion. CALC-002 records IQR / median ≤ 9.2% there, giving a ratio RSE ≤ about 4.6% (for example 2.9% on the 560 core and 0.8% on the 764 core at P = 75).
+- **A configuration near the limit with n = 7** would have a ratio RSE of about 12.4% and would read above 1.10 about 20% of the time with no real slowdown. The pass rule above covers this: such a reading has a band that reaches below 1.10, so it is unresolved, rerun and sent to the Team Lead, never a fail on noise alone.
+- Pairing removes slow drift common to both sides, so the paired ratios' own IQR (rule 2) is the measured noise; CALC-011 shows how much smaller it is than the independent-sides figure above. I keep the figures above as upper estimates until then.
 
 P = 1 and P = 10 are reported but are not the AC-9 measure.
 
@@ -1063,7 +1255,7 @@ P = 1 and P = 10 are reported but are not the AC-9 measure.
 
 **Notebook.** `build/calcs/CALC-007-solver-candidates.ipynb`, template C13, on workspace exports of v0 with each candidate selectable through the private solver constant of the prototype seam (2.4, `build/prototypes/solver/`). It reuses CALC-002's worker design (a fresh process per configuration, instrumentation of the seam instead of the module-level `power_iteration`).
 
-**Headline measure.** Wall time of one call of `ssga.reference_ga.evaluate_population(lay, genomes, n_cycles=1)`, 240 core, P = 75, with genomes = the reference genome plus P − 1 random genomes from `default_rng(2026)` (as CALC-002, so that each population contains every smaller one). Speed-up = median(v0) / median(candidate).
+**Headline measure.** Wall time of one call of `ssga.reference_ga.evaluate_population(lay, genomes, n_cycles=1)`, 240 core, P = 75, with genomes = the reference genome plus P − 1 random genomes from `default_rng(2026)` (as CALC-002, so that each population contains every smaller one). Speed-up = the median over pairs of t_v0 / t_candidate (11.1 rule 2), reported with Q1 and Q3 at one BLAS thread (decision #13: medians of repeated paired timings at a fixed thread count, spread stated).
 
 **Full grid (default run).**
 | Cycles | Cores | P | Protocol |
@@ -1073,30 +1265,37 @@ P = 1 and P = 10 are reported but are not the AC-9 measure.
 | 8 | 560, 764 | 1, 16 | judged: rules 1 to 5 |
 | 8 | 560, 764 | 64, 75, 256 | **optional long-run cell, outside the default run** (F-0060 option 3); rules 1 to 5 when run |
 
-**Budget recheck (derived from CALC-002 v2 item 1, one thread; 11.6).**
-- One version, the 24 judged configurations under rule 2: Σ [warm-up + max(7 × median, 10 s)] = 423 s, about 7.1 minutes.
-- Default-thread information runs (rule 6): 15 one-cycle configurations × 8 runs ≈ 8 × 23.3 s = 187 s, about 3.1 minutes.
-- So about 10.2 minutes per version. A session with v0 and K candidates takes about 10.2 × (K + 1) minutes, which is about 10.2 × (1 + 1/K) per candidate: 20.4 minutes when one candidate is timed alone, 12.8 minutes when four share a session. Faster candidates take less.
-- Add one rerun for each configuration flagged under rule 3 (CALC-002 had 3 such configurations; each rerun costs 10 to 40 s per version) and one instrumented profile run per candidate (about the sum of the grid medians, 40 s).
+**Budget recheck (derived from CALC-002 v2 item 1; 11.6; paired in v4).**
+- One version, the 24 judged configurations under rule 2: Σ [warm-up + max(7 × median, 10 s)] = 423 s, about 7.1 minutes (one-thread medians).
+- Paired, each candidate has its own v0 series (11.1 rule 2), so one candidate costs at most 2 × 423 s = 846 s, about 14.1 minutes, with a candidate no slower than v0; faster candidates take less.
+- Default-thread information runs (rule 6), once per version in a session: 15 one-cycle configurations × 8 runs. With CALC-002's default-thread one-cycle medians (sum 19.1 s) that is about 153 s, 2.6 minutes; v3 used the one-thread sum (23.3 s, 187 s) without saying so, which is an upper estimate (F-0154).
+- So one candidate timed alone takes about 14.1 + 2 × 2.6 = 19.3 minutes (20.3 with the upper estimate); four candidates in one session about 4 × 14.1 + 5 × 2.6 = 69 minutes, 17.3 per candidate.
+- Add one rerun for each configuration flagged under rule 3 (CALC-002 had 3 such configurations; each rerun costs 20 to 80 s per pair series) and one instrumented profile run per candidate (about the sum of the grid medians, 40 s). M3.6's per-loading convergence series (11.7) adds about half a minute per series at the headline.
 - So the budget of about 20 minutes per candidate holds. I recommend timing all candidates of a round in one session.
 - The long-run cell takes about 22 minutes per version (8 × the sum of CALC-002's six single instrumented runs, 166 s), so about 44 minutes for v0 and the selected candidate. It runs once, for the selected candidate, before the M3.3 report is final.
 
 **Reported for every candidate, core and P:**
 1. n, median, 25th and 75th percentiles, IQR / median, min, max and range / median of the wall time, one thread (judged); default threads (information only); any flag under 11.1 rule 3;
-2. speed-up versus v0 (ratio of medians), with both IQR bands;
+2. speed-up versus v0: the median of the paired ratios with Q1 and Q3 (11.1 rule 2), and each version's own median and IQR. **P = 1 on each core is reported in the summary next to the headline** (the one-loading path of 9.11; judged only if Pete chooses so under F-0135);
 3. per-solve time and iterations per call site (8.9): mean and maximum, and the number of solves;
 4. one-time setup cost added to `ToyBWR(path)` (for example a float32 copy of A⁻¹ or a precomputed factor), median of 7 builds;
 5. accuracy against v0 under 7.5: largest |Δk| and bundle-power change on the regression and adversarial sets, and the class (N, S or outside);
 6. robustness: solves at cap, rod searches not converged, per core, on the adversarial set;
 7. rank agreement versus v0 (or the version the candidate would replace, if the hot worth version has merged by then): Kendall tau and top-10% overlap of the objectives of a seeded population, namely the reference GA fitness F of the P = 75 headline population over 8 cycles (240 core) and the BWR-cost and BWR-margin orderings of the 300 random loadings of 7.7 on each core.
 
-**Proceed rule (from D-0004 note 6; rule (b) made noise-aware in v3, F-0128).** A candidate may proceed to M4 only if:
-- (a) its speed-up (ratio of medians) is at least 1.3 on the headline case. F-0080 asks Pete whether a class N candidate with a smaller headline gain should still be adopted;
-- (b) it shows no clear slowdown on the 560 and 764 cores. At P = 75 (one cycle) a speed-up below 1.0, and in any other configuration with P ≥ 16 a speed-up below 0.95, counts as a slowdown when the two IQR bands do not overlap (the candidate's 25th percentile is above v0's 75th percentile). Below those values with overlapping bands, the configuration is unresolved: it is rerun once as under 11.1 rule 3, and if it is still unresolved it goes to the Team Lead for a decision;
-- (c) it is class N or class S (7.5);
+**Proceed rule (from D-0004 note 6; F-0128 option 1; F-0080 option B and paired timings by decision #13).** All speed-ups are medians of paired ratios with their IQR band [Q1, Q3] (11.1 rule 2). A candidate may proceed to M4 only if:
+- (a) **headline bar by class (F-0080 B).** A class N candidate: median ≥ **1.1** on the headline case. A class S candidate, including any float32 candidate not shown to be class N (7.5): median ≥ **1.3**. In both cases the IQR band must lie wholly above 1.0 (Q1 > 1.0), so that "clearly faster" is shown, not only a median (the F-0080 triage note's band condition, in paired terms). A median at or above the bar with Q1 ≤ 1.0 is unresolved: rerun once as under 11.1 rule 3, then the Team Lead decides;
+- (b) **no clear slowdown on the 560 and 764 cores (paired restatement of v3's rule, F-0128).** At P = 75 (one cycle) a slowdown is clear when the IQR band lies wholly below **1.0** (Q3 < 1.0); in any other configuration with P ≥ 16, when it lies wholly below **0.95** (Q3 < 0.95). A median below the threshold with Q3 at or above it is unresolved: rerun once, then the Team Lead decides;
+- (c) it is class N or class S (7.5), and CALC-012 passes rule R2 on it (6.9);
 - (d) it is robust on the adversarial set (item 6 above: no cap hits, no lost rod-search convergence).
 
-Why (b) changed: on CALC-002's numbers, the 560 core at P = 64 (one cycle) has IQR / median 20.8% and gets n = 8 under rule 2. Its median's RSE is then about 6.8% and a speed-up's about 9.7% (11.6), so a candidate with no real effect there would read below 0.95 about 30% of the time. v2's rule on bare medians would have rejected sound candidates on noise. Rule (a) stays on medians: at the headline, n ≈ 54 and the speed-up's RSE is about 3.7% at CALC-002's dispersion (4.5% at the limit), well below the gap between 1.3 and 1.0.
+The band tests can resolve a difference only larger than the A/A resolution δ of 11.1 rule 2a; CALC-011 sets it.
+
+**Class S outlook, stated openly (decision #13).** The M3.3 report says plainly that a class S method is unlikely to reach 1.3x on the 240 core. The reasons: the review's per-solve estimates for the 240 core are 1.0x for C1a and 0.5x for C4 (RES-LIT-002 §1.5, graded Weak); only C1b is estimated above 1.3x per solve (1.6 to 2.1x), and it is class S by default (7.5). At the headline about 86% of the time is in `power_iteration` (CALC-002 Conclusions item 2), so by Amdahl's law the whole evaluation reaches 1.3x only if every solve gets faster by at least about 1.37x (11.6), and on the 240 core the dense product is only about 23% of the time, so float32 products buy least there.
+
+**Committee's other speed ideas: notes for later, outside the AC-9 candidate set.** Neither fits AC-9's "coarse-mesh solve method" set of 11.4, so neither is timed in M3.3:
+1. *Threads across the batch* (split a batch's rows over processes or threads). It is not a solve method; it changes no number only under per-loading convergence (2.5), since with v0's batch-wide stopping test each sub-batch would stop at a different iteration; it uses more processor cores, while AC-9 is judged at one thread and the benchmark harness already fills every core with a process pool (RBB). An optimizer can do it on the caller's side.
+2. *A cheap first pass at a looser tolerance* (screen loadings at, say, tol 1e-4 and solve only promising ones tightly). Inside one solve this is just a warm start, which C1 already covers. As a screening mode it gives screened loadings numbers outside class S, so it is a change to the model's algorithm that would need its own proposal and Pete's decision (11.4, last paragraph).
 
 ### 11.4 The M3.3 candidate set (RES-LIT-002 §1.5)
 All four keep the coarse-mesh finite-difference discretisation and the shared dense A⁻¹, so all are expected to be class N or S. Expected speed-ups are RES-LIT-002's estimates on a square test core (graded Weak there); M3.3 measures them in the real code.
@@ -1105,7 +1304,7 @@ All four keep the coarse-mesh finite-difference discretisation and the shared de
 |---|---|---|---|---|
 | C1 (baseline) | Current Chebyshev power iteration with warm starts everywhere | adds warm starts from the same loading where today's solves start flat: state 0 ARO from the last Haling flux; cold SDM solves from the uniform cold flux (the importance solve) and the second stuck solve from the first | 1.2 to 1.3x per solve where warm starts are not yet used. v3 note: per evaluation the gain is small. In CALC-002 item 3 (240 core, P = 75, one cycle) the flat-start solves (the first Haling solve, the state-0 ARO solve and the two SDM solves) take about 5% of the time (SDM 2.8%; the other two about 1% each, estimated from their share of calls and iterations), so C1 alone gives at most about 1.05x on the headline case (derived). It stays in the set as the warm-start base of every other candidate | that warm starts at these sites cut iterations without moving outputs beyond class N |
 | C1a | Chebyshev with an adaptive **per-loading** bound | each row gets its own β_p from an estimate of that loading's DR (for example a Hageman–Young adaptive procedure [R23], or the ratio of successive flux-change norms in a few plain steps), with β_p ≤ the model's β as a cap and the model's β as the fallback when the estimate is not settled. The Chebyshev weights become per row | 1.0x on the 240 core; about 1.5 to 2.3x per solve on 560 and 764 | that the per-loading estimate never falls below a loading's true DR by enough to slow or spoil convergence (RES-LIT-002 C1a risk; R23) |
-| C1b | float32 batched products with a float64 final step | the iteration runs in float32 with a float32 copy of A⁻¹ made at build; then float64 steps (at least one product and the k-eff estimate of 8.8 in float64, continued until the float64 stopping test holds) | 1.6 to 2.1x per solve | that the float64 polish brings k and φ back within class N (RES-LIT-002 reports 0.03 to 0.05 pcm in k before polishing); no reactor-physics source, the review's own measurement |
+| C1b | float32 batched products with a float64 final step | the iteration runs in float32 with a float32 copy of A⁻¹ made at build; then float64 steps (at least one product and the k-eff estimate of 8.8 in float64, continued until the float64 stopping test holds) | 1.6 to 2.1x per solve | that the float64 polish brings k and φ back within class N (RES-LIT-002 reports 0.03 to 0.05 pcm in k before polishing); no reactor-physics source, the review's own measurement. **Judged as class S (1.3x bar) unless the full class N check of 7.5, at one and four threads and in reversed order, passes (decision #13)** |
 | C4 | Batched Lanczos (or LOBPCG) on the symmetrised operator S_p = K^½ A⁻¹ K^½ | builds a Krylov basis per row from products with the shared A⁻¹, with full re-orthogonalisation; start vector K^½φ0 (warm) or K^½·1; deterministic; stopping on each row's own residual; φ = K^−½ y rescaled to mean 1 | 0.5x (240) to 1.9x (764) per solve versus today's bound; about 1x versus C1a | that orthogonalisation and Python overhead at n = 60 do not cancel the gain, and that a warm start helps (single-vector Lanczos used warm starts poorly in RES-LIT-002; LOBPCG [R44] untested) |
 
 Combinations of set members count as candidates of the set (for example C1a with C1b, which RES-LIT-002 suggests could give about 1.6x on the 240 core and 3 to 5x on the 764 core). Every candidate, including C1, uses warm starts wherever C1 adds them, so that the comparison isolates the method.
@@ -1114,11 +1313,11 @@ Ruled out of the set, following RES-LIT-002 §1.4 and §1.5: dense eigensolvers 
 
 ### 11.5 Selection rule
 I do not choose the method in this specification. M3.3 selects it by this rule:
-1. Keep only candidates that pass the proceed rule (11.3), subject to Pete's answer on F-0080. A candidate whose pass or fail depends on a flagged (11.1 rule 3) or unresolved (11.3 (b)) configuration waits for the Team Lead's decision on it.
-2. Among those, pick the highest headline speed-up.
-3. If two are within 5% of each other on the headline case (about one standard error of the speed-up, 11.6, so the measurement does not tell them apart), prefer class N over class S; then the higher geometric-mean speed-up over the 560 and 764 cores at P = 75 (one cycle); then the simpler code (fewer lines behind the seam, fewer new parameters).
+1. Keep only candidates that pass the proceed rule (11.3), with the F-0080 B bars (decision #13). A candidate whose pass or fail depends on a flagged (11.1 rule 3) or unresolved (11.3 (a) or (b)) configuration waits for the Team Lead's decision on it.
+2. Among those, pick the highest headline speed-up (median paired ratio).
+3. If two are within 5% of each other on the headline case (about one standard error of the speed-up, 11.6, so the measurement does not tell them apart; to be confirmed against the A/A resolution of CALC-011), prefer class N over class S; then the higher geometric-mean speed-up over the 560 and 764 cores at P = 75 (one cycle); then the simpler code (fewer lines behind the seam, fewer new parameters).
 4. If no candidate passes, the model keeps the v0 method and the M3.3 report says so, with the timings (B-10.3).
-5. The Engineer writes the selection and the evidence in the CALC-007 Conclusions; the Team Lead approves; a class S selection goes into the version sequence as step 3 (5.6), a class N selection as step 1a.
+5. The Engineer writes the selection and the evidence in the CALC-007 Conclusions; the Team Lead approves; a class S selection goes into the version sequence as step 3 (5.6), a class N selection as step 1a (after M4.4, F-0132).
 
 ### 11.6 Basis of every number in this section (new in v3)
 Each number is **measured** (read from a recorded notebook output, cell named), **derived** (computed from measured numbers by a stated formula), **customer** (set in the behaviour layer by Pete) or **chosen** (a team choice, with its reason). RCR-001 checks the v2 numbers the same way.
@@ -1127,11 +1326,13 @@ Each number is **measured** (read from a recorded notebook output, cell named), 
 |---|---|---|---|
 | 1 BLAS thread | 11.1 rule 1 | chosen | F-0061 decision; CALC-002 Conclusions item 6: default threads help only for large products and stalled in an earlier run |
 | 1 warm-up | rule 2 | chosen | keeps first-call costs out of the timed repeats (CALC-002 Method step 2) |
-| at least 7 repeats | rule 2 | chosen (D-0004 minimum, kept) | binds only where the median exceeds 10/7 = 1.43 s; in CALC-002 those configurations have IQR / median ≤ 9.2%, so their median's RSE is ≤ 3.2% (derived) |
+| at least 7 pairs (v3: repeats) | rule 2 | chosen (D-0004 minimum, kept); **to be confirmed from CALC-011** (rule 2a) | binds only where the median exceeds 10/7 = 1.43 s; in CALC-002 those configurations have IQR / median ≤ 9.2%, so their median's RSE is ≤ 3.2% (derived) |
+| paired timing, alternating order | rule 2 | customer (decision #13: "medians of repeated paired timings at a fixed thread count with the spread stated") and chosen (the pair design; Team Lead's F-0128 decision) | — |
+| A/A acceptance 1.00 ± 0.02; resolution δ | rule 2a | chosen, provisional; **to be confirmed from CALC-011** | ± 0.02 is below the smallest band gap judged (0.05, 11.7); δ is measured |
 | at least 10 s timed in all | rule 2 | derived, then rounded up | for RSE ≤ 3.5% at the stability limit: n ≥ (0.93 × 0.25 / 0.035)² ≈ 44; at the headline median of 0.188 s (CALC-002 item 1) that is 8.3 s; I set 10 s, giving n = 54 at the headline |
 | RSE target 3.5% per median | rule 2 | chosen | a speed-up's RSE is then about √2 × 3.5% ≈ 5%, so a measured headline carries a two-standard-error band of about ±10%, small against the gap between the 1.3 bar and no gain |
 | factor 0.93 in RSE ≈ 0.93 × (IQR / median) / √n | 1.3, rule 2 | derived | the median of n normal samples has standard error 1.2533 σ / √n, and σ ≈ IQR / 1.349; 1.2533 / 1.349 = 0.93. Timing samples are skewed by slow repeats, so this is an approximation; the calibration of rule 8 checks it |
-| stability limit 0.25 on IQR / median | rule 3 | derived from data | CALC-002 item 1, one thread, 24 fully timed configurations: 21 have IQR / median from 1.1% to 22.5% (median of all 24: 9.8%); the other three are 45.0% (240 core, 8 cycles, P = 1), 54.3% (560, 1 cycle, P = 1) and 65.7% (240, 8 cycles, P = 16). 0.25 lies in the gap, above the largest regular value with a margin of 2.5 points and well below the outliers. The headline case (20.9%) is judged |
+| stability limit 0.25 on IQR / median (v4: of the pair ratios, **to be confirmed from CALC-011**) | rule 3 | derived from data (per version, v3) | CALC-002 item 1, one thread, 24 fully timed configurations: 21 have IQR / median from 1.1% to 22.5% (median of all 24: 9.8%); the other three are 45.0% (240 core, 8 cycles, P = 1), 54.3% (560, 1 cycle, P = 1) and 65.7% (240, 8 cycles, P = 16). 0.25 lies in the gap, above the largest regular value with a margin of 2.5 points and well below the outliers. The headline case (20.9%) is judged |
 | one rerun | rule 3 | chosen | as v2; a second failure goes to the Team Lead rather than to more automatic reruns |
 | more than 3 of 24 flagged triggers a report | rule 8 | chosen | equals the count above 0.25 in CALC-002 |
 | stalls of 10 to 35 times the median | rule 6 | measured in an earlier run, recorded only in words | CALC-002 Conclusions item 6 and its limitation cell; not in its tables. v2 quoted "about 80 times (119 s against 1.51 s)" from F-0061, which I cannot trace to CALC-002 v2 |
@@ -1139,21 +1340,41 @@ Each number is **measured** (read from a recorded notebook output, cell named), 
 | 1.10 | 11.2 | customer | B-10.8 ("about 10%") |
 | 2% for the checks alone | 11.2 | chosen | a fifth of the 10% budget, leaving the rest for the version stamp and diagnostics; CALC-004 measures it |
 | CALC-004 budget about 11.3 minutes | 11.2 | derived | Σ [warm-up + max(7m, 10 s)] over the grid, from CALC-002 one-thread medians; P = 10, 100 and 300 estimated from CALC-002's cost per loading (about 2.1 to 2.5, 17 to 20 and 35 to 38 ms per loading at P ≥ 64 on the 240, 560 and 764 cores) |
-| probability about 1.3% of a false fail at 1.10 | 11.2 | derived | ratio RSE at the limit, √2 × 0.93 × 0.25 / √54 = 4.5%; 0.10 / 0.045 = 2.2 standard errors |
+| probability about 1.3% of a false fail at 1.10 | 11.2 | derived, **only where n ≈ 54** (median ≤ about 0.185 s) (F-0154) | ratio RSE at the limit, √2 × 0.93 × 0.25 / √54 = 4.5%; 0.10 / 0.045 = 2.2 standard errors |
+| ratio RSE ≤ about 4.6% where the 7-pair floor binds; about 12.4% and 20% false-fail at the limit with n = 7 | 11.2 | derived (F-0154) | √2 × 0.93 × 0.092 / √7 = 4.6% at CALC-002's largest IQR / median (9.2%) among those configurations; √2 × 0.93 × 0.25 / √7 = 12.4%, 1 − Φ(0.10 / 0.124) ≈ 0.21. Covered by the unresolved band rule of 11.2 |
 | headline: 240 core, P = 75, one cycle | 11.3 | customer (B-10.2) and chosen (one cycle) | one cycle is a good proxy (next row) |
 | 7.6 to 8.5 (dense products, 8 versus 1 cycle); within 13% | 11.3 | measured | CALC-002 item 2 table (products 23264/3008 … 67022/7912) and sanity check 5 (time ratio over product ratio 0.87 to 1.08) |
 | `default_rng(2026)`, nested populations | 11.2, 11.3 | chosen | same as CALC-002's configuration cell, so populations match the baseline profile |
 | P = 1, 16, 64, 75, 256; 1 and 8 cycles | 11.3 | customer (B-10.2) and chosen (CALC-002's grid) | — |
 | 8-cycle coverage and the long-run cell | 11.3 | chosen | Team Lead's decision on F-0060 (options 1 and 3) |
-| about 20 minutes per candidate | 11.3 | chosen budget, checked by derivation | 20.4 minutes for one candidate alone, 12.8 with four sharing a session (CALC-002 item 1 medians) |
+| about 20 minutes per candidate | 11.3 | chosen budget, checked by derivation | paired (v4): 2 × 423 s per candidate plus 2.6 minutes of default-thread runs per version: 19.3 minutes for one candidate alone, 17.3 with four in a session (CALC-002 item 1 one-thread medians for the judged grid; default-thread one-cycle medians, sum 19.1 s, for rule 6) |
+| default-thread information runs 153 s per version (v3: 187 s) | 11.3 | derived (F-0154) | 8 × 19.1 s, the sum of CALC-002's 15 default-thread one-cycle medians; 187 s = 8 × 23.3 s is the one-thread sum, an upper estimate |
+| 1.1 (class N) and 1.3 (class S) on the headline | 11.3 (a) | customer (decision #13, F-0080 B) | judged on the median paired ratio; band above 1.0 required (F-0080 triage note, team side) |
+| float32 class S unless shown class N | 7.5, 11.3, 11.4 | customer (decision #13); the one- and four-thread and reversed-order conditions are chosen (summation-order sensitivity) | — |
+| 5% cost limit for per-loading convergence | 11.7 | customer (decision #13) | median paired cost ratio ≤ 1.05 |
+| 1.37x per solve needed for 1.3x per evaluation | 11.3 | derived | Amdahl: 1 / (0.14 + 0.86 / s) = 1.3 gives s ≈ 1.37, with 86% of the headline time in `power_iteration` (CALC-002 Conclusions item 2) |
 | long-run cell about 22 minutes per version | 11.3 | derived | 8 × (9.70 + 10.63 + 34.35 + 20.19 + 22.11 + 68.89 s), CALC-002 item 1 single instrumented runs |
-| 1.3 on the headline | 11.3 (a) | chosen | D-0004 note 6; subject to Pete's answer on F-0080 |
 | 1.0 at P = 75 and 0.95 at P ≥ 16 on 560 and 764 | 11.3 (b) | chosen | D-0004 note 6 |
-| IQR-band condition on rule (b) | 11.3 (b) | chosen, reason derived | 560 core, P = 64, one cycle: IQR / median 20.8% (CALC-002 item 1), n = 8, ratio RSE 9.7%, false slowdown about 30% without it (F-0128) |
+| IQR-band condition on rule (b), in paired terms | 11.3 (b) | chosen, reason derived; Team Lead's F-0128 decision | 560 core, P = 64, one cycle: IQR / median 20.8% (CALC-002 item 1), n = 8, ratio RSE 9.7%, false slowdown about 30% without it (F-0128) |
 | expected speed-ups of the candidates | 11.4 | literature estimate | RES-LIT-002 §1.5 (graded Weak); not from CALC-002 |
 | C1 at most about 1.05x per evaluation | 11.4 | derived (estimate) | CALC-002 item 3 at the headline: SDM 2.8% of time; first Haling solve ≈ 34.2% × 37 / (20.3 × 60) ≈ 1.0%; state-0 ARO ≈ 13.4% × 37 / (33.3 × 15) ≈ 1.0% (iterations of a flat start taken as the site's maximum, item 2); 1 / (1 − 0.048) ≈ 1.05 |
 | 5% tie window | 11.5 step 3 | chosen | about 1.1 standard errors of the headline speed-up at the stability limit, so two candidates within 5% are not told apart by the measurement |
 | setup cost from the median of 7 builds | 11.3 item 4 | chosen | CALC-002 item 3: builds take 3 to 26 ms, under 1% of a P = 75 evaluation, so 7 repeats suffice |
+
+### 11.7 M3.6: the cost of per-loading convergence (decision #13; F-0021)
+**What is timed.** "PL" is per-row stopping (2.5) behind the prototype seam of M3.3 (`build/prototypes/solver/`), on a v0 export. In the M3.3 session:
+1. **Judged series:** PL on v0's method against v0, the headline case (240 core, P = 75, one cycle), paired under 11.1 rule 2.
+2. **For each candidate that proceeds under 11.3:** that candidate with PL against the same candidate without it, at the headline, same rule. Once M3.3 selects, the series that matches what will be in place when per-loading convergence lands (5.6: after a class S solver, if one is selected; otherwise v0's method or a class N method) is the judged one.
+3. **For information:** the 560 and 764 cores at P = 75, one cycle, and P = 1 on each core.
+
+**Cost rule (decision #13).** c = median of the paired cost ratios t_PL / t_ref, stated with its Q1 and Q3.
+- **Within the limit:** c ≤ **1.05**.
+- **Clearly over:** the whole band lies above 1.05 (Q1 > 1.05).
+- **Unresolved:** c > 1.05 with Q1 ≤ 1.05: rerun once under 11.1 rule 3, then the Team Lead decides.
+- If CALC-011's A/A resolution (rule 2a) cannot resolve 5% at the headline (risk R10), the notebook states the smallest cost it can resolve, and the Team Lead decides.
+- A saving (c < 1) is possible, because finished rows leave the products, and is reported as such.
+
+**The rest of the adoption rule** (2.5): the class S limits of 7.5 on the regression cases and the adversarial set (CALC-008 limits, M3.4), CALC-012 at round-off level (R3, 6.9), and no delay to the final version. The Team Lead makes the call and records it (M3.6). M4.11 re-times the product version under the same rule before the step's report (CALC-013) is final.
 
 ## 12. Documentation hooks and literature (AC-4, AC-7, AC-11 to AC-14)
 
@@ -1171,6 +1392,13 @@ Each number is **measured** (read from a recorded notebook output, cell named), 
   - The user guide for GA developers (B-11.1) has a short part "From GA code": `ssga.bwr_toy` is the GA's way in and gives the same objects; the two ready-made problems, `register` and `model()` live there; the old `ssga/data/` paths work and hold the same files; and the rebinding rule of 9.5 (patch `toybwr.model`, not `ssga.bwr_toy`).
   - `README.md` (M4.8): the Contents table gains a `toybwr/` row ("the toy BWR core model, separate from the GA code"), and the `ssga/` row says the BWR problems reach the model through `ssga.bwr_toy`; Quick Start gains `python -m pytest toybwr/tests` and `python -m toybwr --reference`.
   - The v2 alias text (an optional `toybwr` that imports `ssga`) is dropped everywhere.
+- **For the Writer, v4 (decisions #12 and #13).**
+  - *Any optimizer (B-11.3, B-12.10):* the manual presents `toybwr` for any optimizer, with a GA as one use and a one-at-a-time optimizer such as simulated annealing as another, and uses no GA words in new text (9.11).
+  - *Using the results in an optimizer:* a short user-guide section that shows the ready-made objectives as result keys (BWR-cost: `shortfall`, `cost`, `cv`; BWR-margin: `shortfall`, `pbpr`, `cv`), and says that a scalar or weighted form is the optimizer's own choice (9.11).
+  - *Quick start (B-11.8, F-0023 B):* one sentence telling users to check `n_solve_unconverged` (all zeros expected) and `search_converged` (all True expected) in their results.
+  - *Recording the version (B-5.9, 5.7):* save `result["model_version"]` with every saved result; results with different identifiers are not compared together; `analyze.py` refuses a mix unless told otherwise.
+  - *Batch dependence:* under option C, the manual states the CALC-012 effect of the final version in plain numbers; with per-loading convergence, it says a loading's numbers do not depend on its batch beyond round-off.
+  - *Versions:* the manual quotes the numbers of the final version `2.0.0` (B-8.8) and does not describe internal steps.
   - Docstrings: `toybwr/model.py` keeps today's module docstring, minus its harness paragraph (the `evaluate` triple), which moves to the adapter's docstring with the GA glue.
 - Literature use in this spec: CMFD terminology [R18, R19, R20]; uncorrected coarse-mesh solves carry discretisation error and early simulators tuned it away [R28, R29] (I report it, section 6.7); power iteration rate and Chebyshev acceleration [R21, R22, R23, R24] (sections 6.6, 6.8, 8.8, 11.4); analytic one-group references [R33, R34] (section 6.4); IAEA 2D not applicable [R25 to R27]; coarse-mesh error on GA-like loadings and why discretisation changes fall outside decision #9 [RES-LIT-002 §1.2; R20, R40, R41, R42] (sections 7.5, 11.4); the candidate shortlist and the methods ruled out [RES-LIT-002 §1.4, §1.5; R21, R23, R36 to R39, R43 to R45] (section 11.4); hot worth [R8, R9, R46; RES-LIT-002 §2] (section 8.5); CPR note [R30, R47 to R49; RES-LIT-002 §3] (section 8.7).
 - Departures and choices against the review: (1) I allow only a per-loading adaptive Chebyshev bound, not the population-based bound RES-LIT-002 C1a also mentions, because it would add batch dependence (F-0021; section 2.3). (2) C1b has no reactor-physics source (the review says so); I keep it because the review measured it and M3.3 will measure it again. (3) The review's suggestion to judge convergence on both eigenvalue and source shape [RES-LIT-001 §7.2] is covered by V-12 and by the class checks, without changing the v0 stopping rule, which would change outputs. I adopt no direction the review flags as unpromising.
@@ -1204,6 +1432,13 @@ For the Writer's `docs/glossary.md`, in addition to RES-LIT-001 section 11:
 - **Import isolation:** the rule, checked by a test, that the model package never loads any GA code.
 - **Guarded copy:** a file kept in two places, with a test that fails if the two ever differ by one byte.
 - **Interquartile range (IQR):** the spread of the middle half of a set of timings (75th minus 25th percentile); one slow run does not change it much.
+- **Paired timing:** timing the old and new versions one right after the other, many times, alternating which goes first, and judging the median of the pair ratios.
+- **Internal step / final version:** a model version on the team's branch that brings in one approved change, with its own identifier, baseline and report; the final version is the one released to users, on the numbers of the last step.
+- **Pre-release identifier:** a version such as `2.0.0-dev.1` that sorts before `2.0.0` and is marked as not final.
+- **Per-loading convergence:** each loading's solves stop on that loading's own convergence test, so its numbers do not depend on the rest of its batch.
+- **Rank flip:** two designs whose order under an objective changes when they are scored in a batch instead of alone.
+- **Round-off level:** differences no larger than the regression lock's tolerance, the size of floating-point rounding.
+- **Optimizer-neutral:** describing and building the model so that any search method can use it, with no GA terms or GA state.
 - **Stability limit:** the largest IQR / median a timing may have and still be judged (0.25).
 - **Relative standard error of a median:** how much a measured median is expected to move from one rerun to the next, as a fraction of it.
 - Also RES-LIT-002 section 7 (Chebyshev acceleration, Wielandt shift, Krylov eigensolver, nodal method, critical power, CPR/MCPR/OLMCPR/SLMCPR, MFLCPR, peaking allowance) and QA-CIT-002 section 8 (docketed vendor licensing document, design margin target).
@@ -1212,39 +1447,43 @@ For the Writer's `docs/glossary.md`, in addition to RES-LIT-001 section 11:
 | ID | Type | Owner | Severity | Subject |
 |---|---|---|---|---|
 | F-0020 | research-request | team | minor | BM-07 cannot run as specified on the code; request BM-07-2D values; answers to the benchmark "information needed" |
-| F-0021 | design-concern | customer | major | a loading's results can depend on the rest of its batch |
-| F-0022 | spec-gap-behaviour | customer | minor | what a single 1D loading does |
-| F-0023 | spec-gap-behaviour | customer | minor | silent non-convergence of solves and rod search |
+| F-0021 | design-concern | customer | major | a loading's results can depend on the rest of its batch. **Decided** (#13): 2.5, 6.9, 11.7 |
+| F-0022 | spec-gap-behaviour | customer | minor | what a single 1D loading does. **Decided** (#13): option A |
+| F-0023 | spec-gap-behaviour | customer | minor | silent non-convergence of solves and rod search. **Decided** (#13): option B |
 | F-0024 | docs-gap | team | minor | code and manual wording that does not match the code or the literature |
 | F-0025 | spec-gap-technical | team | major | CPGA and other interfaces not visible from the repository files given (OI-1 to OI-4). **Closed in v2** (section 3.9) |
-| F-0080 | spec-gap-behaviour | customer | minor | whether a faster method with a small headline speed-up (below the 1.3x proceed rule) is adopted |
+| F-0080 | spec-gap-behaviour | customer | minor | whether a faster method with a small headline speed-up (below the 1.3x proceed rule) is adopted. **Decided** (#13): option B, on paired medians (11.3) |
 | F-0081 | requirement-mismatch | customer | minor | brief v3 constraint line on blade worth. **Closed** (brief v5 carries the decision #3 wording) |
 | F-0082 | calc-notebook | team | minor | the provisional class S limits for derived outputs (7.5) need a notebook before M3.3 judges a class S candidate |
-| F-0125 | spec-gap-behaviour | customer | minor | where the separate model lives and its name (raised by the Team Lead; v3 plans on option A) |
-| F-0126 | spec-gap-behaviour | customer | minor | the future of `ssga.bwr_toy` (raised by the Team Lead; v3 plans on option A) |
+| F-0125 | spec-gap-behaviour | customer | minor | where the separate model lives and its name (raised by the Team Lead). **Decided** (#13): option A |
+| F-0126 | spec-gap-behaviour | customer | minor | the future of `ssga.bwr_toy` (raised by the Team Lead). **Decided** (#13): option A |
 | F-0127 | calc-notebook | team | minor | a timing calibration on v0 to confirm the 11.1 stability limit, the repeat rule and the budgets before M3.3 and CALC-004 judge anything (11.1 rule 8) |
-| F-0128 | design-concern | team | minor | proceed rule (b) of 11.3 on bare medians would reject sound candidates on timing noise; v3 adds an IQR-band condition for the Team Lead to accept |
+| F-0128 | design-concern | team | minor | proceed rule (b) of 11.3 on bare medians would reject sound candidates on timing noise. **Closed** (Team Lead, option 1); restated in paired terms in v4 (11.3) |
+| F-0132 | spec-gap-technical | team | minor | 5.6 row 1a let a class N change land before the seam exists. **Fixed in v4** (5.6: after M4.4); the Planner confirms |
+| F-0154 | spec-gap-technical | team | minor | the 11.2 noise bound held only at n ≈ 54; the 11.3 default-thread budget used one-thread medians. **Fixed in v4** (11.2, 11.3, 11.6); the Engineer confirms |
+| F-0135 | spec-gap-behaviour | customer | minor | (new in v4) whether a faster method must also show no clear slowdown at one loading per call (P = 1), the path a one-at-a-time optimizer uses (decision #12 (3)) |
+| F-0136 | citation | team | polish | (new in v4) CALC-001 v2 and the F-0020 triage note call the BM-07-2D check "V-07"; in this spec it is V-05 (V-07 is the reflective-symmetry check) |
 
-F-0060, F-0112 and F-0120: resolved in v3 (sections 6.4, 6.6, 7.3, 7.6, 11.1 to 11.3, 11.6); status fixed-pending-confirmation (Engineer confirms F-0060 and F-0120, Planner confirms F-0112). F-0061 closed. F-0020: V-05 now points at the BM-07-2D values in CALC-001; it closes when those values are reproduced there. I found no further choice that only Pete can make: the data-file copies, the location of the tests, the `model()` cache and the command-line defaults are team choices that change no behaviour Pete owns.
+Decided at the M2 gate (decision #13): F-0021 (committee recommendation: measure now, per-loading convergence under a cost rule, otherwise C), F-0022 A, F-0023 B, F-0080 B, F-0125 A, F-0126 A. F-0060 and F-0120: fixed in v3; the Engineer confirms. F-0112 closed. F-0061 closed. F-0127: the Team Lead chose option 1 (CALC-011, with an A/A paired run); I confirm the paired-rule values from it (11.1 rule 2a). F-0020: V-05 now judges against the BM-07-2D values reproduced in CALC-001 v2; I confirmed this in the finding, which is closed. Other choices in v4 (pre-release identifiers, the order of the steps, keeping all baselines, the stamp route, the refusal in `analyze.py`, no model-side objective functions) are team choices that change no behaviour Pete owns beyond decisions #12 and #13.
 
 ## 15. Traceability to the brief
 | Brief item | Sections |
 |---|---|
-| AC-1 | 2.2, 2.4, 5.5, 5.6, 7, 8, 9.9 |
-| AC-2 | 2.3, 2.4, 3, 4.1, 4.7, 9 |
-| AC-3 | 6 |
+| AC-1 | 2.2, 2.4, 2.5, 5.5, 5.6, 6.9, 7, 8, 9.9 |
+| AC-2 | 2.3, 2.4, 3, 4.1, 4.7, 5.7, 9 |
+| AC-3 | 6 (6.9 batch dependence) |
 | AC-4 | 8, 12 |
 | AC-5 | 7, 10 |
 | AC-6 | 4 |
-| AC-7 | 3, 12 |
+| AC-7 | 3, 9.11, 12 |
 | AC-8 | 13 |
-| AC-9 | 2.2, 2.4, 4.6, 7.5, 8.8, 8.9, 11 (11.6 basis) |
-| AC-10 | 5 |
+| AC-9 | 2.2, 2.4, 2.5, 4.6, 7.5, 8.8, 8.9, 11 (11.6 basis, 11.7) |
+| AC-10 | 5 (5.7 saved GA results, 5.8 CPGA) |
 | AC-11 | 3.5, 5.6, 8.5, 12 |
 | AC-12 | 8.3, 12 |
 | AC-13 | 8.7, 12 |
 | AC-14 | 12 |
-| AC-15 | 2.1, 2.3, 3, 4.1, 5.2, 5.6, 7.3, 9, 10, 12 |
+| AC-15 | 2.1, 2.3, 3, 4.1, 5.2, 5.6, 7.3, 9, 9.12, 10, 12 |
 | UC-001 | 3.3, 3.4, 4.3, 6.9 |
 | UC-002 | 3.6, 4.4, 5.2, 9.7 |
 | UC-003 | 3.1 (`core_data_path`), 3.5, 4.3 |
@@ -1252,3 +1491,8 @@ F-0060, F-0112 and F-0120: resolved in v3 (sections 6.4, 6.6, 7.3, 7.6, 11.1 to 
 | UC-005 | 3.4, 8 |
 | UC-006 | 8, 12 |
 | Q1 (answered, decision #11) | 9 |
+| Decision #12 (1) once for final | 5.5, 5.6, 7.6, 7.7 (CALC-014) |
+| Decision #12 (2) one pull request | 5.5, 5.6 |
+| Decision #12 (3) any optimizer | 2.3, 2.5, 5.7, 9.11, 9.12, 11.3 |
+| Decision #13 committee recommendations | 2.4, 2.5, 3.4, 5.7, 6.9, 7.5, 7.7, 11 |
+| F-0127, F-0128 (Team Lead's decisions) | 11.1 (rules 2, 2a, 8), 11.3 (b) |

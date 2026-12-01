@@ -1,0 +1,6041 @@
+diff --git a/ssga/bwr_toy.py b/ssga/bwr_toy.py
+index 486bab0..be4064d 100644
+--- a/ssga/bwr_toy.py
++++ b/ssga/bwr_toy.py
+@@ -1,616 +1,40 @@
+-"""Toy BWR core-loading problem for the SSGA harness.
+-
+-A cheap surrogate of BWR reload design, vectorized over a GA population:
+-
+-* quarter core (mirror symmetry) of 60 assembly nodes (240 assemblies) in the base data; the
+-  outline is given as quarter_row_lengths, and larger variants (560, 764 assemblies) use their own
+-  data files;
+-* a candidate inventory (fresh types A, B, C plus once-, twice-, thrice-burned
+-  assemblies) larger than the number of positions;
+-* random-key encoding: one gene per candidate; sort the keys, load the first
+-  n_pos candidates into the positions in a fixed (centre-outward) order;
+-* two-mode linear reactivity model for nodal k-inf vs exposure;
+-* one-group, 2D coarse-mesh finite-difference nodal diffusion solve
+-  (``solve_core``) for k-eff and the radial flux/power;
+-* a hot control-rod treatment: at each depletion state a critical search
+-  inserts rods in 2 x 2 control cells, starting with the blade between the
+-  highest-power bundles, until hot k-eff is
+-  held at k_crit; the depletion and the thermal limits use the rodded shapes;
+-* a few depletion steps; cycle length where hot all-rods-out k-eff falls to
+-  k_target (the core can no longer be held critical);
+-* one surrogate thermal limit, the peak bundle power ratio (peak bundle power over a bundle
+-  power limit), and the cold shutdown margin with a stuck rod.
+-
+-``evaluate`` returns (c, s, cv) as the harness expects: c = cycle-length
+-shortfall in EFPD, s = the nice-to-have, cv = sum of normalized violations.
++"""The GA's way in to the toy BWR model, and the GA glue (SPEC-TECH-001 9.3).
++
++The model itself lives in the package ``toybwr``. This module re-exports the model's names as the
++very objects defined there (``ssga.bwr_toy.ToyBWR is toybwr.ToyBWR``, and so on), and holds the
++parts that exist only for the SSGA harness: the shared model ``model()``, the harness functions
++``_f_cost`` and ``_f_margin``, the problems ``BWR_PROBLEMS`` and ``register()``. It also keeps the
++command line ``python -m ssga.bwr_toy``, which runs ``toybwr.cli.main`` with this module's
++``DATA_PATH`` as the default data file.
++
++``evaluate`` of each problem returns (c, s, cv) as the harness expects: c = cycle-length shortfall
++in EFPD, s = the nice-to-have (fresh-fuel cost in M$ for BWR-cost, peak bundle power ratio for
++BWR-margin), cv = sum of normalized violations. Each is three result keys of one
++``evaluate_patterns(decode(X))`` call.
++
++``DATA_PATH`` keeps its value, ``ssga/data/bwr_toy_data.json``; the file there is a byte-identical
++copy of ``toybwr/data/bwr_toy_data.json`` (SPEC-TECH-001 9.2). ``ToyBWR()`` with no argument loads
++the ``toybwr`` copy; ``model()`` builds from this module's ``DATA_PATH``.
++
++Rebinding a model name here (for example ``ssga.bwr_toy.power_iteration = wrapper``) changes only
++later lookups through this module; the model keeps using ``toybwr.model.power_iteration``. To
++change or instrument the model, patch ``toybwr.model.<name>`` or the class ``ToyBWR``
++(SPEC-TECH-001 9.5).
+ """
+-import json
++import json  # noqa: F401  (kept: every top-level name of the module before the split still exists)
+ import os
+ 
+ import numpy as np
+ 
++import toybwr.cli
++from toybwr.model import (ToyBWR, _albedo_coeff, build_operator, dominance_estimate,  # noqa: F401
++                          kinf_two_mode, power_iteration, solve_core)
++
+ from .problems import Problem
+ 
+ DATA_PATH = os.path.join(os.path.dirname(os.path.abspath(__file__)), "data", "bwr_toy_data.json")
+ 
+ 
+-# ----------------------------------------------------------------------------
+-# Physics building blocks
+-# ----------------------------------------------------------------------------
+-
+-def kinf_two_mode(E, k0, E_bo, k_peak, b):
+-    """Two-mode linear reactivity model: hot lattice k-inf at exposure E (GWd/t).
+-
+-    Parameters are arrays broadcastable with E.  For E <= E_bo (burnable poison
+-    present) k-inf rises linearly from k0 to k_peak; after E_bo it declines
+-    linearly with slope b.  With E_bo = 0 (no poison) it is k0 - b*E.
+-    Returns an array shaped like E.
+-    """
+-    E = np.asarray(E, float)
+-    E_bo = np.asarray(E_bo, float)
+-    rise = np.where(E_bo > 0, (k_peak - k0) / np.where(E_bo > 0, E_bo, 1.0), 0.0)
+-    early = k0 + rise * E
+-    late = k_peak - b * (E - E_bo)
+-    return np.where(E <= E_bo, early, late)
+-
+-
+-def _albedo_coeff(D, sigma_a, h, albedo):
+-    """Normalized leakage coefficient of one outer face (divided by sigma_a*h^2).
+-
+-    Uses the partial-current albedo condition J = phi_s*(1-a)/(2(1+a)) with a
+-    half-node diffusion term from the node centre to the surface.  albedo = 1
+-    is reflective (no leakage), albedo = 0 is vacuum (Marshak).
+-    """
+-    g = (1.0 - albedo) / (2.0 * (1.0 + albedo))
+-    d = 2.0 * D / h
+-    j_over_phi = d * g / (d + g) if g > 0 else 0.0
+-    return j_over_phi / (sigma_a * h)
+-
+-
+-def build_operator(mask, params):
+-    """Build the one-group loss matrix A for the fuel nodes of ``mask``.
+-
+-    mask:   2D bool array, True where there is fuel.
+-    params: dict with D (cm), sigma_a (1/cm), h (node width, cm), albedo (outer
+-            boundary, 1 = reflective, 0 = vacuum) and symmetry ("quarter": the
+-            low-index row and column edges are mirror-symmetry planes with zero
+-            current; "none": every edge is an outer boundary).
+-    The node balance, divided by sigma_a*h^2, is
+-        phi_i + (M^2/h^2) * sum_j (phi_i - phi_j) + b * n_out_i * phi_i = (kinf_i / k) phi_i
+-    with M^2 = D/sigma_a.  Returns (A, node index array (n, 2)).
+-    """
+-    D, sa, h = params["D"], params["sigma_a"], params["h"]
+-    sym = params.get("symmetry", "quarter")
+-    nodes = np.argwhere(mask)
+-    idx = -np.ones(mask.shape, int)
+-    idx[tuple(nodes.T)] = np.arange(len(nodes))
+-    c = D / (sa * h * h)
+-    bcoef = _albedo_coeff(D, sa, h, params["albedo"])
+-    A = np.eye(len(nodes))
+-    nx, ny = mask.shape
+-    for k, (i, j) in enumerate(nodes):
+-        for di, dj in ((-1, 0), (1, 0), (0, -1), (0, 1)):
+-            ii, jj = i + di, j + dj
+-            if 0 <= ii < nx and 0 <= jj < ny and mask[ii, jj]:
+-                A[k, k] += c
+-                A[k, idx[ii, jj]] -= c
+-            elif sym == "quarter" and ((di == -1 and i == 0) or (dj == -1 and j == 0)):
+-                pass  # mirror-symmetry plane: zero net current
+-            else:
+-                A[k, k] += bcoef
+-    return A, nodes
+-
+-
+-def dominance_estimate(Ainv):
+-    """Dominance ratio (second / first eigenvalue) of Ainv, i.e. of a uniform-k-inf core."""
+-    w = np.sort(np.linalg.eigvalsh(Ainv))[::-1]
+-    return float(w[1] / w[0]) if len(w) > 1 else 0.0
+-
+-
+-def power_iteration(Ainv, kinf, phi0=None, tol=1e-7, max_iter=5000, beta=None):
+-    """Fundamental mode of A phi = (1/k) diag(kinf) phi, batched over rows.
+-
+-    Ainv:  (n, n) inverse loss matrix (symmetric).  kinf: (P, n) nodal k-inf.
+-    phi0:  optional (P, n) starting flux (warm start).
+-    beta:  assumed upper bound of the dominance ratio for Chebyshev
+-           acceleration of the power method; None = plain power method.
+-    Iterates until the largest change of the mean-1 flux between two
+-    iterations is below tol.  Returns (keff (P,), phi (P, n)) with phi
+-    normalized to mean 1 over the nodes.
+-    """
+-    kinf = np.atleast_2d(np.asarray(kinf, float))
+-    n = kinf.shape[1]
+-    x = np.ones_like(kinf) / n if phi0 is None else phi0 / phi0.sum(axis=1, keepdims=True)
+-
+-    def T(v):
+-        y = (v * kinf) @ Ainv
+-        return y / y.sum(axis=1, keepdims=True)
+-
+-    if beta is None:
+-        for it in range(max_iter):
+-            xn = T(x)
+-            done = np.abs(xn - x).max() * n < tol
+-            x = xn
+-            if done:
+-                break
+-    else:
+-        # Chebyshev semi-iterative acceleration for error modes with ratios in [0, beta]
+-        g = 2.0 / (2.0 - beta)
+-        rho = beta / (2.0 - beta)
+-        xold, x = x, x + g * (T(x) - x)
+-        w = 1.0 / (1.0 - rho * rho / 2.0)
+-        it = 1
+-        while it < max_iter:
+-            for _ in range(4):
+-                xn = xold + w * (g * (T(x) - x) + x - xold)
+-                xold, x = x, xn
+-                w = 1.0 / (1.0 - rho * rho * w / 4.0)
+-                it += 1
+-            if np.abs(x - xold).max() * n < tol:
+-                break
+-    y = (x * kinf) @ Ainv
+-    k = y.sum(axis=1) / x.sum(axis=1)
+-    return k, x * n
+-
+-
+-def solve_core(kinf_map, params, tol=1e-10):
+-    """Standalone 2D one-group nodal diffusion solve.
+-
+-    kinf_map: 2D array (nx, ny) of nodal k-inf, NaN where there is no fuel; or a
+-              3D array (P, nx, ny) of P maps with the same fuel layout.
+-    params:   dict with D (cm), sigma_a (1/cm), h (cm), albedo, symmetry
+-              (see ``build_operator``).
+-    Returns (keff, flux_map, power_map).  flux and power are normalized to mean 1
+-    over fuel nodes and are NaN outside the fuel.  keff is a float for a 2D
+-    input and a (P,) array for a 3D input.  Power is kinf*flux (sigma_a is the
+-    same in every node, so nu*Sigma_f is proportional to kinf).
+-    """
+-    K = np.asarray(kinf_map, float)
+-    single = K.ndim == 2
+-    K = K[None] if single else K
+-    mask = np.isfinite(K[0])
+-    A, nodes = build_operator(mask, params)
+-    Ainv = np.linalg.inv(A)
+-    kin = K[:, mask]
+-    keff, phi = power_iteration(Ainv, kin, tol=tol, max_iter=20000)
+-    pw = phi * kin
+-    pw /= pw.mean(axis=1, keepdims=True)
+-    fl = np.full(K.shape, np.nan)
+-    pm = np.full(K.shape, np.nan)
+-    fl[:, mask] = phi
+-    pm[:, mask] = pw
+-    if single:
+-        return float(keff[0]), fl[0], pm[0]
+-    return keff, fl, pm
+-
+-
+-# ----------------------------------------------------------------------------
+-# The core model
+-# ----------------------------------------------------------------------------
+-
+-class ToyBWR:
+-    """Holds the geometry, operators and inventory, and evaluates loading patterns."""
+-
+-    def __init__(self, path=DATA_PATH):
+-        """Load the data file at ``path`` and precompute operators and tables."""
+-        with open(path) as f:
+-            d = json.load(f)
+-        self.data = d
+-        g = d["geometry"]
+-        if "quarter_row_lengths" in g:
+-            # explicit staircase outline: number of fuel nodes in each quarter-core row, from the
+-            # symmetry plane outward (used by the larger core variants)
+-            rows = [int(r) for r in g["quarter_row_lengths"]]
+-            if not rows or min(rows) < 1 or any(a < b for a, b in zip(rows, rows[1:])):
+-                raise ValueError("quarter_row_lengths must be positive and non-increasing")
+-            n = max(len(rows), rows[0])
+-            self.mask = np.zeros((n, n), bool)
+-            for i, r in enumerate(rows):
+-                self.mask[i, :r] = True
+-        else:
+-            n, R = g["quarter_grid"], g["core_radius_nodes"]
+-            ii, jj = np.meshgrid(np.arange(n), np.arange(n), indexing="ij")
+-            self.mask = (ii + 0.5) ** 2 + (jj + 0.5) ** 2 <= R * R
+-        self.h = g["node_width_cm"]
+-        hot, cold = d["diffusion"]["hot"], d["diffusion"]["cold"]
+-        self.hot = dict(D=hot["D_cm"], sigma_a=hot["sigma_a_per_cm"], h=self.h, albedo=hot["albedo"], symmetry="quarter")
+-        self.cold = dict(D=cold["D_cm"], sigma_a=cold["sigma_a_per_cm"], h=self.h, albedo=cold["albedo"], symmetry="quarter")
+-        A_h, self.nodes = build_operator(self.mask, self.hot)
+-        A_c, _ = build_operator(self.mask, self.cold)
+-        self.Ainv_hot, self.Ainv_cold = np.linalg.inv(A_h), np.linalg.inv(A_c)
+-        # Chebyshev bounds: uniform-core dominance ratio plus a margin for heterogeneous loadings
+-        self.beta_hot = min(0.995, dominance_estimate(self.Ainv_hot) + 0.03)
+-        self.beta_cold = min(0.995, dominance_estimate(self.Ainv_cold) + 0.03)
+-        self.n_pos = len(self.nodes)
+-        # fixed loading order: positions from the core centre outward
+-        r = np.hypot(self.nodes[:, 0] + 0.5, self.nodes[:, 1] + 0.5)
+-        self.order = np.lexsort((self.nodes[:, 1], self.nodes[:, 0], np.round(r, 6)))
+-        # control cells: 2 x 2 blocks
+-        cs = g["control_cell"]
+-        cell_id = (self.nodes[:, 0] // cs) * 100 + self.nodes[:, 1] // cs
+-        _, self.cell = np.unique(cell_id, return_inverse=True)
+-        self.n_cells = self.cell.max() + 1
+-        self.cell_onehot = np.eye(self.n_cells)[self.cell]            # (n_pos, n_cells)
+-        self.cell_size = self.cell_onehot.sum(axis=0)                  # nodes per cell in the quarter
+-        # octant symmetry of the rod pattern: a cell and its mirror image across the diagonal form
+-        # one rod group and always share one insertion fraction
+-        blk = np.stack([self.nodes[:, 0] // cs, self.nodes[:, 1] // cs], axis=1)
+-        cell_blk = np.array([blk[self.cell == c][0] for c in range(self.n_cells)])
+-        lookup = {tuple(b_): c for c, b_ in enumerate(cell_blk)}
+-        mirror = np.array([lookup[(b_[1], b_[0])] for b_ in cell_blk])
+-        _, self.cell_group = np.unique(np.minimum(np.arange(self.n_cells), mirror), return_inverse=True)
+-        self.n_groups = self.cell_group.max() + 1
+-        self.group_onehot = np.eye(self.n_groups)[self.cell_group]     # (n_cells, n_groups)
+-        # first-order importance (flux^2 of a uniform cold core) for picking the stuck rod
+-        _, phi0 = power_iteration(self.Ainv_cold, np.ones((1, self.n_pos)), tol=1e-12, max_iter=20000)
+-        self.importance = phi0[0] ** 2
+-        # fuel tables
+-        self.types = sorted(d["fuel_types"])
+-        ft = d["fuel_types"]
+-        self.tp = {k: np.array([ft[t][k] for t in self.types]) for k in
+-                   ("k0", "E_bo", "k_peak", "b", "cold_swing0", "cold_swing_slope", "cost_Musd")}
+-        inv = d["inventory"]
+-        self.n_cand = len(inv)
+-        self.cand_type = np.array([self.types.index(a["type"]) for a in inv])
+-        self.cand_E0 = np.array([a["exposure"] for a in inv], float)
+-        self.cand_batch = np.array([a["batch"] for a in inv])
+-        self.cand_fresh = self.cand_batch == "fresh"
+-        self.cand_cost = np.where(self.cand_fresh, self.tp["cost_Musd"][self.cand_type], 0.0)
+-        cy = d["cycle"]
+-        self.dE, self.n_steps = cy["dE_step_GWd_t"], cy["n_steps"]
+-        self.k_target = cy["k_target"]
+-        self.p_assy = cy["assembly_power_MWt"]
+-        self.efpd_per_gwdt = 1000.0 * cy["assembly_mass_tHM"] / self.p_assy
+-        self.target_E = cy["target_EFPD"] / self.efpd_per_gwdt
+-        self.lin_slope = cy["linear_slope_dk_per_GWd_t"]
+-        self.lim = d["limits"]
+-        self.ctl = dict(d["control"])
+-        ref = d.get("reference_pattern")
+-        self.reference_pattern = None if ref is None else np.array(ref, int)
+-        self._validate()
+-
+-    def _validate(self):
+-        """Raise ValueError when the data file is inconsistent or out of range."""
+-        if self.n_cand < self.n_pos:
+-            raise ValueError(f"inventory has {self.n_cand} candidates, fewer than the {self.n_pos} core positions")
+-        for k, v in self.lim.items():
+-            if not isinstance(v, (int, float)) or not np.isfinite(v):
+-                raise ValueError(f"limit {k!r} must be a finite number, got {v!r}")
+-        for k, v in self.tp.items():
+-            if not np.all(np.isfinite(v)):
+-                raise ValueError(f"fuel-type field {k!r} must be finite numbers")
+-        if np.any(self.tp["k0"] <= 0) or np.any(self.tp["k_peak"] <= 0) or np.any(self.tp["E_bo"] < 0):
+-            raise ValueError("fuel types need k0 > 0, k_peak > 0 and E_bo >= 0")
+-        if np.any(self.cand_E0 < 0) or np.any(self.cand_E0 > 70):
+-            raise ValueError("candidate exposures must lie in 0-70 GWd/t")
+-        c = self.ctl
+-        if c.get("mode") not in ("sequence", "ceiling"):
+-            raise ValueError("control mode must be 'sequence' or 'ceiling'")
+-        if c.get("rank_by", "haling") not in ("haling", "kinf", "power"):
+-            raise ValueError("control rank_by must be 'haling', 'kinf' or 'power'")
+-        for k in ("k_crit", "rod_worth_hot_dk_inf", "search_tol_dk", "x_guess", "ceiling_width"):
+-            if not isinstance(c.get(k), (int, float)) or not np.isfinite(c[k]) or c[k] < 0:
+-                raise ValueError(f"control field {k!r} must be a finite number >= 0")
+-        if not isinstance(c.get("max_iter"), int) or c["max_iter"] < 1 or not all(isinstance(c.get(k), bool) for k in ("enabled", "pc")):
+-            raise ValueError("control needs an integer max_iter >= 1 and booleans enabled and pc")
+-        rp = self.reference_pattern
+-        if rp is not None and (rp.shape != (self.n_pos,) or rp.min() < 0 or rp.max() >= self.n_cand
+-                               or len(np.unique(rp)) != self.n_pos):
+-            raise ValueError("reference_pattern must list n_pos distinct candidate ids, one per position")
+-        kmin = self.kinf_hot(self.cand_type, self.cand_E0 + self.n_steps * self.dE * 3).min()
+-        if kmin <= 0:
+-            raise ValueError("k-inf curves go non-positive within the exposure range of a cycle")
+-
+-    # -- encoding -----------------------------------------------------------
+-    def decode(self, keys):
+-        """Random keys (P, n_cand) -> loading patterns (P, n_pos) of candidate ids per position.
+-
+-        The candidate with the smallest key goes to the first position of the
+-        fixed centre-outward order, and so on; the remaining candidates are not loaded.
+-        """
+-        ranked = np.argsort(keys, axis=1, kind="stable")[:, : self.n_pos]
+-        pat = np.empty_like(ranked)
+-        pat[:, self.order] = ranked
+-        return pat
+-
+-    def encode(self, pattern):
+-        """Loading pattern (n_pos,) of candidate ids -> one key vector (n_cand,) that decodes to it."""
+-        keys = np.full(self.n_cand, 0.99)
+-        unused = np.setdiff1d(np.arange(self.n_cand), pattern)
+-        keys[unused] = np.linspace(0.6, 0.99, len(unused))
+-        keys[pattern[self.order]] = np.linspace(0.01, 0.5, self.n_pos)
+-        return keys
+-
+-    def reference_keys(self):
+-        """One key vector (n_cand,) that decodes to the reference loading pattern of the data file."""
+-        if self.reference_pattern is None:
+-            raise ValueError("the data file has no reference_pattern")
+-        return self.encode(self.reference_pattern)
+-
+-    # -- physics ------------------------------------------------------------
+-    def kinf_hot(self, t, E):
+-        """Hot k-inf of fuel type index t at exposure E (arrays of the same shape)."""
+-        return kinf_two_mode(E, self.tp["k0"][t], self.tp["E_bo"][t], self.tp["k_peak"][t], self.tp["b"][t])
+-
+-    def kinf_cold(self, t, E):
+-        """Cold (unrodded) k-inf of fuel type t at exposure E."""
+-        return self.kinf_hot(t, E) + self.tp["cold_swing0"][t] - self.tp["cold_swing_slope"][t] * E
+-
+-    def rod_fraction(self, x, rank):
+-        """Node rod-insertion fractions for rod-search parameters x (P,) and rod-group keys rank (P, n_groups).
+-
+-        A rod group is a control cell and its mirror image across the core diagonal (octant
+-        symmetry); both get the same fraction.
+-
+-        mode "sequence": rank is the cell's place in the rod order (0 = first in) and the
+-        cell fraction is clip(x - rank, 0, 1), so x = 2.4 means the first two cells fully inserted
+-        and the third 40 % inserted.  mode "ceiling": rank is the cell's all-rods-out power over the
+-        hottest cell's power (p in (0, 1]) and the cell fraction is clip((p - 1 + x) / width, 0, 1):
+-        x sets a power ceiling, and every cell above it is rodded in proportion to its excess, so the
+-        hottest cells are rodded first and deepest.  Returns (P, n_pos).
+-        """
+-        if self.ctl["mode"] == "sequence":
+-            f = np.clip(x[:, None] - rank, 0.0, 1.0)
+-        else:
+-            f = np.clip((rank - 1.0 + x[:, None]) / self.ctl["ceiling_width"], 0.0, 1.0)
+-        return f[:, self.cell_group][:, self.cell]
+-
+-    def haling_shape(self, t, E0, n_iter=60, damp=0.1):
+-        """Haling target power shape (P, n_pos), mean 1, for fuel types t and BOC exposures E0.
+-
+-        The Haling shape is the power shape that, held constant over the whole cycle, reproduces
+-        itself as the all-rods-out shape at the end of the cycle (target exposure): p = shape of
+-        k-inf(E0 + p * E_target).  Found by damped fixed-point iteration from a flat shape.
+-        """
+-        p = np.ones_like(E0, dtype=float)
+-        phi = None
+-        for _ in range(n_iter):
+-            kin = self.kinf_hot(t, E0 + p * self.target_E)
+-            _, phi = power_iteration(self.Ainv_hot, kin, phi0=phi, tol=1e-6, beta=self.beta_hot)
+-            pn = phi * kin
+-            p = (1.0 - damp) * p + damp * pn / pn.mean(axis=1, keepdims=True)
+-        return p
+-
+-    def critical_search(self, kin, phi_aro, keff_aro, x0, phi0=None, p_target=None):
+-        """Find the rod pattern that holds hot k-eff at k_crit for nodal k-inf kin (P, n_pos).
+-
+-        Rod groups (a control cell and its mirror image across the diagonal, octant symmetry) are
+-        keyed, highest first, by control "rank_by": "haling" (default) uses the ratio of the group's
+-        mean all-rods-out power to its mean Haling target power p_target (P, n_pos), so rods go
+-        first where the power most exceeds the Haling target; "power" uses the mean all-rods-out
+-        power; "kinf" the mean unrodded hot k-inf.  Mode "sequence" inserts the groups in that
+-        order; mode "ceiling" rods every group whose key exceeds a ceiling in proportion to its
+-        excess.  A rodded node has hot k-inf reduced by f * rod_worth_hot (f = insertion
+-        fraction, an axial-average stand-in for the rod depth).  The search finds the
+-        sequence position x in [0, n_groups] with k-eff(x) = k_crit by a bracketed secant
+-        (regula falsi, Illinois variant) on the patterns whose all-rods-out k-eff exceeds k_crit.
+-        x0 (P,) is the starting guess (the previous state's x); phi0 an optional warm-start flux.
+-        Returns (x (P,), keff (P,), phi (P, n_pos), f_node (P, n_pos)); patterns that need no
+-        rods get x = 0 and the all-rods-out solution.
+-        """
+-        ctl = self.ctl
+-        kc, W, tol = ctl["k_crit"], ctl["rod_worth_hot_dk_inf"], ctl["search_tol_dk"]
+-        P = len(kin)
+-        gsize = self.cell_size @ self.group_onehot
+-        gmean = lambda v: ((v @ self.cell_onehot) @ self.group_onehot) / gsize   # group mean of a nodal field
+-        how = ctl.get("rank_by", "haling")
+-        if how == "kinf":
+-            key = gmean(kin)
+-        elif how == "power" or p_target is None:
+-            key = gmean(phi_aro * kin)
+-        else:
+-            pw = phi_aro * kin
+-            key = gmean(pw / pw.mean(axis=1, keepdims=True)) / gmean(p_target)
+-        if ctl["mode"] == "sequence":
+-            rank = np.empty((P, self.n_groups))
+-            rank[np.arange(P)[:, None], np.argsort(-key, axis=1, kind="stable")] = np.arange(self.n_groups)
+-            xmax = float(self.n_groups)
+-        else:
+-            rank = key / key.max(axis=1, keepdims=True)
+-            xmax = 1.0 + ctl["ceiling_width"]
+-        x = np.zeros(P)
+-        keff = keff_aro.copy()
+-        phi = phi_aro.copy()
+-        act = np.flatnonzero(keff_aro > kc + tol)
+-        if len(act) == 0:
+-            return x, keff, phi, np.zeros_like(kin)
+-        n = len(act)
+-        xlo, klo = np.zeros(n), keff_aro[act].copy()
+-        xhi, khi = np.full(n, np.nan), np.full(n, np.nan)
+-        xa = np.clip(x0[act], 0.05 * xmax, xmax)
+-        ph = (phi0 if phi0 is not None else phi_aro)[act].copy()
+-        ka = klo.copy()
+-        side = np.zeros(n, int)
+-        todo = np.arange(n)                      # patterns (indices into act) still searching
+-        for it in range(ctl["max_iter"]):
+-            rows = act[todo]
+-            kt, pt = power_iteration(self.Ainv_hot, kin[rows] - W * self.rod_fraction(xa[todo], rank[rows]),
+-                                     phi0=ph[todo], tol=1e-6, beta=self.beta_hot)
+-            ka[todo], ph[todo] = kt, pt
+-            above = kt > kc
+-            # bracket update (Illinois variant: halve the kept end's offset when one end is kept twice)
+-            xlo[todo] = np.where(above, xa[todo], xlo[todo])
+-            klo[todo] = np.where(above, kt, klo[todo])
+-            xhi[todo] = np.where(~above, xa[todo], xhi[todo])
+-            khi[todo] = np.where(~above, kt, khi[todo])
+-            st = side[todo]
+-            klo[todo] = np.where(~above & (st == -1), kc + 0.5 * (klo[todo] - kc), klo[todo])
+-            khi[todo] = np.where(above & (st == 1), kc + 0.5 * (khi[todo] - kc), khi[todo])
+-            side[todo] = np.where(above, 1, -1)
+-            go = (np.abs(kt - kc) > tol) & ~(above & (xa[todo] >= xmax))   # not converged and rods left
+-            todo = todo[go]
+-            if len(todo) == 0 or it == ctl["max_iter"] - 1:
+-                break
+-            have = np.isfinite(khi[todo])
+-            x_sec = xlo[todo] + (klo[todo] - kc) * (np.where(have, xhi[todo], 0.0) - xlo[todo]) / np.where(have, klo[todo] - khi[todo], 1.0)
+-            # not bracketed yet: extrapolate along the line through (0, k_aro) and the last point
+-            x_ext = xa[todo] + (ka[todo] - kc) * xa[todo] / np.maximum(keff_aro[act[todo]] - ka[todo], 1e-6) * 1.1
+-            xa[todo] = np.clip(np.where(have, x_sec, x_ext), 0.0, xmax)
+-        x[act], keff[act], phi[act] = xa, ka, ph
+-        return x, keff, phi, self.rod_fraction(x, rank)
+-
+-    def state_solve(self, kin, phi0=None, x0=None, phi_r0=None, p_target=None):
+-        """Hot solves at one depletion state: all-rods-out, then the critical rod search.
+-
+-        kin: (P, n_pos) unrodded hot k-inf; phi0, phi_r0: warm-start fluxes (ARO, rodded);
+-        x0: (P,) first guess of the rod position.  With control disabled the rodded results
+-        equal the all-rods-out ones.
+-        Returns (keff_aro, phi_aro, x, keff_rod, phi_rod, rpf) with rpf the rodded power shape
+-        (mean 1), the shape used for depletion and the bundle power limit.
+-        """
+-        k_aro, phi = power_iteration(self.Ainv_hot, kin, phi0=phi0, tol=1e-6, beta=self.beta_hot)
+-        if not self.ctl["enabled"]:
+-            rpf = phi * kin
+-            return k_aro, phi, np.zeros(len(kin)), k_aro, phi, rpf / rpf.mean(axis=1, keepdims=True)
+-        x0 = np.full(len(kin), self.ctl["x_guess"]) if x0 is None else x0
+-        x, k_rod, phi_r, f = self.critical_search(kin, phi, k_aro, x0, phi_r0, p_target)
+-        rpf = phi_r * (kin - self.ctl["rod_worth_hot_dk_inf"] * f)
+-        return k_aro, phi, x, k_rod, phi_r, rpf / rpf.mean(axis=1, keepdims=True)
+-
+-    def evaluate_patterns(self, pat):
+-        """Run the cycle model for loading patterns pat (P, n_pos) of candidate ids.  Returns a dict of results.
+-
+-        Looks up each candidate's fuel type, BOC exposure and fresh-fuel cost and calls
+-        ``evaluate_loading``; see there for the keys.
+-        """
+-        pat = np.atleast_2d(pat)
+-        return self.evaluate_loading(self.cand_type[pat], self.cand_E0[pat],
+-                                     cost=self.cand_cost[pat].sum(axis=1), n_fresh=self.cand_fresh[pat].sum(axis=1))
+-
+-    def evaluate_loading(self, t, E0, fresh=None, cost=None, n_fresh=None):
+-        """Run the cycle model for loadings given per position.  Returns a dict of results.
+-
+-        t:  (P, n_pos) fuel-type index per position (index into ``self.types``).
+-        E0: (P, n_pos) BOC exposure per position (GWd/t).
+-        fresh: optional (P, n_pos) bool, True where the bundle is fresh; used for the fresh-fuel cost
+-               and count when cost / n_fresh are not given (default: no fresh bundles).
+-        cost, n_fresh: optional (P,) values put in the result as they are.
+-
+-        At each depletion state: an all-rods-out (ARO) hot solve gives k-eff ARO (for the cycle
+-        length); a critical search (``critical_search``) then finds the rod pattern that holds
+-        hot k-eff at k_crit, and that rodded power shape is used for the bundle power limit and the
+-        depletion step.  With control "pc" on, each step uses the mean of the start-of-step shape
+-        and the rodded shape predicted at the end of the step (predictor-corrector).
+-        Keys: keff (P, steps+1) all-rods-out hot k-eff; keff_rod (P, steps+1) rodded hot k-eff;
+-        rod_x (P, steps+1) rod-search parameter x of the critical search; p_haling (P, n_pos) Haling
+-        target shape (None unless rank_by is "haling");
+-        L_efpd, shortfall, pbpr (peak bundle power over the bundle power limit), rpf_max (both the
+-        worst over the states up to the target, rodded shapes), sdm, R, k_stuck, cost, n_fresh,
+-        violations (P, 2) normalized (bundle power, SDM), cv,
+-        rpf_boc (P, n_pos) BOC all-rods-out shape, rpf_states (P, steps+1, n_pos) rodded shapes,
+-        n_lim (number of states up to the first one at or past the target), E_states (P, steps+1, n_pos)
+-        nodal exposures at each state, E_target (P, n_pos) nodal exposures at the target (EOC).
+-        """
+-        t = np.atleast_2d(np.asarray(t))
+-        E0 = np.atleast_2d(np.asarray(E0, float))
+-        P = len(t)
+-        if cost is None or n_fresh is None:
+-            fr = np.zeros(t.shape, bool) if fresh is None else np.atleast_2d(np.asarray(fresh, bool))
+-            cost = np.where(fr, self.tp["cost_Musd"][t], 0.0).sum(axis=1) if cost is None else cost
+-            n_fresh = fr.sum(axis=1) if n_fresh is None else n_fresh
+-        lim = self.lim
+-        E = E0.copy()
+-        S = self.n_steps
+-        E_states = np.empty((P, S + 1, self.n_pos))
+-        keff = np.empty((P, S + 1))
+-        keff_rod = np.empty((P, S + 1))
+-        rod_x = np.zeros((P, S + 1))
+-        rpf_states = np.empty((P, S + 1, self.n_pos))
+-        rpfm = np.zeros(P)
+-        n_lim_steps = min(self.n_steps, int(np.ceil(self.target_E / self.dE - 1e-9))) + 1  # states up to the first one at or past the target
+-        phi = phi_r = None
+-        x_prev = np.full(P, self.ctl["x_guess"])
+-        rpf_boc = None
+-        p_hal = self.haling_shape(t, E) if self.ctl.get("rank_by", "haling") == "haling" else None
+-        for s in range(S + 1):
+-            kin = self.kinf_hot(t, E)
+-            keff[:, s], phi, rod_x[:, s], keff_rod[:, s], phi_r, rpf = self.state_solve(kin, phi, x_prev, phi_r, p_hal)
+-            x_prev = np.where(rod_x[:, s] > 0, rod_x[:, s], x_prev)
+-            if s == 0:
+-                rpf_boc = phi * kin / (phi * kin).mean(axis=1, keepdims=True)
+-            rpf_states[:, s] = rpf
+-            E_states[:, s] = E
+-            if s < n_lim_steps:
+-                rpfm = np.maximum(rpfm, rpf.max(axis=1))
+-            if s < S:
+-                if self.ctl["enabled"] and self.ctl["pc"]:
+-                    # predictor-corrector: deplete with the mean of the start shape and the rodded
+-                    # shape predicted at the end of the step
+-                    *_, rpf_end = self.state_solve(self.kinf_hot(t, E + rpf * self.dE), phi, x_prev, phi_r, p_hal)
+-                    E = E + 0.5 * (rpf + rpf_end) * self.dE
+-                else:
+-                    E = E + rpf * self.dE
+-        L = self._cycle_length(keff)
+-        # cold shutdown margin at BOC with the highest-worth rod stuck out, minus R
+-        kc = self.kinf_cold(t, E0)
+-        rodded = kc - lim["rod_worth_dk_inf"]
+-        score = (kc * self.importance) @ self.cell_onehot        # (P, n_cells) first-order worth estimate
+-        top = np.argsort(-score, axis=1)[:, :2]
+-        k_stuck = np.zeros(P)
+-        for m in range(top.shape[1]):
+-            stuck = self.cell[None, :] == top[:, m:m + 1]
+-            kk, _ = power_iteration(self.Ainv_cold, np.where(stuck, kc, rodded), tol=1e-6, beta=self.beta_cold)
+-            k_stuck = np.maximum(k_stuck, kk)
+-        n_lim = n_lim_steps
+-        R = np.maximum(0.0, keff[:, :n_lim].max(axis=1) - keff[:, 0])
+-        sdm = 1.0 - k_stuck - R
+-        viol = np.stack([
+-            np.maximum(0.0, rpfm * self.p_assy / lim["bundle_power_limit_MWt"] - 1.0),
+-            np.maximum(0.0, lim["SDM_min"] - sdm) / lim["SDM_min"],
+-        ], axis=1)
+-        L_efpd = L * self.efpd_per_gwdt
+-        target = self.target_E * self.efpd_per_gwdt
+-        return dict(keff=keff, keff_rod=keff_rod, rod_x=rod_x, L_efpd=L_efpd, shortfall=np.maximum(0.0, target - L_efpd),
+-                    pbpr=rpfm * self.p_assy / lim["bundle_power_limit_MWt"], rpf_max=rpfm, sdm=sdm, R=R, k_stuck=k_stuck,
+-                    cost=cost, n_fresh=n_fresh,
+-                    violations=viol, cv=viol.sum(axis=1), p_haling=p_hal, rpf_boc=rpf_boc, rpf_states=rpf_states,
+-                    n_lim=n_lim, E_states=E_states, E_target=self._exposure_at_target(E_states))
+-
+-    def _exposure_at_target(self, E_states):
+-        """Nodal exposures (P, n_pos) when the core-average exposure gain reaches the target.
+-
+-        The core-average gain over one depletion step is dE (the rodded shapes have mean 1), so the
+-        target lies a fixed fraction of the way between two states; the nodal exposures are
+-        interpolated linearly between those states (or extrapolated with the last step if the
+-        target lies past the last state).
+-        """
+-        S = E_states.shape[1] - 1
+-        j = min(int(np.floor(self.target_E / self.dE + 1e-12)), S - 1)
+-        w = self.target_E / self.dE - j
+-        return E_states[:, j] + w * (E_states[:, j + 1] - E_states[:, j])
+-
+-    def _cycle_length(self, keff):
+-        """Core-average cycle exposure (GWd/t) where hot k-eff falls to k_target.
+-
+-        Uses the last state with k >= k_target and interpolates linearly to the
+-        next state; past the last state it extrapolates with the last slope
+-        (at most two extra steps).  If k-eff never reaches k_target, the length
+-        is extrapolated back from the peak with the linear-reactivity slope
+-        (it can be negative, so the shortfall keeps a gradient).
+-        """
+-        P, n = keff.shape
+-        Ex = np.arange(n) * self.dE
+-        above = keff >= self.k_target
+-        last = np.where(above.any(axis=1), n - 1 - np.argmax(above[:, ::-1], axis=1), -1)
+-        L = np.empty(P)
+-        for case in ("mid", "end", "none"):
+-            m = (last >= 0) & (last < n - 1) if case == "mid" else (last == n - 1) if case == "end" else last < 0
+-            if not m.any():
+-                continue
+-            r = np.flatnonzero(m)
+-            if case == "mid":
+-                j = last[r]
+-                k1, k2 = keff[r, j], keff[r, j + 1]
+-                L[r] = Ex[j] + self.dE * (k1 - self.k_target) / (k1 - k2)
+-            elif case == "end":
+-                slope = np.minimum((keff[r, -1] - keff[r, -2]) / self.dE, -1e-4)
+-                L[r] = Ex[-1] + np.minimum((keff[r, -1] - self.k_target) / -slope, 2 * self.dE)
+-            else:
+-                jp = np.argmax(keff[r], axis=1)
+-                L[r] = Ex[jp] - (self.k_target - keff[r, jp]) / self.lin_slope
+-        return L
+-
+-
+ # ----------------------------------------------------------------------------
+ # Harness problems
+ # ----------------------------------------------------------------------------
+@@ -622,7 +46,7 @@ def model():
+     """Return the shared ToyBWR instance (built once per process)."""
+     global _MODEL
+     if _MODEL is None:
+-        _MODEL = ToyBWR()
++        _MODEL = ToyBWR(DATA_PATH)
+     return _MODEL
+ 
+ 
+@@ -679,36 +103,11 @@ def main(argv=None):
+     Usage:  python3 -m ssga.bwr_toy [--data ssga/data/bwr_toy_data.json] (--keys FILE.csv | --random N [--seed S])
+     FILE.csv holds one key vector per row (n_cand comma-separated values in [0, 1]).
+     Returns the process exit code (0 = success).
++
++    Runs ``toybwr.cli.main`` with this module's ``DATA_PATH`` as the default ``--data``
++    (SPEC-TECH-001 9.7), so the default data file stays ``ssga/data/bwr_toy_data.json``.
+     """
+-    import argparse
+-    import sys
+-    import warnings
+-    warnings.filterwarnings("ignore", message="loadtxt: input contained no data")
+-    ap = argparse.ArgumentParser(description=main.__doc__.splitlines()[0])
+-    ap.add_argument("--data", default=DATA_PATH)
+-    ap.add_argument("--keys")
+-    ap.add_argument("--random", type=int)
+-    ap.add_argument("--seed", type=int, default=0)
+-    a = ap.parse_args(argv)
+-    try:
+-        m = ToyBWR(a.data)
+-        if a.keys:
+-            X = np.loadtxt(a.keys, delimiter=",", ndmin=2)
+-            if X.size == 0 or X.shape[1] != m.n_cand:
+-                raise ValueError(f"each key row needs {m.n_cand} values; got shape {X.shape}")
+-            if not np.all(np.isfinite(X)) or X.min() < 0 or X.max() > 1:
+-                raise ValueError("keys must be finite numbers in [0, 1]")
+-        else:
+-            X = np.random.default_rng(a.seed).random((a.random or 5, m.n_cand))
+-    except (OSError, ValueError, KeyError, TypeError) as e:
+-        print(f"error: {type(e).__name__}: {e}", file=sys.stderr)
+-        return 2
+-    r = m.evaluate_patterns(m.decode(X))
+-    print("pattern  L_EFPD  shortfall  n_fresh  cost_M$  PBPR    RPFmax   SDM     cv")
+-    for i in range(len(X)):
+-        print(f"{i:7d} {r['L_efpd'][i]:7.1f} {r['shortfall'][i]:9.1f} {r['n_fresh'][i]:8d} {r['cost'][i]:8.2f} "
+-              f"{r['pbpr'][i]:7.3f} {r['rpf_max'][i]:7.3f} {r['sdm'][i]:7.4f} {r['cv'][i]:6.3f}")
+-    return 0
++    return toybwr.cli.main(argv, default_data=DATA_PATH)
+ 
+ 
+ if __name__ == "__main__":
+diff --git a/tests/test_bwr_toy_adapter.py b/tests/test_bwr_toy_adapter.py
+new file mode 100644
+index 0000000..6e359eb
+--- /dev/null
++++ b/tests/test_bwr_toy_adapter.py
+@@ -0,0 +1,377 @@
++"""Tests of the adapter ``ssga.bwr_toy`` after the package split (SPEC-TECH-001 9.3 to 9.7, 9.11, 10.2).
++
++Every row of the 9.4 table has a test here; each test names the row or item it checks. Rows whose
++names are 1.0.0 items (``core_data_path``, ``data_sha256``, ``ToyBWRInputError``, ``MODEL_VERSION``,
++``__version__``, ``RELEASED_DATA_SHA256``, and the ``--version`` and ``--reference`` options) are
++skipped with the milestone that brings them (9.3 item 3: they appear when ``toybwr`` gains them at
++M4.3 and M4.4).
++
++Assumption: run from the repository (or the split export) with ``python -m pytest tests``; the model
++package ``toybwr`` sits next to ``ssga``.
++"""
++import ast
++import inspect
++import json as json_module
++import os
++import pickle
++import subprocess
++import sys
++
++import numpy as np
++import pytest
++
++ROOT = os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."))
++sys.path.insert(0, ROOT)
++import toybwr  # noqa: E402
++import toybwr.cli  # noqa: E402
++import toybwr.model  # noqa: E402
++import ssga.problems  # noqa: E402
++from ssga import bwr_toy as b  # noqa: E402
++
++#: SPEC-TECH-001 9.4 completeness rule: every top-level name of v0's ssga/bwr_toy.py, listed literally.
++V0_TOP_LEVEL_NAMES = ("json", "os", "np", "Problem", "DATA_PATH", "kinf_two_mode", "_albedo_coeff",
++                      "build_operator", "dominance_estimate", "power_iteration", "solve_core", "ToyBWR",
++                      "_MODEL", "model", "_f_cost", "_f_margin", "make_problems", "BWR_PROBLEMS", "register",
++                      "main")
++#: Re-exported physics functions (9.4 row 2).
++PHYSICS = ("kinf_two_mode", "build_operator", "dominance_estimate", "power_iteration", "solve_core")
++#: GA glue, defined only in the adapter (9.4).
++GLUE = ("model", "_MODEL", "_f_cost", "_f_margin", "make_problems", "BWR_PROBLEMS", "register")
++DATA_NAMES = ("bwr_toy_data.json", "bwr_toy_data_560.json", "bwr_toy_data_764.json")
++BASELINE_JSON = os.path.join(ROOT, "toybwr", "tests", "data", "bwr_toy_regression_baseline_v0.json")
++M4_SKIP = "1.0.0 item: arrives in toybwr at {} (SPEC-TECH-001 9.3 item 3); not in the M3.5 prototype"
++
++
++def _env():
++    """Environment for command-line subprocesses: the repository on PYTHONPATH, one BLAS thread."""
++    env = dict(os.environ, PYTHONPATH=ROOT)
++    for v in ("OMP_NUM_THREADS", "OPENBLAS_NUM_THREADS", "MKL_NUM_THREADS"):
++        env[v] = "1"
++    return env
++
++
++# ---------------------------------------------------------------- 9.4 rows: identity
++
++def test_row_toybwr_is_identical():
++    """9.4 row ``ToyBWR``: ``ssga.bwr_toy.ToyBWR is toybwr.ToyBWR`` (and it is defined in ``toybwr.model``)."""
++    assert b.ToyBWR is toybwr.ToyBWR is toybwr.model.ToyBWR
++    assert b.ToyBWR.__module__ == "toybwr.model"
++
++
++@pytest.mark.parametrize("name", PHYSICS)
++def test_row_physics_functions_are_identical(name):
++    """9.4 row ``kinf_two_mode`` ... ``solve_core``: each ``is`` the ``toybwr`` object of the same name."""
++    assert getattr(b, name) is getattr(toybwr, name) is getattr(toybwr.model, name)
++
++
++def test_row_albedo_coeff_is_identical():
++    """9.4 row ``_albedo_coeff``: ``is toybwr.model._albedo_coeff``."""
++    assert b._albedo_coeff is toybwr.model._albedo_coeff
++
++
++@pytest.mark.parametrize("name, when", [("core_data_path", "M4.3/M4.4"), ("data_sha256", "M4.4")])
++def test_row_core_data_path_and_data_sha256(name, when):
++    """9.4 row ``core_data_path``, ``data_sha256``: re-export, ``is`` the ``toybwr`` object."""
++    if not hasattr(toybwr, name):
++        pytest.skip(M4_SKIP.format(when))
++    assert getattr(b, name) is getattr(toybwr, name)
++
++
++def test_row_toybwr_input_error():
++    """9.4 row ``ToyBWRInputError``: ``is toybwr.ToyBWRInputError``; subclass of ``ValueError``."""
++    if not hasattr(toybwr, "ToyBWRInputError"):
++        pytest.skip(M4_SKIP.format("M4.3"))
++    assert b.ToyBWRInputError is toybwr.ToyBWRInputError and issubclass(b.ToyBWRInputError, ValueError)
++
++
++def test_row_model_version():
++    """9.4 row ``MODEL_VERSION``, ``__version__``: the same objects through both names."""
++    if not hasattr(toybwr, "MODEL_VERSION"):
++        pytest.skip(M4_SKIP.format("M4.4"))
++    assert b.MODEL_VERSION is toybwr.MODEL_VERSION
++    assert b.__version__ is toybwr.__version__ is toybwr.MODEL_VERSION
++
++
++def test_row_released_data_sha256():
++    """9.4 row ``RELEASED_DATA_SHA256``: ``is toybwr.RELEASED_DATA_SHA256``."""
++    if not hasattr(toybwr, "RELEASED_DATA_SHA256"):
++        pytest.skip(M4_SKIP.format("M4.4"))
++    assert b.RELEASED_DATA_SHA256 is toybwr.RELEASED_DATA_SHA256
++
++
++# ---------------------------------------------------------------- 9.4 rows: not identical by design
++
++def test_row_data_path_keeps_frozen_value():
++    """9.4 row ``DATA_PATH`` (and 9.2): the adapter keeps ``ssga/data/bwr_toy_data.json``; ``toybwr``
++    names its own copy; same base name; byte-identical files."""
++    assert b.DATA_PATH == os.path.join(ROOT, "ssga", "data", "bwr_toy_data.json")
++    assert toybwr.DATA_PATH == os.path.join(ROOT, "toybwr", "data", "bwr_toy_data.json")
++    assert b.DATA_PATH != toybwr.DATA_PATH
++    assert os.path.basename(b.DATA_PATH) == os.path.basename(toybwr.DATA_PATH)
++    with open(b.DATA_PATH, "rb") as f1, open(toybwr.DATA_PATH, "rb") as f2:
++        assert f1.read() == f2.read()
++
++
++def test_row_main_is_adapter_function():
++    """9.4 row ``main``: ``ssga.bwr_toy.main is not toybwr.main``; signature ``(argv=None)`` as on v0;
++    the same first docstring line (argparse's description, 9.3 item 7)."""
++    assert b.main is not toybwr.main
++    assert toybwr.main is toybwr.cli.main
++    assert str(inspect.signature(b.main)) == "(argv=None)"
++    assert b.main.__doc__.splitlines()[0] == toybwr.cli.main.__doc__.splitlines()[0]
++
++
++@pytest.mark.parametrize("name", GLUE)
++def test_row_ga_glue_only_in_adapter(name):
++    """9.4 row GA glue: defined only in the adapter; ``hasattr(toybwr, name)`` is False.
++
++    Exception (finding F-0158): ``toybwr.model`` is the submodule ``toybwr/model.py`` (2.1), which
++    Python binds as a package attribute. The test then checks that it is that module and not a
++    ``model()`` function or a cached model."""
++    assert hasattr(b, name)
++    if name == "model":
++        assert inspect.ismodule(getattr(toybwr, "model", None)), "toybwr.model must be the submodule only"
++    else:
++        assert not hasattr(toybwr, name)
++        assert not hasattr(toybwr.model, name)
++
++
++def test_row_ga_glue_module():
++    """9.4 row GA glue: ``_f_cost.__module__ == _f_margin.__module__ == "ssga.bwr_toy"``."""
++    assert b._f_cost.__module__ == b._f_margin.__module__ == "ssga.bwr_toy"
++    for p in b.BWR_PROBLEMS.values():
++        assert p.func.__module__ == "ssga.bwr_toy"
++
++
++def test_row_problem_is_relative_import():
++    """9.4 row ``Problem``: ``ssga.bwr_toy.Problem is ssga.problems.Problem``."""
++    assert b.Problem is ssga.problems.Problem
++
++
++def test_row_module_imports():
++    """9.4 row ``json``, ``os``, ``np``: the adapter's imports are the standard modules."""
++    assert b.json is json_module and b.os is os and b.np is np
++
++
++def test_row_one_class_attributes_methods_keys():
++    """9.4 row attributes, methods, result keys: one class, so the same through both names; a model
++    built through each name has the same attribute names and gives bit-identical results."""
++    for meth in ("decode", "encode", "reference_keys", "kinf_hot", "kinf_cold", "rod_fraction", "haling_shape",
++                 "critical_search", "state_solve", "evaluate_patterns", "evaluate_loading"):
++        assert getattr(b.ToyBWR, meth) is getattr(toybwr.ToyBWR, meth)
++    m1, m2 = b.ToyBWR(b.DATA_PATH), toybwr.ToyBWR(toybwr.DATA_PATH)
++    assert sorted(vars(m1)) == sorted(vars(m2))
++    pat = np.vstack([m1.reference_pattern[None, :], m1.decode(np.random.default_rng(5).random((2, m1.n_cand)))])
++    r1, r2 = m1.evaluate_patterns(pat), m2.evaluate_patterns(pat)
++    assert sorted(r1) == sorted(r2)
++    for k in r1:
++        if r1[k] is None:
++            assert r2[k] is None
++        else:
++            assert np.asarray(r1[k]).tobytes() == np.asarray(r2[k]).tobytes(), k
++
++
++def test_row_default_path_of_toybwr():
++    """9.4 row default of ``ToyBWR(path=...)``: equals ``toybwr.DATA_PATH``."""
++    assert inspect.signature(b.ToyBWR).parameters["path"].default == toybwr.DATA_PATH
++
++
++@pytest.mark.parametrize("name", DATA_NAMES)
++def test_row_data_copies_give_identical_models(name):
++    """9.4 row ``ssga/data/...`` copies: byte-equal to ``toybwr/data/`` and ``ToyBWR(path)`` from
++    either copy gives bit-identical results (a short check; the full B0 check is bit-identity.md)."""
++    ga = os.path.join(ROOT, "ssga", "data", name)
++    mo = os.path.join(ROOT, "toybwr", "data", name)
++    with open(ga, "rb") as f1, open(mo, "rb") as f2:
++        assert f1.read() == f2.read()
++    m1, m2 = b.ToyBWR(ga), toybwr.ToyBWR(mo)
++    pat = m1.decode(np.random.default_rng(7).random((2, m1.n_cand)))
++    r1, r2 = m1.evaluate_patterns(pat), m2.evaluate_patterns(pat)
++    for k in ("keff", "keff_rod", "L_efpd", "pbpr", "sdm", "cost", "rpf_states", "E_target"):
++        assert r1[k].tobytes() == r2[k].tobytes(), k
++
++
++# ---------------------------------------------------------------- 9.4 completeness, 9.3 rules
++
++@pytest.mark.parametrize("name", V0_TOP_LEVEL_NAMES)
++def test_completeness_every_v0_name_exists(name):
++    """9.4 completeness rule: every top-level name of v0's ``ssga/bwr_toy.py`` exists in the adapter."""
++    assert hasattr(b, name)
++
++
++def test_model_rule():
++    """9.3 decision on ``model()``: one cache in the adapter, built from the adapter's ``DATA_PATH``;
++    ``model() is model()``; ``type(model()) is toybwr.ToyBWR``; ``toybwr`` has no ``model()`` function
++    and no ``_MODEL``; ``model().data_path`` is checked from M4.4."""
++    m = b.model()
++    assert m is b.model() is b._MODEL
++    assert type(m) is toybwr.ToyBWR
++    assert inspect.ismodule(toybwr.model) and not hasattr(toybwr, "_MODEL")
++    src = inspect.getsource(b.model)
++    assert "ToyBWR(DATA_PATH)" in src
++    ref = b.ToyBWR(b.DATA_PATH)
++    assert m.data == ref.data
++    if hasattr(m, "data_path"):
++        assert m.data_path == b.DATA_PATH
++
++
++def test_adapter_holds_no_model_code():
++    """9.3 "must not": the adapter defines only the GA glue and ``main``; every model name in it is the
++    object from ``toybwr``; it reads no data file except through ``model()``."""
++    own = sorted(n for n, v in vars(b).items()
++                 if (inspect.isfunction(v) or inspect.isclass(v)) and v.__module__ == "ssga.bwr_toy")
++    assert own == sorted(["_f_cost", "_f_margin", "main", "make_problems", "model", "register"])
++    tree = ast.parse(inspect.getsource(b))
++    calls = {n.func.id if isinstance(n.func, ast.Name) else getattr(n.func, "attr", "")
++             for n in ast.walk(tree) if isinstance(n, ast.Call)}
++    assert not ({"open", "load", "loads", "loadtxt"} & calls), calls
++
++
++def test_adapter_emits_no_warning_in_fresh_process():
++    """10.2 and 9.3 "must not" (F-0126 A, B-12.4): ``import ssga.bwr_toy`` and a use of each re-exported
++    name raise no warning, in a fresh process with every warning shown."""
++    script = r"""
++import warnings
++warnings.simplefilter("always")
++with warnings.catch_warnings(record=True) as w:
++    warnings.simplefilter("always")
++    import numpy as np
++    from ssga import bwr_toy as b
++    m = b.ToyBWR()
++    b.kinf_two_mode(np.array([1.0]), 1.0, 10.0, 1.2, 0.01)
++    A, nodes = b.build_operator(m.mask, m.hot)
++    b.dominance_estimate(m.Ainv_hot)
++    b.power_iteration(m.Ainv_hot, np.ones((1, m.n_pos)) * 1.05)
++    km = np.where(m.mask, 1.05, np.nan)
++    b.solve_core(km, m.hot)
++    b._albedo_coeff(1.3, 0.013, 15.24, 0.85)
++    b.model(); b.register(); b.BWR_PROBLEMS["BWR-cost"].evaluate(np.random.default_rng(0).random((1, m.n_cand)))
++print("WARNINGS=%d" % len(w))
++for x in w:
++    print("W:", x.category.__name__, x.message)
++"""
++    p = subprocess.run([sys.executable, "-c", script], cwd=ROOT, env=_env(), capture_output=True, text=True,
++                       timeout=600)
++    assert p.returncode == 0, p.stderr[-2000:]
++    assert "WARNINGS=0" in p.stdout, p.stdout
++
++
++# ---------------------------------------------------------------- 9.11 objective scalars
++
++def test_objectives_equal_result_keys_bit_for_bit():
++    """9.11 and 10.2: ``_f_cost(X)`` and ``_f_margin(X)`` equal (``shortfall``, ``cost``, ``cv``) and
++    (``shortfall``, ``pbpr``, ``cv``) of ``toybwr.ToyBWR(ssga.bwr_toy.DATA_PATH).evaluate_patterns(decode(X))``
++    bit for bit. The from-M4.4 check ``Problem.model_version == model().version`` is not in M3.5."""
++    m = toybwr.ToyBWR(b.DATA_PATH)
++    X = np.vstack([m.reference_keys()[None, :], np.random.default_rng(1240).random((20, m.n_cand))])
++    r = m.evaluate_patterns(m.decode(X))
++    for got, keys in ((b._f_cost(X), ("shortfall", "cost", "cv")), (b._f_margin(X), ("shortfall", "pbpr", "cv"))):
++        for g, k in zip(got, keys):
++            assert np.asarray(g).tobytes() == r[k].tobytes(), k
++
++
++# ---------------------------------------------------------------- 9.5 rebinding rule
++
++def test_rebinding_through_adapter_does_not_reach_model(monkeypatch):
++    """9.5 fact and rule 1: rebinding ``ssga.bwr_toy.power_iteration`` does not reach the model;
++    patching ``toybwr.model.power_iteration`` does (the one class sees it through both names)."""
++    m = b.ToyBWR(b.DATA_PATH)
++    t = m.cand_type[m.reference_pattern][None, :]
++    E0 = m.cand_E0[m.reference_pattern][None, :]
++    calls = []
++    real = toybwr.model.power_iteration
++
++    def counting(*a, **k):
++        calls.append(1)
++        return real(*a, **k)
++    monkeypatch.setattr(b, "power_iteration", counting)
++    m.haling_shape(t, E0, n_iter=2)
++    assert calls == [], "rebinding through ssga.bwr_toy reached the model"
++    monkeypatch.setattr(toybwr.model, "power_iteration", counting)
++    m.haling_shape(t, E0, n_iter=2)
++    assert calls, "patching toybwr.model did not reach the model"
++
++
++# ---------------------------------------------------------------- 9.6 pickling
++
++def test_pickle_round_trips():
++    """9.6: a ``ToyBWR`` instance, ``BWR_PROBLEMS["BWR-cost"]`` and (from M4.3) a ``ToyBWRInputError``
++    survive a pickle round trip; the class is recorded as ``toybwr.model.ToyBWR``; a v0-style reference
++    ``ssga.bwr_toy.ToyBWR`` still loads as the same class."""
++    m = b.ToyBWR(b.DATA_PATH)
++    blob = pickle.dumps(m)
++    assert b"toybwr.model" in blob
++    m2 = pickle.loads(blob)
++    assert type(m2) is toybwr.ToyBWR
++    pat = m.decode(np.random.default_rng(3).random((2, m.n_cand)))
++    assert m2.evaluate_patterns(pat)["L_efpd"].tobytes() == m.evaluate_patterns(pat)["L_efpd"].tobytes()
++    p = pickle.loads(pickle.dumps(b.BWR_PROBLEMS["BWR-cost"]))
++    assert p.func is b._f_cost and p.name == "BWR-cost"
++    X = np.random.default_rng(4).random((2, m.n_cand))
++    for g, w in zip(p.evaluate(X), b.BWR_PROBLEMS["BWR-cost"].evaluate(X)):
++        assert np.asarray(g).tobytes() == np.asarray(w).tobytes()
++    # A pickle made on v0 names the class as ssga.bwr_toy.ToyBWR; it must load as the same class.
++    v0_blob = pickle.dumps(m, protocol=2).replace(b"toybwr.model", b"ssga.bwr_toy")
++    assert type(pickle.loads(v0_blob)) is toybwr.ToyBWR
++    if hasattr(toybwr, "ToyBWRInputError"):
++        e = pickle.loads(pickle.dumps(toybwr.ToyBWRInputError("x")))
++        assert type(e) is toybwr.ToyBWRInputError and str(e) == "x"
++
++
++# ---------------------------------------------------------------- 9.7 command lines
++
++def _cli(module, args):
++    """Run ``python -m <module> <args>`` from the repository root; return (exit code, stdout bytes, stderr)."""
++    p = subprocess.run([sys.executable, "-m", module, *args], cwd=ROOT, env=_env(), capture_output=True,
++                       timeout=600)
++    return p.returncode, p.stdout, p.stderr.decode("utf-8", "replace")
++
++
++def _b0_cli():
++    """The B0 command-line text per data-file base name, or {} when the baseline file is absent."""
++    if not os.path.isfile(BASELINE_JSON):
++        return {}
++    with open(BASELINE_JSON, encoding="utf-8") as f:
++        meta = json_module.load(f)
++    return {rec["argv"][-1]: rec["stdout"] for rec in meta["cli"].values()}
++
++
++CLI_CASES = ([(f"{folder}/{name}", ["--random", "5", "--seed", "0", "--data", os.path.join(ROOT, folder, "data", name)])
++              for folder in ("ssga", "toybwr") for name in DATA_NAMES]
++             + [("no-data", ["--random", "5", "--seed", "0"])])
++
++
++@pytest.mark.parametrize("case, args", CLI_CASES, ids=[c for c, _ in CLI_CASES])
++def test_cli_equivalence(case, args):
++    """9.7 and 9.4 row ``main``/CLI: ``python -m ssga.bwr_toy`` and ``python -m toybwr`` give byte-identical
++    standard output, equal to the B0 text where B0 has it, the same error stream and exit code 0. (The
++    ``model:`` line arrives with the version stamp at M4.4; until then neither command prints one.)"""
++    rc1, out1, err1 = _cli("ssga.bwr_toy", args)
++    rc2, out2, err2 = _cli("toybwr", args)
++    assert rc1 == rc2 == 0, (err1[-800:], err2[-800:])
++    assert out1 == out2
++    assert [ln for ln in err1.splitlines() if ln.startswith(("model:", "error:"))] == \
++           [ln for ln in err2.splitlines() if ln.startswith(("model:", "error:"))]
++    name = os.path.basename(args[-1]) if "--data" in args else "bwr_toy_data.json"
++    b0 = _b0_cli()
++    if name in b0:
++        assert out1 == b0[name].encode("utf-8"), "differs from the B0 text"
++
++
++def test_cli_missing_data_file():
++    """9.7 and 9.4 row exception type names: a missing ``--data`` file gives the same ``error:`` line
++    (``error: FileNotFoundError: ...``), no standard output and exit code 2 from both commands."""
++    missing = os.path.join(ROOT, "no_such_dir", "missing.json")
++    rc1, out1, err1 = _cli("ssga.bwr_toy", ["--data", missing])
++    rc2, out2, err2 = _cli("toybwr", ["--data", missing])
++    assert rc1 == rc2 == 2
++    assert out1 == out2 == b""
++    e1 = [ln for ln in err1.splitlines() if ln.startswith("error:")]
++    e2 = [ln for ln in err2.splitlines() if ln.startswith("error:")]
++    assert e1 == e2 and len(e1) == 1 and e1[0].startswith("error: FileNotFoundError: ")
++
++
++@pytest.mark.parametrize("option, when", [("--version", "M4.4"), ("--reference", "M4 (1.0.0)")])
++def test_cli_new_options(option, when):
++    """9.7: ``--version`` and ``--reference`` give equal output, ``model:`` line and exit code through both."""
++    pytest.skip(f"{option} is a 1.0.0 option (SPEC-TECH-001 3.6); it arrives at {when}")
+diff --git a/tests/test_bwr_toy_data_copies.py b/tests/test_bwr_toy_data_copies.py
+new file mode 100644
+index 0000000..e3df935
+--- /dev/null
++++ b/tests/test_bwr_toy_data_copies.py
+@@ -0,0 +1,46 @@
++"""Guard of the data copies (SPEC-TECH-001 9.2, B-12.6, B-5.6).
++
++The canonical data files live in ``toybwr/data/``; ``ssga/data/`` holds byte-identical copies so that
++every frozen ``ssga/data/...`` path keeps working. This test fails, naming both files, on any byte
++difference. The hash check against ``RELEASED_DATA_SHA256`` arrives with ``toybwr/version.py`` at M4.4.
++"""
++import os
++import sys
++
++import pytest
++
++ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..")
++sys.path.insert(0, ROOT)
++import toybwr  # noqa: E402
++from ssga import bwr_toy as b  # noqa: E402
++
++NAMES = ("bwr_toy_data.json", "bwr_toy_data_560.json", "bwr_toy_data_764.json")
++#: Failure message of SPEC-TECH-001 9.2, word for word.
++MESSAGE = ("ssga/data/{name} differs from toybwr/data/{name} (the canonical file): copy toybwr/data/{name} "
++           "over ssga/data/{name}; data values change only with an approved version (SPEC-TECH-001 5.5)")
++
++
++@pytest.mark.parametrize("name", NAMES)
++def test_copy_is_byte_identical(name):
++    """SPEC-TECH-001 9.2 guard test: ``ssga/data/<name>`` and ``toybwr/data/<name>`` have equal bytes."""
++    ga = os.path.join(os.path.dirname(b.DATA_PATH), name)
++    model = os.path.join(os.path.dirname(toybwr.DATA_PATH), name)
++    with open(ga, "rb") as f1, open(model, "rb") as f2:
++        assert f1.read() == f2.read(), MESSAGE.format(name=name)
++
++
++def test_folders_hold_the_same_file_names():
++    """SPEC-TECH-001 9.2: both folders hold the three shipped file names (and the copies exist)."""
++    for folder in (os.path.dirname(b.DATA_PATH), os.path.dirname(toybwr.DATA_PATH)):
++        assert set(NAMES) <= set(os.listdir(folder)), folder
++
++
++def test_message_names_both_files():
++    """SPEC-TECH-001 9.2, B-12.6: the failure message names both files and the fix."""
++    msg = MESSAGE.format(name=NAMES[0])
++    assert "ssga/data/bwr_toy_data.json" in msg and "toybwr/data/bwr_toy_data.json" in msg
++
++
++def test_released_hashes():
++    """SPEC-TECH-001 9.2, from M4.4: each of the six files hashes to ``RELEASED_DATA_SHA256[name]``."""
++    pytest.skip("RELEASED_DATA_SHA256 arrives with toybwr/version.py at M4.4; not in the M3.5 prototype")
+diff --git a/tests/test_toybwr_suite.py b/tests/test_toybwr_suite.py
+new file mode 100644
+index 0000000..9f2541c
+--- /dev/null
++++ b/tests/test_toybwr_suite.py
+@@ -0,0 +1,23 @@
++"""Runs the model's own tests in a fresh process (SPEC-TECH-001 9.8 check 4, 10.2, B-5.1, B-12.3).
++
++``toybwr/tests`` must run where ``ssga`` has not been imported (its ``conftest.py`` blocks ``ssga``
++and stops if it is already imported). So this GA-side test starts ``python -m pytest -q toybwr/tests``
++in a subprocess from the repository root, asserts exit code 0, and shows the tail of the output on
++failure. This is how ``python -m pytest tests`` keeps running the whole suite.
++"""
++import os
++import subprocess
++import sys
++
++ROOT = os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."))
++
++
++def test_toybwr_suite_passes_in_own_process():
++    """SPEC-TECH-001 10.2 ``test_toybwr_suite.py``: the model suite passes in its own process."""
++    env = dict(os.environ)
++    for v in ("OMP_NUM_THREADS", "OPENBLAS_NUM_THREADS", "MKL_NUM_THREADS"):
++        env.setdefault(v, "1")   # one BLAS thread, as for the B0 baseline
++    p = subprocess.run([sys.executable, "-m", "pytest", "-q", "-p", "no:cacheprovider", "toybwr/tests"],
++                       cwd=ROOT, env=env, capture_output=True, text=True, timeout=1200)
++    tail = "\n".join((p.stdout + p.stderr).splitlines()[-40:])
++    assert p.returncode == 0, f"python -m pytest toybwr/tests exited {p.returncode}:\n{tail}"
+diff --git a/toybwr/__init__.py b/toybwr/__init__.py
+new file mode 100644
+index 0000000..dd4efb7
+--- /dev/null
++++ b/toybwr/__init__.py
+@@ -0,0 +1,26 @@
++"""``toybwr``: the toy BWR core model as its own package (AC-15, SPEC-TECH-001 2.1 and 9).
++
++The package imports nothing from any optimizer's code. Importing it builds no model, reads no data
++file and registers nothing (SPEC-TECH-001 3.8, 9.3).
++
++Public names (each is the object defined in ``toybwr.model`` or ``toybwr.cli``):
++
++* ``ToyBWR``: the model class; ``ToyBWR()`` loads ``DATA_PATH``.
++* ``DATA_PATH``: absolute path of the model's own 240-assembly data file, ``toybwr/data/``.
++* ``kinf_two_mode``, ``build_operator``, ``dominance_estimate``, ``power_iteration``,
++  ``solve_core``: the physics functions.
++* ``main``: the command line (``python -m toybwr``).
++
++The 1.0.0 names (``ToyBWRInputError``, ``core_data_path``, ``MODEL_VERSION``, ``__version__``,
++``RELEASED_DATA_SHA256``, ``data_sha256``) arrive with ``toybwr/checks.py`` and
++``toybwr/version.py`` at M4.3 and M4.4 (SPEC-TECH-001 9.3 item 3); this prototype does not have them.
++
++To change or instrument the model, patch the name where it is defined, ``toybwr.model.<name>``
++(SPEC-TECH-001 9.5).
++"""
++from .model import (DATA_PATH, ToyBWR, build_operator, dominance_estimate, kinf_two_mode,
++                    power_iteration, solve_core)
++from .cli import main
++
++__all__ = ["DATA_PATH", "ToyBWR", "kinf_two_mode", "build_operator", "dominance_estimate",
++           "power_iteration", "solve_core", "main"]
+diff --git a/toybwr/__main__.py b/toybwr/__main__.py
+new file mode 100644
+index 0000000..6999fb8
+--- /dev/null
++++ b/toybwr/__main__.py
+@@ -0,0 +1,6 @@
++"""Entry point of ``python -m toybwr``: runs ``toybwr.cli.main`` and exits with its status."""
++import sys
++
++from .cli import main
++
++sys.exit(main())
+diff --git a/toybwr/cli.py b/toybwr/cli.py
+new file mode 100644
+index 0000000..49c4c67
+--- /dev/null
++++ b/toybwr/cli.py
+@@ -0,0 +1,63 @@
++"""Command line of the toy BWR model: ``python -m toybwr`` (SPEC-TECH-001 3.6, 9.7).
++
++A caller's adapter may run the same function with its own default data file, so every command line
++built on it runs one parser and one piece of code. The body of ``main`` is the former module-level
++``main`` moved without change, except that the default ``--data`` and the program name are
++arguments (SPEC-TECH-001 9.7).
++"""
++import numpy as np
++
++from .model import DATA_PATH, ToyBWR
++
++
++def main(argv=None, *, default_data=None):
++    """Evaluate random-key vectors with the toy model and print one line per pattern.
++
++    Usage:  python -m toybwr [--data FILE.json] (--keys FILE.csv | --random N [--seed S])
++    FILE.csv holds one key vector per row (n_cand comma-separated values in [0, 1]).
++
++    Args:
++        argv: the argument list without the program name; None reads ``sys.argv[1:]``.
++        default_data: the data file used when ``--data`` is not given. None means
++            ``toybwr.DATA_PATH``, the model's own 240-assembly file; the adapter passes its own
++            frozen path.
++
++    Returns:
++        The process exit code: 0 on success, 2 when the data file or the keys cannot be used
++        (the message goes to standard error as ``error: <ExceptionType>: <message>``).
++
++    Raises:
++        SystemExit: from argparse, for unknown options or ``--help`` (as before the split).
++    """
++    import argparse
++    import sys
++    import warnings
++    warnings.filterwarnings("ignore", message="loadtxt: input contained no data")
++    # Usage text is not frozen (9.7). Under the model's own command line the program name is fixed;
++    # under the adapter argparse keeps taking it from sys.argv[0], as before the split.
++    prog = "python -m toybwr" if default_data is None else None
++    ap = argparse.ArgumentParser(prog=prog, description=main.__doc__.splitlines()[0])
++    ap.add_argument("--data", default=DATA_PATH if default_data is None else default_data)
++    ap.add_argument("--keys")
++    ap.add_argument("--random", type=int)
++    ap.add_argument("--seed", type=int, default=0)
++    a = ap.parse_args(argv)
++    try:
++        m = ToyBWR(a.data)
++        if a.keys:
++            X = np.loadtxt(a.keys, delimiter=",", ndmin=2)
++            if X.size == 0 or X.shape[1] != m.n_cand:
++                raise ValueError(f"each key row needs {m.n_cand} values; got shape {X.shape}")
++            if not np.all(np.isfinite(X)) or X.min() < 0 or X.max() > 1:
++                raise ValueError("keys must be finite numbers in [0, 1]")
++        else:
++            X = np.random.default_rng(a.seed).random((a.random or 5, m.n_cand))
++    except (OSError, ValueError, KeyError, TypeError) as e:
++        print(f"error: {type(e).__name__}: {e}", file=sys.stderr)
++        return 2
++    r = m.evaluate_patterns(m.decode(X))
++    print("pattern  L_EFPD  shortfall  n_fresh  cost_M$  PBPR    RPFmax   SDM     cv")
++    for i in range(len(X)):
++        print(f"{i:7d} {r['L_efpd'][i]:7.1f} {r['shortfall'][i]:9.1f} {r['n_fresh'][i]:8d} {r['cost'][i]:8.2f} "
++              f"{r['pbpr'][i]:7.3f} {r['rpf_max'][i]:7.3f} {r['sdm'][i]:7.4f} {r['cv'][i]:6.3f}")
++    return 0
+diff --git a/toybwr/data/bwr_toy_data.json b/toybwr/data/bwr_toy_data.json
+new file mode 100644
+index 0000000..9c90b08
+--- /dev/null
++++ b/toybwr/data/bwr_toy_data.json
+@@ -0,0 +1,610 @@
++{
++ "about": "Made-up toy BWR data, 240-assembly core (quarter core, mirror symmetry). Not a real plant. Units in keys. Hot lattice k-inf curves are roughly representative of 45% void, rods out; every fuel type carries gadolinium.",
++ "geometry": {
++  "quarter_row_lengths": [
++   9,
++   9,
++   8,
++   8,
++   7,
++   7,
++   6,
++   4,
++   2
++  ],
++  "node_width_cm": 15.24,
++  "control_cell": 2
++ },
++ "diffusion": {
++  "hot": {
++   "D_cm": 1.3,
++   "sigma_a_per_cm": 0.013,
++   "albedo": 0.85
++  },
++  "cold": {
++   "D_cm": 1.1,
++   "sigma_a_per_cm": 0.0156,
++   "albedo": 0.85
++  }
++ },
++ "fuel_types": {
++  "A": {
++   "label": "4.2 wt% U-235, 8 Gd rods",
++   "k0": 1.04,
++   "E_bo": 12.0,
++   "k_peak": 1.21,
++   "b": 0.009,
++   "cold_swing0": 0.03,
++   "cold_swing_slope": 0.0003,
++   "cost_Musd": 1.3
++  },
++  "B": {
++   "label": "3.6 wt% U-235, 5 Gd rods",
++   "k0": 1.07,
++   "E_bo": 9.0,
++   "k_peak": 1.17,
++   "b": 0.0095,
++   "cold_swing0": 0.03,
++   "cold_swing_slope": 0.0003,
++   "cost_Musd": 1.1
++  }
++ },
++ "cycle": {
++  "assembly_power_MWt": 4.6,
++  "assembly_mass_tHM": 0.18,
++  "dE_step_GWd_t": 2.5,
++  "n_steps": 7,
++  "k_target": 1.0,
++  "target_EFPD": 620.0,
++  "linear_slope_dk_per_GWd_t": 0.008
++ },
++ "limits": {
++  "bundle_power_limit_MWt": 9.0,
++  "SDM_min": 0.01,
++  "rod_worth_dk_inf": 0.16
++ },
++ "control": {
++  "enabled": true,
++  "mode": "ceiling",
++  "ceiling_width": 0.4,
++  "k_crit": 1.0,
++  "rod_worth_hot_dk_inf": 0.16,
++  "search_tol_dk": 0.0005,
++  "max_iter": 16,
++  "x_guess": 4.0,
++  "pc": true,
++  "rank_by": "haling"
++ },
++ "inventory": [
++  {
++   "type": "A",
++   "exposure": 0.0,
++   "batch": "fresh",
++   "id": 0
++  },
++  {
++   "type": "A",
++   "exposure": 0.0,
++   "batch": "fresh",
++   "id": 1
++  },
++  {
++   "type": "A",
++   "exposure": 0.0,
++   "batch": "fresh",
++   "id": 2
++  },
++  {
++   "type": "A",
++   "exposure": 0.0,
++   "batch": "fresh",
++   "id": 3
++  },
++  {
++   "type": "A",
++   "exposure": 0.0,
++   "batch": "fresh",
++   "id": 4
++  },
++  {
++   "type": "A",
++   "exposure": 0.0,
++   "batch": "fresh",
++   "id": 5
++  },
++  {
++   "type": "A",
++   "exposure": 0.0,
++   "batch": "fresh",
++   "id": 6
++  },
++  {
++   "type": "A",
++   "exposure": 0.0,
++   "batch": "fresh",
++   "id": 7
++  },
++  {
++   "type": "A",
++   "exposure": 0.0,
++   "batch": "fresh",
++   "id": 8
++  },
++  {
++   "type": "A",
++   "exposure": 0.0,
++   "batch": "fresh",
++   "id": 9
++  },
++  {
++   "type": "A",
++   "exposure": 0.0,
++   "batch": "fresh",
++   "id": 10
++  },
++  {
++   "type": "A",
++   "exposure": 0.0,
++   "batch": "fresh",
++   "id": 11
++  },
++  {
++   "type": "A",
++   "exposure": 0.0,
++   "batch": "fresh",
++   "id": 12
++  },
++  {
++   "type": "A",
++   "exposure": 0.0,
++   "batch": "fresh",
++   "id": 13
++  },
++  {
++   "type": "A",
++   "exposure": 0.0,
++   "batch": "fresh",
++   "id": 14
++  },
++  {
++   "type": "B",
++   "exposure": 0.0,
++   "batch": "fresh",
++   "id": 15
++  },
++  {
++   "type": "B",
++   "exposure": 0.0,
++   "batch": "fresh",
++   "id": 16
++  },
++  {
++   "type": "B",
++   "exposure": 0.0,
++   "batch": "fresh",
++   "id": 17
++  },
++  {
++   "type": "B",
++   "exposure": 0.0,
++   "batch": "fresh",
++   "id": 18
++  },
++  {
++   "type": "B",
++   "exposure": 0.0,
++   "batch": "fresh",
++   "id": 19
++  },
++  {
++   "type": "B",
++   "exposure": 0.0,
++   "batch": "fresh",
++   "id": 20
++  },
++  {
++   "type": "B",
++   "exposure": 0.0,
++   "batch": "fresh",
++   "id": 21
++  },
++  {
++   "type": "B",
++   "exposure": 0.0,
++   "batch": "fresh",
++   "id": 22
++  },
++  {
++   "type": "B",
++   "exposure": 0.0,
++   "batch": "fresh",
++   "id": 23
++  },
++  {
++   "type": "B",
++   "exposure": 0.0,
++   "batch": "fresh",
++   "id": 24
++  },
++  {
++   "type": "B",
++   "exposure": 0.0,
++   "batch": "fresh",
++   "id": 25
++  },
++  {
++   "type": "B",
++   "exposure": 0.0,
++   "batch": "fresh",
++   "id": 26
++  },
++  {
++   "type": "B",
++   "exposure": 0.0,
++   "batch": "fresh",
++   "id": 27
++  },
++  {
++   "type": "B",
++   "exposure": 0.0,
++   "batch": "fresh",
++   "id": 28
++  },
++  {
++   "type": "B",
++   "exposure": 0.0,
++   "batch": "fresh",
++   "id": 29
++  },
++  {
++   "type": "A",
++   "exposure": 15.17,
++   "batch": "once",
++   "id": 30
++  },
++  {
++   "type": "B",
++   "exposure": 15.46,
++   "batch": "once",
++   "id": 31
++  },
++  {
++   "type": "A",
++   "exposure": 15.63,
++   "batch": "once",
++   "id": 32
++  },
++  {
++   "type": "B",
++   "exposure": 15.8,
++   "batch": "once",
++   "id": 33
++  },
++  {
++   "type": "A",
++   "exposure": 15.81,
++   "batch": "once",
++   "id": 34
++  },
++  {
++   "type": "B",
++   "exposure": 16.09,
++   "batch": "once",
++   "id": 35
++  },
++  {
++   "type": "A",
++   "exposure": 16.1,
++   "batch": "once",
++   "id": 36
++  },
++  {
++   "type": "B",
++   "exposure": 16.1,
++   "batch": "once",
++   "id": 37
++  },
++  {
++   "type": "A",
++   "exposure": 16.23,
++   "batch": "once",
++   "id": 38
++  },
++  {
++   "type": "B",
++   "exposure": 16.53,
++   "batch": "once",
++   "id": 39
++  },
++  {
++   "type": "A",
++   "exposure": 16.55,
++   "batch": "once",
++   "id": 40
++  },
++  {
++   "type": "B",
++   "exposure": 17.08,
++   "batch": "once",
++   "id": 41
++  },
++  {
++   "type": "A",
++   "exposure": 17.31,
++   "batch": "once",
++   "id": 42
++  },
++  {
++   "type": "B",
++   "exposure": 17.39,
++   "batch": "once",
++   "id": 43
++  },
++  {
++   "type": "A",
++   "exposure": 17.45,
++   "batch": "once",
++   "id": 44
++  },
++  {
++   "type": "B",
++   "exposure": 17.5,
++   "batch": "once",
++   "id": 45
++  },
++  {
++   "type": "A",
++   "exposure": 17.77,
++   "batch": "once",
++   "id": 46
++  },
++  {
++   "type": "B",
++   "exposure": 17.81,
++   "batch": "once",
++   "id": 47
++  },
++  {
++   "type": "A",
++   "exposure": 17.91,
++   "batch": "once",
++   "id": 48
++  },
++  {
++   "type": "B",
++   "exposure": 18.01,
++   "batch": "once",
++   "id": 49
++  },
++  {
++   "type": "A",
++   "exposure": 18.14,
++   "batch": "once",
++   "id": 50
++  },
++  {
++   "type": "B",
++   "exposure": 18.34,
++   "batch": "once",
++   "id": 51
++  },
++  {
++   "type": "A",
++   "exposure": 18.73,
++   "batch": "once",
++   "id": 52
++  },
++  {
++   "type": "B",
++   "exposure": 18.81,
++   "batch": "once",
++   "id": 53
++  },
++  {
++   "type": "A",
++   "exposure": 31.01,
++   "batch": "twice",
++   "id": 54
++  },
++  {
++   "type": "B",
++   "exposure": 31.08,
++   "batch": "twice",
++   "id": 55
++  },
++  {
++   "type": "A",
++   "exposure": 31.23,
++   "batch": "twice",
++   "id": 56
++  },
++  {
++   "type": "B",
++   "exposure": 31.36,
++   "batch": "twice",
++   "id": 57
++  },
++  {
++   "type": "A",
++   "exposure": 31.39,
++   "batch": "twice",
++   "id": 58
++  },
++  {
++   "type": "B",
++   "exposure": 31.57,
++   "batch": "twice",
++   "id": 59
++  },
++  {
++   "type": "A",
++   "exposure": 31.84,
++   "batch": "twice",
++   "id": 60
++  },
++  {
++   "type": "B",
++   "exposure": 32.39,
++   "batch": "twice",
++   "id": 61
++  },
++  {
++   "type": "A",
++   "exposure": 32.61,
++   "batch": "twice",
++   "id": 62
++  },
++  {
++   "type": "B",
++   "exposure": 33.32,
++   "batch": "twice",
++   "id": 63
++  },
++  {
++   "type": "A",
++   "exposure": 33.62,
++   "batch": "twice",
++   "id": 64
++  },
++  {
++   "type": "B",
++   "exposure": 33.72,
++   "batch": "twice",
++   "id": 65
++  },
++  {
++   "type": "A",
++   "exposure": 33.83,
++   "batch": "twice",
++   "id": 66
++  },
++  {
++   "type": "B",
++   "exposure": 34.93,
++   "batch": "twice",
++   "id": 67
++  },
++  {
++   "type": "A",
++   "exposure": 35.16,
++   "batch": "twice",
++   "id": 68
++  },
++  {
++   "type": "B",
++   "exposure": 35.21,
++   "batch": "twice",
++   "id": 69
++  },
++  {
++   "type": "A",
++   "exposure": 35.25,
++   "batch": "twice",
++   "id": 70
++  },
++  {
++   "type": "B",
++   "exposure": 35.8,
++   "batch": "twice",
++   "id": 71
++  },
++  {
++   "type": "A",
++   "exposure": 35.86,
++   "batch": "twice",
++   "id": 72
++  },
++  {
++   "type": "B",
++   "exposure": 36.03,
++   "batch": "twice",
++   "id": 73
++  },
++  {
++   "type": "A",
++   "exposure": 36.13,
++   "batch": "twice",
++   "id": 74
++  },
++  {
++   "type": "B",
++   "exposure": 36.27,
++   "batch": "twice",
++   "id": 75
++  },
++  {
++   "type": "A",
++   "exposure": 36.32,
++   "batch": "twice",
++   "id": 76
++  },
++  {
++   "type": "B",
++   "exposure": 36.72,
++   "batch": "twice",
++   "id": 77
++  }
++ ],
++ "reference_pattern": [
++  53,
++  0,
++  51,
++  2,
++  46,
++  5,
++  38,
++  11,
++  59,
++  15,
++  52,
++  16,
++  48,
++  19,
++  41,
++  23,
++  32,
++  55,
++  50,
++  1,
++  49,
++  3,
++  43,
++  7,
++  34,
++  65,
++  17,
++  47,
++  18,
++  44,
++  21,
++  36,
++  25,
++  61,
++  45,
++  4,
++  42,
++  6,
++  39,
++  9,
++  64,
++  20,
++  40,
++  22,
++  37,
++  24,
++  30,
++  58,
++  35,
++  8,
++  33,
++  10,
++  63,
++  57,
++  26,
++  31,
++  62,
++  60,
++  56,
++  54
++ ]
++}
+\ No newline at end of file
+diff --git a/toybwr/data/bwr_toy_data_560.json b/toybwr/data/bwr_toy_data_560.json
+new file mode 100644
+index 0000000..36e74f6
+--- /dev/null
++++ b/toybwr/data/bwr_toy_data_560.json
+@@ -0,0 +1,1318 @@
++{
++ "about": "Made-up toy BWR data, 560-assembly core (quarter core, mirror symmetry). Not a real plant. Units in keys. Hot lattice k-inf curves are roughly representative of 45% void, rods out; every fuel type carries gadolinium.",
++ "geometry": {
++  "quarter_row_lengths": [
++   13,
++   13,
++   13,
++   13,
++   13,
++   12,
++   12,
++   11,
++   10,
++   10,
++   8,
++   7,
++   5
++  ],
++  "node_width_cm": 15.24,
++  "control_cell": 2
++ },
++ "diffusion": {
++  "hot": {
++   "D_cm": 1.3,
++   "sigma_a_per_cm": 0.013,
++   "albedo": 0.85
++  },
++  "cold": {
++   "D_cm": 1.1,
++   "sigma_a_per_cm": 0.0156,
++   "albedo": 0.85
++  }
++ },
++ "fuel_types": {
++  "A": {
++   "label": "4.2 wt% U-235, 8 Gd rods",
++   "k0": 1.04,
++   "E_bo": 12.0,
++   "k_peak": 1.21,
++   "b": 0.009,
++   "cold_swing0": 0.03,
++   "cold_swing_slope": 0.0003,
++   "cost_Musd": 1.3
++  },
++  "B": {
++   "label": "3.6 wt% U-235, 5 Gd rods",
++   "k0": 1.07,
++   "E_bo": 9.0,
++   "k_peak": 1.17,
++   "b": 0.0095,
++   "cold_swing0": 0.03,
++   "cold_swing_slope": 0.0003,
++   "cost_Musd": 1.1
++  }
++ },
++ "cycle": {
++  "assembly_power_MWt": 4.6,
++  "assembly_mass_tHM": 0.18,
++  "dE_step_GWd_t": 2.5,
++  "n_steps": 7,
++  "k_target": 1.0,
++  "target_EFPD": 620.0,
++  "linear_slope_dk_per_GWd_t": 0.008
++ },
++ "limits": {
++  "bundle_power_limit_MWt": 9.0,
++  "SDM_min": 0.01,
++  "rod_worth_dk_inf": 0.16
++ },
++ "control": {
++  "enabled": true,
++  "mode": "ceiling",
++  "ceiling_width": 0.4,
++  "k_crit": 1.0,
++  "rod_worth_hot_dk_inf": 0.16,
++  "search_tol_dk": 0.0005,
++  "max_iter": 16,
++  "x_guess": 4.0,
++  "pc": true,
++  "rank_by": "haling"
++ },
++ "inventory": [
++  {
++   "type": "A",
++   "exposure": 0.0,
++   "batch": "fresh",
++   "id": 0
++  },
++  {
++   "type": "A",
++   "exposure": 0.0,
++   "batch": "fresh",
++   "id": 1
++  },
++  {
++   "type": "A",
++   "exposure": 0.0,
++   "batch": "fresh",
++   "id": 2
++  },
++  {
++   "type": "A",
++   "exposure": 0.0,
++   "batch": "fresh",
++   "id": 3
++  },
++  {
++   "type": "A",
++   "exposure": 0.0,
++   "batch": "fresh",
++   "id": 4
++  },
++  {
++   "type": "A",
++   "exposure": 0.0,
++   "batch": "fresh",
++   "id": 5
++  },
++  {
++   "type": "A",
++   "exposure": 0.0,
++   "batch": "fresh",
++   "id": 6
++  },
++  {
++   "type": "A",
++   "exposure": 0.0,
++   "batch": "fresh",
++   "id": 7
++  },
++  {
++   "type": "A",
++   "exposure": 0.0,
++   "batch": "fresh",
++   "id": 8
++  },
++  {
++   "type": "A",
++   "exposure": 0.0,
++   "batch": "fresh",
++   "id": 9
++  },
++  {
++   "type": "A",
++   "exposure": 0.0,
++   "batch": "fresh",
++   "id": 10
++  },
++  {
++   "type": "A",
++   "exposure": 0.0,
++   "batch": "fresh",
++   "id": 11
++  },
++  {
++   "type": "A",
++   "exposure": 0.0,
++   "batch": "fresh",
++   "id": 12
++  },
++  {
++   "type": "A",
++   "exposure": 0.0,
++   "batch": "fresh",
++   "id": 13
++  },
++  {
++   "type": "A",
++   "exposure": 0.0,
++   "batch": "fresh",
++   "id": 14
++  },
++  {
++   "type": "A",
++   "exposure": 0.0,
++   "batch": "fresh",
++   "id": 15
++  },
++  {
++   "type": "A",
++   "exposure": 0.0,
++   "batch": "fresh",
++   "id": 16
++  },
++  {
++   "type": "A",
++   "exposure": 0.0,
++   "batch": "fresh",
++   "id": 17
++  },
++  {
++   "type": "A",
++   "exposure": 0.0,
++   "batch": "fresh",
++   "id": 18
++  },
++  {
++   "type": "A",
++   "exposure": 0.0,
++   "batch": "fresh",
++   "id": 19
++  },
++  {
++   "type": "A",
++   "exposure": 0.0,
++   "batch": "fresh",
++   "id": 20
++  },
++  {
++   "type": "A",
++   "exposure": 0.0,
++   "batch": "fresh",
++   "id": 21
++  },
++  {
++   "type": "A",
++   "exposure": 0.0,
++   "batch": "fresh",
++   "id": 22
++  },
++  {
++   "type": "A",
++   "exposure": 0.0,
++   "batch": "fresh",
++   "id": 23
++  },
++  {
++   "type": "A",
++   "exposure": 0.0,
++   "batch": "fresh",
++   "id": 24
++  },
++  {
++   "type": "A",
++   "exposure": 0.0,
++   "batch": "fresh",
++   "id": 25
++  },
++  {
++   "type": "A",
++   "exposure": 0.0,
++   "batch": "fresh",
++   "id": 26
++  },
++  {
++   "type": "A",
++   "exposure": 0.0,
++   "batch": "fresh",
++   "id": 27
++  },
++  {
++   "type": "A",
++   "exposure": 0.0,
++   "batch": "fresh",
++   "id": 28
++  },
++  {
++   "type": "A",
++   "exposure": 0.0,
++   "batch": "fresh",
++   "id": 29
++  },
++  {
++   "type": "A",
++   "exposure": 0.0,
++   "batch": "fresh",
++   "id": 30
++  },
++  {
++   "type": "A",
++   "exposure": 0.0,
++   "batch": "fresh",
++   "id": 31
++  },
++  {
++   "type": "A",
++   "exposure": 0.0,
++   "batch": "fresh",
++   "id": 32
++  },
++  {
++   "type": "A",
++   "exposure": 0.0,
++   "batch": "fresh",
++   "id": 33
++  },
++  {
++   "type": "A",
++   "exposure": 0.0,
++   "batch": "fresh",
++   "id": 34
++  },
++  {
++   "type": "B",
++   "exposure": 0.0,
++   "batch": "fresh",
++   "id": 35
++  },
++  {
++   "type": "B",
++   "exposure": 0.0,
++   "batch": "fresh",
++   "id": 36
++  },
++  {
++   "type": "B",
++   "exposure": 0.0,
++   "batch": "fresh",
++   "id": 37
++  },
++  {
++   "type": "B",
++   "exposure": 0.0,
++   "batch": "fresh",
++   "id": 38
++  },
++  {
++   "type": "B",
++   "exposure": 0.0,
++   "batch": "fresh",
++   "id": 39
++  },
++  {
++   "type": "B",
++   "exposure": 0.0,
++   "batch": "fresh",
++   "id": 40
++  },
++  {
++   "type": "B",
++   "exposure": 0.0,
++   "batch": "fresh",
++   "id": 41
++  },
++  {
++   "type": "B",
++   "exposure": 0.0,
++   "batch": "fresh",
++   "id": 42
++  },
++  {
++   "type": "B",
++   "exposure": 0.0,
++   "batch": "fresh",
++   "id": 43
++  },
++  {
++   "type": "B",
++   "exposure": 0.0,
++   "batch": "fresh",
++   "id": 44
++  },
++  {
++   "type": "B",
++   "exposure": 0.0,
++   "batch": "fresh",
++   "id": 45
++  },
++  {
++   "type": "B",
++   "exposure": 0.0,
++   "batch": "fresh",
++   "id": 46
++  },
++  {
++   "type": "B",
++   "exposure": 0.0,
++   "batch": "fresh",
++   "id": 47
++  },
++  {
++   "type": "B",
++   "exposure": 0.0,
++   "batch": "fresh",
++   "id": 48
++  },
++  {
++   "type": "B",
++   "exposure": 0.0,
++   "batch": "fresh",
++   "id": 49
++  },
++  {
++   "type": "B",
++   "exposure": 0.0,
++   "batch": "fresh",
++   "id": 50
++  },
++  {
++   "type": "B",
++   "exposure": 0.0,
++   "batch": "fresh",
++   "id": 51
++  },
++  {
++   "type": "B",
++   "exposure": 0.0,
++   "batch": "fresh",
++   "id": 52
++  },
++  {
++   "type": "B",
++   "exposure": 0.0,
++   "batch": "fresh",
++   "id": 53
++  },
++  {
++   "type": "B",
++   "exposure": 0.0,
++   "batch": "fresh",
++   "id": 54
++  },
++  {
++   "type": "B",
++   "exposure": 0.0,
++   "batch": "fresh",
++   "id": 55
++  },
++  {
++   "type": "B",
++   "exposure": 0.0,
++   "batch": "fresh",
++   "id": 56
++  },
++  {
++   "type": "B",
++   "exposure": 0.0,
++   "batch": "fresh",
++   "id": 57
++  },
++  {
++   "type": "B",
++   "exposure": 0.0,
++   "batch": "fresh",
++   "id": 58
++  },
++  {
++   "type": "B",
++   "exposure": 0.0,
++   "batch": "fresh",
++   "id": 59
++  },
++  {
++   "type": "B",
++   "exposure": 0.0,
++   "batch": "fresh",
++   "id": 60
++  },
++  {
++   "type": "B",
++   "exposure": 0.0,
++   "batch": "fresh",
++   "id": 61
++  },
++  {
++   "type": "B",
++   "exposure": 0.0,
++   "batch": "fresh",
++   "id": 62
++  },
++  {
++   "type": "B",
++   "exposure": 0.0,
++   "batch": "fresh",
++   "id": 63
++  },
++  {
++   "type": "B",
++   "exposure": 0.0,
++   "batch": "fresh",
++   "id": 64
++  },
++  {
++   "type": "B",
++   "exposure": 0.0,
++   "batch": "fresh",
++   "id": 65
++  },
++  {
++   "type": "B",
++   "exposure": 0.0,
++   "batch": "fresh",
++   "id": 66
++  },
++  {
++   "type": "B",
++   "exposure": 0.0,
++   "batch": "fresh",
++   "id": 67
++  },
++  {
++   "type": "B",
++   "exposure": 0.0,
++   "batch": "fresh",
++   "id": 68
++  },
++  {
++   "type": "B",
++   "exposure": 0.0,
++   "batch": "fresh",
++   "id": 69
++  },
++  {
++   "type": "A",
++   "exposure": 15.02,
++   "batch": "once",
++   "id": 70
++  },
++  {
++   "type": "B",
++   "exposure": 15.02,
++   "batch": "once",
++   "id": 71
++  },
++  {
++   "type": "A",
++   "exposure": 15.05,
++   "batch": "once",
++   "id": 72
++  },
++  {
++   "type": "B",
++   "exposure": 15.24,
++   "batch": "once",
++   "id": 73
++  },
++  {
++   "type": "A",
++   "exposure": 15.32,
++   "batch": "once",
++   "id": 74
++  },
++  {
++   "type": "B",
++   "exposure": 15.35,
++   "batch": "once",
++   "id": 75
++  },
++  {
++   "type": "A",
++   "exposure": 15.41,
++   "batch": "once",
++   "id": 76
++  },
++  {
++   "type": "B",
++   "exposure": 15.56,
++   "batch": "once",
++   "id": 77
++  },
++  {
++   "type": "A",
++   "exposure": 15.83,
++   "batch": "once",
++   "id": 78
++  },
++  {
++   "type": "B",
++   "exposure": 15.92,
++   "batch": "once",
++   "id": 79
++  },
++  {
++   "type": "A",
++   "exposure": 15.97,
++   "batch": "once",
++   "id": 80
++  },
++  {
++   "type": "B",
++   "exposure": 16.19,
++   "batch": "once",
++   "id": 81
++  },
++  {
++   "type": "A",
++   "exposure": 16.23,
++   "batch": "once",
++   "id": 82
++  },
++  {
++   "type": "B",
++   "exposure": 16.24,
++   "batch": "once",
++   "id": 83
++  },
++  {
++   "type": "A",
++   "exposure": 16.32,
++   "batch": "once",
++   "id": 84
++  },
++  {
++   "type": "B",
++   "exposure": 16.35,
++   "batch": "once",
++   "id": 85
++  },
++  {
++   "type": "A",
++   "exposure": 16.38,
++   "batch": "once",
++   "id": 86
++  },
++  {
++   "type": "B",
++   "exposure": 16.4,
++   "batch": "once",
++   "id": 87
++  },
++  {
++   "type": "A",
++   "exposure": 16.53,
++   "batch": "once",
++   "id": 88
++  },
++  {
++   "type": "B",
++   "exposure": 16.56,
++   "batch": "once",
++   "id": 89
++  },
++  {
++   "type": "A",
++   "exposure": 16.63,
++   "batch": "once",
++   "id": 90
++  },
++  {
++   "type": "B",
++   "exposure": 16.64,
++   "batch": "once",
++   "id": 91
++  },
++  {
++   "type": "A",
++   "exposure": 16.68,
++   "batch": "once",
++   "id": 92
++  },
++  {
++   "type": "B",
++   "exposure": 16.82,
++   "batch": "once",
++   "id": 93
++  },
++  {
++   "type": "A",
++   "exposure": 16.84,
++   "batch": "once",
++   "id": 94
++  },
++  {
++   "type": "B",
++   "exposure": 17.03,
++   "batch": "once",
++   "id": 95
++  },
++  {
++   "type": "A",
++   "exposure": 17.07,
++   "batch": "once",
++   "id": 96
++  },
++  {
++   "type": "B",
++   "exposure": 17.08,
++   "batch": "once",
++   "id": 97
++  },
++  {
++   "type": "A",
++   "exposure": 17.13,
++   "batch": "once",
++   "id": 98
++  },
++  {
++   "type": "B",
++   "exposure": 17.14,
++   "batch": "once",
++   "id": 99
++  },
++  {
++   "type": "A",
++   "exposure": 17.19,
++   "batch": "once",
++   "id": 100
++  },
++  {
++   "type": "B",
++   "exposure": 17.29,
++   "batch": "once",
++   "id": 101
++  },
++  {
++   "type": "A",
++   "exposure": 17.33,
++   "batch": "once",
++   "id": 102
++  },
++  {
++   "type": "B",
++   "exposure": 17.39,
++   "batch": "once",
++   "id": 103
++  },
++  {
++   "type": "A",
++   "exposure": 17.5,
++   "batch": "once",
++   "id": 104
++  },
++  {
++   "type": "B",
++   "exposure": 17.58,
++   "batch": "once",
++   "id": 105
++  },
++  {
++   "type": "A",
++   "exposure": 17.7,
++   "batch": "once",
++   "id": 106
++  },
++  {
++   "type": "B",
++   "exposure": 17.73,
++   "batch": "once",
++   "id": 107
++  },
++  {
++   "type": "A",
++   "exposure": 17.92,
++   "batch": "once",
++   "id": 108
++  },
++  {
++   "type": "B",
++   "exposure": 18.04,
++   "batch": "once",
++   "id": 109
++  },
++  {
++   "type": "A",
++   "exposure": 18.08,
++   "batch": "once",
++   "id": 110
++  },
++  {
++   "type": "B",
++   "exposure": 18.14,
++   "batch": "once",
++   "id": 111
++  },
++  {
++   "type": "A",
++   "exposure": 18.39,
++   "batch": "once",
++   "id": 112
++  },
++  {
++   "type": "B",
++   "exposure": 18.39,
++   "batch": "once",
++   "id": 113
++  },
++  {
++   "type": "A",
++   "exposure": 18.43,
++   "batch": "once",
++   "id": 114
++  },
++  {
++   "type": "B",
++   "exposure": 18.45,
++   "batch": "once",
++   "id": 115
++  },
++  {
++   "type": "A",
++   "exposure": 18.52,
++   "batch": "once",
++   "id": 116
++  },
++  {
++   "type": "B",
++   "exposure": 18.54,
++   "batch": "once",
++   "id": 117
++  },
++  {
++   "type": "A",
++   "exposure": 18.57,
++   "batch": "once",
++   "id": 118
++  },
++  {
++   "type": "B",
++   "exposure": 18.57,
++   "batch": "once",
++   "id": 119
++  },
++  {
++   "type": "A",
++   "exposure": 18.63,
++   "batch": "once",
++   "id": 120
++  },
++  {
++   "type": "B",
++   "exposure": 18.66,
++   "batch": "once",
++   "id": 121
++  },
++  {
++   "type": "A",
++   "exposure": 18.69,
++   "batch": "once",
++   "id": 122
++  },
++  {
++   "type": "B",
++   "exposure": 18.81,
++   "batch": "once",
++   "id": 123
++  },
++  {
++   "type": "A",
++   "exposure": 18.93,
++   "batch": "once",
++   "id": 124
++  },
++  {
++   "type": "B",
++   "exposure": 18.99,
++   "batch": "once",
++   "id": 125
++  },
++  {
++   "type": "A",
++   "exposure": 31.01,
++   "batch": "twice",
++   "id": 126
++  },
++  {
++   "type": "B",
++   "exposure": 31.08,
++   "batch": "twice",
++   "id": 127
++  },
++  {
++   "type": "A",
++   "exposure": 31.12,
++   "batch": "twice",
++   "id": 128
++  },
++  {
++   "type": "B",
++   "exposure": 31.16,
++   "batch": "twice",
++   "id": 129
++  },
++  {
++   "type": "A",
++   "exposure": 31.2,
++   "batch": "twice",
++   "id": 130
++  },
++  {
++   "type": "B",
++   "exposure": 31.29,
++   "batch": "twice",
++   "id": 131
++  },
++  {
++   "type": "A",
++   "exposure": 31.54,
++   "batch": "twice",
++   "id": 132
++  },
++  {
++   "type": "B",
++   "exposure": 31.63,
++   "batch": "twice",
++   "id": 133
++  },
++  {
++   "type": "A",
++   "exposure": 31.65,
++   "batch": "twice",
++   "id": 134
++  },
++  {
++   "type": "B",
++   "exposure": 31.68,
++   "batch": "twice",
++   "id": 135
++  },
++  {
++   "type": "A",
++   "exposure": 31.87,
++   "batch": "twice",
++   "id": 136
++  },
++  {
++   "type": "B",
++   "exposure": 32.03,
++   "batch": "twice",
++   "id": 137
++  },
++  {
++   "type": "A",
++   "exposure": 32.11,
++   "batch": "twice",
++   "id": 138
++  },
++  {
++   "type": "B",
++   "exposure": 32.2,
++   "batch": "twice",
++   "id": 139
++  },
++  {
++   "type": "A",
++   "exposure": 32.26,
++   "batch": "twice",
++   "id": 140
++  },
++  {
++   "type": "B",
++   "exposure": 32.29,
++   "batch": "twice",
++   "id": 141
++  },
++  {
++   "type": "A",
++   "exposure": 32.4,
++   "batch": "twice",
++   "id": 142
++  },
++  {
++   "type": "B",
++   "exposure": 32.48,
++   "batch": "twice",
++   "id": 143
++  },
++  {
++   "type": "A",
++   "exposure": 32.64,
++   "batch": "twice",
++   "id": 144
++  },
++  {
++   "type": "B",
++   "exposure": 32.89,
++   "batch": "twice",
++   "id": 145
++  },
++  {
++   "type": "A",
++   "exposure": 33.01,
++   "batch": "twice",
++   "id": 146
++  },
++  {
++   "type": "B",
++   "exposure": 33.19,
++   "batch": "twice",
++   "id": 147
++  },
++  {
++   "type": "A",
++   "exposure": 33.45,
++   "batch": "twice",
++   "id": 148
++  },
++  {
++   "type": "B",
++   "exposure": 33.55,
++   "batch": "twice",
++   "id": 149
++  },
++  {
++   "type": "A",
++   "exposure": 33.65,
++   "batch": "twice",
++   "id": 150
++  },
++  {
++   "type": "B",
++   "exposure": 33.69,
++   "batch": "twice",
++   "id": 151
++  },
++  {
++   "type": "A",
++   "exposure": 33.86,
++   "batch": "twice",
++   "id": 152
++  },
++  {
++   "type": "B",
++   "exposure": 33.98,
++   "batch": "twice",
++   "id": 153
++  },
++  {
++   "type": "A",
++   "exposure": 34.01,
++   "batch": "twice",
++   "id": 154
++  },
++  {
++   "type": "B",
++   "exposure": 34.19,
++   "batch": "twice",
++   "id": 155
++  },
++  {
++   "type": "A",
++   "exposure": 34.69,
++   "batch": "twice",
++   "id": 156
++  },
++  {
++   "type": "B",
++   "exposure": 34.71,
++   "batch": "twice",
++   "id": 157
++  },
++  {
++   "type": "A",
++   "exposure": 34.84,
++   "batch": "twice",
++   "id": 158
++  },
++  {
++   "type": "B",
++   "exposure": 34.92,
++   "batch": "twice",
++   "id": 159
++  },
++  {
++   "type": "A",
++   "exposure": 34.93,
++   "batch": "twice",
++   "id": 160
++  },
++  {
++   "type": "B",
++   "exposure": 34.96,
++   "batch": "twice",
++   "id": 161
++  },
++  {
++   "type": "A",
++   "exposure": 35.01,
++   "batch": "twice",
++   "id": 162
++  },
++  {
++   "type": "B",
++   "exposure": 35.16,
++   "batch": "twice",
++   "id": 163
++  },
++  {
++   "type": "A",
++   "exposure": 35.16,
++   "batch": "twice",
++   "id": 164
++  },
++  {
++   "type": "B",
++   "exposure": 35.23,
++   "batch": "twice",
++   "id": 165
++  },
++  {
++   "type": "A",
++   "exposure": 35.39,
++   "batch": "twice",
++   "id": 166
++  },
++  {
++   "type": "B",
++   "exposure": 35.39,
++   "batch": "twice",
++   "id": 167
++  },
++  {
++   "type": "A",
++   "exposure": 35.47,
++   "batch": "twice",
++   "id": 168
++  },
++  {
++   "type": "B",
++   "exposure": 35.53,
++   "batch": "twice",
++   "id": 169
++  },
++  {
++   "type": "A",
++   "exposure": 35.68,
++   "batch": "twice",
++   "id": 170
++  },
++  {
++   "type": "B",
++   "exposure": 35.74,
++   "batch": "twice",
++   "id": 171
++  },
++  {
++   "type": "A",
++   "exposure": 36.01,
++   "batch": "twice",
++   "id": 172
++  },
++  {
++   "type": "B",
++   "exposure": 36.1,
++   "batch": "twice",
++   "id": 173
++  },
++  {
++   "type": "A",
++   "exposure": 36.1,
++   "batch": "twice",
++   "id": 174
++  },
++  {
++   "type": "B",
++   "exposure": 36.53,
++   "batch": "twice",
++   "id": 175
++  },
++  {
++   "type": "A",
++   "exposure": 36.56,
++   "batch": "twice",
++   "id": 176
++  },
++  {
++   "type": "B",
++   "exposure": 36.77,
++   "batch": "twice",
++   "id": 177
++  },
++  {
++   "type": "A",
++   "exposure": 36.85,
++   "batch": "twice",
++   "id": 178
++  },
++  {
++   "type": "B",
++   "exposure": 36.86,
++   "batch": "twice",
++   "id": 179
++  },
++  {
++   "type": "A",
++   "exposure": 36.92,
++   "batch": "twice",
++   "id": 180
++  },
++  {
++   "type": "B",
++   "exposure": 36.95,
++   "batch": "twice",
++   "id": 181
++  }
++ ],
++ "reference_pattern": [
++  125,
++  0,
++  123,
++  2,
++  119,
++  5,
++  110,
++  11,
++  97,
++  17,
++  84,
++  25,
++  144,
++  35,
++  124,
++  36,
++  120,
++  39,
++  112,
++  43,
++  104,
++  49,
++  90,
++  57,
++  73,
++  142,
++  122,
++  1,
++  121,
++  3,
++  115,
++  7,
++  106,
++  12,
++  95,
++  18,
++  79,
++  27,
++  140,
++  37,
++  118,
++  38,
++  116,
++  41,
++  109,
++  45,
++  99,
++  51,
++  86,
++  58,
++  153,
++  132,
++  117,
++  4,
++  114,
++  6,
++  111,
++  9,
++  101,
++  15,
++  89,
++  21,
++  75,
++  148,
++  128,
++  40,
++  113,
++  42,
++  108,
++  44,
++  102,
++  48,
++  92,
++  55,
++  77,
++  71,
++  139,
++  107,
++  8,
++  105,
++  10,
++  100,
++  13,
++  93,
++  19,
++  81,
++  26,
++  147,
++  130,
++  46,
++  103,
++  47,
++  98,
++  50,
++  91,
++  54,
++  82,
++  59,
++  150,
++  134,
++  96,
++  14,
++  94,
++  16,
++  88,
++  20,
++  80,
++  24,
++  152,
++  138,
++  52,
++  87,
++  53,
++  85,
++  56,
++  76,
++  60,
++  149,
++  137,
++  126,
++  83,
++  22,
++  78,
++  23,
++  74,
++  70,
++  146,
++  133,
++  61,
++  72,
++  62,
++  151,
++  145,
++  136,
++  129,
++  143,
++  141,
++  135,
++  131,
++  127
++ ]
++}
+\ No newline at end of file
+diff --git a/toybwr/data/bwr_toy_data_764.json b/toybwr/data/bwr_toy_data_764.json
+new file mode 100644
+index 0000000..f7d9eb1
+--- /dev/null
++++ b/toybwr/data/bwr_toy_data_764.json
+@@ -0,0 +1,1762 @@
++{
++ "about": "Made-up toy BWR data, 764-assembly core (quarter core, mirror symmetry). Not a real plant. Units in keys. Hot lattice k-inf curves are roughly representative of 45% void, rods out; every fuel type carries gadolinium.",
++ "geometry": {
++  "quarter_row_lengths": [
++   16,
++   16,
++   15,
++   15,
++   15,
++   15,
++   14,
++   14,
++   13,
++   12,
++   11,
++   10,
++   9,
++   8,
++   6,
++   2
++  ],
++  "node_width_cm": 15.24,
++  "control_cell": 2
++ },
++ "diffusion": {
++  "hot": {
++   "D_cm": 1.3,
++   "sigma_a_per_cm": 0.013,
++   "albedo": 0.85
++  },
++  "cold": {
++   "D_cm": 1.1,
++   "sigma_a_per_cm": 0.0156,
++   "albedo": 0.85
++  }
++ },
++ "fuel_types": {
++  "A": {
++   "label": "4.2 wt% U-235, 8 Gd rods",
++   "k0": 1.04,
++   "E_bo": 12.0,
++   "k_peak": 1.21,
++   "b": 0.009,
++   "cold_swing0": 0.03,
++   "cold_swing_slope": 0.0003,
++   "cost_Musd": 1.3
++  },
++  "B": {
++   "label": "3.6 wt% U-235, 5 Gd rods",
++   "k0": 1.07,
++   "E_bo": 9.0,
++   "k_peak": 1.17,
++   "b": 0.0095,
++   "cold_swing0": 0.03,
++   "cold_swing_slope": 0.0003,
++   "cost_Musd": 1.1
++  }
++ },
++ "cycle": {
++  "assembly_power_MWt": 4.6,
++  "assembly_mass_tHM": 0.18,
++  "dE_step_GWd_t": 2.5,
++  "n_steps": 7,
++  "k_target": 1.0,
++  "target_EFPD": 620.0,
++  "linear_slope_dk_per_GWd_t": 0.008
++ },
++ "limits": {
++  "bundle_power_limit_MWt": 9.0,
++  "SDM_min": 0.01,
++  "rod_worth_dk_inf": 0.16
++ },
++ "control": {
++  "enabled": true,
++  "mode": "ceiling",
++  "ceiling_width": 0.4,
++  "k_crit": 1.0,
++  "rod_worth_hot_dk_inf": 0.16,
++  "search_tol_dk": 0.0005,
++  "max_iter": 16,
++  "x_guess": 4.0,
++  "pc": true,
++  "rank_by": "haling"
++ },
++ "inventory": [
++  {
++   "type": "A",
++   "exposure": 0.0,
++   "batch": "fresh",
++   "id": 0
++  },
++  {
++   "type": "A",
++   "exposure": 0.0,
++   "batch": "fresh",
++   "id": 1
++  },
++  {
++   "type": "A",
++   "exposure": 0.0,
++   "batch": "fresh",
++   "id": 2
++  },
++  {
++   "type": "A",
++   "exposure": 0.0,
++   "batch": "fresh",
++   "id": 3
++  },
++  {
++   "type": "A",
++   "exposure": 0.0,
++   "batch": "fresh",
++   "id": 4
++  },
++  {
++   "type": "A",
++   "exposure": 0.0,
++   "batch": "fresh",
++   "id": 5
++  },
++  {
++   "type": "A",
++   "exposure": 0.0,
++   "batch": "fresh",
++   "id": 6
++  },
++  {
++   "type": "A",
++   "exposure": 0.0,
++   "batch": "fresh",
++   "id": 7
++  },
++  {
++   "type": "A",
++   "exposure": 0.0,
++   "batch": "fresh",
++   "id": 8
++  },
++  {
++   "type": "A",
++   "exposure": 0.0,
++   "batch": "fresh",
++   "id": 9
++  },
++  {
++   "type": "A",
++   "exposure": 0.0,
++   "batch": "fresh",
++   "id": 10
++  },
++  {
++   "type": "A",
++   "exposure": 0.0,
++   "batch": "fresh",
++   "id": 11
++  },
++  {
++   "type": "A",
++   "exposure": 0.0,
++   "batch": "fresh",
++   "id": 12
++  },
++  {
++   "type": "A",
++   "exposure": 0.0,
++   "batch": "fresh",
++   "id": 13
++  },
++  {
++   "type": "A",
++   "exposure": 0.0,
++   "batch": "fresh",
++   "id": 14
++  },
++  {
++   "type": "A",
++   "exposure": 0.0,
++   "batch": "fresh",
++   "id": 15
++  },
++  {
++   "type": "A",
++   "exposure": 0.0,
++   "batch": "fresh",
++   "id": 16
++  },
++  {
++   "type": "A",
++   "exposure": 0.0,
++   "batch": "fresh",
++   "id": 17
++  },
++  {
++   "type": "A",
++   "exposure": 0.0,
++   "batch": "fresh",
++   "id": 18
++  },
++  {
++   "type": "A",
++   "exposure": 0.0,
++   "batch": "fresh",
++   "id": 19
++  },
++  {
++   "type": "A",
++   "exposure": 0.0,
++   "batch": "fresh",
++   "id": 20
++  },
++  {
++   "type": "A",
++   "exposure": 0.0,
++   "batch": "fresh",
++   "id": 21
++  },
++  {
++   "type": "A",
++   "exposure": 0.0,
++   "batch": "fresh",
++   "id": 22
++  },
++  {
++   "type": "A",
++   "exposure": 0.0,
++   "batch": "fresh",
++   "id": 23
++  },
++  {
++   "type": "A",
++   "exposure": 0.0,
++   "batch": "fresh",
++   "id": 24
++  },
++  {
++   "type": "A",
++   "exposure": 0.0,
++   "batch": "fresh",
++   "id": 25
++  },
++  {
++   "type": "A",
++   "exposure": 0.0,
++   "batch": "fresh",
++   "id": 26
++  },
++  {
++   "type": "A",
++   "exposure": 0.0,
++   "batch": "fresh",
++   "id": 27
++  },
++  {
++   "type": "A",
++   "exposure": 0.0,
++   "batch": "fresh",
++   "id": 28
++  },
++  {
++   "type": "A",
++   "exposure": 0.0,
++   "batch": "fresh",
++   "id": 29
++  },
++  {
++   "type": "A",
++   "exposure": 0.0,
++   "batch": "fresh",
++   "id": 30
++  },
++  {
++   "type": "A",
++   "exposure": 0.0,
++   "batch": "fresh",
++   "id": 31
++  },
++  {
++   "type": "A",
++   "exposure": 0.0,
++   "batch": "fresh",
++   "id": 32
++  },
++  {
++   "type": "A",
++   "exposure": 0.0,
++   "batch": "fresh",
++   "id": 33
++  },
++  {
++   "type": "A",
++   "exposure": 0.0,
++   "batch": "fresh",
++   "id": 34
++  },
++  {
++   "type": "A",
++   "exposure": 0.0,
++   "batch": "fresh",
++   "id": 35
++  },
++  {
++   "type": "A",
++   "exposure": 0.0,
++   "batch": "fresh",
++   "id": 36
++  },
++  {
++   "type": "A",
++   "exposure": 0.0,
++   "batch": "fresh",
++   "id": 37
++  },
++  {
++   "type": "A",
++   "exposure": 0.0,
++   "batch": "fresh",
++   "id": 38
++  },
++  {
++   "type": "A",
++   "exposure": 0.0,
++   "batch": "fresh",
++   "id": 39
++  },
++  {
++   "type": "A",
++   "exposure": 0.0,
++   "batch": "fresh",
++   "id": 40
++  },
++  {
++   "type": "A",
++   "exposure": 0.0,
++   "batch": "fresh",
++   "id": 41
++  },
++  {
++   "type": "A",
++   "exposure": 0.0,
++   "batch": "fresh",
++   "id": 42
++  },
++  {
++   "type": "A",
++   "exposure": 0.0,
++   "batch": "fresh",
++   "id": 43
++  },
++  {
++   "type": "A",
++   "exposure": 0.0,
++   "batch": "fresh",
++   "id": 44
++  },
++  {
++   "type": "A",
++   "exposure": 0.0,
++   "batch": "fresh",
++   "id": 45
++  },
++  {
++   "type": "A",
++   "exposure": 0.0,
++   "batch": "fresh",
++   "id": 46
++  },
++  {
++   "type": "A",
++   "exposure": 0.0,
++   "batch": "fresh",
++   "id": 47
++  },
++  {
++   "type": "B",
++   "exposure": 0.0,
++   "batch": "fresh",
++   "id": 48
++  },
++  {
++   "type": "B",
++   "exposure": 0.0,
++   "batch": "fresh",
++   "id": 49
++  },
++  {
++   "type": "B",
++   "exposure": 0.0,
++   "batch": "fresh",
++   "id": 50
++  },
++  {
++   "type": "B",
++   "exposure": 0.0,
++   "batch": "fresh",
++   "id": 51
++  },
++  {
++   "type": "B",
++   "exposure": 0.0,
++   "batch": "fresh",
++   "id": 52
++  },
++  {
++   "type": "B",
++   "exposure": 0.0,
++   "batch": "fresh",
++   "id": 53
++  },
++  {
++   "type": "B",
++   "exposure": 0.0,
++   "batch": "fresh",
++   "id": 54
++  },
++  {
++   "type": "B",
++   "exposure": 0.0,
++   "batch": "fresh",
++   "id": 55
++  },
++  {
++   "type": "B",
++   "exposure": 0.0,
++   "batch": "fresh",
++   "id": 56
++  },
++  {
++   "type": "B",
++   "exposure": 0.0,
++   "batch": "fresh",
++   "id": 57
++  },
++  {
++   "type": "B",
++   "exposure": 0.0,
++   "batch": "fresh",
++   "id": 58
++  },
++  {
++   "type": "B",
++   "exposure": 0.0,
++   "batch": "fresh",
++   "id": 59
++  },
++  {
++   "type": "B",
++   "exposure": 0.0,
++   "batch": "fresh",
++   "id": 60
++  },
++  {
++   "type": "B",
++   "exposure": 0.0,
++   "batch": "fresh",
++   "id": 61
++  },
++  {
++   "type": "B",
++   "exposure": 0.0,
++   "batch": "fresh",
++   "id": 62
++  },
++  {
++   "type": "B",
++   "exposure": 0.0,
++   "batch": "fresh",
++   "id": 63
++  },
++  {
++   "type": "B",
++   "exposure": 0.0,
++   "batch": "fresh",
++   "id": 64
++  },
++  {
++   "type": "B",
++   "exposure": 0.0,
++   "batch": "fresh",
++   "id": 65
++  },
++  {
++   "type": "B",
++   "exposure": 0.0,
++   "batch": "fresh",
++   "id": 66
++  },
++  {
++   "type": "B",
++   "exposure": 0.0,
++   "batch": "fresh",
++   "id": 67
++  },
++  {
++   "type": "B",
++   "exposure": 0.0,
++   "batch": "fresh",
++   "id": 68
++  },
++  {
++   "type": "B",
++   "exposure": 0.0,
++   "batch": "fresh",
++   "id": 69
++  },
++  {
++   "type": "B",
++   "exposure": 0.0,
++   "batch": "fresh",
++   "id": 70
++  },
++  {
++   "type": "B",
++   "exposure": 0.0,
++   "batch": "fresh",
++   "id": 71
++  },
++  {
++   "type": "B",
++   "exposure": 0.0,
++   "batch": "fresh",
++   "id": 72
++  },
++  {
++   "type": "B",
++   "exposure": 0.0,
++   "batch": "fresh",
++   "id": 73
++  },
++  {
++   "type": "B",
++   "exposure": 0.0,
++   "batch": "fresh",
++   "id": 74
++  },
++  {
++   "type": "B",
++   "exposure": 0.0,
++   "batch": "fresh",
++   "id": 75
++  },
++  {
++   "type": "B",
++   "exposure": 0.0,
++   "batch": "fresh",
++   "id": 76
++  },
++  {
++   "type": "B",
++   "exposure": 0.0,
++   "batch": "fresh",
++   "id": 77
++  },
++  {
++   "type": "B",
++   "exposure": 0.0,
++   "batch": "fresh",
++   "id": 78
++  },
++  {
++   "type": "B",
++   "exposure": 0.0,
++   "batch": "fresh",
++   "id": 79
++  },
++  {
++   "type": "B",
++   "exposure": 0.0,
++   "batch": "fresh",
++   "id": 80
++  },
++  {
++   "type": "B",
++   "exposure": 0.0,
++   "batch": "fresh",
++   "id": 81
++  },
++  {
++   "type": "B",
++   "exposure": 0.0,
++   "batch": "fresh",
++   "id": 82
++  },
++  {
++   "type": "B",
++   "exposure": 0.0,
++   "batch": "fresh",
++   "id": 83
++  },
++  {
++   "type": "B",
++   "exposure": 0.0,
++   "batch": "fresh",
++   "id": 84
++  },
++  {
++   "type": "B",
++   "exposure": 0.0,
++   "batch": "fresh",
++   "id": 85
++  },
++  {
++   "type": "B",
++   "exposure": 0.0,
++   "batch": "fresh",
++   "id": 86
++  },
++  {
++   "type": "B",
++   "exposure": 0.0,
++   "batch": "fresh",
++   "id": 87
++  },
++  {
++   "type": "B",
++   "exposure": 0.0,
++   "batch": "fresh",
++   "id": 88
++  },
++  {
++   "type": "B",
++   "exposure": 0.0,
++   "batch": "fresh",
++   "id": 89
++  },
++  {
++   "type": "B",
++   "exposure": 0.0,
++   "batch": "fresh",
++   "id": 90
++  },
++  {
++   "type": "B",
++   "exposure": 0.0,
++   "batch": "fresh",
++   "id": 91
++  },
++  {
++   "type": "B",
++   "exposure": 0.0,
++   "batch": "fresh",
++   "id": 92
++  },
++  {
++   "type": "B",
++   "exposure": 0.0,
++   "batch": "fresh",
++   "id": 93
++  },
++  {
++   "type": "B",
++   "exposure": 0.0,
++   "batch": "fresh",
++   "id": 94
++  },
++  {
++   "type": "A",
++   "exposure": 15.01,
++   "batch": "once",
++   "id": 95
++  },
++  {
++   "type": "B",
++   "exposure": 15.01,
++   "batch": "once",
++   "id": 96
++  },
++  {
++   "type": "A",
++   "exposure": 15.06,
++   "batch": "once",
++   "id": 97
++  },
++  {
++   "type": "B",
++   "exposure": 15.14,
++   "batch": "once",
++   "id": 98
++  },
++  {
++   "type": "A",
++   "exposure": 15.2,
++   "batch": "once",
++   "id": 99
++  },
++  {
++   "type": "B",
++   "exposure": 15.23,
++   "batch": "once",
++   "id": 100
++  },
++  {
++   "type": "A",
++   "exposure": 15.29,
++   "batch": "once",
++   "id": 101
++  },
++  {
++   "type": "B",
++   "exposure": 15.3,
++   "batch": "once",
++   "id": 102
++  },
++  {
++   "type": "A",
++   "exposure": 15.41,
++   "batch": "once",
++   "id": 103
++  },
++  {
++   "type": "B",
++   "exposure": 15.41,
++   "batch": "once",
++   "id": 104
++  },
++  {
++   "type": "A",
++   "exposure": 15.53,
++   "batch": "once",
++   "id": 105
++  },
++  {
++   "type": "B",
++   "exposure": 15.57,
++   "batch": "once",
++   "id": 106
++  },
++  {
++   "type": "A",
++   "exposure": 15.61,
++   "batch": "once",
++   "id": 107
++  },
++  {
++   "type": "B",
++   "exposure": 15.64,
++   "batch": "once",
++   "id": 108
++  },
++  {
++   "type": "A",
++   "exposure": 15.77,
++   "batch": "once",
++   "id": 109
++  },
++  {
++   "type": "B",
++   "exposure": 15.83,
++   "batch": "once",
++   "id": 110
++  },
++  {
++   "type": "A",
++   "exposure": 15.87,
++   "batch": "once",
++   "id": 111
++  },
++  {
++   "type": "B",
++   "exposure": 15.94,
++   "batch": "once",
++   "id": 112
++  },
++  {
++   "type": "A",
++   "exposure": 15.97,
++   "batch": "once",
++   "id": 113
++  },
++  {
++   "type": "B",
++   "exposure": 16.2,
++   "batch": "once",
++   "id": 114
++  },
++  {
++   "type": "A",
++   "exposure": 16.31,
++   "batch": "once",
++   "id": 115
++  },
++  {
++   "type": "B",
++   "exposure": 16.39,
++   "batch": "once",
++   "id": 116
++  },
++  {
++   "type": "A",
++   "exposure": 16.39,
++   "batch": "once",
++   "id": 117
++  },
++  {
++   "type": "B",
++   "exposure": 16.46,
++   "batch": "once",
++   "id": 118
++  },
++  {
++   "type": "A",
++   "exposure": 16.47,
++   "batch": "once",
++   "id": 119
++  },
++  {
++   "type": "B",
++   "exposure": 16.47,
++   "batch": "once",
++   "id": 120
++  },
++  {
++   "type": "A",
++   "exposure": 16.51,
++   "batch": "once",
++   "id": 121
++  },
++  {
++   "type": "B",
++   "exposure": 16.51,
++   "batch": "once",
++   "id": 122
++  },
++  {
++   "type": "A",
++   "exposure": 16.56,
++   "batch": "once",
++   "id": 123
++  },
++  {
++   "type": "B",
++   "exposure": 16.68,
++   "batch": "once",
++   "id": 124
++  },
++  {
++   "type": "A",
++   "exposure": 16.7,
++   "batch": "once",
++   "id": 125
++  },
++  {
++   "type": "B",
++   "exposure": 16.75,
++   "batch": "once",
++   "id": 126
++  },
++  {
++   "type": "A",
++   "exposure": 16.77,
++   "batch": "once",
++   "id": 127
++  },
++  {
++   "type": "B",
++   "exposure": 16.82,
++   "batch": "once",
++   "id": 128
++  },
++  {
++   "type": "A",
++   "exposure": 16.84,
++   "batch": "once",
++   "id": 129
++  },
++  {
++   "type": "B",
++   "exposure": 16.86,
++   "batch": "once",
++   "id": 130
++  },
++  {
++   "type": "A",
++   "exposure": 16.89,
++   "batch": "once",
++   "id": 131
++  },
++  {
++   "type": "B",
++   "exposure": 16.97,
++   "batch": "once",
++   "id": 132
++  },
++  {
++   "type": "A",
++   "exposure": 17.01,
++   "batch": "once",
++   "id": 133
++  },
++  {
++   "type": "B",
++   "exposure": 17.02,
++   "batch": "once",
++   "id": 134
++  },
++  {
++   "type": "A",
++   "exposure": 17.1,
++   "batch": "once",
++   "id": 135
++  },
++  {
++   "type": "B",
++   "exposure": 17.18,
++   "batch": "once",
++   "id": 136
++  },
++  {
++   "type": "A",
++   "exposure": 17.19,
++   "batch": "once",
++   "id": 137
++  },
++  {
++   "type": "B",
++   "exposure": 17.23,
++   "batch": "once",
++   "id": 138
++  },
++  {
++   "type": "A",
++   "exposure": 17.34,
++   "batch": "once",
++   "id": 139
++  },
++  {
++   "type": "B",
++   "exposure": 17.39,
++   "batch": "once",
++   "id": 140
++  },
++  {
++   "type": "A",
++   "exposure": 17.58,
++   "batch": "once",
++   "id": 141
++  },
++  {
++   "type": "B",
++   "exposure": 17.61,
++   "batch": "once",
++   "id": 142
++  },
++  {
++   "type": "A",
++   "exposure": 17.67,
++   "batch": "once",
++   "id": 143
++  },
++  {
++   "type": "B",
++   "exposure": 17.76,
++   "batch": "once",
++   "id": 144
++  },
++  {
++   "type": "A",
++   "exposure": 17.78,
++   "batch": "once",
++   "id": 145
++  },
++  {
++   "type": "B",
++   "exposure": 17.79,
++   "batch": "once",
++   "id": 146
++  },
++  {
++   "type": "A",
++   "exposure": 17.79,
++   "batch": "once",
++   "id": 147
++  },
++  {
++   "type": "B",
++   "exposure": 17.81,
++   "batch": "once",
++   "id": 148
++  },
++  {
++   "type": "A",
++   "exposure": 17.88,
++   "batch": "once",
++   "id": 149
++  },
++  {
++   "type": "B",
++   "exposure": 17.9,
++   "batch": "once",
++   "id": 150
++  },
++  {
++   "type": "A",
++   "exposure": 17.93,
++   "batch": "once",
++   "id": 151
++  },
++  {
++   "type": "B",
++   "exposure": 17.96,
++   "batch": "once",
++   "id": 152
++  },
++  {
++   "type": "A",
++   "exposure": 18.05,
++   "batch": "once",
++   "id": 153
++  },
++  {
++   "type": "B",
++   "exposure": 18.1,
++   "batch": "once",
++   "id": 154
++  },
++  {
++   "type": "A",
++   "exposure": 18.16,
++   "batch": "once",
++   "id": 155
++  },
++  {
++   "type": "B",
++   "exposure": 18.17,
++   "batch": "once",
++   "id": 156
++  },
++  {
++   "type": "A",
++   "exposure": 18.23,
++   "batch": "once",
++   "id": 157
++  },
++  {
++   "type": "B",
++   "exposure": 18.24,
++   "batch": "once",
++   "id": 158
++  },
++  {
++   "type": "A",
++   "exposure": 18.26,
++   "batch": "once",
++   "id": 159
++  },
++  {
++   "type": "B",
++   "exposure": 18.3,
++   "batch": "once",
++   "id": 160
++  },
++  {
++   "type": "A",
++   "exposure": 18.3,
++   "batch": "once",
++   "id": 161
++  },
++  {
++   "type": "B",
++   "exposure": 18.33,
++   "batch": "once",
++   "id": 162
++  },
++  {
++   "type": "A",
++   "exposure": 18.44,
++   "batch": "once",
++   "id": 163
++  },
++  {
++   "type": "B",
++   "exposure": 18.56,
++   "batch": "once",
++   "id": 164
++  },
++  {
++   "type": "A",
++   "exposure": 18.58,
++   "batch": "once",
++   "id": 165
++  },
++  {
++   "type": "B",
++   "exposure": 18.64,
++   "batch": "once",
++   "id": 166
++  },
++  {
++   "type": "A",
++   "exposure": 18.72,
++   "batch": "once",
++   "id": 167
++  },
++  {
++   "type": "B",
++   "exposure": 18.87,
++   "batch": "once",
++   "id": 168
++  },
++  {
++   "type": "A",
++   "exposure": 18.95,
++   "batch": "once",
++   "id": 169
++  },
++  {
++   "type": "B",
++   "exposure": 18.99,
++   "batch": "once",
++   "id": 170
++  },
++  {
++   "type": "A",
++   "exposure": 31.02,
++   "batch": "twice",
++   "id": 171
++  },
++  {
++   "type": "B",
++   "exposure": 31.03,
++   "batch": "twice",
++   "id": 172
++  },
++  {
++   "type": "A",
++   "exposure": 31.08,
++   "batch": "twice",
++   "id": 173
++  },
++  {
++   "type": "B",
++   "exposure": 31.11,
++   "batch": "twice",
++   "id": 174
++  },
++  {
++   "type": "A",
++   "exposure": 31.12,
++   "batch": "twice",
++   "id": 175
++  },
++  {
++   "type": "B",
++   "exposure": 31.13,
++   "batch": "twice",
++   "id": 176
++  },
++  {
++   "type": "A",
++   "exposure": 31.3,
++   "batch": "twice",
++   "id": 177
++  },
++  {
++   "type": "B",
++   "exposure": 31.31,
++   "batch": "twice",
++   "id": 178
++  },
++  {
++   "type": "A",
++   "exposure": 31.39,
++   "batch": "twice",
++   "id": 179
++  },
++  {
++   "type": "B",
++   "exposure": 31.43,
++   "batch": "twice",
++   "id": 180
++  },
++  {
++   "type": "A",
++   "exposure": 31.83,
++   "batch": "twice",
++   "id": 181
++  },
++  {
++   "type": "B",
++   "exposure": 31.83,
++   "batch": "twice",
++   "id": 182
++  },
++  {
++   "type": "A",
++   "exposure": 31.88,
++   "batch": "twice",
++   "id": 183
++  },
++  {
++   "type": "B",
++   "exposure": 32.0,
++   "batch": "twice",
++   "id": 184
++  },
++  {
++   "type": "A",
++   "exposure": 32.0,
++   "batch": "twice",
++   "id": 185
++  },
++  {
++   "type": "B",
++   "exposure": 32.02,
++   "batch": "twice",
++   "id": 186
++  },
++  {
++   "type": "A",
++   "exposure": 32.05,
++   "batch": "twice",
++   "id": 187
++  },
++  {
++   "type": "B",
++   "exposure": 32.07,
++   "batch": "twice",
++   "id": 188
++  },
++  {
++   "type": "A",
++   "exposure": 32.08,
++   "batch": "twice",
++   "id": 189
++  },
++  {
++   "type": "B",
++   "exposure": 32.12,
++   "batch": "twice",
++   "id": 190
++  },
++  {
++   "type": "A",
++   "exposure": 32.25,
++   "batch": "twice",
++   "id": 191
++  },
++  {
++   "type": "B",
++   "exposure": 32.28,
++   "batch": "twice",
++   "id": 192
++  },
++  {
++   "type": "A",
++   "exposure": 32.29,
++   "batch": "twice",
++   "id": 193
++  },
++  {
++   "type": "B",
++   "exposure": 32.35,
++   "batch": "twice",
++   "id": 194
++  },
++  {
++   "type": "A",
++   "exposure": 32.43,
++   "batch": "twice",
++   "id": 195
++  },
++  {
++   "type": "B",
++   "exposure": 32.44,
++   "batch": "twice",
++   "id": 196
++  },
++  {
++   "type": "A",
++   "exposure": 32.56,
++   "batch": "twice",
++   "id": 197
++  },
++  {
++   "type": "B",
++   "exposure": 32.6,
++   "batch": "twice",
++   "id": 198
++  },
++  {
++   "type": "A",
++   "exposure": 32.67,
++   "batch": "twice",
++   "id": 199
++  },
++  {
++   "type": "B",
++   "exposure": 32.78,
++   "batch": "twice",
++   "id": 200
++  },
++  {
++   "type": "A",
++   "exposure": 32.98,
++   "batch": "twice",
++   "id": 201
++  },
++  {
++   "type": "B",
++   "exposure": 33.03,
++   "batch": "twice",
++   "id": 202
++  },
++  {
++   "type": "A",
++   "exposure": 33.17,
++   "batch": "twice",
++   "id": 203
++  },
++  {
++   "type": "B",
++   "exposure": 33.24,
++   "batch": "twice",
++   "id": 204
++  },
++  {
++   "type": "A",
++   "exposure": 33.27,
++   "batch": "twice",
++   "id": 205
++  },
++  {
++   "type": "B",
++   "exposure": 33.37,
++   "batch": "twice",
++   "id": 206
++  },
++  {
++   "type": "A",
++   "exposure": 33.55,
++   "batch": "twice",
++   "id": 207
++  },
++  {
++   "type": "B",
++   "exposure": 33.56,
++   "batch": "twice",
++   "id": 208
++  },
++  {
++   "type": "A",
++   "exposure": 33.61,
++   "batch": "twice",
++   "id": 209
++  },
++  {
++   "type": "B",
++   "exposure": 33.63,
++   "batch": "twice",
++   "id": 210
++  },
++  {
++   "type": "A",
++   "exposure": 33.63,
++   "batch": "twice",
++   "id": 211
++  },
++  {
++   "type": "B",
++   "exposure": 33.67,
++   "batch": "twice",
++   "id": 212
++  },
++  {
++   "type": "A",
++   "exposure": 33.71,
++   "batch": "twice",
++   "id": 213
++  },
++  {
++   "type": "B",
++   "exposure": 33.75,
++   "batch": "twice",
++   "id": 214
++  },
++  {
++   "type": "A",
++   "exposure": 33.77,
++   "batch": "twice",
++   "id": 215
++  },
++  {
++   "type": "B",
++   "exposure": 33.82,
++   "batch": "twice",
++   "id": 216
++  },
++  {
++   "type": "A",
++   "exposure": 33.83,
++   "batch": "twice",
++   "id": 217
++  },
++  {
++   "type": "B",
++   "exposure": 34.03,
++   "batch": "twice",
++   "id": 218
++  },
++  {
++   "type": "A",
++   "exposure": 34.14,
++   "batch": "twice",
++   "id": 219
++  },
++  {
++   "type": "B",
++   "exposure": 34.15,
++   "batch": "twice",
++   "id": 220
++  },
++  {
++   "type": "A",
++   "exposure": 34.33,
++   "batch": "twice",
++   "id": 221
++  },
++  {
++   "type": "B",
++   "exposure": 34.38,
++   "batch": "twice",
++   "id": 222
++  },
++  {
++   "type": "A",
++   "exposure": 34.4,
++   "batch": "twice",
++   "id": 223
++  },
++  {
++   "type": "B",
++   "exposure": 34.43,
++   "batch": "twice",
++   "id": 224
++  },
++  {
++   "type": "A",
++   "exposure": 34.5,
++   "batch": "twice",
++   "id": 225
++  },
++  {
++   "type": "B",
++   "exposure": 34.52,
++   "batch": "twice",
++   "id": 226
++  },
++  {
++   "type": "A",
++   "exposure": 34.55,
++   "batch": "twice",
++   "id": 227
++  },
++  {
++   "type": "B",
++   "exposure": 34.64,
++   "batch": "twice",
++   "id": 228
++  },
++  {
++   "type": "A",
++   "exposure": 34.65,
++   "batch": "twice",
++   "id": 229
++  },
++  {
++   "type": "B",
++   "exposure": 34.74,
++   "batch": "twice",
++   "id": 230
++  },
++  {
++   "type": "A",
++   "exposure": 34.86,
++   "batch": "twice",
++   "id": 231
++  },
++  {
++   "type": "B",
++   "exposure": 34.89,
++   "batch": "twice",
++   "id": 232
++  },
++  {
++   "type": "A",
++   "exposure": 34.94,
++   "batch": "twice",
++   "id": 233
++  },
++  {
++   "type": "B",
++   "exposure": 35.04,
++   "batch": "twice",
++   "id": 234
++  },
++  {
++   "type": "A",
++   "exposure": 35.09,
++   "batch": "twice",
++   "id": 235
++  },
++  {
++   "type": "B",
++   "exposure": 35.29,
++   "batch": "twice",
++   "id": 236
++  },
++  {
++   "type": "A",
++   "exposure": 35.3,
++   "batch": "twice",
++   "id": 237
++  },
++  {
++   "type": "B",
++   "exposure": 35.4,
++   "batch": "twice",
++   "id": 238
++  },
++  {
++   "type": "A",
++   "exposure": 35.44,
++   "batch": "twice",
++   "id": 239
++  },
++  {
++   "type": "B",
++   "exposure": 35.59,
++   "batch": "twice",
++   "id": 240
++  },
++  {
++   "type": "A",
++   "exposure": 35.64,
++   "batch": "twice",
++   "id": 241
++  },
++  {
++   "type": "B",
++   "exposure": 35.79,
++   "batch": "twice",
++   "id": 242
++  },
++  {
++   "type": "A",
++   "exposure": 36.02,
++   "batch": "twice",
++   "id": 243
++  },
++  {
++   "type": "B",
++   "exposure": 36.03,
++   "batch": "twice",
++   "id": 244
++  },
++  {
++   "type": "A",
++   "exposure": 36.65,
++   "batch": "twice",
++   "id": 245
++  },
++  {
++   "type": "B",
++   "exposure": 36.67,
++   "batch": "twice",
++   "id": 246
++  }
++ ],
++ "reference_pattern": [
++  170,
++  0,
++  168,
++  2,
++  163,
++  5,
++  155,
++  11,
++  142,
++  17,
++  129,
++  25,
++  109,
++  35,
++  199,
++  176,
++  48,
++  169,
++  49,
++  165,
++  52,
++  158,
++  56,
++  149,
++  62,
++  135,
++  70,
++  118,
++  78,
++  98,
++  197,
++  172,
++  167,
++  1,
++  166,
++  3,
++  161,
++  7,
++  151,
++  12,
++  140,
++  18,
++  124,
++  27,
++  107,
++  37,
++  191,
++  50,
++  164,
++  51,
++  160,
++  54,
++  154,
++  58,
++  144,
++  64,
++  131,
++  71,
++  117,
++  81,
++  209,
++  188,
++  162,
++  4,
++  159,
++  6,
++  156,
++  9,
++  147,
++  15,
++  134,
++  21,
++  120,
++  29,
++  104,
++  203,
++  180,
++  53,
++  157,
++  55,
++  153,
++  57,
++  146,
++  61,
++  137,
++  68,
++  122,
++  76,
++  106,
++  84,
++  196,
++  175,
++  152,
++  8,
++  150,
++  10,
++  145,
++  13,
++  138,
++  19,
++  126,
++  26,
++  111,
++  34,
++  207,
++  184,
++  59,
++  148,
++  60,
++  143,
++  63,
++  136,
++  67,
++  127,
++  72,
++  113,
++  80,
++  95,
++  195,
++  178,
++  141,
++  14,
++  139,
++  16,
++  133,
++  20,
++  125,
++  24,
++  115,
++  31,
++  100,
++  201,
++  182,
++  65,
++  132,
++  66,
++  130,
++  69,
++  121,
++  73,
++  112,
++  79,
++  101,
++  205,
++  187,
++  128,
++  22,
++  123,
++  23,
++  119,
++  28,
++  110,
++  32,
++  99,
++  204,
++  189,
++  74,
++  116,
++  75,
++  114,
++  77,
++  105,
++  82,
++  96,
++  200,
++  186,
++  108,
++  30,
++  103,
++  33,
++  102,
++  36,
++  206,
++  194,
++  181,
++  83,
++  97,
++  85,
++  208,
++  202,
++  193,
++  183,
++  177,
++  198,
++  192,
++  190,
++  185,
++  179,
++  174,
++  173,
++  171
++ ]
++}
+\ No newline at end of file
+diff --git a/toybwr/model.py b/toybwr/model.py
+new file mode 100644
+index 0000000..67a0c10
+--- /dev/null
++++ b/toybwr/model.py
+@@ -0,0 +1,610 @@
++"""Toy BWR core model: physics functions and the class ``ToyBWR``.
++
++A cheap surrogate of a BWR reload design, vectorised over a batch of loadings (P loadings per call,
++P = 1 or more):
++
++* a quarter core (mirror symmetry); the outline is given by ``geometry.quarter_row_lengths`` in the
++  data file (240, 560 and 764 assemblies in the shipped files in ``toybwr/data/``);
++* a candidate inventory of fresh and burned assemblies, larger than the number of positions;
++* an encoding of a loading as a real vector in [0, 1]^n_cand (``decode``, ``encode``), for
++  optimizers that search a continuous space; loadings can also be given directly as candidate ids
++  (``evaluate_patterns``) or as fuel types and exposures (``evaluate_loading``);
++* a two-mode linear reactivity model for nodal k-inf against exposure;
++* a one-group, 2D coarse-mesh finite-difference diffusion solve, one node per assembly
++  (``solve_core``), for k-eff and the radial flux and power;
++* a hot control-rod treatment (a critical search at each depletion state), a few depletion steps,
++  the cycle length, the peak bundle power ratio and the cold shutdown margin with a stuck rod.
++
++Nothing here builds a model or reads a data file at import time, and the module keeps no state
++between calls. ``DATA_PATH`` names the model's own 240-assembly data file.
++
++The code from ``DATA_PATH`` to the end of ``ToyBWR`` is the code of the former ``bwr_toy``
++module, moved without change (SPEC-TECH-001 2.1, 9.1); only this docstring and the import block are
++new.
++
++Errors: the constructor raises ``OSError`` for a missing file and ``ValueError`` or ``KeyError`` for
++a malformed data file; see ``ToyBWR._validate``.
++"""
++import json
++import os
++
++import numpy as np
++
++DATA_PATH = os.path.join(os.path.dirname(os.path.abspath(__file__)), "data", "bwr_toy_data.json")
++
++
++# ----------------------------------------------------------------------------
++# Physics building blocks
++# ----------------------------------------------------------------------------
++
++def kinf_two_mode(E, k0, E_bo, k_peak, b):
++    """Two-mode linear reactivity model: hot lattice k-inf at exposure E (GWd/t).
++
++    Parameters are arrays broadcastable with E.  For E <= E_bo (burnable poison
++    present) k-inf rises linearly from k0 to k_peak; after E_bo it declines
++    linearly with slope b.  With E_bo = 0 (no poison) it is k0 - b*E.
++    Returns an array shaped like E.
++    """
++    E = np.asarray(E, float)
++    E_bo = np.asarray(E_bo, float)
++    rise = np.where(E_bo > 0, (k_peak - k0) / np.where(E_bo > 0, E_bo, 1.0), 0.0)
++    early = k0 + rise * E
++    late = k_peak - b * (E - E_bo)
++    return np.where(E <= E_bo, early, late)
++
++
++def _albedo_coeff(D, sigma_a, h, albedo):
++    """Normalized leakage coefficient of one outer face (divided by sigma_a*h^2).
++
++    Uses the partial-current albedo condition J = phi_s*(1-a)/(2(1+a)) with a
++    half-node diffusion term from the node centre to the surface.  albedo = 1
++    is reflective (no leakage), albedo = 0 is vacuum (Marshak).
++    """
++    g = (1.0 - albedo) / (2.0 * (1.0 + albedo))
++    d = 2.0 * D / h
++    j_over_phi = d * g / (d + g) if g > 0 else 0.0
++    return j_over_phi / (sigma_a * h)
++
++
++def build_operator(mask, params):
++    """Build the one-group loss matrix A for the fuel nodes of ``mask``.
++
++    mask:   2D bool array, True where there is fuel.
++    params: dict with D (cm), sigma_a (1/cm), h (node width, cm), albedo (outer
++            boundary, 1 = reflective, 0 = vacuum) and symmetry ("quarter": the
++            low-index row and column edges are mirror-symmetry planes with zero
++            current; "none": every edge is an outer boundary).
++    The node balance, divided by sigma_a*h^2, is
++        phi_i + (M^2/h^2) * sum_j (phi_i - phi_j) + b * n_out_i * phi_i = (kinf_i / k) phi_i
++    with M^2 = D/sigma_a.  Returns (A, node index array (n, 2)).
++    """
++    D, sa, h = params["D"], params["sigma_a"], params["h"]
++    sym = params.get("symmetry", "quarter")
++    nodes = np.argwhere(mask)
++    idx = -np.ones(mask.shape, int)
++    idx[tuple(nodes.T)] = np.arange(len(nodes))
++    c = D / (sa * h * h)
++    bcoef = _albedo_coeff(D, sa, h, params["albedo"])
++    A = np.eye(len(nodes))
++    nx, ny = mask.shape
++    for k, (i, j) in enumerate(nodes):
++        for di, dj in ((-1, 0), (1, 0), (0, -1), (0, 1)):
++            ii, jj = i + di, j + dj
++            if 0 <= ii < nx and 0 <= jj < ny and mask[ii, jj]:
++                A[k, k] += c
++                A[k, idx[ii, jj]] -= c
++            elif sym == "quarter" and ((di == -1 and i == 0) or (dj == -1 and j == 0)):
++                pass  # mirror-symmetry plane: zero net current
++            else:
++                A[k, k] += bcoef
++    return A, nodes
++
++
++def dominance_estimate(Ainv):
++    """Dominance ratio (second / first eigenvalue) of Ainv, i.e. of a uniform-k-inf core."""
++    w = np.sort(np.linalg.eigvalsh(Ainv))[::-1]
++    return float(w[1] / w[0]) if len(w) > 1 else 0.0
++
++
++def power_iteration(Ainv, kinf, phi0=None, tol=1e-7, max_iter=5000, beta=None):
++    """Fundamental mode of A phi = (1/k) diag(kinf) phi, batched over rows.
++
++    Ainv:  (n, n) inverse loss matrix (symmetric).  kinf: (P, n) nodal k-inf.
++    phi0:  optional (P, n) starting flux (warm start).
++    beta:  assumed upper bound of the dominance ratio for Chebyshev
++           acceleration of the power method; None = plain power method.
++    Iterates until the largest change of the mean-1 flux between two
++    iterations is below tol.  Returns (keff (P,), phi (P, n)) with phi
++    normalized to mean 1 over the nodes.
++    """
++    kinf = np.atleast_2d(np.asarray(kinf, float))
++    n = kinf.shape[1]
++    x = np.ones_like(kinf) / n if phi0 is None else phi0 / phi0.sum(axis=1, keepdims=True)
++
++    def T(v):
++        y = (v * kinf) @ Ainv
++        return y / y.sum(axis=1, keepdims=True)
++
++    if beta is None:
++        for it in range(max_iter):
++            xn = T(x)
++            done = np.abs(xn - x).max() * n < tol
++            x = xn
++            if done:
++                break
++    else:
++        # Chebyshev semi-iterative acceleration for error modes with ratios in [0, beta]
++        g = 2.0 / (2.0 - beta)
++        rho = beta / (2.0 - beta)
++        xold, x = x, x + g * (T(x) - x)
++        w = 1.0 / (1.0 - rho * rho / 2.0)
++        it = 1
++        while it < max_iter:
++            for _ in range(4):
++                xn = xold + w * (g * (T(x) - x) + x - xold)
++                xold, x = x, xn
++                w = 1.0 / (1.0 - rho * rho * w / 4.0)
++                it += 1
++            if np.abs(x - xold).max() * n < tol:
++                break
++    y = (x * kinf) @ Ainv
++    k = y.sum(axis=1) / x.sum(axis=1)
++    return k, x * n
++
++
++def solve_core(kinf_map, params, tol=1e-10):
++    """Standalone 2D one-group nodal diffusion solve.
++
++    kinf_map: 2D array (nx, ny) of nodal k-inf, NaN where there is no fuel; or a
++              3D array (P, nx, ny) of P maps with the same fuel layout.
++    params:   dict with D (cm), sigma_a (1/cm), h (cm), albedo, symmetry
++              (see ``build_operator``).
++    Returns (keff, flux_map, power_map).  flux and power are normalized to mean 1
++    over fuel nodes and are NaN outside the fuel.  keff is a float for a 2D
++    input and a (P,) array for a 3D input.  Power is kinf*flux (sigma_a is the
++    same in every node, so nu*Sigma_f is proportional to kinf).
++    """
++    K = np.asarray(kinf_map, float)
++    single = K.ndim == 2
++    K = K[None] if single else K
++    mask = np.isfinite(K[0])
++    A, nodes = build_operator(mask, params)
++    Ainv = np.linalg.inv(A)
++    kin = K[:, mask]
++    keff, phi = power_iteration(Ainv, kin, tol=tol, max_iter=20000)
++    pw = phi * kin
++    pw /= pw.mean(axis=1, keepdims=True)
++    fl = np.full(K.shape, np.nan)
++    pm = np.full(K.shape, np.nan)
++    fl[:, mask] = phi
++    pm[:, mask] = pw
++    if single:
++        return float(keff[0]), fl[0], pm[0]
++    return keff, fl, pm
++
++
++# ----------------------------------------------------------------------------
++# The core model
++# ----------------------------------------------------------------------------
++
++class ToyBWR:
++    """Holds the geometry, operators and inventory, and evaluates loading patterns."""
++
++    def __init__(self, path=DATA_PATH):
++        """Load the data file at ``path`` and precompute operators and tables."""
++        with open(path) as f:
++            d = json.load(f)
++        self.data = d
++        g = d["geometry"]
++        if "quarter_row_lengths" in g:
++            # explicit staircase outline: number of fuel nodes in each quarter-core row, from the
++            # symmetry plane outward (used by the larger core variants)
++            rows = [int(r) for r in g["quarter_row_lengths"]]
++            if not rows or min(rows) < 1 or any(a < b for a, b in zip(rows, rows[1:])):
++                raise ValueError("quarter_row_lengths must be positive and non-increasing")
++            n = max(len(rows), rows[0])
++            self.mask = np.zeros((n, n), bool)
++            for i, r in enumerate(rows):
++                self.mask[i, :r] = True
++        else:
++            n, R = g["quarter_grid"], g["core_radius_nodes"]
++            ii, jj = np.meshgrid(np.arange(n), np.arange(n), indexing="ij")
++            self.mask = (ii + 0.5) ** 2 + (jj + 0.5) ** 2 <= R * R
++        self.h = g["node_width_cm"]
++        hot, cold = d["diffusion"]["hot"], d["diffusion"]["cold"]
++        self.hot = dict(D=hot["D_cm"], sigma_a=hot["sigma_a_per_cm"], h=self.h, albedo=hot["albedo"], symmetry="quarter")
++        self.cold = dict(D=cold["D_cm"], sigma_a=cold["sigma_a_per_cm"], h=self.h, albedo=cold["albedo"], symmetry="quarter")
++        A_h, self.nodes = build_operator(self.mask, self.hot)
++        A_c, _ = build_operator(self.mask, self.cold)
++        self.Ainv_hot, self.Ainv_cold = np.linalg.inv(A_h), np.linalg.inv(A_c)
++        # Chebyshev bounds: uniform-core dominance ratio plus a margin for heterogeneous loadings
++        self.beta_hot = min(0.995, dominance_estimate(self.Ainv_hot) + 0.03)
++        self.beta_cold = min(0.995, dominance_estimate(self.Ainv_cold) + 0.03)
++        self.n_pos = len(self.nodes)
++        # fixed loading order: positions from the core centre outward
++        r = np.hypot(self.nodes[:, 0] + 0.5, self.nodes[:, 1] + 0.5)
++        self.order = np.lexsort((self.nodes[:, 1], self.nodes[:, 0], np.round(r, 6)))
++        # control cells: 2 x 2 blocks
++        cs = g["control_cell"]
++        cell_id = (self.nodes[:, 0] // cs) * 100 + self.nodes[:, 1] // cs
++        _, self.cell = np.unique(cell_id, return_inverse=True)
++        self.n_cells = self.cell.max() + 1
++        self.cell_onehot = np.eye(self.n_cells)[self.cell]            # (n_pos, n_cells)
++        self.cell_size = self.cell_onehot.sum(axis=0)                  # nodes per cell in the quarter
++        # octant symmetry of the rod pattern: a cell and its mirror image across the diagonal form
++        # one rod group and always share one insertion fraction
++        blk = np.stack([self.nodes[:, 0] // cs, self.nodes[:, 1] // cs], axis=1)
++        cell_blk = np.array([blk[self.cell == c][0] for c in range(self.n_cells)])
++        lookup = {tuple(b_): c for c, b_ in enumerate(cell_blk)}
++        mirror = np.array([lookup[(b_[1], b_[0])] for b_ in cell_blk])
++        _, self.cell_group = np.unique(np.minimum(np.arange(self.n_cells), mirror), return_inverse=True)
++        self.n_groups = self.cell_group.max() + 1
++        self.group_onehot = np.eye(self.n_groups)[self.cell_group]     # (n_cells, n_groups)
++        # first-order importance (flux^2 of a uniform cold core) for picking the stuck rod
++        _, phi0 = power_iteration(self.Ainv_cold, np.ones((1, self.n_pos)), tol=1e-12, max_iter=20000)
++        self.importance = phi0[0] ** 2
++        # fuel tables
++        self.types = sorted(d["fuel_types"])
++        ft = d["fuel_types"]
++        self.tp = {k: np.array([ft[t][k] for t in self.types]) for k in
++                   ("k0", "E_bo", "k_peak", "b", "cold_swing0", "cold_swing_slope", "cost_Musd")}
++        inv = d["inventory"]
++        self.n_cand = len(inv)
++        self.cand_type = np.array([self.types.index(a["type"]) for a in inv])
++        self.cand_E0 = np.array([a["exposure"] for a in inv], float)
++        self.cand_batch = np.array([a["batch"] for a in inv])
++        self.cand_fresh = self.cand_batch == "fresh"
++        self.cand_cost = np.where(self.cand_fresh, self.tp["cost_Musd"][self.cand_type], 0.0)
++        cy = d["cycle"]
++        self.dE, self.n_steps = cy["dE_step_GWd_t"], cy["n_steps"]
++        self.k_target = cy["k_target"]
++        self.p_assy = cy["assembly_power_MWt"]
++        self.efpd_per_gwdt = 1000.0 * cy["assembly_mass_tHM"] / self.p_assy
++        self.target_E = cy["target_EFPD"] / self.efpd_per_gwdt
++        self.lin_slope = cy["linear_slope_dk_per_GWd_t"]
++        self.lim = d["limits"]
++        self.ctl = dict(d["control"])
++        ref = d.get("reference_pattern")
++        self.reference_pattern = None if ref is None else np.array(ref, int)
++        self._validate()
++
++    def _validate(self):
++        """Raise ValueError when the data file is inconsistent or out of range."""
++        if self.n_cand < self.n_pos:
++            raise ValueError(f"inventory has {self.n_cand} candidates, fewer than the {self.n_pos} core positions")
++        for k, v in self.lim.items():
++            if not isinstance(v, (int, float)) or not np.isfinite(v):
++                raise ValueError(f"limit {k!r} must be a finite number, got {v!r}")
++        for k, v in self.tp.items():
++            if not np.all(np.isfinite(v)):
++                raise ValueError(f"fuel-type field {k!r} must be finite numbers")
++        if np.any(self.tp["k0"] <= 0) or np.any(self.tp["k_peak"] <= 0) or np.any(self.tp["E_bo"] < 0):
++            raise ValueError("fuel types need k0 > 0, k_peak > 0 and E_bo >= 0")
++        if np.any(self.cand_E0 < 0) or np.any(self.cand_E0 > 70):
++            raise ValueError("candidate exposures must lie in 0-70 GWd/t")
++        c = self.ctl
++        if c.get("mode") not in ("sequence", "ceiling"):
++            raise ValueError("control mode must be 'sequence' or 'ceiling'")
++        if c.get("rank_by", "haling") not in ("haling", "kinf", "power"):
++            raise ValueError("control rank_by must be 'haling', 'kinf' or 'power'")
++        for k in ("k_crit", "rod_worth_hot_dk_inf", "search_tol_dk", "x_guess", "ceiling_width"):
++            if not isinstance(c.get(k), (int, float)) or not np.isfinite(c[k]) or c[k] < 0:
++                raise ValueError(f"control field {k!r} must be a finite number >= 0")
++        if not isinstance(c.get("max_iter"), int) or c["max_iter"] < 1 or not all(isinstance(c.get(k), bool) for k in ("enabled", "pc")):
++            raise ValueError("control needs an integer max_iter >= 1 and booleans enabled and pc")
++        rp = self.reference_pattern
++        if rp is not None and (rp.shape != (self.n_pos,) or rp.min() < 0 or rp.max() >= self.n_cand
++                               or len(np.unique(rp)) != self.n_pos):
++            raise ValueError("reference_pattern must list n_pos distinct candidate ids, one per position")
++        kmin = self.kinf_hot(self.cand_type, self.cand_E0 + self.n_steps * self.dE * 3).min()
++        if kmin <= 0:
++            raise ValueError("k-inf curves go non-positive within the exposure range of a cycle")
++
++    # -- encoding -----------------------------------------------------------
++    def decode(self, keys):
++        """Random keys (P, n_cand) -> loading patterns (P, n_pos) of candidate ids per position.
++
++        The candidate with the smallest key goes to the first position of the
++        fixed centre-outward order, and so on; the remaining candidates are not loaded.
++        """
++        ranked = np.argsort(keys, axis=1, kind="stable")[:, : self.n_pos]
++        pat = np.empty_like(ranked)
++        pat[:, self.order] = ranked
++        return pat
++
++    def encode(self, pattern):
++        """Loading pattern (n_pos,) of candidate ids -> one key vector (n_cand,) that decodes to it."""
++        keys = np.full(self.n_cand, 0.99)
++        unused = np.setdiff1d(np.arange(self.n_cand), pattern)
++        keys[unused] = np.linspace(0.6, 0.99, len(unused))
++        keys[pattern[self.order]] = np.linspace(0.01, 0.5, self.n_pos)
++        return keys
++
++    def reference_keys(self):
++        """One key vector (n_cand,) that decodes to the reference loading pattern of the data file."""
++        if self.reference_pattern is None:
++            raise ValueError("the data file has no reference_pattern")
++        return self.encode(self.reference_pattern)
++
++    # -- physics ------------------------------------------------------------
++    def kinf_hot(self, t, E):
++        """Hot k-inf of fuel type index t at exposure E (arrays of the same shape)."""
++        return kinf_two_mode(E, self.tp["k0"][t], self.tp["E_bo"][t], self.tp["k_peak"][t], self.tp["b"][t])
++
++    def kinf_cold(self, t, E):
++        """Cold (unrodded) k-inf of fuel type t at exposure E."""
++        return self.kinf_hot(t, E) + self.tp["cold_swing0"][t] - self.tp["cold_swing_slope"][t] * E
++
++    def rod_fraction(self, x, rank):
++        """Node rod-insertion fractions for rod-search parameters x (P,) and rod-group keys rank (P, n_groups).
++
++        A rod group is a control cell and its mirror image across the core diagonal (octant
++        symmetry); both get the same fraction.
++
++        mode "sequence": rank is the cell's place in the rod order (0 = first in) and the
++        cell fraction is clip(x - rank, 0, 1), so x = 2.4 means the first two cells fully inserted
++        and the third 40 % inserted.  mode "ceiling": rank is the cell's all-rods-out power over the
++        hottest cell's power (p in (0, 1]) and the cell fraction is clip((p - 1 + x) / width, 0, 1):
++        x sets a power ceiling, and every cell above it is rodded in proportion to its excess, so the
++        hottest cells are rodded first and deepest.  Returns (P, n_pos).
++        """
++        if self.ctl["mode"] == "sequence":
++            f = np.clip(x[:, None] - rank, 0.0, 1.0)
++        else:
++            f = np.clip((rank - 1.0 + x[:, None]) / self.ctl["ceiling_width"], 0.0, 1.0)
++        return f[:, self.cell_group][:, self.cell]
++
++    def haling_shape(self, t, E0, n_iter=60, damp=0.1):
++        """Haling target power shape (P, n_pos), mean 1, for fuel types t and BOC exposures E0.
++
++        The Haling shape is the power shape that, held constant over the whole cycle, reproduces
++        itself as the all-rods-out shape at the end of the cycle (target exposure): p = shape of
++        k-inf(E0 + p * E_target).  Found by damped fixed-point iteration from a flat shape.
++        """
++        p = np.ones_like(E0, dtype=float)
++        phi = None
++        for _ in range(n_iter):
++            kin = self.kinf_hot(t, E0 + p * self.target_E)
++            _, phi = power_iteration(self.Ainv_hot, kin, phi0=phi, tol=1e-6, beta=self.beta_hot)
++            pn = phi * kin
++            p = (1.0 - damp) * p + damp * pn / pn.mean(axis=1, keepdims=True)
++        return p
++
++    def critical_search(self, kin, phi_aro, keff_aro, x0, phi0=None, p_target=None):
++        """Find the rod pattern that holds hot k-eff at k_crit for nodal k-inf kin (P, n_pos).
++
++        Rod groups (a control cell and its mirror image across the diagonal, octant symmetry) are
++        keyed, highest first, by control "rank_by": "haling" (default) uses the ratio of the group's
++        mean all-rods-out power to its mean Haling target power p_target (P, n_pos), so rods go
++        first where the power most exceeds the Haling target; "power" uses the mean all-rods-out
++        power; "kinf" the mean unrodded hot k-inf.  Mode "sequence" inserts the groups in that
++        order; mode "ceiling" rods every group whose key exceeds a ceiling in proportion to its
++        excess.  A rodded node has hot k-inf reduced by f * rod_worth_hot (f = insertion
++        fraction, an axial-average stand-in for the rod depth).  The search finds the
++        sequence position x in [0, n_groups] with k-eff(x) = k_crit by a bracketed secant
++        (regula falsi, Illinois variant) on the patterns whose all-rods-out k-eff exceeds k_crit.
++        x0 (P,) is the starting guess (the previous state's x); phi0 an optional warm-start flux.
++        Returns (x (P,), keff (P,), phi (P, n_pos), f_node (P, n_pos)); patterns that need no
++        rods get x = 0 and the all-rods-out solution.
++        """
++        ctl = self.ctl
++        kc, W, tol = ctl["k_crit"], ctl["rod_worth_hot_dk_inf"], ctl["search_tol_dk"]
++        P = len(kin)
++        gsize = self.cell_size @ self.group_onehot
++        gmean = lambda v: ((v @ self.cell_onehot) @ self.group_onehot) / gsize   # group mean of a nodal field
++        how = ctl.get("rank_by", "haling")
++        if how == "kinf":
++            key = gmean(kin)
++        elif how == "power" or p_target is None:
++            key = gmean(phi_aro * kin)
++        else:
++            pw = phi_aro * kin
++            key = gmean(pw / pw.mean(axis=1, keepdims=True)) / gmean(p_target)
++        if ctl["mode"] == "sequence":
++            rank = np.empty((P, self.n_groups))
++            rank[np.arange(P)[:, None], np.argsort(-key, axis=1, kind="stable")] = np.arange(self.n_groups)
++            xmax = float(self.n_groups)
++        else:
++            rank = key / key.max(axis=1, keepdims=True)
++            xmax = 1.0 + ctl["ceiling_width"]
++        x = np.zeros(P)
++        keff = keff_aro.copy()
++        phi = phi_aro.copy()
++        act = np.flatnonzero(keff_aro > kc + tol)
++        if len(act) == 0:
++            return x, keff, phi, np.zeros_like(kin)
++        n = len(act)
++        xlo, klo = np.zeros(n), keff_aro[act].copy()
++        xhi, khi = np.full(n, np.nan), np.full(n, np.nan)
++        xa = np.clip(x0[act], 0.05 * xmax, xmax)
++        ph = (phi0 if phi0 is not None else phi_aro)[act].copy()
++        ka = klo.copy()
++        side = np.zeros(n, int)
++        todo = np.arange(n)                      # patterns (indices into act) still searching
++        for it in range(ctl["max_iter"]):
++            rows = act[todo]
++            kt, pt = power_iteration(self.Ainv_hot, kin[rows] - W * self.rod_fraction(xa[todo], rank[rows]),
++                                     phi0=ph[todo], tol=1e-6, beta=self.beta_hot)
++            ka[todo], ph[todo] = kt, pt
++            above = kt > kc
++            # bracket update (Illinois variant: halve the kept end's offset when one end is kept twice)
++            xlo[todo] = np.where(above, xa[todo], xlo[todo])
++            klo[todo] = np.where(above, kt, klo[todo])
++            xhi[todo] = np.where(~above, xa[todo], xhi[todo])
++            khi[todo] = np.where(~above, kt, khi[todo])
++            st = side[todo]
++            klo[todo] = np.where(~above & (st == -1), kc + 0.5 * (klo[todo] - kc), klo[todo])
++            khi[todo] = np.where(above & (st == 1), kc + 0.5 * (khi[todo] - kc), khi[todo])
++            side[todo] = np.where(above, 1, -1)
++            go = (np.abs(kt - kc) > tol) & ~(above & (xa[todo] >= xmax))   # not converged and rods left
++            todo = todo[go]
++            if len(todo) == 0 or it == ctl["max_iter"] - 1:
++                break
++            have = np.isfinite(khi[todo])
++            x_sec = xlo[todo] + (klo[todo] - kc) * (np.where(have, xhi[todo], 0.0) - xlo[todo]) / np.where(have, klo[todo] - khi[todo], 1.0)
++            # not bracketed yet: extrapolate along the line through (0, k_aro) and the last point
++            x_ext = xa[todo] + (ka[todo] - kc) * xa[todo] / np.maximum(keff_aro[act[todo]] - ka[todo], 1e-6) * 1.1
++            xa[todo] = np.clip(np.where(have, x_sec, x_ext), 0.0, xmax)
++        x[act], keff[act], phi[act] = xa, ka, ph
++        return x, keff, phi, self.rod_fraction(x, rank)
++
++    def state_solve(self, kin, phi0=None, x0=None, phi_r0=None, p_target=None):
++        """Hot solves at one depletion state: all-rods-out, then the critical rod search.
++
++        kin: (P, n_pos) unrodded hot k-inf; phi0, phi_r0: warm-start fluxes (ARO, rodded);
++        x0: (P,) first guess of the rod position.  With control disabled the rodded results
++        equal the all-rods-out ones.
++        Returns (keff_aro, phi_aro, x, keff_rod, phi_rod, rpf) with rpf the rodded power shape
++        (mean 1), the shape used for depletion and the bundle power limit.
++        """
++        k_aro, phi = power_iteration(self.Ainv_hot, kin, phi0=phi0, tol=1e-6, beta=self.beta_hot)
++        if not self.ctl["enabled"]:
++            rpf = phi * kin
++            return k_aro, phi, np.zeros(len(kin)), k_aro, phi, rpf / rpf.mean(axis=1, keepdims=True)
++        x0 = np.full(len(kin), self.ctl["x_guess"]) if x0 is None else x0
++        x, k_rod, phi_r, f = self.critical_search(kin, phi, k_aro, x0, phi_r0, p_target)
++        rpf = phi_r * (kin - self.ctl["rod_worth_hot_dk_inf"] * f)
++        return k_aro, phi, x, k_rod, phi_r, rpf / rpf.mean(axis=1, keepdims=True)
++
++    def evaluate_patterns(self, pat):
++        """Run the cycle model for loading patterns pat (P, n_pos) of candidate ids.  Returns a dict of results.
++
++        Looks up each candidate's fuel type, BOC exposure and fresh-fuel cost and calls
++        ``evaluate_loading``; see there for the keys.
++        """
++        pat = np.atleast_2d(pat)
++        return self.evaluate_loading(self.cand_type[pat], self.cand_E0[pat],
++                                     cost=self.cand_cost[pat].sum(axis=1), n_fresh=self.cand_fresh[pat].sum(axis=1))
++
++    def evaluate_loading(self, t, E0, fresh=None, cost=None, n_fresh=None):
++        """Run the cycle model for loadings given per position.  Returns a dict of results.
++
++        t:  (P, n_pos) fuel-type index per position (index into ``self.types``).
++        E0: (P, n_pos) BOC exposure per position (GWd/t).
++        fresh: optional (P, n_pos) bool, True where the bundle is fresh; used for the fresh-fuel cost
++               and count when cost / n_fresh are not given (default: no fresh bundles).
++        cost, n_fresh: optional (P,) values put in the result as they are.
++
++        At each depletion state: an all-rods-out (ARO) hot solve gives k-eff ARO (for the cycle
++        length); a critical search (``critical_search``) then finds the rod pattern that holds
++        hot k-eff at k_crit, and that rodded power shape is used for the bundle power limit and the
++        depletion step.  With control "pc" on, each step uses the mean of the start-of-step shape
++        and the rodded shape predicted at the end of the step (predictor-corrector).
++        Keys: keff (P, steps+1) all-rods-out hot k-eff; keff_rod (P, steps+1) rodded hot k-eff;
++        rod_x (P, steps+1) rod-search parameter x of the critical search; p_haling (P, n_pos) Haling
++        target shape (None unless rank_by is "haling");
++        L_efpd, shortfall, pbpr (peak bundle power over the bundle power limit), rpf_max (both the
++        worst over the states up to the target, rodded shapes), sdm, R, k_stuck, cost, n_fresh,
++        violations (P, 2) normalized (bundle power, SDM), cv,
++        rpf_boc (P, n_pos) BOC all-rods-out shape, rpf_states (P, steps+1, n_pos) rodded shapes,
++        n_lim (number of states up to the first one at or past the target), E_states (P, steps+1, n_pos)
++        nodal exposures at each state, E_target (P, n_pos) nodal exposures at the target (EOC).
++        """
++        t = np.atleast_2d(np.asarray(t))
++        E0 = np.atleast_2d(np.asarray(E0, float))
++        P = len(t)
++        if cost is None or n_fresh is None:
++            fr = np.zeros(t.shape, bool) if fresh is None else np.atleast_2d(np.asarray(fresh, bool))
++            cost = np.where(fr, self.tp["cost_Musd"][t], 0.0).sum(axis=1) if cost is None else cost
++            n_fresh = fr.sum(axis=1) if n_fresh is None else n_fresh
++        lim = self.lim
++        E = E0.copy()
++        S = self.n_steps
++        E_states = np.empty((P, S + 1, self.n_pos))
++        keff = np.empty((P, S + 1))
++        keff_rod = np.empty((P, S + 1))
++        rod_x = np.zeros((P, S + 1))
++        rpf_states = np.empty((P, S + 1, self.n_pos))
++        rpfm = np.zeros(P)
++        n_lim_steps = min(self.n_steps, int(np.ceil(self.target_E / self.dE - 1e-9))) + 1  # states up to the first one at or past the target
++        phi = phi_r = None
++        x_prev = np.full(P, self.ctl["x_guess"])
++        rpf_boc = None
++        p_hal = self.haling_shape(t, E) if self.ctl.get("rank_by", "haling") == "haling" else None
++        for s in range(S + 1):
++            kin = self.kinf_hot(t, E)
++            keff[:, s], phi, rod_x[:, s], keff_rod[:, s], phi_r, rpf = self.state_solve(kin, phi, x_prev, phi_r, p_hal)
++            x_prev = np.where(rod_x[:, s] > 0, rod_x[:, s], x_prev)
++            if s == 0:
++                rpf_boc = phi * kin / (phi * kin).mean(axis=1, keepdims=True)
++            rpf_states[:, s] = rpf
++            E_states[:, s] = E
++            if s < n_lim_steps:
++                rpfm = np.maximum(rpfm, rpf.max(axis=1))
++            if s < S:
++                if self.ctl["enabled"] and self.ctl["pc"]:
++                    # predictor-corrector: deplete with the mean of the start shape and the rodded
++                    # shape predicted at the end of the step
++                    *_, rpf_end = self.state_solve(self.kinf_hot(t, E + rpf * self.dE), phi, x_prev, phi_r, p_hal)
++                    E = E + 0.5 * (rpf + rpf_end) * self.dE
++                else:
++                    E = E + rpf * self.dE
++        L = self._cycle_length(keff)
++        # cold shutdown margin at BOC with the highest-worth rod stuck out, minus R
++        kc = self.kinf_cold(t, E0)
++        rodded = kc - lim["rod_worth_dk_inf"]
++        score = (kc * self.importance) @ self.cell_onehot        # (P, n_cells) first-order worth estimate
++        top = np.argsort(-score, axis=1)[:, :2]
++        k_stuck = np.zeros(P)
++        for m in range(top.shape[1]):
++            stuck = self.cell[None, :] == top[:, m:m + 1]
++            kk, _ = power_iteration(self.Ainv_cold, np.where(stuck, kc, rodded), tol=1e-6, beta=self.beta_cold)
++            k_stuck = np.maximum(k_stuck, kk)
++        n_lim = n_lim_steps
++        R = np.maximum(0.0, keff[:, :n_lim].max(axis=1) - keff[:, 0])
++        sdm = 1.0 - k_stuck - R
++        viol = np.stack([
++            np.maximum(0.0, rpfm * self.p_assy / lim["bundle_power_limit_MWt"] - 1.0),
++            np.maximum(0.0, lim["SDM_min"] - sdm) / lim["SDM_min"],
++        ], axis=1)
++        L_efpd = L * self.efpd_per_gwdt
++        target = self.target_E * self.efpd_per_gwdt
++        return dict(keff=keff, keff_rod=keff_rod, rod_x=rod_x, L_efpd=L_efpd, shortfall=np.maximum(0.0, target - L_efpd),
++                    pbpr=rpfm * self.p_assy / lim["bundle_power_limit_MWt"], rpf_max=rpfm, sdm=sdm, R=R, k_stuck=k_stuck,
++                    cost=cost, n_fresh=n_fresh,
++                    violations=viol, cv=viol.sum(axis=1), p_haling=p_hal, rpf_boc=rpf_boc, rpf_states=rpf_states,
++                    n_lim=n_lim, E_states=E_states, E_target=self._exposure_at_target(E_states))
++
++    def _exposure_at_target(self, E_states):
++        """Nodal exposures (P, n_pos) when the core-average exposure gain reaches the target.
++
++        The core-average gain over one depletion step is dE (the rodded shapes have mean 1), so the
++        target lies a fixed fraction of the way between two states; the nodal exposures are
++        interpolated linearly between those states (or extrapolated with the last step if the
++        target lies past the last state).
++        """
++        S = E_states.shape[1] - 1
++        j = min(int(np.floor(self.target_E / self.dE + 1e-12)), S - 1)
++        w = self.target_E / self.dE - j
++        return E_states[:, j] + w * (E_states[:, j + 1] - E_states[:, j])
++
++    def _cycle_length(self, keff):
++        """Core-average cycle exposure (GWd/t) where hot k-eff falls to k_target.
++
++        Uses the last state with k >= k_target and interpolates linearly to the
++        next state; past the last state it extrapolates with the last slope
++        (at most two extra steps).  If k-eff never reaches k_target, the length
++        is extrapolated back from the peak with the linear-reactivity slope
++        (it can be negative, so the shortfall keeps a gradient).
++        """
++        P, n = keff.shape
++        Ex = np.arange(n) * self.dE
++        above = keff >= self.k_target
++        last = np.where(above.any(axis=1), n - 1 - np.argmax(above[:, ::-1], axis=1), -1)
++        L = np.empty(P)
++        for case in ("mid", "end", "none"):
++            m = (last >= 0) & (last < n - 1) if case == "mid" else (last == n - 1) if case == "end" else last < 0
++            if not m.any():
++                continue
++            r = np.flatnonzero(m)
++            if case == "mid":
++                j = last[r]
++                k1, k2 = keff[r, j], keff[r, j + 1]
++                L[r] = Ex[j] + self.dE * (k1 - self.k_target) / (k1 - k2)
++            elif case == "end":
++                slope = np.minimum((keff[r, -1] - keff[r, -2]) / self.dE, -1e-4)
++                L[r] = Ex[-1] + np.minimum((keff[r, -1] - self.k_target) / -slope, 2 * self.dE)
++            else:
++                jp = np.argmax(keff[r], axis=1)
++                L[r] = Ex[jp] - (self.k_target - keff[r, jp]) / self.lin_slope
++        return L
+diff --git a/toybwr/tests/__init__.py b/toybwr/tests/__init__.py
+new file mode 100644
+index 0000000..250f90c
+--- /dev/null
++++ b/toybwr/tests/__init__.py
+@@ -0,0 +1 @@
++"""The model's own tests (SPEC-TECH-001 10.1). Run alone: ``python -m pytest toybwr/tests``."""
+diff --git a/toybwr/tests/conftest.py b/toybwr/tests/conftest.py
+new file mode 100644
+index 0000000..9ab005f
+--- /dev/null
++++ b/toybwr/tests/conftest.py
+@@ -0,0 +1,66 @@
++"""Test set-up for the model's own tests (SPEC-TECH-001 10.1 items 1 to 3, 9.8 check 4).
++
++What it does, in order, when pytest loads it:
++
++1. **Own process (10.1 item 3).** If the GA package ``ssga`` (or any ``ssga.*`` module) is already in
++   ``sys.modules``, it stops the run with ``pytest.exit``: a module already imported cannot be
++   blocked, so the run could not show that the model stands alone.
++2. **Path rule (10.1 item 1).** It puts the parent folder of the ``toybwr`` folder first on
++   ``sys.path``, so the tests find the package with no install file and from any working directory.
++3. **Blocker (10.1 item 2).** It installs a ``sys.meta_path`` finder that raises
++   ``ModuleNotFoundError`` for ``ssga`` and every ``ssga.*`` module, so no test can import GA code.
++
++Assumptions: the folder layout is ``<parent>/toybwr/tests/conftest.py``.
++"""
++import importlib.abc
++import os
++import sys
++
++import pytest
++
++#: The GA package that the model must never import (AC-15).
++BLOCKED = "ssga"
++#: Message of 10.1 item 3, word for word.
++OWN_PROCESS_MESSAGE = ("toybwr tests must run in their own process (ssga is already imported): "
++                       "python -m pytest toybwr/tests")
++
++
++def _is_blocked(name):
++    """Return True for ``ssga`` and every ``ssga.*`` module name."""
++    return name == BLOCKED or name.startswith(BLOCKED + ".")
++
++
++class SsgaBlocker(importlib.abc.MetaPathFinder):
++    """A ``sys.meta_path`` finder that refuses to find the GA package.
++
++    ``find_spec`` raises ``ModuleNotFoundError`` for ``ssga`` and ``ssga.*`` and returns None for
++    every other name, so the normal finders handle them.
++    """
++
++    def find_spec(self, fullname, path=None, target=None):
++        """Raise ``ModuleNotFoundError`` for a blocked name; otherwise return None.
++
++        Args:
++            fullname: the fully qualified module name being imported.
++            path, target: unused (finder protocol).
++
++        Raises:
++            ModuleNotFoundError: for ``ssga`` and every ``ssga.*`` module.
++        """
++        if _is_blocked(fullname):
++            raise ModuleNotFoundError(f"No module named {fullname!r} (blocked: the toybwr tests run "
++                                      "without the GA code, SPEC-TECH-001 9.8)", name=fullname)
++        return None
++
++
++_already = sorted(n for n in sys.modules if _is_blocked(n))
++if _already:
++    pytest.exit(OWN_PROCESS_MESSAGE, returncode=4)
++
++#: The folder that holds the ``toybwr`` folder.
++PACKAGE_PARENT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
++if sys.path[:1] != [PACKAGE_PARENT]:
++    sys.path.insert(0, PACKAGE_PARENT)
++
++if not any(isinstance(f, SsgaBlocker) for f in sys.meta_path):
++    sys.meta_path.insert(0, SsgaBlocker())
+diff --git a/toybwr/tests/test_isolation.py b/toybwr/tests/test_isolation.py
+new file mode 100644
+index 0000000..cd5d816
+--- /dev/null
++++ b/toybwr/tests/test_isolation.py
+@@ -0,0 +1,171 @@
++"""Import-isolation tests of the model package (AC-15; SPEC-TECH-001 9.8 checks 1 to 3).
++
++Each test names the spec item it checks. The checks travel with the model folder.
++
++* Check 1 (fresh process): import and use ``toybwr`` in a new interpreter where ``ssga`` is
++  importable on purpose, then list every ``ssga`` module in ``sys.modules``. None may appear.
++* Check 2 (command line): ``python -X importtime -m toybwr ...`` must exit 0 and its import log
++  must name no ``ssga`` module.
++* Check 3 (static scan): no file under ``toybwr/`` imports ``ssga``, climbs above ``toybwr`` with a
++  relative import, imports a ``ssga`` name by string, or holds a string literal that names ``ssga``
++  (outside this file and ``conftest.py``).
++
++Assumption: the folder layout is ``<parent>/toybwr/tests/test_isolation.py``; in the repository the
++parent folder also holds ``ssga``.
++"""
++import ast
++import os
++import subprocess
++import sys
++
++import pytest
++
++HERE = os.path.dirname(os.path.abspath(__file__))
++PACKAGE_DIR = os.path.dirname(HERE)
++PARENT = os.path.dirname(PACKAGE_DIR)
++GA = "ssga"
++#: Files allowed to name the GA package in a string (9.8 check 3).
++ALLOWED_LITERAL_FILES = {os.path.join(HERE, "conftest.py"), os.path.join(HERE, "test_isolation.py")}
++
++#: Script for check 1. It builds the three cores from the model's own data folder. SPEC-TECH-001 9.8
++#: names ``core_data_path(n)``; that function is a 1.0.0 item (9.3 item 3) and is not in the
++#: prototype, so the paths are built from ``DATA_PATH``'s folder (finding F-0158).
++FRESH_SCRIPT = r"""
++import os, sys
++import numpy as np
++import toybwr
++folder = os.path.dirname(toybwr.DATA_PATH)
++for name in ("bwr_toy_data.json", "bwr_toy_data_560.json", "bwr_toy_data_764.json"):
++    m = toybwr.ToyBWR(os.path.join(folder, name))
++    r = m.evaluate_patterns(m.decode(np.random.default_rng(0).random((2, m.n_cand))))
++    assert r["L_efpd"].shape == (2,)
++kmap = np.full((3, 3), 1.05)
++kmap[2, 2] = np.nan
++keff, flux, power = toybwr.solve_core(kmap, {"D": 1.3, "sigma_a": 0.013, "h": 15.24, "albedo": 0.85})
++assert np.isfinite(keff)
++print("GA_MODULES=" + ",".join(sorted(n for n in sys.modules if n == "%s" or n.startswith("%s."))))
++""" % (GA, GA)
++
++
++def _env():
++    """Environment for a fresh interpreter: PYTHONPATH is the parent folder of ``toybwr`` only."""
++    env = dict(os.environ)
++    env["PYTHONPATH"] = PARENT
++    for v in ("OMP_NUM_THREADS", "OPENBLAS_NUM_THREADS", "MKL_NUM_THREADS"):
++        env.setdefault(v, "1")
++    return env
++
++
++def test_ga_package_is_importable_from_parent():
++    """9.8 check 1 precondition: in this checkout the GA package sits next to ``toybwr``, so check 1
++    is meaningful (``ssga`` could be imported, and must not be). Skipped where the model was lifted."""
++    if not os.path.isdir(os.path.join(PARENT, GA)):
++        pytest.skip("the GA package is not next to toybwr here; check 1 still runs")
++
++
++def test_fresh_process_imports_no_ga_module(tmp_path):
++    """SPEC-TECH-001 9.8 check 1 (B-12.1): import, build three cores, evaluate, solve_core; no ``ssga``
++    module in ``sys.modules``."""
++    p = subprocess.run([sys.executable, "-c", FRESH_SCRIPT], cwd=str(tmp_path), env=_env(),
++                       capture_output=True, text=True, timeout=600)
++    assert p.returncode == 0, p.stderr[-2000:]
++    line = [x for x in p.stdout.splitlines() if x.startswith("GA_MODULES=")]
++    assert line == ["GA_MODULES="], f"GA modules were imported: {line}"
++
++
++@pytest.mark.parametrize("args", [["--random", "1", "--seed", "0"]], ids=["random1"])
++def test_command_line_imports_no_ga_module(tmp_path, args):
++    """SPEC-TECH-001 9.8 check 2 (B-3.8): ``python -X importtime -m toybwr --random 1 --seed 0`` exits 0
++    and its import log names no ``ssga`` module."""
++    p = subprocess.run([sys.executable, "-X", "importtime", "-m", "toybwr", *args], cwd=str(tmp_path),
++                       env=_env(), capture_output=True, text=True, timeout=600)
++    assert p.returncode == 0, p.stderr[-2000:]
++    imported = [ln.rsplit("|", 1)[-1].strip() for ln in p.stderr.splitlines() if ln.startswith("import time:")]
++    assert "toybwr" in imported, "the import log does not show toybwr; check the -X importtime output"
++    bad = [n for n in imported if n == GA or n.startswith(GA + ".")]
++    assert not bad, f"python -m toybwr imported GA modules: {bad}"
++
++
++def test_command_line_version_imports_no_ga_module():
++    """SPEC-TECH-001 9.8 check 2, ``--version`` case. The option is a 1.0.0 item (3.6, B-3.4)."""
++    pytest.skip("--version arrives with toybwr/version.py at M4.4; not in the M3.5 prototype")
++
++
++def _py_files():
++    """Every ``.py`` file under the ``toybwr`` folder, tests included, sorted."""
++    out = []
++    for root, dirs, files in os.walk(PACKAGE_DIR):
++        dirs[:] = sorted(d for d in dirs if d != "__pycache__")
++        out += [os.path.join(root, f) for f in sorted(files) if f.endswith(".py")]
++    return out
++
++
++def _package_depth(path):
++    """Number of package levels from ``toybwr`` down to the module's own package (toybwr itself = 1)."""
++    rel = os.path.relpath(os.path.dirname(path), PARENT)
++    return len(rel.split(os.sep))
++
++
++def scan_file(path, text=None):
++    """Return the 9.8 check 3 violations of one file as ``"<file>:<line>: <what>"`` strings.
++
++    Args:
++        path: a ``.py`` file under ``toybwr/`` (sets the package depth and the allow-list).
++        text: the source to parse; None reads ``path`` (the self-test passes planted text).
++
++    Returns:
++        A list of messages; empty when the file passes.
++
++    Raises:
++        SyntaxError: if the file does not parse.
++    """
++    if text is None:
++        with open(path, encoding="utf-8") as f:
++            text = f.read()
++    tree = ast.parse(text, filename=path)
++    rel = os.path.relpath(path, PARENT)
++    depth = _package_depth(path)
++    msgs = []
++    for node in ast.walk(tree):
++        if isinstance(node, ast.Import):
++            for a in node.names:
++                if a.name == GA or a.name.startswith(GA + "."):
++                    msgs.append(f"{rel}:{node.lineno}: import {a.name}")
++        elif isinstance(node, ast.ImportFrom):
++            mod = node.module or ""
++            if node.level == 0 and (mod == GA or mod.startswith(GA + ".")):
++                msgs.append(f"{rel}:{node.lineno}: from {mod} import ...")
++            if node.level > depth:
++                # level 1 is the module's own package; a level above the depth leaves toybwr
++                msgs.append(f"{rel}:{node.lineno}: relative import of level {node.level} climbs above toybwr")
++        elif isinstance(node, ast.Call):
++            fn = node.func
++            name = fn.attr if isinstance(fn, ast.Attribute) else getattr(fn, "id", "")
++            if name in ("import_module", "__import__") and node.args:
++                a0 = node.args[0]
++                if isinstance(a0, ast.Constant) and isinstance(a0.value, str) and a0.value.startswith(GA):
++                    msgs.append(f"{rel}:{node.lineno}: {name}({a0.value!r})")
++        if (isinstance(node, ast.Constant) and isinstance(node.value, str) and GA in node.value
++                and path not in ALLOWED_LITERAL_FILES):
++            msgs.append(f"{rel}:{node.lineno}: string literal names {GA!r}")
++    return msgs
++
++
++def test_static_scan_finds_no_ga_reference():
++    """SPEC-TECH-001 9.8 check 3: the ``ast`` scan of every ``.py`` file under ``toybwr/`` is clean."""
++    files = _py_files()
++    assert os.path.join(PACKAGE_DIR, "model.py") in files
++    msgs = [m for p in files for m in scan_file(p)]
++    assert not msgs, "\n".join(msgs)
++
++
++def test_static_scan_catches_planted_violations():
++    """SPEC-TECH-001 9.8 check 3, self-test: the scan reports each kind of violation it must catch.
++    The planted text is parsed in memory as if it were a module of ``toybwr``; nothing is written."""
++    target = os.path.join(PACKAGE_DIR, "_planted_for_scan_test.py")
++    bad = (f"import {GA}.bwr_toy\nfrom {GA} import problems\nfrom ... import x\n"
++           f"import importlib\nimportlib.import_module('{GA}.problems')\np = '{GA}/data/x.json'\n")
++    kinds = " | ".join(scan_file(target, text=bad))
++    for want in (f"import {GA}.bwr_toy", f"from {GA} import", "climbs above toybwr", "import_module(",
++                 "string literal"):
++        assert want in kinds, f"scan missed {want!r}: {kinds}"
+diff --git a/toybwr/tests/test_regression.py b/toybwr/tests/test_regression.py
+new file mode 100644
+index 0000000..f9e5d3b
+--- /dev/null
++++ b/toybwr/tests/test_regression.py
+@@ -0,0 +1,177 @@
++"""Regression lock of the model, model-side reader (SPEC-TECH-001 7.3, 10.1), M3.5 form.
++
++What it does
++    Re-evaluates every case of SPEC-TECH-001 7.1 through ``toybwr`` only, from the data files in
++    ``toybwr/data/``, and compares each output with the B0 baseline in ``toybwr/tests/data/``
++    (``bwr_toy_regression_baseline_v0.npz`` and ``.json``). In this prototype the criterion is
++    **bit-identity** (SPEC-TECH-001 9.9): same dtype, same shape and the same raw bytes, which is
++    stricter than ``np.array_equal`` (it also tells -0.0 from 0.0 and compares NaN bit patterns). At
++    M4.10 the reader applies the lock tolerances of 7.4 instead; bit-identity is the M3.5 check.
++
++    1. Data-hash check first (B-5.6): the canonical hash (5.3) of each file in ``toybwr/data/`` must
++       equal the hash in the baseline metadata.
++    2. Every output array of every result and ``solve_core`` case, and the stored inputs.
++    3. The problem triples are GA glue and are skipped by name (7.3).
++    4. The command-line text: ``python -m toybwr --random 5 --seed 0 --data toybwr/data/<file>`` must
++       equal the baseline's text byte for byte.
++
++Assumptions
++    One BLAS thread, as for B0: the thread variables are set to 1 for the command-line runs, and the
++    in-process cases rely on the caller's setting (``python -m pytest`` inherits the environment;
++    ``tests/test_toybwr_suite.py`` sets them).
++"""
++import hashlib
++import json
++import os
++import subprocess
++import sys
++
++import numpy as np
++import pytest
++
++import toybwr
++
++HERE = os.path.dirname(os.path.abspath(__file__))
++BASELINE = os.path.join(HERE, "data", "bwr_toy_regression_baseline_v0")
++DATA_DIR = os.path.dirname(toybwr.DATA_PATH)
++PARENT = os.path.dirname(os.path.dirname(HERE))
++
++#: The cores of 7.1: label, data file, loading seed, random loadings, solve_core seed.
++CORES = (("c240", "bwr_toy_data.json", 1240, 20, 2240),
++         ("c560", "bwr_toy_data_560.json", 1560, 10, 2560),
++         ("c764", "bwr_toy_data_764.json", 1764, 10, 2764))
++#: Control variants on the 240 core (7.1).
++CTL_VARIANTS = (("mode_sequence", "mode", "sequence"), ("rank_power", "rank_by", "power"),
++                ("rank_kinf", "rank_by", "kinf"), ("rods_off", "enabled", False), ("pc_off", "pc", False))
++N_SOLVE_MAPS = 5
++
++with open(BASELINE + ".json", encoding="utf-8") as _f:
++    META = json.load(_f)
++CASES = sorted(META["cases"])
++CLI_CORES = sorted(META["cli"])
++
++
++def canonical_sha256(path):
++    """Return the canonical data hash of SPEC-TECH-001 5.3 (``about`` removed, sorted keys, compact).
++
++    Raises:
++        OSError, ValueError: if the file cannot be read or is not valid JSON.
++    """
++    with open(path, encoding="utf-8") as f:
++        d = json.load(f)
++    d.pop("about", None)
++    text = json.dumps(d, sort_keys=True, separators=(",", ":"), ensure_ascii=True, allow_nan=False)
++    return hashlib.sha256(text.encode("utf-8")).hexdigest()
++
++
++def _result(arrays, case, r):
++    """Store every non-None result value under ``<case>/<key>`` (``model_version`` excluded, 7.2)."""
++    for k, v in r.items():
++        if v is not None and k != "model_version":
++            arrays[f"{case}/{k}"] = np.asarray(v)
++
++
++def compute_cases():
++    """Evaluate the result and ``solve_core`` cases of 7.1 through ``toybwr`` from ``toybwr/data/``.
++
++    Returns:
++        {"<case>/<key>" or "inputs/<name>": ndarray}, in the naming of the B0 file.
++    """
++    arrays = {}
++    path = {label: os.path.join(DATA_DIR, name) for label, name, *_ in CORES}
++    for label, name, seed, n_rand, _ in CORES:
++        m = toybwr.ToyBWR(path[label])
++        keys = np.random.default_rng(seed).random((n_rand, m.n_cand))
++        pat = np.vstack([m.reference_pattern[None, :], m.decode(keys)])
++        arrays[f"inputs/{label}_patterns"] = pat
++        _result(arrays, f"{label}_base", m.evaluate_patterns(pat))
++    pat240 = arrays["inputs/c240_patterns"]
++    for suffix, field, value in CTL_VARIANTS:
++        m = toybwr.ToyBWR(path["c240"])
++        m.ctl[field] = value
++        _result(arrays, f"c240_{suffix}", m.evaluate_patterns(pat240))
++    m = toybwr.ToyBWR(path["c240"])
++    ref = m.reference_pattern[None, :]
++    _result(arrays, "c240_fresh_given", m.evaluate_loading(m.cand_type[ref], m.cand_E0[ref], fresh=m.cand_fresh[ref]))
++    for label, name, _, _, sseed in CORES:
++        m = toybwr.ToyBWR(path[label])
++        maps = np.random.default_rng(sseed).uniform(0.95, 1.20, size=(N_SOLVE_MAPS,) + m.mask.shape)
++        maps[:, ~m.mask] = np.nan
++        arrays[f"inputs/{label}_solve_core_kinf"] = maps
++        res = [toybwr.solve_core(maps[i], m.hot) for i in range(N_SOLVE_MAPS)]
++        arrays[f"{label}_solve_core/keff"] = np.array([float(x[0]) for x in res])
++        arrays[f"{label}_solve_core/flux_map"] = np.stack([x[1] for x in res])
++        arrays[f"{label}_solve_core/power_map"] = np.stack([x[2] for x in res])
++    m = toybwr.ToyBWR(path["c240"])
++    arrays["inputs/problem_keys"] = np.vstack([m.reference_keys()[None, :],
++                                               np.random.default_rng(1240).random((20, m.n_cand))])
++    return arrays
++
++
++def bit_identical(a, b):
++    """Return True when two arrays have the same dtype, shape and raw bytes."""
++    a, b = np.asarray(a), np.asarray(b)
++    return a.dtype == b.dtype and a.shape == b.shape and a.tobytes() == b.tobytes()
++
++
++@pytest.fixture(scope="module")
++def base():
++    """The B0 arrays."""
++    with np.load(BASELINE + ".npz") as z:
++        return {k: z[k] for k in z.files}
++
++
++@pytest.fixture(scope="module")
++def current():
++    """Every model-side case, evaluated once per module."""
++    return compute_cases()
++
++
++def test_data_files_match_baseline():
++    """SPEC-TECH-001 7.3 data-hash check, B-5.6: each file in ``toybwr/data/`` has the B0 canonical hash."""
++    bad = []
++    for name, rec in sorted(META["data_files"].items()):
++        p = os.path.join(DATA_DIR, name)
++        if canonical_sha256(p) != rec["sha256_canonical"]:
++            bad.append(f"{p} differs from the released data file used for the baseline; "
++                       "regenerate the baseline only with an approved MAJOR version change")
++    assert not bad, "\n".join(bad)
++
++
++def test_inputs_bit_identical(base, current):
++    """SPEC-TECH-001 7.1: the decoded loadings, ``solve_core`` maps and key vectors equal B0 bit for bit."""
++    names = [k for k in base if k.startswith("inputs/")]
++    bad = [k for k in names if k not in current or not bit_identical(base[k], current[k])]
++    assert not bad, f"inputs differ from B0: {bad}"
++
++
++@pytest.mark.parametrize("case", CASES)
++def test_case_bit_identical(case, base, current):
++    """SPEC-TECH-001 9.9, 7.2: every output of one case is bit-identical to B0 (problem triples skipped, 7.3)."""
++    info = META["cases"][case]
++    if info["kind"] == "problem":
++        pytest.skip(f"{case}: the problem triples are GA glue (SPEC-TECH-001 7.3); the GA-side reader checks them")
++    msgs = []
++    for k in info["keys"]:
++        name = f"{case}/{k}"
++        if name not in current:
++            msgs.append(f"{name}: missing from this run")
++        elif not bit_identical(base[name], current[name]):
++            msgs.append(f"{name}: not bit-identical to B0 (numpy {META['numpy']} for B0, {np.__version__} now)")
++    for k in info["none_keys"]:
++        if f"{case}/{k}" in current:
++            msgs.append(f"{case}/{k}: B0 has None, this run has an array")
++    assert not msgs, "\n".join(msgs)
++
++
++@pytest.mark.parametrize("core", CLI_CORES)
++def test_cli_text_bit_identical(core, tmp_path):
++    """SPEC-TECH-001 7.3 (model-side CLI case), 9.7, B-3.8: ``python -m toybwr --random 5 --seed 0
++    --data toybwr/data/<file>`` prints the B0 text byte for byte."""
++    rec = META["cli"][core]
++    data = os.path.join(DATA_DIR, rec["argv"][-1])
++    env = dict(os.environ, PYTHONPATH=PARENT, OMP_NUM_THREADS="1", OPENBLAS_NUM_THREADS="1", MKL_NUM_THREADS="1")
++    p = subprocess.run([sys.executable, "-m", "toybwr", "--random", "5", "--seed", "0", "--data", data],
++                       cwd=str(tmp_path), env=env, capture_output=True, timeout=600)
++    assert p.returncode == rec["returncode"] == 0, p.stderr.decode()[-2000:]
++    assert p.stdout == rec["stdout"].encode("utf-8"), "standard output differs from B0"

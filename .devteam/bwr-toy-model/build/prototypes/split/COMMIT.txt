@@ -1,0 +1,14 @@
+Split prototype export of main (T-M3.5-1, dispatch D-0008)
+
+commit: 2de313f9fd1ecc6d00c83d6e9f746afc47066b52
+commit date: 2026-12-01 01:14:45 -0500
+commit subject: Merge pull request #10 from drpeteyarsky/claude/project-thread-iijlec
+source ref: origin/main (local remote-tracking ref; equals the B0 commit recorded in
+  build/prototypes/regression/bwr_toy_regression_baseline_v0.json and build/prototypes/v0/COMMIT.txt)
+export made: 2026-12-01, with `git archive --format=tar <commit> | tar -x`
+files: 674 in the commit (every blob checked against the commit tree with `git hash-object`: 0 mismatches)
+
+After the export, the package split of SPEC-TECH-001 v4 section 9 was applied in this folder
+(T-M3.5-2). split.patch holds the full change against the export. This file, split.patch and the
+M3.5 records (bit-identity.md, callers-check.md, optimizer-neutral-review.md, run_*.py, *.log)
+are not in the commit.

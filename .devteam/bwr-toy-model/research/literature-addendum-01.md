@@ -2,15 +2,29 @@
 id: RES-LIT-002
 type: literature-review
 author_role: researcher
-milestone: M2.5
-version: 2
+milestone: M3
+version: 3
 status: draft
 owner: team
-inputs: [BRIEF-001 (v3), RES-LIT-001 (v3), RES-BEN-001, CALC-001, CALC-002, D-0004, D-0005, QA-CIT-002, F-0001, F-0004, F-0005, F-0006, F-0007, F-0008, F-0009, F-0010, F-0011, F-0012, F-0050, F-0051, F-0052, F-0053, F-0054]
+inputs: [BRIEF-001 (v3), RES-LIT-001 (v3), RES-BEN-001, CALC-001, CALC-002, D-0004, D-0005, QA-CIT-002, F-0001, F-0004, F-0005, F-0006, F-0007, F-0008, F-0009, F-0010, F-0011, F-0012, F-0050, F-0051, F-0052, F-0053, F-0054, CALC-005, F-0100, F-0101, F-0102]
 visible_to: [team-lead, liaison, architect, researcher, writer, test-engineer, qa-reviewer]
 ---
 
 # Literature addendum 01: solve method, hot blade worth, CPR-equivalent bundle power
+
+## Change note (version 3, dispatch D-0008, 2026-12-01)
+
+I fixed the three findings that the Test Engineer raised when reproducing version 2 in CALC-005 (`build/calcs/CALC-005-research-addendum-checks.ipynb`). No proposed value, no headline result and no shortlist rank changed. No number already in the addendum changed except the one table cell in F-0100. The only new numbers are the 0.9950-bound run (82 steps, 1.58x), which comes from CALC-005, and the k errors written as absolute values (3E-12, 1.3E-9), which restate the 3E-7 and 1.3E-4 pcm already in the section 1.3 table.
+
+| Item | Where | Change |
+|---|---|---|
+| F-0100 | Sec. 3, back-calculation table, MFLCPR 0.93 row | P_lim range "7.4 to 9.3" is now "7.4 to 9.2" MWt (8.6 / 0.93 = 9.247; the script prints 9.25, which had been rounded twice). The headline range 7.4 to 9.8 MWt is unchanged. |
+| F-0101 item 1 | Sec. 1.4 C5; Sec. 1.5 ("Ruled out") | "3 to 16 times slower" is now "3 to 24 times slower", which is what the section 1.3 table gives (0.304 / 0.096 = 3.2 to 0.154 / 0.0065 = 23.7). I note that the 24 times rests on the n = 64 one-pair time (0.154 s), which CALC-005 did not reproduce. The table values are unchanged. |
+| F-0101 item 2 | Sec. 1.3, "Sparse factorisation" | "took about the same time as" is now "was no faster than" the dense product at n = 196. The times and the conclusion (no gain) are unchanged. |
+| F-0101 item 3 | Sec. 1.3 (introduction); Sec. 1.4 (introduction); Sec. 1.5 (introduction); Appendix A | The BLAS thread count of my timing run was **not recorded**: neither the scripts nor the run notes set or print it. I now say so. Next to the speed-up factors I now say that they are single-run ratios, good to about +/- 40%, for ranking only, and that M3.3 re-times the candidates in the real code. |
+| F-0102 item 1 | Sec. 1.3, "Tolerance" | "about 1E-8" is now what the scripts show: largest k error about 3E-12 (Chebyshev) and 1.3E-9 (unaccelerated), so about 1E-9 or better, for these scripts' stop test only. The matching sentences in RES-BEN-001 ("Running BM-06 and BM-07-2D on the code") are updated in its version 3. |
+| F-0102 item 2 | Sec. 1.4 C4 | "Lanczos with 25 to 30 steps matches or beats the current Chebyshev accuracy" now says that 30 steps beats it and 25 steps is slightly less accurate, though far inside the tolerance. The time fractions and speed-ups are unchanged. |
+| F-0102 item 3 | Sec. 1.5, rank 1; Sec. 1.5 note | The basis of each end of "1.5 to 2.3x" is now stated: 2.3 = 122 / 52 steps (`cheb_sigma.py`); 1.5 is supported by the CALC-005 run at the model's capped bound 0.9950 (82 steps; 82 / 52 = 1.58). Version 2 did not record where 1.5 came from. These are step ratios, not timings. |
 
 ## Change note (version 2, dispatch D-0005, 2026-12-01)
 
@@ -97,7 +111,7 @@ This sets the scale of "acceptable accuracy" for every candidate, because a meth
 
 ### 1.3 Speed evidence: my timing sketch
 
-The literature on eigensolvers deals with large sparse problems (thousands to millions of unknowns), where dense inverses are impossible. Our problem is tiny (n <= 191) and batched, so the literature gives the theory but not the timings. I therefore timed the candidates that keep the discretisation, on a square N x N quarter core with the model's constants, P = 200 random heterogeneous loadings, numpy 2.5.3 and scipy 1.18.1 on a shared 4-core Intel Xeon (2.1 GHz). Convergence target: 1E-6 on the flux change, as in the model. The error columns compare with a dense symmetric eigensolver. Appendix A has the script (`solver_timing.py`). **All rows are my estimates.** The times are from a run on a quiet machine. A rerun while other jobs loaded the machine gave identical iteration counts and errors but times up to 10 times (in one row far more) longer, with the rows slowed unevenly; so only ratios from one quiet run mean anything, and the M3.3 prototype must time the candidates again.
+The literature on eigensolvers deals with large sparse problems (thousands to millions of unknowns), where dense inverses are impossible. Our problem is tiny (n <= 191) and batched, so the literature gives the theory but not the timings. I therefore timed the candidates that keep the discretisation, on a square N x N quarter core with the model's constants, P = 200 random heterogeneous loadings, numpy 2.5.3 and scipy 1.18.1 on a shared 4-core Intel Xeon (2.1 GHz). Convergence target: 1E-6 on the flux change, as in the model. The error columns compare with a dense symmetric eigensolver. Appendix A has the script (`solver_timing.py`). **All rows are my estimates.** The times are from a run on a quiet machine. A rerun while other jobs loaded the machine gave identical iteration counts and errors but times up to 10 times (in one row far more) longer, with the rows slowed unevenly; so only ratios from one quiet run mean anything, and the M3.3 prototype must time the candidates again. **The BLAS thread count of this run was not recorded** (the scripts neither set nor print it), so I cannot say how many threads the times used. *Added in version 3:* an independent rerun at one BLAS thread (CALC-005) reproduced every iteration count and error, and 19 of 24 timing ratios within a factor 1.3, none in the other direction; several ratios moved by up to about 40% between quiet runs. So every time ratio and speed-up factor in sections 1.3 to 1.5 is a **single-run ratio, good to about +/- 40%, for ranking only**. M3.3 re-times the candidates in the real code.
 
 **N = 14 (n = 196, close to the 191-node 764 core). Uniform dominance ratio 0.968; population range 0.948 to 0.983.**
 
@@ -141,15 +155,17 @@ The literature on eigensolvers deals with large sparse problems (thousands to mi
 | n = 64 | 0.9290 (uniform + 0.01, below the population maximum 0.946) | 41 | 0.003 |
 
 Other observations from the same runs (my estimates):
-- **Sparse factorisation instead of the dense inverse.** 60 sweeps with a sparse LU of A (one factorisation, P right-hand sides per sweep) took about the same time as the dense product at n = 196 (0.18 s versus 0.14 s) and about 7 times longer at n = 64. The dense inverse is the better choice at these sizes.
+- **Sparse factorisation instead of the dense inverse.** 60 sweeps with a sparse LU of A (one factorisation, P right-hand sides per sweep) was no faster than the dense product at n = 196 (0.18 s versus 0.14 s) and about 7 times longer at n = 64. The dense inverse is the better choice at these sizes.
 - **Population size.** At P = 1000 the Chebyshev solve took 0.58 s per population (579 us per loading) against 478 us at P = 200: cost per loading is nearly flat in P, as expected for one batched matrix product per step.
-- **Tolerance.** A 1E-6 limit on the flux change leaves node powers converged to about 1E-4 relative (0.01%) at n = 196, because convergence is slow when the dominance ratio is near 1. k is converged far better (about 1E-8).
+- **Tolerance.** A 1E-6 limit on the flux change leaves node powers converged to about 1E-4 relative (0.01%) at n = 196, because convergence is slow when the dominance ratio is near 1. k is converged far better: the largest k error against the dense reference is about 3E-12 with Chebyshev and 1.3E-9 unaccelerated (3E-7 and 1.3E-4 pcm in the tables above), so about 1E-9 or better. This holds for these scripts' stop test; the model's stop test differs (section 1.5 note) and I did not test it.
 - **Heterogeneous dominance ratios.** Some random loadings have a higher dominance ratio than the uniform core (0.983 against 0.968 at n = 196; 0.946 against 0.919 at n = 64). The current +0.03 margin covers this; a margin of +0.01 would not, for some loadings, although in my test those loadings still converged, more slowly.
 - **Bound too high costs a lot.** A bound of 0.999 needs 165 to 173 steps at either core size. At n = 64 the current bound is already near the best; at n = 196 it is not.
 
 ### 1.4 Candidates
 
 For each candidate: (a) accuracy at one node per assembly (k-eff, node-average power), (b) cost and scaling, (c) shared operator kept or not, (d) same discretisation (same numbers) or new discretisation (new numbers), (e) robustness on heterogeneous loadings and with warm starts.
+
+The speed-up and slow-down factors below that come from times ("x times faster", "x times slower") are single-run ratios from section 1.3, good to about +/- 40%, for ranking only; M3.3 re-times the candidates in the real code. Factors given as step counts (C1a) are deterministic, but the time saved will not equal the step ratio exactly.
 
 **C1. Finite differences, dense A^-1, Chebyshev power iteration (current).**
 - (a) It *is* the model's discretisation: 6 pcm and 0.2% from the fine-mesh limit on a uniform core, 200 to 400 pcm and up to about 8% node power on heterogeneous loadings (section 1.2, my estimate).
@@ -173,12 +189,12 @@ For each candidate: (a) accuracy at one node per assembly (k-eff, node-average p
 - Verdict (my interpretation): not a speed-up here.
 
 **C4. Krylov eigensolvers (Arnoldi, Lanczos, LOBPCG, Newton-Krylov).**
-- (a) Same numbers. (b) Each Lanczos step is one product with S_p (same cost as a power step) plus orthogonalisation (about 2 m n per step with full re-orthogonalisation). Warsa et al. found implicitly restarted Arnoldi about 5 times faster than unaccelerated power iteration for a transport problem with dominance ratio 0.985 [R38 (conference version), Table V], and note it suits problems with dominance ratios near 1 [R39]. Gill and Azmy report Newton-Krylov (JFNK) as feasible and computationally beneficial on 2D diffusion benchmarks, with little sensitivity to the dominance ratio in 1D [R43; abstract only]. The Warsa et al. comparisons are against *unaccelerated* power iteration [R38, R39]; R43's abstract does not name its baseline (power iteration appears there as a preconditioner). My interpretation: Chebyshev acceleration already captures much of the gain that R38 and R39 measure. My estimate: Lanczos with 25 to 30 steps matches or beats the current Chebyshev accuracy at 0.5 to 0.7 of its time at n = 196 (1.5 to 1.9 times faster); at n = 64 it is about 2 times *slower*. Against an adaptive bound (C1a, 52 steps) I expect little or no gain.
+- (a) Same numbers. (b) Each Lanczos step is one product with S_p (same cost as a power step) plus orthogonalisation (about 2 m n per step with full re-orthogonalisation). Warsa et al. found implicitly restarted Arnoldi about 5 times faster than unaccelerated power iteration for a transport problem with dominance ratio 0.985 [R38 (conference version), Table V], and note it suits problems with dominance ratios near 1 [R39]. Gill and Azmy report Newton-Krylov (JFNK) as feasible and computationally beneficial on 2D diffusion benchmarks, with little sensitivity to the dominance ratio in 1D [R43; abstract only]. The Warsa et al. comparisons are against *unaccelerated* power iteration [R38, R39]; R43's abstract does not name its baseline (power iteration appears there as a preconditioner). My interpretation: Chebyshev acceleration already captures much of the gain that R38 and R39 measure. My estimate: Lanczos with 25 to 30 steps takes 0.5 to 0.7 of the current Chebyshev time at n = 196 (1.5 to 1.9 times faster). With 30 steps it beats the current Chebyshev accuracy; with 25 steps it is slightly less accurate (1.6E-5 against 3E-7 pcm in k, 0.021% against 0.013% in node power), though both are far inside the tolerance; at n = 64 it is about 2 times *slower*. Against an adaptive bound (C1a, 52 steps) I expect little or no gain.
 - (c) **Yes**, because S_p uses the shared A^-1 (section 1.1). (d) Same discretisation. (e) Lanczos needs no bound, so it adapts to each loading's dominance ratio. Single-vector Lanczos made poor use of my warm starts (15 warm steps gave 0.3% power error at n = 196). LOBPCG [R44] is designed to use warm starts; a study of sequences of related eigenproblems found speed-ups of more than 2.5 times (LOBPCG) and almost to just above 3 times (Chebyshev-filtered subspace iteration) from reusing previous eigenvectors [R45; peer-reviewed journal version, *Computer Physics Communications* 2013; I read the arXiv version; different field]. I did not test LOBPCG.
 - Grade: moderate for the literature claim that Krylov methods beat *unaccelerated* power iteration (R38 and R39, one group's work; R43 supports a benefit but names no baseline in its abstract); weak for any gain over Chebyshev here (my estimate only).
 
 **C5. Direct batched dense eigensolvers.**
-- (a) Exact to rounding (useful as a test oracle). (b) O(n^3) per loading, with no benefit from warm starts or loose tolerances. My estimate: 3 to 16 times slower than C1 (n = 196: 0.30 s with a one-pair LAPACK driver, 0.86 s batched all-modes; n = 64: 0.08 to 0.15 s against 0.0065 s).
+- (a) Exact to rounding (useful as a test oracle). (b) O(n^3) per loading, with no benefit from warm starts or loose tolerances. My estimate: 3 to 24 times slower than C1 (n = 196: 0.30 s with a one-pair LAPACK driver, 0.86 s batched all-modes; n = 64: 0.08 to 0.15 s against 0.0065 s). The top of that range comes from the n = 64 one-pair time (0.154 s), which may be an outlier from a loaded moment: the CALC-005 rerun found that case much faster. The verdict (slower in every case) does not depend on it.
 - (c) Uses A^-1 but must factor each S_p. (d) Same discretisation. (e) Fully robust.
 - Verdict: slower; keep as a reference for tests. GPU batched solvers are outside the brief's numpy and scipy constraint.
 
@@ -206,7 +222,7 @@ For each candidate: (a) accuracy at one node per assembly (k-eff, node-average p
 
 ### 1.5 Ranked shortlist for the M3.3 timing prototype
 
-All four keep the current discretisation (so AC-1 holds within tolerance) and the shared A^-1. The speed-ups are my estimates from Appendix A, per eigenvalue solve, against the current method; timing in the real code decides.
+All four keep the current discretisation (so AC-1 holds within tolerance) and the shared A^-1. The speed-ups are my estimates from Appendix A, per eigenvalue solve, against the current method; timing in the real code decides. The factors from times (ranks 2 to 4, and the "ruled out" factors) are single-run ratios, good to about +/- 40%, for ranking only; M3.3 re-times the candidates in the real code. Rank 1's factors are ratios of step counts, which are deterministic; the basis of each end is given below the table.
 
 | Rank | Candidate | Expected speed-up | Main risk |
 |---|---|---|---|
@@ -215,13 +231,15 @@ All four keep the current discretisation (so AC-1 holds within tolerance) and th
 | 3 | **C4: batched Lanczos (or LOBPCG) on the symmetrised operator F^1/2 A^-1 F^1/2** | 0.5x (240 core) to 1.9x (764 core) against the current bound; probably about 1x against rank 1 | Orthogonalisation cost and Python overhead per step at small n; stopping rule per loading; poor use of warm starts by single-vector Lanczos (LOBPCG may do better, untested). |
 | 4 | C1 as is, with warm starts everywhere (baseline) | 1.2 to 1.3x where warm starts are not yet used | None; this is the reference for timing. |
 
-Ruled out for speed by the evidence above: dense eigensolvers (3 to 16x slower), Wielandt and Rayleigh-quotient iteration (3 to 5x slower, loses the shared operator), sparse solves (no gain at n <= 191), nodal and CMFD-nodal methods (slower per solve at the same mesh, lose the shared operator, and change k by hundreds of pcm). Combined, ranks 1 and 2 might give about 1.6x (240 core) to 3 to 5x (764 core) per solve; this is my estimate only.
+*Basis of rank 1's "1.5 to 2.3x" (stated in version 3).* Both ends are ratios of Chebyshev step counts at n = 196 against the current, uncapped bound 0.9979 (122 steps). The upper end, 2.3, is 122 / 52 steps at a bound of population maximum + 0.003 (`cheb_sigma.py`, section 1.3). Version 2 did not record where the lower end 1.5 came from; no Appendix A output gives it (the nearest is 122 / 73 = 1.67). It is supported by a run that CALC-005 added at the model's capped bound 0.9950: 82 steps, so 82 / 52 = 1.58 against the same adaptive bound. On the 240 core (n = 64) there is no gain (30 steps either way).
+
+Ruled out for speed by the evidence above: dense eigensolvers (3 to 24x slower), Wielandt and Rayleigh-quotient iteration (3 to 5x slower, loses the shared operator), sparse solves (no gain at n <= 191), nodal and CMFD-nodal methods (slower per solve at the same mesh, lose the shared operator, and change k by hundreds of pcm). Combined, ranks 1 and 2 might give about 1.6x (240 core) to 3 to 5x (764 core) per solve; this is my estimate only.
 
 **Grade for the shortlist.** Weak (my timings on a square test core, one machine, my own implementations). The ranking rests on the theory in R21, R23, R38 and R39 and on section 1.1.
 
 **Note added in version 2: how my test cores compare with the model (code facts from D-0005; the comparison is my interpretation).**
 - *Dominance ratios.* The model's uniform-core dominance ratios are hot 0.9270 / 0.9633 / 0.9720 and cold 0.9451 / 0.9729 / 0.9795 for the 240 / 560 / 764 cores (60 / 140 / 191 quarter-core nodes). My square test cores gave 0.919 (n = 64) and 0.968 (n = 196), close to the model's hot 240 and 764 values. So the iteration counts in section 1.3 are of the right size for the hot solves. The cold solves have higher ratios and will need somewhat more steps.
-- *Chebyshev bound.* The model uses beta = min(0.995, uniform ratio + 0.03): hot 0.9570 / 0.9933 / 0.9950, cold 0.9751 / 0.9950 / 0.9950. My n = 196 runs used 0.9979 (no cap). The model's capped 0.9950 lies between my 0.9931 (73 steps) and 0.9979 (122 steps) cases, so the rank 1 gain on the 764 core is likely toward the lower end of my 1.5 to 2.3 times range. The range and the rank stay as stated.
+- *Chebyshev bound.* The model uses beta = min(0.995, uniform ratio + 0.03): hot 0.9570 / 0.9933 / 0.9950, cold 0.9751 / 0.9950 / 0.9950. My n = 196 runs used 0.9979 (no cap). The model's capped 0.9950 lies between my 0.9931 (73 steps) and 0.9979 (122 steps) cases, so the rank 1 gain on the 764 core is likely toward the lower end of my 1.5 to 2.3 times range. CALC-005's run at 0.9950 (82 steps; 1.58x) confirms this (version 3). The range and the rank stay as stated.
 - *Margin under the cap.* The cap leaves the 764-core bound only 0.023 (hot) and 0.0155 (cold) above the uniform ratio. On my n = 196 core, heterogeneous loadings reached 0.015 above the uniform ratio. So some 764-core cold loadings may sit near or above the model's bound, where Chebyshev convergence slows. CALC-002 item 4 counts the loadings above the bound; it had no results when I wrote this. This supports the fallback named as rank 1's main risk.
 - *Scheme.* The model applies T(v) = (v x k-inf) A^-1, normalised to sum 1, with extrapolation g = 2/(2 - beta), rho = beta/(2 - beta), and the two-term Chebyshev weight w (1/(1 - rho^2/2) at the start, then w <- 1/(1 - rho^2 w/4)). This is the standard Chebyshev semi-iterative form for eigenvalues of the iteration operator in [0, beta] (standard theory, as in R23; I saw only the book record). My test used a three-term recurrence on the same interval, which is equivalent in exact arithmetic. The model's stop test runs every 4 iterations and stops a batch only when the slowest loading has met max |x - x_old| x n < 1e-6 (max_iter 5000).
 - *Warm starts.* The model already warm-starts the Haling loop, the rod search and the predictor. Only the cold shutdown-margin solves start flat. So rank 4 ("warm starts where not yet used") applies only to the cold solves, and its gain per evaluation is small.
@@ -293,7 +311,7 @@ With P_peak = 6.9 to 8.6 MWt and MFLCPR = 0.874 to 0.93:
 |---|---|---|---|
 | 0.874 (R30 sample) | 7.9 to 9.8 | 8.75 | 1.88 |
 | 0.90 (mid) | 7.7 to 9.6 | 8.50 | 1.83 |
-| 0.93 (R47 design target) | 7.4 to 9.3 | 8.23 | 1.77 |
+| 0.93 (R47 design target) | 7.4 to 9.2 | 8.23 | 1.77 |
 
 **Result.** A typical CPR-limited equivalent peak bundle power is **about 8.5 MWt (range about 7.4 to 9.8 MWt)**, or a peaking allowance over the average bundle of **about 1.8 (range about 1.6 to 2.0)**. Without Monticello the MFLCPR 0.90 median is 8.56 MWt instead of 8.50 MWt (8.6 rather than 8.5 at two figures); the range, the allowance (1.82 against 1.83) and the comparison with the model below do not change. The model's 9.0 MWt on a 4.6 MWt average is an allowance of 1.96: at the top of the range. At the model's 4.6 MWt average, the median allowance 1.83 would give about 8.4 MWt. I recommend nothing; 9.0 MWt stays unless Pete decides otherwise (decision #5).
 
@@ -360,7 +378,7 @@ Also used: R8, R9, R18 to R23, R30 (RES-LIT-001 v2).
 
 ## Appendix A: Solver timing and coarse-mesh error scripts (my estimates)
 
-Run each with `python3 -I <script>` (numpy and scipy only). Outputs in section 1 come from `solver_timing.py 14 200 1` and `solver_timing.py 8 200 2`, `cheb_sigma.py <folder holding solver_timing.py>`, and `coarse_error.py`, on 2026-12-01 (numpy 2.5.3, scipy 1.18.1, Python 3.13). Timings vary between runs and machines; iteration counts and errors are reproducible for a given seed.
+Run each with `python3 -I <script>` (numpy and scipy only). Outputs in section 1 come from `solver_timing.py 14 200 1` and `solver_timing.py 8 200 2`, `cheb_sigma.py <folder holding solver_timing.py>`, and `coarse_error.py`, on 2026-12-01 (numpy 2.5.3, scipy 1.18.1, Python 3.13). Timings vary between runs and machines; iteration counts and errors are reproducible for a given seed. The BLAS thread count of that run was not recorded: the scripts neither set nor print it (added in version 3, F-0101). To control it in a rerun, set `OMP_NUM_THREADS`, `OPENBLAS_NUM_THREADS` and `MKL_NUM_THREADS` before numpy is imported, as CALC-005 does.
 
 **`solver_timing.py`**
 

@@ -2,15 +2,21 @@
 id: RES-BEN-001
 type: benchmarks
 author_role: researcher
-milestone: M2.5
-version: 2
+milestone: M3
+version: 3
 status: draft
 owner: team
-inputs: [BRIEF-001, D-0002, D-0005, RES-LIT-001 (v3), F-0008, F-0020]
+inputs: [BRIEF-001, D-0002, D-0005, RES-LIT-001 (v3), RES-LIT-002 (v3), CALC-005, F-0008, F-0020, F-0102]
 visible_to: [team-lead, liaison, architect, researcher, test-engineer, qa-reviewer, writer]
 ---
 
 # Validation benchmarks
+
+## Change note (version 3, dispatch D-0008, 2026-12-01)
+
+| Item | Where | Change |
+|---|---|---|
+| F-0102 item 1 | Section "Running BM-06 and BM-07-2D on the code", first and third bullets | The k convergence of my solver scripts is now quoted as RES-LIT-002 v3 section 1.3 gives it: about 1E-9 or better (largest k error 3E-12 with Chebyshev, 1.3E-9 unaccelerated), not "about 1E-8". I now say that the code's stop test differs from my scripts', so the 1E-7 agreement is an expectation, not a measured bound. No benchmark value, band or pass rule changed. |
 
 ## Change note (version 2, dispatch D-0005, 2026-12-01)
 
@@ -95,9 +101,9 @@ For BM-07-2D the same plan works, with one difference: at m = 8 the error is sti
 | Richardson R(8, 16) (reference scheme only) | 1.07725983 | 1.10415325 (diff +1.3E-9) |
 
 **What the literature and these numbers support (for the Architect to decide):**
-- Compare the code's k at m = 1, 2, 4 and 8 directly with the FD reference column. The code's stop test is on the flux change (tol 1E-6), and k converges much more tightly than the flux (about 1E-8 in my tests, RES-LIT-002 section 1.3), so agreement to about 1E-7 is a reasonable expectation if the code really uses the same scheme. A larger difference points to a different boundary or interface discretisation.
+- Compare the code's k at m = 1, 2, 4 and 8 directly with the FD reference column. The code's stop test is on the flux change (tol 1E-6), and k converges much more tightly than the flux (about 1E-9 or better in my solver scripts: largest k error 3E-12 with Chebyshev and 1.3E-9 unaccelerated, RES-LIT-002 v3 section 1.3), so agreement to about 1E-7 is a reasonable expectation if the code really uses the same scheme. The code's stop test (checked every 4 iterations, on max |x - x_old| x n) differs from my scripts', so this is an expectation, not a measured bound. A larger difference points to a different boundary or interface discretisation.
 - Observed order from the code's own errors against the analytic k, for 1 to 2, 2 to 4 and 4 to 8, each in 1.8 to 2.2. (A three-mesh estimate, log2((k_2 - k_4) / (k_4 - k_8)), needs no analytic value and gives the same result here.)
-- Richardson R(4, 8) from the code within the existing band of the analytic k (2E-6 for BM-06, 5E-6 for BM-07-2D). The margin is large: the reference scheme lands within 1E-10 and 2.1E-8. Richardson extrapolation amplifies the solver's k noise by at most about 1.7 (4/3 + 1/3), which is negligible at a k convergence of 1E-8.
+- Richardson R(4, 8) from the code within the existing band of the analytic k (2E-6 for BM-06, 5E-6 for BM-07-2D). The margin is large: the reference scheme lands within 1E-10 and 2.1E-8. Richardson extrapolation amplifies the solver's k noise by at most about 1.7 (4/3 + 1/3), which is negligible at a k convergence of about 1E-9 or better.
 - Use the node-averaged flux shapes for BM-07-2D, not the point ratios, when comparing with code output: the code returns node values. At m = 1, the code's column shape should match the "FD reference m = 1" shape; the analytic node-averaged shape differs from it by up to 3.2% (column 4), which is the coarse-mesh error, not a code error.
 - The full 2D operator gives the same k as the separable reference to 3E-14 at every m (checked by the Appendix script), so a code that builds the full 2D problem should reproduce the column values exactly as listed.
 

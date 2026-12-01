@@ -1,1 +1,13 @@
 _runs/
+build/prototypes/v0/
+build/calcs/.venv-*/
+build/prototypes/split/toybwr/tests/data/
+build/prototypes/cpga/
+build/prototypes/solver/v0/
+build/prototypes/solver/cheb-v0/
+build/prototypes/split/*
+!build/prototypes/split/*.md
+!build/prototypes/split/*.patch
+!build/prototypes/split/*.py
+!build/prototypes/split/COMMIT.txt
+__pycache__/
