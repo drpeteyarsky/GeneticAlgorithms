@@ -1,0 +1,15 @@
+planned length of WT-AA (D-0013 plan, spec numbers): 86 s
+  WT-AA 240/P75/1cyc v0 / va: series 1 (planned), R first, R slot a, 68 pairs
+  WT-AA 240/P75/1cyc v0 / va: series 2 (planned), C first, R slot b, 65 pairs
+  WT-AA 240/P75/1cyc v0 / va: series 3 (planned), C first, R slot a, 68 pairs
+  WT-AA 240/P75/1cyc v0 / va: series 4 (planned), R first, R slot b, 68 pairs
+id        config    R / C  series  role  first  R slot  pairs  ratio med      Q1      Q3  IQR/med   RSE  R med s  C med s  flag
+--  ------------  -------  ------  ----  -----  ------  -----  ---------  ------  ------  -------  ----  -------  -------  ----
+ 1  240/P75/1cyc  v0 / va       1  plan      R       a     68     0.9958  0.9632  1.0279     6.5%  0.7%   0.1408   0.1409      
+ 2  240/P75/1cyc  v0 / va       2  plan      C       b     65     0.9635  0.8568  1.0555    20.6%  2.4%   0.1481   0.1566      
+ 3  240/P75/1cyc  v0 / va       3  plan      C       a     68     0.9830  0.9253  1.0480    12.5%  1.4%   0.1440   0.1439      
+ 4  240/P75/1cyc  v0 / va       4  plan      R       b     68     0.9991  0.9635  1.0522     8.9%  1.0%   0.1427   0.1432      
+
+      config    R / C  k  n_s  planned  replaced   judged  flagged  void
+------------  -------  -  ---  -------  --------  -------  -------  ----
+240/P75/1cyc  v0 / va  4   65  1,2,3,4         -  1,2,3,4               

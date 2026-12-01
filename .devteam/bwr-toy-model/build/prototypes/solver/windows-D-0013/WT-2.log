@@ -1,0 +1,22 @@
+planned length of WT-2 (D-0013 plan, spec numbers): 65 s; no planned time for 240/P1/1cyc v0 / L4, 560/P1/1cyc v0 / L4, 764/P1/1cyc v0 / L4
+  WT-2 240/P75/1cyc v0 / L4: series 1 (planned), R first, R slot a, 66 pairs
+  WT-2 240/P75/1cyc v0 / L4: series 2 (planned), C first, R slot b, 69 pairs
+  WT-2 240/P75/1cyc v0 / L4: series 3 (planned), C first, R slot a, 68 pairs
+  WT-2 240/P1/1cyc v0 / L4: series 1 (planned), R first, R slot a, 351 pairs
+  WT-2 560/P1/1cyc v0 / L4: series 1 (planned), R first, R slot a, 118 pairs
+  WT-2 764/P1/1cyc v0 / L4: series 1 (planned), R first, R slot a, 76 pairs
+id        config    R / C  series  role  first  R slot  pairs  ratio med      Q1      Q3  IQR/med   RSE  R med s  C med s  flag
+--  ------------  -------  ------  ----  -----  ------  -----  ---------  ------  ------  -------  ----  -------  -------  ----
+ 1  240/P75/1cyc  v0 / L4       1  plan      R       a     66     0.1503  0.1413  0.1628    14.3%  1.6%   0.1481   0.9867      
+ 2  240/P75/1cyc  v0 / L4       2  plan      C       b     69     0.1558  0.1477  0.1675    12.7%  1.4%   0.1414   0.9069      
+ 3  240/P75/1cyc  v0 / L4       3  plan      C       a     68     0.1513  0.1450  0.1652    13.3%  1.5%   0.1440   0.9326      
+ 4   240/P1/1cyc  v0 / L4       1  plan      R       a    351     0.3417  0.3243  0.3706    13.6%  0.7%   0.0264   0.0768      
+ 5   560/P1/1cyc  v0 / L4       1  plan      R       a    118     0.6171  0.5851  0.6491    10.4%  0.9%   0.0808   0.1328      
+ 6   764/P1/1cyc  v0 / L4       1  plan      R       a     76     0.7456  0.7076  0.8150    14.4%  1.5%   0.1274   0.1696      
+
+      config    R / C  k  n_s  planned  replaced  judged  flagged  void
+------------  -------  -  ---  -------  --------  ------  -------  ----
+240/P75/1cyc  v0 / L4  3   65    1,2,3         -   1,2,3               
+ 240/P1/1cyc  v0 / L4  1    -        4         -       4               
+ 560/P1/1cyc  v0 / L4  1    -        5         -       5               
+ 764/P1/1cyc  v0 / L4  1    -        6         -       6               
