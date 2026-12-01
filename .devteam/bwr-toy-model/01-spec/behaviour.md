@@ -6,13 +6,30 @@ milestone: M3
 version: 5
 status: in-review
 owner: customer
-inputs: ["log/decisions.md (rows 14 and 15)", "SPEC-BEH-001 (v4)", "SPEC-TECH-001 (v6.3, v7)", F-0240, "CALC-007 (v5 Conclusions)", "D-0014 (Team Lead's assignment, item 7)", BRIEF-001 (v5), UC-001, SPEC-BEH-001 (v3), SPEC-TECH-001 (v3), PLAN-MS-001 (v3), RCR-001, EXT-CPGA-001, CALC-001 (v2), CALC-002 (v2), F-0020, F-0021, F-0022, F-0023, F-0080, F-0125, F-0126, F-0127, F-0128, F-0132, "decision #12", "decision #13", D-0008]
+inputs: ["D-0016 (the Team Lead's assignment to the Architect, item 6)", "log/decisions.md (rows 13 and 16)", "findings/F-0144 (option 1 text)", "log/decisions.md (rows 14 and 15)", "SPEC-BEH-001 (v4)", "SPEC-TECH-001 (v6.3, v7)", F-0240, "CALC-007 (v5 Conclusions)", "D-0014 (Team Lead's assignment, item 7)", BRIEF-001 (v5), UC-001, SPEC-BEH-001 (v3), SPEC-TECH-001 (v3), PLAN-MS-001 (v3), RCR-001, EXT-CPGA-001, CALC-001 (v2), CALC-002 (v2), F-0020, F-0021, F-0022, F-0023, F-0080, F-0125, F-0126, F-0127, F-0128, F-0132, "decision #12", "decision #13", D-0008]
 visible_to: [team-lead, liaison, architect, planner, engineer, test-engineer, qa-reviewer, writer, researcher, beta-tester, release-manager]
 ---
 
 # Behaviour specification: toy BWR core model, hardened for GA comparisons
 
 ## 0. Change notes
+
+### 0.000 Version 5 draft, D-0016 addition (milestone M4, 2026-12-01)
+
+I added the option C wording for batch dependence, under decision #16. I read both decisions in `log/decisions.md`.
+
+- **Decision #13** (row 13), as it bears here: the committee recommendation on F-0021 was to measure batch dependence now, fold per-loading convergence into the final version if it met its rule, and otherwise use option C (document the measured effect).
+- **Decision #16** (row 16). The question put: "Authorise the full build of the hardened toy model as proposed?" Pete's answer, verbatim: Chose "Proceed without per-loading conv." (decision card, 23:15Z). The logged change, in part: "Today's (v0) solver stays; per-loading convergence NOT adopted (M4.11 dropped; option C table is the plan; B_h = 1.10, no WT-m). Hot worth 0.22 lands as the only number-moving change in 2.0.0. The manual documents the batch effect on power shapes (F-0144 option C wording). One PR."
+
+| Change | Items | Basis |
+|---|---|---|
+| The final version keeps today's batch dependence. On the 560- and 764-assembly cores it goes beyond the B-8.2 limits on power-shape outputs (up to about 1 × 10⁻³; peak bundle power ratio and the violation sum up to about 5 × 10⁻⁴). It does not change k-eff, cycle length, costs or GA rankings at the measured level. The manual documents it. This is F-0144's option C text (its option 1, "document") | B-1.9 (opening and item 4), B-8.0 (last bullet) | #16 (row 16); #13 (row 13) |
+| Per-loading convergence met its rule but was not chosen | B-1.9 item 3, B-10.4 | #16 (row 16) |
+| Decision #16 recorded; Decision 2 shown as answered | 16, 15 | #16 |
+
+**Not changed.** B-8.2 keeps its scope and limits. Narrowing it to k-type outputs, cycle length and costs is F-0144's option 3, which Pete has not chosen. B-8.3 and B-10.7 do not mention per-loading convergence, so I left them as they are.
+
+**For Pete or the Team Lead (not changed here).** Three items still describe per-loading convergence as a possible change: B-0.1 ("and, if it meets its rule, per-loading convergence"), B-8.4 (c) and B-8.6 item 6 ("for per-loading convergence, ..."). Under decision #16 none of them can apply to the final version. I left them because my assignment named only B-1.9, B-8.0, B-8.3, B-10.4 and B-10.7. Whether to strike them is the Team Lead's call; it changes no requirement Pete has not already decided. I raised this as F-0259.
 
 ### 0.00 Version 5, draft for review (dispatch D-0014, milestone M3, 2026-12-01)
 
@@ -155,11 +172,11 @@ This layer says what a GA developer, or Pete, can do with the hardened toy BWR m
 - **B-1.6** If I evaluate by fuel type and exposure and do not mark any bundle as fresh, the fresh-fuel cost and fresh-bundle count are zero. The user guide warns about this.
 - **B-1.7** In GA code I can use the two ready-made problems, "BWR-cost" and "BWR-margin", from `ssga.bwr_toy` as today. They are part of the GA code, not of the model package. Each takes a (P × 78) array of keys and returns three arrays of length P: the shortfall (EFPD), the nice-to-have (fresh-fuel cost in M$ for BWR-cost, peak bundle power ratio for BWR-margin) and the constraint violation.
 - **B-1.8** If I evaluate the same loadings twice, in the same batch, on the same machine, I get identical numbers.
-- **B-1.9** A loading's results do not depend on which other loadings share its batch, beyond the limits in B-8.2 (decision #13, F-0021):
+- **B-1.9** A loading's results do not depend on which other loadings share its batch, beyond the limits in B-8.2 (decision #13, F-0021). **Known exception in the final version (decision #16):** the final version keeps today's batch dependence. On the 560- and 764-assembly cores this goes beyond the B-8.2 limits on power-shape outputs: up to about 1 × 10⁻³ on relative powers, and up to about 5 × 10⁻⁴ on the peak bundle power ratio and the violation sum. It does not change k-eff, cycle length, costs or GA rankings at the measured level. The manual documents it (item 4).
   1. The team measures the effect now, on batches that include the slowest-converging loadings it can find, and reports the largest change in k-eff, cycle length and the two ready-made objectives, and how often the order of two loadings flips.
   2. The team repeats that measurement with every change of solve method, and no faster method may make the effect larger (B-10.7).
-  3. Per-loading convergence goes into the final version if it keeps the class S limits of a solve-method change, brings the effect down to round-off, costs at most 5% on the headline case (B-10.2), and does not delay the final version. Each loading's numbers then depend only on the loading, apart from round-off. Per-loading convergence is judged by this rule only. The flux-check rule for new solve methods in B-10.4 does not apply to it (decision #15). Once it is in the final version, B-1.9 holds for that version.
-  4. Otherwise (option C), the manual states the measured size of the effect for the final version, and the measurement stays a standing check.
+  3. Per-loading convergence goes into the final version if it keeps the class S limits of a solve-method change, brings the effect down to round-off, costs at most 5% on the headline case (B-10.2), and does not delay the final version. Each loading's numbers then depend only on the loading, apart from round-off. Per-loading convergence is judged by this rule only. The flux-check rule for new solve methods in B-10.4 does not apply to it (decision #15). It met this rule, but I chose not to put it in the final version (decision #16), so item 4 applies.
+  4. Otherwise (option C), the manual states the measured size of the effect for the final version, and the measurement stays a standing check. This is the case for the final version (decision #16).
 - **B-1.10** If I pass one loading where a batch is expected (a 1D array of the right length), the model treats it as a batch of one and returns results with a leading dimension of 1. This applies to the decoder, to evaluation by candidate ids and to evaluation by fuel type and exposure. A 1D array of the wrong length stops with a message that gives the expected length (decision #13, F-0022 A).
 
 ## 4. Existing users keep working (AC-2)
@@ -227,7 +244,7 @@ This layer says what a GA developer, or Pete, can do with the hardened toy BWR m
   - the coarse-mesh error at one node per assembly, for a uniform core and for a two-zone core;
   - that the mirror (symmetry) and albedo boundaries behave as stated;
   - that k-eff and flux converge, and that the accelerated solve gives the same answer as the plain one, including for unusual, strongly uneven loadings; this holds for the solve method in use in each model version. Today's method has one known exception. On one strongly uneven loading of the 764-assembly core, with control rods in, its flux differs from the fully converged flux by 1.008 × 10⁻⁴, against the check's limit of 1 × 10⁻⁴. Its k-eff is within the limit. Today's numbers are kept, the exception is documented, and the manual states it in plain words. A new solve method has no such exception (B-10.4) (decision #14);
-  - that evaluating a population at once gives the same answer as evaluating each loading alone, within the limits of B-8.2.
+  - that evaluating a population at once gives the same answer as evaluating each loading alone, within the limits of B-8.2. The final version has one documented exception: its power-shape outputs on the 560- and 764-assembly cores, as B-1.9 states (decision #16).
 - **B-8.1** The manual reports the coarse-mesh error at one node per assembly in plain numbers, so a reader knows how close the solve is to an exact diffusion solution.
 
 ## 11. Physics unchanged except approved changes, one at a time (AC-1)
@@ -274,7 +291,7 @@ This layer says what a GA developer, or Pete, can do with the hardened toy BWR m
 - **B-10.3** How the speed-up is reported: as the median of the paired ratios of old time over new time, with its spread, for the headline case first, then as a table for every core and population size. The report also gives the time per eigenvalue solve, the number of iterations, and any one-time setup cost the new method adds when a model is built. It says openly that a method that changes outputs beyond the B-8.2 limits is unlikely to reach 1.3x on the 240-assembly core (decision #13).
 - **B-10.4** Acceptable accuracy (decision #9), in plain words: compared with the current solve method, a faster method may change k-eff by up to about 20 pcm and each bundle's power by up to about 0.5% of its value, on every regression loading and on a set of deliberately difficult loadings, at every depletion state. Accuracy is judged on k-eff and bundle power only (decision #8). A method that changes numbers by more than the B-8.2 limits but stays within this allowance gets its own model version (B-8.5). A method that computes in single precision is treated as changing numbers beyond the B-8.2 limits (bar 2 of B-10.1) unless the checks show that it stays within them (decision #13). A method that changes numbers by more than this allowance (for example a nodal method, a CMFD-accelerated nodal method or a finer mesh, which move k-eff by hundreds of pcm) is not adopted under AC-9 unless Pete makes a new decision.
 
-  A new solve method must also pass the flux check outright (decision #14). On every loading of the stored set of difficult loadings, and in every solve, its answer must match a fully converged answer within the check's limits: k-eff within 1 × 10⁻⁶ and flux within 1 × 10⁻⁴. No solve may stop at its iteration limit, and there is no exception. Being no worse than today's method, which has one exception (B-8.0), is not enough. Per-loading convergence is not a new solve method. It is judged by its own rule (B-1.9 item 3; decision #15).
+  A new solve method must also pass the flux check outright (decision #14). On every loading of the stored set of difficult loadings, and in every solve, its answer must match a fully converged answer within the check's limits: k-eff within 1 × 10⁻⁶ and flux within 1 × 10⁻⁴. No solve may stop at its iteration limit, and there is no exception. Being no worse than today's method, which has one exception (B-8.0), is not enough. Per-loading convergence is not a new solve method. It is judged by its own rule (B-1.9 item 3; decision #15). It is not in the final version (decision #16).
 - **B-10.5** Whatever method is adopted converges on every seeded and difficult loading within its iteration limit, and keeps every existing test passing (B-2.3).
 - **B-10.6** Evaluating the same loadings twice in the same batch on the same machine still gives identical numbers (B-1.8).
 - **B-10.7** No new method may make a loading's results depend on the other loadings in its batch more than today (F-0021). A method may adapt to each loading on its own. The batch-dependence measurement of B-1.9 is repeated for every candidate method and for every solve-method change that comes in.
@@ -326,8 +343,9 @@ This layer says what a GA developer, or Pete, can do with the hardened toy BWR m
 | Decision #13 committee recommendations | B-1.9, B-1.10, B-5.9, B-6.5, B-8.4, B-10.1 to B-10.4, B-10.7, B-11.8, B-2.6, B-12.4, B-12.7, B-12.8 | 5.7, 6.9, 7.5, 7.7, 9, 11 |
 | Decision #14 a new solve method passes the flux check outright; today's exception documented | B-8.0, B-8.3, B-10.4 | SPEC-TECH-001 v7: 2.4, 6.4 V-13, 6.6, 11.3 (d), 11.4, 12 |
 | Decision #15 per-loading convergence judged by its own rule | B-1.9 item 3, B-10.4 | SPEC-TECH-001 v7: 2.4, 2.5, 11.7, 12 |
+| Decision #16 build without per-loading convergence; batch effect documented (option C) | B-1.9, B-8.0, B-10.4 | SPEC-TECH-001 v7.2: 2.5, 5.6, 6.9, 12 |
 
-## 16. Decisions made at the M2 gate (decision #13), before it, and at M3 (decisions #14 and #15)
+## 16. Decisions made at the M2 gate (decision #13), before it, and at M3 (decisions #14 to #16)
 
 Every decision that the items above depend on is made. The questions still open with Pete are listed at the end of this section; none of them changes an item until he answers.
 
@@ -346,9 +364,9 @@ Every decision that the items above depend on is made. The questions still open 
 | #13 | Version stamp in saved GA results | Every saved GA result records the identifier that scored it | B-5.9 |
 | #14 | What a faster solve method must show on the difficult loadings where today's method misses the flux check (F-0142, F-0143) | "Must pass the flux check outright": today's numbers kept and the miss documented; a new solve method must pass the flux check on every difficult loading, with no exception | B-8.0, B-8.3, B-10.4 |
 | #15 | Whether that rule also applies to per-loading convergence (F-0240) | "No, use its own rule": per-loading convergence is judged by the rule of B-1.9 item 3 (decision #13) | B-1.9, B-10.4 |
+| #16 | Whether to authorise the full build as proposed, with per-loading convergence (M3 gate; answers Decision 2, F-0144) | "Proceed without per-loading conv.": the build goes ahead without per-loading convergence, and the manual documents the batch effect on power shapes (F-0144 option C wording) | B-1.9, B-8.0, B-10.4 |
 
 Questions open with Pete. None changes an item above until he answers:
-- **Decision 2 (F-0144)** Today's model lets a loading's power-shape results depend on its batch by more than the B-8.2 limits, so B-1.9's opening sentence does not hold for today's model (B-8.3). Per-loading convergence brings this down to round-off once it is in the final version (B-1.9 item 3). Whether that answers the question is Pete's call.
 - **F-0135** Whether a faster solve method must also show no clear slowdown when loadings are scored one at a time (a batch of one), as an annealing-type optimizer would score them. Today the bars of B-10.1 look at the headline case and the larger cores only; B-12.11 only reports the one-at-a-time speed. Recommended: add the no-clear-slowdown test at one loading (option B of the finding).
 
 ## 17. A separate model package (AC-15, decision #11)
