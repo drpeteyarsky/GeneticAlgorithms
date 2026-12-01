@@ -2,17 +2,29 @@
 id: RES-LIT-002
 type: literature-review
 author_role: researcher
-milestone: M2.4
-version: 1
+milestone: M2.5
+version: 2
 status: draft
 owner: team
-inputs: [BRIEF-001 (v2), RES-LIT-001 (v2), RES-BEN-001, CALC-001, D-0004, F-0001, F-0004, F-0005, F-0006, F-0007, F-0008, F-0009, F-0010, F-0011, F-0012]
+inputs: [BRIEF-001 (v3), RES-LIT-001 (v3), RES-BEN-001, CALC-001, CALC-002, D-0004, D-0005, QA-CIT-002, F-0001, F-0004, F-0005, F-0006, F-0007, F-0008, F-0009, F-0010, F-0011, F-0012, F-0050, F-0051, F-0052, F-0053, F-0054]
 visible_to: [team-lead, liaison, architect, researcher, writer, test-engineer, qa-reviewer]
 ---
 
 # Literature addendum 01: solve method, hot blade worth, CPR-equivalent bundle power
 
-This addendum answers the three targeted questions of dispatch D-0004 for brief v2: the fastest coarse-mesh solve for population evaluation (Part 1, AC-9, decisions #4 and #8), a literature-consistent hot blade worth at about 45% void (Part 2, AC-11, decision #3), and a CPR-limited equivalent bundle power (Part 3, AC-13, decision #5). References R1 to R34 are in `research/literature-review.md` (RES-LIT-001, now version 2). New references start at R35 (section 6). I did not see the code; the facts about the solver come from the Team Lead's assignment text.
+## Change note (version 2, dispatch D-0005, 2026-12-01)
+
+I applied the QA citation fixes from QA-CIT-002 and used the code facts the Team Lead read for me. No proposed value and no shortlist rank changed.
+
+| Item | Where | Change |
+|---|---|---|
+| F-0050 | Sec. 1.4 C6 (a), (b); Sec. 4 | Each source is now quoted as it stands: R20 reports execution time cut by two orders of magnitude; R40 reports up to one order of magnitude greater efficiency. "At equal accuracy against fine-mesh finite differences" is now marked as my reading, supported by R20's context sentence. |
+| F-0051 | Sec. 1.4 C4; Sec. 4 | The "unaccelerated power iteration" baseline is now given for R38 and R39 only. R37 compares against a standard Wielandt shift. R36 and R43 name no such baseline in the parts I read. The C4 grade now rests on R38 and R39. |
+| F-0052 | Sec. 1.4 C4, C6, C7; Secs. 2.1, 2.5; Sec. 6 | R36: "can be unstable" (the manual's words) replaces "ill-conditioned"; the C7 cost statement is marked as my interpretation. R45: the peer-reviewed version (*Computer Physics Communications*, 2013) is now cited. R46: "pcm of reactivity" and "grows in magnitude" are labelled as my readings. R40: authors given in cover-page order (Henry, Sims) in the reference and the text. |
+| F-0053 | Sec. 3; Sec. 6 (R49); Appendix B | R49 is now described as 17 plants in AREVA's operating-experience database (seven European, fuel licensing only) plus Monticello, added for comparison. **Monticello stays in the statistics** (18 plants), and Appendix B now also prints the 17-plant sensitivity. The OLMCPR grade now rests on R30 alone; R47 is consistent through its SLMCPR only. |
+| Code facts (D-0005) | Secs. 1.5 (note), 2.3, 2.4, 5 | How the model applies blade worth, the model's dominance ratios and Chebyshev scheme, and the fuel the data represent, as read from `ssga/bwr_toy.py` and the data files by the Team Lead. Section 5 no longer lists them as missing. |
+
+This addendum answers the three targeted questions of dispatch D-0004 for brief v2: the fastest coarse-mesh solve for population evaluation (Part 1, AC-9, decisions #4 and #8), a literature-consistent hot blade worth at about 45% void (Part 2, AC-11, decision #3), and a CPR-limited equivalent bundle power (Part 3, AC-13, decision #5). References R1 to R34 are in `research/literature-review.md` (RES-LIT-001, now version 3). New references start at R35 (section 6). I did not see the code. In version 1 the facts about the solver came from the Team Lead's D-0004 assignment text; in version 2, the facts in sections 1.5 (note), 2.4 and 5 come from the Team Lead's reading of `ssga/bwr_toy.py` and the data files (D-0005).
 
 Evidence grades follow RES-LIT-001: **strong** (several independent sources), **moderate** (one good source), **weak** (indirect or dated). Where a number is my own calculation, I say "my estimate" and the script is in Appendix A or B. Finding F-0040 asks for those scripts to go into a calculation notebook, as F-0004 did for the benchmarks.
 
@@ -68,7 +80,7 @@ The eigenproblem is A phi = (1/k) F_p phi, with A symmetric positive definite an
 
 This sets the scale of "acceptable accuracy" for every candidate, because a method that changes the discretisation moves the numbers by about this much.
 
-- *Literature.* Assembly-size finite differences are known to need many more unknowns than nodal methods for the same accuracy: Sims and Henry say fine-mesh finite differences require "an excessive number of unknowns" [R40, Sec. 1.3]; Adams reports nodal methods give power errors "on the order of 1%" at assembly-size nodes in 2D LWR tests [R41]. Zerkle states that nodal accuracy at assembly size is "much higher than finite-difference methods" [R20, abstract]. I could not read a table of finite-difference errors at one node per assembly for a published benchmark: the relevant tables in R20 (Tables 4-5 to 4-7) and R40 (Table 3.5) were beyond the part of the text I could extract.
+- *Literature.* Assembly-size finite differences are known to need many more unknowns than nodal methods for the same accuracy: Henry and Sims [R40] say fine-mesh finite differences require "an excessive number of unknowns" [R40, Sec. 1.3]; Adams reports nodal methods give power errors "on the order of 1%" at assembly-size nodes in 2D LWR tests [R41]. Zerkle states that nodal accuracy at assembly size is "much higher than finite-difference methods" [R20, abstract]. I could not read a table of finite-difference errors at one node per assembly for a published benchmark: the relevant tables in R20 (Tables 4-5 to 4-7) and R40 (Table 3.5) were beyond the part of the text I could extract.
 - *My estimate* (Appendix A, `coarse_error.py`). I solved an 8 x 8 quarter core (hot constants, albedo 0.85) with each assembly split into m x m sub-nodes and took the Richardson extrapolation of m = 4 and 8 as the reference:
 
   | Loading | m = 1 (current) dk, pcm | max / rms node power error, % | m = 2 dk, pcm | max / rms, % |
@@ -161,9 +173,9 @@ For each candidate: (a) accuracy at one node per assembly (k-eff, node-average p
 - Verdict (my interpretation): not a speed-up here.
 
 **C4. Krylov eigensolvers (Arnoldi, Lanczos, LOBPCG, Newton-Krylov).**
-- (a) Same numbers. (b) Each Lanczos step is one product with S_p (same cost as a power step) plus orthogonalisation (about 2 m n per step with full re-orthogonalisation). Warsa et al. found implicitly restarted Arnoldi about 5 times faster than unaccelerated power iteration for a transport problem with dominance ratio 0.985 [R38 (conference version), Table V], and note it suits problems with dominance ratios near 1 [R39]. Gill and Azmy report Newton-Krylov (JFNK) as feasible and beneficial on 2D diffusion benchmarks, with little sensitivity to the dominance ratio in 1D [R43; abstract only]. Note that these comparisons are against *unaccelerated* power iteration; Chebyshev acceleration already captures much of the same gain. My estimate: Lanczos with 25 to 30 steps matches or beats the current Chebyshev accuracy at 0.5 to 0.7 of its time at n = 196 (1.5 to 1.9 times faster); at n = 64 it is about 2 times *slower*. Against an adaptive bound (C1a, 52 steps) I expect little or no gain.
-- (c) **Yes**, because S_p uses the shared A^-1 (section 1.1). (d) Same discretisation. (e) Lanczos needs no bound, so it adapts to each loading's dominance ratio. Single-vector Lanczos made poor use of my warm starts (15 warm steps gave 0.3% power error at n = 196). LOBPCG [R44] is designed to use warm starts; a study of sequences of related eigenproblems found 2.5 to 3 times speed-ups from reusing previous eigenvectors in LOBPCG and Chebyshev-filtered methods [R45; preprint, not peer reviewed; different field]. I did not test LOBPCG.
-- Grade: moderate for the literature claim that Krylov methods beat *unaccelerated* power iteration (R38, R39, R43); weak for any gain over Chebyshev here (my estimate only).
+- (a) Same numbers. (b) Each Lanczos step is one product with S_p (same cost as a power step) plus orthogonalisation (about 2 m n per step with full re-orthogonalisation). Warsa et al. found implicitly restarted Arnoldi about 5 times faster than unaccelerated power iteration for a transport problem with dominance ratio 0.985 [R38 (conference version), Table V], and note it suits problems with dominance ratios near 1 [R39]. Gill and Azmy report Newton-Krylov (JFNK) as feasible and computationally beneficial on 2D diffusion benchmarks, with little sensitivity to the dominance ratio in 1D [R43; abstract only]. The Warsa et al. comparisons are against *unaccelerated* power iteration [R38, R39]; R43's abstract does not name its baseline (power iteration appears there as a preconditioner). My interpretation: Chebyshev acceleration already captures much of the gain that R38 and R39 measure. My estimate: Lanczos with 25 to 30 steps matches or beats the current Chebyshev accuracy at 0.5 to 0.7 of its time at n = 196 (1.5 to 1.9 times faster); at n = 64 it is about 2 times *slower*. Against an adaptive bound (C1a, 52 steps) I expect little or no gain.
+- (c) **Yes**, because S_p uses the shared A^-1 (section 1.1). (d) Same discretisation. (e) Lanczos needs no bound, so it adapts to each loading's dominance ratio. Single-vector Lanczos made poor use of my warm starts (15 warm steps gave 0.3% power error at n = 196). LOBPCG [R44] is designed to use warm starts; a study of sequences of related eigenproblems found speed-ups of more than 2.5 times (LOBPCG) and almost to just above 3 times (Chebyshev-filtered subspace iteration) from reusing previous eigenvectors [R45; peer-reviewed journal version, *Computer Physics Communications* 2013; I read the arXiv version; different field]. I did not test LOBPCG.
+- Grade: moderate for the literature claim that Krylov methods beat *unaccelerated* power iteration (R38 and R39, one group's work; R43 supports a benefit but names no baseline in its abstract); weak for any gain over Chebyshev here (my estimate only).
 
 **C5. Direct batched dense eigensolvers.**
 - (a) Exact to rounding (useful as a test oracle). (b) O(n^3) per loading, with no benefit from warm starts or loose tolerances. My estimate: 3 to 16 times slower than C1 (n = 196: 0.30 s with a one-pair LAPACK driver, 0.86 s batched all-modes; n = 64: 0.08 to 0.15 s against 0.0065 s).
@@ -171,16 +183,16 @@ For each candidate: (a) accuracy at one node per assembly (k-eff, node-average p
 - Verdict: slower; keep as a reference for tests. GPU batched solvers are outside the brief's numpy and scipy constraint.
 
 **C6. Nodal methods (NEM, ANM) at one node per assembly.**
-- (a) Much more accurate than finite differences at the same node size. Examples: NEM on the two-group IAEA 2D benchmark at one node per assembly gives -7.6 pcm and 1.22% maximum assembly power error (0.43% average); a higher-order expansion gives 0.7 pcm and 0.91%; on 3D LRA BWR, -16 pcm and 2.15% [R42, results tables; conference paper]. Adams reports about 1% power errors at assembly size [R41]. Nodal methods are reported to be one to two orders of magnitude faster than finite differences *at equal accuracy* [R20, Sec. 1.1; R40, abstract].
-- (b) The equal-accuracy speed-up is against a *fine-mesh* finite-difference solve. At the *same* mesh, a nodal method does more work per iteration than C1 (it solves for intranodal shape terms as well as node averages). Zerkle's polynomial nodal code took 17 to 21 outer iterations on the IAEA 2D problem at 20 cm nodes [R20, Table 3-1]. I found no source that times a nodal method against an assembly-mesh finite-difference solve.
+- (a) Much more accurate than finite differences at the same node size. Examples: NEM on the two-group IAEA 2D benchmark at one node per assembly gives -7.6 pcm and 1.22% maximum assembly power error (0.43% average); a higher-order expansion gives 0.7 pcm and 0.91%; on 3D LRA BWR, -16 pcm and 2.15% [R42, results tables; conference paper]. Adams reports about 1% power errors at assembly size [R41]. Zerkle reports that modern nodal methods "reduced the execution time ... by two orders of magnitude" while they "rival the accuracy of finite-difference methods while using a coarse, assembly-sized mesh" [R20, Sec. 1.1]. Henry and Sims report that their nodal scheme "can be an order of magnitude more computationally efficient than conventional finite difference methods" [R40, abstract], with no statement about accuracy. My reading: both speed claims compare a coarse nodal solve with a fine-mesh finite-difference solve of similar accuracy; R20's context sentence supports this, but neither source states "at equal accuracy" in those words.
+- (b) On my reading in (a), the reported speed-ups are against a *fine-mesh* finite-difference solve. At the *same* mesh, a nodal method does more work per iteration than C1 (it solves for intranodal shape terms as well as node averages). Zerkle's polynomial nodal code took 17 to 21 outer iterations on the IAEA 2D problem at 20 cm nodes [R20, Table 3-1]. I found no source that times a nodal method against an assembly-mesh finite-difference solve.
 - (c) **No** (my interpretation): the nodal coupling depends on the solution, so there is no single linear operator to invert once for the population.
 - (d) **Changes the discretisation**: k-eff moves by about 200 to 400 pcm and node powers by up to about 8% on GA loadings (section 1.2). It would need Pete's approval as a physics change (AC-1).
-- (e) Robust in production use; NEM is used where ANM is ill-conditioned near critical nodes [R36, Sec. 4.1.2].
+- (e) Robust in production use. PARCS notes that ANM "can be unstable" when a node is close to critical, and uses NEM there, which "does not have the numerical instability of the ANM" [R36, Secs. 4.1.1 and 4.1.2].
 - Verdict (my interpretation): an accuracy upgrade, not a speed-up. It is a dead end for AC-9 unless Pete wants the accuracy and accepts the slower solve.
 
 **C7. CMFD-accelerated nodal methods.**
 - (a) Same accuracy as C6 (CMFD reproduces the nodal answer) [R18, R19, R36].
-- (b) The CMFD problem costs about as much as C1 per iteration, plus periodic nodal two-node updates [R36, Secs. 1, 4.2]. So the cost is at least that of C1 and usually more.
+- (b) PARCS solves a CMFD problem on the coarse mesh and updates the coupling corrections with nodal two-node problems at every interface at a chosen outer-iteration interval [R36, Secs. 1, 4.2]. R36 does not quantify the cost. My interpretation: the CMFD problem costs about as much as C1 per iteration, plus the two-node updates, so the cost is at least that of C1 and usually more.
 - (c) **No**: the corrected coupling coefficients depend on the flux, so each loading has its own CMFD matrix and the shared inverse is lost.
 - (d) Changes the discretisation (as C6). (e) Robust in production (PARCS).
 - Verdict: as C6.
@@ -207,6 +219,13 @@ Ruled out for speed by the evidence above: dense eigensolvers (3 to 16x slower),
 
 **Grade for the shortlist.** Weak (my timings on a square test core, one machine, my own implementations). The ranking rests on the theory in R21, R23, R38 and R39 and on section 1.1.
 
+**Note added in version 2: how my test cores compare with the model (code facts from D-0005; the comparison is my interpretation).**
+- *Dominance ratios.* The model's uniform-core dominance ratios are hot 0.9270 / 0.9633 / 0.9720 and cold 0.9451 / 0.9729 / 0.9795 for the 240 / 560 / 764 cores (60 / 140 / 191 quarter-core nodes). My square test cores gave 0.919 (n = 64) and 0.968 (n = 196), close to the model's hot 240 and 764 values. So the iteration counts in section 1.3 are of the right size for the hot solves. The cold solves have higher ratios and will need somewhat more steps.
+- *Chebyshev bound.* The model uses beta = min(0.995, uniform ratio + 0.03): hot 0.9570 / 0.9933 / 0.9950, cold 0.9751 / 0.9950 / 0.9950. My n = 196 runs used 0.9979 (no cap). The model's capped 0.9950 lies between my 0.9931 (73 steps) and 0.9979 (122 steps) cases, so the rank 1 gain on the 764 core is likely toward the lower end of my 1.5 to 2.3 times range. The range and the rank stay as stated.
+- *Margin under the cap.* The cap leaves the 764-core bound only 0.023 (hot) and 0.0155 (cold) above the uniform ratio. On my n = 196 core, heterogeneous loadings reached 0.015 above the uniform ratio. So some 764-core cold loadings may sit near or above the model's bound, where Chebyshev convergence slows. CALC-002 item 4 counts the loadings above the bound; it had no results when I wrote this. This supports the fallback named as rank 1's main risk.
+- *Scheme.* The model applies T(v) = (v x k-inf) A^-1, normalised to sum 1, with extrapolation g = 2/(2 - beta), rho = beta/(2 - beta), and the two-term Chebyshev weight w (1/(1 - rho^2/2) at the start, then w <- 1/(1 - rho^2 w/4)). This is the standard Chebyshev semi-iterative form for eigenvalues of the iteration operator in [0, beta] (standard theory, as in R23; I saw only the book record). My test used a three-term recurrence on the same interval, which is equivalent in exact arithmetic. The model's stop test runs every 4 iterations and stops a batch only when the slowest loading has met max |x - x_old| x n < 1e-6 (max_iter 5000).
+- *Warm starts.* The model already warm-starts the Haling loop, the rod search and the predictor. Only the cold shutdown-margin solves start flat. So rank 4 ("warm starts where not yet used") applies only to the cold solves, and its gain per evaluation is small.
+
 ## 2. Part 2: Hot blade worth at about 45% void (AC-11, decision #3)
 
 ### 2.1 Sources and lattices
@@ -215,7 +234,7 @@ I used only delta-k values (uncontrolled minus controlled k-inf), hot conditions
 - **R8** (Pallotta and Blomquist, Table 3): GE11 and SPC 9x9 BOL lattices with gadolinia; CASMO-3G and VIM Monte Carlo; fuel 1000 K, coolant 560 K; 0, 40 and 70% void.
 - **R9** (Lawing, Palmtag and Asgari, Tables 22 to 25, worths computed by me as uncontrolled minus controlled): Peach Bottom Type 6 (8x8), GE-9, GE-14, GE-14 with vanished rods; Serpent 2; moderator 600 K, fuel 900 K; 0, 40 and 80% void.
 - **R10** is not used: its worth is a reactivity from a 1977 PDQ equivalent-slab model (F-0006).
-- **New source R46** (Cumberland et al., ORNL/TM-2020/1835, Sec. 3.2, Figure 9): control blade worth versus burnup for a GNF2-type 10x10 lattice with gadolinia, at 40% void, from Polaris. It gives worth in pcm of reactivity and only as a figure, so I use it for the trend with burnup, not for a value.
+- **New source R46** (Cumberland et al., ORNL/TM-2020/1835, Sec. 3.2, Figure 9): control blade worth versus burnup for a GNF2-type 10x10 lattice with gadolinia, at 40% void, from Polaris. It gives worth in "pcm" with no formula and only as a figure, plotted as negative values (my reading: pcm of reactivity). I use it for the trend with burnup, not for a value.
 
 ### 2.2 From 0/40/70% (and 80%) void to 45%
 
@@ -236,18 +255,21 @@ Spread across the six lattices: **0.188 to 0.276 delta-k**; median 0.224; mean 0
 
 **control.rod_worth_hot_dk_inf = 0.22 delta-k on k-inf per fully inserted blade, at about 45% void, hot operating conditions; literature range 0.19 to 0.28.** 0.22 is the median of the six lattices, rounded to two figures, and sits at the centre of the modern 9x9/10x10 group. It is about 1.4 times the cold value of 0.16 (which stays unchanged). Whether to use the median of all designs or a modern-fuel value (0.19 to 0.23) is Pete's choice; I give 0.22 because it is inside both groups' reach and central to the whole set.
 
+*Which fuel the model represents (added in version 2, code facts from D-0005).* The data files say only that the data are made up (a toy, not a real plant), with two fuel types: A (4.2 wt% U-235, 8 Gd rods) and B (3.6 wt% U-235, 5 Gd rods), 0.18 tHM per assembly, 15.24 cm node pitch, and hot k-inf "roughly representative of 45% void, rods out". No lattice array (8x8, 9x9 or 10x10) is named. So the data do not narrow the range. Both the all-design median (0.22) and a value from the modern-fuel range (0.19 to 0.23) are defensible. I keep 0.22 with the range 0.19 to 0.28; the choice between them is Pete's at the gate.
+
 **Grade.** Strong for the range (two independent sources, three codes, six lattices). Moderate for the single value 0.22 (it depends on which lattices one treats as representative).
 
 ### 2.4 Blade geometry: how the lattice worth maps to the model
 
 - *What the sources compute.* R8 and R9 are 2D single-assembly lattice calculations with reflective boundaries and the blade along the assembly's two wide-gap faces (the corner of a four-assembly control cell). With reflective boundaries, this represents an infinite array in which every assembly sits next to one fully inserted blade. So the published delta-k is the drop in k-inf of an assembly that has one fully inserted blade at its corner (my reading of the lattice convention, as in RES-LIT-001 section 4).
-- *How that maps to the model.* If the model lowers the k-inf of each of the four assemblies around a blade location by the blade worth times the insertion fraction, then the lattice delta-k is the right input for "worth per fully inserted blade": each of the four assemblies sees 0.22 when the blade is fully in. I was not told exactly how the model applies the worth; if it spreads the worth differently (for example over one node only, or divided among the four), the input would need the matching conversion. I flag this as information needed (section 5).
+- *How the model applies the worth (code facts from D-0005).* Hot: every node of a rodded control cell (the 2 x 2 block of assemblies around one cruciform blade; fewer nodes where a symmetry plane or the core edge cuts the cell) gets k-inf_hot - W_hot x f, where f in [0, 1] is the insertion fraction of the cell's rod group and W_hot = `control.rod_worth_hot_dk_inf`. Each of the four assemblies takes the full reduction; the worth is not divided among them. Cold (shutdown margin): every node gets k-inf_cold - W_cold, with W_cold = `limits.rod_worth_dk_inf` = 0.16 and f = 1, except the nodes of the stuck cell.
+- *How that maps to the model (my interpretation).* Mirroring a single-assembly lattice with the blade at one corner gives an infinite array with one cruciform per 2 x 2 cell, so every assembly sits next to exactly one fully inserted blade. That is the model's fully rodded control cell, in which each of the four assemblies loses the full worth. So the version 1 assumption holds, and the published lattice delta-k maps directly to W_hot: each of the four assemblies sees 0.22 when the blade is fully in. No conversion is needed.
 - *What the model leaves out (my interpretation).* A real blade also raises absorption, which shortens the diffusion length of the rodded assembly. The model keeps D and Sigma_a and lowers only k-inf. This is consistent with using k-inf as the only rod input; the leakage effect is second order for a toy model.
 - *Insertion.* No source tests a worth that is linear in insertion fraction (RES-LIT-001 section 4); this has not changed.
 
 ### 2.5 Are BOL lattice worths with gadolinia fair across a cycle?
 
-- R46 reports that hot blade worth at 40% void **grows in magnitude with burnup** in all its 10x10 lattices "as the spectrum ... become[s] more thermal" (Sec. 3.2, Figure 9), and that higher enrichment lowers the worth. Gadolinia, while present, absorbs thermal neutrons and competes with the blade, so BOL-with-gadolinia lattices give values toward the low end of the cycle (my interpretation of the mechanism; R46 states only the trend).
+- R46 reports an "increasing rod worth trend with burnup" at 40% void in all its 10x10 lattices "as the spectrum for all lattices become more thermal" (Sec. 3.2, Figure 9), and that "as enrichment increases, the blade worth decreases". Because the figure plots worth as negative, I read "increasing" as **growing in magnitude**; that is my reading, not R46's words. Gadolinia, while present, absorbs thermal neutrons and competes with the blade, so BOL-with-gadolinia lattices give values toward the low end of the cycle (my interpretation of the mechanism; R46 states only the trend).
 - So the R8 values (BOL with gadolinia) are likely low compared with a cycle average, and the proposed 0.22 is not biased high. I could not read absolute worths from R46's figure, so I cannot say by how much.
 - **Grade.** Moderate (one source for the burnup trend, R46, consistent with the void trend in R8 and R9).
 
@@ -256,10 +278,10 @@ Spread across the six lattices: **0.188 to 0.276 delta-k**; median 0.224; mean 0
 **Terms.** *Critical power* is the bundle power at which boiling transition starts, for the bundle's flow, pressure, inlet subcooling and power shapes. *CPR* (critical power ratio) = critical power / actual bundle power. *OLMCPR* is the operating limit on the minimum CPR in the core; *SLMCPR* is the safety limit. *MFLCPR* (maximum fraction of limiting CPR) = OLMCPR / CPR, taken at the most limiting bundle; MFLCPR = 1 means that bundle is at its operating limit.
 
 **What the sources say.**
-- OLMCPR is typically 1.2 to 1.5, "around 1.44" for GE-14-class fuel; SLMCPR about 1.07 [R30, Sec. 1.8.5.2 to 1.8.5.3]. A GNF mixed-core report gives SLMCPR 1.06 (two-loop) [R47, Sec. 1.0].
+- OLMCPR is typically 1.2 to 1.5, "around 1.44" for GE-14-class fuel; SLMCPR about 1.07 [R30, Sec. 1.8.5.2 to 1.8.5.3]. A GNF mixed-core report gives SLMCPR 1.06 (two-loop) and 1.08 (single-loop) [R47, Sec. 1.0]; it gives no OLMCPR value.
 - MFLCPR at full power: R30's sample core edit (99.6% power) shows a highest MFLCPR of 0.874, with the top ten from 0.833 to 0.874 [R30, Figure 1.8-18]. GNF's design margin target is MFLCPR 0.93 [R47, Table 5.2]. GE's hypothetical ESBWR design uses a 10% MCPR design margin [R48, Table 2-2].
-- Peak and average bundle powers: an AREVA operating-experience table for 18 BWRs (444 to 840 assemblies; several uprated) lists average bundle power 3.9 to 5.6 MWt and approximate peak bundle power 6.9 to 8.6 MWt (median 7.65 MWt); peak/average 1.48 to 1.78 (median 1.64) [R49, Table 2-1]. R30 gives 4.31 MWt average for a BWR/4 (Table 1.8-1).
-- R47, R48 and R49 are vendor licensing documents on the NRC docket (non-proprietary versions). I treat them as technical reports from recognised institutions, not as marketing; QA may wish to check that choice.
+- Peak and average bundle powers: an AREVA table lists 17 BWRs from AREVA's operating-experience database (plants A to Q; seven of them, marked "(X)", are European plants for which AREVA currently does fuel licensing only), plus Monticello, "added for comparison purposes only, i.e., not in the Operating Experience database" [R49, Table 2-1, p. 2-2]. The 18 plants have 444 to 840 assemblies, several are uprated, average bundle power is 3.9 to 5.6 MWt and approximate peak bundle power 6.9 to 8.6 MWt. **I include Monticello in the statistics** (my choice: it is a US BWR reported in the same table on the same basis; its status concerns AREVA's database, not the data). With it: median peak 7.65 MWt, peak/average 1.48 to 1.78 (median 1.64). Without it (17 database plants): range unchanged, median peak 7.7 MWt, median peak/average 1.64 (Appendix B). R30 gives 4.31 MWt average for a BWR/4 (Table 1.8-1).
+- R47, R48 and R49 are vendor licensing documents on the NRC docket (non-proprietary versions). I treat them as technical reports from recognised institutions, not as marketing. QA accepted this for these numbers at the Moderate grade (QA-CIT-002 section 4): they are primary sources for design data but not peer reviewed, docketing is not NRC endorsement of each value, and R47 and R48 come from the same vendor family.
 
 **Back-calculation (my calculation, Appendix B).** If the CPR-limiting bundle is the peak-power bundle, and its critical power stays fixed as its power rises (same flow), then MFLCPR rises in proportion to its power. The power at which it reaches the limit (MFLCPR = 1) is
 
@@ -273,7 +295,7 @@ With P_peak = 6.9 to 8.6 MWt and MFLCPR = 0.874 to 0.93:
 | 0.90 (mid) | 7.7 to 9.6 | 8.50 | 1.83 |
 | 0.93 (R47 design target) | 7.4 to 9.3 | 8.23 | 1.77 |
 
-**Result.** A typical CPR-limited equivalent peak bundle power is **about 8.5 MWt (range about 7.4 to 9.8 MWt)**, or a peaking allowance over the average bundle of **about 1.8 (range about 1.6 to 2.0)**. The model's 9.0 MWt on a 4.6 MWt average is an allowance of 1.96: at the top of the range. At the model's 4.6 MWt average, the median allowance 1.83 would give about 8.4 MWt. I recommend nothing; 9.0 MWt stays unless Pete decides otherwise (decision #5).
+**Result.** A typical CPR-limited equivalent peak bundle power is **about 8.5 MWt (range about 7.4 to 9.8 MWt)**, or a peaking allowance over the average bundle of **about 1.8 (range about 1.6 to 2.0)**. Without Monticello the MFLCPR 0.90 median is 8.56 MWt instead of 8.50 MWt (8.6 rather than 8.5 at two figures); the range, the allowance (1.82 against 1.83) and the comparison with the model below do not change. The model's 9.0 MWt on a 4.6 MWt average is an allowance of 1.96: at the top of the range. At the model's 4.6 MWt average, the median allowance 1.83 would give about 8.4 MWt. I recommend nothing; 9.0 MWt stays unless Pete decides otherwise (decision #5).
 
 **Assumptions and limits (my interpretation).**
 - The peak-power bundle is assumed to be the CPR-limiting one. In practice the limiting bundle also depends on axial shape, local (R-factor) peaking and flow, so it is often near, not at, the peak-power bundle.
@@ -281,20 +303,24 @@ With P_peak = 6.9 to 8.6 MWt and MFLCPR = 0.874 to 0.93:
 - The peak powers in R49 are "approximate" design values, and the MFLCPR values are from other plants. Pairing them assumes a typical plant.
 - I could not find a published critical power for a GE14 or GNF2 bundle at rated conditions, so I could not use the P_critical / OLMCPR form independently.
 
-**Grade.** Moderate for OLMCPR (R30, consistent with R47). Moderate for MFLCPR at full power (two sources: one sample edit and one design target). Moderate for peak and average bundle powers (one table, 18 plants). Weak for the back-calculated 8.5 MWt (my calculation on paired typical values).
+**Grade.** Moderate for OLMCPR (R30 alone; R47 gives no OLMCPR and is consistent with R30 through its SLMCPR only). Moderate for MFLCPR at full power (two sources: one sample edit and one design target). Moderate for peak and average bundle powers (one table: 17 database plants plus Monticello). Weak for the back-calculated 8.5 MWt (my calculation on paired typical values).
 
 ## 4. Negative results and disagreements
 
-- **Nodal methods are not a speed-up at the same mesh.** The literature's claims that nodal methods are 10 to 100 times faster are made against fine-mesh finite differences at equal accuracy [R20, R40], not against assembly-mesh finite differences. At the same mesh they cost more per solve and change the answer.
-- **Krylov and Wielandt gains are measured against unaccelerated power iteration** in large sparse codes [R36, R37, R38, R39]. Against a Chebyshev-accelerated power iteration on a dense, shared, tiny operator, my timings show little or no gain (Lanczos) or a loss (Wielandt).
+- **Nodal methods are not a speed-up at the same mesh.** R20 reports execution time cut by two orders of magnitude and R40 up to one order of magnitude in efficiency, against finite-difference methods [R20, Sec. 1.1; R40, abstract]. My reading (supported by R20's statement that nodal methods rival finite-difference accuracy on an assembly-size mesh) is that these comparisons are against fine-mesh finite differences of similar accuracy, not against assembly-mesh finite differences. At the same mesh, nodal methods cost more per solve and change the answer.
+- **Published Krylov and Wielandt gains are not measured against Chebyshev-accelerated power iteration.** The Krylov gains in R38 and R39 are measured against unaccelerated power iteration. R37's space-dependent Wielandt gains are measured against a standard Wielandt shift, in 1D. R36 (the PARCS shift) and R43 (JFNK) give no such baseline in the parts I read. All are large sparse problems. Against a Chebyshev-accelerated power iteration on a dense, shared, tiny operator, my timings show little or no gain (Lanczos) or a loss (Wielandt).
 - **Coarse-mesh error is larger on GA-like loadings than on the smooth benchmarks.** BM-07 suggests about 80 pcm; random heterogeneous loadings give 200 to 400 pcm and up to about 8% in node power (my estimate).
 - **Blade worth depends on design era.** 8x8-era lattices (R9: Peach Bottom Type 6, GE-9) are about 0.05 delta-k higher than modern 9x9 and 10x10 lattices at the same void. A single value cannot match both.
 
-## 5. Information I needed but was not given
+## 5. Information needed: answered in version 2
 
-- How the model applies the blade worth to nodes (to the four assemblies around a blade location, or otherwise). Section 2.4 assumes the four neighbours.
-- The model's actual dominance ratios for the 240, 560 and 764 cores and its current Chebyshev implementation; my timings use a square core and my own implementation.
-- The fuel type the model is meant to represent (8x8-era or modern 10x10), which would narrow the hot worth range.
+The three items version 1 listed here were answered from the code (`ssga/bwr_toy.py` and the data files, read by the Team Lead for dispatch D-0005). I have not seen the code myself.
+
+- **How the model applies blade worth.** Hot: every node of a rodded control cell gets k-inf_hot - W_hot x f, and each of the four assemblies takes the full reduction. Cold: every node except the stuck cell gets k-inf_cold - 0.16. *Effect:* the section 2.4 assumption holds; the lattice delta-k maps directly to W_hot. No value changes.
+- **Dominance ratios and the Chebyshev scheme.** Uniform-core ratios hot 0.9270 / 0.9633 / 0.9720 and cold 0.9451 / 0.9729 / 0.9795 (240 / 560 / 764); bound beta = min(0.995, ratio + 0.03); warm starts in the Haling loop, rod search and predictor; flat starts for the cold shutdown-margin solves. Per-loading ratios on real loadings (CALC-002 item 4) had no results when I wrote this, so I did not use them. *Effect:* the timing cores are representative; the rank 1 gain on the 764 core is likely toward the lower end of its range; rank 4 applies only to the cold solves (section 1.5 note). No rank changes.
+- **Which fuel the model represents.** The data name two made-up fuel types (A: 4.2 wt% U-235, 8 Gd rods; B: 3.6 wt%, 5 Gd rods; 0.18 tHM per assembly) and no lattice array. *Effect:* the hot worth range cannot be narrowed; 0.22 stays, with the range, and the choice between the all-design median and the modern-fuel range (0.19 to 0.23) is Pete's at the gate (section 2.3).
+
+Nothing remains open from version 1.
 
 ## 6. New references (R35 onward)
 
@@ -305,16 +331,16 @@ Access notes as in RES-LIT-001: [full], [partial], [abstract], [record].
 - **[R37]** B. C. Yee, B. M. Kochunas, E. W. Larsen, Y. Xu, "Space-dependent Wielandt shifts for multigroup diffusion eigenvalue problems," *Nuclear Science and Engineering* 188(2), 140-159 (2017). doi:10.1080/00295639.2017.1350001. https://www.osti.gov/biblio/1565597 [abstract]
 - **[R38]** J. S. Warsa, T. A. Wareing, J. E. Morel, J. M. McGhee, R. B. Lehoucq, "Krylov subspace iterations for the calculation of k-eigenvalues with SN transport codes," Nuclear Mathematical and Computational Sciences Conference, Gatlinburg, TN, April 6-11, 2003 (LANL). https://core.ac.uk/download/71328794.pdf [partial; Tables III to VI partly garbled in extraction]
 - **[R39]** J. S. Warsa, T. A. Wareing, J. E. Morel, J. M. McGhee, R. B. Lehoucq, "Krylov subspace iterations for deterministic k-eigenvalue calculations," *Nuclear Science and Engineering* 147(1), 26-42 (2004). doi:10.13182/NSE04-1. https://www.ans.org/pubs/journals/nse/article-2416/ [abstract]
-- **[R40]** R. N. Sims, A. F. Henry, *A Coarse-Mesh Nodal Diffusion Method Based on Response Matrix Considerations*, MIT Department of Nuclear Engineering (from R. N. Sims's doctoral thesis), 1977. https://core.ac.uk/download/78054937.pdf [partial; abstract and Chapters 1 to 3; results tables not extracted; report number not legible]
+- **[R40]** A. F. Henry, R. N. Sims, *A Coarse-Mesh Nodal Diffusion Method Based on Response Matrix Considerations*, MIT Department of Nuclear Engineering, March 1977 (report based on R. N. Sims's doctoral thesis; thesis supervisor A. F. Henry). https://core.ac.uk/download/78054937.pdf [partial; abstract and Chapters 1 to 3; results tables not extracted; no report number on the title page. Author order as printed on the cover page, re-checked 2026-12-01; the thesis title page inside names Sims alone. The order changes no claim.]
 - **[R41]** C. H. Adams, "Current trends in methods for neutron diffusion calculations," Argonne National Laboratory, prepared for the ANS Topical Meeting on Improved Methods for Analysis of Nuclear Systems, Tucson, AZ, March 28-30, 1977. https://scispace.com/pdf/current-trends-in-methods-for-neutron-diffusion-calculations-gzzkreks8r.pdf [partial; report number not legible] Dated, but describes practice that still governs (Chebyshev outer acceleration).
 - **[R42]** S. B. Paixão, F. C. Silva, "Extending the nodal expansion method basis functions," International Nuclear Atlantic Conference (INAC 2021), virtual, 2021. https://inac2021.aben.com.br/resumos/R0051-1.pdf [full; conference paper; table column headers lost in extraction, so I matched values to the legend order]
 - **[R43]** D. F. Gill, Y. Y. Azmy, "Newton's method for solving k-eigenvalue problems in neutron diffusion theory," *Nuclear Science and Engineering* 167(2), 141-153 (2011). doi:10.13182/NSE09-98. https://www.ans.org/pubs/journals/nse/article-11556/ [abstract]
 - **[R44]** A. V. Knyazev, "Toward the optimal preconditioned eigensolver: locally optimal block preconditioned conjugate gradient method," *SIAM Journal on Scientific Computing* 23(2), 517-541 (2001). doi:10.1137/S1064827500366124 [record]
-- **[R45]** E. Di Napoli, M. Berljafa, "Block iterative eigensolvers for sequences of correlated eigenvalue problems," arXiv:1206.3768 (AICES-2012/12-1), 2012. https://arxiv.org/pdf/1206.3768 [partial; **preprint, not peer reviewed** in the version I read; electronic-structure field, used only for the warm-start mechanism]
+- **[R45]** E. Di Napoli, M. Berljafa, "Block iterative eigensolvers for sequences of correlated eigenvalue problems," *Computer Physics Communications* (2013), doi:10.1016/j.cpc.2013.06.017 (peer-reviewed journal version; DOI as given on the arXiv abstract page; I did not confirm volume and pages). Version read: arXiv:1206.3768 (AICES-2012/12-1), 2012, https://arxiv.org/pdf/1206.3768 [partial; I read the arXiv preprint, not the journal text; electronic-structure field, used only for the warm-start mechanism]
 - **[R46]** R. Cumberland, R. Sweet, U. Mertyurek, R. Hall, W. A. Wieselquist, *Isotopic and Fuel Lattice Parameter Trends in Extended Enrichment and Higher Burnup LWR Fuel, Volume II: BWR Fuel*, ORNL/TM-2020/1835, Oak Ridge National Laboratory, March 2021. https://info.ornl.gov/sites/publications/Files/Pub149874.pdf [partial; Sec. 3.2 and Figure 9 caption and text; values not read from the figure]
 - **[R47]** Global Nuclear Fuel - Americas, *Mixed Core Analysis Report (MCAR) for Hope Creek Reload 12 Cycle 13*, 0000-0029-7705-MCAR Rev. 0, April 2005 (attachment to PSEG letter LR-N05-0330). ADAMS ML053190242. https://www.nrc.gov/docs/ML0531/ML053190242.pdf [partial; Sec. 1.0, Table 5.2; vendor licensing document, non-proprietary version]
 - **[R48]** GE Nuclear Energy, *Hypothetical ESBWR Core Design*, Rev. 1, Enclosure 2 to MFN 04-063, June 6, 2004. ADAMS ML041740135. https://www.nrc.gov/docs/ML0417/ML041740135.pdf [partial; Tables 2-2 and 4-1; vendor licensing document]
-- **[R49]** AREVA NP Inc., *Applicability of AREVA NP BWR Methods to Monticello*, ANP-3224NP Rev. 2, June 2013. ADAMS ML13200A190. https://www.nrc.gov/docs/ML1320/ML13200A190.pdf [partial; Table 2-1, p. 2-2; text extraction garbled the table layout, so column assignments are inferred from the headers; vendor licensing document]
+- **[R49]** AREVA NP Inc., *Applicability of AREVA NP BWR Methods to Monticello*, ANP-3224NP Rev. 2, June 2013. ADAMS ML13200A190. https://www.nrc.gov/docs/ML1320/ML13200A190.pdf [partial; Table 2-1, p. 2-2: 17 operating-experience plants A to Q, seven marked "(X)" (fuel licensing only, Europe), plus Monticello for comparison only; re-read 2026-12-01; text extraction garbled the table layout, so column assignments are inferred from the headers; vendor licensing document]
 
 Also used: R8, R9, R18 to R23, R30 (RES-LIT-001 v2).
 
@@ -328,6 +354,9 @@ Also used: R8, R9, R18 to R23, R30 (RES-LIT-001 v2).
 - **CPR, MCPR, OLMCPR, SLMCPR:** critical power ratio (critical power over actual power); its minimum over the core; the operating limit on that minimum; the safety limit.
 - **MFLCPR:** maximum fraction of limiting CPR, the operating limit divided by the bundle's CPR, at the most limiting bundle; 1.0 means at the limit.
 - **Peaking allowance (bundle power):** the ratio of a bundle power limit to the core-average bundle power.
+- **Control cell:** the 2 x 2 block of assemblies around one cruciform control blade. In the model, every assembly of a rodded control cell takes the full blade worth (added in version 2).
+- **Chebyshev bound (beta):** the assumed upper limit on the dominance ratios of the loadings being solved; Chebyshev acceleration is tuned for error modes up to this value and slows for a loading whose dominance ratio is higher (added in version 2).
+- **Docketed vendor licensing document:** a report a fuel or reactor vendor submits to the NRC for a licensing action, filed in ADAMS; the non-proprietary version is public. A primary source for design data, but not peer reviewed and not an NRC endorsement of each value (proposed by QA in QA-CIT-002; added in version 2).
 
 ## Appendix A: Solver timing and coarse-mesh error scripts (my estimates)
 
@@ -646,7 +675,7 @@ random #3 (0.95..1.25, 15% rodded -0.16)      4   1.047828     22.6      0.53   
 
 ## Appendix B: Hot worth interpolation and CPR back-calculation (my calculation)
 
-Run with `python3 -I worth_cpr.py` (standard library only). Inputs are the published values quoted in sections 2 and 3.
+Run with `python3 -I worth_cpr.py` (standard library only). Inputs are the published values quoted in sections 2 and 3. Version 2 labels the R49 rows and prints the CPR statistics with and without Monticello (F-0053); the worth part and the 18-plant lines are unchanged from version 1.
 
 ```python
 """RES-LIT-002 Appendix B: hot blade worth at 45% void and CPR-equivalent bundle power."""
@@ -674,14 +703,20 @@ for k, (a, b) in r8.items():
     y0 = r8_0[k]; x = 45
     q = y0*(x-40)*(x-70)/((0-40)*(0-70)) + a*(x-0)*(x-70)/((40-0)*(40-70)) + b*(x-0)*(x-40)/((70-0)*(70-40))
     print(f"{k:16} linear {w45[k]:.4f} quadratic {q:.4f} diff {q-w45[k]:+.4f}")
-# CPR: ANP-3224NP Table 2-1 (avg, peak MWt/FA)
+# CPR: ANP-3224NP Rev. 2 Table 2-1 (avg, approximate peak MWt/FA). Rows A to Q are the 17 plants of
+# AREVA's operating-experience database (C, G, H, I, J, K, L marked "(X)": fuel licensing only, Europe);
+# the last row is Monticello, "added for comparison purposes only, i.e., not in the Operating Experience database".
+# Monticello is a US BWR reported on the same basis, so I keep it in the statistics (18 plants) and
+# print the 17-plant database-only sensitivity as well.
 t21 = [(4.4,7.2),(4.4,7.4),(4.3,7.3),(4.4,7.5),(5.0,8.0),(4.1,7.3),(4.3,7.6),(4.7,8.0),(4.9,8.1),(5.2,7.8),
-       (5.6,8.6),(3.9,6.9),(5.0,7.7),(4.9,7.7),(4.6,7.2),(5.2,8.0),(5.2,7.7),(4.1,7.3)]
-pk = [p for a, p in t21]; rat = [p / a for a, p in t21]
-print(f"peak MWt: {min(pk)}..{max(pk)} median {st.median(pk)}; peak/avg {min(rat):.2f}..{max(rat):.2f} median {st.median(rat):.2f}")
-for f in (0.874, 0.90, 0.93):
-    print(f"MFLCPR {f}: P_lim = peak/MFLCPR -> {min(pk)/f:.2f}..{max(pk)/f:.2f}, median {st.median(pk)/f:.2f} MWt;"
-          f" allowance {min(rat)/f:.2f}..{max(rat)/f:.2f}, median {st.median(rat)/f:.2f}; x4.6 MWt -> {4.6*st.median(rat)/f:.2f}")
+       (5.6,8.6),(3.9,6.9),(5.0,7.7),(4.9,7.7),(4.6,7.2),(5.2,8.0),(5.2,7.7),(4.1,7.3)]   # A..Q, Monticello
+for label, rows in (("18 plants (with Monticello)", t21), ("17 database plants (without Monticello)", t21[:17])):
+    pk = [p for a, p in rows]; rat = [p / a for a, p in rows]
+    print(f"{label}: peak MWt {min(pk)}..{max(pk)} median {st.median(pk)}; "
+          f"peak/avg {min(rat):.2f}..{max(rat):.2f} median {st.median(rat):.2f}")
+    for f in (0.874, 0.90, 0.93):
+        print(f"  MFLCPR {f}: P_lim = peak/MFLCPR -> {min(pk)/f:.2f}..{max(pk)/f:.2f}, median {st.median(pk)/f:.2f} MWt;"
+              f" allowance {min(rat)/f:.2f}..{max(rat)/f:.2f}, median {st.median(rat)/f:.2f}; x4.6 MWt -> {4.6*st.median(rat)/f:.2f}")
 print("model allowance 9.0/4.6 =", round(9.0/4.6, 3))
 ```
 
@@ -702,9 +737,13 @@ GE11 CASMO       linear 0.2195 quadratic 0.2193 diff -0.0003
 GE11 VIM         linear 0.2223 quadratic 0.2222 diff -0.0001
 SPC 9x9 CASMO    linear 0.2268 quadratic 0.2265 diff -0.0004
 SPC 9x9 VIM      linear 0.2268 quadratic 0.2264 diff -0.0004
-peak MWt: 6.9..8.6 median 7.65; peak/avg 1.48..1.78 median 1.64
-MFLCPR 0.874: P_lim = peak/MFLCPR -> 7.89..9.84, median 8.75 MWt; allowance 1.69..2.04, median 1.88; x4.6 MWt -> 8.66
-MFLCPR 0.9: P_lim = peak/MFLCPR -> 7.67..9.56, median 8.50 MWt; allowance 1.65..1.98, median 1.83; x4.6 MWt -> 8.41
-MFLCPR 0.93: P_lim = peak/MFLCPR -> 7.42..9.25, median 8.23 MWt; allowance 1.59..1.91, median 1.77; x4.6 MWt -> 8.14
+18 plants (with Monticello): peak MWt 6.9..8.6 median 7.65; peak/avg 1.48..1.78 median 1.64
+  MFLCPR 0.874: P_lim = peak/MFLCPR -> 7.89..9.84, median 8.75 MWt; allowance 1.69..2.04, median 1.88; x4.6 MWt -> 8.66
+  MFLCPR 0.9: P_lim = peak/MFLCPR -> 7.67..9.56, median 8.50 MWt; allowance 1.65..1.98, median 1.83; x4.6 MWt -> 8.41
+  MFLCPR 0.93: P_lim = peak/MFLCPR -> 7.42..9.25, median 8.23 MWt; allowance 1.59..1.91, median 1.77; x4.6 MWt -> 8.14
+17 database plants (without Monticello): peak MWt 6.9..8.6 median 7.7; peak/avg 1.48..1.78 median 1.64
+  MFLCPR 0.874: P_lim = peak/MFLCPR -> 7.89..9.84, median 8.81 MWt; allowance 1.69..2.04, median 1.87; x4.6 MWt -> 8.61
+  MFLCPR 0.9: P_lim = peak/MFLCPR -> 7.67..9.56, median 8.56 MWt; allowance 1.65..1.98, median 1.82; x4.6 MWt -> 8.36
+  MFLCPR 0.93: P_lim = peak/MFLCPR -> 7.42..9.25, median 8.28 MWt; allowance 1.59..1.91, median 1.76; x4.6 MWt -> 8.09
 model allowance 9.0/4.6 = 1.957
 ```

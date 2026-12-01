@@ -2,15 +2,19 @@
 id: RES-LIT-001
 type: literature-review
 author_role: researcher
-milestone: M2.4
-version: 2
+milestone: M2.5
+version: 3
 status: draft
 owner: team
-inputs: [BRIEF-001, D-0002, D-0004, F-0006, F-0007, F-0008, F-0009, F-0010, F-0011, F-0012]
+inputs: [BRIEF-001, D-0002, D-0004, D-0005, QA-CIT-002, F-0006, F-0007, F-0008, F-0009, F-0010, F-0011, F-0012, F-0054]
 visible_to: [team-lead, liaison, architect, researcher, writer, test-engineer, qa-reviewer]
 ---
 
 # Literature review: toy BWR core model (bwr-toy-model)
+
+## Change note (version 3, dispatch D-0005, 2026-12-01)
+
+I applied QA's polish fix F-0054 (QA-CIT-002). Section 5, first bullet: the statement that reactivity falls linearly with burnup is now attributed to R4 only; R2 and R3 are described as applying the linear reactivity model. No grade, value or row in section 9 changed. The companion addendum (RES-LIT-002) is now version 2.
 
 ## Change note (version 2, dispatch D-0004, 2026-12-01)
 
@@ -125,7 +129,7 @@ Limits on access: direct download of NRC PDFs by `curl` was refused by the netwo
 ## 5. RQ-c: Linear reactivity model and k-inf versus exposure for gadolinia fuel
 
 **What the sources say.**
-- The linear reactivity model is set out in the monograph by Driscoll, Downar and Pilat [R1] (ANS, 1990). I saw only the library record. MIT reports from the same group [R2, R3, R4] describe it as reactivity falling linearly with burnup. They use it to estimate cycle length and discharge burnup, and to rank fuel management choices. Sauer and Driscoll [R4] combined a coarse-mesh nodal model (1.5-group diffusion) with linear-reactivity depletion for reload optimisation (code LRM-NODAL). Loh, Driscoll and Lanning [R3] extended it to burnable poison and noted a residual poison reactivity penalty. I saw abstracts only for R2 to R4.
+- The linear reactivity model is set out in the monograph by Driscoll, Downar and Pilat [R1] (ANS, 1990). I saw only the library record. MIT reports from the same group apply it: R4 states the model as linear reactivity versus burnup; R2 and R3 apply the linear reactivity model (R2's abstract names "the linear reactivity method" as a set of algorithms; R3 refers to the "linear reactivity model of core behavior"). They use it to estimate cycle length and discharge burnup, and to rank fuel management choices. Sauer and Driscoll [R4] combined a coarse-mesh nodal model (1.5-group diffusion) with linear-reactivity depletion for reload optimisation (code LRM-NODAL). Loh, Driscoll and Lanning [R3] extended it to burnable poison and noted a residual poison reactivity penalty. I saw abstracts only for R2 to R4.
 - NUREG/CR-7194 [R11] states that gadolinia makes BWR lattice reactivity peak at assembly burnups below about 20 GWd/MTU. Lighter gadolinium loadings peak earlier and higher; heavier loadings peak later and lower (Section 2.1, Figure 2.2). Hot full-power k-inf in that figure spans about 1.15 to 1.45 over 0 to 20 GWd/MTU.
 - The OECD/NEA Phase IIIB benchmark [R12] depletes an 8x8 BWR assembly with gadolinia rods at uniform 0, 40 and 70% void. It reports that higher void lowers the initial k-inf and slows its fall with burnup (Section 4.3). I could not read the numerical tables.
 - A 2025 analysis of the same benchmark [R13] gives peak k-inf of about 1.250, 1.216 and 1.177 at 0, 40 and 70% void, and says the peak occurs below about 20 GWd/MTU and moves to higher burnup with more void. This is a national-agency bulletin article, not a peer-reviewed journal paper; I treat it as weak.

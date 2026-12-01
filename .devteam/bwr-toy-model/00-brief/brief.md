@@ -3,7 +3,7 @@ id: BRIEF-001
 type: brief
 author_role: liaison
 milestone: M1
-version: 3
+version: 5
 status: approved
 owner: customer
 inputs: []
@@ -39,6 +39,7 @@ A GA developer can pick up the model, evaluate loadings, understand every output
 - AC-12 Diffusion parameter appendix: the manual compares the one-group values with published two-group values, explains why the estimates are reasonable, and says the aim is to study optimization algorithms on a toy problem, so they need not be perfect (decision #6).
 - AC-13 CPR-equivalent bundle power: a short literature look at typical MFLCPR, OLMCPR and bundle powers, to back out a typical critical-power-limited equivalent bundle power limit for Pete to consider (decision #5). The 9.0 MWt limit stays unless Pete changes it.
 - AC-14 Research rationale documented (decision #10): the manual records the rationale and sources behind the hot blade worth value, the solver-method choice and its accuracy allowance (decision #9), and the CPR-equivalent bundle power back-calculation.
+- AC-15 Separate model (decision #11): the toy model lives in its own package that imports nothing from the GA code and can be used and tested on its own; the GA harness reaches it through a thin adapter.
 - AC-10 Version stamp. The model reports a version identifier so that each GA result can say which model version scored it.
 
 ## Out of scope
@@ -50,8 +51,8 @@ A GA developer can pick up the model, evaluate loadings, understand every output
 - Python 3 with numpy and scipy (the project's requirements.txt).
 - All work in the GitHub repository drpeteyarsky/GeneticAlgorithms, delivered by pull request.
 - Documentation in Pete's voice (rewrite-in-my-voice skill), "the developers" as self-reference.
-- Physics choices Pete set (must stay): 240 core primary, 560/764 in appendices; k-inf at about 45% void with no void feedback; Haling-target, octant-symmetric rod insertion; blade worth -0.16 x insertion fraction on k-inf; thermal limit = peak bundle power / 9.0 MWt; starting loading with 40% reload, fresh/once-burned interior checkerboard, burnable absorber in all bundles, twice-burned periphery.
+- Physics choices Pete set (must stay): 240 core primary, 560/764 in appendices; k-inf at about 45% void with no void feedback; Haling-target, octant-symmetric rod insertion; blade worth on k-inf of -0.16 x insertion fraction cold and, per decision #3, a literature-consistent hot value (proposed 0.22) x insertion fraction; thermal limit = peak bundle power / 9.0 MWt; starting loading with 40% reload, fresh/once-burned interior checkerboard, burnable absorber in all bundles, twice-burned periphery.
 - A CPGA thread is working against the model now, so the team must not break its interface.
 
 ## Open questions
-- Q1. Should the model move out of the `ssga` package into its own package? My reading: the team may add a GA-neutral home for it, but `ssga.bwr_toy` must keep working as it does today.
+- Q1 (answered, decision #11). The toy model moves into its own GA-independent package with no imports from the GA code; GA-specific glue stays on the GA side; `ssga.bwr_toy` keeps working as a compatibility layer.

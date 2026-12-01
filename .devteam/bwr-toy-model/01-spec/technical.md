@@ -2,25 +2,71 @@
 id: SPEC-TECH-001
 type: spec-technical
 author_role: architect
-milestone: M2
-version: 1
+milestone: M2.7
+version: 3
 status: in-review
 owner: team
-inputs: [BRIEF-001, UC-001, SPEC-BEH-001, RES-LIT-001, RES-BEN-001, F-0001, F-0002, F-0003, F-0004, F-0005]
+inputs: [BRIEF-001 (v5), UC-001, SPEC-BEH-001 (v3), SPEC-TECH-001 (v2), PLAN-MS-001 (v2), EXT-CPGA-001, CALC-002 (v2), F-0021, F-0022, F-0023, F-0060, F-0080, F-0112, F-0120, F-0125, F-0126, "decision #11", D-0007]
 visible_to: [team-lead, architect, planner, engineer, test-engineer, qa-reviewer, writer, researcher, release-manager]
 ---
 
 # Technical specification: toy BWR core model, hardened for GA comparisons
 
+## 0. Change notes
+
+### 0.1 Version 3 (dispatch D-0007, milestone M2.7, 2026-12-01)
+
+I revised this layer for decision #11 and AC-15 (the toy model becomes its own package that imports nothing from the GA code) and for three findings on the timing protocol (F-0060, F-0120, F-0112). I planned on F-0125 option A (a top-level package `toybwr/` in this repository) and F-0126 option A (`ssga.bwr_toy` stays as a permanent adapter with no warnings). Section 9.10 says in one place what changes if Pete picks another option.
+
+| Section | Change |
+|---|---|
+| 1 | Scope, sources and terms for the package split and the new timing rules. |
+| 2.1 | Rewritten: the layout of `toybwr/` and what is left in `ssga/bwr_toy.py`. The planned checks module moves to the model side (`toybwr/checks.py`). |
+| 2.3 | The v2 row that rejected moving the implementation is replaced: each risk it named (module identity, the `_MODEL` singleton, `DATA_PATH`, the relative import of `Problem`) is answered in section 9. New rows for the data-file, cache, command-line and test-location choices. |
+| 2.4 | The solver seam is `toybwr.ToyBWR._solve`; the private solver module is `toybwr/_solvers.py`. |
+| 3 | Frozen names unchanged. Each now has a route through the adapter (section 9.4). `ToyBWR()` with no argument loads the model's own copy of the 240 file (3.1, 9.3). New command line `python -m toybwr` (3.6). Import-time behaviour of both packages (3.8). |
+| 4.1 | `ToyBWRInputError` lives in `toybwr/checks.py`. |
+| 5 | The version stamp lives in `toybwr`; the adapter exposes the same objects (5.2). `data_is_released` defined so it does not depend on the folder (5.2). The split is the first change inside step 1 (1.0.0) of the version sequence (5.6). |
+| 6 | F-0112 item 3: the adversarial search runs once per solve type, each ranked by its own dominance ratio (6.6). F-0112 item 4: V-13(a) at M3.2, V-13(b) after the seam exists (6.4). Notebook ids made final per PLAN-MS-001 (6.10). |
+| 7 | F-0112 items 1 and 2: no `git worktree` before M4.1; baseline files named `bwr_toy_regression_baseline_v0.*` everywhere. Baselines and the adversarial set live in `toybwr/tests/data/`; one baseline is read by a GA-side lock and a model-side lock (7.3, 7.6). The data-hash check covers both data folders. |
+| 9 | Rewritten: it replaces v2's alias section. Package split and adapter: layout, data files, adapter contents, identity and binding rules, pickling, command lines, import isolation, riskiest assumption, other options. |
+| 10 | Test split: model tests in `toybwr/tests/`, run with `ssga` blocked; GA-side tests unchanged plus adapter, data-copy and suite-runner tests. |
+| 11 | F-0060: CALC-004's entry points stated (11.2); the 8-cycle ratio text corrected (11.3). F-0120: stability judged on IQR/median with a limit of 0.25; repeats until at least 7 and at least 10 s of timed time; flagged configurations go to the Team Lead (11.1). Budget rechecked from CALC-002 (11.2, 11.3). Proceed rule (b) made noise-aware (11.3; F-0128). New 11.6: the basis of every number in section 11. Root-cause review RCR-001. |
+| 12 | Documentation hooks for `toybwr`; the manual describes `toybwr` and stays GA-agnostic. |
+| 13 to 15 | Glossary, findings (F-0125 to F-0128) and traceability (AC-15). |
+
+I did not read `log/decisions.md`; the decision text comes from brief v5 (AC-15, Q1) and the D-0007 assignment. I did not have the literature review or its addendum as inputs for this version; the literature citations of v2 stand unchanged, and no reference in them bears on the package split (it is a software-structure choice, not a physics or numerical-method choice).
+
+### 0.2 Version 2 (dispatch D-0005, 2026-12-01)
+
+I revised this layer for brief v3 and for Pete's decisions #3 to #10, as the Team Lead gave them in D-0005. The changes:
+
+| Section | Change |
+|---|---|
+| 1 | Sources and terms updated; RES-LIT-002 references cited as [Rn] with n ≥ 35. |
+| 2.3, 2.4 (new) | Solver boundary: a private seam `ToyBWR._solve` behind which a new eigenvalue method plugs in; public `power_iteration` and `solve_core` keep their arithmetic. |
+| 3 | Every name in EXT-CPGA-001 added (3.10); `ssga/problems.py`, `benchmarks/run_benchmark.py`, `benchmarks/analyze.py` and `tests/test_ssga.py` read and added (3.11, 3.12); section 3.9 closed (F-0025). |
+| 4.2, 4.7 (new) | `label` stays in shipped files; confirmation that no CPGA or harness input is rejected. |
+| 5.5, 5.6 (new) | Version increments for solver changes; the model version sequence v0 → 1.0.0 → 2.0.0 (hot worth) → 3.0.0 (class S solver, if any). |
+| 6 | Notebook ids corrected (CALC-001 holds the benchmark expected values; CALC-002 is the solver cost profile); V-05 uses BM-07-2D values in CALC-001 (F-0020); V-13 also covers the GA-path seam; the adversarial set is stored and reused. |
+| 7.3, 7.5 to 7.7 (new) | Rebaseline rules; accuracy classes N and S (decision #9), replacing the class N/D draft of D-0004; per-version baselines; the before/after report. |
+| 8 | Albedo formula note; hot worth 0.22 (proposed) and how the model applies a blade worth; dominance ratios and Chebyshev bounds of the shipped cores; the Chebyshev recurrence and stopping rule as implemented; solve call sites. |
+| 11 | Rewritten: common timing rules (one BLAS thread, medians; F-0060, F-0061), CALC-004 (10% budget), the M3.3 measurement protocol with CALC-002 as baseline, the four-candidate set and the selection rule. |
+| 12 | AC-12, AC-13 and AC-14 documentation hooks. |
+| 13 to 15 | Glossary, findings and traceability updated. |
+
+Notebook ids that do not exist yet (CALC-006 to CALC-010) are my suggestions; the Team Lead assigns final ids. (Version 3: PLAN-MS-001 v2 confirmed CALC-003 to CALC-010 as final.)
+
 ## 1. Scope, sources and terms
 
 ### 1.1 What this layer covers
-This layer says how the team meets the behaviour layer (SPEC-BEH-001). It covers: the frozen public interface (AC-2), the error rules (AC-6), the version stamp (AC-10), the verification of the diffusion solve (AC-3), the regression lock (AC-1), a physics record taken from the code (AC-4, F-0002, F-0005), the optional GA-neutral alias (Q1), and the test, timing and documentation hooks (AC-5, AC-9, AC-7, AC-8).
+This layer says how the team meets the behaviour layer (SPEC-BEH-001 v3). It covers: the frozen public interface (AC-2), the solver boundary (AC-2, AC-9), the error rules (AC-6), the version stamp and model version sequence (AC-10, AC-1), the verification of the diffusion solve (AC-3), the regression lock, the accuracy classes for a solver change and the before/after report (AC-1, AC-9), a physics record taken from the code (AC-4, AC-11, F-0002, F-0005), the package split and the `ssga.bwr_toy` adapter (AC-15, AC-2, decision #11), the timing protocols (AC-9), and the test and documentation hooks (AC-5, AC-7, AC-8, AC-12 to AC-14).
 
 ### 1.2 What I read
-- The brief, use cases, literature review (RES-LIT-001, references cited here as [Rn]), benchmarks (RES-BEN-001, cited as BM-nn) and findings F-0001 to F-0005.
-- In the repository (read only): `ssga/bwr_toy.py`, `ssga/data/bwr_toy_data.json`, `bwr_toy_data_560.json`, `bwr_toy_data_764.json`, `ssga/reference_ga.py`, `ssga/__init__.py`, `tests/test_bwr_toy.py`, `tests/test_reference_ga.py`, `benchmarks/run_bwr_benchmark.py`, `benchmarks/run_reference_ga.py`, `docs/bwr-toy/manual/bwr-toy-manual.md` and `README.md`.
-- I did not read `ssga/problems.py`, `ssga/algorithms.py`, `benchmarks/run_benchmark.py`, `benchmarks/analyze.py` or any CPGA code. Section 3.9 lists what that leaves open.
+- **For version 3:** brief v5, the use cases, SPEC-BEH-001 v2 and SPEC-TECH-001 v2, PLAN-MS-001 v2 (milestones), EXT-CPGA-001, CALC-002 v2 (with its recorded outputs), and findings F-0021, F-0022, F-0023, F-0060, F-0080, F-0112, F-0120, F-0125 and F-0126. In the repository (read only): `ssga/bwr_toy.py`, `ssga/__init__.py`, `ssga/problems.py`, `ssga/reference_ga.py`, the three data files, `tests/test_bwr_toy.py`, `tests/test_reference_ga.py`, `tests/test_ssga.py`, `benchmarks/run_bwr_benchmark.py`, `benchmarks/run_benchmark.py`, `benchmarks/run_reference_ga.py`, `benchmarks/analyze.py`, `README.md` and `requirements.txt`. The repository has no install file (`setup.py` or `pyproject.toml`); every entry point puts the repository root on `sys.path` or runs from it.
+- **For version 2 (unchanged where v3 does not touch it):** brief v3, use cases, literature review v2 (RES-LIT-001, references R1 to R34 cited as [Rn]), literature addendum 01 (RES-LIT-002, references R35 onward), QA-CIT-002, benchmarks (RES-BEN-001, cited as BM-nn), EXT-CPGA-001 (the CPGA thread's account of its use of the model), CALC-001, CALC-002 (method and configuration; the copy I had held no outputs and its Conclusions cell said PENDING), and findings F-0001 to F-0005, F-0020 to F-0025, F-0040, F-0041, F-0060 and F-0061.
+- In the repository (read only): `ssga/bwr_toy.py`, `ssga/data/bwr_toy_data.json`, `bwr_toy_data_560.json`, `bwr_toy_data_764.json`, `ssga/reference_ga.py`, `ssga/__init__.py`, `ssga/problems.py`, `tests/test_bwr_toy.py`, `tests/test_reference_ga.py`, `tests/test_ssga.py`, `benchmarks/run_bwr_benchmark.py`, `benchmarks/run_reference_ga.py`, `benchmarks/run_benchmark.py`, `benchmarks/analyze.py`, `docs/bwr-toy/manual/bwr-toy-manual.md` and `README.md`.
+- I did not read `ssga/algorithms.py`, `ssga/metrics.py`, `ssga/operators.py`, the CPGA code or `log/decisions.md`. Section 3.9 explains why none of these leaves an interface item open. Decision texts come from brief v3, the finding triage notes and the D-0005 assignment.
 
 ### 1.3 Terms of art
 - **Coarse-mesh finite-difference diffusion solve (one node per assembly, no nodal correction):** the model's solve. One-group, two-dimensional diffusion; each assembly is one mesh-centred node; neighbours are coupled by the plain finite-difference term D/h²; boundary faces use an albedo condition through a half-node. No coupling correction from a higher-order solution.
@@ -33,19 +79,55 @@ This layer says how the team meets the behaviour layer (SPEC-BEH-001). It covers
 - **Coarse-mesh error:** the difference between the one-node-per-assembly k-eff (or power) and the exact solution of the same diffusion problem, found by mesh refinement.
 - **Regression lock:** a test that compares every output for a fixed set of loadings with a stored baseline and fails if any differs by more than a set tolerance.
 - **Hot path:** code that runs many times per evaluation (inside the depletion loop, the critical search or the power iteration). Checks must stay off it to meet AC-9.
+- **Eigenvalue solve, solve method:** one call that finds k-eff and the fundamental-mode flux of a batch of k-inf maps. The solve method is the algorithm used (plain power iteration, Chebyshev-accelerated power iteration, Lanczos, …). A change of solve method keeps the discretisation (section 8.2) and so the converged answer; it changes outputs only by the stopping error.
+- **Solver seam:** the private method `ToyBWR._solve` (section 2.4) through which every eigenvalue solve of an evaluation passes, so a new method can be plugged in at one place. From M4.10 the class lives in `toybwr/model.py`.
+- **Accuracy class N / class S:** the two kinds of admissible solver change (section 7.5). Class N moves no output beyond the B-8.2 limits; class S moves k-eff by at most 20 pcm and bundle power by at most 0.5% (decision #9) and needs its own model version.
+- **Batch dependence:** a loading's outputs changing with the other loadings in its batch (F-0021).
+- **Adversarial set:** a fixed, stored set of deliberately difficult loadings (high dominance ratio, decoupled, strong checkerboard, fresh on the periphery) on which every solve method must converge and meet its class (section 6.6).
+- **Headline case:** the timing configuration that decides AC-9: one-cycle `ssga.reference_ga.evaluate_population` on the 240 core at P = 75 (section 11.3).
+- **Speed-up:** median wall time of the old method over the median of the new one, same machine, same configuration.
+- **BLAS thread count:** the number of processor threads the linear-algebra library (OpenBLAS here) uses for one matrix product; fixed by `OMP_NUM_THREADS`, `OPENBLAS_NUM_THREADS` and `MKL_NUM_THREADS` before numpy is imported.
+- **Kendall tau:** a rank-correlation coefficient between two orderings of the same items; 1 means the same order.
+- **Top-10% overlap:** the share of the best tenth of a population under one version that is also in the best tenth under the other.
+- **Model version vN:** v0 is current main before any change; 1.0.0, 2.0.0, 3.0.0 are the `MODEL_VERSION` values of section 5.6.
+- **Package split:** moving the model's code, data files and tests out of the GA package `ssga` into the package `toybwr`, which imports nothing from `ssga` (AC-15).
+- **Adapter:** the module `ssga.bwr_toy` after the split. It re-exports the model's objects under their old names and holds the GA glue (section 9.3).
+- **GA glue:** the parts of today's `ssga/bwr_toy.py` that exist only for the GA harness: `Problem` (imported), `_MODEL`, `model()`, `_f_cost`, `_f_margin`, `make_problems`, `BWR_PROBLEMS` and `register`.
+- **Re-export:** binding a name in the adapter to the very object defined in `toybwr` (`from toybwr import ToyBWR`), so `ssga.bwr_toy.ToyBWR is toybwr.ToyBWR`. Not a copy and not a wrapper.
+- **Identity rule / equality rule:** a test statement that two names refer to the same object (`is`), or, where they cannot, that they have equal values or equal behaviour (section 9.4).
+- **Import isolation:** the property that importing and using `toybwr` never imports `ssga` or any `ssga.*` module, directly or indirectly (section 9.8).
+- **Guarded copy:** a file kept in two places with a test that fails on any byte difference between them (section 9.2).
+- **Rebinding (monkeypatching):** assigning a new object to a module attribute at run time, for example `ssga.bwr_toy.power_iteration = wrapper`. It changes what later lookups through that module see, not what other modules see (section 9.5).
+- **IQR (interquartile range):** the 75th minus the 25th percentile of a set of timed repeats (`numpy.percentile`, default linear interpolation). Unlike the range (max − min), one slow repeat does not set it.
+- **Stability statistic, stability limit:** IQR / median of a configuration's timed repeats, and the largest value accepted for a judged configuration (0.25, section 11.1).
+- **Minimum total timed time:** the least sum of timed repeat times a configuration must reach before it stops repeating (10 s, section 11.1).
+- **Relative standard error (RSE) of a median:** the expected scatter of a median from rerun to rerun, as a fraction of the median. I estimate it as 0.93 × (IQR / median) / √n for n repeats (normal approximation, section 11.6).
 
 ## 2. Structure and approach
 
 ### 2.1 Where things live
-- `ssga/bwr_toy.py` stays the one implementation module. It keeps every existing name (section 3).
-- New private module `ssga/bwr_toy_checks.py`: the input-check helpers and the exception class `ToyBWRInputError` (section 4). `ssga.bwr_toy` re-exports the exception.
-- New module attributes and methods for the version stamp (section 5) and the core-size helper (section 3.1).
-- New test files under `tests/` and a regression baseline under `tests/data/` (sections 7 and 10).
-- Calculation notebooks in `build/calcs/` of the workspace (sections 6, 7, 11).
-- Optional package `toybwr/` at the repository root (section 9).
+From M4.10 on (F-0125 option A), the model is the top-level package `toybwr/` in this repository, and `ssga/bwr_toy.py` is a thin adapter. Section 9 gives the full design; this is the map.
+
+| Path | Holds | Imports |
+|---|---|---|
+| `toybwr/__init__.py` | the public names of the model, re-exported from the modules below; `__all__`; `__version__` | the `toybwr` modules only |
+| `toybwr/model.py` | `DATA_PATH` (the model's own 240 file), `core_data_path`, the physics functions (`kinf_two_mode`, `_albedo_coeff`, `build_operator`, `dominance_estimate`, `power_iteration`, `solve_core`) and the class `ToyBWR` with its solver seam `_solve` and the private solver constant `_SOLVER` (2.4). Today's code of `ssga/bwr_toy.py` lines 34 to 611, moved without change at M4.10 | numpy, json, os; `toybwr.checks`, `toybwr.version`, `toybwr._solvers` |
+| `toybwr/checks.py` | `ToyBWRInputError(ValueError)` and the private check helpers of section 4 (replaces the v2 plan for `ssga/bwr_toy_checks.py`) | numpy |
+| `toybwr/version.py` | `MODEL_VERSION`, `RELEASED_DATA_SHA256`, `data_sha256` (section 5) | hashlib, json |
+| `toybwr/cli.py` | `main(argv=None, *, default_data=None)`: the command line of section 3.6; `default_data=None` means `toybwr.DATA_PATH` | `toybwr.model`, `toybwr.version` |
+| `toybwr/__main__.py` | `sys.exit(main())` for `python -m toybwr` | `toybwr.cli` |
+| `toybwr/_solvers.py` (only if needed) | private solver implementations behind the seam, when the M3.3 method needs more than about 100 lines (2.4) | numpy |
+| `toybwr/data/` | the canonical `bwr_toy_data.json`, `bwr_toy_data_560.json`, `bwr_toy_data_764.json` (9.2) | — |
+| `toybwr/tests/` | the model's own tests, `conftest.py`, and `data/` with the regression baselines and the adversarial set (sections 7, 10) | `toybwr` only; `ssga` is blocked |
+| `ssga/bwr_toy.py` | the adapter: re-exports of the model names, plus `DATA_PATH` (frozen, `ssga/data`), `Problem` (relative import), `_MODEL`, `model()`, `_f_cost`, `_f_margin`, `make_problems`, `BWR_PROBLEMS`, `register`, `main` (section 9.3) | `toybwr`, `.problems`, `.` (for `PROBLEMS` in `register`) |
+| `ssga/data/` | guarded byte-identical copies of the three data files (9.2) | — |
+| `tests/` | the three existing test files (unchanged), the GA-side lock, the adapter, data-copy and suite-runner tests, and the two generator scripts (sections 7, 10) | `ssga` (and `toybwr` where a test compares the two) |
+| `build/calcs/` (workspace) | calculation notebooks (sections 6, 7, 11) | — |
+
+Before M4.10 (M4.1 only), nothing above exists except the M4.1 files: the GA-side lock in `tests/`, the generator scripts in `tests/`, and the baseline and adversarial-set files in `toybwr/tests/data/` (7.3). M4.10 is the first change to product code (5.6).
 
 ### 2.2 Checked public entry points, unchecked internals
-Each public entry point that a user calls (the constructor, `decode`, `encode`, `evaluate_patterns`, `evaluate_loading`, `solve_core`, `power_iteration`, `build_operator`, `main`) checks its arguments once and then calls an internal function that does the arithmetic. The model's own calls inside an evaluation (depletion loop, critical search, Haling iteration, SDM solves) go straight to the internal functions. So the checks run once per call, not once per power iteration.
+Each public entry point that a user calls (the constructor, `decode`, `encode`, `evaluate_patterns`, `evaluate_loading`, `solve_core`, `power_iteration`, `build_operator`, `main`; all in `toybwr`, and reached unchanged through the adapter) checks its arguments once and then calls an internal function that does the arithmetic. The model's own calls inside an evaluation (depletion loop, critical search, Haling iteration, SDM solves) go straight to the internal functions. So the checks run once per call, not once per power iteration.
 
 The internal functions must contain the exact arithmetic of today's code, in the same order, so that results stay bit-identical in the same environment. The regression lock (section 7) enforces this.
 
@@ -55,49 +137,95 @@ The internal functions must contain the exact arithmetic of today's code, in the
 | Hand-written checks in a private module | JSON Schema (`jsonschema`) or `pydantic` | The brief allows only numpy and scipy (B-0.3). Hand-written checks also give messages in plain words. |
 | Checks at public entry points only | Checks inside every function | Checks inside `power_iteration` would run hundreds of times per evaluation and break AC-9 for small batches. |
 | New exception class subclassing `ValueError` | Plain `ValueError`; a new class not under `ValueError` | Existing callers (the CLI, `run_reference_ga.py`) catch `ValueError`; a subclass keeps them working (B-2.5) and lets new callers catch model input errors alone. |
-| Implementation stays in `ssga.bwr_toy`; neutral package re-exports | Move the code to a neutral package and make `ssga.bwr_toy` a shim | Moving would change module identity, the `_MODEL` singleton, `DATA_PATH` and the relative import of `Problem`; the CPGA may depend on any of these (section 3.9). |
+| Move the implementation into `toybwr`; `ssga.bwr_toy` becomes an adapter that re-exports the model names and keeps the GA glue (decision #11) | (a) v2's alias: keep the code in `ssga.bwr_toy` and let `toybwr` re-export it; (b) copy the code into `toybwr` and keep the old copy in `ssga` | (a) fails AC-15: importing `toybwr` would import `ssga`. (b) would give two classes and two sets of numbers to keep in step. v2 rejected the move for four risks; v3 answers each: **module identity**, by re-exporting the same objects and stating identity rules and the rebinding rule (9.4, 9.5); **the `_MODEL` singleton**, which stays in the adapter, built from the frozen `ssga/data` path, as GA glue (9.3); **`DATA_PATH`**, which keeps its frozen `ssga/data` value in the adapter, while `toybwr.DATA_PATH` names the model's own copy and a guard keeps the two copies byte-identical (9.2); **the relative import of `Problem`**, which stays in the adapter, so `ssga.bwr_toy.Problem` and `register()` work as today (9.3). EXT-CPGA-001 shows the CPGA uses only attributes, methods and result keys of the model, all reached through the same class. |
+| Canonical data files in `toybwr/data/`, guarded byte-identical copies in `ssga/data/` | (a) one copy in `ssga/data/`, read by `toybwr`; (b) one copy in `toybwr/data/` and symbolic links in `ssga/data/`; (c) one copy in `toybwr/data/` and the adapter's `DATA_PATH` pointing there, with `ssga/data/` removed | (a) makes the model depend on the GA folder, so it cannot be used or moved on its own (AC-15). (b) git stores links, but a checkout on a system without link support (for example Windows with `core.symlinks` off) gets small text files instead of data, and the failure is a JSON error far from the cause. (c) breaks frozen users: `DATA_PATH` is frozen as the `ssga/data` path (TB), the benchmark scripts' default `--data` is `ssga/data/...`, and the CPGA names `ssga/data/bwr_toy_data.json`. Copies cost one test and a two-file edit at each data change (only 2.0.0 plans one). Section 9.2. |
+| `ssga.bwr_toy.model()` keeps its own cache, built from the adapter's `DATA_PATH` | Delegate to a cached model inside `toybwr` | A module-level cached model is GA glue (it serves `BWR_PROBLEMS` and the harness), and decision #11 keeps GA glue on the GA side. `toybwr` then has no global state and builds nothing at import. Section 9.3. |
+| `ssga.bwr_toy.main` is a small adapter function that calls `toybwr.cli.main` with the frozen `ssga/data` default | Re-export `toybwr.main` itself | Re-exporting would silently change the default `--data` of `python -m ssga.bwr_toy` to the `toybwr` copy. The output would be the same, but section 3.6 freezes the default as `DATA_PATH`. Section 9.7. |
+| Model tests in `toybwr/tests/`, run in their own process with `ssga` blocked; `tests/test_toybwr_suite.py` runs them so `python -m pytest tests` still runs everything | `tests/toybwr/` inside the GA test folder | Tests inside `tests/` would run in the same process as GA tests, where `ssga` is importable and usually already imported, so they could not show that the model stands alone; and copying `toybwr/` out would leave its tests behind. Section 10. |
+| Keep the natural `__module__` of each class (`toybwr.model`, `toybwr.checks`) and treat those module paths as stable | Set `__module__ = "toybwr"` on the public classes | Overriding `__module__` makes `inspect` look for the class source in `toybwr/__init__.py`, which confuses tools and tracebacks. Stable module paths give pickles a fixed address. Section 9.6. |
 | Data hash of canonical JSON | Hash of raw file bytes | Canonical JSON ignores whitespace and key order, so reformatting a file does not change the identifier, while any value change does. |
 | Version line on the error stream in CLI runs | A header line on standard output | Keeps the standard-output table byte-identical for anyone parsing it (AC-1, AC-2). |
 | Do not add nodal correction (true CMFD) | Add a nodal correction to cut coarse-mesh error | It would change every output (AC-1) and is new physics (out of scope). The literature [R18 to R20, R28] says the uncorrected solve carries coarse-mesh error; I report that error instead (section 6). |
 | Do not use the IAEA 2D benchmark (BM-10) | Run BM-10 | BM-10 needs a two-group solver; the model is one-group. The review [R25 to R27] marks it as not applicable. |
+| A private solver seam `ToyBWR._solve`; public `power_iteration` keeps today's arithmetic | (a) Change the body of `power_iteration` when `beta` is given; (b) add a public `method=` argument | (a) would silently change a public function that the tests (TB `test_chebyshev_matches_plain_power_iteration`) and users call with fixed expectations, and would make the verification reference move with the thing it verifies. (b) adds a public argument that must then be frozen forever before the method is chosen. The seam keeps every public name unchanged (AC-2) and puts the choice in one place. |
+| Solver choice held in a private module constant, not in the data file | A data key such as `control.solver` | A data key would change the data hash and the data-file schema, and would let a user data file pick an unverified method. The method is code, so it belongs to `MODEL_VERSION`. |
+| Hot worth change applied to all three data files | Change the 240 file only | All physics values are identical in the three files (section 8); keeping them identical keeps the appendix cores comparable with the primary core. |
+| M3.3 candidates limited to the RES-LIT-002 section 1.5 shortlist | Also time nodal, CMFD-nodal, Wielandt, sparse and dense eigensolvers | RES-LIT-002 sections 1.4 and 1.5 rule these out for speed with stated evidence; nodal and CMFD-nodal also move k by hundreds of pcm [RES-LIT-002 §1.2; R20, R40, R42], outside decision #9. I follow the review. |
+| Per-loading adaptive Chebyshev bound only | A population-based bound (RES-LIT-002 C1a lists "a bound from a quick estimate of each batch's dominance ratio") | A batch-wide bound makes each loading's numbers depend on the rest of the batch, which F-0021 forbids for new methods. This is my one departure from the review's wording; the per-loading form keeps the review's mechanism. |
+
+### 2.4 Solver boundary (AC-2, AC-9)
+
+**Where a new method plugs in.** Every eigenvalue solve made during an evaluation goes through one private method:
+
+```
+ToyBWR._solve(which, kin, phi0=None, tol=1e-6)  ->  (keff (P,), phi (P, n_pos))
+```
+
+- `which` is `"hot"` or `"cold"`; it selects `Ainv_hot` and `beta_hot`, or `Ainv_cold` and `beta_cold`, plus any data the method precomputes at model build (for example a float32 copy of the inverse).
+- `kin` is the (P, n_pos) nodal k-inf of the rows to solve; `phi0` an optional (P, n_pos) warm-start flux of the same rows.
+- It returns k-eff and a flux normalised to mean 1 per row, exactly the contract of `power_iteration`.
+- When F-0023 option B is chosen, it also records, per row, whether the solve hit its iteration cap (a private side output that `evaluate_loading` adds up into `n_solve_unconverged`).
+
+The five call sites that use it (section 8.9) are `haling_shape`, the all-rods-out solve in `state_solve`, each step of `critical_search`, the predictor solves (through `state_solve`), and the two cold stuck-rod solves in `evaluate_loading`. Their signatures do not change.
+
+**What does not go through the seam.**
+- Public `power_iteration(Ainv, kinf, phi0=None, tol=1e-7, max_iter=5000, beta=None)` keeps its signature, defaults and arithmetic in every model version. It remains the plain and current-Chebyshev reference.
+- Public `solve_core(kinf_map, params, tol=1e-10)` keeps calling plain `power_iteration` (tol 1e-10, max_iter 20000). It is the verification path (section 6) and the reference for the existing tests.
+- The importance solve in `ToyBWR.__init__` (plain, tol 1e-12) stays as it is. It feeds the stuck-cell choice, which is discrete; a tiny change there could flip a choice and move the SDM by much more than the solver tolerance.
+
+**Where it lives (v3).** From M4.10 the seam is `toybwr.ToyBWR._solve` in `toybwr/model.py`, and the private solver implementations live there or, beyond about 100 lines, in `toybwr/_solvers.py`. Nothing about the seam is reached through the adapter by name; it is a method of the one class, so `ssga.bwr_toy.ToyBWR._solve is toybwr.ToyBWR._solve`. The M3.3 prototype seam (`build/prototypes/solver/`) is applied to a v0 export, where the class is still in `ssga/bwr_toy.py`.
+
+**Selecting the method.** A private module constant in `toybwr/model.py` (for example `_SOLVER = "cheb-v0"`) names the method; `ToyBWR.__init__` copies it to a private attribute so that tests and notebooks can switch one model instance for comparisons. The v0 method stays in the code under its name after a new one is adopted, so the before/after notebooks and V-13 can run both.
+
+**First step (class N, bit-identical).** At the M4 hardening build, `_solve` with `"cheb-v0"` calls the same arithmetic as today's `power_iteration(Ainv, kin, phi0=phi0, tol=1e-6, beta=β)` at every call site. If F-0023 B is chosen, `_solve` carries its own copy of that arithmetic so it can report the cap; the regression lock proves it bit-identical.
+
+**What a new method must keep (both classes).**
+- No public name, argument, default or result key changes; new result keys only if a decision adds them (AC-2, B-2.7).
+- `Ainv_hot`, `Ainv_cold` stay float64 attributes with today's values; `beta_hot`, `beta_cold` keep today's values (TB reads them). A method may use them as a cap or fallback.
+- Deterministic: the same inputs in the same batch give bit-identical outputs (TR asserts exact equality; B-1.8). No random start vectors unless seeded from the inputs.
+- No added batch dependence (F-0021): a row's bound, shift, step count or stopping rule must not depend on other rows' values. A per-row adaptive bound or per-row stopping is allowed. Rounding differences from BLAS kernel blocking at different batch sizes exist today and are measured by V-14, not forbidden.
+- Warm starts only from the same loading's own earlier solves in the same evaluation. Warm starts across loadings or across `evaluate_loading` calls are batch or history dependence and are not allowed.
+- Every existing test passes unchanged. Note that `test_critical_search_holds_keff_and_matches_solve_core` requires the rodded k-eff of the GA path within 1e-5 of `solve_core`, and `test_chebyshev_matches_plain_power_iteration` keeps testing the unchanged public function. So in practice every solve must still converge to about 1 pcm; the 20 pcm allowance of class S covers differences that build up through the rod search and depletion, not a looser per-solve tolerance.
 
 ## 3. Frozen public interface (AC-2)
 
-Every item in this section must keep its name, call signature, return type, shape, unit and meaning. "P" is the number of loadings in a batch, "n_pos" the number of fuel positions in the quarter core (60, 140, 191), "n_cand" the number of candidates (78, 182, 247), "S" the number of depletion steps (`cycle.n_steps`, 7 in all shipped files), "n_types" the number of fuel types (2), "n_cells" and "n_groups" the control cells and rod groups. "Used by" names the files that use the item: RG = `ssga/reference_ga.py`, RRG = `benchmarks/run_reference_ga.py`, RBB = `benchmarks/run_bwr_benchmark.py`, TB = `tests/test_bwr_toy.py`, TR = `tests/test_reference_ga.py`, MAN = the manual, RM = `README.md`.
+Every item in this section must keep its name, call signature, return type, shape, unit and meaning. "P" is the number of loadings in a batch, "n_pos" the number of fuel positions in the quarter core (60, 140, 191), "n_cand" the number of candidates (78, 182, 247), "S" the number of depletion steps (`cycle.n_steps`, 7 in all shipped files), "n_types" the number of fuel types (2), "n_cells" and "n_groups" the control cells and rod groups. "Used by" names the files that use the item: RG = `ssga/reference_ga.py`, RRG = `benchmarks/run_reference_ga.py`, RBB = `benchmarks/run_bwr_benchmark.py`, RB = `benchmarks/run_benchmark.py`, AN = `benchmarks/analyze.py`, PR = `ssga/problems.py`, TB = `tests/test_bwr_toy.py`, TR = `tests/test_reference_ga.py`, CP = the CPGA (`ssga/cpga.py` on the CPGA branch, per EXT-CPGA-001), MAN = the manual, RM = `README.md`. Section 3.10 lists everything the CPGA uses in one place; section 3.11 covers the problem class and the benchmark harness.
+
+**After the package split (v3).** Every item below keeps working through `ssga.bwr_toy` exactly as frozen here. Section 9.4 gives, for every name of section 3.1 and every data path of section 3.5, its route through the adapter and the identity or equality rule a test checks. Attributes, methods and result keys (3.2 to 3.4) belong to the one class `ToyBWR`, so they are the same through both names by construction. Where this section says "the module", read `ssga.bwr_toy`; the model-side names in `toybwr` are listed in 9.3.
 
 ### 3.1 Module `ssga.bwr_toy`: functions and constants
 | Name | Signature / type | Returns, shape, units | Used by |
 |---|---|---|---|
-| `DATA_PATH` | str | absolute path of `ssga/data/bwr_toy_data.json` | TB |
+| `DATA_PATH` | str | absolute path of `ssga/data/bwr_toy_data.json` (stays so after the split; `toybwr.DATA_PATH` is the model's own copy, 9.2) | TB |
 | `kinf_two_mode` | `(E, k0, E_bo, k_peak, b)`; broadcastable arrays; E and E_bo in GWd/t, b in 1/(GWd/t) | ndarray shaped like the broadcast of E; hot k-inf (dimensionless) | TB, MAN |
 | `build_operator` | `(mask, params)`; mask 2D bool; params dict with `D` (cm), `sigma_a` (1/cm), `h` (cm), `albedo` (0 to 1), optional `symmetry` ("quarter" default, or "none") | `(A, nodes)`: A (n, n) float, loss matrix divided by Σa·h²; nodes (n, 2) int row/column of each fuel node, in `np.argwhere` (raster) order | MAN |
 | `dominance_estimate` | `(Ainv)`; (n, n) symmetric | float, DR of a uniform core | internal, MAN |
-| `power_iteration` | `(Ainv, kinf, phi0=None, tol=1e-7, max_iter=5000, beta=None)`; kinf (P, n) or (n,); phi0 (P, n); beta None = plain, else Chebyshev bound | `(keff, phi)`: keff (P,), phi (P, n) normalised to mean 1 | TB, MAN |
+| `power_iteration` | `(Ainv, kinf, phi0=None, tol=1e-7, max_iter=5000, beta=None)`; kinf (P, n) or (n,); phi0 (P, n); beta None = plain, else Chebyshev bound | `(keff, phi)`: keff (P,), phi (P, n) normalised to mean 1. Arithmetic frozen in every version (section 2.4); after the seam lands, the model's own solves no longer call it directly | TB, MAN |
 | `solve_core` | `(kinf_map, params, tol=1e-10)`; kinf_map (nx, ny) or (P, nx, ny), NaN = no fuel | `(keff, flux_map, power_map)`; keff float for 2D input, (P,) for 3D; maps same shape as input, mean 1 over fuel, NaN outside | TB, MAN |
-| `ToyBWR` | class, `ToyBWR(path=DATA_PATH)` | the model (section 3.2) | RG, RRG, TB, TR, MAN |
-| `model` | `()` | the shared `ToyBWR` built from `DATA_PATH`, once per process | TB, MAN |
+| `ToyBWR` | class, `ToyBWR(path=DATA_PATH)`; from M4.10 the default is `toybwr.DATA_PATH`, a byte-identical copy of the same file (9.2, 9.4) | the model (section 3.2) | RG, RRG, TB, TR, MAN |
+| `model` | `()` | the shared `ToyBWR` built from the adapter's `DATA_PATH` (`ssga/data`), once per process; GA glue, stays in the adapter (9.3) | TB, MAN |
 | `make_problems` | `()` | dict {"BWR-cost": Problem, "BWR-margin": Problem} | internal |
-| `BWR_PROBLEMS` | dict, built at import | as above; each Problem has `n` = n_cand, `lower` zeros, `upper` ones, `evaluate(X)` → (c, s, cv) each (P,), `c_star` 0, `tol` 5.0, `hv_ref`, `hv_ideal`, `weight` | TB, RBB, MAN, RM |
-| `register` | `()` | adds both problems to `ssga.PROBLEMS`; returns that dict | RBB, MAN |
+| `BWR_PROBLEMS` | dict, built at import | as above; every field of each `Problem` is frozen with the values of section 3.11 | TB, RBB, RB, AN, MAN, RM |
+| `register` | `()` | adds both problems to `ssga.PROBLEMS`; returns that dict. Must keep working at import time of RBB, so that pool workers started by RB see the problems | RBB, MAN |
 | `main` | `(argv=None)` | int exit code (0 success, 2 bad input); section 3.6 | MAN |
 | `_f_cost`, `_f_margin` | `(X)`, X (P, n_cand) | (c, s, cv); c and s in EFPD and M$ / ratio | named in MAN as the problems' `func` |
 | `_MODEL` | module global | the cached model or None | internal |
-| `Problem` | class imported from `ssga.problems` | attribute of the module by import | incidental |
+| `Problem` | class imported from `ssga.problems` (section 3.11) | attribute of the module by import; the relative import `from .problems import Problem` stays | PR |
 
-New, additive (MINOR version items, section 5):
-| Name | Signature / type | Returns |
-|---|---|---|
-| `MODEL_VERSION`, `__version__` | str, e.g. "1.0.0" | code-and-physics version (section 5) |
-| `RELEASED_DATA_SHA256` | dict {file name: 64-hex str} | hashes of the three released data files |
-| `ToyBWRInputError` | class, subclass of `ValueError` | raised for bad inputs (section 4) |
-| `core_data_path` | `(n_assemblies)`, int 240, 560 or 764 | absolute path of that core's data file; other values raise `ToyBWRInputError` listing 240, 560, 764 (B-4.2) |
-| `data_sha256` | `(data)`, a loaded data dict | 64-hex str, canonical hash (section 5.3) |
+New, additive (MINOR version items, section 5). Each is defined in `toybwr` and re-exported by the adapter as the same object (9.4):
+| Name | Signature / type | Returns | Defined in |
+|---|---|---|---|
+| `MODEL_VERSION`, `__version__` | str, e.g. "1.0.0" | code-and-physics version (section 5) | `toybwr/version.py` |
+| `RELEASED_DATA_SHA256` | dict {file name: 64-hex str} | hashes of the three released data files; keyed by base name, so it covers both folders (9.2) | `toybwr/version.py` |
+| `ToyBWRInputError` | class, subclass of `ValueError` | raised for bad inputs (section 4) | `toybwr/checks.py` |
+| `core_data_path` | `(n_assemblies)`, int 240, 560 or 764 | absolute path of that core's data file in `toybwr/data/`; other values raise `ToyBWRInputError` listing 240, 560, 764 (B-4.2) | `toybwr/model.py` |
+| `data_sha256` | `(data)`, a loaded data dict | 64-hex str, canonical hash (section 5.3) | `toybwr/version.py` |
 
 ### 3.2 Class `ToyBWR`: attributes set by the constructor
 | Attribute | Type, shape | Units / meaning | Used by |
 |---|---|---|---|
-| `data` | dict | the loaded JSON | TB |
-| `mask` | bool (nq, nq) | True where there is fuel; nq = bounding square of the quarter core | RRG, TB |
+| `data` | dict | the loaded JSON; `data["fuel_types"][T]["label"]` is read by the CPGA for each type name T in `types` | TB, CP |
+| `mask` | bool (nq, nq) | True where there is fuel; nq = bounding square of the quarter core | RRG, TB, CP |
 | `h` | float | node width, cm | internal |
 | `hot`, `cold` | dict with `D`, `sigma_a`, `h`, `albedo`, `symmetry`="quarter" | solve parameters (cm, 1/cm) | TB (`m.hot` passed to `solve_core`) |
 | `nodes` | int (n_pos, 2) | row, column of each position; raster order; the position order of every per-position array | RG, RRG, TB, TR |
@@ -114,7 +242,7 @@ New, additive (MINOR version items, section 5):
 | `group_onehot` | float (n_cells, n_groups) | cell-to-group map | TB |
 | `importance` | float (n_pos,) | flux² of a uniform cold core (stuck-cell scoring) | internal |
 | `types` | list of str, sorted | fuel type names; index = fuel-type index | RG, RRG, TB |
-| `tp` | dict of float (n_types,) arrays: `k0`, `E_bo`, `k_peak`, `b`, `cold_swing0`, `cold_swing_slope`, `cost_Musd` | fuel-type tables | internal |
+| `tp` | dict of float (n_types,) arrays: `k0`, `E_bo`, `k_peak`, `b`, `cold_swing0`, `cold_swing_slope`, `cost_Musd`; index = fuel-type index | fuel-type tables; `tp["cost_Musd"]` is M$ per fresh bundle | CP (`cost_Musd`), internal |
 | `n_cand` | int | candidates in the inventory | RG, TB, TR |
 | `cand_type` | int (n_cand,) | fuel-type index of each candidate | RG, TB, TR |
 | `cand_E0` | float (n_cand,) | BOC exposure, GWd/t | RG, TB, TR |
@@ -132,7 +260,9 @@ New, additive (MINOR version items, section 5):
 | `ctl` | dict, a copy of `data["control"]`; tests change it after construction to switch modes | control settings | TB |
 | `reference_pattern` | int (n_pos,) or None | candidate id per position | RG, TB, TR |
 
-New attributes (additive): `data_path` (str), `data_sha256` (str), `version` (str, section 5), `data_is_released` (bool).
+New attributes (additive): `data_path` (str, the absolute path the model was built from, as given or defaulted), `data_sha256` (str), `version` (str, section 5), `data_is_released` (bool, defined in 5.2). Private additions for the solver seam (section 2.4) start with `_` and are not part of the interface.
+
+The CPGA also uses `n_pos`, `nodes`, `types`, `reference_pattern`, `cand_type`, `cand_E0` and `cand_batch` directly, and `cell`, `n_cells`, `n_cand`, `dE`, `n_steps`, `target_E`, `p_assy` and `lim` through RG (section 3.10). All are already frozen in the table above.
 
 ### 3.3 Class `ToyBWR`: methods
 | Method | Arguments | Returns | Used by |
@@ -140,14 +270,14 @@ New attributes (additive): `data_path` (str), `data_sha256` (str), `version` (st
 | `decode(keys)` | (P, n_cand) float | (P, n_pos) int candidate ids | TB, TR, MAN |
 | `encode(pattern)` | (n_pos,) int | (n_cand,) float keys | TB, MAN |
 | `reference_keys()` | — | (n_cand,) keys; `ValueError` if no reference pattern | TB, MAN |
-| `kinf_hot(t, E)` | same-shape int and float arrays | hot k-inf | TB |
+| `kinf_hot(t, E)` | same-shape int and float arrays of any shape, including 1D (n_pos,) | hot k-inf, same shape | TB, CP (1D) |
 | `kinf_cold(t, E)` | as above | cold unrodded k-inf | internal |
 | `rod_fraction(x, rank)` | x (P,), rank (P, n_groups) | (P, n_pos) insertion fractions | TB |
 | `haling_shape(t, E0, n_iter=60, damp=0.1)` | (P, n_pos) arrays | (P, n_pos), mean 1 | TB |
 | `critical_search(kin, phi_aro, keff_aro, x0, phi0=None, p_target=None)` | (P, n_pos), (P, n_pos), (P,), (P,) | `(x, keff, phi, f_node)`: (P,), (P,), (P, n_pos), (P, n_pos) | TB |
 | `state_solve(kin, phi0=None, x0=None, phi_r0=None, p_target=None)` | as above | 6-tuple `(keff_aro, phi_aro, x, keff_rod, phi_rod, rpf)` | MAN |
 | `evaluate_patterns(pat)` | (P, n_pos) int candidate ids (1D accepted today via `atleast_2d`) | result dict, section 3.4 | TB, TR, MAN |
-| `evaluate_loading(t, E0, fresh=None, cost=None, n_fresh=None)` | t (P, n_pos) int; E0 (P, n_pos) GWd/t; fresh (P, n_pos) bool; cost (P,) M$; n_fresh (P,) | result dict, section 3.4 | RG, TR |
+| `evaluate_loading(t, E0, fresh=None, cost=None, n_fresh=None)` | t (P, n_pos) int; E0 (P, n_pos) GWd/t; fresh (P, n_pos) bool; cost (P,) M$; n_fresh (P,) | result dict, section 3.4 | RG, TR, CP |
 | `_cycle_length(keff)`, `_exposure_at_target(E_states)`, `_validate()` | private | — | MAN names `_cycle_length` |
 
 `evaluate_patterns` and `evaluate_loading` must keep giving bit-identical results for the same loading in the same batch (TR asserts `np.array_equal` on `keff`, `keff_rod`, `L_efpd`, `pbpr`, `sdm`, `cost`, `n_fresh`, `rpf_states`).
@@ -180,8 +310,10 @@ The low-level methods `kinf_hot`, `kinf_cold`, `rod_fraction`, `haling_shape`, `
 
 New key (additive): `model_version`, str (section 5.4). If F-0023 option B is chosen, also `n_solve_unconverged` (int (P,)) and `search_converged` (bool (P, S+1)).
 
+The CPGA reads `E_target`, `L_efpd`, `pbpr`, `sdm`, `cost`, `keff_rod`, `n_lim` and `rpf_states` (EXT-CPGA-001), all frozen above.
+
 ### 3.5 Data files and keys
-Files: `ssga/data/bwr_toy_data.json` (240), `bwr_toy_data_560.json`, `bwr_toy_data_764.json`. All keys below are read by `ToyBWR.__init__`; units are in the key names.
+Files: `bwr_toy_data.json` (240), `bwr_toy_data_560.json`, `bwr_toy_data_764.json`. Before M4.10 they live in `ssga/data/` only. From M4.10 the canonical files live in `toybwr/data/`, and `ssga/data/` holds byte-identical guarded copies, so every frozen path `ssga/data/...` keeps working (section 9.2). All keys below are read by `ToyBWR.__init__`; units are in the key names.
 
 | Key | Type | Units / meaning | Shipped value (all three files unless stated) |
 |---|---|---|---|
@@ -192,7 +324,7 @@ Files: `ssga/data/bwr_toy_data.json` (240), `bwr_toy_data_560.json`, `bwr_toy_da
 | `geometry.control_cell` | int | control-cell size in nodes | 2 |
 | `diffusion.hot.D_cm`, `.sigma_a_per_cm`, `.albedo` | float | cm, 1/cm, — | 1.3, 0.013, 0.85 |
 | `diffusion.cold.D_cm`, `.sigma_a_per_cm`, `.albedo` | float | cm, 1/cm, — | 1.1, 0.0156, 0.85 |
-| `fuel_types.<T>.label` | str | description | A "4.2 wt% U-235, 8 Gd rods"; B "3.6 wt% U-235, 5 Gd rods" |
+| `fuel_types.<T>.label` | str | description; optional for user data files (E-L08), but **must stay present for every type in all three shipped files**, because the CPGA reads it | A "4.2 wt% U-235, 8 Gd rods"; B "3.6 wt% U-235, 5 Gd rods" |
 | `fuel_types.<T>.k0`, `.k_peak` | float | hot k-inf at E = 0 and at E_bo | A 1.04, 1.21; B 1.07, 1.17 |
 | `fuel_types.<T>.E_bo` | float | burnable-absorber burnout exposure, GWd/t | A 12.0; B 9.0 |
 | `fuel_types.<T>.b` | float | k-inf fall after burnout, per GWd/t | A 0.009; B 0.0095 |
@@ -212,7 +344,7 @@ Files: `ssga/data/bwr_toy_data.json` (240), `bwr_toy_data_560.json`, `bwr_toy_da
 | `control.mode` | "ceiling" or "sequence" | rod rule | "ceiling" |
 | `control.ceiling_width` | float | band width w | 0.4 |
 | `control.k_crit` | float | critical-search target | 1.0 |
-| `control.rod_worth_hot_dk_inf` | float | hot blade worth, Δk-inf per fully rodded node | 0.16 |
+| `control.rod_worth_hot_dk_inf` | float | hot blade worth, Δk-inf per fully rodded node | 0.16 up to version 1.x; 0.22 (proposed, decision #3) from version 2.0.0 (section 5.6) |
 | `control.search_tol_dk` | float | search tolerance on k | 0.0005 |
 | `control.max_iter` | int | search iterations | 16 |
 | `control.x_guess` | float | first guess of x | 4.0 |
@@ -225,7 +357,7 @@ Files: `ssga/data/bwr_toy_data.json` (240), `bwr_toy_data_560.json`, `bwr_toy_da
 | `reference_pattern` | list of n_pos int (optional) | candidate id per position, `nodes` order | — |
 
 ### 3.6 Command-line interfaces
-`python -m ssga.bwr_toy` (function `main`):
+`python -m ssga.bwr_toy` (function `ssga.bwr_toy.main`) and, from M4.10, `python -m toybwr` (function `toybwr.main`, the same command line with the model's own default data file; section 9.7). The table gives the frozen options of `python -m ssga.bwr_toy`; `python -m toybwr` has the same options, with `--data` defaulting to `toybwr.DATA_PATH`:
 | Option | Type, default | Meaning |
 |---|---|---|
 | `--data PATH` | str, `DATA_PATH` | data file |
@@ -249,21 +381,72 @@ Standard output, kept byte-identical: the header `pattern  L_EFPD  shortfall  n_
 - `ctl` can be changed after construction with no re-check (tests do this). `lim` is the same object as `data["limits"]`.
 - `evaluate_loading` without `fresh`, `cost` or `n_fresh` gives zero cost and zero fresh count (B-1.6).
 - `power_iteration` and the critical search stop silently at their iteration caps (see F-0023).
-- The model is built at import time of `ssga.bwr_toy` (for `BWR_PROBLEMS`).
+- The model is built at import time of `ssga.bwr_toy` (for `BWR_PROBLEMS`). This stays so after the split, from the adapter's `DATA_PATH`. Importing `toybwr` builds no model and reads no data file (9.3).
 
-### 3.9 Open items (cannot be seen from the repository files I was given)
-- **OI-1** What the CPGA thread uses: names, keys, data files, how it catches errors, and whether it passes 1D loadings, keys outside [0, 1], NaN keys, or out-of-range fuel types. Needed before the checks in section 4 are released (F-0025).
-- **OI-2** The `Problem` class in `ssga/problems.py`: constructor and attributes (`n`, `lower`, `upper`, `evaluate`, `name`, …). I inferred `n`, `lower`, `upper` and `evaluate` from TB and the manual.
-- **OI-3** What `benchmarks/run_benchmark.py` and `benchmarks/analyze.py` read from the BWR problems.
-- **OI-4** Whether any caller catches `KeyError` alone for a missing data key; section 4.2 turns that into `ToyBWRInputError` (a `ValueError`).
+### 3.9 Open items: all closed (F-0025)
+| Item | Question in v1 | Answer | Where |
+|---|---|---|---|
+| OI-1 | What the CPGA uses and passes | EXT-CPGA-001 lists every name, key, data file and input shape. All names are frozen; no CPGA input is rejected by section 4. | 3.10, 4.7 |
+| OI-2 | The `Problem` class | Read `ssga/problems.py`: a dataclass with eleven fields, a property `n`, and methods `evaluate` and `acceptable`. All frozen with the BWR values. | 3.11 |
+| OI-3 | What `run_benchmark.py` and `analyze.py` read | Read both: the registry `ssga.PROBLEMS`, the problem names "BWR-cost" and "BWR-margin", the `Problem` object passed to `ssga.run`, and `c_star` and `tol` in the analysis. All frozen. | 3.11 |
+| OI-4 | Does any caller catch `KeyError` alone? | No. `main` catches `(OSError, ValueError, KeyError, TypeError)`; RRG catches `(OSError, ValueError, KeyError, TypeError, IndexError)`; `problems.py`, RB, AN, RBB and the three test files catch nothing from the model; the CPGA uses only the shipped 240 data file, which passes every load-time rule, so it never meets a load error. Turning a missing-key `KeyError` into `ToyBWRInputError` (a `ValueError`) breaks no caller. | 4.1, 4.2 |
+
+I did not read `ssga/algorithms.py`, which receives the `Problem` object in `ssga.run`. That leaves nothing open: every field, the property and both methods of the BWR `Problem` objects are frozen with their values (3.11), so whatever `algorithms.py` reads keeps working.
+
+### 3.10 Everything the CPGA uses (EXT-CPGA-001)
+Source: the CPGA thread's report of `ssga/cpga.py`, `ssga/pairlog.py` and the parts of `ssga/reference_ga.py` it imports (`Layout`, `fitness_terms` and constants), on branch claude/project-thread-iijlec (PR 10).
+
+| Name | Kind | How the CPGA uses it | Frozen in |
+|---|---|---|---|
+| `ToyBWR` (built from `ssga/data/bwr_toy_data.json` only; RG calls `ToyBWR()`, which from M4.10 reads the byte-identical copy in `toybwr/data/`, 9.2) | class | via RG | 3.1 |
+| `n_pos`, `nodes`, `mask`, `types` | attributes | directly and via RG | 3.2 |
+| `data["fuel_types"][T]["label"]`, T a name in `types` | data dict entry | directly | 3.2, 3.5 (label stays in shipped files) |
+| `tp["cost_Musd"]` | fuel table entry, (n_types,) M$ | directly | 3.2 |
+| `reference_pattern`, `cand_type`, `cand_E0`, `cand_batch` (values "fresh", "once", "twice") | attributes | directly and via RG | 3.2, 3.5 |
+| `cell`, `n_cells`, `n_cand`, `dE`, `n_steps`, `target_E`, `p_assy`, `lim["SDM_min"]`, `lim["bundle_power_limit_MWt"]` | attributes | via RG | 3.2 |
+| `evaluate_loading(T, E0, fresh=FR)` | method | directly; T int (P, 60), E0 float (P, 60), FR bool (P, 60); P up to 75; one loading as (1, 60), never 1D | 3.3 |
+| `kinf_hot(types, E)` | method | directly, once, with 1D (60,) arrays | 3.3 (unchecked, section 4.5) |
+| `E_target`, `L_efpd`, `pbpr`, `sdm`, `cost`, `keff_rod`, `n_lim`, `rpf_states` | result keys | directly and via RG | 3.4 |
+| `reference_ga.Layout`, `reference_ga.fitness_terms` and RG constants | names in RG, not in the model | via import | not changed: RG is a GA, outside this work (B-0.4) |
+
+### 3.11 The problem class and the benchmark harness (OI-2, OI-3)
+`ssga.problems.Problem` (PR) is a dataclass. Every field and member below is frozen for the two BWR problems, with the values that `make_problems` sets today:
+
+| Member | BWR-cost | BWR-margin | Read by |
+|---|---|---|---|
+| `name` | "BWR-cost" | "BWR-margin" | registry key; RB `--problems`; AN groups raw rows by it |
+| `description` | text in `make_problems` | text in `make_problems` | display |
+| `lower`, `upper` | zeros(78), ones(78) | same | `ssga.run` |
+| `func` | `_f_cost` | `_f_margin` | `evaluate` |
+| `c_star` | 0.0 | 0.0 | AN, `acceptable` |
+| `tol` | 5.0 | 5.0 | AN, `acceptable` |
+| `s_best_acceptable` | NaN | NaN | `ssga.run` |
+| `hv_ref` | (150.0, 50.0) | (150.0, 1.0) | `ssga.run` |
+| `hv_ideal` | (0.0, 0.0) | (0.0, 0.7) | `ssga.run` |
+| `weight` | 0.5 | 10.0 | weighted-sum baseline |
+| `n` (property) | 78 | 78 | `ssga.run` |
+| `evaluate(X)` | `func(np.atleast_2d(X))` → (c, s, cv), each (P,) | same | `ssga.run`, tests |
+| `acceptable(c, cv)` | `(cv <= 0) & (c <= c_star + tol)` | same | `ssga.run` |
+
+Because `Problem.evaluate` applies `np.atleast_2d`, `decode` always receives 2D keys from the harness.
+
+Harness use:
+- `benchmarks/run_benchmark.py` (RB) imports `ALGORITHMS`, `PROBLEMS` and `run` from `ssga`, takes problem names from `--problems` (default: every key of `PROBLEMS`), and calls `run(PROBLEMS[name], alg, seed=, pop=, gens=, **kw)` in a `multiprocessing.Pool`. It sees the BWR problems only because RBB calls `bwr_toy.register()` at import time ("so worker processes see the toy problems too"). Each worker evaluates through the module-level shared model (`model()`, built from `DATA_PATH`), with batches of the GA's population size (default 100). Raw rows store the problem name.
+- `benchmarks/analyze.py` (AN) imports `PROBLEMS`, reads raw rows by problem name, and uses `PROBLEMS[name].c_star` and `.tol` (figure 1). Through RBB `analyze`, the BWR problems are registered first.
+- So frozen: the names "BWR-cost" and "BWR-margin"; `register()` working at import of RBB; `BWR_PROBLEMS` built at import of `ssga.bwr_toy` (section 3.8); `model()` building from `DATA_PATH`; every `Problem` member above. All of these stay in the adapter after the split (9.3).
+- What crosses a process boundary (checked for the split, 9.6): RB sends each worker a tuple of a problem name, an algorithm name, a seed and settings, and the worker looks the problem up in its own `ssga.PROBLEMS`, which RBB's import-time `register()` fills (under the fork start method by inheritance, under spawn or forkserver by re-importing RBB as the worker's main module). No `Problem` object is pickled in the code I read. RRG sends `(seed, argparse.Namespace)` and builds its own `ToyBWR(a.data)` in the worker; it returns dicts of numbers and a text. No `ToyBWR` crosses a process boundary.
+
+### 3.12 `tests/test_ssga.py`
+It does not import `ssga.bwr_toy`. It uses `ssga.PROBLEMS["T2"]`, `["T3"]`, `["T4"]`, `["T1"]`, `ssga.ALGORITHMS`, `ssga.run`, `ssga.algorithms._fronts`, `ssga.metrics.hypervolume_2d`, `ssga.operators` functions, and `analyze.a12` and `analyze.holm` from `benchmarks/`. Nothing in this work touches those. The only shared object is the registry `ssga.PROBLEMS`, to which `register()` only adds keys. It must keep passing (B-2.3).
 
 ## 4. Error rules (AC-6)
 
 ### 4.1 Exception and message
-- Class `ToyBWRInputError(ValueError)` in `ssga/bwr_toy_checks.py`, re-exported by `ssga.bwr_toy`.
+- Class `ToyBWRInputError(ValueError)` in `toybwr/checks.py` (v2 planned `ssga/bwr_toy_checks.py`; it moves to the model side), exported by `toybwr` and re-exported by `ssga.bwr_toy` as the same class (9.4). Its `__module__` is `toybwr.checks`; the CLI error line uses only the class name (9.7).
 - Message pattern: `<context>: <what> must be <rule>; got <value or shape>` and, where useful, a hint. `<context>` is the data file's base name and key path (for example `bwr_toy_data_560.json: diffusion.hot.albedo`) or the function and argument (for example `ToyBWR.decode(keys) [bwr_toy_data.json]`).
 - Existing messages from `_validate` and the CLI keep their wording; their exception type becomes `ToyBWRInputError`.
 - Missing or unreadable files keep Python's `OSError` (its message names the path).
+- After the split (v3): every check lives in `toybwr`, and the messages are the same through either name. A data-file context names the base name only, which is the same for the copy in `toybwr/data/` and the one in `ssga/data/`; the two are byte-identical (9.2), so a message about one applies to the other. The check E-E11 (`BWR_PROBLEMS[...].evaluate(X)`) reaches `decode` through the GA glue in the adapter, so its message is unchanged.
 
 ### 4.2 Load-time checks (`ToyBWR.__init__`)
 All run once per model build. Order: E-L01 to E-L15.
@@ -276,8 +459,8 @@ All run once per model build. Order: E-L01 to E-L15.
 | E-L04 | every key of section 3.5 present (except the legacy and optional ones) | `bwr_toy_data.json: missing key 'cycle.k_target'` |
 | E-L05 | numbers are int or float (not bool), finite; integers where the table says int | `...: cycle.n_steps must be an integer >= 1; got 0` |
 | E-L06 | geometry: `quarter_row_lengths` non-empty, each ≥ 1, non-increasing (existing); or `quarter_grid` ≥ 1 and `core_radius_nodes` > 0; resulting outline symmetric about the diagonal (`mask == mask.T`); `node_width_cm` > 0; `control_cell` integer ≥ 1 | `...: geometry.quarter_row_lengths must give an outline symmetric about the diagonal (octant symmetry)` (today this fails later with a bare KeyError) |
-| E-L07 | `diffusion.hot|cold`: `D_cm` > 0, `sigma_a_per_cm` > 0, 0 ≤ `albedo` ≤ 1 | `...: diffusion.hot.albedo must be in [0, 1]; got 1.2` |
-| E-L08 | `fuel_types` non-empty; per type `k0` > 0, `k_peak` > 0, `E_bo` ≥ 0 (existing), `b` ≥ 0, `cold_swing0` and `cold_swing_slope` finite, `cost_Musd` ≥ 0; `label` a string if present | `...: fuel_types.B.b must be a finite number >= 0; got -0.01` |
+| E-L07 | `diffusion.hot\|cold`: `D_cm` > 0, `sigma_a_per_cm` > 0, 0 ≤ `albedo` ≤ 1 | `...: diffusion.hot.albedo must be in [0, 1]; got 1.2` |
+| E-L08 | `fuel_types` non-empty; per type `k0` > 0, `k_peak` > 0, `E_bo` ≥ 0 (existing), `b` ≥ 0, `cold_swing0` and `cold_swing_slope` finite, `cost_Musd` ≥ 0; `label` a string if present (optional for user files; a test asserts every shipped file has a `label` for every type, because the CPGA reads it) | `...: fuel_types.B.b must be a finite number >= 0; got -0.01` |
 | E-L09 | `cycle`: `assembly_power_MWt` > 0, `assembly_mass_tHM` > 0, `dE_step_GWd_t` > 0, `n_steps` integer ≥ 1, `k_target` > 0, `target_EFPD` > 0, `linear_slope_dk_per_GWd_t` > 0 | `...: cycle.dE_step_GWd_t must be > 0; got 0` |
 | E-L10 | `limits`: every value finite (existing); `bundle_power_limit_MWt` > 0, `SDM_min` > 0 (both are divisors), `rod_worth_dk_inf` ≥ 0 | `...: limits.SDM_min must be > 0; got 0` |
 | E-L11 | `control`: existing checks kept; plus `ceiling_width` > 0 when `mode` is "ceiling" (divisor) | `...: control.ceiling_width must be > 0 in ceiling mode; got 0` |
@@ -314,24 +497,56 @@ Existing checks kept (key shape, finite, [0, 1]). New: `--reference` with no ref
 ### 4.6 Evidence that checks fit in the AC-9 budget
 - Load-time checks run once per model build and are not part of population evaluation.
 - Evaluation-time checks are element-wise passes over (P, n_pos) or (P, n_cand) arrays plus, for E-E04, one row-wise sort. An evaluation runs, per state, an all-rods-out solve, up to 16 critical-search solves, and a predictor solve with its own search, each made of many (P × n)·(n × n) matrix products. So I expect the checks to cost a small fraction of an evaluation. That is reasoning, not a measurement.
-- The measurement is in notebook `build/calcs/CALC-004-timing-overhead.ipynb` (section 11). Pass rule: checks alone ≤ 2% and the whole hardened `evaluate_patterns` ≤ 10% over pre-hardening main, at P = 75 and P = 100 on each core.
+- The measurement is in notebook `build/calcs/CALC-004-timing-overhead.ipynb` (section 11.2), under the common timing rules of section 11.1 (one BLAS thread, medians, the repeat and stability rules). Pass rule: checks alone ≤ 2% and the whole hardened `evaluate_patterns` ≤ 10% over pre-hardening main, at P = 75 and P = 100 on each core, and one-cycle `ssga.reference_ga.evaluate_population` ≤ 10% over main at P = 75 on each core, with the same solve method on both sides.
+- The adapter adds no per-evaluation cost: every model name it exposes is the `toybwr` object itself, not a wrapper (9.3). Only `ssga.bwr_toy.main` and `model()` are adapter functions, and neither is on an evaluation path.
+
+### 4.7 Confirmation: no existing caller's input is rejected
+I checked every input that EXT-CPGA-001, RG, RRG, RB/PR and the tests pass against the rules above:
+
+| Input | Rule | Result |
+|---|---|---|
+| CPGA and RG: `evaluate_loading(T, E0, fresh=FR)` with 2D (P, 60) arrays, P ≥ 1, one loading as (1, 60) | E-E05, E-E07 shape (P, n_pos) | accepted |
+| Type indexes 0 or 1 (int) | E-E05: integer, 0 ≤ t < n_types = 2 | accepted |
+| E0 = 0.0 for fresh bundles; burned exposures carried from earlier cycles, finite, no NaN | E-E06: finite, ≥ 0, k-inf > 0. On the shipped data, cold k-inf = k_peak − b(E − E_bo) + s0 − s1·E is the lower of the two past about 100 GWd/t, and it stays positive below E = (k_peak + b·E_bo + s0)/(b + s1): 144.9 GWd/t for type A and 131.2 GWd/t for type B (hot k-inf stays positive to 146.4 and 132.2). Carried exposures stay far below this. | accepted |
+| Repeated (type, exposure) pairs across positions (many fresh at 0.0) | No rule forbids repeats in `evaluate_loading`; the duplicate rule E-E04 applies only to candidate ids in `evaluate_patterns` | accepted |
+| `fresh` bool (P, 60) | E-E07 | accepted |
+| `kinf_hot(types, E)` with 1D (60,) arrays | unchecked (4.5) | accepted |
+| Harness: `Problem.evaluate(X)` with X (P, 78) in [0, 1] from the GA operators | E-E01 (2D after `atleast_2d`, finite, right width); E-E02 allows values outside [0, 1] anyway | accepted |
+| RRG: `ToyBWR(path)` on shipped files | E-L01 to E-L15 | accepted (shipped files pass every rule; the Test Engineer confirms with a test) |
+| Existing tests: `ctl` changed after construction; `power_iteration`, `solve_core`, `critical_search`, `haling_shape` called directly | 4.3 (only `power_iteration` and `solve_core` are checked, with rules the tests meet), 4.5 | accepted |
+
+So no customer finding is needed on the checks.
 
 ## 5. Version stamp (AC-10)
 
 ### 5.1 Identifier format
-`bwr-toy-<MODEL_VERSION>+data.<first 12 hex of data hash>`, for example `bwr-toy-1.0.0+data.0123456789ab` (illustrative). `MODEL_VERSION` follows semantic versioning `MAJOR.MINOR.PATCH`. If the loaded data file is not a released one, the string ends with `.local` (for example `bwr-toy-1.0.0+data.89abcdef0123.local`).
+`bwr-toy-<MODEL_VERSION>+data.<first 12 hex of data hash>`, for example `bwr-toy-1.0.0+data.0123456789ab` (illustrative). Version 3 keeps this format. The prefix `bwr-toy` names the model, not the Python package, so it does not change with the package name (`toybwr`, or another name if Pete picks one under F-0125), and an identifier means the same thing whichever name produced it. `MODEL_VERSION` follows semantic versioning `MAJOR.MINOR.PATCH`. If the loaded data file is not a released one, the string ends with `.local` (for example `bwr-toy-1.0.0+data.89abcdef0123.local`).
 
 ### 5.2 Where it is exposed
+Everything is defined in `toybwr` (`toybwr/version.py` and the class in `toybwr/model.py`). The adapter re-exports the module-level objects; it defines none of its own.
+
 | Place | Name | Content |
 |---|---|---|
-| Module | `ssga.bwr_toy.MODEL_VERSION`, `__version__` | "1.0.0" |
-| Module | `RELEASED_DATA_SHA256` | {"bwr_toy_data.json": …, "bwr_toy_data_560.json": …, "bwr_toy_data_764.json": …} |
-| Model | `ToyBWR.version` | full identifier (5.1) |
-| Model | `ToyBWR.data_sha256`, `ToyBWR.data_is_released`, `ToyBWR.data_path` | hash, bool, path |
+| Module | `toybwr.MODEL_VERSION`, `toybwr.__version__` | "1.0.0"; `__version__ is MODEL_VERSION` |
+| Module (adapter) | `ssga.bwr_toy.MODEL_VERSION`, `ssga.bwr_toy.__version__` | the same objects (`is`) |
+| Module | `toybwr.RELEASED_DATA_SHA256` and `ssga.bwr_toy.RELEASED_DATA_SHA256` (the same dict) | {"bwr_toy_data.json": …, "bwr_toy_data_560.json": …, "bwr_toy_data_764.json": …}; keyed by base name, so it applies to the files in `toybwr/data/` and to their copies in `ssga/data/` |
+| Module | `toybwr.data_sha256` and `ssga.bwr_toy.data_sha256` (the same function) | canonical hash (5.3) |
+| Model | `ToyBWR.version` | full identifier (5.1); the same for a model built from either copy of a file |
+| Model | `ToyBWR.data_sha256`, `ToyBWR.data_is_released`, `ToyBWR.data_path` | hash; True when `data_sha256` is one of the values of `RELEASED_DATA_SHA256` (so it does not depend on the file's name or folder); the absolute path the model was built from |
 | Result | `model_version` | `ToyBWR.version`, plus `+modified` if `ctl` or `lim` differ from the loaded file (5.4) |
-| CLI | `--version` | the identifier on standard output, exit 0 |
-| CLI | table runs | `model: <identifier>` on standard error |
-| Alias | `toybwr.MODEL_VERSION` | same object (section 9) |
+| CLI | `--version` of `python -m toybwr` and of `python -m ssga.bwr_toy` | the identifier on standard output, exit 0 |
+| CLI | table runs of either command | `model: <identifier>` on standard error |
+
+What each name reports, for the 240 core (from M4.4, when the stamp exists):
+
+| Built as | `data_path` | `data_sha256`, `version`, `data_is_released` |
+|---|---|---|
+| `toybwr.ToyBWR()` or `ssga.bwr_toy.ToyBWR()` | `<repo>/toybwr/data/bwr_toy_data.json` | the released hash, `bwr-toy-1.0.0+data.<h>`, True |
+| `ssga.bwr_toy.model()`, or `ToyBWR(ssga.bwr_toy.DATA_PATH)` | `<repo>/ssga/data/bwr_toy_data.json` | the same three values |
+| `python -m toybwr --version` | — | the same identifier |
+| `python -m ssga.bwr_toy --version` | — | the same identifier |
+
+No frozen user reads `data_path` (it is new in 1.0.0), and every frozen value (results, identifier, data hash) is the same through both names, so no frozen user sees a change.
 
 ### 5.3 Data hash
 SHA-256 of `json.dumps(d, sort_keys=True, separators=(",", ":"), ensure_ascii=True, allow_nan=False)` encoded as UTF-8, where `d` is the loaded data with the top-level `about` key removed. The hash is computed once at load, before any later change to `ctl` or `lim`.
@@ -342,24 +557,45 @@ At load the model stores deep copies of `data["control"]` and `data["limits"]`. 
 ### 5.5 What increments it
 | Part | Increment when | Needs |
 |---|---|---|
-| MAJOR | any regression-locked output moves beyond the lock tolerance: a physics change, a change to a shipped data value, a default change, or a numerical-method change | Pete's decision in `log/decisions.md`; new baseline; new `RELEASED_DATA_SHA256` if data changed |
-| MINOR | an additive interface change (new function, option, attribute or result key) with the regression lock passing unchanged | Team Lead |
+| MAJOR | an approved physics change (a change to a shipped data value, a default change), or a class S solver change (section 7.5) | Pete's decision in `log/decisions.md` (decisions #3 and #9 cover the two planned ones); new baseline (7.6); before/after report (7.7); new `RELEASED_DATA_SHA256` if data changed |
+| MINOR | an additive interface change (new function, option, attribute or result key), or a class N solver change, with every output within the B-8.2 limits of the version it replaces | Team Lead; for a class N solver change, also the comparison of section 7.3 |
 | PATCH | docs, messages, tests or internal refactoring with the regression lock passing unchanged | Team Lead |
 
-The first hardened release is `1.0.0`. Main before hardening has no stamp; the baseline metadata records its commit so `1.0.0` is tied to it. A data-file change is always visible in the `+data.<hash>` part, whether or not anyone bumps `MODEL_VERSION`.
+The first hardened release is `1.0.0`. Main before hardening (v0) has no stamp; the baseline metadata records its commit so `1.0.0` is tied to it. A data-file change is always visible in the `+data.<hash>` part, whether or not anyone bumps `MODEL_VERSION`.
+
+### 5.6 Model version sequence
+Each number-changing change comes in alone, in this order (B-8.4, B-8.5):
+
+| Step | Version | What changes | Baseline | Compared with | Gate |
+|---|---|---|---|---|---|
+| 0 | v0 | nothing: current main | B0, captured at M3.1 from main before any change (7.3) | — | — |
+| 1 | 1.0.0 | hardening, in this order: the package split (M4.10, first change to product code, right after the lock of M4.1; bit-identical against B0), then checks, version stamp, solver seam (bit-identical), F-0022 and F-0023 options as decided, all in `toybwr` | B0 (lock passes against it, through both names) | v0, B-8.2 limits; the split itself must be bit-identical (9.9) | regression lock in place; M3.5 proceed decision for the split |
+| 1a (optional) | 1.x.0 | a class N solver change, if M3.3 selects one. It may land at any point after the regression lock exists, before or after step 2 | unchanged, or re-generated under 7.3 | the version it replaces, B-8.2 limits | M3.3 selection; 7.3 comparison |
+| 2 | 2.0.0 | hot worth only: `control.rod_worth_hot_dk_inf` 0.16 → 0.22 in all three data files in `toybwr/data/` and their copies in `ssga/data/` (same commit; the guard of 9.2 checks it), `RELEASED_DATA_SHA256`, `MODEL_VERSION`. Nothing else, including `limits.rod_worth_dk_inf` (stays 0.16) | B1, generated from 2.0.0 | the last 1.x version, before/after report (7.7) | CALC-005 (F-0040) reproduces 0.22; version stamp and regression lock merged |
+| 3 | 3.0.0 | the solve method, if M3.3 selects a class S method; plus F-0021 option B if Pete picks it (same version, same report) | B2, generated from 3.0.0 | 2.0.0, class S limits (7.5), before/after report | M3.3 selection; class S check passed |
+
+If M3.3 selects no class S method, there is no step 3. If F-0021 option B is chosen and no class S solver change happens, option B is its own MAJOR step after step 2, judged by the class S limits, since it is a change of stopping rule (M4.11).
+
+The package split gets no version of its own: it changes no number and comes before the first stamped release, so it is part of 1.0.0. The `ssga.bwr_toy` adapter carries no version of its own either; it reports the model's (5.2).
+
+Risks to check at each step: the existing tests must still pass unchanged (B-2.3) on the new numbers. I read nothing in TB or TR that pins a value depending on the hot worth (the checks are relations such as "the critical search holds k-eff at k_crit" and "evaluate_population equals evaluate_loading"), but the Test Engineer confirms on 2.0.0 before merge.
+
+Before each merge that changes numbers, the Liaison tells the GA developers, including the CPGA thread, the new version identifier and what changes (B-8.9).
 
 ## 6. Diffusion solve verification (AC-3)
 
 ### 6.1 What I verify and where
 The verification covers the coarse-mesh finite-difference diffusion solve (one node per assembly, no nodal correction) as the code implements it: `build_operator`, `_albedo_coeff`, `power_iteration` (plain and Chebyshev), `solve_core`, `dominance_estimate`, and the batched solves inside `evaluate_patterns`.
 
-- Expected values come from the F-0004 notebook that the Test Engineer is writing (suggested name `build/calcs/CALC-002-benchmark-expected-values.ipynb`), after the Researcher confirms it reproduces RES-BEN-001.
-- The checks against the code run in `build/calcs/CALC-001-diffusion-verification.ipynb` (template C13). It imports `ssga.bwr_toy` from the repository, uses the expected values from CALC-002, and contains an independent sparse reference solver (scipy.sparse, written from the formulas of section 8.2, not from the code) for meshes too large for the code's dense inverse.
+The verification also covers the solver seam `ToyBWR._solve` (section 2.4) with whatever method each model version uses.
+
+- Expected values come from `build/calcs/CALC-001-benchmark-expected-values.ipynb` (the F-0004 notebook; 62 of 62 checks reproduce RES-BEN-001, confirmed by the Researcher). BM-07-2D values are being added to it (F-0020).
+- The checks against the code run in `build/calcs/CALC-006-diffusion-verification.ipynb` (template C13). Version 1 (M3.2) imports `ssga.bwr_toy` from a `git archive` export of v0 in the workspace (7.3); version 2 (M4.2, after the split) imports `toybwr` only, so the verification needs no GA code. It uses the expected values from CALC-001, and contains an independent sparse reference solver (scipy.sparse, written from the formulas of section 8.2, not from the code) for meshes too large for the code's dense inverse.
 - A fast subset (meshes with m ≤ 4) also goes into the pytest suite (section 10).
 
 ### 6.2 Facts from the code that shape the plan
 - The code's boundary condition is exactly the one the benchmarks assume: γ = (1 − α)/(2(1 + α)) with a half-node term (section 8.2). Its node coupling and half-node elimination are the same as RES-BEN-001's "FD reference scheme". So at one node per assembly the code should reproduce the FD-reference-scheme numbers to round-off, and under refinement it should converge to the analytic values. This answers the "information needed" in RES-BEN-001 and RES-LIT-001 section 13.
-- Mirror boundaries exist only on the two low-index faces (symmetry "quarter"). A mirror on an outer face can be had only by setting albedo = 1 on all outer faces. So BM-01 runs as specified, but BM-07 cannot run as a 1D strip with mirrors on both y faces. I use a 2D variant (BM-07-2D, 6.4) and request its expected values (F-0020).
+- Mirror boundaries exist only on the two low-index faces (symmetry "quarter"). A mirror on an outer face can be had only by setting albedo = 1 on all outer faces. So BM-01 runs as specified, but BM-07 cannot run as a 1D strip with mirrors on both y faces. I use a 2D variant (BM-07-2D, check V-05 in 6.4); the Researcher computes its expected values and the Test Engineer adds them to CALC-001 (F-0020).
 - `solve_core` builds a dense matrix and its inverse. A quarter core of N × N nodes refined m × m has (Nm)² nodes; m = 8 on N = 8 gives 4096 nodes (about 130 MB per dense matrix), which is practical; m = 16 is not. So code runs use m ∈ {1, 2, 4, 8}; m = 16 appears only in the independent sparse solver.
 - `solve_core` uses plain power iteration with tol = 1e-10. The GA path uses Chebyshev iteration with tol = 1e-6 and warm starts. Both paths are verified.
 - The stopping test is on the largest change of the mean-1 flux between iterations, over the whole batch. There is no separate eigenvalue test. With a DR near 1, the true error can be larger than the change per iteration. 6.8 measures it.
@@ -374,7 +610,7 @@ To refine by m, the notebook builds a mask with `np.kron(mask, ones((m, m)))`, s
 | V-02 | Analytic eigenvalue with albedo boundary; code equals the FD reference scheme | BM-02, BM-03, BM-04 at m = 1 (N × N square of k-inf 1.10) | code vs FD-reference value ≤ 1e-6 (the printed precision); error vs analytic reported (expected +6.3e-5 for BM-02) |
 | V-03 | Albedo formula over its full range | BM-05 (α = 0, Marshak vacuum), plus α ∈ {0, 0.25, 0.5, 0.85, 1} | refined (Richardson m = 4, 8) vs analytic ≤ 2e-6; k rises monotonically with α; α = 1 equals V-01 |
 | V-04 | Mesh refinement, uniform core (second order) | BM-06: BM-02 refined m = 1, 2, 4, 8 on the code; m = 16 on the sparse reference | observed order in [1.8, 2.2]; m = 8 and the Richardson value within 2e-6 of 1.077260 |
-| V-05 | Heterogeneous coarse-mesh error and material interfaces | BM-07-2D: N = 8 square, k-inf 1.15 in columns 0 to 3 and 1.00 in columns 4 to 7 for every row, hot constants, α = 0.85 on both outer faces; refined m = 1 to 8 (F-0020) | converges to the CALC-002 analytic value within 5e-6 (Richardson m = 4, 8); observed order in [1.8, 2.2]; m = 1 coarse-mesh error reported (expected of the same order as BM-07's 79 pcm) |
+| V-05 | Heterogeneous coarse-mesh error and material interfaces | BM-07-2D: N = 8 square, k-inf 1.15 in columns 0 to 3 and 1.00 in columns 4 to 7 for every row, hot constants, α = 0.85 on both outer faces; refined m = 1 to 8 (F-0020) | code at m = 1, 2, 4, 8 equals the BM-07-2D FD-reference values in CALC-001 to ≤ 1e-6; converges to the CALC-001 BM-07-2D analytic value within 5e-6 (Richardson m = 4, 8); observed order in [1.8, 2.2]; m = 1 coarse-mesh error reported (expected of the same order as BM-07's 79 pcm). Pass/fail only once the Researcher's values are reproduced in CALC-001 (F-0020) |
 | V-06 | Flux and power shape, normalisation | BM-08: BM-02 and BM-03 power maps | m = 1: 1D shape vs analytic node averages within 5e-4, centre/average within 2e-3; m = 8 (sub-nodes summed): within 2e-5 and 1e-4 |
 | V-07 | Reflective symmetry boundary | Quarter vs full core: for each real outline and 20 random k-inf maps, unfold the quarter map to the full core (symmetry "none"), solve both | \|Δk\| ≤ 1e-10; flux of each full-core quadrant equals the quarter flux within 1e-8 |
 | V-08 | Octant symmetry | Diagonal-symmetric k-inf maps on each outline | flux symmetric about the diagonal within 1e-10 |
@@ -382,7 +618,7 @@ To refine by m, the notebook builds a mask with `np.kron(mask, ones((m, m)))`, s
 | V-10 | Eigenvalue and flux correctness on real cores | `solve_core` vs dense generalised eigensolver (`scipy.linalg.eigh(A, diag(k-inf))`) on 20 random k-inf maps per core and the reference loading at each state | \|Δk\| ≤ 1e-9; max \|Δφ\| ≤ 1e-7 |
 | V-11 | Convergence rate of plain power iteration | BM-09: run plain iteration on BM-02 and BM-03 one step at a time (`max_iter` = j, tol = 0) and fit the asymptotic error ratio | fitted ratio within 0.005 of `dominance_estimate`; `dominance_estimate` within 0.01 of the analytic 0.9170 (hot) and 0.9377 (cold), difference reported |
 | V-12 | Converged answer vs stopping tolerance | k and φ at tol ∈ {1e-4 … 1e-12} vs the dense eigensolution, for BM-02, uniform real cores and 50 random loadings per core, plain and Chebyshev | at the GA tol 1e-6: \|Δk\| ≤ 1e-5 and max \|Δφ\| ≤ 1e-4; curves reported |
-| V-13 | Chebyshev vs plain, including adversarial loadings (6.6) | GA-path solve (Chebyshev, β_hot or β_cold, tol 1e-6) vs plain tol 1e-12 | \|Δk\| ≤ 1e-6 and max \|Δφ\| ≤ 1e-4 (the existing TB thresholds); every case's true DR reported against β |
+| V-13 | GA-path solve vs plain, including the adversarial set (6.6) | (a) public `power_iteration` with β_hot or β_cold, tol 1e-6; runs at M3.2 on v0 (CALC-006 v1); (b) the seam `toybwr.ToyBWR._solve` with the method of the version under test, hot and cold, with and without warm starts; runs from M4.2, once the M4.4 seam exists (F-0112 item 4); each vs plain tol 1e-12 | \|Δk\| ≤ 1e-6 and max \|Δφ\| ≤ 1e-4 (the existing TB thresholds); no solve hits its cap; every case's true DR reported against β (or against the method's own per-loading bound) |
 | V-14 | Vectorised vs single-case agreement (6.9) | `solve_core` 3D vs 2D; `evaluate_patterns` on a batch vs one loading at a time vs shuffled batch order | `solve_core`: \|Δk\| ≤ 1e-9, \|Δφ\| ≤ 1e-7; `evaluate_patterns`: within the B-8.2 limits; measured spread reported for F-0021 |
 | V-15 | Coarse-mesh error on the real cores (report, not pass/fail) | reference loading of each core at BOC, all rods out, refined m = 1, 2, 4 (m = 8 for 240 only) | Δk and assembly-power error at m = 1 vs the Richardson value, reported for the manual (B-8.1) |
 
@@ -396,27 +632,39 @@ BM-10 (IAEA 2D) is not applicable (two-group). BM-11 to BM-15 are input-data che
 ### 6.6 Chebyshev bound and adversarial loadings
 The model assumes every loading's DR is below β = min(0.995, DR_uniform + 0.03). The manual states that the 764-assembly core already runs at the cap. A loading with a DR above β is where Chebyshev may converge slowly or wrongly. The notebook:
 1. computes the true DR of each solve as the ratio of the two largest eigenvalues of the symmetric matrix K^½·Ainv·K^½ (K = diag(k-inf)), for hot ARO, hot rodded (the maps the critical search produces) and cold stuck-rod solves;
-2. uses these loading sets on each core: 300 random-key loadings; the reference loading at every state; decoupled designs (fresh fuel in two clusters far apart, for example the core centre and the outer corner on the diagonal, with twice-burned fuel between); a strong checkerboard (alternating the most and least reactive candidates); all-fresh-in-the-periphery designs; and the 20 loadings with the largest DR found by a simple random search over keys (keep the top DRs of 5,000 random loadings, then 200 single-swap steps uphill);
+2. uses these loading sets on each core: 300 random-key loadings; the reference loading at every state; decoupled designs (fresh fuel in two clusters far apart, for example the core centre and the outer corner on the diagonal, with twice-burned fuel between); a strong checkerboard (alternating the most and least reactive candidates); all-fresh-in-the-periphery designs; and, for **each of the three solve types**, the 20 loadings with the largest DR of that solve type found by a simple random search over keys (keep the top DRs of 5,000 random loadings, then 200 single-swap steps uphill). The three searches rank by, in turn: the hot all-rods-out DR at state 0 (BOC exposures, k-inf map of the loading); the hot rodded DR at state 0 (the k-inf map after the state-0 critical search); and the cold stuck-rod DR (the larger of the two stuck-cell maps the SDM evaluation solves). Each DR is λ₂/λ₁ of K^½·A⁻¹·K^½ with the matching A⁻¹ (hot or cold). Loadings found by more than one search are kept once, so each core gets up to 60 search loadings. The DR of all three solve types is reported for every loading (F-0112 item 3);
 3. reports the largest DR found against β for each core and solve type, and runs V-13 on every loading.
+
+**Why one search per solve type (F-0112 item 3).** By the uniform-core formula the 764 cold case has the least margin (β − DR_uniform = 0.0155, section 8.8). But CALC-002 item 4 measured the loadings' own ratios and found the opposite order on 256 random loadings per core: the margin between β and the highest loading ratio is 0.016 to 0.023 for the hot ARO solve and 0.033 to 0.061 for the cold stuck-rod solve. Rodded maps, which no notebook has measured, can decouple the core and raise the DR. So no single solve type is known to be the hardest, and a search ranked by one type can miss the worst case of another. Three searches cost three times one search; the hot rodded search is the dearest, because each candidate needs a state-0 critical search. I estimate a few minutes per core on the measuring machine (this is reasoning, not a measurement). If the search takes more than 30 minutes in all, the Test Engineer may cut the random sample to 2,000 loadings per type and must say so in the notebook.
+
+The loadings of step 2 (as candidate-id patterns per core, with the seeds) are stored once as `toybwr/tests/data/bwr_toy_adversarial_set.npz`, generated by `tests/make_bwr_adversarial_set.py`, so that the M3.3 prototype (11.3), the class N/S checks (7.5) and the before/after reports (7.7) all use the same set. Shipped-core context: the uniform-core DRs and bounds are in section 8.8; the 764 core runs at the cap β = 0.995 hot and cold, so it is where a loading's DR is most likely to exceed β.
 
 Pass rule: V-13 holds for every case. If any case fails, or any DR exceeds β, I want a finding raised with `owner: customer` that says so, since changing β or the iteration would change outputs (AC-1).
 
 ### 6.7 Coarse-mesh error reporting (F-0003)
-CALC-001 reports, in plain numbers for the manual: BM-06 m = 1 error (expected +6.3 pcm), BM-07-2D m = 1 error (expected tens of pcm), and V-15 for each real core. The manual uses the precise term and states that these errors are what "no nodal correction" costs.
+CALC-006 reports, in plain numbers for the manual: BM-06 m = 1 error (expected +6.3 pcm), BM-07-2D m = 1 error (expected tens of pcm), and V-15 for each real core. The manual uses the precise term and states that these errors are what "no nodal correction" costs.
 
 ### 6.8 Eigenvalue and flux convergence
 V-11 (rate), V-12 (answer vs tolerance) and V-13 (accelerated vs plain) together show that the iteration converges to the right answer, how fast, and how close the GA-path stopping rule gets. V-12 also tests the review's point that convergence should be judged on both eigenvalue and source shape [RES-LIT-001 §7.2].
 
 ### 6.9 Vectorised versus single case
-The code stops the power iteration when the largest flux change over the **whole batch** is below tol, and the critical search passes a shrinking subset of the batch to each solve. So a loading's numbers can depend slightly on the other loadings in its batch. V-14 measures this: for 100 random loadings per core, evaluate (a) as one batch, (b) one at a time, (c) as the batch in reversed and shuffled orders, and (d) inside batches with 10 extreme loadings added. It reports the largest difference in every result key. F-0021 asks Pete what to do if the difference matters; the spec makes no change to the iteration now.
+The code stops the power iteration when the largest flux change over the **whole batch** is below tol, and the critical search passes a shrinking subset of the batch to each solve. So a loading's numbers can depend slightly on the other loadings in its batch. V-14 measures this: for 100 random loadings per core, evaluate (a) as one batch, (b) one at a time, (c) as the batch in reversed and shuffled orders, and (d) inside batches with 10 extreme loadings added. It reports the largest difference in every result key. F-0021 asks Pete what to do if the difference matters; the spec makes no change to the iteration now. Recommended option C stands. If Pete picks option B (per-row stopping inside `_solve`), it rides with the class S solver version (5.6, step 3) and is judged by the class S limits; V-14 then must show differences at round-off level only. No M3.3 candidate may add batch dependence (2.4, 7.5).
 
 ### 6.10 Notebooks
 | Notebook | Holds | Owner (by dispatch) |
 |---|---|---|
-| `build/calcs/CALC-001-diffusion-verification.ipynb` | V-01 to V-15 | Test Engineer (suggested) |
-| `build/calcs/CALC-002-benchmark-expected-values.ipynb` | BM-02 to BM-09 expected values and BM-07-2D (F-0004, F-0020) | Test Engineer, confirmed by Researcher |
+| `build/calcs/CALC-001-benchmark-expected-values.ipynb` | BM-02 to BM-09 expected values (exists, F-0004 closed); BM-07-2D being added (F-0020) | Test Engineer, confirmed by Researcher |
+| `build/calcs/CALC-002-solver-cost-profile.ipynb` | cost profile of the current solver; the M3.3 baseline (section 11.3) | Engineer (exists) |
 | `build/calcs/CALC-003-regression-noise-floor.ipynb` | lock tolerances (section 7.4) | Test Engineer |
-| `build/calcs/CALC-004-timing-overhead.ipynb` | AC-9 timing (section 11) | Engineer or Test Engineer |
+| `build/calcs/CALC-004-timing-overhead.ipynb` | the 10% budget (section 11.2) | Engineer or Test Engineer |
+| `build/calcs/CALC-005-research-addendum-checks.ipynb` | RES-LIT-002 numbers: hot worth 0.22, CPR note, solver sketch (F-0040) | Test Engineer |
+| `build/calcs/CALC-006-diffusion-verification.ipynb` | V-01 to V-15 | Test Engineer |
+| `build/calcs/CALC-007-solver-candidates.ipynb` | M3.3 timing and accuracy of the candidate set (section 11.3 to 11.5) | Engineer |
+| `build/calcs/CALC-008-class-s-derived-limits.ipynb` | limits for derived outputs under class S (section 7.5, F-0082) | Test Engineer |
+| `build/calcs/CALC-009-before-after-hot-worth.ipynb`, `CALC-010-before-after-solver.ipynb` | before/after reports (section 7.7) | Engineer, checked by Test Engineer |
+| Timing calibration (F-0127; id for the Team Lead to assign, or a new section of CALC-002) | the dry run of the 11.1 rules on v0 before M3.3 and CALC-004 judge anything (11.1 rule 8) | Engineer |
+
+Notebooks that instrument the code follow where the code is. CALC-002 (M2.4) and the M3 notebooks run on a v0 export, where the model is `ssga.bwr_toy`. Notebooks of M4 and later (CALC-004 reruns, CALC-006 v2, CALC-010) instrument `toybwr.model` or the seam `toybwr.ToyBWR._solve`; rebinding a name on `ssga.bwr_toy` no longer reaches the model (9.5). CALC-002's worker rebinds `ssga.bwr_toy.power_iteration`; it is valid on v0 only. Run on the split code it would record no solves and fail its own sanity check 2, so it cannot pass silently.
 
 ## 7. Regression lock (AC-1)
 
@@ -433,10 +681,14 @@ Each core's loadings are evaluated as one batch in the order: reference first, t
 Every key of the result dictionary (section 3.4) except the new `model_version`, for every case; the `solve_core` triple; the problem triples; and the CLI text.
 
 ### 7.3 Storage and regeneration
-- Baseline file: `tests/data/bwr_toy_regression_baseline.npz` (arrays named `<case>/<key>`), plus `tests/data/bwr_toy_regression_baseline.json` with metadata: git commit of main used, date, Python, numpy and scipy versions, platform, `MODEL_VERSION`, data hashes (section 5.3), seeds and case list. The CLI text goes in the JSON.
-- Generated by `tests/make_bwr_regression_baseline.py` from **main before any hardening change** (run in a separate worktree at the recorded commit). The script needs only public names that exist on main, so it runs unchanged on main and on the hardened branch.
-- Test: `tests/test_bwr_toy_regression.py`. It first compares the current data hashes with the baseline's; on a mismatch it fails with `<file> differs from the released data file used for the baseline; regenerate the baseline only with an approved MAJOR version change` (B-5.6). Then it compares every output and, on failure, names the case, key, loading index, largest difference and both numpy versions (B-5.7).
-- Regeneration is allowed only for a MAJOR version change approved by Pete (section 5.5), recorded in `log/decisions.md`; the regenerated metadata cites the decision.
+- **Baseline files (F-0112 item 2):** `toybwr/tests/data/bwr_toy_regression_baseline_v0.npz` (arrays named `<case>/<key>`), plus `toybwr/tests/data/bwr_toy_regression_baseline_v0.json` with metadata: git commit of main used, date, Python, numpy and scipy versions, platform, `MODEL_VERSION` (none for v0), data hashes (section 5.3, computed by the generator itself because main has no `data_sha256`), seeds and case list. The CLI text goes in the JSON. The `_v0` name is the B0 file of 7.6; there is no file without a tag. They live in the model's test folder because they record the model's outputs and must travel with `toybwr` if it is ever moved (F-0125). M4.1 writes them there before `toybwr/` has any code; nothing imports `toybwr` before M4.10, so the folder is inert until then.
+- **Generator:** `tests/make_bwr_regression_baseline.py`, from **main before any hardening change**. It needs only names that exist on main (`ssga.bwr_toy.ToyBWR`, `DATA_PATH`, `BWR_PROBLEMS` and `python -m ssga.bwr_toy`), so it runs unchanged on main and on the hardened branch, where the adapter keeps every one of those names. It takes `--out DIR` (default `toybwr/tests/data/`). It stays on the GA side because it needs the GA glue (the problem triples).
+- **Where it runs (F-0112 item 1):** in M3 (M3.1) on a `git archive` export of main at the recorded commit in the workspace, `build/prototypes/v0/`, writing into the workspace; M4.1 copies the files into the repository. No `git worktree` is created before M4.1, because a worktree writes into the repository's `.git`, and the plan writes nothing to the repository before M4.1. From M4.1 on, worktrees are allowed (7.7, 11.1 rule 5).
+- **Two readers of one baseline.**
+  - `tests/test_bwr_toy_regression.py` (GA side, lands at M4.1, through `ssga.bwr_toy`; unchanged by the split): every case of 7.1, including the `BWR-cost` and `BWR-margin` triples and the CLI text of `python -m ssga.bwr_toy`. This is the lock of record.
+  - `toybwr/tests/test_regression.py` (model side, lands at M4.10, imports only `toybwr`): every case of 7.1 except the problem triples, which are GA glue and are listed as skipped by name; the CLI cases run `python -m toybwr` with the same arguments and `--data` pointing at the `toybwr/data/` file of each core, and must match the baseline's `python -m ssga.bwr_toy` text byte for byte.
+- **Data-hash check.** Each reader first compares data hashes with the baseline metadata. The GA-side test checks the three files in `ssga/data/` and, once `toybwr/data/` exists, the three files there. The model-side test checks `toybwr/data/` only, since it may not assume `ssga` exists. On a mismatch either fails with `<path> differs from the released data file used for the baseline; regenerate the baseline only with an approved MAJOR version change` (B-5.6). Then it compares every output and, on failure, names the case, key, loading index, largest difference and both numpy versions (B-5.7). The byte-equality guard of the two copies is a separate test (9.2).
+- Regeneration is allowed only in two cases. (a) A MAJOR version change approved by Pete (section 5.5), recorded in `log/decisions.md`; the regenerated metadata cites the decision, and the baseline of the old version is kept (7.6). (b) A class N solver change (7.5) whose outputs exceed the lock tolerance but stay within the B-8.2 ceiling: the Team Lead approves; before regenerating, a comparison run shows every output of the new version within the B-8.2 ceiling of the old baseline, on the regression cases and the adversarial set; the metadata records the comparison and the old baseline's commit. The lock tolerances themselves do not change.
 
 ### 7.4 Tolerances
 Two levels:
@@ -445,9 +697,62 @@ Two levels:
 
 CALC-003 measures the noise floor: rerun the baseline cases with batch order reversed, with BLAS threads 1 and 4, and (where available) with a second numpy minor version. The lock tolerance for each key becomes max(starting value, 10 × measured spread), and must stay at or below the ceiling. If it cannot, that is a finding to the Team Lead (the lock would not be tight enough to meet AC-1).
 
+### 7.5 Accuracy classes for a solver change (decision #9)
+These replace the class N / class D draft of D-0004. Every candidate solve method is judged against the model version it would replace (at M3.3, v0 or the current 1.x on the v0 data), with the same data file, on: every regression case of 7.1 (all three cores, all control variants), and the adversarial set of 6.6 evaluated through `evaluate_patterns` on each core. "At every state" means all S + 1 depletion states, and the predictor solves through their effect on the outputs.
+
+**Both classes must:**
+- converge on every seeded and adversarial loading: no seam solve hits its iteration cap, and the rod search reaches its tolerance in every state where the replaced version does;
+- keep every existing test passing unchanged (B-2.3) and the determinism of B-1.8;
+- add no batch dependence (section 2.4; F-0021): a candidate's bound, shift or stopping rule must not depend on which other loadings share the batch. A per-loading adaptive bound is allowed. V-14 is rerun and must not show a larger spread than the replaced version beyond its own run-to-run noise;
+- keep counts, costs, `n_fresh` and `n_lim` identical.
+
+**Class N (no number change).** Every regression output within the B-8.2 ceiling of the version it replaces: k-type 1e-5; relative powers and PBPR 1e-4; exposures and `rod_x` 1e-3; cycle length and shortfall 0.1 EFPD; violations 1e-4. No physics version bump: a MINOR version (5.5); rebaseline only under 7.3 (b).
+
+**Class S (small change, decision #9).** Primary limits, on every regression loading and adversarial loading, at every state:
+- k-eff (`keff`, `keff_rod`, `k_stuck`): |Δk| ≤ 20 pcm = 2.0e-4;
+- node-average (bundle) power (`rpf_boc`, `rpf_states`, `p_haling`): |Δp_i| ≤ 0.005 · p_i for every bundle i (0.5% of that bundle's value).
+
+Derived outputs follow from the primary limits. The limits below are **provisional**: I derived them by first-order error propagation from the formulas of section 8, and F-0082 asks for a notebook (suggested CALC-008) to confirm them before M3.3 judges any class S candidate.
+
+| Output | Provisional class S limit | Basis |
+|---|---|---|
+| `R` (reactivity rise) | ≤ 4.0e-4 | difference of two k-eff values, each within 2.0e-4 |
+| `sdm` = 1 − k_stuck − R | ≤ 6.0e-4 Δk | sum of the two |
+| `violations[:, 1]` (SDM) | ≤ 0.06 | 6.0e-4 / SDM_min (0.01) |
+| `rpf_max`, `pbpr` | ≤ 0.5% of the value | maximum of bundle powers, each within 0.5% |
+| `violations[:, 0]` (bundle power) | ≤ 0.005 × `pbpr` | from `pbpr` |
+| `cv` | sum of the two violation limits | — |
+| `L_efpd`, `shortfall` | ≤ 2.0e-4 × 39.13 / max(\|s\|, 0.004) EFPD, which is ≤ 2.0 EFPD (0.98 EFPD at \|s\| = 0.008) | with linear interpolation between states j and j + 1, the sum of \|∂L/∂k_j\| and \|∂L/∂k_{j+1}\| is 1/\|s\|, where s is the loading's hot ARO k-eff slope per GWd/t at the crossing; 39.13 EFPD per GWd/t = 1000 × 0.18 / 4.6 |
+| `E_states`, `E_target` | \|ΔE\| ≤ 0.005 × (E − E0) per bundle | exposure gained is the sum of power × ΔE over steps |
+| `rod_x` | reported, not judged | the rod search stops anywhere within `search_tol_dk` = 5e-4 of k_crit, which is wider than 20 pcm; a sub-pcm change can move the stopping point. Its effect is judged through `keff_rod`, the powers and the exposures |
+| `keff_rod` | ≤ 2.0e-4, or both versions within `search_tol_dk` of k_crit at that state | the search target, not the solve, sets it |
+
+A class S change gets a new MAJOR version, its own baseline (7.6) and a before/after report (7.7). Rank agreement (11.3) is reported for every class S candidate; a Kendall tau below 0.99 or a top-10% overlap below 90% on any core is raised to the Team Lead as a finding, even if the limits above hold.
+
+**Outside class S.** Any method whose outputs exceed a class S limit is not admissible under AC-9 without a new decision from Pete. This includes, by the evidence in RES-LIT-002 section 1.2 and 1.4 (C6 to C8), nodal, CMFD-accelerated nodal and finer-mesh discretisations, which move k-eff by about 200 to 400 pcm and node power by up to about 8% on GA-like loadings.
+
+**Riskiest assumption.** That sub-pcm eigenvalue differences do not get amplified by the discrete parts of an evaluation: the rod-search stopping point (above), the stuck-cell choice (kept off the seam, section 2.4), and the cycle-length interpolation case. The class check on the adversarial set tests it.
+
+### 7.6 Baselines per model version
+- Files: `toybwr/tests/data/bwr_toy_regression_baseline_v<MAJOR>.npz` and `.json`: `_v0` (B0, from main), `_v2` (B1, from 2.0.0) and `_v3` (B2, from 3.0.0, or from the M4.11 version if F-0021 option B comes without a class S solver). B0 is the file of 7.3. The 1.x versions use `_v0`.
+- Both readers of 7.3 compare the running version with the baseline of its own MAJOR version; for 1.x that is B0. Older baselines stay in the repository as the record behind each before/after report.
+- `tests/make_bwr_regression_baseline.py` produces every baseline unchanged; the metadata records the version identifier, the commit and the decision.
+- `RELEASED_DATA_SHA256` holds the hashes of the data files of the running version; the baseline metadata of each version holds that version's hashes, so the B-5.6 message can say which version a file belongs to.
+
+### 7.7 Before/after report (B-8.6, B-8.7)
+One notebook per approved number-changing change (CALC-009 hot worth, CALC-010 solver), template C13, run on one machine with both versions in two worktrees (allowed from M4.1 on; both changes come after M4.10, so both versions are `toybwr`). Contents, in this order:
+1. **Change and versions:** decision number, what changed, both version identifiers and commits.
+2. **Reference loading, each core:** a table of `L_efpd`, `shortfall`, `pbpr`, `rpf_max`, `sdm`, `k_stuck`, `R`, `cost`, `n_fresh`, `cv`, and per state `keff` and `rod_x`, old / new / difference.
+3. **Regression loadings and 300 random-key loadings per core** (`default_rng(3240)`, `3560`, `3764`): per scoring output, the largest and the median absolute change; counts of loadings that change feasibility (cv = 0 ↔ cv > 0) and that cross the 620 EFPD target.
+4. **Rank agreement:** Kendall tau and top-10% overlap of (a) the BWR-cost and BWR-margin orderings of the 300 random loadings (lexicographic on cv, then c), and (b) the reference GA fitness `F` of a seeded population of 75 genomes (`reference_ga.reference_genome` plus 74 `random_genome` draws from `default_rng(2026)`, as CALC-002) evaluated over the default 8 cycles on the 240 core.
+5. **Core maps (240 core, reference loading):** rodded relative power at BOC and at the state of highest PBPR, and the rod insertion fractions, old and new.
+6. **For a solver change:** the speed-up table of 11.3 and the largest |Δk| and bundle-power change found against the class limits.
+7. **Comparability statement:** results scored by the two versions are not to be mixed in one comparison; the version identifier tells them apart.
+The Liaison turns sections 1 to 7 into the one-page summary for Pete.
+
 ## 8. Physics record (from the code, for the Writer and Researcher)
 
-Everything here is read from `ssga/bwr_toy.py` and the three data files. All physics values are identical in the three data files; only the outline, inventory and reference pattern differ.
+Everything here is read from `ssga/bwr_toy.py` (v0) and the three data files. From M4.10 the same code, unchanged, is `toybwr/model.py`, and the canonical data files are in `toybwr/data/`. All physics values are identical in the three data files; only the outline, inventory and reference pattern differ.
 
 ### 8.1 Geometry
 - One node per assembly; node width h = `geometry.node_width_cm` = 15.24 cm.
@@ -462,6 +767,7 @@ Node balance of node i, divided by Σa·h² (`build_operator`):
 
 - n_out,i = number of faces of node i that touch neither a fuel node nor a symmetry plane. This includes the staircase faces next to non-fuel cells inside the bounding square.
 - Albedo coefficient (`_albedo_coeff`): γ = (1 − α) / (2(1 + α)); d = 2D/h; J/φ_i = d·γ/(d + γ) if γ > 0, else 0; β_out = (J/φ_i)/(Σa·h). This is the P1 partial-current albedo condition −D·dφ/dn = γ·φ_s, joined to a half-node diffusion term J = (2D/h)(φ_i − φ_s), with φ_s eliminated. α = 1 gives a mirror; α = 0 gives the Marshak vacuum condition (γ = 0.5).
+- **Albedo formula note.** In the notation of RES-BEN-001 and CALC-001, where the albedo is called β: the net outward current at the surface is J = φ_s (1 − β)/(2(1 + β)), and a half-node diffusion term J = (2D/h)(φ_i − φ_s) acts in series between the node centre and the surface. This is exactly the condition the benchmarks assume (−D dφ/dn = (1 − β)/(2(1 + β)) φ) and the "FD reference scheme" of RES-BEN-001, so the code at one node per assembly should reproduce the FD-reference values to round-off (F-0020). Here I write α for the albedo to avoid a clash with the Chebyshev bound β.
 - Eigenproblem: A·φ = (1/k)·diag(k∞)·φ. This is the mesh-centred finite-difference form of −∇·(D∇φ) + Σa·φ = (1/k)·νΣf·φ with **νΣf,i = k∞,i · Σa** and uniform D and Σa. In an infinite uniform medium k = k∞.
 - Relative power: p_i = k∞,i·φ_i, normalised to mean 1 over fuel nodes (fission rate ∝ νΣf·φ because Σa is uniform; this assumes the same energy per fission and ν in every node).
 - k-eff estimate: k = Σ_i [A⁻¹·diag(k∞)·φ]_i / Σ_i φ_i.
@@ -487,7 +793,9 @@ The data `about` text says the hot curves are "roughly representative of 45% voi
 ### 8.5 Control blade worth
 - **Hot** (critical search, `state_solve`): rodded node k∞ = k∞_hot − W_hot·f, with W_hot = `control.rod_worth_hot_dk_inf` = 0.16 and f ∈ [0, 1] the insertion fraction of the node's rod group (`rod_fraction`). Every node of a rodded cell (up to the four assemblies around a blade) gets the same reduction. The reduction is linear in f; f is an axial-average stand-in for rod depth. Ceiling mode: f_g = clip((κ_g/κ_max − 1 + x)/w, 0, 1), w = `ceiling_width` = 0.4.
 - **Cold** (SDM): every node k∞ = k∞_cold − W_cold, with W_cold = `limits.rod_worth_dk_inf` = 0.16, except the nodes of the stuck cell, which keep k∞_cold. Rods are fully inserted (f = 1).
-- Both 0.16 in all three files. Literature comparison: F-0001, BM-11.
+- Both 0.16 in all three files up to version 1.x. Literature comparison: F-0001, BM-11.
+- **How the model applies a worth (answers RES-LIT-002 section 5 and QA-CIT-002 section 2).** `rod_fraction` gives one insertion fraction per rod group, and every node of every cell in the group gets it; the rodded k-inf of each such node is lowered by W·f. So each assembly next to a fully inserted blade (up to four per cell) has its k-inf lowered by the full worth W. This is the convention of the R8 and R9 lattice calculations (reflective single-assembly lattice with the blade at one corner), so the published lattice Δk is the right input without conversion.
+- **Hot worth from version 2.0.0 (decision #3, AC-11):** W_hot = 0.22 Δk on k-inf at about 45% void, hot; range about 0.19 to 0.28; median of six lattice values interpolated linearly in void between 40% and 70% (R8) or 80% (R9) [RES-LIT-002 §2.2, §2.3; verified by QA-CIT-002 §2]. Proposed until CALC-005 (F-0040) reproduces it. Only `control.rod_worth_hot_dk_inf` changes; W_cold stays 0.16 (R8 cold values 0.149 to 0.152). The R8/R9 lattices are all BOL with gadolinia, which R46 suggests is low relative to a cycle average [RES-LIT-002 §2.5]; GE-14 appears twice in the six (QA-CIT-002 §2). The Writer records these points under AC-14 (section 12).
 
 ### 8.6 Critical search, depletion and cycle length
 - k_crit = 1.0, tolerance 5e-4, at most 16 iterations, `x_guess` 4.0, rank by the ratio of ARO power to the Haling target (60 damped iterations, damping 0.1), predictor-corrector depletion on.
@@ -495,7 +803,7 @@ The data `about` text says the hot curves are "roughly representative of 45% voi
 - Cycle length: where hot ARO k-eff falls to k_target = 1.0 (linear interpolation; extrapolation rules in `_cycle_length`); EFPD = GWd/t × 1000·m_HM/P_assy, m_HM = 0.18 tHM.
 
 ### 8.7 Thermal limit, assembly power and SDM
-- P_assy = `cycle.assembly_power_MWt` = 4.6 MWt in all three cores; P_lim = `limits.bundle_power_limit_MWt` = 9.0 MWt. PBPR = max over states s < n_lim and nodes i of p_i^(s)·P_assy/P_lim. The limit PBPR ≤ 1 allows a peak relative power of P_lim/P_assy (1.957, as the manual states) on every core size.
+- P_assy = `cycle.assembly_power_MWt` = 4.6 MWt in all three cores; P_lim = `limits.bundle_power_limit_MWt` = 9.0 MWt. PBPR = max over states s < n_lim and nodes i of p_i^(s)·P_assy/P_lim. The limit PBPR ≤ 1 allows a peak relative power of P_lim/P_assy (1.957, as the manual states) on every core size. For the AC-13 note: RES-LIT-002 §3 backs out a typical CPR-limited equivalent peak bundle power of about 8.5 MWt (range about 7.4 to 9.8 MWt) and a peaking allowance of about 1.8 (range about 1.6 to 2.0), so the model's 1.96 sits at the top of the range; 9.0 MWt stays (decision #5). These numbers are final once CALC-005 reproduces them (F-0040), with the QA-CIT-002 corrections (F-0053: R49 is 17 database plants plus Monticello; R47 gives no OLMCPR).
 - SDM = 1 − k_stuck − R, in Δk (not Δk/k). k_stuck = the larger cold k-eff of the two cells with the highest first-order score Σ k∞_cold·φ₀² (φ₀ = uniform cold-core flux), evaluated at BOC exposures. R = max(0, max_{s < n_lim} k_ARO^(s) − k_ARO^(0)). Limit: SDM ≥ `limits.SDM_min` = 0.01 Δk in all three cores. For comparison, plant technical specifications use 0.38% Δk/k (R32), so the model's limit is stricter (F-0024).
 - Normalised violations: [max(0, PBPR − 1), max(0, SDM_min − SDM)/SDM_min].
 
@@ -503,34 +811,369 @@ The data `about` text says the hot curves are "roughly representative of 45% voi
 | Solve | Method | tol | max_iter | β |
 |---|---|---|---|---|
 | `solve_core` | plain | 1e-10 | 20000 | — |
-| Haling iteration, ARO, rodded, predictor, cold SDM | Chebyshev, warm start | 1e-6 | 5000 | β_hot / β_cold = min(0.995, DR_uniform + 0.03) |
+| Haling iteration, ARO, rodded, predictor, cold SDM | Chebyshev, warm start where a previous flux exists (first Haling step, state-0 ARO and both cold SDM solves start flat; 8.9) | 1e-6 | 5000 | β_hot / β_cold = min(0.995, DR_uniform + 0.03) |
 | Importance flux at load | plain | 1e-12 | 20000 | — |
 
-## 9. Optional GA-neutral alias (Q1)
+**Dominance ratios and Chebyshev bounds of the shipped cores** (from `dominance_estimate` on the shipped data files, computed by the Team Lead and given in D-0005; the Test Engineer re-derives them in CALC-006 V-11, and CALC-002 item 4 gives the loadings' own ratios):
 
-- New package `toybwr/` at the repository root with `__init__.py` that imports and re-exports, by name, every public item of section 3.1 (including `ToyBWR`, `model`, `solve_core`, `power_iteration`, `build_operator`, `kinf_two_mode`, `DATA_PATH`, `BWR_PROBLEMS`, `register`, `main`, `MODEL_VERSION`, `ToyBWRInputError`, `core_data_path`). Re-export, not copy: `toybwr.ToyBWR is ssga.bwr_toy.ToyBWR` and `toybwr.model() is ssga.bwr_toy.model()`.
-- `toybwr/__main__.py` calls `ssga.bwr_toy.main()`, so `python -m toybwr` works like `python -m ssga.bwr_toy`.
-- `ssga/bwr_toy.py`, `ssga/__init__.py` and the data file locations do not change.
-- Importing `toybwr` still imports the `ssga` package (and so `ssga.algorithms`). That is acceptable for an alias; a full move is a later decision for Pete.
-- A test asserts the identity of every re-exported name.
-- Alternative rejected: moving the implementation (section 2.3).
+| Core | n | DR hot (uniform) | β_hot | DR cold (uniform) | β_cold |
+|---|---|---|---|---|---|
+| 240 | 60 | 0.9270 | 0.9570 | 0.9451 | 0.9751 |
+| 560 | 140 | 0.9633 | 0.9933 | 0.9729 | 0.9950 (cap) |
+| 764 | 191 | 0.9720 | 0.9950 (cap) | 0.9795 | 0.9950 (cap) |
 
-## 10. Test suite outline (AC-5)
+β = min(0.995, DR_uniform + 0.03). The margin 0.03 is meant to cover loadings whose DR is above the uniform core's; at the cap it covers only 0.023 (764 hot) and 0.0155 (764 cold). RES-LIT-002 §1.3 found random loadings up to 0.015 above the uniform DR on a square 196-node core.
+
+**Power iteration as implemented (`power_iteration`).** For a batch, with K = diag(k-inf) per row and T(v) = ((v ∘ k) · A⁻¹) / sum, each row rescaled to sum 1:
+- Start: x⁰ = 1/n in every node, or φ0 rescaled to sum 1 per row (warm start).
+- Plain (β = None): x ← T(x) until max over all rows and nodes of |T(x) − x| · n < tol, at most `max_iter` iterations.
+- Chebyshev (β given): g = 2/(2 − β) and ρ = β/(2 − β). This maps error modes with ratios in [0, β] onto [−ρ, ρ] through the extrapolated operator gT + (1 − g)I.
+  - First step: x¹ = x⁰ + g (T(x⁰) − x⁰); w₁ = 1/(1 − ρ²/2).
+  - Then, for m ≥ 1: x^{m+1} = x^{m−1} + w_m [ g (T(x^m) − x^m) + x^m − x^{m−1} ], and w_{m+1} = 1/(1 − ρ² w_m / 4).
+  - Stopping rule: after the first step the iteration runs in blocks of 4; after each block it stops if max over **all rows** and nodes of |x^m − x^{m−1}| · n < tol. The block loop runs while the count is below `max_iter`, so up to `max_iter` + 3 iterations can run. There is no separate test on k.
+- End: y = (x ∘ k) · A⁻¹; k-eff = Σy / Σx per row; φ = n · x (mean 1).
+- The stopping test is over the whole batch; this is the source of the batch dependence in F-0021.
+
+### 8.9 Eigenvalue solves in one evaluation (the seam's call sites)
+Per call of `evaluate_loading` (one cycle), for the rows passed:
+
+| Site | Solves | Start | Problem |
+|---|---|---|---|
+| `haling_shape` | 60 (fixed `n_iter`) | first flat, then warm from the previous Haling iterate | hot, unrodded, at E0 + p·E_target |
+| `state_solve`, all-rods-out | S + 1 = 8 | state 0 flat; later states warm from the previous state's ARO flux | hot ARO |
+| `critical_search` | up to `control.max_iter` = 16 per state, on the rows still searching | warm from the previous state's rodded flux (or the ARO flux) | hot rodded |
+| predictor (`state_solve` on the predicted end-of-step k-inf) | S = 7 ARO solves plus their searches | warm | hot ARO and rodded |
+| cold SDM | 2 | flat | cold, all rods in except one stuck cell |
+
+CALC-002 item 2 counts these per evaluation (exact and repeatable) and checks the Haling (60 per cycle) and SDM (2 per cycle) counts. The flat starts at state 0 and in the cold SDM solves are where the RES-LIT-002 C1 "warm starts everywhere" candidate can add warm starts from the same loading (11.4).
+
+## 9. Package split and the `ssga.bwr_toy` adapter (AC-15, decision #11)
+
+### 9.1 Goal and boundary
+- The model moves into the top-level package `toybwr/` (F-0125 option A). `toybwr` imports nothing from `ssga`, directly or indirectly, and can be used and tested on its own (AC-15, B-12.1 to B-12.3).
+- `ssga/bwr_toy.py` becomes a thin adapter: it re-exports the model's objects under their old names and keeps the GA glue (2.1, 9.3). It stays permanently and warns about nothing (F-0126 option A).
+- Dependence runs one way only: `ssga` → `toybwr`. Every frozen name and data path of section 3 keeps working for the reference GA, the CPGA (EXT-CPGA-001), the benchmark scripts and the existing tests (AC-2, B-2.1 to B-2.3); 9.4 gives the route and rule for each.
+- The split changes no number. It is the first product change of 1.0.0 (5.6), made at M4.10 right after the lock of M4.1, and proven bit-identical against B0.
+- Section 9.10 says what changes under the other options of F-0125 and F-0126.
+
+### 9.2 Data files
+**Choice: canonical files in `toybwr/data/`; guarded byte-identical copies in `ssga/data/`.** The options and the reasons are in section 2.3: a single copy in `ssga/data/` makes the model depend on the GA folder; symbolic links fail silently on checkouts without link support; pointing the adapter at `toybwr/data/` breaks the frozen `DATA_PATH`, the benchmark scripts' default `--data` and the CPGA's data path. Two copies under a byte-equality test cost the least and keep every path.
+
+| Item | Value or rule |
+|---|---|
+| Canonical files | `toybwr/data/bwr_toy_data.json`, `bwr_toy_data_560.json`, `bwr_toy_data_764.json`. Data changes are made here first. |
+| Copies | `ssga/data/` holds the same three file names, byte-identical. A data change copies the file over in the same commit (only 2.0.0 plans one, 5.6). |
+| `toybwr.DATA_PATH` | absolute path of `toybwr/data/bwr_toy_data.json`, computed from `toybwr/model.py`'s own location |
+| `ssga.bwr_toy.DATA_PATH` | absolute path of `ssga/data/bwr_toy_data.json`, computed as today from `ssga/bwr_toy.py`'s location (frozen, unchanged value) |
+| `ToyBWR()` with no argument | loads `toybwr.DATA_PATH`, through either name, because one class serves both names and has one default (9.4) |
+| `ssga.bwr_toy.model()` | builds `ToyBWR(ssga.bwr_toy.DATA_PATH)` (9.3) |
+| `core_data_path(n)` | paths in `toybwr/data/`, through either name |
+| Benchmark scripts | RRG's default `--data` (`<root>/ssga/data/bwr_toy_data.json`) and every `--data ssga/data/...` keep working, because the copies exist |
+| Guard test | `tests/test_bwr_toy_data_copies.py` (GA side, because it reads `ssga/data/`): for each file name, the bytes of the two files are equal; on a difference it fails with `ssga/data/<name> differs from toybwr/data/<name> (the canonical file): copy toybwr/data/<name> over ssga/data/<name>; data values change only with an approved version (SPEC-TECH-001 5.5)`. From M4.4, it also checks that each of the six files hashes (5.3) to `RELEASED_DATA_SHA256[<name>]`. |
+| Regression lock | the GA-side reader checks the data hashes of both folders; the model-side reader checks `toybwr/data/` (7.3) |
+| `RELEASED_DATA_SHA256` | one dict, keyed by base name, so it covers both folders; `data_is_released` is True when the hash is one of its values, whatever the folder (5.2) |
+
+What each name reports (`data_path`, `data_sha256`, `version`) is in the 5.2 table. Why no frozen user sees a change: every frozen output of a model (results, attributes of 3.2, the identifier) depends only on the file's content, which is byte-identical in the two folders; the only value that differs is `data_path`, which is new in 1.0.0 and read by no frozen user. RG and the CPGA call `ToyBWR()` and so read the `toybwr/data/` copy from M4.10; M3.5 shows every B0 case bit-identical from both copies.
+
+### 9.3 The adapter `ssga/bwr_toy.py`
+Contents, in order:
+1. A module docstring that says it is the GA's way in to the `toybwr` model, holds the GA glue, and that rebinding a model name here does not reach the model (9.5).
+2. `import json`, `import os`, `import numpy as np` (kept, so every top-level name of v0's module still exists; `os` and `np` are used).
+3. Re-exports, as the very objects defined in `toybwr`: `ToyBWR`, `kinf_two_mode`, `build_operator`, `dominance_estimate`, `power_iteration`, `solve_core`, `core_data_path` and the private `_albedo_coeff` from `toybwr.model`; `ToyBWRInputError` from `toybwr.checks`; `MODEL_VERSION`, `RELEASED_DATA_SHA256`, `data_sha256` from `toybwr.version`; `__version__ = MODEL_VERSION`. (Items of 1.0.0 appear when `toybwr` gains them, at M4.3 and M4.4.)
+4. `from .problems import Problem` — the relative import stays, so `ssga.bwr_toy.Problem is ssga.problems.Problem`.
+5. `DATA_PATH`, the same line as today.
+6. The GA glue, unchanged in code except one line: `_MODEL = None`; `model()`, which now builds `ToyBWR(DATA_PATH)` with the adapter's `DATA_PATH` stated explicitly (on v0 it called `ToyBWR()`, whose default was this same path, so the built model is the same); `_f_cost`; `_f_margin`; `make_problems`; `BWR_PROBLEMS = make_problems()`; `register()` with its relative `from . import PROBLEMS`.
+7. `main(argv=None)`, an adapter function: `return toybwr.cli.main(argv, default_data=DATA_PATH)`, with the same first docstring line as today's `main` (argparse uses it as the description).
+8. `if __name__ == "__main__": sys.exit(main())`.
+
+**Decision on `model()`.** It keeps its own cache in the adapter, built from the adapter's `DATA_PATH`. `toybwr` has no `model()`, no `_MODEL` and no other module-level model. Reasons: the shared model exists for the harness (`_f_cost`, `_f_margin`, `BWR_PROBLEMS`), which is GA glue; and a model package with no global state builds nothing at import. The identity rule that follows: `ssga.bwr_toy.model() is ssga.bwr_toy.model()` in one process; `type(ssga.bwr_toy.model()) is toybwr.ToyBWR`; `ssga.bwr_toy.model().data_path == ssga.bwr_toy.DATA_PATH` (from M4.4); `toybwr` has no attribute `model`. Code that resets `ssga.bwr_toy._MODEL` (none in the files I read) resets the only cache there is.
+
+**Import-time side effects.**
+- `import toybwr`: imports numpy, json, os, hashlib and the `toybwr` modules; builds no model, reads no data file, registers nothing. `RELEASED_DATA_SHA256` is a literal, not computed at import.
+- `import ssga.bwr_toy`: imports the `ssga` package (`ssga/__init__.py` imports `problems` and `algorithms`), then `toybwr`, then builds the shared model from `ssga/data/bwr_toy_data.json` for `BWR_PROBLEMS`, exactly as v0 does (3.8). `register()` still runs only when called.
+
+**What the adapter must not do:** hold model code; wrap a model function or class (a wrapper would break identity and add per-call cost, 4.6); copy an object; emit a warning (F-0126 A); read a data file other than through `model()`.
+
+### 9.4 Identity and equality rules: the route of every frozen name and path
+`tests/test_bwr_toy_adapter.py` checks every row.
+
+| Name or path (section 3) | Route after the split | Rule |
+|---|---|---|
+| `ToyBWR` | re-export from `toybwr.model` | `ssga.bwr_toy.ToyBWR is toybwr.ToyBWR` |
+| `kinf_two_mode`, `build_operator`, `dominance_estimate`, `power_iteration`, `solve_core` | re-export from `toybwr.model` | each `is` the `toybwr` object of the same name |
+| `_albedo_coeff` (private, on v0; V-09 checks it) | re-export from `toybwr.model` | `is toybwr.model._albedo_coeff` |
+| `core_data_path`, `data_sha256` | re-export | `is` the `toybwr` object |
+| `ToyBWRInputError` | re-export from `toybwr.checks` | `is toybwr.ToyBWRInputError`; subclass of `ValueError` |
+| `MODEL_VERSION`, `__version__` | re-export | `ssga.bwr_toy.MODEL_VERSION is toybwr.MODEL_VERSION`; `ssga.bwr_toy.__version__ is toybwr.__version__ is toybwr.MODEL_VERSION` |
+| `RELEASED_DATA_SHA256` | re-export | `is toybwr.RELEASED_DATA_SHA256` (one dict; nothing may change it at run time) |
+| `DATA_PATH` | the adapter's own | **not identical, by design.** `ssga.bwr_toy.DATA_PATH` keeps its frozen value (`ssga/data/bwr_toy_data.json`); `toybwr.DATA_PATH` is `toybwr/data/bwr_toy_data.json`. Equality rule: same base name, and the two files are byte-identical (9.2). |
+| `main` | the adapter's own | **not identical, by design.** `ssga.bwr_toy.main is not toybwr.main`. Same signature as v0, `(argv=None)`. Equality rule: for the same arguments both give byte-identical standard output, the same `model:` line and `error:` lines on standard error, and the same exit code (9.7). |
+| `model`, `_MODEL`, `_f_cost`, `_f_margin`, `make_problems`, `BWR_PROBLEMS`, `register` | GA glue, defined only in the adapter | unchanged behaviour (3.1, 3.11); `hasattr(toybwr, name)` is False for each; `_f_cost.__module__ == _f_margin.__module__ == "ssga.bwr_toy"` |
+| `Problem` | relative import in the adapter | `ssga.bwr_toy.Problem is ssga.problems.Problem` |
+| `json`, `os`, `np` | imports in the adapter | `ssga.bwr_toy.np is numpy`, and so on |
+| Attributes, methods and result keys of `ToyBWR` (3.2 to 3.4) | one class | identical by construction; nothing to route |
+| Default of `ToyBWR(path=...)` | one class, one default | `inspect.signature(ToyBWR).parameters["path"].default == toybwr.DATA_PATH`. This is the one frozen signature whose default string changes; the file it names is byte-identical to the old one (9.2), so no frozen user sees a change |
+| `ssga/data/bwr_toy_data.json`, `_560`, `_764` | guarded copies | byte-equal to `toybwr/data/` (9.2); `ToyBWR(path)` from either copy gives bit-identical results (M3.5) |
+| CLI `python -m ssga.bwr_toy` and its options (3.6) | adapter `main` → `toybwr.cli.main` | as `main` above (9.7) |
+| Exception type names in the CLI error line | `type(e).__name__` | unchanged: `ToyBWRInputError`, `OSError`, `ValueError`, … (9.7) |
+
+**Completeness rule.** Every top-level name of v0's `ssga/bwr_toy.py` exists in the adapter. I read them from the file: `json`, `os`, `np`, `Problem`, `DATA_PATH`, `kinf_two_mode`, `_albedo_coeff`, `build_operator`, `dominance_estimate`, `power_iteration`, `solve_core`, `ToyBWR`, `_MODEL`, `model`, `_f_cost`, `_f_margin`, `make_problems`, `BWR_PROBLEMS`, `register`, `main`. The adapter test lists them literally.
+
+Names that are not identical, and why: `DATA_PATH` (frozen value must stay `ssga/data`), `main` (frozen default `--data` must stay `ssga/data`). Every other model name is identical.
+
+### 9.5 Rebinding (monkeypatching) rule
+**Fact.** The methods of `ToyBWR` call the physics functions as globals of `toybwr/model.py` (for example `power_iteration` inside `haling_shape`, `critical_search`, `state_solve`, `evaluate_loading` and `__init__`). Rebinding a name on `ssga.bwr_toy`, for example `ssga.bwr_toy.power_iteration = wrapper`, changes only later lookups through `ssga.bwr_toy`; the model keeps calling `toybwr.model.power_iteration`. On v0 the same rebinding did reach the model.
+
+**Uses I checked.**
+- `tests/test_bwr_toy.py`, `tests/test_reference_ga.py`, `tests/test_ssga.py`: no rebinding of module names. They call functions through `b.`, and change settings on an instance (`m.ctl[...]`), which works through either name.
+- `benchmarks/run_bwr_benchmark.py`, `run_benchmark.py`, `run_reference_ga.py`, `analyze.py`: no rebinding; RBB only calls `register()`.
+- EXT-CPGA-001: the CPGA reads attributes, calls `evaluate_loading` and `kinf_hot`, and reads result keys. No rebinding is reported.
+- CALC-002 (workspace notebook): its worker rebinds `ssga.bwr_toy.power_iteration` and replaces `Ainv_hot` and `Ainv_cold` on an instance. Valid on v0 only (6.10).
+
+**Rule.**
+1. To change or instrument the model, patch where the name is defined: `toybwr.model.<name>`, a class attribute of `ToyBWR` (one class, so a patch there reaches both names), or an instance attribute.
+2. No test, notebook or tool may rebind a model name through `ssga.bwr_toy` and expect the model to see it. The adapter's docstring and the user guide (M4.8) say so.
+3. Instance attributes (`m.ctl`, `m.lim`, `m.Ainv_hot`, …) behave as before through either name.
+4. Shared module-level objects (`RELEASED_DATA_SHA256`) are not changed at run time.
+
+### 9.6 Pickling and processes
+- `ToyBWR.__module__` changes from `ssga.bwr_toy` to `toybwr.model`; `ToyBWRInputError.__module__` is `toybwr.checks`. Pickle records a class by module and qualified name. A `ToyBWR` pickled from 1.0.0 on names `toybwr.model.ToyBWR` and loads wherever `toybwr` is importable (wherever `ssga` is, in this repository). One pickled on v0 names `ssga.bwr_toy.ToyBWR` and still loads, because the adapter's attribute is the same class. So `toybwr.model` and `toybwr.checks` are stable module paths: a later rename must leave an alias.
+- `_f_cost` and `_f_margin` keep their module (`ssga.bwr_toy`) and names, so a `Problem` pickled by reference loads as today; loading imports `ssga.bwr_toy`, which builds the shared model at import, as today.
+- What crosses a process boundary in the code I read (3.11): RB passes names and numbers to its pool workers, and each worker finds the problem in its own `ssga.PROBLEMS`, filled by RBB's import-time `register()`; RRG passes `(seed, Namespace)` and builds its own model in the worker. Neither pickles a `ToyBWR` or a `Problem`. The D-0007 assignment expected `Problem` objects to be pickled; I did not find that in the code, and the rules above hold either way.
+- An exception raised in a worker is pickled back to the parent; `ToyBWRInputError(message)` loads in the parent as the same class, with its message.
+- M3.5 checks: RBB `run` with pool workers under the default start method and under `spawn`; RRG with two seeds and two workers; pickle round trips of a `ToyBWR` instance, of `BWR_PROBLEMS["BWR-cost"]` and of a `ToyBWRInputError`.
+
+### 9.7 Command lines
+| Command | What runs | Default `--data` |
+|---|---|---|
+| `python -m toybwr` | `toybwr/__main__.py` → `toybwr.cli.main()` | `toybwr.DATA_PATH` |
+| `python -m ssga.bwr_toy` | `ssga/bwr_toy.py` as `__main__` (it imports the `ssga` package and builds the shared model at import, as on v0) → `ssga.bwr_toy.main()` → `toybwr.cli.main(argv, default_data=ssga.bwr_toy.DATA_PATH)` | `ssga.bwr_toy.DATA_PATH` (frozen, 3.6) |
+
+Both run the same parser and the same code: the same options (3.6), the table on standard output byte-identical, `model: <identifier>` on standard error before the table, errors as `error: <ExceptionType>: <message>` on standard error, exit codes 0 and 2. The exception type in the error line is `type(e).__name__`, the class name without its module, so the move to `toybwr` does not change it. The two defaults are byte-identical files, so the two commands print the same table and identifier with no `--data` too. argparse's program name comes from `sys.argv[0]`, so the usage lines of `python -m ssga.bwr_toy` stay as today; `toybwr.cli.main` passes `prog="python -m toybwr"` when it runs for `toybwr`. Usage text is not frozen.
+
+The adapter test runs both commands with: `--random 5 --seed 0` and `--data` pointing at each file in each folder; with no `--data`; `--version`; `--reference`; and a missing `--data` file. Standard output must be byte-identical between the two commands and equal to the B0 CLI text where B0 has it; the `model:` line, the `error:` line and the exit code must be equal.
+
+### 9.8 Import-isolation test (AC-15)
+`toybwr` must not import `ssga`, directly or indirectly. Four checks; the first three are in `toybwr/tests/test_isolation.py`, so they travel with the model:
+1. **Fresh process.** A subprocess whose `PYTHONPATH` is the parent folder of `toybwr` (in this repository that folder also holds `ssga`, so `ssga` is importable, on purpose) runs: `import toybwr`; build `ToyBWR(core_data_path(n))` for 240, 560 and 764; `evaluate_patterns(decode(default_rng(0).random((2, n_cand))))` on each; `solve_core` on a small map; then prints every name in `sys.modules` that is `ssga` or starts with `ssga.`. Pass: none.
+2. **Command line.** `python -X importtime -m toybwr --version` and `python -X importtime -m toybwr --random 1 --seed 0` in fresh processes: exit code 0, and the import log on standard error names no module `ssga` or `ssga.*`.
+3. **Static scan.** Parse every `.py` file under `toybwr/` (tests included) with `ast`. Fail, naming the file and line, on: any `import ssga…` or `from ssga…`; any relative import whose level climbs above `toybwr`; any call of `importlib.import_module` or `__import__` with a string that starts with `ssga`; and any string literal containing `ssga` outside `toybwr/tests/conftest.py` and `toybwr/tests/test_isolation.py` (which name it to block it and to scan for it). The last rule also catches a path into `ssga/data/`.
+4. **Blocked run.** Every `toybwr` test runs with `ssga` unimportable (the `conftest.py` finder of 10.1), and `tests/test_toybwr_suite.py` runs that suite in its own process as part of `python -m pytest tests`.
+
+### 9.9 Riskiest assumption and its prototype (M3.5)
+**Riskiest assumption:** that moving the code and data changes no number and breaks no caller, through module identity, the default data path, the cached model, rebinding of module names, pickling in pool workers, or a drifting data copy (PLAN-MS-001 risk R8).
+
+M3.5 tests it on a `git archive` export of main in `build/prototypes/split/` (nothing written to the repository; F-0112 item 1), with the split of this section applied:
+- the three existing test files pass unchanged;
+- every B0 case (7.1) is **bit-identical** (`np.array_equal` on every array, identical CLI bytes) through `ssga.bwr_toy` and through `toybwr`, from both data folders. Bit-identity, not the lock tolerance, is the criterion, because the code moves without change;
+- the adapter, data-copy and isolation tests of 9.2, 9.4 and 9.8 pass;
+- both command lines give byte-identical output (9.7);
+- RBB `run` with pool workers (default start method and `spawn`), RRG with two seeds on two workers, and the CPGA branch's calls (from an export of claude/project-thread-iijlec) run unchanged, with short settings;
+- the pickle round trips of 9.6 work;
+- the `toybwr` tests pass with `ssga` not importable.
+
+### 9.10 If Pete picks another option
+**F-0125 (where the model lives, and its name).**
+- *Another name than `toybwr`:* the new name replaces `toybwr` in sections 2.1, 3, 5.2, 7, 9, 10 and 12. Nothing else changes; the identifier prefix `bwr-toy` stays (5.1).
+- *Option B (its own install file now):* add an install file that builds only the model package, so it can be installed with pip on its own. The import name, the package layout, the adapter, the identity rules, the data guard and the tests stay. The `conftest.py` path rule still serves a checkout without installation. A test checks that the install file's version equals `MODEL_VERSION`. The M4.10 component spec places the file and says how `requirements.txt` refers to it.
+- *Option C (its own repository now):* `toybwr` leaves this repository, and the GA repository depends on a pinned release of it. The adapter is unchanged, except that `toybwr` comes from the installed package. The data guard compares `ssga/data/` with the installed package's data files. The baselines, the adversarial set and the two generator scripts move with the model, and the GA-side lock reads the baseline from the installed package. Delivery becomes two pull requests, which changes the brief's delivery constraint (Pete's call). M3.5 and M4.10 grow, and I would revise this section.
+
+**F-0126 (the future of `ssga.bwr_toy`).**
+- *Option B (deprecate the model names):* the adapter keeps every name but warns (`DeprecationWarning`) on first use of a model name, through a module `__getattr__` (PEP 562) that returns the same objects, so the identity rules still hold. The GA glue moves to a new GA-side module (for example `ssga/bwr_problems.py`), and the adapter re-exports it. The reference GA, the CPGA, the benchmark scripts and the existing tests keep working but show warnings; B-2.3 still holds unless a test treats warnings as errors. The CPGA changes its imports before the removal version. The adapter test's "no warning" check (10.2) is replaced by a check that each warning names the replacement.
+- *Option C (`ssga.bwr_toy` stays the main documented name):* no code change; only the M4.8 documents change: the user guide documents `ssga.bwr_toy` first and `toybwr` for use outside the GA. The manual stays GA-agnostic and describes `toybwr` (B-11.3).
+
+## 10. Test suite outline (AC-5, AC-15)
 
 The Test Engineer owns the test plan; this is the structure the spec needs.
-- `tests/test_bwr_toy.py`, `tests/test_reference_ga.py`: unchanged, must pass.
-- New: `tests/test_bwr_toy_physics.py` (V-01 to V-09 at m ≤ 4, V-11, a fast V-13 and V-14), `tests/test_bwr_toy_cycle.py` (critical search, depletion, cycle length, thermal limit, SDM, symmetry, determinism), `tests/test_bwr_toy_errors.py` (every rule of section 4 with its message), `tests/test_bwr_toy_version.py` (section 5), `tests/test_bwr_toy_regression.py` (section 7), `tests/test_toybwr_alias.py` (section 9, if built).
-- Runtime: whole suite ≤ 5 minutes on one laptop core, target 3. Long checks (m = 8, adversarial search, timing) stay in the notebooks.
+
+### 10.1 Model side: `toybwr/tests/` (imports only `toybwr`)
+- `__init__.py`, and `conftest.py`, which:
+  1. puts the parent folder of the `toybwr` folder first on `sys.path`, so the tests find the package with no install file and from any working directory (the same pattern as the existing tests' `sys.path.insert`);
+  2. installs a `sys.meta_path` finder that raises `ModuleNotFoundError` for `ssga` and every `ssga.*` module, so the GA code cannot be imported during the model tests;
+  3. stops the run with `pytest.exit("toybwr tests must run in their own process (ssga is already imported): python -m pytest toybwr/tests")` if any `ssga` module is already in `sys.modules` when it loads, because a module already imported cannot be blocked.
+- `test_physics.py`: V-01 to V-09 at m ≤ 4, V-11, a fast V-13 (including the seam on a fast subset of the stored adversarial set) and V-14.
+- `test_cycle.py`: critical search, depletion, cycle length, thermal limit, SDM, symmetry, determinism.
+- `test_errors.py`: every rule of section 4 with its message.
+- `test_version.py`: section 5 through `toybwr`; `RELEASED_DATA_SHA256` matches the files in `toybwr/data/`; each released baseline file exists and its metadata names the version and decision (7.6).
+- `test_data_files.py`: every shipped file has a `label` for every fuel type (3.5, 3.10); shipped files pass every load rule (4.2).
+- `test_regression.py`: the model-side reader of 7.3.
+- `test_isolation.py`: checks 1 to 3 of 9.8.
+- `test_cli.py`: `python -m toybwr` options, errors and exit codes (3.6, 4.4).
+- `data/`: the baselines (7.6) and the adversarial set (6.6).
+- Run alone: `python -m pytest toybwr/tests`.
+
+### 10.2 GA side: `tests/`
+- Unchanged, and passing in every model version: `test_bwr_toy.py`, `test_reference_ga.py`, `test_ssga.py` (B-2.3).
+- `test_bwr_toy_regression.py` (M4.1): the GA-side reader of 7.3, through `ssga.bwr_toy`; valid before and after the split.
+- `test_bwr_toy_adapter.py` (M4.10): every row of 9.4, the completeness list, the `model()` rule (9.3), the command-line equivalence of 9.7, and, in a fresh process, that `import ssga.bwr_toy` and a use of each re-exported name raise no warning (F-0126 A).
+- `test_bwr_toy_data_copies.py` (M4.10): the guard of 9.2.
+- `test_toybwr_suite.py` (M4.10): runs `python -m pytest -q toybwr/tests` in a fresh subprocess from the repository root, asserts exit code 0, and shows the tail of its output on failure. This is how `python -m pytest tests` keeps running the whole suite (B-5.1).
+- Generator scripts, not collected by pytest: `make_bwr_regression_baseline.py` (7.3) and `make_bwr_adversarial_set.py` (6.6). They stay on the GA side because they must run unchanged on main, where only `ssga.bwr_toy` exists.
+- Integration (M4.9): the reference GA, the benchmark scripts and the CPGA usage of EXT-CPGA-001 (shim test), through `ssga.bwr_toy`.
+
+### 10.3 The regression design stays valid
+- B0 is generated once, on main, by a script that uses only names main has (7.3); the hardened branch keeps every one of those names in the adapter, so the same script still runs there.
+- The baseline files live in `toybwr/tests/data/` from M4.1 on and never move. The GA-side reader (M4.1) reads them before and after the split; the model-side reader (M4.10) reads the same files and shows the same numbers come from `toybwr` without the GA code.
+- The lock is in place before any product change (M4.1); M4.10 must pass it and, in its review, the bit-identity check of M3.5 (9.9).
+
+### 10.4 Runtime
+- Whole suite ≤ 5 minutes on one laptop core, target 3 (B-5.1). The model suite runs once, inside `test_toybwr_suite.py`; it is not also collected in the GA process.
+- The two lock readers each evaluate the cases of 7.1 once. From CALC-002's one-cycle medians I estimate a few seconds per reader (240 core, 21 loadings, six control variants, about 0.06 s each; 560 and 764, 11 loadings, about 0.3 s and 0.5 s), plus about 1 s per command-line subprocess. This is an estimate; the Test Engineer measures it.
+- Long checks (m = 8, the adversarial search, timing) stay in the notebooks.
+- Removed from v2: `tests/test_toybwr_alias.py` (there is no alias). v2's planned `tests/test_bwr_toy_physics.py`, `_cycle.py`, `_errors.py` and `_version.py` are now the model-side files of 10.1.
 
 ## 11. Performance evidence (AC-9)
 
-`build/calcs/CALC-004-timing-overhead.ipynb`: main before hardening and the hardened branch in two worktrees on the same machine; one BLAS thread (as the benchmark scripts set); `evaluate_patterns(decode(X))` for P ∈ {1, 10, 75, 100, 300} on each core; 7 repeats after one warm-up; median and spread. Also the check functions alone, and the decode step. Pass: P = 75 and P = 100, each core, hardened ≤ 1.10 × main; checks alone ≤ 2% of the evaluation. P = 1 and P = 10 are reported but are not the AC-9 measure (AC-9 speaks of a population).
+AC-9 has two parts (B-10.1 to B-10.8): a speed-up goal for the solve method (M3.3, sections 11.3 to 11.5), and a 10% budget for the other hardening work (CALC-004, section 11.2). Both are measured under the same rules (11.1). Section 11.6 gives the basis of every number in this section; root-cause review RCR-001 explains why v2 of this section had to be fixed three times.
 
-## 12. Documentation hooks and literature (AC-4, AC-7)
+### 11.1 Common timing rules (F-0060, F-0061, F-0120)
+**Scope.** These rules apply to every judged timing: CALC-004 (11.2), CALC-007 (11.3) and the timing calibration of rule 8. Each notebook's own entry points, populations and cycles are stated in its own subsection; nothing here sets them.
 
-- The Writer uses section 8 as the record of what the code does. Provenance per input follows RES-LIT-001 section 9, with F-0001 and F-0005 wording set by Pete's decisions and F-0002 wording as triaged.
-- The manual's Table 6 and Table 7 must match sections 3.1 and 3.4 (they omit `evaluate_loading`, `n_lim`, `E_states`, `E_target`, and the new items; F-0024).
-- Literature use in this spec: CMFD terminology [R18, R19, R20]; uncorrected coarse-mesh solves carry discretisation error and early simulators tuned it away [R28, R29] (I report it, section 6.7); power iteration rate and Chebyshev acceleration [R21, R22, R23, R24] (sections 6.6, 6.8); analytic one-group references [R33, R34] (section 6.4); IAEA 2D not applicable [R25 to R27]. I depart from no practice the review recommends. The review's suggestion to judge convergence on both eigenvalue and source shape is covered by V-12 without changing the code's stopping rule, which would change outputs.
+1. **One BLAS thread.** `OMP_NUM_THREADS`, `OPENBLAS_NUM_THREADS` and `MKL_NUM_THREADS` = 1, set in the environment of a fresh Python process before numpy is imported (as CALC-002 does with one subprocess per configuration). The process records the thread count OpenBLAS actually uses; a run with the wrong count is void. This matches how RRG and RBB run.
+2. **Warm-up and repeats.** For each configuration and each code version: one untimed warm-up, then timed repeats, each after `gc.collect()`, with `time.perf_counter` around the timed call only (model and `Layout` builds excluded; they are reported as setup cost). Repeats continue until **both** at least **7** repeats are done **and** the timed repeats add up to at least **10 s**. Short configurations therefore get more repeats (about 54 for the headline case). The judged number is the median. The report gives n, the median, the 25th and 75th percentiles, IQR / median, min, max and range / median.
+3. **Stability.** The stability statistic is IQR / median, with percentiles from `numpy.percentile` (default linear interpolation). The limit is **0.25**. A configuration whose statistic is above 0.25 for any version in a comparison is rerun once, for all versions, later in the same session, in fresh processes, under rule 2; the rerun's numbers are judged and both runs are reported. If it is still above 0.25, it is **flagged**: it goes to the Team Lead with both runs, the load averages and the call that depends on it, and the Team Lead decides (judge on the rerun's medians, rerun later, or leave that call open). A flagged configuration is never dropped silently, and no proceed or selection call that depends on it is made before that decision. The range (max − min) / median is reported for information and never judged. This replaces v2's rule on the range, which one slow repeat could trip (F-0120).
+4. **Idle machine.** No other notebook, test run or heavy job on the machine (PLAN-MS-001 timing rule). The notebook records `os.getloadavg()` before and after each configuration and the machine details (CPU, logical processors, OS, Python, numpy, scipy, BLAS build).
+5. **Same machine, same session, interleaved.** The versions compared run on the same machine in the same session. In M3 (CALC-007 and the calibration) each version is a `git archive` export in the workspace, because nothing is written to the repository and no worktree is made before M4.1 (F-0112 item 1). From M4.1 on (CALC-004), worktrees or exports may be used. For each configuration, one round runs v0 and then each candidate in turn, each in its own fresh process; rounds go configuration by configuration, so slow drift in machine speed affects every version alike.
+6. **Default-thread timings** (thread variables unset) are for information only and never judged (F-0061; CALC-002 Conclusions item 6 records stalls of 10 to 35 times the median in an earlier run). In CALC-007 they cover the one-cycle grid only, with 1 warm-up and 7 repeats, no minimum time and no stability rule. CALC-004 does not need them.
+7. **Wall times are not reproducible across machines.** Only ratios from one session on one machine are judged; iteration and solve counts are exact and must repeat.
+8. **Calibration before judging.** Before a notebook judges anything, it applies rules 2 and 3 to its own v0 runs and reports n, IQR / median and any flag for each configuration. Once, before M3.3 timing starts, the Engineer runs a calibration on v0 alone (F-0127): the default grid of 11.3 under these rules, plus a second pass of the headline case, to confirm that few configurations are flagged, that the budgets of 11.2 and 11.3 hold, and that the medians of the two headline passes agree within about 2 × the RSE of 11.6. If the calibration flags the headline case, or more than 3 of the 24 judged configurations of 11.3 (CALC-002 had 3 above 0.25), the Engineer reports to the Team Lead and to me before M3.3 timing starts.
+9. **CALC-002 stays a v0 record.** It is not rerun on the split code; its instrumentation reaches the model only on v0 (6.10, 9.5).
+
+### 11.2 CALC-004: the 10% budget for the other hardening work (B-10.8)
+`build/calcs/CALC-004-timing-overhead.ipynb`: main before hardening and the hardened branch, **with the same solve method on both sides** (the hardened branch with `_solve` set to `"cheb-v0"`), under 11.1.
+
+**Entry points (Team Lead's amended decision on F-0060, D-0007).** CALC-004 keeps its own entry point. The M3.3 rules on the one-cycle headline and on 8-cycle runs apply to M3.3 only. One `evaluate_patterns` call is one cycle by construction, and CALC-004 makes no 8-cycle runs.
+
+| Entry point | Cores | P | Judged |
+|---|---|---|---|
+| `m.evaluate_patterns(m.decode(X))`, X the first P rows of `default_rng(2026).random((300, n_cand))` (nested, as CALC-002) | 240, 560, 764 | 1, 10, 75, 100, 300 | P = 75 and 100: hardened median ≤ 1.10 × main median. P = 1, 10 and 300 are reported, not judged |
+| one-cycle `ssga.reference_ga.evaluate_population(lay, genomes, n_cycles=1)`, genomes as in 11.3 (the reference genome plus P − 1 random genomes from `default_rng(2026)`) | 240, 560, 764 | 75 | hardened median ≤ 1.10 × main median, so the GA path is covered |
+| the check functions alone, the decode step, and the F-0023 diagnostics if chosen | 240, 560, 764 | 75, 100 | checks alone ≤ 2% of the evaluation |
+
+On the hardened side the GA path goes through the adapter and `evaluate_patterns` is the one class's method; the adapter adds no per-call cost (4.6).
+
+**Budget (derived; 11.6).** Per side, rule 2 costs Σ [warm-up + max(7 × median, 10 s)]. With CALC-002's one-thread medians (P = 10, 100 and 300 estimated from its per-loading cost), the `evaluate_patterns` grid takes about 294 s and the three `evaluate_population` runs about 44 s: about 5.6 minutes per side, 11.3 minutes for both, plus a few seconds for the checks alone. That is within the 20-minute notebook budget.
+
+**Noise.** Under rules 2 and 3 a judged median's RSE is at most about 3.2% at the stability limit, so a hardened/main ratio's RSE is at most about 4.5% (11.6). A branch with no real slowdown then reads above 1.10 with a probability of about 1.3%. A ratio above 1.10 is rerun once (as under rule 3) before it counts as a fail.
+
+P = 1 and P = 10 are reported but are not the AC-9 measure.
+
+### 11.3 M3.3 measurement protocol (B-10.2, B-10.3)
+**Baseline.** CALC-002 v2 (`build/calcs/CALC-002-solver-cost-profile.ipynb`) is the baseline profile of v0: its configuration, call-site counts, iteration counts, time shares, setup cost and loading dominance ratios. Its absolute times are not judged: M3.3 reruns the v0 timings in the same session as the candidates (11.1 rule 5). Its recorded results support the one-cycle headline: the 8-cycle call makes 7.6 to 8.5 times the dense products of a one-cycle call, and its time agrees with that within 13% wherever the one-cycle run lasts at least 0.1 s (CALC-002 Conclusions item 1, sanity check 5). So the one-cycle time is a good proxy for the per-cycle cost.
+
+**Notebook.** `build/calcs/CALC-007-solver-candidates.ipynb`, template C13, on workspace exports of v0 with each candidate selectable through the private solver constant of the prototype seam (2.4, `build/prototypes/solver/`). It reuses CALC-002's worker design (a fresh process per configuration, instrumentation of the seam instead of the module-level `power_iteration`).
+
+**Headline measure.** Wall time of one call of `ssga.reference_ga.evaluate_population(lay, genomes, n_cycles=1)`, 240 core, P = 75, with genomes = the reference genome plus P − 1 random genomes from `default_rng(2026)` (as CALC-002, so that each population contains every smaller one). Speed-up = median(v0) / median(candidate).
+
+**Full grid (default run).**
+| Cycles | Cores | P | Protocol |
+|---|---|---|---|
+| 1 | 240, 560, 764 | 1, 16, 64, 75, 256 | judged: rules 1 to 5 of 11.1; default threads for information (rule 6) |
+| 8 | 240 | 1, 16, 64, 75, 256 | judged: rules 1 to 5 |
+| 8 | 560, 764 | 1, 16 | judged: rules 1 to 5 |
+| 8 | 560, 764 | 64, 75, 256 | **optional long-run cell, outside the default run** (F-0060 option 3); rules 1 to 5 when run |
+
+**Budget recheck (derived from CALC-002 v2 item 1, one thread; 11.6).**
+- One version, the 24 judged configurations under rule 2: Σ [warm-up + max(7 × median, 10 s)] = 423 s, about 7.1 minutes.
+- Default-thread information runs (rule 6): 15 one-cycle configurations × 8 runs ≈ 8 × 23.3 s = 187 s, about 3.1 minutes.
+- So about 10.2 minutes per version. A session with v0 and K candidates takes about 10.2 × (K + 1) minutes, which is about 10.2 × (1 + 1/K) per candidate: 20.4 minutes when one candidate is timed alone, 12.8 minutes when four share a session. Faster candidates take less.
+- Add one rerun for each configuration flagged under rule 3 (CALC-002 had 3 such configurations; each rerun costs 10 to 40 s per version) and one instrumented profile run per candidate (about the sum of the grid medians, 40 s).
+- So the budget of about 20 minutes per candidate holds. I recommend timing all candidates of a round in one session.
+- The long-run cell takes about 22 minutes per version (8 × the sum of CALC-002's six single instrumented runs, 166 s), so about 44 minutes for v0 and the selected candidate. It runs once, for the selected candidate, before the M3.3 report is final.
+
+**Reported for every candidate, core and P:**
+1. n, median, 25th and 75th percentiles, IQR / median, min, max and range / median of the wall time, one thread (judged); default threads (information only); any flag under 11.1 rule 3;
+2. speed-up versus v0 (ratio of medians), with both IQR bands;
+3. per-solve time and iterations per call site (8.9): mean and maximum, and the number of solves;
+4. one-time setup cost added to `ToyBWR(path)` (for example a float32 copy of A⁻¹ or a precomputed factor), median of 7 builds;
+5. accuracy against v0 under 7.5: largest |Δk| and bundle-power change on the regression and adversarial sets, and the class (N, S or outside);
+6. robustness: solves at cap, rod searches not converged, per core, on the adversarial set;
+7. rank agreement versus v0 (or the version the candidate would replace, if the hot worth version has merged by then): Kendall tau and top-10% overlap of the objectives of a seeded population, namely the reference GA fitness F of the P = 75 headline population over 8 cycles (240 core) and the BWR-cost and BWR-margin orderings of the 300 random loadings of 7.7 on each core.
+
+**Proceed rule (from D-0004 note 6; rule (b) made noise-aware in v3, F-0128).** A candidate may proceed to M4 only if:
+- (a) its speed-up (ratio of medians) is at least 1.3 on the headline case. F-0080 asks Pete whether a class N candidate with a smaller headline gain should still be adopted;
+- (b) it shows no clear slowdown on the 560 and 764 cores. At P = 75 (one cycle) a speed-up below 1.0, and in any other configuration with P ≥ 16 a speed-up below 0.95, counts as a slowdown when the two IQR bands do not overlap (the candidate's 25th percentile is above v0's 75th percentile). Below those values with overlapping bands, the configuration is unresolved: it is rerun once as under 11.1 rule 3, and if it is still unresolved it goes to the Team Lead for a decision;
+- (c) it is class N or class S (7.5);
+- (d) it is robust on the adversarial set (item 6 above: no cap hits, no lost rod-search convergence).
+
+Why (b) changed: on CALC-002's numbers, the 560 core at P = 64 (one cycle) has IQR / median 20.8% and gets n = 8 under rule 2. Its median's RSE is then about 6.8% and a speed-up's about 9.7% (11.6), so a candidate with no real effect there would read below 0.95 about 30% of the time. v2's rule on bare medians would have rejected sound candidates on noise. Rule (a) stays on medians: at the headline, n ≈ 54 and the speed-up's RSE is about 3.7% at CALC-002's dispersion (4.5% at the limit), well below the gap between 1.3 and 1.0.
+
+### 11.4 The M3.3 candidate set (RES-LIT-002 §1.5)
+All four keep the coarse-mesh finite-difference discretisation and the shared dense A⁻¹, so all are expected to be class N or S. Expected speed-ups are RES-LIT-002's estimates on a square test core (graded Weak there); M3.3 measures them in the real code.
+
+| Id | Candidate | What it changes behind `_solve` | Expected (RES-LIT-002) | Riskiest assumption (what M3.3 tests) |
+|---|---|---|---|---|
+| C1 (baseline) | Current Chebyshev power iteration with warm starts everywhere | adds warm starts from the same loading where today's solves start flat: state 0 ARO from the last Haling flux; cold SDM solves from the uniform cold flux (the importance solve) and the second stuck solve from the first | 1.2 to 1.3x per solve where warm starts are not yet used. v3 note: per evaluation the gain is small. In CALC-002 item 3 (240 core, P = 75, one cycle) the flat-start solves (the first Haling solve, the state-0 ARO solve and the two SDM solves) take about 5% of the time (SDM 2.8%; the other two about 1% each, estimated from their share of calls and iterations), so C1 alone gives at most about 1.05x on the headline case (derived). It stays in the set as the warm-start base of every other candidate | that warm starts at these sites cut iterations without moving outputs beyond class N |
+| C1a | Chebyshev with an adaptive **per-loading** bound | each row gets its own β_p from an estimate of that loading's DR (for example a Hageman–Young adaptive procedure [R23], or the ratio of successive flux-change norms in a few plain steps), with β_p ≤ the model's β as a cap and the model's β as the fallback when the estimate is not settled. The Chebyshev weights become per row | 1.0x on the 240 core; about 1.5 to 2.3x per solve on 560 and 764 | that the per-loading estimate never falls below a loading's true DR by enough to slow or spoil convergence (RES-LIT-002 C1a risk; R23) |
+| C1b | float32 batched products with a float64 final step | the iteration runs in float32 with a float32 copy of A⁻¹ made at build; then float64 steps (at least one product and the k-eff estimate of 8.8 in float64, continued until the float64 stopping test holds) | 1.6 to 2.1x per solve | that the float64 polish brings k and φ back within class N (RES-LIT-002 reports 0.03 to 0.05 pcm in k before polishing); no reactor-physics source, the review's own measurement |
+| C4 | Batched Lanczos (or LOBPCG) on the symmetrised operator S_p = K^½ A⁻¹ K^½ | builds a Krylov basis per row from products with the shared A⁻¹, with full re-orthogonalisation; start vector K^½φ0 (warm) or K^½·1; deterministic; stopping on each row's own residual; φ = K^−½ y rescaled to mean 1 | 0.5x (240) to 1.9x (764) per solve versus today's bound; about 1x versus C1a | that orthogonalisation and Python overhead at n = 60 do not cancel the gain, and that a warm start helps (single-vector Lanczos used warm starts poorly in RES-LIT-002; LOBPCG [R44] untested) |
+
+Combinations of set members count as candidates of the set (for example C1a with C1b, which RES-LIT-002 suggests could give about 1.6x on the 240 core and 3 to 5x on the 764 core). Every candidate, including C1, uses warm starts wherever C1 adds them, so that the comparison isolates the method.
+
+Ruled out of the set, following RES-LIT-002 §1.4 and §1.5: dense eigensolvers (3 to 16x slower; kept as test oracles), Wielandt and Rayleigh-quotient iteration (3 to 5x slower and lose the shared operator), sparse solves (no gain at n ≤ 191), nodal and CMFD-nodal methods (slower per solve at the same mesh, lose the shared operator, and outside decision #9). Cutting the number of solves per evaluation (fewer Haling iterations, fewer rod-search steps) is not a solve method; it changes the model's algorithm and its numbers, so it is not in M3.3 and would need its own proposal. QA-CIT-002 found citation slips in RES-LIT-002 Part 1 (F-0050, F-0051) that do not change the shortlist.
+
+### 11.5 Selection rule
+I do not choose the method in this specification. M3.3 selects it by this rule:
+1. Keep only candidates that pass the proceed rule (11.3), subject to Pete's answer on F-0080. A candidate whose pass or fail depends on a flagged (11.1 rule 3) or unresolved (11.3 (b)) configuration waits for the Team Lead's decision on it.
+2. Among those, pick the highest headline speed-up.
+3. If two are within 5% of each other on the headline case (about one standard error of the speed-up, 11.6, so the measurement does not tell them apart), prefer class N over class S; then the higher geometric-mean speed-up over the 560 and 764 cores at P = 75 (one cycle); then the simpler code (fewer lines behind the seam, fewer new parameters).
+4. If no candidate passes, the model keeps the v0 method and the M3.3 report says so, with the timings (B-10.3).
+5. The Engineer writes the selection and the evidence in the CALC-007 Conclusions; the Team Lead approves; a class S selection goes into the version sequence as step 3 (5.6), a class N selection as step 1a.
+
+### 11.6 Basis of every number in this section (new in v3)
+Each number is **measured** (read from a recorded notebook output, cell named), **derived** (computed from measured numbers by a stated formula), **customer** (set in the behaviour layer by Pete) or **chosen** (a team choice, with its reason). RCR-001 checks the v2 numbers the same way.
+
+| Number | Where | Basis | Source and reason |
+|---|---|---|---|
+| 1 BLAS thread | 11.1 rule 1 | chosen | F-0061 decision; CALC-002 Conclusions item 6: default threads help only for large products and stalled in an earlier run |
+| 1 warm-up | rule 2 | chosen | keeps first-call costs out of the timed repeats (CALC-002 Method step 2) |
+| at least 7 repeats | rule 2 | chosen (D-0004 minimum, kept) | binds only where the median exceeds 10/7 = 1.43 s; in CALC-002 those configurations have IQR / median ≤ 9.2%, so their median's RSE is ≤ 3.2% (derived) |
+| at least 10 s timed in all | rule 2 | derived, then rounded up | for RSE ≤ 3.5% at the stability limit: n ≥ (0.93 × 0.25 / 0.035)² ≈ 44; at the headline median of 0.188 s (CALC-002 item 1) that is 8.3 s; I set 10 s, giving n = 54 at the headline |
+| RSE target 3.5% per median | rule 2 | chosen | a speed-up's RSE is then about √2 × 3.5% ≈ 5%, so a measured headline carries a two-standard-error band of about ±10%, small against the gap between the 1.3 bar and no gain |
+| factor 0.93 in RSE ≈ 0.93 × (IQR / median) / √n | 1.3, rule 2 | derived | the median of n normal samples has standard error 1.2533 σ / √n, and σ ≈ IQR / 1.349; 1.2533 / 1.349 = 0.93. Timing samples are skewed by slow repeats, so this is an approximation; the calibration of rule 8 checks it |
+| stability limit 0.25 on IQR / median | rule 3 | derived from data | CALC-002 item 1, one thread, 24 fully timed configurations: 21 have IQR / median from 1.1% to 22.5% (median of all 24: 9.8%); the other three are 45.0% (240 core, 8 cycles, P = 1), 54.3% (560, 1 cycle, P = 1) and 65.7% (240, 8 cycles, P = 16). 0.25 lies in the gap, above the largest regular value with a margin of 2.5 points and well below the outliers. The headline case (20.9%) is judged |
+| one rerun | rule 3 | chosen | as v2; a second failure goes to the Team Lead rather than to more automatic reruns |
+| more than 3 of 24 flagged triggers a report | rule 8 | chosen | equals the count above 0.25 in CALC-002 |
+| stalls of 10 to 35 times the median | rule 6 | measured in an earlier run, recorded only in words | CALC-002 Conclusions item 6 and its limitation cell; not in its tables. v2 quoted "about 80 times (119 s against 1.51 s)" from F-0061, which I cannot trace to CALC-002 v2 |
+| P = 1, 10, 75, 100, 300 | 11.2 | customer (75, 100: B-10.8) and chosen (1, 10, 300 show the trend) | — |
+| 1.10 | 11.2 | customer | B-10.8 ("about 10%") |
+| 2% for the checks alone | 11.2 | chosen | a fifth of the 10% budget, leaving the rest for the version stamp and diagnostics; CALC-004 measures it |
+| CALC-004 budget about 11.3 minutes | 11.2 | derived | Σ [warm-up + max(7m, 10 s)] over the grid, from CALC-002 one-thread medians; P = 10, 100 and 300 estimated from CALC-002's cost per loading (about 2.1 to 2.5, 17 to 20 and 35 to 38 ms per loading at P ≥ 64 on the 240, 560 and 764 cores) |
+| probability about 1.3% of a false fail at 1.10 | 11.2 | derived | ratio RSE at the limit, √2 × 0.93 × 0.25 / √54 = 4.5%; 0.10 / 0.045 = 2.2 standard errors |
+| headline: 240 core, P = 75, one cycle | 11.3 | customer (B-10.2) and chosen (one cycle) | one cycle is a good proxy (next row) |
+| 7.6 to 8.5 (dense products, 8 versus 1 cycle); within 13% | 11.3 | measured | CALC-002 item 2 table (products 23264/3008 … 67022/7912) and sanity check 5 (time ratio over product ratio 0.87 to 1.08) |
+| `default_rng(2026)`, nested populations | 11.2, 11.3 | chosen | same as CALC-002's configuration cell, so populations match the baseline profile |
+| P = 1, 16, 64, 75, 256; 1 and 8 cycles | 11.3 | customer (B-10.2) and chosen (CALC-002's grid) | — |
+| 8-cycle coverage and the long-run cell | 11.3 | chosen | Team Lead's decision on F-0060 (options 1 and 3) |
+| about 20 minutes per candidate | 11.3 | chosen budget, checked by derivation | 20.4 minutes for one candidate alone, 12.8 with four sharing a session (CALC-002 item 1 medians) |
+| long-run cell about 22 minutes per version | 11.3 | derived | 8 × (9.70 + 10.63 + 34.35 + 20.19 + 22.11 + 68.89 s), CALC-002 item 1 single instrumented runs |
+| 1.3 on the headline | 11.3 (a) | chosen | D-0004 note 6; subject to Pete's answer on F-0080 |
+| 1.0 at P = 75 and 0.95 at P ≥ 16 on 560 and 764 | 11.3 (b) | chosen | D-0004 note 6 |
+| IQR-band condition on rule (b) | 11.3 (b) | chosen, reason derived | 560 core, P = 64, one cycle: IQR / median 20.8% (CALC-002 item 1), n = 8, ratio RSE 9.7%, false slowdown about 30% without it (F-0128) |
+| expected speed-ups of the candidates | 11.4 | literature estimate | RES-LIT-002 §1.5 (graded Weak); not from CALC-002 |
+| C1 at most about 1.05x per evaluation | 11.4 | derived (estimate) | CALC-002 item 3 at the headline: SDM 2.8% of time; first Haling solve ≈ 34.2% × 37 / (20.3 × 60) ≈ 1.0%; state-0 ARO ≈ 13.4% × 37 / (33.3 × 15) ≈ 1.0% (iterations of a flat start taken as the site's maximum, item 2); 1 / (1 − 0.048) ≈ 1.05 |
+| 5% tie window | 11.5 step 3 | chosen | about 1.1 standard errors of the headline speed-up at the stability limit, so two candidates within 5% are not told apart by the measurement |
+| setup cost from the median of 7 builds | 11.3 item 4 | chosen | CALC-002 item 3: builds take 3 to 26 ms, under 1% of a P = 75 evaluation, so 7 repeats suffice |
+
+## 12. Documentation hooks and literature (AC-4, AC-7, AC-11 to AC-14)
+
+- The Writer uses section 8 as the record of what the code does, for the model version the manual describes (B-11.2). Provenance per input follows RES-LIT-001 section 9, with F-0001 and F-0005 wording set by decisions #3 and #5 and F-0002 wording as triaged.
+- **AC-12 diffusion-parameter appendix (B-11.5, decision #6):** source text RES-LIT-001 section 3 and F-0002: the one-group values of 8.3 (D, Σa, L² = 100 and 70.5 cm², α = 0.85, γ = 0.040541) against two-group BWR assembly constants (R15: D1 about 1.39 to 1.45 cm, D2 about 0.37 to 0.39 cm), the plausibility reasoning (hot L² plausible for a voided BWR, cold somewhat high), modern codes' explicit reflectors (R16, R17), and the toy-problem caveat. Glossary: diffusion area, migration area, albedo.
+- **AC-13 CPR-equivalent note (B-11.6, decision #5):** source RES-LIT-002 section 3 as corrected by QA-CIT-002 (F-0053), numbers from CALC-005 (F-0040). It gives the definitions (critical power, CPR, OLMCPR, SLMCPR, MFLCPR), the sources' values with their source type (R30 NRC training manual; R47 to R49 docketed vendor licensing documents, Moderate grade), the formula P_lim = P_peak / MFLCPR, the result (about 8.5 MWt, range about 7.4 to 9.8; allowance about 1.8 against the model's 1.96), the stated assumptions, and that 9.0 MWt stays.
+- **AC-14 research rationale (B-11.7, decision #10).** The manual records:
+  1. *Hot worth:* 0.22 and its range; the six R8/R9 lattices (five designs), codes and conditions; the linear interpolation to 45% void and the curvature check; the BOL-with-gadolinia caveat (R46 trend); how the model applies the worth (8.5); and that the cold worth stays 0.16 with its R8 basis. Sources: RES-LIT-002 §2, QA-CIT-002 §2, CALC-005.
+  2. *Solver-method choice:* why nodal and CMFD methods were not adopted (they change the discretisation, move k by hundreds of pcm on GA-like loadings, lose the shared operator, and are not faster at the same mesh: RES-LIT-002 §1.2, §1.4 C6 and C7, §4); which candidates were timed (11.4) and how (11.1, 11.3); the measured speed-up; the decision #9 allowance (20 pcm, 0.5%) and which class the adopted method fell in; and the coarse-mesh error the method does not change (6.7). Sources: CALC-007, CALC-002, RES-LIT-002 §1.
+  3. *CPR back-calculation:* as the AC-13 note, with the reason 9.0 MWt stays (decision #5).
+- **Solve-method naming:** after M3.3 the manual names the method in use (B-7.4). If it is still a power iteration with Chebyshev acceleration, the F-0003 wording stands unchanged; F-0024 item 6 follows the M3.3 choice.
+- The manual's Table 6 and Table 7 must match sections 3.1 and 3.4 (they omit `evaluate_loading`, `n_lim`, `E_states`, `E_target`, and the new items; F-0024). From M4.10 they list the names as `toybwr` names.
+- **The package split (AC-15, B-11.3, B-12.8; F-0126 option A).**
+  - The manual (`docs/bwr-toy/manual/`) describes the model as the package `toybwr`: how to import it, the data files in `toybwr/data/`, `python -m toybwr`, `core_data_path`, the version identifier and the errors. It stays GA-agnostic and does not name `ssga`. It stays where it is; moving it into the package belongs to F-0125 options B or C, not to this spec.
+  - The user guide for GA developers (B-11.1) has a short part "From GA code": `ssga.bwr_toy` is the GA's way in and gives the same objects; the two ready-made problems, `register` and `model()` live there; the old `ssga/data/` paths work and hold the same files; and the rebinding rule of 9.5 (patch `toybwr.model`, not `ssga.bwr_toy`).
+  - `README.md` (M4.8): the Contents table gains a `toybwr/` row ("the toy BWR core model, separate from the GA code"), and the `ssga/` row says the BWR problems reach the model through `ssga.bwr_toy`; Quick Start gains `python -m pytest toybwr/tests` and `python -m toybwr --reference`.
+  - The v2 alias text (an optional `toybwr` that imports `ssga`) is dropped everywhere.
+  - Docstrings: `toybwr/model.py` keeps today's module docstring, minus its harness paragraph (the `evaluate` triple), which moves to the adapter's docstring with the GA glue.
+- Literature use in this spec: CMFD terminology [R18, R19, R20]; uncorrected coarse-mesh solves carry discretisation error and early simulators tuned it away [R28, R29] (I report it, section 6.7); power iteration rate and Chebyshev acceleration [R21, R22, R23, R24] (sections 6.6, 6.8, 8.8, 11.4); analytic one-group references [R33, R34] (section 6.4); IAEA 2D not applicable [R25 to R27]; coarse-mesh error on GA-like loadings and why discretisation changes fall outside decision #9 [RES-LIT-002 §1.2; R20, R40, R41, R42] (sections 7.5, 11.4); the candidate shortlist and the methods ruled out [RES-LIT-002 §1.4, §1.5; R21, R23, R36 to R39, R43 to R45] (section 11.4); hot worth [R8, R9, R46; RES-LIT-002 §2] (section 8.5); CPR note [R30, R47 to R49; RES-LIT-002 §3] (section 8.7).
+- Departures and choices against the review: (1) I allow only a per-loading adaptive Chebyshev bound, not the population-based bound RES-LIT-002 C1a also mentions, because it would add batch dependence (F-0021; section 2.3). (2) C1b has no reactor-physics source (the review says so); I keep it because the review measured it and M3.3 will measure it again. (3) The review's suggestion to judge convergence on both eigenvalue and source shape [RES-LIT-001 §7.2] is covered by V-12 and by the class checks, without changing the v0 stopping rule, which would change outputs. I adopt no direction the review flags as unpromising.
 
 ## 13. Proposed glossary entries
 For the Writer's `docs/glossary.md`, in addition to RES-LIT-001 section 11:
@@ -544,6 +1187,26 @@ For the Writer's `docs/glossary.md`, in addition to RES-LIT-001 section 11:
 - **Data hash:** a fingerprint of a data file's values; any value change gives a different hash.
 - **Diffusion area (L²):** D/Σa in one-group theory (the code calls it migration area).
 - **Peak bundle power ratio (PBPR):** peak bundle power over the cycle divided by the 9.0 MWt surrogate limit.
+- **pcm:** 10⁻⁵ in k-eff.
+- **Solve method:** the algorithm that finds k-eff and the flux of the coarse-mesh problem; changing it does not change the problem being solved.
+- **Accuracy class N / class S:** the two kinds of admissible solver change: N moves no output beyond the regression limits; S moves k-eff by at most 20 pcm and bundle power by at most 0.5% and gets its own model version.
+- **Before/after report:** the comparison of old and new outputs that Pete receives for each approved change.
+- **Speed-up:** old median time divided by new median time for the same population on the same machine.
+- **Headline case:** the 240-assembly core, 75 loadings, one cycle of the reference GA's evaluation; the case that decides the speed-up.
+- **BLAS thread count:** how many processor threads the linear-algebra library uses per matrix product; fixed at one for judged timings.
+- **Batch dependence:** a loading's results changing with the other loadings evaluated alongside it.
+- **Adversarial set:** a stored set of deliberately difficult loadings used to test solver robustness.
+- **Hot / cold blade worth:** the drop in k-inf of an assembly next to a fully inserted control blade, at operating conditions (about 45% void) or at shutdown.
+- **Kendall tau, top-10% overlap:** two measures of how well two rankings of the same designs agree.
+- **`toybwr`:** the Python package that holds the toy BWR model, its data files and its tests, separate from the GA code.
+- **Adapter (compatibility layer):** the module `ssga.bwr_toy`, through which GA code reaches the same model objects under their old names.
+- **GA glue:** the parts that exist only for the GA harness (the BWR-cost and BWR-margin problems, `register`, the shared model); they stay with the GA code.
+- **Import isolation:** the rule, checked by a test, that the model package never loads any GA code.
+- **Guarded copy:** a file kept in two places, with a test that fails if the two ever differ by one byte.
+- **Interquartile range (IQR):** the spread of the middle half of a set of timings (75th minus 25th percentile); one slow run does not change it much.
+- **Stability limit:** the largest IQR / median a timing may have and still be judged (0.25).
+- **Relative standard error of a median:** how much a measured median is expected to move from one rerun to the next, as a fraction of it.
+- Also RES-LIT-002 section 7 (Chebyshev acceleration, Wielandt shift, Krylov eigensolver, nodal method, critical power, CPR/MCPR/OLMCPR/SLMCPR, MFLCPR, peaking allowance) and QA-CIT-002 section 8 (docketed vendor licensing document, design margin target).
 
 ## 14. Findings raised and open items
 | ID | Type | Owner | Severity | Subject |
@@ -553,25 +1216,39 @@ For the Writer's `docs/glossary.md`, in addition to RES-LIT-001 section 11:
 | F-0022 | spec-gap-behaviour | customer | minor | what a single 1D loading does |
 | F-0023 | spec-gap-behaviour | customer | minor | silent non-convergence of solves and rod search |
 | F-0024 | docs-gap | team | minor | code and manual wording that does not match the code or the literature |
-| F-0025 | spec-gap-technical | team | major | CPGA and other interfaces not visible from the repository files given (OI-1 to OI-4) |
+| F-0025 | spec-gap-technical | team | major | CPGA and other interfaces not visible from the repository files given (OI-1 to OI-4). **Closed in v2** (section 3.9) |
+| F-0080 | spec-gap-behaviour | customer | minor | whether a faster method with a small headline speed-up (below the 1.3x proceed rule) is adopted |
+| F-0081 | requirement-mismatch | customer | minor | brief v3 constraint line on blade worth. **Closed** (brief v5 carries the decision #3 wording) |
+| F-0082 | calc-notebook | team | minor | the provisional class S limits for derived outputs (7.5) need a notebook before M3.3 judges a class S candidate |
+| F-0125 | spec-gap-behaviour | customer | minor | where the separate model lives and its name (raised by the Team Lead; v3 plans on option A) |
+| F-0126 | spec-gap-behaviour | customer | minor | the future of `ssga.bwr_toy` (raised by the Team Lead; v3 plans on option A) |
+| F-0127 | calc-notebook | team | minor | a timing calibration on v0 to confirm the 11.1 stability limit, the repeat rule and the budgets before M3.3 and CALC-004 judge anything (11.1 rule 8) |
+| F-0128 | design-concern | team | minor | proceed rule (b) of 11.3 on bare medians would reject sound candidates on timing noise; v3 adds an IQR-band condition for the Team Lead to accept |
+
+F-0060, F-0112 and F-0120: resolved in v3 (sections 6.4, 6.6, 7.3, 7.6, 11.1 to 11.3, 11.6); status fixed-pending-confirmation (Engineer confirms F-0060 and F-0120, Planner confirms F-0112). F-0061 closed. F-0020: V-05 now points at the BM-07-2D values in CALC-001; it closes when those values are reproduced there. I found no further choice that only Pete can make: the data-file copies, the location of the tests, the `model()` cache and the command-line defaults are team choices that change no behaviour Pete owns.
 
 ## 15. Traceability to the brief
 | Brief item | Sections |
 |---|---|
-| AC-1 | 2.2, 7, 8 |
-| AC-2 | 2.3, 3, 4.1, 9 |
+| AC-1 | 2.2, 2.4, 5.5, 5.6, 7, 8, 9.9 |
+| AC-2 | 2.3, 2.4, 3, 4.1, 4.7, 9 |
 | AC-3 | 6 |
 | AC-4 | 8, 12 |
 | AC-5 | 7, 10 |
 | AC-6 | 4 |
 | AC-7 | 3, 12 |
 | AC-8 | 13 |
-| AC-9 | 2.2, 4.6, 11 |
+| AC-9 | 2.2, 2.4, 4.6, 7.5, 8.8, 8.9, 11 (11.6 basis) |
 | AC-10 | 5 |
+| AC-11 | 3.5, 5.6, 8.5, 12 |
+| AC-12 | 8.3, 12 |
+| AC-13 | 8.7, 12 |
+| AC-14 | 12 |
+| AC-15 | 2.1, 2.3, 3, 4.1, 5.2, 5.6, 7.3, 9, 10, 12 |
 | UC-001 | 3.3, 3.4, 4.3, 6.9 |
-| UC-002 | 3.6, 4.4, 5.2 |
+| UC-002 | 3.6, 4.4, 5.2, 9.7 |
 | UC-003 | 3.1 (`core_data_path`), 3.5, 4.3 |
-| UC-004 | 5, 7, 10 |
+| UC-004 | 5, 7, 9.8, 10 |
 | UC-005 | 3.4, 8 |
 | UC-006 | 8, 12 |
-| Q1 | 9 |
+| Q1 (answered, decision #11) | 9 |
