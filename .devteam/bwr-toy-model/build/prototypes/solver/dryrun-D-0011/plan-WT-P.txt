@@ -1,0 +1,9 @@
+planned length of WT-P (v6 numbers): 242 s; no v6 planned time for 240/P1/1cyc v0 / pl-cheb-v0, 560/P1/1cyc v0 / pl-cheb-v0, 764/P1/1cyc v0 / pl-cheb-v0
+      config  comparisons  k  n_s  planned s  judged rule
+------------  -----------  -  ---  ---------  -----------
+240/P75/1cyc          0,1  4   65       86.0   11.7, 1.05
+560/P75/1cyc            0  1    -       24.5            -
+764/P75/1cyc            0  1    -       45.3            -
+ 240/P1/1cyc            0  1    -          -            -
+ 560/P1/1cyc            0  1    -          -            -
+ 764/P1/1cyc            0  1    -          -            -

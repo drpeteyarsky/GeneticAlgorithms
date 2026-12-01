@@ -105,6 +105,8 @@ Team: standard — roster in 02-plan/team.md
 
 ## 5. Customer decisions open with Pete, and what waits for each
 
+> **Note (Team Lead, D-0012; F-0212).** D-0011 and D-0012 supersede parts of this section and of section 2. The start of WT-2 no longer waits for Decision 1; only the M3.3 selection does. Decision 3 is withdrawn: a class S verdict is final only when all five `class_check.py` modes agree (SPEC-TECH-001 v6.1, 7.5), and T-M3.4-3, T-M3.4-5, T-M3.3-11 and T-M3.6-9 do not wait for Pete. The M3.3 candidates timed and judged are C1, C1b and C4 (C1a and C1a+C1b are not admissible, F-0193), on the lean exports of D-0012. A full revision of this file comes at T-M3-2.
+
 Only the steps listed wait. All other work continues (D-0009).
 
 | Decision | Findings | Waits for the answer | Continues meanwhile |

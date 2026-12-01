@@ -3,10 +3,10 @@ id: RCR-002
 type: review
 author_role: qa-reviewer
 milestone: M3
-version: 2
+version: 3
 status: in-review
 owner: team
-inputs: [RCR-001, QA-RERUN-CALC-005, RES-LIT-002 (v3), CALC-005 (v2), CALC-011 (v1), SPEC-TECH-001 (v4, section 11), F-0101, F-0145, F-0146, F-0154, F-0156, F-0157, "v2 addendum: SPEC-TECH-001 (v5.1, section 11), QA-RERUN-CALC-011, F-0161, F-0177, F-0179, F-0180, F-0181"]
+inputs: [RCR-001, QA-RERUN-CALC-005, RES-LIT-002 (v3), CALC-005 (v2), CALC-011 (v1), SPEC-TECH-001 (v4, section 11), F-0101, F-0145, F-0146, F-0154, F-0156, F-0157, "v2 addendum: SPEC-TECH-001 (v5.1, section 11), QA-RERUN-CALC-011, F-0161, F-0177, F-0179, F-0180, F-0181", "v3 addendum: SPEC-TECH-001 (v6, section 11), F-0164, F-0186, F-0187, F-0189, F-0190, F-0199, F-0204, F-0205"]
 visible_to: [team-lead, architect, engineer, test-engineer, qa-reviewer, planner, researcher]
 ---
 
@@ -148,3 +148,30 @@ One related item from the same dispatch: I reopened F-0164 in D-0010. Part of th
 ### 7.5 Proposed glossary entries
 - **Sampling unit:** the smallest part of a timing design that is repeated independently. Its scatter sets how precise the judged number is. Here it is one series in a fresh pair of worker processes.
 - **Error model:** the stated sources of scatter in a measured number, and how each one shrinks as the design repeats things. It is checked against independent repeats before it judges anything (process change D).
+
+## 8. Addendum 2 (version 3, dispatch D-0011, 2026-12-01): seven more timing findings
+Seven more timing findings have landed: F-0186, F-0187, F-0189, F-0190, F-0199, F-0204 and F-0205. I map each to causes A to E. I did reading only, against SPEC-TECH-001 v6 section 11 and the findings themselves, with their rulings. I ran nothing. **All seven fit an existing cause, so I name no new cause.** The verdict stays **pass with fixes**. I raise no new finding here (F-0213 comes from my F-0164 check, not from this mapping).
+
+**Term used here.**
+- *Rule set:* all the rules, rulings and schedule items that together decide how one judged configuration is timed and judged: SPEC-TECH-001 11.1, 11.3, 11.6.1 and 11.7, the Team Lead's rulings, and the timing worker that carries them out.
+
+### 8.1 Mapping
+
+| Finding | What it is | Cause | Process change |
+|---|---|---|---|
+| F-0186 | The timing worker always starts and warms up R first. Rule 2 still said "R first", and rule 2c asks for alternation. | **E.** Two rules of one set contradicted each other, and the tool that runs them carried out only one. Nobody ran the set through the worker. | **Process change E, with the Team Lead's extension:** the Engineer dry-runs the whole rule set through the worker before WT-2 opens. This catches F-0186 directly. |
+| F-0187 | An export-path offset at 560 / P = 16 (−0.147, SE 0.025), which repeats over three sessions. | **D.** The judged design runs R and C from different folders, but S1 and S2 never varied the path. S3 varied it, as process change D asks, and found the offset before any candidate was judged. So D worked here. v6's export slots make the judged design vary path the same way the calibration did. | **Process change D, as it stands.** |
+| F-0189 | Splitting WT-2 by candidate (a D-0010 ruling) did not fit rule 2c's interleaving or rule 5's "same session". | **E.** A ruling changed one part of the rule set, the schedule, without a check against the rules it touches. | **Process change E, with one clarification:** the dry run is repeated whenever a ruling changes any rule or the window plan, and its output lists, per window, the versions, the series order and the planned time. |
+| F-0190 | "Upper 90% bound" in the pre-stated D-0010 rule had two readings, which gave two different case verdicts. | **C.** A decision rule was stated in words, not as a formula, exactly as "+/- 40%" was in F-0146. | **Process change C, with the Team Lead's clarification:** a pre-stated decision rule names its statistic exactly (which percentile, one- or two-sided), as a formula or code, before the data. This applies to rules in dispatch notes as well as in the spec. |
+| F-0199 | The k ≥ 3 floor (the F-0181 fix) roughly tripled the cost of the optional long-run cell. | **E.** The floor was checked for the default grid, not for every configuration it reaches. The Architect found the gap while writing v6, so E's dry run caught it, but only after the ruling. | **Process change E, with one clarification:** "every judged configuration" includes optional and conditional cells, and the dry run states the time of each. |
+| F-0204 | The rule for configurations CALC-011 did not measure leaves out CALC-014 from its scope sentence, and does not say where an unmeasured configuration's R median comes from. | **C.** A rule was defined once, but not completely: its scope and one of its inputs were left to the reader. | **Process change C, as clarified in 7.1 (F-0179):** a rule states its scope by list, and the source of every input it uses. |
+| F-0205 | 11.3 says the χ² check and the slot difference catch an underestimated σ_c, but 11.6.1 (10) itself says σ_c adds no scatter between series, and σ_c cancels in D. | **C.** 11.3 restated what the safeguards of 11.6.1 (10) and (12) detect, and the restatement contradicts their definition. This is a paraphrase drift inside the spec itself. | **Process change C, as it stands:** 11.3 cites 11.6.1 and does not restate it. |
+
+### 8.2 What the pattern shows
+- **Cause C explains three of the seven.** The "define once" rule now holds inside 11.6.1. It still leaks in three places: decision rules written in dispatch notes (F-0190), rules whose inputs are not all stated (F-0204), and other spec sections that restate 11.6.1 (F-0205). I suggest that when an 11.6.1 rule changes, the Architect searches the spec for sentences that describe that rule, and replaces each with a citation. QA checks this in each spec review.
+- **Cause E explains three.** The Team Lead's extension (dry run through the worker before WT-2) covers F-0186. My two clarifications above (repeat after any ruling; include optional cells, the window plan and times) cover F-0189 and F-0199. Without them, a dry run through the worker would not have caught either.
+- **Cause D worked as intended** in F-0187: varying the path in the calibration found the offset before any candidate was judged.
+- **Process changes A and B** have no new case in this round.
+
+### 8.3 Proposed glossary entry
+- **Rule set:** all the rules, rulings, schedule items and tools that together decide how a configuration is timed and judged. It is dry-run as a whole before it judges anything (process change E).

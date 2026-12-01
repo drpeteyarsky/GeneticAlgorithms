@@ -1,0 +1,284 @@
+{
+ "mode": "plan",
+ "window": "WT-2",
+ "plan": {
+  "window": "WT-2",
+  "comparisons": [
+   [
+    "v0",
+    "c1"
+   ],
+   [
+    "v0",
+    "c1b"
+   ],
+   [
+    "v0",
+    "c4"
+   ]
+  ],
+  "configurations": [
+   {
+    "core": 240,
+    "P": 1,
+    "cycles": 1,
+    "k": 1,
+    "n_s": null,
+    "planned_s": null,
+    "judged": null
+   },
+   {
+    "core": 240,
+    "P": 16,
+    "cycles": 1,
+    "k": 1,
+    "n_s": null,
+    "planned_s": null,
+    "judged": null
+   },
+   {
+    "core": 240,
+    "P": 64,
+    "cycles": 1,
+    "k": 1,
+    "n_s": null,
+    "planned_s": null,
+    "judged": null
+   },
+   {
+    "core": 240,
+    "P": 75,
+    "cycles": 1,
+    "k": 3,
+    "n_s": 65,
+    "planned_s": 65,
+    "judged": "11.3 (a), 1.1x bar"
+   },
+   {
+    "core": 240,
+    "P": 256,
+    "cycles": 1,
+    "k": 1,
+    "n_s": null,
+    "planned_s": null,
+    "judged": null
+   },
+   {
+    "core": 560,
+    "P": 1,
+    "cycles": 1,
+    "k": 1,
+    "n_s": null,
+    "planned_s": null,
+    "judged": null
+   },
+   {
+    "core": 560,
+    "P": 16,
+    "cycles": 1,
+    "k": 5,
+    "n_s": 34,
+    "planned_s": 109,
+    "judged": "11.3 (b), 0.95"
+   },
+   {
+    "core": 560,
+    "P": 64,
+    "cycles": 1,
+    "k": 5,
+    "n_s": 13,
+    "planned_s": 140,
+    "judged": "11.3 (b), 0.95"
+   },
+   {
+    "core": 560,
+    "P": 75,
+    "cycles": 1,
+    "k": 4,
+    "n_s": 9,
+    "planned_s": 98,
+    "judged": "11.3 (b), 1.0"
+   },
+   {
+    "core": 560,
+    "P": 256,
+    "cycles": 1,
+    "k": 3,
+    "n_s": 7,
+    "planned_s": 171,
+    "judged": "11.3 (b), 0.95"
+   },
+   {
+    "core": 764,
+    "P": 1,
+    "cycles": 1,
+    "k": 1,
+    "n_s": null,
+    "planned_s": null,
+    "judged": null
+   },
+   {
+    "core": 764,
+    "P": 16,
+    "cycles": 1,
+    "k": 4,
+    "n_s": 21,
+    "planned_s": 103,
+    "judged": "11.3 (b), 0.95"
+   },
+   {
+    "core": 764,
+    "P": 64,
+    "cycles": 1,
+    "k": 4,
+    "n_s": 9,
+    "planned_s": 155,
+    "judged": "11.3 (b), 0.95"
+   },
+   {
+    "core": 764,
+    "P": 75,
+    "cycles": 1,
+    "k": 3,
+    "n_s": 9,
+    "planned_s": 136,
+    "judged": "11.3 (b), 1.0"
+   },
+   {
+    "core": 764,
+    "P": 256,
+    "cycles": 1,
+    "k": 3,
+    "n_s": 9,
+    "planned_s": 418,
+    "judged": "11.3 (b), 0.95"
+   },
+   {
+    "core": 240,
+    "P": 1,
+    "cycles": 8,
+    "k": 1,
+    "n_s": null,
+    "planned_s": null,
+    "judged": null
+   },
+   {
+    "core": 240,
+    "P": 16,
+    "cycles": 8,
+    "k": 1,
+    "n_s": null,
+    "planned_s": null,
+    "judged": null
+   },
+   {
+    "core": 240,
+    "P": 64,
+    "cycles": 8,
+    "k": 1,
+    "n_s": null,
+    "planned_s": null,
+    "judged": null
+   },
+   {
+    "core": 240,
+    "P": 75,
+    "cycles": 8,
+    "k": 1,
+    "n_s": null,
+    "planned_s": null,
+    "judged": null
+   },
+   {
+    "core": 240,
+    "P": 256,
+    "cycles": 8,
+    "k": 1,
+    "n_s": null,
+    "planned_s": null,
+    "judged": null
+   },
+   {
+    "core": 560,
+    "P": 1,
+    "cycles": 8,
+    "k": 1,
+    "n_s": null,
+    "planned_s": null,
+    "judged": null
+   },
+   {
+    "core": 560,
+    "P": 16,
+    "cycles": 8,
+    "k": 5,
+    "n_s": 8,
+    "planned_s": 211,
+    "judged": "11.3 (b), 0.95"
+   },
+   {
+    "core": 764,
+    "P": 1,
+    "cycles": 8,
+    "k": 1,
+    "n_s": null,
+    "planned_s": null,
+    "judged": null
+   },
+   {
+    "core": 764,
+    "P": 16,
+    "cycles": 8,
+    "k": 4,
+    "n_s": 7,
+    "planned_s": 278,
+    "judged": "11.3 (b), 0.95"
+   }
+  ]
+ },
+ "planned_length": {
+  "known_s": 6618,
+  "per_comparison_s": 2206,
+  "unknown": [],
+  "judged_table_s": 5652
+ },
+ "tool": "timing_worker.py",
+ "tool_sha256": "23631eef75bab90c5dff6a7ce3e6b36b66e6e2f33dc06741a55afc392a33a7fe",
+ "args": {
+  "mode": "session",
+  "threads": "1",
+  "out": "dryrun-D-0011/plan-WT-2.json",
+  "min_time": 10.0,
+  "stability_limit": 0.25,
+  "min_pairs": 7,
+  "max_pairs": 2000,
+  "min_time_on": "reference",
+  "slots": false,
+  "slot_root": null,
+  "window": "WT-2",
+  "compare": [
+   "v0=c1",
+   "v0=c1b",
+   "v0=c4"
+  ],
+  "info": null,
+  "plan_only": true,
+  "dry_run": false,
+  "k": 2,
+  "n_s": 2,
+  "configs": null,
+  "limit_at": null
+ },
+ "machine": {
+  "cpu": "Intel(R) Xeon(R) Processor @ 2.10GHz",
+  "logical_cpus": 4,
+  "platform": "Linux-6.18.44-fc-v1045-x86_64-with-glibc2.39",
+  "python": "3.13.18",
+  "numpy": "2.5.3",
+  "scipy": "1.18.1",
+  "blas": "scipy-openblas 0.3.34.106.0"
+ },
+ "session_start": "2026-12-01T19:58:51+0000",
+ "session_end": "2026-12-01T19:58:52+0000",
+ "wall_s": 0.00973653793334961
+}

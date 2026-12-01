@@ -1,0 +1,30 @@
+planned length of WT-P (v6 numbers): 242 s; no v6 planned time for 240/P1/1cyc v0 / pl-cheb-v0, 560/P1/1cyc v0 / pl-cheb-v0, 764/P1/1cyc v0 / pl-cheb-v0
+  WT-P 240/P75/1cyc v0 / pl-cheb-v0: series 1 (planned), R first, R slot a, 2 pairs
+  WT-P 240/P75/1cyc c1 / pl-c1: series 1 (planned), R first, R slot a, 2 pairs
+  WT-P 240/P75/1cyc v0 / pl-cheb-v0: series 2 (planned), C first, R slot b, 2 pairs
+  WT-P 240/P75/1cyc c1 / pl-c1: series 2 (planned), C first, R slot b, 2 pairs
+  WT-P 560/P1/1cyc v0 / pl-cheb-v0: series 1 (planned), R first, R slot a, 2 pairs
+  WT-P 560/P1/1cyc v0 / pl-cheb-v0: series 2 (planned), C first, R slot b, 2 pairs
+  WT-P 764/P1/1cyc v0 / pl-cheb-v0: series 1 (planned), R first, R slot a, 2 pairs
+  WT-P 764/P1/1cyc v0 / pl-cheb-v0: series 2 (planned), C first, R slot b, 2 pairs
+  WT-P 560/P1/1cyc v0 / pl-cheb-v0: series 1 (replacement), R first, R slot a, 2 pairs
+  WT-P 560/P1/1cyc v0 / pl-cheb-v0: series 2 (replacement), C first, R slot b, 2 pairs
+id        config            R / C  series  role  first  R slot  pairs  ratio med      Q1      Q3  IQR/med   RSE  R med s  C med s   flag
+--  ------------  ---------------  ------  ----  -----  ------  -----  ---------  ------  ------  -------  ----  -------  -------  -----
+ 1  240/P75/1cyc  v0 / pl-cheb-v0       1  plan      R       a      2     0.4452  0.4410  0.4495     1.9%  1.3%   0.1362   0.3058       
+ 2  240/P75/1cyc       c1 / pl-c1       1  plan      R       a      2     1.0201  0.9555  1.0848    12.7%  8.3%   0.3011   0.2952       
+ 3  240/P75/1cyc  v0 / pl-cheb-v0       2  plan      C       b      2     0.5547  0.5190  0.5904    12.9%  8.5%   0.1477   0.2678       
+ 4  240/P75/1cyc       c1 / pl-c1       2  plan      C       b      2     0.9805  0.9669  0.9940     2.8%  1.8%   0.2667   0.2725       
+ 5   560/P1/1cyc  v0 / pl-cheb-v0       1  plan      R       a      2     0.4432  0.4432  0.4433     0.0%  0.0%   0.1034   0.2333  ABOVE
+ 6   560/P1/1cyc  v0 / pl-cheb-v0       2  plan      C       b      2     0.3519  0.3498  0.3539     1.2%  0.8%   0.0857   0.2432  ABOVE
+ 7   764/P1/1cyc  v0 / pl-cheb-v0       1  plan      R       a      2     0.4045  0.3880  0.4210     8.2%  5.4%   0.1289   0.3191       
+ 8   764/P1/1cyc  v0 / pl-cheb-v0       2  plan      C       b      2     0.3980  0.3943  0.4018     1.9%  1.2%   0.1252   0.3149       
+ 9   560/P1/1cyc  v0 / pl-cheb-v0       1  repl      R       a      2     0.3223  0.3046  0.3400    11.0%  7.2%   0.0867   0.2730  ABOVE
+10   560/P1/1cyc  v0 / pl-cheb-v0       2  repl      C       b      2     0.3234  0.3121  0.3348     7.0%  4.6%   0.0860   0.2658  ABOVE
+
+      config            R / C  k  n_s  planned  replaced  judged  flagged  void
+------------  ---------------  -  ---  -------  --------  ------  -------  ----
+240/P75/1cyc  v0 / pl-cheb-v0  2    2      1,3         -     1,3               
+240/P75/1cyc       c1 / pl-c1  2    2      2,4         -     2,4               
+ 560/P1/1cyc  v0 / pl-cheb-v0  2    2      5,6       5,6    9,10     FLAG      
+ 764/P1/1cyc  v0 / pl-cheb-v0  2    2      7,8         -     7,8               

@@ -3,16 +3,70 @@ id: PLAN-TASKS-001
 type: task-plan
 author_role: planner
 milestone: M3
-version: 5
+version: 5.1
 status: in-review
 owner: team
-inputs: [PLAN-TASKS-001 v4, PLAN-MS-001 v4 (with its D-0010 status entries), team roster (02-plan/team.md), SPEC-TECH-001 v5.1, F-0166, F-0179, F-0180, F-0181, D-0010 (assignment text, items 1 to 8)]
+inputs: [PLAN-TASKS-001 v5, PLAN-MS-001 v4, team roster (02-plan/team.md), SPEC-TECH-001 v6, F-0189, F-0193, F-0199, D-0011 (assignment text, items 1 to 8; T-M2.3-12 notes)]
 visible_to: [team-lead, liaison, planner, architect, engineer, test-engineer, qa-reviewer, writer, researcher, beta-tester, release-manager]
 ---
 
 # Task plan
 
-## Change summary (version 5, dispatch D-0010)
+## Change summary (version 5.1, dispatch D-0011)
+
+I revised the plan for the Team Lead's notes on v5 (T-M2.3-12, D-0011), the D-0011 rulings in F-0189, F-0193 and F-0199, and SPEC-TECH-001 v6. SPEC-BEH-001 stays at v4. What changed, and why:
+
+1. **v5 approved with notes (T-M2.3-12, done).** The six tasks that name inputs by name only (T-M3.3-25, T-M3.3-26, T-M3.1-14, T-M3-7, T-M4.10-6, T-M2.8-12) are accepted as they are. T-M4.10-6 keeps "the five items of F-0173"; the Team Lead gives that finding to the Engineer when M4.10 is dispatched.
+   - The note says "the first five have returned or are done". T-M4.10-6 is an M4 task and cannot have returned, so I read the five as the other five: T-M3.3-25, T-M3.3-26, T-M3.1-14, T-M3-7 and T-M2.8-12. I marked them returned. The Team Lead should correct me if that is the wrong reading.
+2. **The timing session starts now (T-M3.3-10).**
+   - T-M3.3-10 no longer carries a **Waits for** mark, and no longer depends on T-M3-4.
+   - It runs on the assumption that Pete does not choose "fix now" (option C of Decision 1). If he does, I re-plan M3.3 and M3.6, and WT-2 and WT-P are run again (T-M3-4 says so).
+   - T-M3.3-12 and T-M3.3-16 still wait for Decision 1.
+   - T-M3.3-10 still depends on T-M3.3-9 and T-M3.6-3, both H and dispatched in D-0010, so that the machine is free. My inputs do not show that they returned. If they are still running, WT-2 opens when they return.
+3. **Candidate set: C1, C1b and C4 (F-0193 ruling).** C1a and C1a+C1b are not admissible and are dropped from the timing.
+   - **WT-2 is one window** holding the three candidates. Their series are interleaved, and each candidate has its own v0 series (SPEC-TECH-001 v6 11.1 rule 2c). It is no longer split.
+   - **WT-P follows straight after WT-2.** Its 11.7 item 2 series is PL on C1 only: C4 has no PL variant, and PL on C1b fails R3 (F-0193).
+   - T-M3.3-10, T-M3.6-5, T-M3.3-11, T-M3.6-9, T-M3.6-8 and section 3 now say so.
+4. **Decision 3 is withdrawn (D-0011).**
+   - T-M3.4-3, T-M3.4-5, T-M3.3-11 and T-M3.6-9 no longer carry a **Waits for** mark.
+   - They use the rule that SPEC-TECH-001 v6.1 writes into 7.5: a class S verdict is final only when all five `class_check.py` modes give it.
+   - T-M3-6 becomes "record the withdrawal, and re-pose only if a verdict differs between modes". It is no longer a trigger on Pete's answer.
+   - No task now waits for Decision 3. Section 2.3 says so.
+5. **New tasks (D-0011 item 5).** Each has inputs, output, done-when, depends-on and a machine or window mark:
+   - **T-M3.3-30:** the timing-worker change for F-0186 and F-0187 (Engineer, L, before WT-2);
+   - **T-M3.3-31:** QA's review of it (QA Reviewer, L, before WT-2);
+   - **T-M3-9:** the F-0195 fix (Test Engineer, L then H, after WT-P). F-0195 was withheld from my role, so the task cites it by name only;
+   - **T-M3.2-14:** CALC-012 v3 for F-0194 and F-0202 (Test Engineer, H). It also carries the C1 and C1b admission evidence that the F-0193 ruling asks for;
+   - **T-M3.4-7:** CALC-008 labels for F-0197 (Test Engineer, H);
+   - **T-M3.3-32:** the CALC-011 note for F-0190 (Engineer, L);
+   - **T-M2.8-13:** RCR-002 addendum 2 and RCR-003 (QA Reviewer, —);
+   - **T-M3-10:** the M3 gate briefing prep (Engineer, —, after WT-P);
+   - **T-M3-11:** finder confirmations of this dispatch.
+6. **Tasks I added that the list does not name.** Each follows from a text I have, and each is flagged so the Team Lead can drop it:
+   - **T-M3.3-33: SPEC-TECH-001 v6.1** (Architect, —). The D-0011 texts say v6.1 writes the five-mode rule into 7.5 (item 4), the CALC-003 tolerances and the near-miss rule into 6.9 (F-0193), and option 2 for the long-run cell into 11.3 (F-0199). Several tasks depend on it, so it needs a task. If v6.1 is already dispatched, this task only records it.
+   - **T-M3.2-15: QA rerun of CALC-012 v3** (H). Rule 2.1 item 5: QA reruns every notebook that a decision rests on, and the C1 and C1b admission rests on CALC-012 v3.
+   - **T-M3.3-34: the Team Lead's admission call on C1 and C1b** (—), on CALC-012 v3 under the v6.1 near-miss rule, as the F-0193 ruling says. T-M3.3-12 depends on it.
+   - **T-M2.3-14** (this revision) and **T-M2.3-15** (the Team Lead's review of v5.1).
+   - Confirmation rows in T-M3-11 for **F-0165** and **F-0167**. Spec v6 fixed both and names their confirmers, and v5 had no task for either.
+7. **F-0199, option 2 (T-M3.3-13, WT-3).** The long-run cell is timed for information only: one series per configuration, no rule (b) verdict, about 44 minutes for v0 and the selected candidate. The default-thread runs of v0 and the selected candidate (about 5 minutes) run in the same window (v6 11.1 rule 6). Rule (b) on 8 cycles is judged on the default grid's two 8-cycle P = 16 configurations, which T-M3.3-10 times.
+8. **Planned figures (D-0011 item 7).** T-M3.3-10 now uses v6's figures: 2,292 s per candidate, 2,332 s with the profile run, and the cap of 2,500 s. "About 2,000 s" is gone from every open task. (T-M3.3-18 has returned, so its wording stays.) The 2,292 s includes the candidate's 11.7 headline series (86 s, v6 11.3). That series runs in WT-P, and only for C1.
+9. **F-0189 confirmed and closed (D-0011 item 8).** I checked SPEC-TECH-001 v6 11.1 rules 2c and 5, and 11.7, against the resolution. Each carries it. My confirmation is in the finding. Section 1 ("timing session") and section 3 now use v6's terms: the window is the unit of "the same session".
+10. **Status brought up to date** from the D-0011 texts, F-0193 and SPEC-TECH-001 v6:
+    - **Done:** T-M2.3-12 (v5 approved with notes); T-M2.3-13 (F-0179 closed, as its note already said).
+    - **Returned:** T-M3.3-18 (spec v6); T-M3.3-23 (QA-RERUN-CALC-011 v2 addendum, cited in v6); T-M3.3-25 (CALC-011 v3); T-M3.3-26, T-M3.1-14, T-M3-7 and T-M2.8-12 (item 1); T-M3.2-12, T-M3.3-20 and T-M3.6-4 (CALC-012 v2 has a section for every export, F-0193).
+    - I left every other task as v5 had it, because my inputs do not show that it returned. That includes T-M3.3-9, T-M3.6-3 and T-M3.4-4 (D-0010), and T-M3.2-10, T-M3.2-11 and T-M3.2-13.
+11. **New finding F-0212** (Team Lead; requirement-mismatch; minor). milestones.md v4 still says that the start of WT-2 waits for Decision 1, that class S verdicts and the removal of "provisional" wait for Decision 3, and that M3.3 times the four candidates of 11.4 and their combinations. D-0011 changed all three. The plan follows D-0011.
+12. **What I could not see.** F-0195 was withheld by the access matrix. F-0186, F-0187, F-0190, F-0194, F-0197 and F-0202 were not among my inputs, nor was any SPEC-TECH-001 v6.1 text. I worked from the D-0011 assignment text and the rulings in F-0193 and F-0199. Tasks that need their detail cite them by name and do not restate them: T-M3.3-30, T-M3.3-31, T-M3.3-32, T-M3.2-14, T-M3.4-7, T-M3-9 and T-M3.3-33.
+
+Rules I kept from version 5:
+- no repository writes before M4.1 (`git archive` and `git ls-remote` only read);
+- the timing rule: one T task per window, and no H or L work beside one. WT-2 and WT-P run with only — tasks alongside;
+- independent checking, now covering CALC-012 v3 and the worker change;
+- a confirmation task for every open team finding;
+- no task depends on an undecided customer option;
+- only the tasks the Team Lead named carry a **Waits for** mark (now T-M3.3-12, T-M3.3-16, and T-M3.6-8 under its condition).
+
+## Change summary (version 5, dispatch D-0010), kept for the record
 
 I revised the plan for the Team Lead's notes on v4 (T-M2.3-10, D-0010), the D-0010 rulings on F-0166, F-0179, F-0180 and F-0181, and SPEC-TECH-001 v5.1. SPEC-BEH-001 stays at v4. What changed, and why:
 
@@ -279,7 +333,7 @@ Each task has:
 - **Heavy compute run:** a long or multi-threaded calculation that would disturb a timing run if it ran alongside one.
 - **Parallel group:** a set of tasks that may share the machine at the same time without breaking the timing rule.
 - **Timing window:** a slot that holds exactly one timing run and no other computation.
-- **Timing session:** consecutive timing windows on one machine with no other computation between them. SPEC-TECH-001 11.1 rule 5 and 11.7 require some comparisons to be made "in the same session".
+- **Timing session:** consecutive timing windows on one machine with no other computation between them. SPEC-TECH-001 11.1 rule 5 and 11.7 require some comparisons to be made "in the same session". From spec v6 (F-0189), "the same session" means the same timing window for each compared pair of versions. So the window, not the session, is what a comparison must stay inside.
 - **Workspace export:** a read-only copy of one commit of the repository, made with `git archive` into the workspace. It lets M3 run code without writing to the repository.
 - **Flagged configuration:** a timed configuration whose IQR / median of the pair ratios stays above the stability limit after one rerun (SPEC-TECH-001 11.1 rule 3). The Team Lead decides what to do with it.
 - **Unresolved configuration:** one whose median is on one side of a bar while its two-standard-error interval reaches the other side (11.2, 11.3 (a) and (b), 11.7; v5, F-0157; v4 used the IQR band). It is rerun once, then goes to the Team Lead.
@@ -289,7 +343,8 @@ Each task has:
 - **Series (v5.1):** one fresh R worker and one fresh C worker, started for that series only, then pairs under 11.1 rule 2. Each series' processes exit when it stops (11.1 rule 2c).
 - **M and SE (v5.1):** M is the mean of the medians of a configuration's k series, and SE is its standard error, which includes the between-series offset σ_b (11.6.1 (3)). The judged interval is M ± 2 × SE.
 - **Configuration offset σ_c (F-0180):** the part of the between-series offset that repeats within one configuration, from session to session. Unlike the rest of σ_b, it does not average down over k series. WT-AA (T-M3.3-25) tests whether it survives rule 2c.
-- **Customer decision with Pete:** an open question that only Pete can answer (Decisions 1 to 3 of D-0009, and F-0135). The tasks that wait for one are marked **Waits for**.
+- **Customer decision with Pete:** an open question that only Pete can answer (Decisions 1 and 2 of D-0009, and F-0135; Decision 3 was withdrawn in D-0011). The tasks that wait for one are marked **Waits for**.
+- **Class check mode (v5.1):** one of the five ways `class_check.py` judges rodded outputs (T-M3.3-26). Under SPEC-TECH-001 v6.1 7.5, a class S verdict is final only when all five modes give it.
 
 ## 2. Rules this plan keeps
 
@@ -314,6 +369,7 @@ Each task has:
    - Judged timings are judged on the interval M ± 2 × SE over k series of fresh worker pairs (SPEC-TECH-001 v5.1 11.1 rules 2b and 2c, 11.6.1 (3); F-0157, F-0177). Each judged configuration runs the k and n_s that spec v6 sets, with at least 3 series wherever a threshold is judged (F-0181, D-0010).
    - A heavy-compute (H) group, such as D-0009 group B, never runs while a window such as WT-Q is open.
    - WT-AA (v5) runs alone. The H work dispatched in D-0010 pauses or has not started while it is open.
+   - WT-2 and WT-P (v5.1, D-0011) run with only — tasks alongside. Every H or L task that is not finished when WT-2 opens pauses, or does not start, until WT-P closes.
 3. **Model version sequence** (SPEC-TECH-001 v5 5.5, 5.6; the order ruled in F-0147):
    - v0, then 1.0.0, internal. 1.0.0 is built in this order: the package split (M4.10, bit-identical), then the checks (M4.3), then the stamp (including saved GA results), the seam and the diagnostics (M4.4).
    - Optionally, a class N solver change (M4.6) after M4.4. It is 1.1.0 if it lands before the hot worth; otherwise it takes the next `2.0.0-dev.N`.
@@ -343,6 +399,7 @@ Each task has:
    - QA reruns every notebook that a decision or a customer-facing claim rests on. That covers CALC-003 (from v4; the lock tolerances rest on it, T-M3.1-9) and CALC-005 to CALC-014.
    - CALC-011 is rerun in its own window (T-M3.3-21), because the paired-rule values rest on it. Its v2 "pairs needed" section and its v3 WT-AA section are re-executed by QA from the stored raw times, with no timing (T-M3.3-23).
    - QA reruns CALC-006 v2 (T-M3.2-11) and the v0 sections of CALC-012 v2 (T-M3.2-13) (v5).
+   - (v5.1) QA reviews the timing-worker change before WT-2 (T-M3.3-31) and reruns CALC-012 v3 (T-M3.2-15).
 6. **Findings close only when their finder confirms the fix.** Section 7 lists a confirmation task for every open team finding.
 
 ### 2.2 Notebook done-when, used throughout
@@ -357,6 +414,7 @@ A notebook task is done when all of the following hold:
   - for each judged configuration: k, M, s_k, SE and the interval M ± 2 × SE, computed exactly as in SPEC-TECH-001 11.6.1 (3), with the check of 11.6.1 (10). The verdict comes from the interval, not from the IQR band. δ is reported, not judged (F-0157, F-0177);
   - for each judged configuration, the k and n_s that spec v6 sets (11.1 rule 2b; at least 3 series wherever a threshold is judged, F-0181), and whether they were reached. If not, the notebook states the resolving power reached (2 × SE), and the configuration goes to the Team Lead;
   - each version's own n, median, Q1, Q3, IQR / median, min, max and range / median;
+  - (v5.1, spec v6) for tasks planned from v5.1 on: the window, each series' spawn order and R's export slot, and the slot difference D of 11.6.1 (12) for each judged configuration;
   - load averages before and after;
   - any flagged or unresolved configuration, listed (rules 3 and 8).
 
@@ -377,17 +435,18 @@ Tasks that returned or were dispatched before v5 keep the v4 wording of this lis
 | Decision #12 | One final version for GA users; one pull request; `toybwr` optimizer-neutral | M4.4 (saved-result stamp), M4.5, M4.6, M4.11 (internal steps), M4.12, T-M3.5-9, T-M4.10-15, T-M7-2 |
 | Decision #13 (other) | Version stamp in every saved GA result | T-M4.4-13, T-M4.4-14 |
 
-**Open with Pete since D-0009: Decisions 1 to 3** (milestones.md v4 section 5; SPEC-TECH-001 v5 14.1).
+**Open with Pete since D-0009: Decisions 1 and 2; Decision 3 withdrawn in D-0011** (milestones.md v4 section 5; SPEC-TECH-001 v5 14.1).
 - Only the tasks below carry a **Waits for** mark. Each is marked exactly as the Team Lead set it in D-0009.
 - Every other task goes on, and no task assumes an answer. `class_check.py` reports every Decision 3 option side by side, as re-posed in D-0010 (F-0175) once T-M3.3-26 is done. It runs the V-13 check whichever answer Decision 1 gets.
 - **v5:** Decision 3 is re-posed (F-0175, D-0010). It pauses the same tasks as before and nothing new.
+- **v5.1 (D-0011):** Decision 3 is withdrawn. No task waits for it. Class S verdicts follow the rule SPEC-TECH-001 v6.1 writes into 7.5 (all five `class_check.py` modes). The start of WT-2 no longer waits for Decision 1; the session runs on the assumption that Pete does not choose "fix now" (option C).
 - When Pete answers, the Team Lead records the answer and the Architect writes it into the spec (the **Trigger** tasks).
 
 | Decision | Findings | Tasks that wait (**Waits for**) | Trigger tasks when Pete answers |
 |---|---|---|---|
-| 1. Loadings above the Chebyshev bound β; one V-13 flux miss | F-0142, F-0143 | T-M3.3-12 (selection draft); T-M3.3-16 (proceed decision); T-M3.3-10 (the start of WT-2) | T-M3-4: the Team Lead records the answer; the Architect writes it into the spec (14.1 items) |
+| 1. Loadings above the Chebyshev bound β; one V-13 flux miss | F-0142, F-0143 | T-M3.3-12 (selection draft); T-M3.3-16 (proceed decision). (v5.1: the start of WT-2, T-M3.3-10, no longer waits) | T-M3-4: the Team Lead records the answer; the Architect writes it into the spec (14.1 items). If the answer is "fix now" (option C), I re-plan M3.3 and M3.6, and WT-2 and WT-P are run again |
 | 2. Batch dependence above B-8.2 on power-shape outputs | F-0144 | T-M3.6-8, **only** if per-loading convergence fails its adoption rule. If it passes, T-M3.6-8 does not wait | T-M3-5: the Team Lead records the answer; the Architect writes it into the spec (6.9 R1, the option C statement, the 6.9 item 6 bound, 2.5, 11.7, 7.7 item 8, 12) |
-| 3. How the 0.5% bundle-power allowance applies to rodded outputs when the rod search steps differently (re-posed in D-0010, F-0175) | F-0153, F-0175 | T-M3.4-3; T-M3.4-5; T-M3.3-11; T-M3.6-9. Through **Depends on**, any class S selection (T-M3.3-12) and any per-loading convergence adoption (T-M3.6-8) wait too. Unchanged in v5 | T-M3-6: the Team Lead records the answer. The Architect writes it into 7.5 and the other 14.1 items in T-M3.4-3 |
+| 3. How the 0.5% bundle-power allowance applies to rodded outputs when the rod search steps differently (re-posed in D-0010, F-0175) | F-0153, F-0175 | **None (v5.1): withdrawn in D-0011.** T-M3.4-3, T-M3.4-5, T-M3.3-11 and T-M3.6-9 use the v6.1 7.5 rule instead | T-M3-6 (v5.1): the Team Lead records the withdrawal, and re-poses only if a verdict differs between modes |
 
 **Also still open with Pete:** F-0135, whether a faster method must also show no clear slowdown at P = 1. No task depends on its answer.
 - M3.3 times P = 1 on every core as part of the default judged grid (11.3). It reports the P = 1 speed-ups next to the headline.
@@ -399,7 +458,7 @@ Tasks that returned or were dispatched before v5 keep the v4 wording of this lis
 | Risk | Tested by | Response task |
 |---|---|---|
 | R1 physics error or DR above β | T-M3.2-3 | **Occurred:** F-0142, F-0143, with Pete as Decision 1. Response: T-M3-4; the optional V-13 check of `class_check.py` (T-M3.3-8) |
-| R2 rod-search amplification | T-M3.4-1, T-M3.4-2 | **Occurred:** F-0153, with Pete as Decision 3; F-0152 fixed in spec v5. Response: T-M3.4-3 (waits for Decision 3); `class_check.py` reports all three options |
+| R2 rod-search amplification | T-M3.4-1, T-M3.4-2 | **Occurred:** F-0153; F-0152 fixed in spec v5. Decision 3 was withdrawn in D-0011: a class S verdict is final only when all five `class_check.py` modes give it (v6.1 7.5), and a case where they differ goes back to the Team Lead (T-M3-6). Response: T-M3.4-3; `class_check.py` reports all five modes (T-M3.3-26) |
 | R3 silent drift | T-M3.1-5, T-M4.1-7, every lock run | lock failure before any tag |
 | R4 no candidate fast enough | T-M3.3-10, T-M3.3-12 | T-M3.3-16 (keep v0; M4.6 skipped) |
 | R5 checks over budget | T-M4.3-3 | T-M4.3-4 |
@@ -415,30 +474,34 @@ Tasks that returned or were dispatched before v5 keep the v4 wording of this lis
 
 Groups run in the order listed. A group starts when the dependencies of its tasks are met. A task marked — may run in any group. When a T window opens, everyone stops running code on the measuring machine until it closes.
 
-M3 timing windows WT-2, WT-P, WT-3 and WT-4 form one timing session where the machine allows. WT-2 may be one window or several, split by candidate (v5, D-0010). Each comparison that SPEC-TECH-001 11.1 rule 5 and 11.7 require "in the same session" falls inside one window:
-- a candidate's series and its own v0 series in one WT-2 window;
-- every M3.6 series in WT-P, which follows the last WT-2 window.
+**The M3.3 timing session (v5.1, D-0011).** WT-2 and WT-P run back to back and start now. WT-3 and WT-4 follow later, with other work between them. From spec v6 (11.1 rules 2c and 5, 11.7; F-0189, closed), "the same session" means the same timing window for each compared pair of versions, so each comparison stays inside one window:
+- **WT-2 is one window** (no longer split). It holds the three admissible candidates C1, C1b and C4. Their series are interleaved: series 1 of each candidate, then series 2 of each, and so on. Each candidate has its own v0 series in the same window (rule 2c).
+- **WT-P follows straight after WT-2.** It holds every M3.6 series of 11.7, and each pair that 11.7 compares runs inside it. Its item 2 series is PL on C1 only.
+- **Only — tasks run while WT-2 or WT-P is open.** Every H or L task that is not finished when WT-2 opens pauses, or does not start, until WT-P closes. This includes the D-0010 H tasks, if they are still running, and every new H or L task of D-0011 except the three that come before WT-2 (group GS).
 
-F-0189 asks the Architect to say so in spec v6. WT-AA is a window of its own before T-M3.3-18, and is not part of that session.
+WT-AA (v5) was a window of its own before T-M3.3-18, and is not part of that session.
 
 | Group | Kind | Tasks (machine mark) |
 |---|---|---|
-| G0 (done or returned) | as dispatched | T-M2.7-1, T-M2.3-4, T-M2.7-3, T-M2.6-1, T-M2.6-2, T-M2.8-1, T-M2.3-7, T-M2.3-8, T-M2.6-3, T-M2.8-6, T-M2.8-9. From D-0008: T-M3.1-1 to T-M3.1-7, T-M3.2-1 to T-M3.2-4, T-M3.2-8, T-M3.3-1, T-M3.3-2, T-M3.3-17 (WT-C), T-M3.4-1, T-M3.5-1 to T-M3.5-5, T-M2.6-5 (WT-1), T-M2.6-9, T-M2.6-10 (WT-1a). From D-0009 (v5): T-M2.3-9, T-M2.6-11, T-M2.8-4, T-M3.1-9 to T-M3.1-11, T-M3.3-3 to T-M3.3-8, T-M3.3-21 (WT-Q), T-M3.3-22, T-M3.4-2, T-M3.6-2. Done by the Team Lead (v5): T-M2.3-10, T-M2.6-6, T-M2.6-7, T-M2.8-8, T-M3.1-8, T-M3.1-12 |
+| G0 (done or returned) | as dispatched | T-M2.7-1, T-M2.3-4, T-M2.7-3, T-M2.6-1, T-M2.6-2, T-M2.8-1, T-M2.3-7, T-M2.3-8, T-M2.6-3, T-M2.8-6, T-M2.8-9. From D-0008: T-M3.1-1 to T-M3.1-7, T-M3.2-1 to T-M3.2-4, T-M3.2-8, T-M3.3-1, T-M3.3-2, T-M3.3-17 (WT-C), T-M3.4-1, T-M3.5-1 to T-M3.5-5, T-M2.6-5 (WT-1), T-M2.6-9, T-M2.6-10 (WT-1a). From D-0009 (v5): T-M2.3-9, T-M2.6-11, T-M2.8-4, T-M3.1-9 to T-M3.1-11, T-M3.3-3 to T-M3.3-8, T-M3.3-21 (WT-Q), T-M3.3-22, T-M3.4-2, T-M3.6-2. Done by the Team Lead (v5): T-M2.3-10, T-M2.6-6, T-M2.6-7, T-M2.8-8, T-M3.1-8, T-M3.1-12. From D-0010 (v5.1): T-M2.3-11, T-M2.3-12 (Team Lead), T-M2.3-13, T-M2.8-12, T-M3.1-14, T-M3-7, T-M3.2-12, T-M3.3-18, T-M3.3-20, T-M3.3-23, T-M3.3-25 (WT-AA), T-M3.3-26, T-M3.6-4 |
 | D-0008 (still dispatched) | as D-0008 sets it | —: T-M2.7-2 |
 | D-0009 (dispatched; my inputs do not show them returned) | groups as D-0009 sets them, never inside a window | **Group B (H):** T-M3.2-6, T-M3.2-9, T-M3.4-6. **Group E (—):** T-M3.5-10. **Other.** L: T-M3.5-6 (test reruns). —: T-M2.8-11, T-M3.5-6 (reading), T-M3.5-9 |
-| D-0010 (dispatched now) | H, never inside a window | T-M3.3-9 (H); T-M3.4-4 (H); T-M3.6-3 (H), after T-M3.3-9 returns. —: T-M2.3-11 (this run, group A). All three H tasks pause, or have not started, while WT-AA is open |
-| G1 | shared, no timing | —: T-M2.3-2, T-M2.3-12, T-M2.4-2, T-M2.4-3, T-M2.7-6, T-M2.8-10, T-M2.8-12, T-M2-4, T-M3.1-13, T-M3.1-15 (reading), T-M3.2-7, T-M3.6-1, T-M3-7. L: T-M2.8-5 (CALC-001 relabel; any time before M4.2), T-M3.1-14, T-M3.3-26. L/H: T-M3.2-12. H: T-M3.2-10. Every L and H task here pauses while a window is open |
-| WT-AA | timing window, alone (v5; F-0180) | T-M3.3-25 (T). No other T, H or L task runs while it is open: the D-0010 H tasks and every H or L task of G1 to G3 pause or have not started. Only — tasks run alongside it. It opens after T-M3.3-22 has returned, and before T-M3.3-23 and T-M3.3-18 |
-| G2 | shared, no timing | H: T-M3.4-4 (dispatched), T-M3.2-11, T-M3.2-13. L: T-M3.3-23 (after WT-AA closes). —: T-M3.3-18, T-M3.3-24, T-M3.3-27, T-M3.3-28, T-M2.3-13, T-M3-8, T-M3.4-3 (waits for Decision 3), T-M3.4-5 (waits for Decision 3) |
-| G3 | shared, no timing | H: T-M3.3-9 (dispatched), T-M3.6-3 (dispatched, after T-M3.3-9). L: T-M3.3-20, T-M3.6-4, T-M3.6-9 (waits for Decision 3), T-M3.3-11 (waits for Decision 3). —: T-M3.5-7, T-M3.5-8 |
-| WT-2 | timing window or windows (session start; D-0010). If split, WT-2.1 to WT-2.m, one or more whole candidates each | T-M3.3-10 (T; one task across its windows; its start waits for Decision 1). Each window holds a candidate's series and its own v0 series. Alongside it, only — tasks |
-| WT-P | timing window (same session, straight after the last WT-2 window) | T-M3.6-5 (T). Alongside it, only — tasks |
+| D-0010 (dispatched; my inputs do not show them returned) | H, never inside a window | T-M3.3-9 (H); T-M3.4-4 (H); T-M3.6-3 (H), after T-M3.3-9 returns. T-M3.3-10 waits for T-M3.3-9 and T-M3.6-3. T-M3.4-4 pauses while WT-2 or WT-P is open |
+| D-0011 group A | no compute | —: T-M2.3-14 (this run) |
+| G1 | shared, no timing | —: T-M2.3-2, T-M2.3-15, T-M2.4-2, T-M2.4-3, T-M2.7-6, T-M2.8-10, T-M2.8-13, T-M2-4, T-M3.1-13, T-M3.1-15 (reading), T-M3.2-7, T-M3.3-24, T-M3.3-27, T-M3.3-28, T-M3.3-33, T-M3.6-1, T-M3-8, T-M3-11 (rows whose fix is in). L: T-M2.8-5 (CALC-001 relabel; any time before M4.2). H: T-M3.2-10. Its L and H tasks run only outside WT-2 and WT-P |
+| GS (before WT-2; v5.1) | light compute, no timing | L: T-M3.3-30 (worker change), then T-M3.3-31 (QA review); T-M3.3-32 (CALC-011 note, F-0190). All three end before WT-2 opens. If T-M3.3-32 is not finished by then, it pauses until WT-P closes |
+| WT-2 | timing window, one (session start; D-0011) | T-M3.3-10 (T). C1, C1b and C4 interleaved, each with its own v0 series. Alongside it, only — tasks |
+| WT-P | timing window (straight after WT-2) | T-M3.6-5 (T). Alongside it, only — tasks |
+| G2 (after WT-P; v5.1) | shared, no timing | H: T-M3.2-11, T-M3.2-13, T-M3.2-14 (CALC-012 v3), T-M3.2-15 (after T-M3.2-14), T-M3.4-4 (dispatched; resumes), T-M3.4-7 (CALC-008 labels). L then H: T-M3-9 (F-0195). —: T-M3-10 (briefing prep), T-M3.4-3, T-M3.4-5, T-M3.3-34 (admission call), T-M3-11 (remaining rows) |
+| G3 | shared, no timing | L: T-M3.3-11, T-M3.6-9 (v5.1: neither waits for Decision 3). —: T-M3.5-7, T-M3.5-8, T-M3-6 |
 | G4 | shared, no timing | L: T-M3.6-7. —: T-M3.3-19, T-M3.3-29, T-M3.6-6, T-M3.3-12 (waits for Decision 1) |
-| WT-3 | timing window | T-M3.3-13 (T, about 44 minutes) |
+| WT-3 | timing window | T-M3.3-13 (T; about 44 minutes for the long-run cell, information only (F-0199 option 2), plus about 5 minutes of default-thread runs) |
 | G5 | no compute | T-M3.3-14 (—) |
 | WT-4 | timing window | T-M3.3-15 (T, includes the M3.6 section) |
 | G6 | no compute | T-M3.3-16 (waits for Decision 1), T-M3.6-8 (waits for Decision 2 only if per-loading convergence fails its rule), T-M3.6-V, T-M3.6-10, T-M3-1 to T-M3-3 (—) |
-| any | no compute, on Pete's answer | T-M2.8-7 (F-0135), T-M3-4 (Decision 1), T-M3-5 (Decision 2), T-M3-6 (Decision 3) |
+| any | no compute, on Pete's answer | T-M2.8-7 (F-0135), T-M3-4 (Decision 1), T-M3-5 (Decision 2) |
+
+A group's H and L tasks may start before WT-2 opens only if they will finish before it opens. Because the session starts now, I planned them after WT-P.
 
 M3.5 runs outside windows only (milestones.md: "light compute, not alongside a timing run").
 
@@ -488,7 +551,7 @@ M3.5 runs outside windows only (milestones.md: "light compute, not alongside a t
   - the M5, M6 and M7 gates;
   - **one** notice to the GA developers and the CPGA thread, before the pull request (T-M4.12-13), carrying the 5.8 requests;
   - no check-in or notice for an internal step;
-  - the route by which Pete's answers reach the Team Lead: F-0135, and Decisions 1 to 3 of D-0009 (v4).
+  - the route by which Pete's answers reach the Team Lead: F-0135, and Decisions 1 to 3 of D-0009 (v4; v5.1: Decision 3 withdrawn in D-0011, and any case re-posed under T-M3-6).
 
 **T-M2.3-3: Review and accept the task plan (version 1)**
 - Status: **done** (D-0007).
@@ -570,6 +633,7 @@ M3.5 runs outside windows only (milestones.md: "light compute, not alongside a t
   - the plan is approved or returned with notes;
   - F-0189 is triaged;
   - the six tasks that cite inputs I could not read are checked against the D-0010 notes: T-M3.3-25, T-M3.3-26, T-M3.1-14, T-M3-7, T-M4.10-6 and T-M2.8-12.
+- Status: **done** (D-0011). v5 approved with notes (items 1 to 8 of D-0011); F-0189 triaged (v6's reading accepted); the six tasks accepted as they are.
 
 **T-M2.3-13: Confirm F-0179 (finder) (new)**
 - Role: Planner · Size: S · Machine: — · Group: G2
@@ -578,6 +642,30 @@ M3.5 runs outside windows only (milestones.md: "light compute, not alongside a t
 - Depends on: T-M3.3-18
 - Done when: F-0179 is closed, or reopened with a reason. To close it, every judged configuration that F-0179 lists must have a stated rule for k and n_s in v6.
 - Note (D-0010, after spec v6): F-0179 is closed. Spec v6 changes T-M4.3-2's inputs: 11.2 also asks it to compute the CALC-004 time against the 20-minute notebook budget (the Team Lead decides if it is over), and the between-series term is the pooled σ_p = 0.0372 with σ_c = 0 (11.6.1 (7)), not "the pooled σ_b"; the optional long-run cell of 11.3 also takes the F-0179 rule (F-0199).
+- Status: **done** (F-0179 closed, as the note says). (v5.1) Under F-0199 option 2 the long-run cell runs one series per configuration for information only, so the F-0179 rule no longer applies to it (T-M3.3-13).
+
+**T-M2.3-14: Revise the task plan to version 5.1 (new; D-0011)**
+- Role: Planner · Size: M · Machine: — · Group: D-0011 group A
+- Inputs: this file v5, `02-plan/milestones.md` v4, `02-plan/team.md`, `01-spec/technical.md` v6, F-0189, F-0193, F-0199, the D-0011 assignment (items 1 to 8). F-0195 was withheld from my role.
+- Output: this file (v5.1) with a change summary; my confirmation in F-0189; finding F-0212
+- Depends on: T-M2.3-12
+- Done when:
+  - every change in items 2 to 7 of D-0011 is in the plan with inputs, output, done-when, depends-on and a machine or window mark;
+  - WT-2 and WT-P run with only — tasks alongside;
+  - F-0189 carries my confirmation or a reopening.
+- Status: **done** by this version.
+
+**T-M2.3-15: Review and accept the task plan (version 5.1) (new; D-0011)**
+- Role: Team Lead · Size: S · Machine: — · Group: G1
+- Inputs: this file, F-0212
+- Output: a decision on PLAN-TASKS-001 v5.1; triage of F-0212
+- Depends on: T-M2.3-14
+- Done when:
+  - the plan is approved or returned with notes;
+  - F-0212 is triaged;
+  - the tasks I added beyond the D-0011 list (T-M3.3-33, T-M3.2-15, T-M3.3-34, and the F-0165 and F-0167 rows of T-M3-11) are kept or dropped;
+  - my reading of "the first five" in D-0011 item 1 is confirmed or corrected;
+  - the tasks that cite inputs I could not read are checked against them: T-M3.3-30, T-M3.3-31, T-M3.3-32, T-M3.2-14, T-M3.4-7, T-M3-9 and T-M3.3-33.
 
 ### M2.4: research and cost profile
 
@@ -813,6 +901,20 @@ M3.5 runs outside windows only (milestones.md: "light compute, not alongside a t
   - nothing is run.
 
   I could not read the D-0010 notes, so I planned this as a reading addendum. The dispatch sets its exact deliverable.
+- Status: **returned** (D-0011 item 1).
+
+**T-M2.8-13: RCR-002 addendum 2 and RCR-003 by QA (new; D-0011)**
+- Role: QA Reviewer · Size: M · Machine: — · Group: G1
+- Inputs: RCR-002 with QA's record and its first addendum (T-M2.8-11, T-M2.8-12); `01-spec/technical.md` v6 (11.1 rules 2a to 2c, 5 and 6; 11.3; 11.6.1; 11.7) and v6.1 when it exists (T-M3.3-33); the subject and form the D-0011 dispatch sets for RCR-003. I did not read RCR-002, either QA record or the D-0011 notes.
+- Output: a second addendum to QA's RCR-002 record; RCR-003
+- Depends on: T-M2.8-12
+- Done when:
+  - the second addendum records, for each cause RCR-002 names, whether spec v6 carries its corrective action, with the section;
+  - RCR-003 covers what the D-0011 dispatch asks of it;
+  - any gap is a finding;
+  - nothing is run.
+
+  I planned both as reading and writing, as D-0011 marks them (—). The dispatch sets the exact deliverables.
 
 ### M2 gate
 
@@ -940,6 +1042,7 @@ The tasks T-M3.1-1 to T-M3.1-7 have **returned** (D-0008; milestones.md v4: B0 b
   - run on the v0 export, it gives a B0 bit-identical to the stored B0. If the fix changes B0's content by design, F-0184 states the difference, and the Team Lead approves the new B0 before M4.1;
   - the lock prototype still passes;
   - the generator still needs only names that exist on main (SPEC-TECH-001 7.3).
+- Status: **returned** (D-0011 item 1).
 
 **T-M3.1-15: Confirm F-0184 (finder) (new)**
 - Role: the finder named in F-0184 · Size: S · Machine: — (reading); L if the finder reruns the generator · Group: G1, never inside a window
@@ -1037,6 +1140,7 @@ Note on T-M3.2-3. Spec v4 moves V-14 (b), batch against alone, from CALC-006 to 
   - rules R2 and R3 are each written once, use the CALC-003 v2 lock tolerances, and are called by every later section;
   - a rerun from the stored batch set repeats every number exactly;
   - the notebook done-when of 2.2 holds.
+- Status: **returned** (F-0193: CALC-012 v2 holds a section for every export of build-note-D-0009). Its R2 and R3 results are F-0193; F-0194 is about its tolerances.
 
 **T-M3.2-13: QA rerun of CALC-012 v2, v0 sections (new; D-0010)**
 - Role: QA Reviewer · Size: S · Machine: H · Group: G2, never inside a window
@@ -1044,6 +1148,34 @@ Note on T-M3.2-3. Spec v4 moves V-14 (b), batch against alone, from CALC-006 to 
 - Output: a QA rerun record for CALC-012 v2
 - Depends on: T-M3.2-12
 - Done when: a clean rerun of the v0 sections repeats every table exactly, including the F-0144 table and the rank-flip counts, and the R1 verdict stands. The PL sections are rerun in T-M3.6-7.
+
+**T-M3.2-14: CALC-012 v3 for F-0194 and F-0202, with the C1 and C1b admission evidence (new; D-0011)**
+- Role: Test Engineer · Size: M · Machine: H · Group: G2, after WT-P closes, never inside a window
+- Inputs:
+  - CALC-012 v2 and the batch set `build/prototypes/batch/bwr_toy_batch_set.json`;
+  - the exports `build/prototypes/solver/v0/`, `c1/`, `c1b/`, `c4/` and the PL exports;
+  - `01-spec/technical.md` v6.1 6.9 (CALC-003's tolerances named; the near-miss rule) (T-M3.3-33);
+  - CALC-003 v2 (lock tolerances);
+  - `findings/F-0193.md` (with the Team Lead's ruling), `F-0194.md` and `F-0202.md`. I read only F-0193.
+- Output: `build/calcs/CALC-012-batch-dependence.ipynb` (v3); Resolution in F-0194 and F-0202 (fixed-pending-confirmation)
+- Depends on: T-M3.2-12, T-M3.3-20, T-M3.6-4, T-M3.3-33
+- Done when:
+  - R2 and R3 use the tolerances that v6.1 6.9 names, and each is still written once and called by every section;
+  - every item F-0194 and F-0202 ask for is in the notebook, each named where it is met;
+  - for C1 and C1b, the notebook gives, per key and core, the evidence the v6.1 near-miss rule needs: the excess over v0, that key's B-8.2 ceiling, whether the excess lies within it, and any added rank flip. It marks each key where v0 itself already exceeds B-8.2 (on today's figures, C1: 560 `rpf_states`; C1b: 764 power shapes). It makes no admission call; that is the Team Lead's (T-M3.3-34);
+  - C4 keeps its R2 and R3 verdicts, rerun under the v6.1 tolerances;
+  - the C1a and C1a+C1b sections stay for the record, marked not admissible (D-0011), and `pl-c1b` and `pl-c1a+c1b` are marked "cannot be adopted (R3)";
+  - a rerun from the stored batch set repeats every number exactly;
+  - the notebook done-when of 2.2 holds.
+
+**T-M3.2-15: QA rerun of CALC-012 v3 (new; D-0011; added under rule 2.1 item 5)**
+- Role: QA Reviewer · Size: S · Machine: H · Group: G2, never inside a window
+- Inputs: CALC-012 v3; the batch set; the exports it names
+- Output: a QA rerun record for CALC-012 v3
+- Depends on: T-M3.2-14
+- Done when: a clean rerun repeats every table and every R2, R3 and near-miss evidence table exactly. Any difference is a finding.
+
+  The Team Lead did not list this task. I added it because the C1 and C1b admission rests on CALC-012 v3 (rule 2.1 item 5).
 
 ### M3.4: class S limits and rod-search amplification (risk R2, F-0082)
 
@@ -1067,19 +1199,19 @@ Note on T-M3.2-3. Spec v4 moves V-14 (b), batch against alone, from CALC-006 to 
   - The notebook done-when of 2.2 holds.
 - Status: **returned** (D-0010 dispatches its QA rerun, T-M3.4-4).
 
-**T-M3.4-3: Confirm the class S limits, write in Pete's rodded-output rule, and close F-0082 (finder)**
+**T-M3.4-3: Confirm the class S limits and close F-0082 (finder) (changed in v5.1)**
 - Role: Architect · Size: S · Machine: — · Group: G2
-- **Waits for: Decision 3 (F-0153).**
-- Inputs: CALC-008 v2, the T-M3.4-4 record, SPEC-TECH-001 v5 7.5 and 14.1, Decision 3 as re-posed in D-0010 (F-0175), Pete's answer to Decision 3 as the Team Lead records it (T-M3-6)
+- (v5.1) No **Waits for** mark: Decision 3 is withdrawn (D-0011).
+- Inputs: CALC-008 v2 with the F-0197 labels (T-M3.4-7); the T-M3.4-4 record; SPEC-TECH-001 v6.1 7.5 (the five-mode rule) and 14.1 (T-M3.3-33); `findings/F-0082.md`, `F-0153.md`, `F-0168.md`, `F-0176.md`
 - Output:
-  - the next version of `01-spec/technical.md`. "Provisional" is removed from 7.5, and the open item is replaced by the rule Pete chose, citing `log/decisions.md`. The other Decision 3 items of 14.1 are revised: 11.3 (c) and item 5, 2.5, 11.7 and 7.7 item 6;
-  - status in `findings/F-0082.md`;
-  - status in `findings/F-0153.md`.
-- Depends on: T-M3.4-2, T-M3.4-4 (v4: the limits are confirmed on a reproduced notebook), T-M3-6
+  - the next version of `01-spec/technical.md`. "Provisional" is removed from 7.5. The five-mode rule of v6.1 stays the rodded-output rule;
+  - status in `findings/F-0082.md`, and in F-0168 and F-0176, which spec v6 says wait for this task;
+  - a note in `findings/F-0153.md` that 7.5 carries the v6.1 rule.
+- Depends on: T-M3.4-2, T-M3.4-4 (v4: the limits are confirmed on a reproduced notebook), T-M3.4-7, T-M3.3-33 (v5.1; was T-M3-6)
 - Done when:
-  - the 7.5 limits match CALC-008 v2 under the chosen option, and F-0082 is closed;
-  - 7.5 states Pete's rodded-output rule, and F-0153 records it;
-  - if CALC-008 v2 shows a limit that does not hold under the chosen option, the Architect re-specifies the class S handling of the rod search instead, and I re-plan M3.3 and M3.6.
+  - the 7.5 limits match CALC-008 v2 under every one of the five modes, and F-0082 is closed;
+  - F-0168 and F-0176 are fixed or closed, as their findings ask;
+  - if CALC-008 v2 shows a limit that does not hold under some mode, the Architect says which, and re-specifies the class S handling of the rod search, and I re-plan M3.3 and M3.6.
 
 **T-M3.4-4: Rerun CALC-008 v2**
 - Role: QA Reviewer · Size: M · Machine: H · Group: G2
@@ -1087,15 +1219,28 @@ Note on T-M3.2-3. Spec v4 moves V-14 (b), batch against alone, from CALC-006 to 
 - Output: a QA rerun record for CALC-008 v2
 - Depends on: T-M3.4-2
 - Done when: a clean rerun reproduces every limit and verdict, including the box limits and the stopping-margin tables.
-- Status: **dispatched** (D-0010). It pauses while WT-AA is open.
+- Status: **dispatched** (D-0010). It pauses while WT-AA is open, and (v5.1) while WT-2 or WT-P is open.
 
-**T-M3.4-5: Accept M3.4**
+**T-M3.4-5: Accept M3.4 (changed in v5.1)**
 - Role: Team Lead · Size: S · Machine: — · Group: G2
-- **Waits for: Decision 3 (F-0153).**
-- Inputs: the T-M3.4-2 to T-M3.4-4 and T-M3.4-6 outputs
+- (v5.1) No **Waits for** mark: Decision 3 is withdrawn (D-0011).
+- Inputs: the T-M3.4-2 to T-M3.4-4, T-M3.4-6 and T-M3.4-7 outputs
 - Output: M3.4 marked done
-- Depends on: T-M3.4-3, T-M3.4-4, T-M3.4-6
-- Done when: the M3.4 acceptance criteria hold, with the rodded-output rule Pete chose. This gates the class S judgements in T-M3.3-11 and T-M3.6-9.
+- Depends on: T-M3.4-3, T-M3.4-4, T-M3.4-6, T-M3.4-7
+- Done when: the M3.4 acceptance criteria hold, with the rodded-output rule of SPEC-TECH-001 v6.1 7.5 (a class S verdict is final only when all five `class_check.py` modes give it). This gates the class S judgements in T-M3.3-11 and T-M3.6-9.
+
+**T-M3.4-7: CALC-008 labels for F-0197 (new; D-0011)**
+- Role: Test Engineer · Size: S · Machine: H · Group: G2, after WT-P closes, never inside a window
+- Inputs: CALC-008 v2; `findings/F-0197.md` (I did not read it); the T-M3.4-4 record, if it has returned
+- Output: `build/calcs/CALC-008-class-s-derived-limits.ipynb` (the version F-0197 asks for, with the labels fixed); Resolution in F-0197 (fixed-pending-confirmation)
+- Depends on: T-M3.4-2
+- Done when:
+  - every label F-0197 names is fixed;
+  - a clean execute gives every number, limit and verdict of v2 unchanged. If any number changes, the change is stated and raised as a finding to the Team Lead;
+  - the notebook lists every change from v2;
+  - the notebook done-when of 2.2 holds.
+
+  I planned it from the D-0011 text alone ("CALC-008 labels", H). F-0197 sets what the labels are.
 
 **T-M3.4-6: QA rerun of CALC-008 v1 (new; D-0009 group B)**
 - Role: QA Reviewer · Size: M · Machine: H · Group: D-0009 group B (never while a timing window is open)
@@ -1181,6 +1326,7 @@ Note on T-M3.2-3. Spec v4 moves V-14 (b), batch against alone, from CALC-006 to 
   - The analysis part of the section can be executed on its own from the stored raw times (2.2, exception), for T-M3.3-23.
   - The notebook done-when of 2.2 holds, with load averages before and after each configuration.
   - No other T, H or L task ran while WT-AA was open. The notebook records when the window opened and closed.
+- Status: **returned** (CALC-011 v3 exists: SPEC-TECH-001 v6; D-0011 item 1). It raised F-0186 and F-0187.
 
 **T-M3.3-23: QA check of the CALC-011 v2 "pairs needed" section and the CALC-011 v3 section (new in v4; changed in v5)**
 - Role: QA Reviewer · Size: S · Machine: L (no timing) · Group: G2, never inside a window, after WT-AA closes
@@ -1192,6 +1338,7 @@ Note on T-M3.2-3. Spec v4 moves V-14 (b), batch against alone, from CALC-006 to 
   - QA executes the analysis part of the v3 section on its own from the WT-AA raw times, and gets the same per-series and per-configuration statistics, σ_p, σ_c and decision-rule outcome;
   - QA confirms that the formulas are those of 11.6.1;
   - any difference is a finding.
+- Status: **returned** (QA-RERUN-CALC-011 v2 addendum exists: SPEC-TECH-001 v6).
 
 **T-M3.3-18: Confirm F-0127; set the series design and the variance model; answer F-0179 (spec v6); decide on any calibration report (changed in v5)**
 - Role: Architect (confirms; writes SPEC-TECH-001 v6); Team Lead (confirms the F-0161 gaps; decides on any open calibration report) · Size: M · Machine: — · Group: G2
@@ -1222,6 +1369,7 @@ Note on T-M3.2-3. Spec v4 moves V-14 (b), batch against alone, from CALC-006 to 
   - The gaps for the 11.2 budget and the 11.3 (b) threshold at P = 75 are confirmed, and F-0161 is closed by its finder.
 
   The M3.3 timing session (WT-2) does not start before this task ends. Spec v6 writes in no answer to Decisions 1 to 3 that Pete has not given. If the WT-AA outcome changes the series design of WT-2 or WT-P (the fallback), I re-plan T-M3.3-10 and T-M3.6-5 before WT-2 opens.
+- Status: **returned** (SPEC-TECH-001 v6). F-0127 and F-0161 are closed in v6; F-0189 is answered (option 1) and I closed it in v5.1. The case reading of the variance model is with the Team Lead (F-0190); no v6 number depends on it. v6 raised F-0199. The fallback applies at no configuration, so T-M3.3-10 and T-M3.6-5 need no re-plan for it.
 
 **T-M3.3-24: Confirm F-0157 (finder) (new)**
 - Role: Engineer · Size: S · Machine: — · Group: G2
@@ -1236,6 +1384,7 @@ Note on T-M3.2-3. Spec v4 moves V-14 (b), batch against alone, from CALC-006 to 
 - Output: status in F-0180 and F-0181
 - Depends on: T-M3.3-18
 - Done when: each finding is closed, or reopened with a reason. To close F-0180, v6's variance model must match the WT-AA outcome. To close F-0181, every threshold-judged configuration in v6 must have k ≥ 3 with the pooled σ_b.
+- Note (v5.1): spec v6 leaves the case reading of F-0180 to the Team Lead's ruling on F-0190. If the Engineer needs that ruling to close F-0180, this task also depends on it.
 
 **T-M3.3-28: Confirm F-0177 (finder) (new)**
 - Role: QA Reviewer (the confirmer SPEC-TECH-001 v5.1 section 14 names) · Size: S · Machine: — · Group: G2
@@ -1250,6 +1399,68 @@ Note on T-M3.2-3. Spec v4 moves V-14 (b), batch against alone, from CALC-006 to 
 - Output: status in F-0166
 - Depends on: T-M3.3-9, T-M3.6-3
 - Done when: both CALC-007 sections carry the code-review note of build-note-D-0009, and F-0166 is closed, or reopened with a reason.
+
+**T-M3.3-30: Change the timing worker for F-0186 and F-0187, and make the slot exports (new; D-0011)**
+- Role: Engineer · Size: M · Machine: L · Group: GS, before WT-2, never inside a window
+- Inputs: `build/prototypes/solver/timing_worker.py` (T-M3.3-2); `findings/F-0186.md` and `F-0187.md` (I did not read either); SPEC-TECH-001 v6 11.1 rules 2 and 2c (spawn order; export slots; the fixed cycle of four series; candidates interleaved within a window) and 11.6.1 (12); `repo:` the commits of v0 and of each export timed in WT-2 and WT-P, read with `git archive` only
+- Output:
+  - `build/prototypes/solver/timing_worker.py` (revised), with its tests;
+  - slot exports `build/prototypes/solver/slot-a/<name>` and `slot-b/<name>` for v0, `c1`, `c1b`, `c4`, `pl-cheb-v0` and `pl-c1`, each with `COMMIT.txt` (as v6 11.1 rule 2c gives the layout);
+  - Resolution in F-0186 and F-0187 (fixed-pending-confirmation).
+- Depends on: T-M3.3-25 (returned)
+- Done when:
+  - **F-0186:** the worker can start either R or C first, and the worker started first also warms up first (v6 11.1 rule 2);
+  - **F-0187:** every version is exported twice by `git archive`, into two slot folders at the same depth, with folder names of equal length where practical. In each series, R and C run from different slots. Spawn order and R's slot follow the fixed cycle of four series of rule 2c;
+  - with several candidates in one window, the worker interleaves their series (series 1 of each, then series 2 of each), each against its own fresh R worker, in the same candidate order in every configuration;
+  - per series it records the spawn order and R's slot, and per configuration it computes the slot difference D by 11.6.1 (12), exactly as written there;
+  - the two slot copies of each version are byte-identical trees;
+  - a short smoke run (L, outside any window, nothing judged) shows the cycle of four and the per-series record;
+  - each finding carries what F-0186 and F-0187 ask for;
+  - nothing is written to the repository.
+
+**T-M3.3-31: QA review of the worker change (new; D-0011)**
+- Role: QA Reviewer · Size: S · Machine: L · Group: GS, after T-M3.3-30, before WT-2, never inside a window
+- Inputs: the T-M3.3-30 outputs; SPEC-TECH-001 v6 11.1 rules 2 and 2c, 11.6.1 (12); F-0186, F-0187
+- Output: a QA review record of the worker change
+- Depends on: T-M3.3-30
+- Done when:
+  - QA confirms, from the code and the worker's tests, that spawn order and warm-up order follow rule 2, that the cycle of four of rule 2c is implemented as written, and that candidates are interleaved within a window;
+  - QA confirms that the slot copies of each version are byte-identical and at equal depth, and that `COMMIT.txt` names the right commit;
+  - QA confirms that D is computed by 11.6.1 (12);
+  - QA's own reruns are short (L), and nothing is judged;
+  - any gap is a finding. WT-2 does not open while a gap from this review is open, unless the Team Lead rules otherwise.
+
+**T-M3.3-32: CALC-011 note for F-0190 (new; D-0011)**
+- Role: Engineer · Size: S · Machine: L · Group: GS (before WT-2), or after WT-P closes; never inside a window
+- Inputs: CALC-011 v3; `findings/F-0190.md` (I did not read it) with the Team Lead's ruling on it; SPEC-TECH-001 v6 11.6.1 (7)
+- Output: `build/calcs/CALC-011-timing-calibration.ipynb` (the note F-0190 asks for); Resolution in F-0190 (fixed-pending-confirmation)
+- Depends on: T-M3.3-25 (returned); the Team Lead's ruling on F-0190, if the note records it
+- Done when:
+  - the note says what F-0190 asks for. If it adds a computed value, that value comes from a cell run on the stored WT-AA raw times only (2.2, exception), with no new timing;
+  - every other recorded output of CALC-011 v3 is unchanged;
+  - the notebook done-when of 2.2 holds for the part that is executed.
+
+  Spec v6 says no number depends on the reading of F-0190, so neither WT-2 nor WT-P waits for this task.
+
+**T-M3.3-33: Write SPEC-TECH-001 v6.1 (new; added in v5.1 from the D-0011 texts)**
+- Role: Architect · Size: M · Machine: — · Group: G1
+- Inputs: `01-spec/technical.md` v6; the D-0011 rulings in F-0193 (6.9) and F-0199 (11.3), and D-0011 item 4 (Decision 3 withdrawn; 7.5); CALC-003 v2
+- Output: `01-spec/technical.md` v6.1; F-0199 closed by its finder (the Architect)
+- Depends on: none
+- Done when:
+  - **7.5:** the open item on rodded outputs is replaced by the rule that a class S verdict is final only when all five `class_check.py` modes give it; 14.1 shows Decision 3 as withdrawn;
+  - **6.9:** R2 and R3 name CALC-003's tolerances, and the near-miss rule is written as the F-0193 ruling states it;
+  - **11.3:** the optional long-run cell runs for information only, one series per configuration, with no rule (b) verdict; rule (b) on 8 cycles is judged on the default grid's two 8-cycle P = 16 configurations (F-0199 option 2). F-0199 is closed;
+  - v6.1 writes in no answer to Decisions 1 or 2.
+
+  The Team Lead did not list this task. I added it because the D-0011 texts say v6.1 carries these three items, and T-M3.4-3, T-M3.3-11, T-M3.6-9, T-M3.3-13 and T-M3.2-14 depend on it. If v6.1 is already dispatched, this task only records it.
+
+**T-M3.3-34: Admit or not C1 and C1b (Team Lead; new; added in v5.1 from the F-0193 ruling)**
+- Role: Team Lead · Size: S · Machine: — · Group: G2
+- Inputs: CALC-012 v3 (T-M3.2-14) and its QA rerun record (T-M3.2-15); SPEC-TECH-001 v6.1 6.9 (the near-miss rule); `findings/F-0193.md`
+- Output: a decision record on the admission of C1 and of C1b; a note in F-0193
+- Depends on: T-M3.2-14, T-M3.2-15
+- Done when: C1 and C1b are each admitted or not, with the evidence per key. Any excess on a key where v0 already exceeds B-8.2 is recorded as a B-10.7 matter for the customer, to go to Pete only if the pick is C1 or C1b and PL does not remove the excess (F-0193 ruling). No timing waits for this; T-M3.3-12 does.
 
 T-M3.3-3 to T-M3.3-7 have **returned** (D-0009; build-note-D-0009, F-0166). Their deliverables stood as below. Their review notes for T-M3.3-4 sit in the build note, and T-M3.3-9 carries them into CALC-007 (F-0166).
 
@@ -1341,13 +1552,14 @@ T-M3.3-3 to T-M3.3-7 have **returned** (D-0009; build-note-D-0009, F-0166). Thei
   - it runs on saved outputs alone, with no new solves, so that T-M3.3-11 and T-M3.6-9 can apply it to the saved outputs of T-M3.3-9 and T-M3.6-3.
 
   It does not wait for Decision 3.
+- Status: **returned** (D-0011 item 1). D-0011 item 4 refers to the revised script's five modes.
 
 **T-M3.3-9: Run accuracy, robustness and rank agreement for every candidate (CALC-007, accuracy sections)**
 - Role: Engineer · Size: L · Machine: H · Group: G3
 - Inputs: T-M3.3-3 to T-M3.3-8; the regression cases (7.1, all control variants); the adversarial set; SPEC-TECH-001 v4 11.3 items 5 to 7, 7.7 seeds; `build/prototypes/solver/build-note-D-0009.md` (v5, F-0166)
 - Output: `build/calcs/CALC-007-solver-candidates.ipynb` (method, accuracy, robustness and rank sections); saved outputs per candidate in `build/prototypes/solver/outputs/`
 - Depends on: T-M3.3-7, T-M3.3-8
-- Status: **dispatched** (D-0010). H; it pauses while WT-AA is open.
+- Status: **dispatched** (D-0010). H; it pauses while WT-AA is open. T-M3.3-10 waits for it to return (v5.1).
 - Done when:
   - **(v5, F-0166 option 1)** The CALC-007 method section carries the code-review note of build-note-D-0009 ("Code review: no row reads another row").
   - Every candidate has a class verdict from `class_check.py`. Class S verdicts are given under all three Decision 3 modes and marked provisional until T-M3.3-11. Cycle length is judged on the box limit.
@@ -1363,23 +1575,32 @@ T-M3.3-3 to T-M3.3-7 have **returned** (D-0009; build-note-D-0009, F-0166). Thei
 - Output: CALC-012 v2, later sections: one per candidate, each naming its export (v5: sections of v2, not a new version)
 - Depends on: T-M3.3-7, T-M3.2-12 (v5; was T-M3.2-8)
 - Done when: each candidate has the 6.9 item 3 tables and an R2 verdict (not worse than v0, per key and in rank flips beyond tolerance), computed by the R2 function of the v0 sections.
+- Status: **returned** (CALC-012 v2; results in F-0193). The Team Lead ruled C1a and C1a+C1b not admissible; C1 and C1b are settled on CALC-012 v3 (T-M3.2-14, T-M3.3-34).
 
-**T-M3.3-10: Run the CALC-007 default timing grid (paired) (changed in v5)**
-- Role: Engineer · Size: L · Machine: T · Group: **WT-2** (starts the M3.3 session). WT-2 may be one window or several, split by candidate (WT-2.1 to WT-2.m; D-0010). This stays one task across its windows.
-- **Waits for: Decision 1 (F-0142, F-0143), for its start.** One option would change the reference method (milestones.md v4 section 5). If Pete's answer changes the reference method or the candidate set, I re-plan M3.3 and M3.6 before WT-2 opens. Its later windows wait for nothing more.
-- Inputs: the T-M3.3-2 worker; the exports of v0 and of every candidate; SPEC-TECH-001 v6 (T-M3.3-18): 11.1 rule 2a values, and rules 2b and 2c (σ_b, the variance model, and k and n_s per judged configuration); 11.3 (the default grid, without the long-run cell); 11.6.1; the spec version that carries Decision 1 (T-M3-4); the D-0010 notes section 3 (the timing session)
+**T-M3.3-10: Run the CALC-007 default timing grid (paired) (changed in v5.1)**
+- Role: Engineer · Size: L · Machine: T · Group: **WT-2**, one window (v5.1, D-0011; it starts the M3.3 session)
+- (v5.1) No **Waits for** mark: its start no longer waits for Decision 1 (D-0011 item 2). It runs on the assumption that Pete does not choose "fix now" (option C). If he does, I re-plan M3.3 and M3.6, and this task and T-M3.6-5 are run again (T-M3-4).
+- Inputs:
+  - the timing worker as changed for F-0186 and F-0187 (T-M3.3-30), with QA's review (T-M3.3-31);
+  - the slot exports of v0, `c1`, `c1b` and `c4` (T-M3.3-30);
+  - SPEC-TECH-001 v6: 11.1 rules 2 to 2c, 3, 5 and 6 (the rule 2a values; the k × n_s table of rule 2b; export slots crossed with spawn order; the window rule); 11.3 (the default grid, without the long-run cell; the budget); 11.6.1, including (10) and (12);
+  - `findings/F-0193.md` (the candidate set);
+  - the D-0010 notes section 3 (the timing session).
 - Output: `build/calcs/CALC-007-solver-candidates.ipynb` (timing sections, items 1 to 4)
-- Depends on: T-M3.3-9, T-M3.3-18, T-M3.6-3, T-M3.6-4 (so the machine is free and every export is final), T-M3-4. T-M2.8-8 is dropped in v4: the step order it waited for is ruled.
+- Depends on: T-M3.3-9, T-M3.6-3 (so the machine is free), T-M3.3-18, T-M3.3-30, T-M3.3-31, T-M3.6-4. (v5.1: T-M3-4 dropped.)
 - Done when:
-  - Each candidate has its own series against its own fresh v0 worker in each of the 24 judged configurations, with the candidates in the same order everywhere (11.1 rules 2 and 2c).
-  - Each judged configuration runs the k and n_s that spec v6 sets, with at least 3 series where a threshold is judged (F-0181). Each series runs in its own fresh worker pair, and the spawn order alternates. If a configuration cannot reach its k, the notebook states the resolving power it reached (2 × SE).
-  - **(v5) If WT-2 is split,** each window holds whole candidates: a candidate's series and its own v0 series all run in the same window. Each window records its start and end times and its load averages. Nothing but — tasks runs inside a window.
-  - Each configuration reports k, n_s, and each series' median, Q1, Q3 and RSE. It also reports M, s_k, SE, the interval M ± 2 × SE and the check of 11.6.1 (10) (11.6.1 (3); v5.1), with each version's own statistics. The rule (a) and (b) verdicts are read from the interval.
+  - **Candidates (v5.1, F-0193 ruling).** WT-2 times C1, C1b and C4. C1a and C1a+C1b are not timed: they are not admissible.
+  - **One window (v5.1, v6 11.1 rule 2c).** All three candidates run in WT-2. Their series are interleaved: series 1 of each candidate, then series 2 of each, and so on. The candidates run in the same order in every configuration. Each candidate's series runs against its own fresh v0 worker, so each candidate has its own v0 series in the window.
+  - Each candidate has its series in each of the 24 judged configurations of the default grid. Each judged configuration runs the k × n_s of the v6 11.1 rule 2b table, with at least 3 series where a threshold is judged (F-0181). The other 13 configurations run one series each. If a configuration cannot reach its k, the notebook states the resolving power it reached (2 × SE).
+  - **Series design (v6, F-0186, F-0187).** Each series runs in its own fresh worker pair. The worker started first warms up first. Spawn order and R's export slot follow the fixed cycle of four series of 11.1 rule 2c.
+  - Each configuration reports what 11.1 rule 2c lists: the window; k; n_s per series; each series' spawn order, R's slot, median, Q1, Q3 and RSE; M; s_k; SE; the interval M ± 2 × SE; the check of 11.6.1 (10); and the slot difference D of 11.6.1 (12), with each version's own statistics. The rule (a) and (b) verdicts are read from the interval. A failed check of (10), or |D| above 2 × its standard error, is listed for the Team Lead.
   - A series above the stability limit is replaced once by a fresh series in the same window (rule 2c). Every flagged or unresolved configuration is listed for T-M3.3-19.
-  - The timed session time per candidate is stated against the planned figure of about 2,000 s per candidate (D-0010; 846 s before the k ≥ 3 floor).
-  - P = 1 on each core is reported in the summary next to the headline (11.3 item 2; F-0135);
-  - default-thread timings of the one-cycle grid appear in their own table, for information only;
-  - rule 8 is applied.
+  - The window records its start and end times and its load averages. Only — tasks ran while it was open.
+  - **Time against plan (v5.1, D-0011 item 7).** The timed time per candidate is stated against v6's planned figures: 2,292 s per candidate, 2,332 s with the one instrumented profile run, and the cap of 2,500 s (11.3). The 2,292 s includes the candidate's 11.7 headline series (86 s), which runs in WT-P and only for C1. If unplanned time (replacement series, rule 3 reruns) would take a candidate past 2,500 s, unjudged information runs are dropped first, before precision is cut (11.3).
+  - One instrumented profile run per candidate is made in the window (11.3).
+  - **Default-thread runs are not in WT-2** (v6 11.1 rule 6). They run once, for v0 and the selected candidate, in WT-3 (T-M3.3-13).
+  - P = 1 on each core is reported in the summary next to the headline (11.3 item 2; F-0135).
+  - Rule 8 is applied.
 
 **T-M3.3-19: Decide on flagged and unresolved configurations (contingent)**
 - Role: Team Lead · Size: S · Machine: — · Group: G4
@@ -1388,32 +1609,44 @@ T-M3.3-3 to T-M3.3-7 have **returned** (D-0009; build-note-D-0009, F-0166). Thei
 - Depends on: T-M3.3-10
 - Done when: every flagged or unresolved configuration has a decision. If there are none, this task closes at once. A "rerun later" gets its own timing window before T-M3.3-12.
 
-**T-M3.3-11: Judge class S against the final limits**
-- Role: Engineer · Size: S · Machine: L · Group: G3
-- **Waits for: Decision 3 (F-0153).**
-- Inputs: the saved outputs from T-M3.3-9 and their verdicts under the three modes; the revised `class_check.py` (T-M3.3-26, the re-posed Decision 3 modes); the final 7.5 limits and Pete's rodded-output rule (T-M3.4-3)
+**T-M3.3-11: Judge class S against the final limits (changed in v5.1)**
+- Role: Engineer · Size: S · Machine: L · Group: G3, never inside a window
+- (v5.1) No **Waits for** mark: Decision 3 is withdrawn (D-0011).
+- Inputs: the saved outputs from T-M3.3-9; the revised `class_check.py` (T-M3.3-26) with its five modes; the final 7.5 limits (T-M3.4-3) and the five-mode rule of SPEC-TECH-001 v6.1 7.5 (T-M3.3-33)
 - Output: the CALC-007 accuracy section (updated)
-- Depends on: T-M3.3-9, T-M3.3-26 (v5), T-M3.4-5
-- Done when: every class S verdict uses the confirmed limits under the option Pete chose, as the revised `class_check.py` reports it on the saved outputs. The other modes stay for information, and the "provisional" note is removed. No solve is rerun.
+- Depends on: T-M3.3-9, T-M3.3-26 (v5), T-M3.4-5, T-M3.3-33 (v5.1)
+- Done when:
+  - for C1, C1b and C4, the revised `class_check.py` gives the class S verdict under each of the five modes, on the saved outputs, with the confirmed limits. No solve is rerun;
+  - a class S verdict is recorded as final only where all five modes give it (v6.1 7.5);
+  - any candidate whose verdict differs between modes is listed, with the modes and the outputs that differ, for the Team Lead (T-M3-6). Its class S verdict stays open;
+  - C1a and C1a+C1b keep their provisional verdicts for the record, marked not admissible (D-0011);
+  - the "provisional" note is removed from every final verdict.
 
 **T-M3.3-12: Select a method (provisional)**
 - Role: Engineer · Size: S · Machine: — · Group: G4
-- **Waits for: Decision 1 (F-0142, F-0143).** It also waits for Decision 3 through T-M3.3-11.
-- Inputs: CALC-007; CALC-012 (T-M3.3-20); SPEC-TECH-001 11.3 proceed rule (a) to (d), 11.5, 11.6.1, in the spec version that carries Decision 1 (T-M3-4)
+- **Waits for: Decision 1 (F-0142, F-0143).** (v5.1: it no longer waits for Decision 3, which is withdrawn.)
+- Inputs: CALC-007; CALC-012 v3 (T-M3.2-14) and the Team Lead's admission call on C1 and C1b (T-M3.3-34); SPEC-TECH-001 11.3 proceed rule (a) to (d), 11.5, 11.6.1, in the spec version that carries Decision 1 (T-M3-4)
 - Output: a selection draft in the CALC-007 Conclusions
-- Depends on: T-M3.3-10, T-M3.3-11, T-M3.3-19, T-M3.3-20, T-M3-4
+- Depends on: T-M3.3-10, T-M3.3-11, T-M3.3-19, T-M3.3-20, T-M3.3-34 (v5.1), T-M3-4
 - Done when:
-  - The 11.5 steps are applied in order with the F-0080 B bars: class N median ≥ 1.1, class S median ≥ 1.3, and in both the whole two-standard-error interval above 1.0 (r_lo > 1.0; v5, F-0157).
-  - Rule (b) is applied on the 560 and 764 cores, on the interval. Rule (c) is applied with CALC-012 R2. Rule (d) is applied, together with the V-13 condition as the spec states it after Decision 1.
+  - Only admissible candidates are considered: C4, and C1 and C1b as T-M3.3-34 rules them (v5.1).
+  - The 11.5 steps are applied in order with the F-0080 B bars: class N median ≥ 1.1, class S median ≥ 1.3, and in both the whole two-standard-error interval above 1.0 (r_lo > 1.0; v5, F-0157). A class S verdict counts only where T-M3.3-11 recorded it as final.
+  - Rule (b) is applied on the 560 and 764 cores, on the interval. On 8 cycles it is judged on the default grid's two 8-cycle P = 16 configurations; the long-run cell gives no rule (b) verdict (F-0199 option 2). Rule (c) is applied with CALC-012 R2 as v6.1 6.9 states it. Rule (d) is applied, together with the V-13 condition as the spec states it after Decision 1.
+  - If the pick is C1 or C1b with a near-miss excess on a key where v0 already exceeds B-8.2, the draft says so, so that the Team Lead can take the B-10.7 question to Pete if PL does not remove the excess (F-0193 ruling).
   - No selection rests on an undecided flagged or unresolved configuration.
   - The draft names one candidate or "v0 stays". It also says whether the selection would change if P = 1 on each core had a no-clear-slowdown bar under rule (b)'s thresholds (F-0135 option B), and which candidate it would then be.
 
-**T-M3.3-13: Time the long-run cell for the selected candidate**
+**T-M3.3-13: Time the long-run cell and the default-thread runs, for information (changed in v5.1; F-0199 option 2)**
 - Role: Engineer · Size: M · Machine: T · Group: **WT-3**
-- Inputs: the selection draft; SPEC-TECH-001 v4 11.3 (8 cycles; 560 and 764 cores; P = 64, 75 and 256)
-- Output: the CALC-007 long-run section
-- Depends on: T-M3.3-12
-- Done when: the long-run cell is timed, paired, for v0 and the selected candidate in about 44 minutes. If v0 stays, the task is marked not needed. If the two F-0135 options select different candidates, both are timed.
+- Inputs: the selection draft; the timing worker (T-M3.3-30) and the slot exports of v0 and the selected candidate; SPEC-TECH-001 v6 11.1 rule 6 (default-thread runs) and 11.3 (the long-run cell: 8 cycles; 560 and 764 cores; P = 64, 75 and 256), with the F-0199 option 2 text that v6.1 writes into 11.3 (T-M3.3-33); `findings/F-0199.md`
+- Output: the CALC-007 long-run section and default-thread table, both marked "information only"
+- Depends on: T-M3.3-12, T-M3.3-33 (v5.1)
+- Done when:
+  - the long-run cell is timed, paired, for v0 and the selected candidate, **one series per configuration**, in about 44 minutes. It is reported for information only: no rule (b) verdict is read from it (F-0199 option 2);
+  - the section says that rule (b) on 8 cycles is judged on the default grid's two 8-cycle P = 16 configurations (T-M3.3-10);
+  - the default-thread runs of the one-cycle grid (11.1 rule 6: 1 warm-up and 7 repeats, no minimum time, no stability rule) are made once, for v0 and the selected candidate, in the same window, in about 5 minutes, and reported in their own table for information only;
+  - the window records its start and end times and its load averages, and only — tasks ran while it was open;
+  - if v0 stays, the task is marked not needed, unless the Team Lead asks for v0's default-thread runs alone. If the two F-0135 options select different candidates, both are timed.
 
 **T-M3.3-14: Write the CALC-007 Conclusions**
 - Role: Engineer · Size: S · Machine: — · Group: G5
@@ -1425,6 +1658,7 @@ T-M3.3-3 to T-M3.3-7 have **returned** (D-0009; build-note-D-0009, F-0166). Thei
   - The Conclusions give the selection and its class, with the evidence for every proceed-rule item, or the statement that v0 stays, with the timings (B-10.3).
   - They state the class S outlook openly (11.3).
   - They give the P = 1 result under both F-0135 options.
+  - (v5.1) They say that the long-run cell and the default-thread runs are information only (F-0199 option 2; 11.1 rule 6), and that C1a and C1a+C1b were not timed because they are not admissible (F-0193).
 
 **T-M3.3-15: Rerun CALC-007**
 - Role: QA Reviewer · Size: L · Machine: T · Group: **WT-4**
@@ -1479,7 +1713,7 @@ Per-loading convergence ("PL") is the per-row stopping of SPEC-TECH-001 v4 2.5, 
 - Inputs: `class_check.py`; the PL exports; the regression cases and the adversarial set; `build/prototypes/solver/build-note-D-0009.md` (v5)
 - Output: saved outputs in `build/prototypes/solver/outputs/pl-*/`; class verdicts (provisional) and the code-review note in the CALC-007 M3.6 section
 - Depends on: T-M3.6-2, T-M3.3-8, T-M3.3-9 (v5: D-0010 dispatches it after T-M3.3-9)
-- Status: **dispatched** (D-0010); it starts after T-M3.3-9 returns. H; it pauses while WT-AA is open.
+- Status: **dispatched** (D-0010); it starts after T-M3.3-9 returns. H; it pauses while WT-AA is open. T-M3.3-10 waits for it to return (v5.1).
 - Done when:
   - each PL variant is judged against its own method without PL, with cap hits and lost rod-search convergence counted;
   - class S verdicts are given under all three Decision 3 modes, with cycle length on the box limit, and are provisional until T-M3.6-9;
@@ -1492,26 +1726,34 @@ Per-loading convergence ("PL") is the per-row stopping of SPEC-TECH-001 v4 2.5, 
 - Output: CALC-012 v2, later sections: one per PL variant, each naming its export (v5: sections of v2, not a new version)
 - Depends on: T-M3.6-2, T-M3.2-12 (v5; was T-M3.2-8)
 - Done when: each variant has the 6.9 item 3 tables and an R3 verdict (round-off level), computed by the R3 function of the v0 sections.
+- Status: **returned** (CALC-012 v2; F-0193): `pl-cheb-v0`, `pl-c1`, `pl-c1a` and C4 meet R3; `pl-c1b` and `pl-c1a+c1b` fail it and cannot be adopted (D-0011). CALC-012 v3 reruns R3 under the v6.1 tolerances (T-M3.2-14).
 
-**T-M3.6-9: Judge the PL variants against the final class S limits**
-- Role: Test Engineer · Size: S · Machine: L · Group: G3
-- **Waits for: Decision 3 (F-0153).**
-- Inputs: the T-M3.6-3 outputs; the revised `class_check.py` (T-M3.3-26, the re-posed Decision 3 modes); the final 7.5 limits and Pete's rodded-output rule (T-M3.4-3)
+**T-M3.6-9: Judge the PL variants against the final class S limits (changed in v5.1)**
+- Role: Test Engineer · Size: S · Machine: L · Group: G3, never inside a window
+- (v5.1) No **Waits for** mark: Decision 3 is withdrawn (D-0011).
+- Inputs: the T-M3.6-3 outputs; the revised `class_check.py` (T-M3.3-26) with its five modes; the final 7.5 limits (T-M3.4-3) and the five-mode rule of SPEC-TECH-001 v6.1 7.5 (T-M3.3-33)
 - Output: the CALC-007 M3.6 section (updated)
-- Depends on: T-M3.6-3, T-M3.3-26 (v5), T-M3.4-5
-- Done when: every PL class verdict uses the confirmed limits under the option Pete chose, as the revised `class_check.py` reports it on the saved outputs. The other modes stay for information. No solve is rerun.
-
-**T-M3.6-5: Time the cost of PL (paired, in the M3.3 session) (changed in v5)**
-- Role: Engineer · Size: S · Machine: T · Group: **WT-P** (straight after the last WT-2 window, same session)
-- Inputs: the T-M3.3-2 worker; the PL exports and their reference exports; SPEC-TECH-001 v6: 11.1 rules 2b and 2c (k, n_s, σ_b and the variance model), 11.6.1, and 11.7 with the F-0179 rule (the item 2 series take the headline values)
-- Output: the CALC-007 section "M3.6: per-loading convergence cost (11.7)" (F-0148, confirmed)
-- Depends on: T-M3.3-10 (its last window), T-M3.6-2
+- Depends on: T-M3.6-3, T-M3.3-26 (v5), T-M3.4-5, T-M3.3-33 (v5.1)
 - Done when:
-  - the judged series of 11.7 item 1 is timed: PL on v0's method against v0 at the headline, paired;
-  - so is the series of item 2: each candidate with PL against the same candidate without PL;
-  - so are the information series of item 3: 560 and 764 at P = 75, and P = 1 on each core;
-  - each comparison runs as k series of fresh worker pairs (rule 2c), and reports each series' median, Q1, Q3 and RSE. It also reports the cost ratio c = M and its interval [c_lo, c_hi] = M ∓ 2 × SE (11.6.1 (3)), with the check of 11.6.1 (10). The verdict is read from the interval: within (c ≤ 1.05), clearly over (c_lo > 1.05) or unresolved. Any saving is reported as such;
-  - each judged comparison runs the k and n_s that spec v6 sets for the headline at gap 0.05, with at least 3 series (F-0181). The item 2 series take the headline values (F-0179). If a comparison cannot reach its k within the session (R10), the section states the smallest cost it can resolve (2 × SE).
+  - for `pl-cheb-v0` and `pl-c1` (and C4, its own PL variant), the revised `class_check.py` gives the class S verdict under each of the five modes, on the saved outputs, with the confirmed limits. No solve is rerun;
+  - a class S verdict is recorded as final only where all five modes give it (v6.1 7.5);
+  - any variant whose verdict differs between modes is listed, with the modes and the outputs that differ, for the Team Lead (T-M3-6). Its class S verdict stays open;
+  - `pl-c1b`, `pl-c1a` and `pl-c1a+c1b` keep their provisional verdicts for the record: they cannot be adopted (R3, or their method is not admissible; F-0193).
+
+**T-M3.6-5: Time the cost of PL (paired, in WT-P) (changed in v5.1)**
+- Role: Engineer · Size: S · Machine: T · Group: **WT-P** (straight after WT-2)
+- Inputs: the timing worker as changed for F-0186 and F-0187 (T-M3.3-30, reviewed in T-M3.3-31); the slot exports of `pl-cheb-v0`, v0, `pl-c1` and `c1` (T-M3.3-30); SPEC-TECH-001 v6: 11.1 rules 2b and 2c (the k × n_s table, export slots, the window rule), 11.6.1 (including (10) and (12)), and 11.7 (item 2 takes the headline values, 4 × 65); `findings/F-0193.md`
+- Output: the CALC-007 section "M3.6: per-loading convergence cost (11.7)" (F-0148, confirmed)
+- Depends on: T-M3.3-10, T-M3.6-2, T-M3.3-31 (v5.1)
+- Done when:
+  - WT-P opens straight after WT-2 closes, with no other computation between them;
+  - the judged series of 11.7 item 1 is timed: `pl-cheb-v0` against v0 at the headline, paired, 4 × 65;
+  - **(v5.1) the series of item 2 is PL on C1 only:** `pl-c1` against `c1` at the headline, 4 × 65. C4 has no PL variant (it already stops per row), and PL on C1b fails R3 (F-0193), so neither gets an item 2 series;
+  - the information series of item 3 are timed, one series each: 560 and 764 at P = 75, and P = 1 on each core;
+  - every pair of versions that 11.7 compares runs inside WT-P (v6 11.1 rules 2c and 5);
+  - each comparison runs as k series of fresh worker pairs, with spawn order and R's slot on the cycle of four of rule 2c. It reports each series' spawn order, R's slot, median, Q1, Q3 and RSE; the cost ratio c = M and its interval [c_lo, c_hi] = M ∓ 2 × SE (11.6.1 (3)); the check of 11.6.1 (10); and the slot difference D (11.6.1 (12)). The verdict is read from the interval: within (c ≤ 1.05), clearly over (c_lo > 1.05) or unresolved. Any saving is reported as such;
+  - if a comparison cannot reach its k within the window (R10), the section states the smallest cost it can resolve (2 × SE);
+  - the window records its start and end times and its load averages, and only — tasks ran while it was open.
 
 **T-M3.6-6: Decide on unresolved PL cost series (contingent)**
 - Role: Team Lead · Size: S · Machine: — · Group: G4
@@ -1529,7 +1771,8 @@ Per-loading convergence ("PL") is the per-row stopping of SPEC-TECH-001 v4 2.5, 
 
 **T-M3.6-8: Adopt per-loading convergence or record option C**
 - Role: Team Lead · Size: S · Machine: — · Group: G6
-- **Waits for: Decision 2 (F-0144), only if per-loading convergence fails its adoption rule.** If it passes all four conditions, this task does not wait for Decision 2. Whether PL adopts still waits for Decision 3 through T-M3.6-9 (via T-M3.6-7).
+- **Waits for: Decision 2 (F-0144), only if per-loading convergence fails its adoption rule.** If it passes all four conditions, this task does not wait for Decision 2. (v5.1: Decision 3 is withdrawn. The class S condition uses the five-mode rule through T-M3.6-9.)
+- (v5.1) PL on C1b cannot be adopted (R3, F-0193). If T-M3.3-16 selects C1b, the record says so and applies 2.5 to that case. If it selects C4, the record notes that C4 already stops per row.
 - Inputs: the M3.6 sections of CALC-007 and CALC-012, the T-M3.6-6 and T-M3.6-7 records, the T-M3.3-15 record, the T-M3.3-16 decision (which series is judged: 11.7 item 2); if PL fails its rule, Pete's answer to Decision 2 as the spec carries it (T-M3-5)
 - Output: a decision record: adopt, with the method it lands on and its place after M4.5 or after a class S M4.6; or option C, worded as Decision 2's answer sets it
 - Depends on: T-M3.6-6, T-M3.6-7, T-M3.3-15, T-M3.3-16; and T-M3-5 only if PL fails its adoption rule
@@ -1646,12 +1889,13 @@ All M3.5 tasks are light compute or none, and none runs inside a timing window. 
 
 **T-M3-1: Write the full-build proposal**
 - Role: Team Lead · Size: M · Machine: — · Group: G6
-- Inputs: the M3.1 to M3.6 outputs
+- Inputs: the M3.1 to M3.6 outputs; the briefing prep (T-M3-10, v5.1)
 - Output: the M3 gate proposal
-- Depends on: T-M3.1-8, T-M3.2-7, T-M3.4-5, T-M3.3-16, T-M3.5-8, T-M3.6-10
+- Depends on: T-M3.1-8, T-M3.2-7, T-M3.4-5, T-M3.3-16, T-M3.5-8, T-M3.6-10, T-M3-10 (v5.1)
 - Done when: the proposal states:
   - the solver result, and the selection under both F-0135 options if they differ;
-  - Pete's answers to Decisions 1 to 3, and the spec version that carries each (T-M3-4, T-M3-5, T-M3.4-3);
+  - Pete's answers to Decisions 1 and 2, and the spec version that carries each (T-M3-4, T-M3-5); that Decision 3 was withdrawn (D-0011), and any case re-posed under T-M3-6;
+  - any B-10.7 question from the C1 or C1b admission (T-M3.3-34);
   - the per-loading convergence decision and the split result;
   - the M4 path: which internal steps, in which order, with dev.N in landing order;
   - the expected date of M4.12 (R12);
@@ -1690,6 +1934,8 @@ All M3.5 tasks are light compute or none, and none runs inside a timing window. 
 
   If the answer adds a number-moving step (a change to β or to the stopping test), I re-plan M3.3 and M4 before WT-2.
 
+  (v5.1, D-0011) WT-2 and WT-P no longer wait for this answer. They run on the assumption that Pete does not choose "fix now" (option C). If he does, I re-plan M3.3 and M3.6, and T-M3.3-10 and T-M3.6-5 are run again in new windows.
+
 **T-M3-5: Handle Pete's answer to Decision 2 (F-0144) (new)**
 - Role: Team Lead (records); Architect (writes the spec change) · Size: S · Machine: — · Group: any
 - **Trigger:** Pete's answer, through the Liaison. Only T-M3.6-8 can wait for it, and only if per-loading convergence fails its adoption rule.
@@ -1698,13 +1944,16 @@ All M3.5 tasks are light compute or none, and none runs inside a timing window. 
 - Depends on: Pete's answer
 - Done when: the answer is recorded, and the spec states the batch-dependence rule and the wording that apply if per-loading convergence is not adopted. The finder of F-0144, the Test Engineer, closes it once the spec carries the answer.
 
-**T-M3-6: Record Pete's answer to Decision 3 (F-0153) (new)**
-- Role: Team Lead · Size: S · Machine: — · Group: any
-- **Trigger:** Pete's answer, through the Liaison.
-- Inputs: Pete's answer; `findings/F-0153.md`; `findings/F-0175.md` (Decision 3 as re-posed in D-0010)
-- Output: `log/decisions.md`; the answer noted in F-0153 (and F-0175) for the Architect
-- Depends on: Pete's answer
-- Done when: the answer is recorded. It is one of the options of Decision 3 as re-posed in D-0010 (F-0175), or another rule Pete gives. The Architect writes it into the spec in T-M3.4-3. The finder of F-0153 closes it once the spec carries the answer.
+**T-M3-6: Record the withdrawal of Decision 3; re-pose only if a verdict differs between modes (changed in v5.1)**
+- Role: Team Lead · Size: S · Machine: — · Group: G3
+- (v5.1) No longer a trigger on Pete's answer: Decision 3 is withdrawn (D-0011).
+- Inputs: D-0011 item 4; `findings/F-0153.md`, `F-0175.md`; SPEC-TECH-001 v6.1 7.5 (T-M3.3-33); the lists of mode differences from T-M3.3-11 and T-M3.6-9
+- Output: `log/decisions.md` (the withdrawal); a note in F-0153 and F-0175; if needed, a re-posed question for Pete through the Liaison
+- Depends on: the record part on nothing; the re-pose part on T-M3.3-11 and T-M3.6-9
+- Done when:
+  - the withdrawal is recorded, with the v6.1 7.5 rule that replaces it;
+  - after T-M3.3-11 and T-M3.6-9: if no candidate or PL variant has a verdict that differs between modes, the task closes and nothing is re-posed;
+  - if one does, the Team Lead re-poses the question for that case only. I then re-plan the tasks that would wait for it, and only those.
 
 **T-M3-7: Fix F-0174 (new; D-0010)**
 - Role: Engineer · Size: S · Machine: — · Group: G1
@@ -1712,6 +1961,7 @@ All M3.5 tasks are light compute or none, and none runs inside a timing window. 
 - Output: the fix F-0174 asks for; Resolution in F-0174 (fixed-pending-confirmation)
 - Depends on: none that I can see. The D-0010 notes set any order.
 - Done when: F-0174 is `fixed-pending-confirmation` with its fix stated, and nothing was run. If the fix turns out to need compute, the Engineer tells the Team Lead first, and the task gets a machine mark of L or H, never inside a window.
+- Status: **returned** (D-0011 item 1).
 
 **T-M3-8: Confirm F-0174 (finder) (new)**
 - Role: the finder named in F-0174 · Size: S · Machine: — · Group: G2
@@ -1719,6 +1969,50 @@ All M3.5 tasks are light compute or none, and none runs inside a timing window. 
 - Output: status in F-0174
 - Depends on: T-M3-7
 - Done when: F-0174 is closed, or reopened with a reason.
+
+**T-M3-9: Fix F-0195 (new; D-0011)**
+- Role: Test Engineer · Size: M (my estimate; F-0195 sets the work) · Machine: L, then H · Group: G2, after WT-P closes, never inside a window
+- Inputs: `findings/F-0195.md` and the documents it names. F-0195 was withheld from my role, so I planned from the D-0011 text alone ("Test Engineer, L then H, after WT-P").
+- Output: the fix F-0195 asks for; Resolution in F-0195 (fixed-pending-confirmation)
+- Depends on: T-M3.6-5 (WT-P closed)
+- Done when:
+  - F-0195 is `fixed-pending-confirmation`, with its fix stated;
+  - the L part runs first and the H part after it, both outside any timing window;
+  - any notebook it changes meets the notebook done-when of 2.2, and lists its changes;
+  - if the fix moves a number that a decision rests on, the Test Engineer tells the Team Lead before going on.
+
+**T-M3-10: M3 gate briefing prep (new; D-0011)**
+- Role: Engineer · Size: S · Machine: — · Group: G2, after WT-P closes
+- Inputs: the CALC-007 timing sections (T-M3.3-10) and its M3.6 cost section (T-M3.6-5); CALC-012 v2 (and v3 when it exists); the D-0011 dispatch, which sets the briefing's form
+- Output: a briefing draft for the M3 gate proposal (C0 type `briefing`), at the path the dispatch sets
+- Depends on: T-M3.6-5
+- Done when:
+  - the draft gives the WT-2 and WT-P results as CALC-007 records them, each with its interval and verdict, and lists every flagged or unresolved configuration;
+  - every number in it is quoted from a notebook, with the cell named; it states no new result;
+  - it chooses nothing that is the Team Lead's or Pete's call;
+  - nothing is run.
+
+  T-M3-1 depends on it. I did not see the dispatch's form for it, so the done-when above is the least it must hold.
+
+**T-M3-11: Finder confirmations of the D-0011 fixes (new; D-0011)**
+- Role: the finder of each finding (below) · Size: S each · Machine: — (reading); L or H only if a finder reruns something, never inside a window · Group: G1 or G2, by row
+- Output: status in each finding (closed, or reopened with a reason)
+- Done when: every row below is closed by its finder or reopened with a reason.
+
+| Finding | What the finder confirms | Finder | Depends on |
+|---|---|---|---|
+| F-0189 | v6 11.1 rules 2c and 5, and 11.7 | Planner | done in v5.1 (closed) |
+| F-0186, F-0187 | the worker change and the slot exports | the finder named in each (spec v6 names the Engineer for F-0187) | T-M3.3-30, T-M3.3-31 |
+| F-0190 | the CALC-011 note | the finder named in F-0190 | T-M3.3-32 |
+| F-0193 | the C1 and C1b rows, on CALC-012 v3 (group C, as the triage note says) | Test Engineer | T-M3.2-14, T-M3.3-34 |
+| F-0194, F-0202 | CALC-012 v3 | the finder named in each | T-M3.2-14 |
+| F-0197 | the CALC-008 labels | the finder named in F-0197 | T-M3.4-7 |
+| F-0195 | its fix | the finder named in F-0195 | T-M3-9 |
+| F-0199 | v6.1 11.3 (option 2) | Architect (finder) | T-M3.3-33 |
+| F-0165 (added in v5.1) | v6 11.4: C1a is a speed candidate only | Engineer (spec v6 section 14) | none (v6 exists) |
+| F-0167 (added in v5.1) | v6 6.4 V-13: the reference's cap; spec v6 says the Test Engineer reruns V-13 and confirms. If CALC-006 v2 (T-M3.2-10) runs V-13 with the cap, that run serves; otherwise a V-13 rerun (H, outside any window) | Test Engineer | T-M3.2-10 |
+
+  The F-0165 and F-0167 rows are not in the D-0011 list. I added them because spec v6 fixed both, and v5 had no confirmation task for either (rule 2.1 item 6).
 
 ## 6. M4: build, verify and document (lighter detail; refined at T-M3-2)
 
@@ -1743,7 +2037,7 @@ General rules for M4:
   - A configuration that CALC-011 did not measure follows the spec v6 rule for F-0179.
   - Each is judged on M ± 2 × SE (11.6.1 (3)), and the notebook done-when of 2.2 applies.
   - "Unresolved" keeps its rerun-then-Team-Lead path.
-- **Decisions 1 to 3** are answered before the M3 gate, because T-M3.3-16 and T-M3.4-5 wait for them. So the M4 rows below cite the spec as it stands after those answers. No M4 task waits for a customer answer of its own.
+- **Decisions 1 and 2** are answered before the M3 gate where they apply, because T-M3.3-16 (and T-M3.6-8 under its condition) wait for them. Decision 3 is withdrawn (D-0011); rodded outputs follow the five-mode rule of SPEC-TECH-001 v6.1 7.5. So the M4 rows below cite the spec as it stands after those answers. No M4 task waits for a customer answer of its own.
 
 Generic step-5 task, in every block as T-M4.n-V: **Finder confirmations.**
 - Role: the finder of each finding raised in that milestone · Machine: — or L
@@ -1877,7 +2171,7 @@ The method lives in `toybwr/model.py`, or in `toybwr/_solvers.py` beyond about 1
 | T-M4.6-3 | Prototype: the port into `toybwr` reproduces the CALC-007 prototype's outputs | Engineer | the prototype method | note | bit-identical to the prototype's saved outputs on the regression cases | T-M4.6-2 | S | L |
 | T-M4.6-4 | Proceed decision | Team Lead | T-M4.6-3 | record | proceed | T-M4.6-3 | S | — |
 | T-M4.6-5 | Build the method behind `_solve`; `MODEL_VERSION` per the path | Engineer | component spec | step branch | existing tests pass; v0 method kept by name; isolation test passes | T-M4.6-4 | L | L |
-| T-M4.6-6 | Class check, V-13 on the adversarial set | Test Engineer | `class_check.py`, CALC-006 | CALC-006 (new version) | class confirmed (float32 rule of 7.5 applied; rodded outputs under Pete's Decision 3 rule; cycle length on the box limit); V-13 on the adversarial set judged by the 6.4 rule as the spec states it after Decision 1 | T-M4.6-5 | M | H |
+| T-M4.6-6 | Class check, V-13 on the adversarial set | Test Engineer | `class_check.py`, CALC-006 | CALC-006 (new version) | class confirmed (float32 rule of 7.5 applied; rodded outputs under the five-mode rule of 7.5 (v6.1; Decision 3 withdrawn); cycle length on the box limit); V-13 on the adversarial set judged by the 6.4 rule as the spec states it after Decision 1 | T-M4.6-5 | M | H |
 | T-M4.6-7 | Re-time the final speed-up under 11.1, paired (class N: CALC-007 new version; class S: CALC-010 item 6) | Engineer | timing worker, instrumenting `toybwr.ToyBWR._solve` | notebook section | headline and grid median ratios with Q1 and Q3; P = 1 reported; rule 8 applied | T-M4.6-5 | M | T (WT-e) |
 | T-M4.6-8 | Class N: 7.3 comparison and, if needed, a 7.3 (b) rebaseline with the Team Lead's approval; class S: step baseline `_2.0.0-dev.N` | Test Engineer | generator | `repo:toybwr/tests/data/` | per 7.3 or 7.6; earlier baselines kept | T-M4.6-6 | S | L |
 | T-M4.6-9 | Class S only: CALC-010 before/after report (7.7 items 1 to 7) | Engineer | SPEC-TECH-001 v4 7.7 | `build/calcs/CALC-010-before-after-solver.ipynb` | 2.2 holds; items present | T-M4.6-7 | L | H |
@@ -1903,7 +2197,7 @@ This block runs only if T-M3.6-8 adopts per-loading convergence. It lands after 
 | T-M4.11-3 | Prototype: port the M3.6 PL variant for the method in place and run the class S check | Engineer | `build/prototypes/solver/pl-*`, `class_check.py` | note in `build/prototypes/solver/` | within class S; no cap hits | T-M4.11-2 | M | H |
 | T-M4.11-4 | Proceed decision | Team Lead | T-M4.11-3 | record | proceed, or option C (T-M4.11-19) | T-M4.11-3 | S | — |
 | T-M4.11-5 | Build per-row stopping; `MODEL_VERSION` next `2.0.0-dev.N`; `test_batch_dependence.py` bound tightened to the lock tolerance | Engineer (code); Test Engineer (test bound) | component spec | step branch | existing tests pass; isolation test passes | T-M4.11-4 | M | L |
-| T-M4.11-6 | Class S check, V-13 on the adversarial set | Test Engineer | `class_check.py`, CALC-006 | CALC-006 (new version) | class S confirmed against the previous step (rodded outputs under Pete's Decision 3 rule); V-13 on the adversarial set judged by the 6.4 rule as the spec states it after Decision 1 | T-M4.11-5 | M | H |
+| T-M4.11-6 | Class S check, V-13 on the adversarial set | Test Engineer | `class_check.py`, CALC-006 | CALC-006 (new version) | class S confirmed against the previous step (rodded outputs under the five-mode rule of 7.5, v6.1; Decision 3 withdrawn); V-13 on the adversarial set judged by the 6.4 rule as the spec states it after Decision 1 | T-M4.11-5 | M | H |
 | T-M4.11-7 | Step baseline | Test Engineer | generator | `repo:toybwr/tests/data/bwr_toy_regression_baseline_2.0.0-dev.N.npz` and `.json` | metadata cites decision #13; earlier baselines kept | T-M4.11-6 | S | L |
 | T-M4.11-8 | CALC-013 before/after report (7.7 items 1 to 5, 7 and 8), previous step vs this step in two worktrees | Engineer | SPEC-TECH-001 v4 7.7 | `build/calcs/CALC-013-before-after-per-loading-convergence.ipynb` | 2.2 holds; item 8 has the CALC-012 tables before and after; the cost filled from T-M4.11-9 | T-M4.11-5, T-M4.11-18 | L | H |
 | T-M4.11-9 | Re-time the cost, paired, at the headline (11.7) | Engineer | timing worker | CALC-013 item 8 | median cost ratio with Q1 and Q3; verdict within / over / unresolved | T-M4.11-8 | M | T (WT-m) |
@@ -1997,43 +2291,55 @@ This block runs only if T-M3.6-8 adopts per-loading convergence. It lands after 
 | F-0100, F-0102 | closed at T-M2.6-10, as I read milestones.md v4, which names only F-0101 as reopened | Test Engineer | T-M2.6-10 (returned) |
 | F-0101, F-0145 | **closed** (milestones.md, D-0010) | finder of each | T-M2.6-11 (done) |
 | F-0146 | **deferred** to the backlog (polish, D-0009) | — | none; M2.6 does not wait for it |
-| F-0082 | in progress (CALC-008 v2) | Architect | T-M3.4-3 (waits for Decision 3) |
+| F-0082 | in progress (CALC-008 v2) | Architect | T-M3.4-3 (v5.1: no longer waits; Decision 3 withdrawn) |
 | F-0060, F-0120 | fixed-pending-confirmation | Engineer | T-M2.7-2 (dispatched, D-0008) |
-| F-0127 | open; CALC-011 v2 returned; v3 planned (T-M3.3-25, WT-AA) | Architect | T-M3.3-18 |
+| F-0127 | **closed** in spec v6 (finder) | Architect | T-M3.3-18 (returned) |
 | F-0154 | **closed** (milestones.md, D-0010) | Engineer | T-M2.8-4 (done) |
 | F-0136 | open | Architect | T-M2.8-5 (before M4.2) |
 | F-0150 | **closed** (milestones.md, D-0010) | Test Engineer | T-M3.1-10 (done) |
 | F-0152 | fixed in spec v5 | Test Engineer | T-M3.4-2 (CALC-008 v2 A3) |
 | F-0155 | **closed** (milestones.md, D-0010) | finder named in F-0155 | T-M3.1-12 (done) |
-| F-0184 | fix planned in D-0010, before M4.1 copies the generator (milestones.md M3.1) | finder named in F-0184 | T-M3.1-15 |
+| F-0184 | fix returned (T-M3.1-14, D-0011 item 1); before M4.1 copies the generator | finder named in F-0184 | T-M3.1-15 |
 | F-0156 | ruled, no spec change | its finder | T-M2.8-10 |
 | F-0157 | fixed in v5 in principle, amended in v5.1; counts in v6 | Engineer | T-M3.3-24 |
 | F-0177 | fixed in v5.1 in principle; numbers in v6 (SPEC-TECH-001 v5.1 section 14) | QA Reviewer | T-M3.3-28 |
-| F-0180 | ruled option 1 (D-0010): WT-AA calibration (T-M3.3-25), variance model in v6 | Engineer | T-M3.3-27 |
+| F-0180 | fixed in v6 (σ_c = 0 at its point value); the case reading waits for F-0190 | Engineer | T-M3.3-27 |
+| F-0186 | v6 states the rule; the worker change is planned (T-M3.3-30, D-0011) | finder named in F-0186 | T-M3-11 |
+| F-0187 | fixed in v6 (export slots); the worker change and slot exports are planned (T-M3.3-30) | Engineer (spec v6 section 14) | T-M3-11 |
+| F-0190 | routed to the Team Lead; CALC-011 note planned (T-M3.3-32, D-0011) | finder named in F-0190 | T-M3-11 |
+| F-0193 | in progress; ruled in D-0011 (C1a and C1a+C1b not admissible; C1 and C1b settled on CALC-012 v3) | Test Engineer | T-M3-11, after T-M3.2-14 (group C) |
+| F-0194, F-0202 | fix planned: CALC-012 v3 (T-M3.2-14, D-0011) | finder named in each | T-M3-11 |
+| F-0195 | fix planned (T-M3-9, D-0011) | finder named in F-0195 | T-M3-11 |
+| F-0197 | fix planned: CALC-008 labels (T-M3.4-7, D-0011) | finder named in F-0197 | T-M3-11 |
+| F-0199 | ruled option 2 (D-0011); written into v6.1 11.3 (T-M3.3-33) | Architect | closes it in T-M3.3-33 (row in T-M3-11) |
+| F-0165 | fixed in v6 (11.4) | Engineer | T-M3-11 (v5.1) |
+| F-0167 | fixed in v6 (6.4 V-13 cap) | Test Engineer | T-M3-11 (v5.1) |
+| F-0168, F-0176 | open; spec v6 says they wait for T-M3.4-3 | their finders | T-M3.4-3 |
 | F-0181 | ruled option 1 (D-0010): k ≥ 3 at threshold-judged configurations, pooled σ_b, in v6 | Engineer | T-M3.3-27 |
 | F-0166 | ruled option 1 (D-0010): the code-review note goes into CALC-007 (T-M3.3-9, T-M3.6-3) | Engineer | T-M3.3-29 |
-| F-0174 | fix planned (D-0010) | finder named in F-0174 | T-M3-8 |
+| F-0174 | fix returned (T-M3-7, D-0011 item 1) | finder named in F-0174 | T-M3-8 |
 | F-0173 | its five items added to T-M4.10-6 (D-0010) | its finder | T-M4.10-V |
-| F-0175 | Decision 3 re-posed (D-0010) | its finder | with F-0153: after T-M3.4-3 |
+| F-0175 | Decision 3 re-posed (D-0010), then withdrawn (D-0011) | its finder | with F-0153: after T-M3.4-3 and T-M3-6 |
 | F-0158, F-0163 | fixed in spec v5 | Engineer | T-M2.8-10 |
-| F-0164 | fixed in spec v5 | QA Reviewer | T-M2.8-10 |
-| F-0161 | open; gaps proposed in spec v5 | Architect (after the Team Lead confirms the gaps) | T-M3.3-18 |
+| F-0164 | fixed in spec v5; reopened by QA; fixed in v6 | QA Reviewer | T-M2.8-10 |
+| F-0161 | **closed** in spec v6 (finder) | Architect | T-M3.3-18 (returned) |
 | F-0159 | **fixed-pending-confirmation** in this version | Engineer | T-M3.5-10 (D-0009 group E) |
 | F-0132, F-0133, F-0134 | **closed** (v3) | Planner | T-M2.8-2, T-M2.8-3 (done) |
 | F-0147, F-0148, F-0149 | **closed** in this version (my confirmations in each file) | Planner | done by T-M2.3-9 |
-| F-0179 | ruled (D-0010): option 1 with a floor of 3 series; answered in spec v6 | Planner | T-M2.3-13 |
-| F-0189 | open (this plan, v5) | Planner | confirmed in the next plan version after the Architect's answer (T-M3.3-18) |
+| F-0179 | **closed** (answered in spec v6) | Planner | T-M2.3-13 (done) |
+| F-0189 | **closed** in v5.1 (my confirmation in the finding) | Planner | T-M2.3-14 (done) |
+| F-0212 | open (this plan, v5.1) | Planner | after the Team Lead's triage (T-M2.3-15) |
 | F-0021, F-0022, F-0023, F-0080 (customer) | **closed** (T-M2.8-6) | Architect | done |
 | F-0125, F-0126 (customer) | decided (#13) | Team Lead | T-M2-4 |
 | F-0142, F-0143 (customer) | escalated; Decision 1 with Pete | Test Engineer | after T-M3-4 |
 | F-0144 (customer) | escalated; Decision 2 with Pete | Test Engineer | after T-M3-5 |
-| F-0153 (customer) | open with Pete (Decision 3) | its finder | after T-M3.4-3 |
+| F-0153 (customer) | Decision 3 withdrawn (D-0011); 7.5 takes the five-mode rule (v6.1) | its finder | after T-M3.4-3 and T-M3-6 |
 | F-0135 (customer) | open with Pete | Architect | T-M2.8-7 (no task waits for it) |
 | F-0160 (customer, polish) | raised in spec v5 (B-7.5 "proposed" mark) | Architect | none planned. It is customer-owned, so the Team Lead routes it. No task waits for it |
 
 Closed, so no task: F-0004, F-0006 to F-0012, F-0020, F-0025, F-0041, F-0050 to F-0054, F-0061, F-0081, F-0110 to F-0113, F-0128.
 
-I did not read F-0150, F-0152, F-0155, F-0156, F-0158, F-0160, F-0161, F-0163 or F-0164. Their finders and states above come from SPEC-TECH-001 v5 section 14 and milestones.md v4. Where those documents name no finder, the row says "its finder". (v5) I also did not read F-0173, F-0174, F-0175, F-0177 or F-0184. Their rows come from the D-0010 assignment, milestones.md and SPEC-TECH-001 v5.1 section 14. F-0175 may be customer-owned; I could not check.
+I did not read F-0150, F-0152, F-0155, F-0156, F-0158, F-0160, F-0161, F-0163 or F-0164. Their finders and states above come from SPEC-TECH-001 v5 section 14 and milestones.md v4. Where those documents name no finder, the row says "its finder". (v5) I also did not read F-0173, F-0174, F-0175, F-0177 or F-0184. Their rows come from the D-0010 assignment, milestones.md and SPEC-TECH-001 v5.1 section 14. F-0175 may be customer-owned; I could not check. (v5.1) I also did not read F-0165, F-0167, F-0168, F-0176, F-0186, F-0187, F-0190, F-0194, F-0195, F-0197 or F-0202. Their rows come from the D-0011 assignment, F-0193, F-0199 and SPEC-TECH-001 v6 section 14.
 
 ## 8. M5 to M7 (outline)
 
@@ -2054,6 +2360,16 @@ I did not read F-0150, F-0152, F-0155, F-0156, F-0158, F-0160, F-0161, F-0163 or
 | T-M7-3 | Tell the GA developers about the final version | — | — | **superseded**: the one notice is T-M4.12-13, before the pull request | — | — |
 
 ## 9. Findings I raised
+
+### In version 5.1
+
+- **F-0212** (Team Lead; requirement-mismatch; minor). milestones.md v4 does not carry the D-0011 changes:
+  - section 5 still lists the start of WT-2 under Decision 1, and the class S verdicts, T-M3.4-3 and T-M3.4-5 under Decision 3;
+  - the M3.3 and M3.6 status entries and the M3.4 status entry tie removing "provisional" and the class S verdicts to Pete's Decision 3, which is withdrawn;
+  - the M3.3 acceptance criteria say the four candidates of 11.4 and their combinations run. D-0011 times C1, C1b and C4 only (F-0193).
+
+  This plan follows D-0011. No task waits for the answer.
+- **F-0189** (v5) is closed: spec v6 carries the resolution (my confirmation is in the finding).
 
 ### In version 5
 

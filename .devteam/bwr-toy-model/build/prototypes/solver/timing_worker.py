@@ -1,5 +1,17 @@
 #!/usr/bin/env python3
-"""Timing worker for the M3.3 solver-speed prototype (T-M3.3-2; SPEC-TECH-001 v4 sections 11.1, 11.3, 11.6).
+"""Timing worker for the M3.3 solver-speed prototype (T-M3.3-2; SPEC-TECH-001 v6 sections 11.1, 11.3, 11.6, 11.7).
+
+Change note (D-0011, F-0186, F-0187; SPEC-TECH-001 v6 11.1 rules 2 to 2c)
+    ``paired_series`` takes ``first`` ("R" or "C"): the worker started first is also loaded and
+    warmed up first, as CALC-011 v3's ``s3_series``. It takes ``r_slot`` ("a" or "b"): R runs from
+    that export slot and C from the other one. Series j of a configuration takes cell j mod 4 of the
+    fixed cycle (R first, R in a), (C first, R in b), (C first, R in a), (R first, R in b). Pairs are
+    unchanged (R first in odd pairs). Every series records its spawn order, slots, pids and the order
+    of its start, load, warm-up, call and close events. ``run_paired`` and the new ``session``
+    subcommand share one engine, ``run_session``, which also applies rule 2c's series replacement.
+    The new ``slots`` subcommand makes the two slot copies of each export and their hash list.
+    Before D-0011 every series started, loaded and warmed up R first, from the exports next to this
+    file, and ``paired`` reran a whole configuration under rule 3 instead of replacing one series.
 
 What it does
     Times and profiles ``ssga.reference_ga.evaluate_population`` on workspace exports of the
@@ -23,15 +35,26 @@ Subcommands
                  later in the session; flag if still above 0.25). With ``--threads default`` it makes
                  the rule 6 information runs instead (1 warm-up + 7 repeats, no minimum time, no
                  stability rule, never judged).
-    ``paired``   Paired timing (11.1 rule 2 of v4, decision #13): for each configuration and each
-                 candidate, a fresh reference child R and a fresh candidate child C with the same
-                 fixed thread count, held open for the configuration. One untimed warm-up in each
-                 (R first, then C); then pairs: R first in odd pairs, C first in even pairs. Pair i
+    ``paired``   Paired timing (11.1 rule 2, decision #13): for each configuration and each
+                 candidate, ``--k`` series (default 1). Each series has a fresh reference child R and
+                 a fresh candidate child C with the same fixed thread count. The child started first
+                 (by the rule 2c cycle) is loaded and warmed up first; then pairs: R first in odd
+                 pairs, C first in even pairs. ``--slots`` runs R and C from the export slots. Pair i
                  gives r_i = t_R,i / t_C,i. Pairs continue until at least 7 pairs and at least 10 s of
                  timed time (by default on the reference side, as v4 rule 2 states; ``--min-time-on
                  both`` requires it on each side). Reports the median ratio, Q1, Q3, IQR and IQR /
                  median of the ratios, its RSE estimate (11.6), the cost-ratio view c_i = 1 / r_i, and
-                 each side's own statistics. Rule 3 applies to IQR / median of the ratios.
+                 each side's own statistics. Rule 3 applies to IQR / median of the ratios, per series
+                 (rule 2c: a series above the limit is replaced once; a second one above flags it).
+    ``session``  One timing window of the v6 plan (``--window WT-2`` for 11.3, ``WT-P`` for 11.7),
+                 with the k x n_s of 11.1 rule 2b, comparisons interleaved series by series, and
+                 always from the export slots. It writes the raw file after every series and never
+                 overwrites one. ``--plan-only`` prints the plan and its planned length;
+                 ``--dry-run`` runs a tiny copy (``--k``, ``--n-s``, ``--configs``) that is not judged.
+                 The worker does not compute M, SE or the slot difference D (11.6.1); the raw file
+                 holds what the notebook needs for them.
+    ``slots``    Makes ``slot-a/<name>`` and ``slot-b/<name>``, byte copies of each export, and a
+                 hash list with every file's SHA-256 in the source and in both copies.
     ``child``    Internal: the measuring process. Not for direct use.
 
 Versions
@@ -478,13 +501,16 @@ class Worker:
         version: a version string (see ``resolve_version``).
         threads: "1" sets the three BLAS thread variables to 1 (judged runs, 11.1 rule 1);
             "default" removes them (rule 6 information runs).
+        label: the name reported for this worker (default: the version string). A slot copy is
+            reported under its version's own name, with its folder in ``export``.
 
     The environment is fixed when the process starts, so numpy in the child sees it before import.
     ``PYTHONDONTWRITEBYTECODE`` keeps the exports free of ``__pycache__`` folders.
     """
 
-    def __init__(self, version, threads):
+    def __init__(self, version, threads, label=None):
         self.label, self.export, self.solver = resolve_version(version)
+        self.label = label or self.label
         self.threads = threads
         env = dict(os.environ)
         for v in THREAD_VARS:
@@ -627,72 +653,504 @@ def run_time(args):
 
 # -- paired timing ---------------------------------------------------------------------------------
 
-def paired_series(ref, cand, cfg, args):
-    """One paired series (11.1 rule 2 of v4): fresh R and C children, warm-ups, then alternating pairs.
+# 11.1 rule 2c (v6): the fixed cycle of four series that crosses spawn order with R's export slot.
+# Entry j % 4 is (the worker started, loaded and warmed up first, the slot R runs from); C runs from the
+# other slot. The order of the four entries is the spec's, word for word.
+SERIES_CYCLE = (("R", "a"), ("C", "b"), ("C", "a"), ("R", "b"))
+SLOTS = ("a", "b")
+RAW_LAYOUT = "timing_worker session raw file, layout 1 (D-0011)"
 
-    R goes first in odd pairs (1, 3, ...) and C first in even pairs. The series stops when at least
-    ``args.min_pairs`` pairs are done and the timed time reaches ``args.min_time`` on the reference
-    side (``--min-time-on reference``, v4) or on each side (``--min-time-on both``).
+
+def series_cell(j):
+    """Return (first, r_slot) of the j-th series (0-based) of a configuration, by the cycle of 11.1 rule 2c.
+
+    Args:
+        j: the series' index within its configuration and comparison, from 0. A replacement series
+            takes the cell of the series it replaces, not a new index (see ``run_session``).
 
     Returns:
-        dict with both children's environments, warm-ups, raw times per side, the per-pair order,
-        the ratios r_i = t_R,i / t_C,i, ratio statistics, cost-ratio statistics (1 / r_i) and
-        each side's own statistics.
+        tuple ("R" or "C", "a" or "b").
+
+    Raises:
+        ValueError: if ``j`` is negative.
     """
+    if j < 0:
+        raise ValueError("series index must be 0 or more")
+    return SERIES_CYCLE[j % len(SERIES_CYCLE)]
+
+
+def other_slot(slot):
+    """Return the slot that is not ``slot`` ("a" <-> "b"). Raises ValueError for any other value."""
+    if slot not in SLOTS:
+        raise ValueError(f"slot must be 'a' or 'b', not {slot!r}")
+    return "b" if slot == "a" else "a"
+
+
+def slot_dir(slot, root=None):
+    """Return the folder of export slot ``slot`` ("a" or "b"): ``<root>/slot-a`` or ``<root>/slot-b``.
+
+    ``root`` defaults to the folder of this file, so the slots sit at equal depth next to the exports.
+    """
+    return os.path.join(root or HERE, "slot-" + slot)
+
+
+def slot_version(spec, slot, root=None):
+    """Return the version string that runs version ``spec`` (``NAME[:SOLVER]``) from export slot ``slot``.
+
+    The result is ``<slot folder>/NAME[:SOLVER]``, an absolute path that ``resolve_version`` accepts.
+    With ``slot`` None the spec is returned unchanged (the export next to this file).
+
+    Raises:
+        ValueError: if ``NAME`` is a path (slots hold copies named after the export folder).
+    """
+    if slot is None:
+        return spec
+    name, sep, solver = spec.partition(":")
+    if os.sep in name or os.path.isabs(name):
+        raise ValueError(f"version {spec!r}: give the export's folder name, not a path, when slots are used")
+    return os.path.join(slot_dir(slot, root), name) + (sep + solver if sep else "")
+
+
+def tree_digest(path):
+    """Return (SHA-256 over the sorted (relative path, file SHA-256) list, file count) of a folder.
+
+    Two folders with the same digest hold the same relative paths with the same bytes. Symbolic
+    links are hashed by their target text, so a link and a file never compare equal.
+    """
+    h = hashlib.sha256()
+    n = 0
+    for rel, digest in sorted(walk_hashes(path)):
+        h.update(f"{rel}\0{digest}\n".encode())
+        n += 1
+    return h.hexdigest(), n
+
+
+def walk_hashes(path):
+    """Yield (relative path, SHA-256) for every file and symbolic link under ``path``, without following links."""
+    for top, dirs, files in os.walk(path):
+        dirs.sort()
+        for f in sorted(files) + sorted(d for d in dirs if os.path.islink(os.path.join(top, d))):
+            full = os.path.join(top, f)
+            rel = os.path.relpath(full, path)
+            if os.path.islink(full):
+                yield rel, "link:" + hashlib.sha256(os.readlink(full).encode()).hexdigest()
+            else:
+                yield rel, file_sha256(full)
+
+
+def paired_series(ref, cand, cfg, args, first="R", r_slot=None, n_s=None, slot_root=None):
+    """One paired series (11.1 rules 2 and 2c of v6): a fresh R and C worker, warm-ups, then alternating pairs.
+
+    Args:
+        ref: the reference version R (``NAME[:SOLVER]``).
+        cand: the candidate version C.
+        cfg: configuration dict (core, P, cycles).
+        args: options with ``threads``, ``min_pairs``, ``min_time``, ``min_time_on`` and ``max_pairs``.
+        first: "R" or "C", the worker that is started first. It is also loaded and warmed up first
+            (11.1 rule 2, F-0186; the meaning of CALC-011 v3's ``s3_series``).
+        r_slot: None (both run from the exports next to this file, as before v6), or "a" or "b": R runs
+            from that export slot and C from the other one (rule 2c, F-0187).
+        n_s: the configuration's pairs per series (rule 2b), or None. The series stops when both n_s and
+            rule 2's own stopping rule are met (v6).
+        slot_root: folder that holds ``slot-a`` and ``slot-b`` (default: this file's folder).
+
+    Returns:
+        dict with both children's environments, warm-ups, raw times per side, the per-pair order, the
+        ratios r_i = t_R,i / t_C,i, ratio statistics, cost-ratio statistics (1 / r_i), each side's own
+        statistics, and the rule 2c record: ``spawn_first``, ``r_slot``, ``c_slot``, the two export
+        folders, the two child pids and ``events``, the order in which the parent started, loaded,
+        warmed up, timed and closed the two workers.
+
+    Raises:
+        ValueError: if ``first`` is not "R" or "C", or a slot is not "a" or "b".
+        WorkerError: if a child fails. Any worker already started is closed first.
+
+    Pairs: R goes first in odd pairs (1, 3, ...) and C first in even pairs, whatever ``first`` is, so
+    only the start, load and warm-up order changes between "R first" and "C first" series.
+    """
+    if first not in ("R", "C"):
+        raise ValueError(f"first must be 'R' or 'C', not {first!r}")
+    c_slot = None if r_slot is None else other_slot(r_slot)
+    spec = dict(R=slot_version(ref, r_slot, slot_root), C=slot_version(cand, c_slot, slot_root))
+    label = dict(R=ref, C=cand)
+    events = []
     la0 = os.getloadavg()
-    wr = prepared(ref, args.threads, cfg)
+    t_start = time.perf_counter()
+    made = []                                             # (side, worker), in start order
     try:
-        wc = prepared(cand, args.threads, cfg)
-        try:
-            warm_r = wr.send("call", cycles=cfg["cycles"])["t"]      # R first, then C
-            warm_c = wc.send("call", cycles=cfg["cycles"])["t"]
-            tr, tc, first = [], [], []
-            while True:
-                i = len(tr) + 1
-                order = (wr, wc) if i % 2 == 1 else (wc, wr)
-                t = {}
-                for w in order:
-                    t[w] = w.send("call", cycles=cfg["cycles"])["t"]
-                tr.append(t[wr])
-                tc.append(t[wc])
-                first.append("R" if order[0] is wr else "C")
-                enough_time = sum(tr) >= args.min_time and (args.min_time_on == "reference" or sum(tc) >= args.min_time)
-                if (i >= args.min_pairs and enough_time) or i >= args.max_pairs:
-                    break
-            ratios = [a / b for a, b in zip(tr, tc)]
-            return dict(reference=wr.label, candidate=wc.label, env_reference=wr.env, env_candidate=wc.env,
-                        void=wr.void() or wc.void(), warmup_s=dict(reference=warm_r, candidate=warm_c),
-                        times_reference=tr, times_candidate=tc, first_in_pair=first, ratios=ratios,
-                        ratio=describe(ratios), cost_ratio=describe([1.0 / r for r in ratios]),
-                        reference_stats=describe(tr), candidate_stats=describe(tc),
-                        hit_max_pairs=len(tr) >= args.max_pairs and not (sum(tr) >= args.min_time),
-                        loadavg_before=la0, loadavg_after=os.getloadavg())
-        finally:
-            wc.close()
+        # Start and load in spawn order: the first worker is fully prepared before the second starts,
+        # as in CALC-011 v3's s3_series (start, load, population; then the other worker).
+        for side in (("R", "C") if first == "R" else ("C", "R")):
+            w = Worker(spec[side], args.threads, label=label[side])
+            made.append((side, w))
+            events.append(("start", side))
+            w.send("load", core=cfg["core"])
+            events.append(("load", side))
+            w.send("pop", P=cfg["P"])
+            events.append(("pop", side))
+        wk = dict(made)
+        wr, wc = wk["R"], wk["C"]
+        warm = {}
+        for side, w in made:                              # warm-ups in start order (11.1 rule 2, v6)
+            warm[side] = w.send("call", cycles=cfg["cycles"])["t"]
+            events.append(("warmup", side))
+        tr, tc, order_log = [], [], []
+        floor = max(args.min_pairs, int(n_s or 0))
+        while True:
+            i = len(tr) + 1
+            order = (wr, wc) if i % 2 == 1 else (wc, wr)
+            t = {}
+            for w in order:
+                t[w] = w.send("call", cycles=cfg["cycles"])["t"]
+                events.append(("call", "R" if w is wr else "C", i))
+            tr.append(t[wr])
+            tc.append(t[wc])
+            order_log.append("R" if order[0] is wr else "C")
+            enough_time = sum(tr) >= args.min_time and (args.min_time_on == "reference" or sum(tc) >= args.min_time)
+            if (i >= floor and enough_time) or i >= args.max_pairs:
+                break
+        ratios = [a / b for a, b in zip(tr, tc)]
+        rec = dict(reference=wr.label, candidate=wc.label, env_reference=wr.env, env_candidate=wc.env,
+                   void=wr.void() or wc.void(), warmup_s=dict(reference=warm["R"], candidate=warm["C"]),
+                   times_reference=tr, times_candidate=tc, first_in_pair=order_log, ratios=ratios,
+                   ratio=describe(ratios), cost_ratio=describe([1.0 / r for r in ratios]),
+                   reference_stats=describe(tr), candidate_stats=describe(tc),
+                   hit_max_pairs=len(tr) >= args.max_pairs and not (sum(tr) >= args.min_time),
+                   loadavg_before=la0, spawn_first=first, r_slot=r_slot, c_slot=c_slot, n_s=n_s,
+                   export_reference=wr.export, export_candidate=wc.export,
+                   pid_reference=wr.env.get("pid"), pid_candidate=wc.env.get("pid"))
     finally:
-        wr.close()
+        for side, w in reversed(made):                    # close in reverse start order, as s3_series
+            w.close()
+            events.append(("close", side))
+    rec.update(loadavg_after=os.getloadavg(), wall_s=time.perf_counter() - t_start, events=[list(e) for e in events])
+    return rec
+
+
+def write_json_atomic(path, obj):
+    """Write ``obj`` as indented JSON to ``path`` through a temporary file and a rename.
+
+    A reader never sees a half-written raw file, even if the session stops during a write.
+    """
+    tmp = path + ".part"
+    with open(tmp, "w") as f:
+        json.dump(obj, f, indent=1)
+        f.write("\n")
+    os.replace(tmp, path)
+
+
+def check_slots(versions, root=None):
+    """Check that each version's two slot copies exist and are byte-identical (rule 2c).
+
+    Args:
+        versions: version strings ``NAME[:SOLVER]``; the solver part is ignored here.
+        root: folder that holds ``slot-a`` and ``slot-b`` (default: this file's folder).
+
+    Returns:
+        dict NAME -> {"slot_a": path, "slot_b": path, "tree_sha256": digest, "files": count}.
+
+    Raises:
+        WorkerError: if a slot copy is missing or the two copies differ.
+    """
+    out = {}
+    for v in versions:
+        name = v.partition(":")[0]
+        if name in out:
+            continue
+        pa, pb = (os.path.join(slot_dir(s, root), name) for s in SLOTS)
+        for p in (pa, pb):
+            if not os.path.isfile(os.path.join(p, "ssga", "bwr_toy.py")):
+                raise WorkerError(f"slot copy {p} is missing (make it with the 'slots' subcommand)")
+        da, db = tree_digest(pa), tree_digest(pb)
+        if da != db:
+            raise WorkerError(f"{name}: slot-a and slot-b copies differ ({da[0]} / {db[0]})")
+        out[name] = dict(slot_a=pa, slot_b=pb, tree_sha256=da[0], files=da[1])
+    return out
+
+
+def run_session(plan, args, raw_path=None, slot_root=None):
+    """Run one timing window's plan under 11.1 rules 2, 2b and 2c (v6) and return the raw record.
+
+    Args:
+        plan: dict with ``window`` (label), ``comparisons`` (list of [ref, cand]) and ``configurations``
+            (list of dicts: core, P, cycles, k, n_s or None, ``comparisons`` (indices into the list;
+            default: all), optional ``stability_limit`` (overrides ``args.stability_limit`` there),
+            optional ``judged`` and ``planned_s`` (copied to the record)).
+        args: options with ``threads``, ``min_pairs``, ``min_time``, ``min_time_on``, ``max_pairs``,
+            ``stability_limit`` and ``slots`` (True: run from the export slots).
+        raw_path: if given, the raw record is written there after every series (never overwritten:
+            the caller checks that it does not exist).
+        slot_root: folder that holds ``slot-a`` and ``slot-b`` (default: this file's folder).
+
+    Returns:
+        dict in the layout ``RAW_LAYOUT``: ``series`` (one record per series, planned and replacement,
+        in run order, each a ``paired_series`` record plus its id, window, configuration, comparison,
+        index, cycle position and role) and ``configurations`` (one summary per configuration and
+        comparison: the planned and the judged series ids, replacements, flag and void).
+
+    Raises:
+        WorkerError: if a child fails or a slot copy is missing or differs.
+
+    Order (rule 2c): configuration by configuration; inside one, series 1 of every comparison in the
+    plan's order, then series 2 of every comparison, and so on. Series j of a configuration takes
+    cell j mod 4 of ``SERIES_CYCLE``. Every series has its own two fresh worker processes.
+    Replacement (rule 2c, stability per series): after every planned series of the window has run,
+    each series whose IQR / median of the ratios is above the limit is replaced once by one more fresh
+    series with the same spawn order and slots; if that one is also above the limit, the configuration
+    is flagged for that comparison (rule 3). Every series stays in the record.
+    """
+    comps = [list(c) for c in plan["comparisons"]]
+    slots_used = bool(getattr(args, "slots", False))
+    slot_info = check_slots([v for c in comps for v in c], slot_root) if slots_used else None
+    rec = dict(layout=RAW_LAYOUT, mode="session", tool_sha256=file_sha256(os.path.abspath(__file__)),
+               machine=machine_info(), session_start=time.strftime("%Y-%m-%dT%H:%M:%S%z"),
+               window=plan["window"], comparisons=comps,
+               series_cycle=[list(c) for c in SERIES_CYCLE], slots=slot_info, threads=args.threads,
+               plan=plan, series=[], configurations=[])
+
+    def save():
+        """Write the record so far to the raw file, if one was named."""
+        if raw_path:
+            write_json_atomic(raw_path, rec)
+
+    def one(cfg, ci, j, role, replaces=None):
+        """Run series j (0-based) of comparison ``ci`` on ``cfg``; append its record; return it."""
+        first, r_slot = series_cell(j)
+        ref, cand = comps[ci]
+        s = paired_series(ref, cand, cfg, args, first=first, r_slot=r_slot if slots_used else None,
+                          n_s=cfg.get("n_s"), slot_root=slot_root)
+        s.update(id=len(rec["series"]) + 1, window=plan["window"], cfg=cfg_key(cfg), comparison=ci,
+                 series_index=j + 1, cycle_position=j % len(SERIES_CYCLE), role=role, replaces=replaces,
+                 utc_end=time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()))
+        rec["series"].append(s)
+        save()
+        print(f"  {plan['window']} {cfg_name(cfg)} {ref} / {cand}: series {j + 1} ({role}), "
+              f"{first} first, R slot {r_slot if slots_used else '-'}, {len(s['ratios'])} pairs", file=sys.stderr)
+        return s
+
+    planned = []                                          # (cfg, ci, j, series record)
+    for cfg in plan["configurations"]:
+        cis = cfg.get("comparisons", list(range(len(comps))))
+        for j in range(int(cfg["k"])):
+            for ci in cis:
+                planned.append((cfg, ci, j, one(cfg, ci, j, "planned")))
+    replacement = {}
+    for cfg, ci, j, s in planned:                         # rule 2c: replace once, later in the window
+        limit = cfg.get("stability_limit", args.stability_limit)
+        if s["ratio"]["iqr_over_median"] > limit:
+            replacement[s["id"]] = one(cfg, ci, j, "replacement", replaces=s["id"])
+    for cfg in plan["configurations"]:
+        limit = cfg.get("stability_limit", args.stability_limit)
+        for ci in cfg.get("comparisons", list(range(len(comps)))):
+            mine = [s for c, i, _, s in planned if c is cfg and i == ci]
+            judged = [replacement.get(s["id"], s) for s in mine]
+            rec["configurations"].append(dict(
+                cfg=cfg_key(cfg), comparison=ci, reference=comps[ci][0], candidate=comps[ci][1], k=int(cfg["k"]),
+                n_s=cfg.get("n_s"), judged_rule=cfg.get("judged"), planned_s=cfg.get("planned_s"),
+                stability_limit=limit, planned_series=[s["id"] for s in mine],
+                replaced_series=[s["id"] for s in mine if s["id"] in replacement],
+                judged_series=[s["id"] for s in judged],
+                flagged=any(s["role"] == "replacement" and s["ratio"]["iqr_over_median"] > limit for s in judged),
+                void=any(s["void"] for s in judged),
+                cells=[[s["spawn_first"], s["r_slot"]] for s in judged]))
+    save()
+    return rec
+
+
+def cfg_key(cfg):
+    """Return the plain configuration dict {core, P, cycles} of a plan entry."""
+    return dict(core=int(cfg["core"]), P=int(cfg["P"]), cycles=int(cfg["cycles"]))
 
 
 def run_paired(args):
-    """Paired timing over a grid: each candidate its own series against its own fresh R, same order everywhere."""
-    out = []
-    for cfg in grid(args):
-        rec = dict(cfg, series=[])
-        for cand in args.cand:
-            rec["series"].append(dict(candidate=cand, first=paired_series(args.ref, cand, cfg, args)))
-            print(f"  paired {cfg_name(cfg)}: {args.ref} vs {cand}", file=sys.stderr)
-        out.append(rec)
-    for rec in out:                                       # rule 3 on the ratios: one rerun, later in the session
-        for s in rec["series"]:
-            if s["first"]["ratio"]["iqr_over_median"] > args.stability_limit:
-                s["rerun"] = paired_series(args.ref, s["candidate"], rec, args)
-                print(f"  reran {cfg_name(rec)}: {args.ref} vs {s['candidate']}", file=sys.stderr)
-            judged = s.get("rerun", s["first"])
-            s["judged_pass"] = "rerun" if "rerun" in s else "first"
-            s["flagged"] = judged["ratio"]["iqr_over_median"] > args.stability_limit
-            s["void"] = judged["void"]
-    return dict(mode="paired", threads=args.threads, reference=args.ref, candidates=args.cand,
-                min_time_on=args.min_time_on, configurations=out)
+    """Paired timing over a grid: k series per configuration and candidate, each against its own fresh R.
+
+    Series j of a configuration starts R first or C first by ``SERIES_CYCLE`` (11.1 rule 2c, F-0186);
+    with ``--slots`` R and C also run from alternating export slots (F-0187). With ``--k 1`` (the
+    default) every configuration runs one series, R first, as before v6, plus the rule 2c replacement.
+    """
+    plan = dict(window=args.window, comparisons=[[args.ref, c] for c in args.cand],
+                configurations=[dict(cfg, k=args.k, n_s=None) for cfg in grid(args)])
+    res = run_session(plan, args, raw_path=None, slot_root=args.slot_root)
+    res.update(mode="paired", reference=args.ref, candidates=args.cand, min_time_on=args.min_time_on)
+    return res
+
+
+# -- the v6 session plan (11.1 rule 2b, 11.3, 11.7) -----------------------------------------------
+
+# SPEC-TECH-001 v6, 11.1 rule 2b table: (core, P, cycles) -> (k, n_s, planned s for all k series, rule).
+# These counts are the spec's, computed in CALC-011 v3 (S3 step 5); the worker only copies them.
+V6_RULE_2B = {
+    (240, 75, 1): (3, 65, 65, "11.3 (a), 1.1x bar"),
+    (560, 16, 1): (5, 34, 109, "11.3 (b), 0.95"),
+    (560, 64, 1): (5, 13, 140, "11.3 (b), 0.95"),
+    (560, 75, 1): (4, 9, 98, "11.3 (b), 1.0"),
+    (560, 256, 1): (3, 7, 171, "11.3 (b), 0.95"),
+    (764, 16, 1): (4, 21, 103, "11.3 (b), 0.95"),
+    (764, 64, 1): (4, 9, 155, "11.3 (b), 0.95"),
+    (764, 75, 1): (3, 9, 136, "11.3 (b), 1.0"),
+    (764, 256, 1): (3, 9, 418, "11.3 (b), 0.95"),
+    (560, 16, 8): (5, 8, 211, "11.3 (b), 0.95"),
+    (764, 16, 8): (4, 7, 278, "11.3 (b), 0.95"),
+}
+V6_HEADLINE_117 = (4, 65, 86, "11.7, 1.05")          # the 11.7 headline series (items 1 and 2)
+V6_GRID_S = 2206     # 11.3 Budget: the judged grid per candidate (k series where judged, one elsewhere), s
+V6_INFO_117 = [(560, 75, 1), (764, 75, 1), (240, 1, 1), (560, 1, 1), (764, 1, 1)]   # 11.7 item 3
+
+
+def v6_plan(window, comparisons, info=None):
+    """Return the v6 plan of one timing window (a ``run_session`` plan).
+
+    Args:
+        window: "WT-2" (11.3: each comparison runs the 24 configurations of the default grid; the 11
+            threshold-judged ones take k x n_s from 11.1 rule 2b, the other 13 one series under rule 2's
+            own stopping rule) or "WT-P" (11.7: every comparison runs the headline 4 x 65; the
+            comparisons named in ``info`` also run the five information configurations of item 3,
+            one series each).
+        comparisons: list of [ref, cand].
+        info: indices of the WT-P comparisons that run the information series (default: the first,
+            item 1, PL on v0's method against v0).
+
+    Returns:
+        the plan dict. Each configuration carries ``planned_s``: the spec's planned time for all its k
+        series of one comparison, or None where v6 gives none per configuration.
+
+    Raises:
+        ValueError: for another window name.
+    """
+    cfgs = []
+    if window == "WT-2":
+        for c in grid(argparse.Namespace(grid="default")):
+            k, n_s, t, rule = V6_RULE_2B.get((c["core"], c["P"], c["cycles"]), (1, None, None, None))
+            cfgs.append(dict(c, k=k, n_s=n_s, planned_s=t, judged=rule))
+    elif window == "WT-P":
+        k, n_s, t, rule = V6_HEADLINE_117
+        cfgs.append(dict(core=240, P=75, cycles=1, k=k, n_s=n_s, planned_s=t, judged=rule))
+        info = [0] if info is None else info
+        for core, P, cy in V6_INFO_117:
+            row = V6_RULE_2B.get((core, P, cy))
+            # A one-series information run: the spec's per-series time where its table has the row.
+            per = None if row is None else row[2] / row[0]
+            cfgs.append(dict(core=core, P=P, cycles=cy, k=1, n_s=None, planned_s=per, judged=None,
+                             comparisons=list(info)))
+    else:
+        raise ValueError(f"unknown window {window!r} (WT-2 or WT-P)")
+    return dict(window=window, comparisons=[list(c) for c in comparisons], configurations=cfgs)
+
+
+def planned_length(plan):
+    """Return the planned length of a window from the v6 numbers, in seconds.
+
+    Returns:
+        dict with ``known_s`` (sum of the spec's planned times that exist), ``unknown`` (configurations
+        and comparisons with no planned time in v6) and, for WT-2, ``per_comparison_s`` = the 11.3
+        judged-grid figure (2206 s), which already includes the 13 one-series configurations that the
+        rule 2b table does not list.
+    """
+    known, unknown = 0.0, []
+    ncomp = len(plan["comparisons"])
+    if plan["window"] == "WT-2":
+        return dict(known_s=V6_GRID_S * ncomp, per_comparison_s=V6_GRID_S, unknown=[],
+                    judged_table_s=sum(c["planned_s"] for c in plan["configurations"] if c["planned_s"]) * ncomp)
+    for c in plan["configurations"]:
+        for ci in c.get("comparisons", range(ncomp)):
+            if c["planned_s"] is None:
+                unknown.append(f"{cfg_name(c)} {plan['comparisons'][ci][0]} / {plan['comparisons'][ci][1]}")
+            else:
+                known += c["planned_s"]
+    return dict(known_s=known, unknown=unknown)
+
+
+def dry_run_plan(plan, k, n_s, keep=None, limit_at=None):
+    """Return a tiny copy of ``plan`` for an untimed dry run: k series of n_s pairs, chosen configurations only.
+
+    Args:
+        plan: a ``run_session`` plan.
+        k, n_s: series per configuration and pairs per series for every kept configuration.
+        keep: list of "core/P/cycles" strings to keep (default: all).
+        limit_at: {"core/P/cycles": limit} stability limits that override the session's, used to make
+            the replacement rule run.
+    """
+    out = dict(plan, dry_run=True, configurations=[])
+    for c in plan["configurations"]:
+        key = f"{c['core']}/{c['P']}/{c['cycles']}"
+        if keep and key not in keep:
+            continue
+        d = dict(c, k=k, n_s=n_s)
+        if limit_at and key in limit_at:
+            d["stability_limit"] = limit_at[key]
+        out["configurations"].append(d)
+    return out
+
+
+def run_session_cmd(args):
+    """The ``session`` subcommand: build the v6 plan of one window, print its planned length, and run it."""
+    comps = [c.split("=", 1) for c in args.compare]
+    if any(len(c) != 2 for c in comps):
+        raise WorkerError("--compare takes REF=CAND")
+    info = None if args.info is None else [comps.index(c.split("=", 1)) for c in args.info]
+    plan = v6_plan(args.window, comps, info)
+    length = planned_length(plan)
+    if args.dry_run:
+        limit_at = dict(x.split("=", 1) for x in args.limit_at or [])
+        plan = dry_run_plan(plan, args.k, args.n_s, args.configs, {k: float(v) for k, v in limit_at.items()})
+    print(f"planned length of {args.window} (v6 numbers): {length['known_s']:.0f} s"
+          + (f"; no v6 planned time for {', '.join(length['unknown'])}" if length["unknown"] else ""))
+    if args.plan_only:
+        return dict(mode="plan", window=args.window, plan=plan, planned_length=length)
+    if os.path.exists(args.out):
+        raise WorkerError(f"{args.out} exists; a raw file is never overwritten")
+    args.slots = True                                     # v6: a session always runs from the slots
+    res = run_session(plan, args, raw_path=args.out, slot_root=args.slot_root)
+    res.update(planned_length=length, dry_run=bool(args.dry_run))
+    return res
+
+
+def make_slots(args):
+    """The ``slots`` subcommand: copy each version's export into ``slot-a/`` and ``slot-b/`` and hash every file.
+
+    The copies are byte copies of the workspace exports (``shutil.copytree``, symbolic links kept as
+    links), at equal depth and with the same folder name in both slots. A slot copy that exists is
+    never replaced. The hash list holds one line per file: version, relative path, the source
+    export's SHA-256, slot a's and slot b's, and "ok" when all three agree.
+
+    Returns:
+        dict with mode "slots", per version the file count, the tree digest of each copy and the
+        number of mismatches, and the hash-list path.
+
+    Raises:
+        WorkerError: if a source export is missing or a slot copy exists already.
+    """
+    import shutil
+    root = args.slot_root or HERE
+    lines = ["version\trelative_path\tsha256_source\tsha256_slot_a\tsha256_slot_b\tmatch"]
+    out = {}
+    for name in args.versions:
+        src = os.path.join(HERE, name)
+        if not os.path.isfile(os.path.join(src, "ssga", "bwr_toy.py")):
+            raise WorkerError(f"{src} is not an export")
+        for s in SLOTS:
+            dst = os.path.join(slot_dir(s, root), name)
+            if os.path.exists(dst):
+                raise WorkerError(f"{dst} exists; slot copies are never replaced")
+        for s in SLOTS:
+            os.makedirs(slot_dir(s, root), exist_ok=True)
+            shutil.copytree(src, os.path.join(slot_dir(s, root), name), symlinks=True)
+        hs = dict(walk_hashes(src))
+        ha = dict(walk_hashes(os.path.join(slot_dir("a", root), name)))
+        hb = dict(walk_hashes(os.path.join(slot_dir("b", root), name)))
+        bad = 0
+        for rel in sorted(set(hs) | set(ha) | set(hb)):
+            ok = hs.get(rel) is not None and hs.get(rel) == ha.get(rel) == hb.get(rel)
+            bad += not ok
+            lines.append(f"{name}\t{rel}\t{hs.get(rel)}\t{ha.get(rel)}\t{hb.get(rel)}\t{'ok' if ok else 'MISMATCH'}")
+        out[name] = dict(files=len(hs), mismatches=bad, tree_source=tree_digest(src)[0],
+                         tree_slot_a=tree_digest(os.path.join(slot_dir("a", root), name))[0],
+                         tree_slot_b=tree_digest(os.path.join(slot_dir("b", root), name))[0])
+        print(f"  {name}: {len(hs)} files, {bad} mismatches", file=sys.stderr)
+    with open(args.hash_list, "x") as f:                  # "x": never overwrite a hash list
+        f.write("\n".join(lines) + "\n")
+    return dict(mode="slots", versions=out, hash_list=os.path.abspath(args.hash_list))
 
 
 # -- profile ---------------------------------------------------------------------------------------
@@ -752,23 +1210,36 @@ def print_summary(res):
                     mark = ("VOID " if v["void"] else "") + ("FLAG" if v["version"] in rec["flagged_versions"] and name == rec["judged_pass"] else "")
                     rows.append([cfg_name(rec), name, v["version"], v["env"]["blas_threads"], *stat_cells(v["stats"]), mark])
         table(["config", "pass", "version", "BLAS", *STAT_HEAD, "flag"], rows)
-    elif res["mode"] == "paired":
+    elif res["mode"] in ("paired", "session"):
         rows = []
-        for rec in res["configurations"]:
-            for s in rec["series"]:
-                for name in ("first", "rerun"):
-                    if name not in s:
-                        continue
-                    d = s[name]
-                    r = d["ratio"]
-                    mark = ("VOID " if d["void"] else "") + ("FLAG" if s["flagged"] and name == s["judged_pass"] else "")
-                    rows.append([cfg_name(rec), name, f"{d['reference']} / {d['candidate']}", r["n"], f"{r['median']:.4f}",
-                                 f"{r['q1']:.4f}", f"{r['q3']:.4f}", f"{r['iqr']:.4f}", f"{100 * r['iqr_over_median']:.1f}%",
-                                 f"{100 * r['rse']:.1f}%", f"{d['reference_stats']['median']:.4f}",
-                                 f"{100 * d['reference_stats']['iqr_over_median']:.1f}%", f"{d['candidate_stats']['median']:.4f}",
-                                 f"{100 * d['candidate_stats']['iqr_over_median']:.1f}%", mark])
-        table(["config", "pass", "R / C", "pairs", "ratio med", "Q1", "Q3", "IQR", "IQR/med", "RSE",
-               "R med s", "R IQR/med", "C med s", "C IQR/med", "flag"], rows)
+        for x in res["series"]:
+            r = x["ratio"]
+            lim = next(c["stability_limit"] for c in res["configurations"]
+                       if c["cfg"] == x["cfg"] and c["comparison"] == x["comparison"])
+            mark = ("VOID " if x["void"] else "") + ("ABOVE" if r["iqr_over_median"] > lim else "")
+            rows.append([x["id"], cfg_name(x["cfg"]), f"{x['reference']} / {x['candidate']}", x["series_index"],
+                         x["role"][:4], x["spawn_first"], x["r_slot"] or "-", r["n"], f"{r['median']:.4f}",
+                         f"{r['q1']:.4f}", f"{r['q3']:.4f}", f"{100 * r['iqr_over_median']:.1f}%",
+                         f"{100 * r['rse']:.1f}%", f"{x['reference_stats']['median']:.4f}",
+                         f"{x['candidate_stats']['median']:.4f}", mark])
+        table(["id", "config", "R / C", "series", "role", "first", "R slot", "pairs", "ratio med", "Q1", "Q3",
+               "IQR/med", "RSE", "R med s", "C med s", "flag"], rows)
+        print()
+        table(["config", "R / C", "k", "n_s", "planned", "replaced", "judged", "flagged", "void"],
+              [[cfg_name(c["cfg"]), f"{c['reference']} / {c['candidate']}", c["k"], c["n_s"] or "-",
+                ",".join(map(str, c["planned_series"])), ",".join(map(str, c["replaced_series"])) or "-",
+                ",".join(map(str, c["judged_series"])), "FLAG" if c["flagged"] else "", "VOID" if c["void"] else ""]
+               for c in res["configurations"]])
+    elif res["mode"] == "plan":
+        table(["config", "comparisons", "k", "n_s", "planned s", "judged rule"],
+              [[cfg_name(c), ",".join(map(str, c.get("comparisons", range(len(res["plan"]["comparisons"]))))),
+                c["k"], c["n_s"] or "-", "-" if c["planned_s"] is None else f"{c['planned_s']:.1f}",
+                c["judged"] or "-"] for c in res["plan"]["configurations"]])
+    elif res["mode"] == "slots":
+        table(["version", "files", "mismatches", "tree SHA-256 (source = slot a = slot b)"],
+              [[n, v["files"], v["mismatches"],
+                v["tree_source"] if v["tree_source"] == v["tree_slot_a"] == v["tree_slot_b"] else "DIFFER"]
+               for n, v in res["versions"].items()])
     else:
         rows = []
         for c in res["cores"]:
@@ -827,15 +1298,47 @@ def main(argv=None):
     p.add_argument("--versions", nargs="+", default=None, help="default: every export next to this file")
     p.add_argument("--min-repeats", type=int, default=MIN_REPEATS)
     p.add_argument("--max-repeats", type=int, default=1000)
+    def pairing(p):
+        """Add the options of the paired subcommands (rule 2 stopping rule, rule 2c slots) to parser ``p``."""
+        p.add_argument("--min-pairs", type=int, default=MIN_REPEATS)
+        p.add_argument("--max-pairs", type=int, default=2000)
+        p.add_argument("--min-time-on", choices=("reference", "both"), default="reference",
+                       help="side whose timed time must reach --min-time (v4 rule 2: reference)")
+        p.add_argument("--slots", action="store_true",
+                       help="run R and C from the export slots slot-a/ and slot-b/ (11.1 rule 2c, v6; "
+                            "always on for session)")
+        p.add_argument("--slot-root", default=None, help="folder holding slot-a/ and slot-b/ (default: here)")
+
     p = sub.add_parser("paired", help="paired timing of candidates against a reference")
     common(p)
     timing(p)
+    pairing(p)
     p.add_argument("--ref", required=True)
     p.add_argument("--cand", nargs="+", required=True)
-    p.add_argument("--min-pairs", type=int, default=MIN_REPEATS)
-    p.add_argument("--max-pairs", type=int, default=2000)
-    p.add_argument("--min-time-on", choices=("reference", "both"), default="reference",
-                   help="side whose timed time must reach --min-time (v4 rule 2: reference)")
+    p.add_argument("--k", type=int, default=1, help="series per configuration and candidate (rule 2c cycle)")
+    p.add_argument("--window", default="paired", help="label of the timing window in the record")
+    p = sub.add_parser("session", help="one timing window of the v6 session plan (11.1 rules 2 to 2c, 11.3, 11.7)")
+    p.add_argument("--threads", default="1", choices=("1",))
+    p.add_argument("--out", required=True, help="raw file, written after every series; never overwritten")
+    timing(p)
+    pairing(p)
+    p.add_argument("--window", required=True, choices=("WT-2", "WT-P"))
+    p.add_argument("--compare", nargs="+", required=True, metavar="REF=CAND",
+                   help="comparisons in run order, e.g. v0=c1 v0=c1b v0=c4 (WT-2) or v0=pl-cheb-v0 c1=pl-c1 (WT-P)")
+    p.add_argument("--info", nargs="+", default=None, metavar="REF=CAND",
+                   help="WT-P: comparisons that also run the 11.7 item 3 information series (default: the first)")
+    p.add_argument("--plan-only", action="store_true", help="print the plan and its planned length; run nothing")
+    p.add_argument("--dry-run", action="store_true", help="untimed dry run: --k series of --n-s pairs, --configs only")
+    p.add_argument("--k", type=int, default=2)
+    p.add_argument("--n-s", type=int, default=2)
+    p.add_argument("--configs", nargs="+", default=None, metavar="CORE/P/CYCLES")
+    p.add_argument("--limit-at", nargs="+", default=None, metavar="CORE/P/CYCLES=LIMIT",
+                   help="dry run: stability limit at these configurations (to make the replacement rule run)")
+    p = sub.add_parser("slots", help="make the two export slot copies of each version and the hash list (rule 2c)")
+    p.add_argument("--versions", nargs="+", required=True)
+    p.add_argument("--hash-list", required=True)
+    p.add_argument("--slot-root", default=None)
+    p.add_argument("--out", default=None)
     p = sub.add_parser("profile", help="instrumented call-site profile of one seam export")
     common(p)
     p.add_argument("--version", default="cheb-v0")
@@ -845,7 +1348,8 @@ def main(argv=None):
 
     t0 = time.time()
     try:
-        res = {"time": run_time, "paired": run_paired, "profile": run_profile}[a.mode](a)
+        res = {"time": run_time, "paired": run_paired, "profile": run_profile, "session": run_session_cmd,
+               "slots": make_slots}[a.mode](a)
     except WorkerError as e:
         print(f"error: {e}", file=sys.stderr)
         return 2

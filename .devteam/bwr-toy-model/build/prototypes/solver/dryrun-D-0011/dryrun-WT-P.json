@@ -1,0 +1,2354 @@
+{
+ "layout": "timing_worker session raw file, layout 1 (D-0011)",
+ "mode": "session",
+ "tool_sha256": "23631eef75bab90c5dff6a7ce3e6b36b66e6e2f33dc06741a55afc392a33a7fe",
+ "machine": {
+  "cpu": "Intel(R) Xeon(R) Processor @ 2.10GHz",
+  "logical_cpus": 4,
+  "platform": "Linux-6.18.44-fc-v1045-x86_64-with-glibc2.39",
+  "python": "3.13.18",
+  "numpy": "2.5.3",
+  "scipy": "1.18.1",
+  "blas": "scipy-openblas 0.3.34.106.0"
+ },
+ "session_start": "2026-12-01T20:00:32+0000",
+ "window": "WT-P",
+ "comparisons": [
+  [
+   "v0",
+   "pl-cheb-v0"
+  ],
+  [
+   "c1",
+   "pl-c1"
+  ]
+ ],
+ "series_cycle": [
+  [
+   "R",
+   "a"
+  ],
+  [
+   "C",
+   "b"
+  ],
+  [
+   "C",
+   "a"
+  ],
+  [
+   "R",
+   "b"
+  ]
+ ],
+ "slots": {
+  "v0": {
+   "slot_a": "/home/user/ga/.devteam/bwr-toy-model/build/prototypes/solver/slot-a/v0",
+   "slot_b": "/home/user/ga/.devteam/bwr-toy-model/build/prototypes/solver/slot-b/v0",
+   "tree_sha256": "9ae9360fb4c0107e3e93f6dc234a392d9b67426f11c96e980dc76bf1ab27419e",
+   "files": 675
+  },
+  "pl-cheb-v0": {
+   "slot_a": "/home/user/ga/.devteam/bwr-toy-model/build/prototypes/solver/slot-a/pl-cheb-v0",
+   "slot_b": "/home/user/ga/.devteam/bwr-toy-model/build/prototypes/solver/slot-b/pl-cheb-v0",
+   "tree_sha256": "f7d77c0ffbc1c183d6f03f1ab64995926077e14e124302ca8f4442e4d57bdc34",
+   "files": 676
+  },
+  "c1": {
+   "slot_a": "/home/user/ga/.devteam/bwr-toy-model/build/prototypes/solver/slot-a/c1",
+   "slot_b": "/home/user/ga/.devteam/bwr-toy-model/build/prototypes/solver/slot-b/c1",
+   "tree_sha256": "5e73540477aa23b62e98c21dfa3217f4b9fe503c6367999b4fe3bd8d783e4671",
+   "files": 676
+  },
+  "pl-c1": {
+   "slot_a": "/home/user/ga/.devteam/bwr-toy-model/build/prototypes/solver/slot-a/pl-c1",
+   "slot_b": "/home/user/ga/.devteam/bwr-toy-model/build/prototypes/solver/slot-b/pl-c1",
+   "tree_sha256": "f8af30ff6724ff16a0b78eb3a7c90ff1c8c48297d071748d73f0574272960003",
+   "files": 676
+  }
+ },
+ "threads": "1",
+ "plan": {
+  "window": "WT-P",
+  "comparisons": [
+   [
+    "v0",
+    "pl-cheb-v0"
+   ],
+   [
+    "c1",
+    "pl-c1"
+   ]
+  ],
+  "configurations": [
+   {
+    "core": 240,
+    "P": 75,
+    "cycles": 1,
+    "k": 2,
+    "n_s": 2,
+    "planned_s": 86,
+    "judged": "11.7, 1.05"
+   },
+   {
+    "core": 560,
+    "P": 1,
+    "cycles": 1,
+    "k": 2,
+    "n_s": 2,
+    "planned_s": null,
+    "judged": null,
+    "comparisons": [
+     0
+    ],
+    "stability_limit": 0.0
+   },
+   {
+    "core": 764,
+    "P": 1,
+    "cycles": 1,
+    "k": 2,
+    "n_s": 2,
+    "planned_s": null,
+    "judged": null,
+    "comparisons": [
+     0
+    ]
+   }
+  ],
+  "dry_run": true
+ },
+ "series": [
+  {
+   "reference": "v0",
+   "candidate": "pl-cheb-v0",
+   "env_reference": {
+    "pid": 4214,
+    "python": "3.13.18",
+    "numpy": "2.5.3",
+    "blas_threads": 1,
+    "env": {
+     "OMP_NUM_THREADS": "1",
+     "OPENBLAS_NUM_THREADS": "1",
+     "MKL_NUM_THREADS": "1"
+    },
+    "export": "/home/user/ga/.devteam/bwr-toy-model/build/prototypes/solver/slot-a/v0",
+    "commit": "2de313f9fd1ecc6d00c83d6e9f746afc47066b52",
+    "bwr_toy_sha256": "9cd932648fc4deaffc6b3546a4be61703fe215edece953fa3b0d321638231e48",
+    "has_seam": false,
+    "module_solver": null
+   },
+   "env_candidate": {
+    "pid": 4215,
+    "python": "3.13.18",
+    "numpy": "2.5.3",
+    "blas_threads": 1,
+    "env": {
+     "OMP_NUM_THREADS": "1",
+     "OPENBLAS_NUM_THREADS": "1",
+     "MKL_NUM_THREADS": "1"
+    },
+    "export": "/home/user/ga/.devteam/bwr-toy-model/build/prototypes/solver/slot-b/pl-cheb-v0",
+    "commit": "2de313f9fd1ecc6d00c83d6e9f746afc47066b52",
+    "bwr_toy_sha256": "7239ab5fe6ea6edfc96a3ec02d5825a33225230ca8cdb4ae06fcf53117afd0b3",
+    "has_seam": true,
+    "module_solver": "cheb-v0-rowstop"
+   },
+   "void": false,
+   "warmup_s": {
+    "reference": 0.13131032300225343,
+    "candidate": 0.2844023860016023
+   },
+   "times_reference": [
+    0.13262092100194423,
+    0.13970715300092706
+   ],
+   "times_candidate": [
+    0.30364642899803584,
+    0.3079033449976123
+   ],
+   "first_in_pair": [
+    "R",
+    "C"
+   ],
+   "ratios": [
+    0.43676100996663486,
+    0.453737042064322
+   ],
+   "ratio": {
+    "n": 2,
+    "median": 0.44524902601547844,
+    "q1": 0.4410050179910566,
+    "q3": 0.44949303403990026,
+    "iqr": 0.008488016048843638,
+    "iqr_over_median": 0.019063525247438866,
+    "min": 0.43676100996663486,
+    "max": 0.453737042064322,
+    "range_over_median": 0.03812705049487749,
+    "sum": 0.8904980520309569,
+    "rse": 0.012536351617480028
+   },
+   "cost_ratio": {
+    "n": 2,
+    "median": 2.2467506758358136,
+    "q1": 2.2253351817190654,
+    "q3": 2.2681661699525613,
+    "iqr": 0.04283098823349585,
+    "iqr_over_median": 0.019063525247438633,
+    "min": 2.2039196876023173,
+    "max": 2.2895816640693094,
+    "range_over_median": 0.03812705049487747,
+    "sum": 4.493501351671627,
+    "rse": 0.012536351617479877
+   },
+   "reference_stats": {
+    "n": 2,
+    "median": 0.13616403700143564,
+    "q1": 0.13439247900168994,
+    "q3": 0.13793559500118135,
+    "iqr": 0.0035431159994914196,
+    "iqr_over_median": 0.026020938255921885,
+    "min": 0.13262092100194423,
+    "max": 0.13970715300092706,
+    "range_over_median": 0.05204187651184377,
+    "sum": 0.2723280740028713,
+    "rse": 0.0171116111610469
+   },
+   "candidate_stats": {
+    "n": 2,
+    "median": 0.30577488699782407,
+    "q1": 0.30471065799792996,
+    "q3": 0.3068391159977182,
+    "iqr": 0.0021284579997882247,
+    "iqr_over_median": 0.00696086595170051,
+    "min": 0.30364642899803584,
+    "max": 0.3079033449976123,
+    "range_over_median": 0.01392173190340102,
+    "sum": 0.6115497739956481,
+    "rse": 0.004577530231161523
+   },
+   "hit_max_pairs": false,
+   "loadavg_before": [
+    0.6572265625,
+    0.3154296875,
+    0.77880859375
+   ],
+   "spawn_first": "R",
+   "r_slot": "a",
+   "c_slot": "b",
+   "n_s": 2,
+   "export_reference": "/home/user/ga/.devteam/bwr-toy-model/build/prototypes/solver/slot-a/v0",
+   "export_candidate": "/home/user/ga/.devteam/bwr-toy-model/build/prototypes/solver/slot-b/pl-cheb-v0",
+   "pid_reference": 4214,
+   "pid_candidate": 4215,
+   "loadavg_after": [
+    0.6572265625,
+    0.3154296875,
+    0.77880859375
+   ],
+   "wall_s": 1.678476622000744,
+   "events": [
+    [
+     "start",
+     "R"
+    ],
+    [
+     "load",
+     "R"
+    ],
+    [
+     "pop",
+     "R"
+    ],
+    [
+     "start",
+     "C"
+    ],
+    [
+     "load",
+     "C"
+    ],
+    [
+     "pop",
+     "C"
+    ],
+    [
+     "warmup",
+     "R"
+    ],
+    [
+     "warmup",
+     "C"
+    ],
+    [
+     "call",
+     "R",
+     1
+    ],
+    [
+     "call",
+     "C",
+     1
+    ],
+    [
+     "call",
+     "C",
+     2
+    ],
+    [
+     "call",
+     "R",
+     2
+    ],
+    [
+     "close",
+     "C"
+    ],
+    [
+     "close",
+     "R"
+    ]
+   ],
+   "id": 1,
+   "window": "WT-P",
+   "cfg": {
+    "core": 240,
+    "P": 75,
+    "cycles": 1
+   },
+   "comparison": 0,
+   "series_index": 1,
+   "cycle_position": 0,
+   "role": "planned",
+   "replaces": null,
+   "utc_end": "2026-12-01T20:00:34Z"
+  },
+  {
+   "reference": "c1",
+   "candidate": "pl-c1",
+   "env_reference": {
+    "pid": 4223,
+    "python": "3.13.18",
+    "numpy": "2.5.3",
+    "blas_threads": 1,
+    "env": {
+     "OMP_NUM_THREADS": "1",
+     "OPENBLAS_NUM_THREADS": "1",
+     "MKL_NUM_THREADS": "1"
+    },
+    "export": "/home/user/ga/.devteam/bwr-toy-model/build/prototypes/solver/slot-a/c1",
+    "commit": "2de313f9fd1ecc6d00c83d6e9f746afc47066b52",
+    "bwr_toy_sha256": "03d9303553073fc3f521c9ce2b2100318c6c7965f1f435e400dcf36e4621cfab",
+    "has_seam": true,
+    "module_solver": "c1"
+   },
+   "env_candidate": {
+    "pid": 4224,
+    "python": "3.13.18",
+    "numpy": "2.5.3",
+    "blas_threads": 1,
+    "env": {
+     "OMP_NUM_THREADS": "1",
+     "OPENBLAS_NUM_THREADS": "1",
+     "MKL_NUM_THREADS": "1"
+    },
+    "export": "/home/user/ga/.devteam/bwr-toy-model/build/prototypes/solver/slot-b/pl-c1",
+    "commit": "2de313f9fd1ecc6d00c83d6e9f746afc47066b52",
+    "bwr_toy_sha256": "596efa72072e0456c5cbb8f6731f030f6bd6c598339c58db9eafdf9b05e75000",
+    "has_seam": true,
+    "module_solver": "c1-rowstop"
+   },
+   "void": false,
+   "warmup_s": {
+    "reference": 0.3349371529984637,
+    "candidate": 0.27627556399966124
+   },
+   "times_reference": [
+    0.2636157920023834,
+    0.3385591400001431
+   ],
+   "times_candidate": [
+    0.2959315050029545,
+    0.2945471909988555
+   ],
+   "first_in_pair": [
+    "R",
+    "C"
+   ],
+   "ratios": [
+    0.890800024822472,
+    1.1494224027465214
+   ],
+   "ratio": {
+    "n": 2,
+    "median": 1.0201112137844968,
+    "q1": 0.9554556193034843,
+    "q3": 1.084766808265509,
+    "iqr": 0.12931118896202476,
+    "iqr_over_median": 0.12676185421224312,
+    "min": 0.890800024822472,
+    "max": 1.1494224027465214,
+    "range_over_median": 0.2535237084244861,
+    "sum": 2.0402224275689935,
+    "rse": 0.08335977503960959
+   },
+   "cost_ratio": {
+    "n": 2,
+    "median": 0.9962942956205831,
+    "q1": 0.9331482394936103,
+    "q3": 1.059440351747556,
+    "iqr": 0.12629211225394565,
+    "iqr_over_median": 0.12676185421224295,
+    "min": 0.8700021833666374,
+    "max": 1.122586407874529,
+    "range_over_median": 0.2535237084244861,
+    "sum": 1.9925885912411663,
+    "rse": 0.0833597750396095
+   },
+   "reference_stats": {
+    "n": 2,
+    "median": 0.30108746600126324,
+    "q1": 0.2823516290018233,
+    "q3": 0.31982330300070316,
+    "iqr": 0.03747167399887985,
+    "iqr_over_median": 0.12445444673117889,
+    "min": 0.2636157920023834,
+    "max": 0.3385591400001431,
+    "range_over_median": 0.24890889346235778,
+    "sum": 0.6021749320025265,
+    "rse": 0.08184240240616598
+   },
+   "candidate_stats": {
+    "n": 2,
+    "median": 0.295239348000905,
+    "q1": 0.29489326949988026,
+    "q3": 0.29558542650192976,
+    "iqr": 0.0006921570020494983,
+    "iqr_over_median": 0.0023443928010821124,
+    "min": 0.2945471909988555,
+    "max": 0.2959315050029545,
+    "range_over_median": 0.004688785602164225,
+    "sum": 0.59047869600181,
+    "rse": 0.0015416945240913802
+   },
+   "hit_max_pairs": false,
+   "loadavg_before": [
+    0.6572265625,
+    0.3154296875,
+    0.77880859375
+   ],
+   "spawn_first": "R",
+   "r_slot": "a",
+   "c_slot": "b",
+   "n_s": 2,
+   "export_reference": "/home/user/ga/.devteam/bwr-toy-model/build/prototypes/solver/slot-a/c1",
+   "export_candidate": "/home/user/ga/.devteam/bwr-toy-model/build/prototypes/solver/slot-b/pl-c1",
+   "pid_reference": 4223,
+   "pid_candidate": 4224,
+   "loadavg_after": [
+    0.68505859375,
+    0.3271484375,
+    0.7802734375
+   ],
+   "wall_s": 2.2397921800002223,
+   "events": [
+    [
+     "start",
+     "R"
+    ],
+    [
+     "load",
+     "R"
+    ],
+    [
+     "pop",
+     "R"
+    ],
+    [
+     "start",
+     "C"
+    ],
+    [
+     "load",
+     "C"
+    ],
+    [
+     "pop",
+     "C"
+    ],
+    [
+     "warmup",
+     "R"
+    ],
+    [
+     "warmup",
+     "C"
+    ],
+    [
+     "call",
+     "R",
+     1
+    ],
+    [
+     "call",
+     "C",
+     1
+    ],
+    [
+     "call",
+     "C",
+     2
+    ],
+    [
+     "call",
+     "R",
+     2
+    ],
+    [
+     "close",
+     "C"
+    ],
+    [
+     "close",
+     "R"
+    ]
+   ],
+   "id": 2,
+   "window": "WT-P",
+   "cfg": {
+    "core": 240,
+    "P": 75,
+    "cycles": 1
+   },
+   "comparison": 1,
+   "series_index": 1,
+   "cycle_position": 0,
+   "role": "planned",
+   "replaces": null,
+   "utc_end": "2026-12-01T20:00:36Z"
+  },
+  {
+   "reference": "v0",
+   "candidate": "pl-cheb-v0",
+   "env_reference": {
+    "pid": 4226,
+    "python": "3.13.18",
+    "numpy": "2.5.3",
+    "blas_threads": 1,
+    "env": {
+     "OMP_NUM_THREADS": "1",
+     "OPENBLAS_NUM_THREADS": "1",
+     "MKL_NUM_THREADS": "1"
+    },
+    "export": "/home/user/ga/.devteam/bwr-toy-model/build/prototypes/solver/slot-b/v0",
+    "commit": "2de313f9fd1ecc6d00c83d6e9f746afc47066b52",
+    "bwr_toy_sha256": "9cd932648fc4deaffc6b3546a4be61703fe215edece953fa3b0d321638231e48",
+    "has_seam": false,
+    "module_solver": null
+   },
+   "env_candidate": {
+    "pid": 4225,
+    "python": "3.13.18",
+    "numpy": "2.5.3",
+    "blas_threads": 1,
+    "env": {
+     "OMP_NUM_THREADS": "1",
+     "OPENBLAS_NUM_THREADS": "1",
+     "MKL_NUM_THREADS": "1"
+    },
+    "export": "/home/user/ga/.devteam/bwr-toy-model/build/prototypes/solver/slot-a/pl-cheb-v0",
+    "commit": "2de313f9fd1ecc6d00c83d6e9f746afc47066b52",
+    "bwr_toy_sha256": "7239ab5fe6ea6edfc96a3ec02d5825a33225230ca8cdb4ae06fcf53117afd0b3",
+    "has_seam": true,
+    "module_solver": "cheb-v0-rowstop"
+   },
+   "void": false,
+   "warmup_s": {
+    "reference": 0.13532984999983455,
+    "candidate": 0.2545386989986582
+   },
+   "times_reference": [
+    0.13514695599951665,
+    0.16029602700291434
+   ],
+   "times_candidate": [
+    0.2796739660007006,
+    0.2559894299993175
+   ],
+   "first_in_pair": [
+    "R",
+    "C"
+   ],
+   "ratios": [
+    0.48323037689957204,
+    0.626182209958207
+   ],
+   "ratio": {
+    "n": 2,
+    "median": 0.5547062934288896,
+    "q1": 0.5189683351642308,
+    "q3": 0.5904442516935482,
+    "iqr": 0.0714759165293174,
+    "iqr_over_median": 0.12885362465872263,
+    "min": 0.48323037689957204,
+    "max": 0.626182209958207,
+    "range_over_median": 0.2577072493174455,
+    "sum": 1.109412586857779,
+    "rse": 0.08473534275228348
+   },
+   "cost_ratio": {
+    "n": 2,
+    "median": 1.833192792343902,
+    "q1": 1.7150860243480235,
+    "q3": 1.9512995603397805,
+    "iqr": 0.23621353599175698,
+    "iqr_over_median": 0.12885362465872274,
+    "min": 1.596979256352145,
+    "max": 2.069406328335659,
+    "range_over_median": 0.2577072493174455,
+    "sum": 3.666385584687804,
+    "rse": 0.08473534275228356
+   },
+   "reference_stats": {
+    "n": 2,
+    "median": 0.1477214915012155,
+    "q1": 0.14143422375036607,
+    "q3": 0.15400875925206492,
+    "iqr": 0.012574535501698847,
+    "iqr_over_median": 0.08512326387928042,
+    "min": 0.13514695599951665,
+    "max": 0.16029602700291434,
+    "range_over_median": 0.17024652775856083,
+    "sum": 0.295442983002431,
+    "rse": 0.055977850526967105
+   },
+   "candidate_stats": {
+    "n": 2,
+    "median": 0.26783169800000906,
+    "q1": 0.2619105639996633,
+    "q3": 0.27375283200035483,
+    "iqr": 0.011842268000691547,
+    "iqr_over_median": 0.04421533406658665,
+    "min": 0.2559894299993175,
+    "max": 0.2796739660007006,
+    "range_over_median": 0.0884306681331733,
+    "sum": 0.5356633960000181,
+    "rse": 0.029076415172348144
+   },
+   "hit_max_pairs": false,
+   "loadavg_before": [
+    0.68505859375,
+    0.3271484375,
+    0.7802734375
+   ],
+   "spawn_first": "C",
+   "r_slot": "b",
+   "c_slot": "a",
+   "n_s": 2,
+   "export_reference": "/home/user/ga/.devteam/bwr-toy-model/build/prototypes/solver/slot-b/v0",
+   "export_candidate": "/home/user/ga/.devteam/bwr-toy-model/build/prototypes/solver/slot-a/pl-cheb-v0",
+   "pid_reference": 4226,
+   "pid_candidate": 4225,
+   "loadavg_after": [
+    0.68505859375,
+    0.3271484375,
+    0.7802734375
+   ],
+   "wall_s": 1.6125860909996845,
+   "events": [
+    [
+     "start",
+     "C"
+    ],
+    [
+     "load",
+     "C"
+    ],
+    [
+     "pop",
+     "C"
+    ],
+    [
+     "start",
+     "R"
+    ],
+    [
+     "load",
+     "R"
+    ],
+    [
+     "pop",
+     "R"
+    ],
+    [
+     "warmup",
+     "C"
+    ],
+    [
+     "warmup",
+     "R"
+    ],
+    [
+     "call",
+     "R",
+     1
+    ],
+    [
+     "call",
+     "C",
+     1
+    ],
+    [
+     "call",
+     "C",
+     2
+    ],
+    [
+     "call",
+     "R",
+     2
+    ],
+    [
+     "close",
+     "R"
+    ],
+    [
+     "close",
+     "C"
+    ]
+   ],
+   "id": 3,
+   "window": "WT-P",
+   "cfg": {
+    "core": 240,
+    "P": 75,
+    "cycles": 1
+   },
+   "comparison": 0,
+   "series_index": 2,
+   "cycle_position": 1,
+   "role": "planned",
+   "replaces": null,
+   "utc_end": "2026-12-01T20:00:38Z"
+  },
+  {
+   "reference": "c1",
+   "candidate": "pl-c1",
+   "env_reference": {
+    "pid": 4228,
+    "python": "3.13.18",
+    "numpy": "2.5.3",
+    "blas_threads": 1,
+    "env": {
+     "OMP_NUM_THREADS": "1",
+     "OPENBLAS_NUM_THREADS": "1",
+     "MKL_NUM_THREADS": "1"
+    },
+    "export": "/home/user/ga/.devteam/bwr-toy-model/build/prototypes/solver/slot-b/c1",
+    "commit": "2de313f9fd1ecc6d00c83d6e9f746afc47066b52",
+    "bwr_toy_sha256": "03d9303553073fc3f521c9ce2b2100318c6c7965f1f435e400dcf36e4621cfab",
+    "has_seam": true,
+    "module_solver": "c1"
+   },
+   "env_candidate": {
+    "pid": 4227,
+    "python": "3.13.18",
+    "numpy": "2.5.3",
+    "blas_threads": 1,
+    "env": {
+     "OMP_NUM_THREADS": "1",
+     "OPENBLAS_NUM_THREADS": "1",
+     "MKL_NUM_THREADS": "1"
+    },
+    "export": "/home/user/ga/.devteam/bwr-toy-model/build/prototypes/solver/slot-a/pl-c1",
+    "commit": "2de313f9fd1ecc6d00c83d6e9f746afc47066b52",
+    "bwr_toy_sha256": "596efa72072e0456c5cbb8f6731f030f6bd6c598339c58db9eafdf9b05e75000",
+    "has_seam": true,
+    "module_solver": "c1-rowstop"
+   },
+   "void": false,
+   "warmup_s": {
+    "reference": 0.2555046589986887,
+    "candidate": 0.36251768699730746
+   },
+   "times_reference": [
+    0.25812406000113697,
+    0.2753474900018773
+   ],
+   "times_candidate": [
+    0.2561956800018379,
+    0.28880764299901784
+   ],
+   "first_in_pair": [
+    "R",
+    "C"
+   ],
+   "ratios": [
+    1.007526980936155,
+    0.9533940554433793
+   ],
+   "ratio": {
+    "n": 2,
+    "median": 0.9804605181897671,
+    "q1": 0.9669272868165733,
+    "q3": 0.9939937495629609,
+    "iqr": 0.027066462746387687,
+    "iqr_over_median": 0.027605867084133828,
+    "min": 0.9533940554433793,
+    "max": 1.007526980936155,
+    "range_over_median": 0.055211734168267884,
+    "sum": 1.9609210363795342,
+    "rse": 0.018153875108624744
+   },
+   "cost_ratio": {
+    "n": 2,
+    "median": 1.0207067460095027,
+    "q1": 1.0066179986283943,
+    "q3": 1.0347954933906114,
+    "iqr": 0.028177494762217092,
+    "iqr_over_median": 0.02760586708413384,
+    "min": 0.9925292512472856,
+    "max": 1.04888424077172,
+    "range_over_median": 0.0552117341682679,
+    "sum": 2.0414134920190055,
+    "rse": 0.018153875108624755
+   },
+   "reference_stats": {
+    "n": 2,
+    "median": 0.26673577500150714,
+    "q1": 0.26242991750132205,
+    "q3": 0.2710416325016922,
+    "iqr": 0.008611715000370168,
+    "iqr_over_median": 0.03228556424544668,
+    "min": 0.25812406000113697,
+    "max": 0.2753474900018773,
+    "range_over_median": 0.06457112849089336,
+    "sum": 0.5334715500030143,
+    "rse": 0.02123128751352204
+   },
+   "candidate_stats": {
+    "n": 2,
+    "median": 0.27250166150042787,
+    "q1": 0.2643486707511329,
+    "q3": 0.28065465224972286,
+    "iqr": 0.016305981498589972,
+    "iqr_over_median": 0.05983809936720099,
+    "min": 0.2561956800018379,
+    "max": 0.28880764299901784,
+    "range_over_median": 0.11967619873440198,
+    "sum": 0.5450033230008557,
+    "rse": 0.039350091027351916
+   },
+   "hit_max_pairs": false,
+   "loadavg_before": [
+    0.68505859375,
+    0.3271484375,
+    0.7802734375
+   ],
+   "spawn_first": "C",
+   "r_slot": "b",
+   "c_slot": "a",
+   "n_s": 2,
+   "export_reference": "/home/user/ga/.devteam/bwr-toy-model/build/prototypes/solver/slot-b/c1",
+   "export_candidate": "/home/user/ga/.devteam/bwr-toy-model/build/prototypes/solver/slot-a/pl-c1",
+   "pid_reference": 4228,
+   "pid_candidate": 4227,
+   "loadavg_after": [
+    0.71044921875,
+    0.33837890625,
+    0.78173828125
+   ],
+   "wall_s": 2.069371150999359,
+   "events": [
+    [
+     "start",
+     "C"
+    ],
+    [
+     "load",
+     "C"
+    ],
+    [
+     "pop",
+     "C"
+    ],
+    [
+     "start",
+     "R"
+    ],
+    [
+     "load",
+     "R"
+    ],
+    [
+     "pop",
+     "R"
+    ],
+    [
+     "warmup",
+     "C"
+    ],
+    [
+     "warmup",
+     "R"
+    ],
+    [
+     "call",
+     "R",
+     1
+    ],
+    [
+     "call",
+     "C",
+     1
+    ],
+    [
+     "call",
+     "C",
+     2
+    ],
+    [
+     "call",
+     "R",
+     2
+    ],
+    [
+     "close",
+     "R"
+    ],
+    [
+     "close",
+     "C"
+    ]
+   ],
+   "id": 4,
+   "window": "WT-P",
+   "cfg": {
+    "core": 240,
+    "P": 75,
+    "cycles": 1
+   },
+   "comparison": 1,
+   "series_index": 2,
+   "cycle_position": 1,
+   "role": "planned",
+   "replaces": null,
+   "utc_end": "2026-12-01T20:00:40Z"
+  },
+  {
+   "reference": "v0",
+   "candidate": "pl-cheb-v0",
+   "env_reference": {
+    "pid": 4229,
+    "python": "3.13.18",
+    "numpy": "2.5.3",
+    "blas_threads": 1,
+    "env": {
+     "OMP_NUM_THREADS": "1",
+     "OPENBLAS_NUM_THREADS": "1",
+     "MKL_NUM_THREADS": "1"
+    },
+    "export": "/home/user/ga/.devteam/bwr-toy-model/build/prototypes/solver/slot-a/v0",
+    "commit": "2de313f9fd1ecc6d00c83d6e9f746afc47066b52",
+    "bwr_toy_sha256": "9cd932648fc4deaffc6b3546a4be61703fe215edece953fa3b0d321638231e48",
+    "has_seam": false,
+    "module_solver": null
+   },
+   "env_candidate": {
+    "pid": 4230,
+    "python": "3.13.18",
+    "numpy": "2.5.3",
+    "blas_threads": 1,
+    "env": {
+     "OMP_NUM_THREADS": "1",
+     "OPENBLAS_NUM_THREADS": "1",
+     "MKL_NUM_THREADS": "1"
+    },
+    "export": "/home/user/ga/.devteam/bwr-toy-model/build/prototypes/solver/slot-b/pl-cheb-v0",
+    "commit": "2de313f9fd1ecc6d00c83d6e9f746afc47066b52",
+    "bwr_toy_sha256": "7239ab5fe6ea6edfc96a3ec02d5825a33225230ca8cdb4ae06fcf53117afd0b3",
+    "has_seam": true,
+    "module_solver": "cheb-v0-rowstop"
+   },
+   "void": false,
+   "warmup_s": {
+    "reference": 0.09496007500274573,
+    "candidate": 0.22966896499929135
+   },
+   "times_reference": [
+    0.10377972000060254,
+    0.10306309900261112
+   ],
+   "times_candidate": [
+    0.2340961049994803,
+    0.23259611799949198
+   ],
+   "first_in_pair": [
+    "R",
+    "C"
+   ],
+   "ratios": [
+    0.4433210027173794,
+    0.44309896437238144
+   ],
+   "ratio": {
+    "n": 2,
+    "median": 0.4432099835448804,
+    "q1": 0.44315447395863095,
+    "q3": 0.4432654931311299,
+    "iqr": 0.00011101917249894955,
+    "iqr_over_median": 0.00025048888026166834,
+    "min": 0.44309896437238144,
+    "max": 0.4433210027173794,
+    "range_over_median": 0.0005009777605234619,
+    "sum": 0.8864199670897608,
+    "rse": 0.00016472381883571126
+   },
+   "cost_ratio": {
+    "n": 2,
+    "median": 2.256267006321668,
+    "q1": 2.2559844214236757,
+    "q3": 2.2565495912196605,
+    "iqr": 0.0005651697959847546,
+    "iqr_over_median": 0.0002504888802616211,
+    "min": 2.255701836525683,
+    "max": 2.256832176117653,
+    "range_over_median": 0.000500977760523439,
+    "sum": 4.512534012643336,
+    "rse": 0.0001647238188356802
+   },
+   "reference_stats": {
+    "n": 2,
+    "median": 0.10342140950160683,
+    "q1": 0.10324225425210898,
+    "q3": 0.10360056475110468,
+    "iqr": 0.00035831049899570644,
+    "iqr_over_median": 0.0034645679334909807,
+    "min": 0.10306309900261112,
+    "max": 0.10377972000060254,
+    "range_over_median": 0.006929135866981961,
+    "sum": 0.20684281900321366,
+    "rse": 0.0022783321160772304
+   },
+   "candidate_stats": {
+    "n": 2,
+    "median": 0.23334611149948614,
+    "q1": 0.23297111474948906,
+    "q3": 0.23372110824948322,
+    "iqr": 0.0007499934999941615,
+    "iqr_over_median": 0.003214081842524353,
+    "min": 0.23259611799949198,
+    "max": 0.2340961049994803,
+    "range_over_median": 0.006428163685048706,
+    "sum": 0.4666922229989723,
+    "rse": 0.0021136101315078963
+   },
+   "hit_max_pairs": false,
+   "loadavg_before": [
+    0.71044921875,
+    0.33837890625,
+    0.78173828125
+   ],
+   "spawn_first": "R",
+   "r_slot": "a",
+   "c_slot": "b",
+   "n_s": 2,
+   "export_reference": "/home/user/ga/.devteam/bwr-toy-model/build/prototypes/solver/slot-a/v0",
+   "export_candidate": "/home/user/ga/.devteam/bwr-toy-model/build/prototypes/solver/slot-b/pl-cheb-v0",
+   "pid_reference": 4229,
+   "pid_candidate": 4230,
+   "loadavg_after": [
+    0.71044921875,
+    0.33837890625,
+    0.78173828125
+   ],
+   "wall_s": 1.4437878470016585,
+   "events": [
+    [
+     "start",
+     "R"
+    ],
+    [
+     "load",
+     "R"
+    ],
+    [
+     "pop",
+     "R"
+    ],
+    [
+     "start",
+     "C"
+    ],
+    [
+     "load",
+     "C"
+    ],
+    [
+     "pop",
+     "C"
+    ],
+    [
+     "warmup",
+     "R"
+    ],
+    [
+     "warmup",
+     "C"
+    ],
+    [
+     "call",
+     "R",
+     1
+    ],
+    [
+     "call",
+     "C",
+     1
+    ],
+    [
+     "call",
+     "C",
+     2
+    ],
+    [
+     "call",
+     "R",
+     2
+    ],
+    [
+     "close",
+     "C"
+    ],
+    [
+     "close",
+     "R"
+    ]
+   ],
+   "id": 5,
+   "window": "WT-P",
+   "cfg": {
+    "core": 560,
+    "P": 1,
+    "cycles": 1
+   },
+   "comparison": 0,
+   "series_index": 1,
+   "cycle_position": 0,
+   "role": "planned",
+   "replaces": null,
+   "utc_end": "2026-12-01T20:00:41Z"
+  },
+  {
+   "reference": "v0",
+   "candidate": "pl-cheb-v0",
+   "env_reference": {
+    "pid": 4235,
+    "python": "3.13.18",
+    "numpy": "2.5.3",
+    "blas_threads": 1,
+    "env": {
+     "OMP_NUM_THREADS": "1",
+     "OPENBLAS_NUM_THREADS": "1",
+     "MKL_NUM_THREADS": "1"
+    },
+    "export": "/home/user/ga/.devteam/bwr-toy-model/build/prototypes/solver/slot-b/v0",
+    "commit": "2de313f9fd1ecc6d00c83d6e9f746afc47066b52",
+    "bwr_toy_sha256": "9cd932648fc4deaffc6b3546a4be61703fe215edece953fa3b0d321638231e48",
+    "has_seam": false,
+    "module_solver": null
+   },
+   "env_candidate": {
+    "pid": 4231,
+    "python": "3.13.18",
+    "numpy": "2.5.3",
+    "blas_threads": 1,
+    "env": {
+     "OMP_NUM_THREADS": "1",
+     "OPENBLAS_NUM_THREADS": "1",
+     "MKL_NUM_THREADS": "1"
+    },
+    "export": "/home/user/ga/.devteam/bwr-toy-model/build/prototypes/solver/slot-a/pl-cheb-v0",
+    "commit": "2de313f9fd1ecc6d00c83d6e9f746afc47066b52",
+    "bwr_toy_sha256": "7239ab5fe6ea6edfc96a3ec02d5825a33225230ca8cdb4ae06fcf53117afd0b3",
+    "has_seam": true,
+    "module_solver": "cheb-v0-rowstop"
+   },
+   "void": false,
+   "warmup_s": {
+    "reference": 0.08286228299766663,
+    "candidate": 0.23367270699964138
+   },
+   "times_reference": [
+    0.07866695099801291,
+    0.09264641499976278
+   ],
+   "times_candidate": [
+    0.22622365800270927,
+    0.2602496280014748
+   ],
+   "first_in_pair": [
+    "R",
+    "C"
+   ],
+   "ratios": [
+    0.3477397178197463,
+    0.35599057609118956
+   ],
+   "ratio": {
+    "n": 2,
+    "median": 0.3518651469554679,
+    "q1": 0.3498024323876071,
+    "q3": 0.3539278615233287,
+    "iqr": 0.004125429135721614,
+    "iqr_over_median": 0.0117244608379577,
+    "min": 0.3477397178197463,
+    "max": 0.35599057609118956,
+    "range_over_median": 0.023448921675915557,
+    "sum": 0.7037302939109358,
+    "rse": 0.007710114560776682
+   },
+   "cost_ratio": {
+    "n": 2,
+    "median": 2.8423885984001354,
+    "q1": 2.825725861496035,
+    "q3": 2.859051335304235,
+    "iqr": 0.033325473808199835,
+    "iqr_over_median": 0.01172446083795769,
+    "min": 2.809063124591935,
+    "max": 2.875714072208335,
+    "range_over_median": 0.023448921675915536,
+    "sum": 5.684777196800271,
+    "rse": 0.007710114560776674
+   },
+   "reference_stats": {
+    "n": 2,
+    "median": 0.08565668299888785,
+    "q1": 0.08216181699845038,
+    "q3": 0.08915154899932531,
+    "iqr": 0.0069897320008749375,
+    "iqr_over_median": 0.08160171227930564,
+    "min": 0.07866695099801291,
+    "max": 0.09264641499976278,
+    "range_over_median": 0.16320342455861128,
+    "sum": 0.1713133659977757,
+    "rse": 0.053662045421491444
+   },
+   "candidate_stats": {
+    "n": 2,
+    "median": 0.24323664300209202,
+    "q1": 0.23473015050240065,
+    "q3": 0.2517431355017834,
+    "iqr": 0.017012984999382752,
+    "iqr_over_median": 0.06994416955193888,
+    "min": 0.22622365800270927,
+    "max": 0.2602496280014748,
+    "range_over_median": 0.13988833910387777,
+    "sum": 0.48647328600418405,
+    "rse": 0.045995936833012986
+   },
+   "hit_max_pairs": false,
+   "loadavg_before": [
+    0.71044921875,
+    0.33837890625,
+    0.78173828125
+   ],
+   "spawn_first": "C",
+   "r_slot": "b",
+   "c_slot": "a",
+   "n_s": 2,
+   "export_reference": "/home/user/ga/.devteam/bwr-toy-model/build/prototypes/solver/slot-b/v0",
+   "export_candidate": "/home/user/ga/.devteam/bwr-toy-model/build/prototypes/solver/slot-a/pl-cheb-v0",
+   "pid_reference": 4235,
+   "pid_candidate": 4231,
+   "loadavg_after": [
+    0.71044921875,
+    0.33837890625,
+    0.78173828125
+   ],
+   "wall_s": 1.3810152020014357,
+   "events": [
+    [
+     "start",
+     "C"
+    ],
+    [
+     "load",
+     "C"
+    ],
+    [
+     "pop",
+     "C"
+    ],
+    [
+     "start",
+     "R"
+    ],
+    [
+     "load",
+     "R"
+    ],
+    [
+     "pop",
+     "R"
+    ],
+    [
+     "warmup",
+     "C"
+    ],
+    [
+     "warmup",
+     "R"
+    ],
+    [
+     "call",
+     "R",
+     1
+    ],
+    [
+     "call",
+     "C",
+     1
+    ],
+    [
+     "call",
+     "C",
+     2
+    ],
+    [
+     "call",
+     "R",
+     2
+    ],
+    [
+     "close",
+     "R"
+    ],
+    [
+     "close",
+     "C"
+    ]
+   ],
+   "id": 6,
+   "window": "WT-P",
+   "cfg": {
+    "core": 560,
+    "P": 1,
+    "cycles": 1
+   },
+   "comparison": 0,
+   "series_index": 2,
+   "cycle_position": 1,
+   "role": "planned",
+   "replaces": null,
+   "utc_end": "2026-12-01T20:00:43Z"
+  },
+  {
+   "reference": "v0",
+   "candidate": "pl-cheb-v0",
+   "env_reference": {
+    "pid": 4236,
+    "python": "3.13.18",
+    "numpy": "2.5.3",
+    "blas_threads": 1,
+    "env": {
+     "OMP_NUM_THREADS": "1",
+     "OPENBLAS_NUM_THREADS": "1",
+     "MKL_NUM_THREADS": "1"
+    },
+    "export": "/home/user/ga/.devteam/bwr-toy-model/build/prototypes/solver/slot-a/v0",
+    "commit": "2de313f9fd1ecc6d00c83d6e9f746afc47066b52",
+    "bwr_toy_sha256": "9cd932648fc4deaffc6b3546a4be61703fe215edece953fa3b0d321638231e48",
+    "has_seam": false,
+    "module_solver": null
+   },
+   "env_candidate": {
+    "pid": 4237,
+    "python": "3.13.18",
+    "numpy": "2.5.3",
+    "blas_threads": 1,
+    "env": {
+     "OMP_NUM_THREADS": "1",
+     "OPENBLAS_NUM_THREADS": "1",
+     "MKL_NUM_THREADS": "1"
+    },
+    "export": "/home/user/ga/.devteam/bwr-toy-model/build/prototypes/solver/slot-b/pl-cheb-v0",
+    "commit": "2de313f9fd1ecc6d00c83d6e9f746afc47066b52",
+    "bwr_toy_sha256": "7239ab5fe6ea6edfc96a3ec02d5825a33225230ca8cdb4ae06fcf53117afd0b3",
+    "has_seam": true,
+    "module_solver": "cheb-v0-rowstop"
+   },
+   "void": false,
+   "warmup_s": {
+    "reference": 0.13418520299819647,
+    "candidate": 0.3114442139994935
+   },
+   "times_reference": [
+    0.12060075300178141,
+    0.13716170199768385
+   ],
+   "times_candidate": [
+    0.3246446189987182,
+    0.31349009100085823
+   ],
+   "first_in_pair": [
+    "R",
+    "C"
+   ],
+   "ratios": [
+    0.3714854519189107,
+    0.4375312200770912
+   ],
+   "ratio": {
+    "n": 2,
+    "median": 0.40450833599800096,
+    "q1": 0.3879968939584558,
+    "q3": 0.4210197780375461,
+    "iqr": 0.033022884079090264,
+    "iqr_over_median": 0.08163709160063752,
+    "min": 0.3714854519189107,
+    "max": 0.4375312200770912,
+    "range_over_median": 0.16327418320127504,
+    "sum": 0.8090166719960019,
+    "rse": 0.053685311192457064
+   },
+   "cost_ratio": {
+    "n": 2,
+    "median": 2.488723322201997,
+    "q1": 2.387137255290373,
+    "q3": 2.5903093891136204,
+    "iqr": 0.2031721338232475,
+    "iqr_over_median": 0.08163709160063759,
+    "min": 2.2855511883787494,
+    "max": 2.691895456025244,
+    "range_over_median": 0.16327418320127499,
+    "sum": 4.977446644403994,
+    "rse": 0.05368531119245711
+   },
+   "reference_stats": {
+    "n": 2,
+    "median": 0.12888122749973263,
+    "q1": 0.12474099025075702,
+    "q3": 0.13302146474870824,
+    "iqr": 0.008280474497951218,
+    "iqr_over_median": 0.06424887982982934,
+    "min": 0.12060075300178141,
+    "max": 0.13716170199768385,
+    "range_over_median": 0.12849775965965868,
+    "sum": 0.25776245499946526,
+    "rse": 0.042250661308520086
+   },
+   "candidate_stats": {
+    "n": 2,
+    "median": 0.3190673549997882,
+    "q1": 0.3162787230003232,
+    "q3": 0.3218559869992532,
+    "iqr": 0.005577263998929993,
+    "iqr_over_median": 0.017479895425007348,
+    "min": 0.31349009100085823,
+    "max": 0.3246446189987182,
+    "range_over_median": 0.034959790850014695,
+    "sum": 0.6381347099995764,
+    "rse": 0.011494941908192596
+   },
+   "hit_max_pairs": false,
+   "loadavg_before": [
+    0.71044921875,
+    0.33837890625,
+    0.78173828125
+   ],
+   "spawn_first": "R",
+   "r_slot": "a",
+   "c_slot": "b",
+   "n_s": 2,
+   "export_reference": "/home/user/ga/.devteam/bwr-toy-model/build/prototypes/solver/slot-a/v0",
+   "export_candidate": "/home/user/ga/.devteam/bwr-toy-model/build/prototypes/solver/slot-b/pl-cheb-v0",
+   "pid_reference": 4236,
+   "pid_candidate": 4237,
+   "loadavg_after": [
+    0.73388671875,
+    0.349609375,
+    0.783203125
+   ],
+   "wall_s": 1.7608415060021798,
+   "events": [
+    [
+     "start",
+     "R"
+    ],
+    [
+     "load",
+     "R"
+    ],
+    [
+     "pop",
+     "R"
+    ],
+    [
+     "start",
+     "C"
+    ],
+    [
+     "load",
+     "C"
+    ],
+    [
+     "pop",
+     "C"
+    ],
+    [
+     "warmup",
+     "R"
+    ],
+    [
+     "warmup",
+     "C"
+    ],
+    [
+     "call",
+     "R",
+     1
+    ],
+    [
+     "call",
+     "C",
+     1
+    ],
+    [
+     "call",
+     "C",
+     2
+    ],
+    [
+     "call",
+     "R",
+     2
+    ],
+    [
+     "close",
+     "C"
+    ],
+    [
+     "close",
+     "R"
+    ]
+   ],
+   "id": 7,
+   "window": "WT-P",
+   "cfg": {
+    "core": 764,
+    "P": 1,
+    "cycles": 1
+   },
+   "comparison": 0,
+   "series_index": 1,
+   "cycle_position": 0,
+   "role": "planned",
+   "replaces": null,
+   "utc_end": "2026-12-01T20:00:44Z"
+  },
+  {
+   "reference": "v0",
+   "candidate": "pl-cheb-v0",
+   "env_reference": {
+    "pid": 4239,
+    "python": "3.13.18",
+    "numpy": "2.5.3",
+    "blas_threads": 1,
+    "env": {
+     "OMP_NUM_THREADS": "1",
+     "OPENBLAS_NUM_THREADS": "1",
+     "MKL_NUM_THREADS": "1"
+    },
+    "export": "/home/user/ga/.devteam/bwr-toy-model/build/prototypes/solver/slot-b/v0",
+    "commit": "2de313f9fd1ecc6d00c83d6e9f746afc47066b52",
+    "bwr_toy_sha256": "9cd932648fc4deaffc6b3546a4be61703fe215edece953fa3b0d321638231e48",
+    "has_seam": false,
+    "module_solver": null
+   },
+   "env_candidate": {
+    "pid": 4238,
+    "python": "3.13.18",
+    "numpy": "2.5.3",
+    "blas_threads": 1,
+    "env": {
+     "OMP_NUM_THREADS": "1",
+     "OPENBLAS_NUM_THREADS": "1",
+     "MKL_NUM_THREADS": "1"
+    },
+    "export": "/home/user/ga/.devteam/bwr-toy-model/build/prototypes/solver/slot-a/pl-cheb-v0",
+    "commit": "2de313f9fd1ecc6d00c83d6e9f746afc47066b52",
+    "bwr_toy_sha256": "7239ab5fe6ea6edfc96a3ec02d5825a33225230ca8cdb4ae06fcf53117afd0b3",
+    "has_seam": true,
+    "module_solver": "cheb-v0-rowstop"
+   },
+   "void": false,
+   "warmup_s": {
+    "reference": 0.1266154490003828,
+    "candidate": 0.3120435760029068
+   },
+   "times_reference": [
+    0.12671107499772916,
+    0.12378714200167451
+   ],
+   "times_candidate": [
+    0.32445670300148777,
+    0.30526649999956135
+   ],
+   "first_in_pair": [
+    "R",
+    "C"
+   ],
+   "ratios": [
+    0.39053307829842593,
+    0.4055051635271226
+   ],
+   "ratio": {
+    "n": 2,
+    "median": 0.39801912091277425,
+    "q1": 0.3942760996056001,
+    "q3": 0.40176214221994844,
+    "iqr": 0.0074860426143483205,
+    "iqr_over_median": 0.0188082487021745,
+    "min": 0.39053307829842593,
+    "max": 0.4055051635271226,
+    "range_over_median": 0.037616497404349136,
+    "sum": 0.7960382418255485,
+    "rse": 0.012368479385582122
+   },
+   "cost_ratio": {
+    "n": 2,
+    "median": 2.5133312015479055,
+    "q1": 2.4896955223930815,
+    "q3": 2.53696688070273,
+    "iqr": 0.04727135830964846,
+    "iqr_over_median": 0.018808248702174655,
+    "min": 2.4660598432382574,
+    "max": 2.560602559857554,
+    "range_over_median": 0.037616497404349136,
+    "sum": 5.026662403095811,
+    "rse": 0.012368479385582226
+   },
+   "reference_stats": {
+    "n": 2,
+    "median": 0.12524910849970183,
+    "q1": 0.12451812525068817,
+    "q3": 0.1259800917487155,
+    "iqr": 0.0014619664980273228,
+    "iqr_over_median": 0.011672470291721103,
+    "min": 0.12378714200167451,
+    "max": 0.12671107499772916,
+    "range_over_median": 0.023344940583442206,
+    "sum": 0.25049821699940367,
+    "rse": 0.007675925093721295
+   },
+   "candidate_stats": {
+    "n": 2,
+    "median": 0.31486160150052456,
+    "q1": 0.31006405075004295,
+    "q3": 0.31965915225100616,
+    "iqr": 0.00959510150096321,
+    "iqr_over_median": 0.03047402876449901,
+    "min": 0.30526649999956135,
+    "max": 0.32445670300148777,
+    "range_over_median": 0.06094805752899802,
+    "sum": 0.6297232030010491,
+    "rse": 0.020040004922189575
+   },
+   "hit_max_pairs": false,
+   "loadavg_before": [
+    0.73388671875,
+    0.349609375,
+    0.783203125
+   ],
+   "spawn_first": "C",
+   "r_slot": "b",
+   "c_slot": "a",
+   "n_s": 2,
+   "export_reference": "/home/user/ga/.devteam/bwr-toy-model/build/prototypes/solver/slot-b/v0",
+   "export_candidate": "/home/user/ga/.devteam/bwr-toy-model/build/prototypes/solver/slot-a/pl-cheb-v0",
+   "pid_reference": 4239,
+   "pid_candidate": 4238,
+   "loadavg_after": [
+    0.73388671875,
+    0.349609375,
+    0.783203125
+   ],
+   "wall_s": 1.7091080239988514,
+   "events": [
+    [
+     "start",
+     "C"
+    ],
+    [
+     "load",
+     "C"
+    ],
+    [
+     "pop",
+     "C"
+    ],
+    [
+     "start",
+     "R"
+    ],
+    [
+     "load",
+     "R"
+    ],
+    [
+     "pop",
+     "R"
+    ],
+    [
+     "warmup",
+     "C"
+    ],
+    [
+     "warmup",
+     "R"
+    ],
+    [
+     "call",
+     "R",
+     1
+    ],
+    [
+     "call",
+     "C",
+     1
+    ],
+    [
+     "call",
+     "C",
+     2
+    ],
+    [
+     "call",
+     "R",
+     2
+    ],
+    [
+     "close",
+     "R"
+    ],
+    [
+     "close",
+     "C"
+    ]
+   ],
+   "id": 8,
+   "window": "WT-P",
+   "cfg": {
+    "core": 764,
+    "P": 1,
+    "cycles": 1
+   },
+   "comparison": 0,
+   "series_index": 2,
+   "cycle_position": 1,
+   "role": "planned",
+   "replaces": null,
+   "utc_end": "2026-12-01T20:00:46Z"
+  },
+  {
+   "reference": "v0",
+   "candidate": "pl-cheb-v0",
+   "env_reference": {
+    "pid": 4240,
+    "python": "3.13.18",
+    "numpy": "2.5.3",
+    "blas_threads": 1,
+    "env": {
+     "OMP_NUM_THREADS": "1",
+     "OPENBLAS_NUM_THREADS": "1",
+     "MKL_NUM_THREADS": "1"
+    },
+    "export": "/home/user/ga/.devteam/bwr-toy-model/build/prototypes/solver/slot-a/v0",
+    "commit": "2de313f9fd1ecc6d00c83d6e9f746afc47066b52",
+    "bwr_toy_sha256": "9cd932648fc4deaffc6b3546a4be61703fe215edece953fa3b0d321638231e48",
+    "has_seam": false,
+    "module_solver": null
+   },
+   "env_candidate": {
+    "pid": 4241,
+    "python": "3.13.18",
+    "numpy": "2.5.3",
+    "blas_threads": 1,
+    "env": {
+     "OMP_NUM_THREADS": "1",
+     "OPENBLAS_NUM_THREADS": "1",
+     "MKL_NUM_THREADS": "1"
+    },
+    "export": "/home/user/ga/.devteam/bwr-toy-model/build/prototypes/solver/slot-b/pl-cheb-v0",
+    "commit": "2de313f9fd1ecc6d00c83d6e9f746afc47066b52",
+    "bwr_toy_sha256": "7239ab5fe6ea6edfc96a3ec02d5825a33225230ca8cdb4ae06fcf53117afd0b3",
+    "has_seam": true,
+    "module_solver": "cheb-v0-rowstop"
+   },
+   "void": false,
+   "warmup_s": {
+    "reference": 0.1016277849994367,
+    "candidate": 0.28316202700079884
+   },
+   "times_reference": [
+    0.08903301299869781,
+    0.08431108700096956
+   ],
+   "times_candidate": [
+    0.31026688299971283,
+    0.23572973299815203
+   ],
+   "first_in_pair": [
+    "R",
+    "C"
+   ],
+   "ratios": [
+    0.28695622342259525,
+    0.3576599605346794
+   ],
+   "ratio": {
+    "n": 2,
+    "median": 0.3223080919786373,
+    "q1": 0.3046321577006163,
+    "q3": 0.33998402625665836,
+    "iqr": 0.035351868556042054,
+    "iqr_over_median": 0.10968346571449156,
+    "min": 0.28695622342259525,
+    "max": 0.3576599605346794,
+    "range_over_median": 0.21936693142898328,
+    "sum": 0.6446161839572746,
+    "rse": 0.07212886782340602
+   },
+   "cost_ratio": {
+    "n": 2,
+    "median": 3.140401939227659,
+    "q1": 2.968176855012159,
+    "q3": 3.3126270234431585,
+    "iqr": 0.3444501684309995,
+    "iqr_over_median": 0.10968346571449149,
+    "min": 2.795951770796659,
+    "max": 3.4848521076586585,
+    "range_over_median": 0.21936693142898311,
+    "sum": 6.280803878455318,
+    "rse": 0.07212886782340598
+   },
+   "reference_stats": {
+    "n": 2,
+    "median": 0.08667204999983369,
+    "q1": 0.08549156850040163,
+    "q3": 0.08785253149926575,
+    "iqr": 0.0023609629988641245,
+    "iqr_over_median": 0.027240188721377363,
+    "min": 0.08431108700096956,
+    "max": 0.08903301299869781,
+    "range_over_median": 0.054480377442754725,
+    "sum": 0.17334409999966738,
+    "rse": 0.017913401614089133
+   },
+   "candidate_stats": {
+    "n": 2,
+    "median": 0.27299830799893243,
+    "q1": 0.25436402049854223,
+    "q3": 0.29163259549932263,
+    "iqr": 0.0372685750007804,
+    "iqr_over_median": 0.13651577284107616,
+    "min": 0.23572973299815203,
+    "max": 0.31026688299971283,
+    "range_over_median": 0.2730315456821523,
+    "sum": 0.5459966159978649,
+    "rse": 0.08977404270480795
+   },
+   "hit_max_pairs": false,
+   "loadavg_before": [
+    0.73388671875,
+    0.349609375,
+    0.783203125
+   ],
+   "spawn_first": "R",
+   "r_slot": "a",
+   "c_slot": "b",
+   "n_s": 2,
+   "export_reference": "/home/user/ga/.devteam/bwr-toy-model/build/prototypes/solver/slot-a/v0",
+   "export_candidate": "/home/user/ga/.devteam/bwr-toy-model/build/prototypes/solver/slot-b/pl-cheb-v0",
+   "pid_reference": 4240,
+   "pid_candidate": 4241,
+   "loadavg_after": [
+    0.73388671875,
+    0.349609375,
+    0.783203125
+   ],
+   "wall_s": 1.504670463000366,
+   "events": [
+    [
+     "start",
+     "R"
+    ],
+    [
+     "load",
+     "R"
+    ],
+    [
+     "pop",
+     "R"
+    ],
+    [
+     "start",
+     "C"
+    ],
+    [
+     "load",
+     "C"
+    ],
+    [
+     "pop",
+     "C"
+    ],
+    [
+     "warmup",
+     "R"
+    ],
+    [
+     "warmup",
+     "C"
+    ],
+    [
+     "call",
+     "R",
+     1
+    ],
+    [
+     "call",
+     "C",
+     1
+    ],
+    [
+     "call",
+     "C",
+     2
+    ],
+    [
+     "call",
+     "R",
+     2
+    ],
+    [
+     "close",
+     "C"
+    ],
+    [
+     "close",
+     "R"
+    ]
+   ],
+   "id": 9,
+   "window": "WT-P",
+   "cfg": {
+    "core": 560,
+    "P": 1,
+    "cycles": 1
+   },
+   "comparison": 0,
+   "series_index": 1,
+   "cycle_position": 0,
+   "role": "replacement",
+   "replaces": 5,
+   "utc_end": "2026-12-01T20:00:48Z"
+  },
+  {
+   "reference": "v0",
+   "candidate": "pl-cheb-v0",
+   "env_reference": {
+    "pid": 4249,
+    "python": "3.13.18",
+    "numpy": "2.5.3",
+    "blas_threads": 1,
+    "env": {
+     "OMP_NUM_THREADS": "1",
+     "OPENBLAS_NUM_THREADS": "1",
+     "MKL_NUM_THREADS": "1"
+    },
+    "export": "/home/user/ga/.devteam/bwr-toy-model/build/prototypes/solver/slot-b/v0",
+    "commit": "2de313f9fd1ecc6d00c83d6e9f746afc47066b52",
+    "bwr_toy_sha256": "9cd932648fc4deaffc6b3546a4be61703fe215edece953fa3b0d321638231e48",
+    "has_seam": false,
+    "module_solver": null
+   },
+   "env_candidate": {
+    "pid": 4243,
+    "python": "3.13.18",
+    "numpy": "2.5.3",
+    "blas_threads": 1,
+    "env": {
+     "OMP_NUM_THREADS": "1",
+     "OPENBLAS_NUM_THREADS": "1",
+     "MKL_NUM_THREADS": "1"
+    },
+    "export": "/home/user/ga/.devteam/bwr-toy-model/build/prototypes/solver/slot-a/pl-cheb-v0",
+    "commit": "2de313f9fd1ecc6d00c83d6e9f746afc47066b52",
+    "bwr_toy_sha256": "7239ab5fe6ea6edfc96a3ec02d5825a33225230ca8cdb4ae06fcf53117afd0b3",
+    "has_seam": true,
+    "module_solver": "cheb-v0-rowstop"
+   },
+   "void": false,
+   "warmup_s": {
+    "reference": 0.08421096300298814,
+    "candidate": 0.24003354999877047
+   },
+   "times_reference": [
+    0.07977609999943525,
+    0.09221856799922534
+   ],
+   "times_candidate": [
+    0.26524981199690956,
+    0.2664375620006467
+   ],
+   "first_in_pair": [
+    "R",
+    "C"
+   ],
+   "ratios": [
+    0.3007583658546183,
+    0.34611699381561484
+   ],
+   "ratio": {
+    "n": 2,
+    "median": 0.32343767983511656,
+    "q1": 0.31209802284486743,
+    "q3": 0.3347773368253657,
+    "iqr": 0.022679313980498272,
+    "iqr_over_median": 0.07011957911663178,
+    "min": 0.3007583658546183,
+    "max": 0.34611699381561484,
+    "range_over_median": 0.14023915823326355,
+    "sum": 0.6468753596702331,
+    "rse": 0.046111287795204764
+   },
+   "cost_ratio": {
+    "n": 2,
+    "median": 3.1070623862332107,
+    "q1": 2.998129432827316,
+    "q3": 3.215995339639106,
+    "iqr": 0.2178659068117903,
+    "iqr_over_median": 0.07011957911663176,
+    "min": 2.8891964794214204,
+    "max": 3.3249282930450015,
+    "range_over_median": 0.14023915823326366,
+    "sum": 6.2141247724664215,
+    "rse": 0.04611128779520476
+   },
+   "reference_stats": {
+    "n": 2,
+    "median": 0.0859973339993303,
+    "q1": 0.08288671699938277,
+    "q3": 0.08910795099927782,
+    "iqr": 0.006221233999895048,
+    "iqr_over_median": 0.07234217283925913,
+    "min": 0.07977609999943525,
+    "max": 0.09221856799922534,
+    "range_over_median": 0.14468434567851826,
+    "sum": 0.1719946679986606,
+    "rse": 0.04757288611178075
+   },
+   "candidate_stats": {
+    "n": 2,
+    "median": 0.26584368699877814,
+    "q1": 0.26554674949784385,
+    "q3": 0.26614062449971243,
+    "iqr": 0.0005938750018685823,
+    "iqr_over_median": 0.0022339255393764978,
+    "min": 0.26524981199690956,
+    "max": 0.2664375620006467,
+    "range_over_median": 0.0044678510787529956,
+    "sum": 0.5316873739975563,
+    "rse": 0.0014690502247298115
+   },
+   "hit_max_pairs": false,
+   "loadavg_before": [
+    0.73388671875,
+    0.349609375,
+    0.783203125
+   ],
+   "spawn_first": "C",
+   "r_slot": "b",
+   "c_slot": "a",
+   "n_s": 2,
+   "export_reference": "/home/user/ga/.devteam/bwr-toy-model/build/prototypes/solver/slot-b/v0",
+   "export_candidate": "/home/user/ga/.devteam/bwr-toy-model/build/prototypes/solver/slot-a/pl-cheb-v0",
+   "pid_reference": 4249,
+   "pid_candidate": 4243,
+   "loadavg_after": [
+    0.73388671875,
+    0.349609375,
+    0.783203125
+   ],
+   "wall_s": 1.4048604790004902,
+   "events": [
+    [
+     "start",
+     "C"
+    ],
+    [
+     "load",
+     "C"
+    ],
+    [
+     "pop",
+     "C"
+    ],
+    [
+     "start",
+     "R"
+    ],
+    [
+     "load",
+     "R"
+    ],
+    [
+     "pop",
+     "R"
+    ],
+    [
+     "warmup",
+     "C"
+    ],
+    [
+     "warmup",
+     "R"
+    ],
+    [
+     "call",
+     "R",
+     1
+    ],
+    [
+     "call",
+     "C",
+     1
+    ],
+    [
+     "call",
+     "C",
+     2
+    ],
+    [
+     "call",
+     "R",
+     2
+    ],
+    [
+     "close",
+     "R"
+    ],
+    [
+     "close",
+     "C"
+    ]
+   ],
+   "id": 10,
+   "window": "WT-P",
+   "cfg": {
+    "core": 560,
+    "P": 1,
+    "cycles": 1
+   },
+   "comparison": 0,
+   "series_index": 2,
+   "cycle_position": 1,
+   "role": "replacement",
+   "replaces": 6,
+   "utc_end": "2026-12-01T20:00:49Z"
+  }
+ ],
+ "configurations": [
+  {
+   "cfg": {
+    "core": 240,
+    "P": 75,
+    "cycles": 1
+   },
+   "comparison": 0,
+   "reference": "v0",
+   "candidate": "pl-cheb-v0",
+   "k": 2,
+   "n_s": 2,
+   "judged_rule": "11.7, 1.05",
+   "planned_s": 86,
+   "stability_limit": 0.25,
+   "planned_series": [
+    1,
+    3
+   ],
+   "replaced_series": [],
+   "judged_series": [
+    1,
+    3
+   ],
+   "flagged": false,
+   "void": false,
+   "cells": [
+    [
+     "R",
+     "a"
+    ],
+    [
+     "C",
+     "b"
+    ]
+   ]
+  },
+  {
+   "cfg": {
+    "core": 240,
+    "P": 75,
+    "cycles": 1
+   },
+   "comparison": 1,
+   "reference": "c1",
+   "candidate": "pl-c1",
+   "k": 2,
+   "n_s": 2,
+   "judged_rule": "11.7, 1.05",
+   "planned_s": 86,
+   "stability_limit": 0.25,
+   "planned_series": [
+    2,
+    4
+   ],
+   "replaced_series": [],
+   "judged_series": [
+    2,
+    4
+   ],
+   "flagged": false,
+   "void": false,
+   "cells": [
+    [
+     "R",
+     "a"
+    ],
+    [
+     "C",
+     "b"
+    ]
+   ]
+  },
+  {
+   "cfg": {
+    "core": 560,
+    "P": 1,
+    "cycles": 1
+   },
+   "comparison": 0,
+   "reference": "v0",
+   "candidate": "pl-cheb-v0",
+   "k": 2,
+   "n_s": 2,
+   "judged_rule": null,
+   "planned_s": null,
+   "stability_limit": 0.0,
+   "planned_series": [
+    5,
+    6
+   ],
+   "replaced_series": [
+    5,
+    6
+   ],
+   "judged_series": [
+    9,
+    10
+   ],
+   "flagged": true,
+   "void": false,
+   "cells": [
+    [
+     "R",
+     "a"
+    ],
+    [
+     "C",
+     "b"
+    ]
+   ]
+  },
+  {
+   "cfg": {
+    "core": 764,
+    "P": 1,
+    "cycles": 1
+   },
+   "comparison": 0,
+   "reference": "v0",
+   "candidate": "pl-cheb-v0",
+   "k": 2,
+   "n_s": 2,
+   "judged_rule": null,
+   "planned_s": null,
+   "stability_limit": 0.25,
+   "planned_series": [
+    7,
+    8
+   ],
+   "replaced_series": [],
+   "judged_series": [
+    7,
+    8
+   ],
+   "flagged": false,
+   "void": false,
+   "cells": [
+    [
+     "R",
+     "a"
+    ],
+    [
+     "C",
+     "b"
+    ]
+   ]
+  }
+ ],
+ "planned_length": {
+  "known_s": 241.83333333333334,
+  "unknown": [
+   "240/P1/1cyc v0 / pl-cheb-v0",
+   "560/P1/1cyc v0 / pl-cheb-v0",
+   "764/P1/1cyc v0 / pl-cheb-v0"
+  ]
+ },
+ "dry_run": true,
+ "tool": "timing_worker.py",
+ "args": {
+  "mode": "session",
+  "threads": "1",
+  "out": "dryrun-D-0011/dryrun-WT-P.json",
+  "min_time": 0.0,
+  "stability_limit": 0.25,
+  "min_pairs": 2,
+  "max_pairs": 2000,
+  "min_time_on": "reference",
+  "slots": true,
+  "slot_root": null,
+  "window": "WT-P",
+  "compare": [
+   "v0=pl-cheb-v0",
+   "c1=pl-c1"
+  ],
+  "info": null,
+  "plan_only": false,
+  "dry_run": true,
+  "k": 2,
+  "n_s": 2,
+  "configs": [
+   "240/75/1",
+   "560/1/1",
+   "764/1/1"
+  ],
+  "limit_at": [
+   "560/1/1=0.0"
+  ]
+ },
+ "session_end": "2026-12-01T20:00:49+0000",
+ "wall_s": 17.437431812286377
+}
