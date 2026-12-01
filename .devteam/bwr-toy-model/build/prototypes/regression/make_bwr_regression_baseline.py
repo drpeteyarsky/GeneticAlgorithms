@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Generate the regression baseline of the toy BWR model (SPEC-TECH-001 v3 sections 7.1 to 7.3).
+"""Generate the regression baseline of the toy BWR model (SPEC-TECH-001 v3 7.1 to 7.3; v5 7.3, 7.6).
 
 What it does
     Evaluates every regression case of SPEC-TECH-001 7.1 through the public names that exist on main
@@ -22,11 +22,27 @@ Names it uses (and nothing else from the model)
     adapter keeps them after the package split (SPEC-TECH-001 9.2).
 
 Usage
-    python make_bwr_regression_baseline.py [--repo DIR] [--out DIR] [--tag TAG] [--commit HASH]
+    python make_bwr_regression_baseline.py [--repo DIR] [--out DIR] [--tag TAG] [--decision TEXT]
+                                           [--commit HASH]
 
     ``--repo`` is the checkout (or ``git archive`` export) whose ``ssga`` package is evaluated; the
     default is the parent of this script's folder, which is the repository root once the script is
     at ``tests/make_bwr_regression_baseline.py``. ``--out`` defaults to ``<repo>/toybwr/tests/data``.
+
+Baselines per model version (SPEC-TECH-001 v5 7.3 and 7.6; fixed for F-0155)
+    * **File tag.** ``v0`` when the module has no ``MODEL_VERSION`` (B0, from main). Otherwise the
+      tag is ``MODEL_VERSION`` itself, for example ``2.0.0-dev.1`` or ``2.0.0``, so that each step's
+      baseline has its own file and a second step cannot overwrite the first.
+    * **No default 1.x baseline.** 1.0.0 uses ``_v0`` (7.6), and a 1.x baseline exists only under
+      7.3 (b). So the script refuses a plain ``1.x.y`` ``MODEL_VERSION`` unless ``--tag`` is given.
+    * **Identifier and decision.** For every tag other than ``v0`` the metadata records
+      ``identifier`` (``ToyBWR(DATA_PATH).version`` when the class has that attribute, else None)
+      and ``decision`` (the required ``--decision`` text, for example the ``log/decisions.md`` entry
+      that approved the step). B0's metadata has neither field, as 7.3 lists it.
+    * **Commit.** ``git rev-parse HEAD`` is used only when ``git rev-parse --show-toplevel`` of
+      ``--repo`` is ``--repo`` itself. This works in a git worktree (where ``.git`` is a file) and
+      still keeps an export inside the workspace from taking the workspace repository's commit; the
+      export's ``COMMIT.txt`` is used instead.
 
 Assumptions
     * BLAS threads: unless the caller has set them, the script sets ``OMP_NUM_THREADS``,
@@ -39,7 +55,8 @@ Assumptions
 
 Errors
     Exits with status 2 and a message on standard error when the repository has no ``ssga`` package,
-    a result key of SPEC-TECH-001 3.4 is missing, or the command line fails.
+    a result key of SPEC-TECH-001 3.4 is missing, the command line fails, the tag would be a plain
+    1.x baseline without ``--tag``, or a tag other than ``v0`` has no ``--decision``.
 """
 import os
 
@@ -333,16 +350,33 @@ def blas_info():
 def find_commit(repo, given=None):
     """Return ``(commit, source)`` for the checkout at ``repo``.
 
-    Order: the ``--commit`` value; ``git rev-parse HEAD`` if ``repo`` is a git work tree; the
-    ``commit:`` line of ``COMMIT.txt`` that a workspace export carries (T-M3.1-1). Returns
-    ``(None, "unknown")`` if none works.
+    Order: the ``--commit`` value; ``git rev-parse HEAD`` if ``repo`` is the top level of a git
+    work tree (a main checkout or a worktree); the ``commit:`` line of ``COMMIT.txt`` that a
+    workspace export carries (T-M3.1-1). Returns ``(None, "unknown")`` if none works.
+
+    Why the top-level test (F-0155 item 3): an export such as ``build/prototypes/v0/`` lies inside
+    the workspace repository, so plain ``git -C <export> rev-parse HEAD`` succeeds there and would
+    give the workspace's commit, not the export's. Comparing ``--show-toplevel`` with ``repo`` rejects
+    that case. Testing for a ``.git`` directory (the earlier rule) also rejected git worktrees, whose
+    ``.git`` is a file.
+
+    Args:
+        repo: path of the checkout or export.
+        given: the ``--commit`` value, or None.
+
+    Returns:
+        ``(commit hash or None, source)``, source one of ``--commit``, ``git rev-parse HEAD``,
+        ``COMMIT.txt`` or ``unknown``.
     """
     if given:
         return given, "--commit"
     try:
-        p = subprocess.run(["git", "-C", repo, "rev-parse", "HEAD"], capture_output=True, text=True, timeout=30)
-        if p.returncode == 0 and os.path.isdir(os.path.join(repo, ".git")):
-            return p.stdout.strip(), "git rev-parse HEAD"
+        top = subprocess.run(["git", "-C", repo, "rev-parse", "--show-toplevel"], capture_output=True, text=True,
+                             timeout=30)
+        if top.returncode == 0 and os.path.realpath(top.stdout.strip()) == os.path.realpath(repo):
+            p = subprocess.run(["git", "-C", repo, "rev-parse", "HEAD"], capture_output=True, text=True, timeout=30)
+            if p.returncode == 0:
+                return p.stdout.strip(), "git rev-parse HEAD"
     except (OSError, subprocess.SubprocessError):
         pass
     txt = os.path.join(repo, "COMMIT.txt")
@@ -381,9 +415,79 @@ def build_metadata(bt, repo, cases, seeds, cli, commit, commit_source, reverse):
 
 
 def default_tag(bt):
-    """Return ``v0`` on main (no ``MODEL_VERSION``), else ``v<MAJOR>`` (SPEC-TECH-001 7.6)."""
+    """Return the default file tag: ``v0`` on main (no ``MODEL_VERSION``), else ``MODEL_VERSION``.
+
+    SPEC-TECH-001 v5 7.6 names baselines by the full version (``_v0``, ``_1.1.0``,
+    ``_2.0.0-dev.N``, ``_2.0.0``). Whether a 1.x tag may be written at all is decided by
+    ``check_tag``, not here.
+
+    Args:
+        bt: the model module (only its optional ``MODEL_VERSION`` is read).
+
+    Returns:
+        The tag string.
+    """
     mv = getattr(bt, "MODEL_VERSION", None)
-    return "v0" if not mv else "v" + str(mv).split(".")[0]
+    return "v0" if not mv else str(mv)
+
+
+def is_plain_1x(version):
+    """Return True when ``version`` is a plain 1.x release such as ``1.0.0`` or ``1.1.0``.
+
+    A pre-release such as ``1.1.0-dev.1`` is not plain. ``None`` (main) is not 1.x.
+    """
+    if not version:
+        return False
+    v = str(version)
+    return v.split(".")[0] == "1" and "-" not in v and "+" not in v
+
+
+def check_tag(bt, tag_given, decision):
+    """Check that the run may write a baseline, and return the tag to use.
+
+    Rules (SPEC-TECH-001 v5 7.3 and 7.6; F-0155):
+      * a plain 1.x ``MODEL_VERSION`` needs an explicit ``--tag``: 1.0.0 reads ``_v0``, and a 1.x
+        baseline is made only under 7.3 (b), with the Team Lead's approval;
+      * every tag other than ``v0`` needs ``--decision``, which the metadata records.
+
+    Args:
+        bt: the model module.
+        tag_given: the ``--tag`` value, or None.
+        decision: the ``--decision`` value, or None.
+
+    Returns:
+        The tag.
+
+    Raises:
+        GeneratorError: when either rule is broken.
+    """
+    mv = getattr(bt, "MODEL_VERSION", None)
+    if tag_given is None and is_plain_1x(mv):
+        if str(mv) == "1.0.0":
+            raise GeneratorError("MODEL_VERSION 1.0.0 uses the _v0 baseline (SPEC-TECH-001 7.6); no new file is "
+                                 "written. A 1.x baseline is made only under 7.3 (b): pass --tag and --decision.")
+        raise GeneratorError(f"MODEL_VERSION {mv} is a plain 1.x version; a 1.x baseline is made only under "
+                             "SPEC-TECH-001 7.3 (b): pass --tag and --decision.")
+    tag = tag_given or default_tag(bt)
+    if tag != "v0" and not decision:
+        raise GeneratorError(f"tag {tag!r} is not v0: pass --decision with the approving decision "
+                             "(SPEC-TECH-001 7.3 (a) or (b), 7.6)")
+    return tag
+
+
+def model_identifier(bt):
+    """Return ``ToyBWR(DATA_PATH).version`` (SPEC-TECH-001 5.1) when the class has it, else None.
+
+    The attribute arrives at M4.4; on main and on early steps the result is None. It may be an
+    instance attribute set in ``__init__``, so one model is built to read it.
+
+    Raises:
+        GeneratorError: if the model cannot be built from ``DATA_PATH``.
+    """
+    try:
+        return getattr(bt.ToyBWR(bt.DATA_PATH), "version", None)
+    except (OSError, ValueError, KeyError) as e:
+        raise GeneratorError(f"cannot build ToyBWR(DATA_PATH) to read its version: {e}") from e
 
 
 def main(argv=None):
@@ -393,7 +497,10 @@ def main(argv=None):
     ap.add_argument("--repo", default=os.path.dirname(here),
                     help="checkout or export holding the ssga package (default: parent of this script's folder)")
     ap.add_argument("--out", default=None, help="output folder (default: <repo>/toybwr/tests/data)")
-    ap.add_argument("--tag", default=None, help="file tag (default: v0 on main, v<MAJOR> once MODEL_VERSION exists)")
+    ap.add_argument("--tag", default=None,
+                    help="file tag (default: v0 on main, else MODEL_VERSION; a plain 1.x version needs --tag)")
+    ap.add_argument("--decision", default=None,
+                    help="the decision that approves this baseline (required for every tag other than v0)")
     ap.add_argument("--commit", default=None, help="commit hash to record (default: git, then COMMIT.txt)")
     ap.add_argument("--reverse-batch", action="store_true", help="CALC-003 noise study only; never for a baseline")
     ap.add_argument("--no-cli", action="store_true", help="skip the command-line cases (CALC-003 only)")
@@ -402,11 +509,16 @@ def main(argv=None):
         repo = os.path.abspath(a.repo)
         bt = import_model(repo)
         out = os.path.abspath(a.out or os.path.join(repo, "toybwr", "tests", "data"))
-        tag = a.tag or default_tag(bt)
+        tag = check_tag(bt, a.tag, a.decision)
         arrays, cases, seeds = compute_cases(bt, reverse=a.reverse_batch)
         cli = {} if a.no_cli else run_cli(repo, bt)
         commit, src = find_commit(repo, a.commit)
         meta = build_metadata(bt, repo, cases, seeds, cli, commit, src, a.reverse_batch)
+        if tag != "v0":
+            # 7.3 (a) and 7.6: a step baseline records the version identifier and cites the decision.
+            # B0 (tag v0) has neither field, so a regenerated B0 keeps B0's metadata layout.
+            meta["identifier"] = model_identifier(bt)
+            meta["decision"] = a.decision
         meta["array_names"] = sorted(arrays)
         os.makedirs(out, exist_ok=True)
         stem = os.path.join(out, f"bwr_toy_regression_baseline_{tag}")

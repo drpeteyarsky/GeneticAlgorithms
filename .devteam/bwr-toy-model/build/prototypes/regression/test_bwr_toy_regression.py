@@ -1,4 +1,4 @@
-"""Regression lock of the toy BWR model, GA-side reader (SPEC-TECH-001 v3 7.3 and 7.4).
+"""Regression lock of the toy BWR model, GA-side reader (SPEC-TECH-001 v5 7.3 and 7.4).
 
 What it does
     Re-evaluates every case of SPEC-TECH-001 7.1 through ``ssga.bwr_toy`` and compares each output
@@ -42,10 +42,11 @@ BASELINE = os.environ.get("BWR_REGRESSION_BASELINE",
 sys.path.insert(0, HERE)
 import make_bwr_regression_baseline as gen  # noqa: E402
 
-#: Lock tolerances (absolute), SPEC-TECH-001 7.4. Each final value is max(starting value, 10 x measured
-#: spread); CALC-003 v1 (build/calcs/CALC-003-regression-noise-floor.ipynb) measured spreads of 1e-12 or
-#: less, so every starting value stands. 0 means exact equality. `cost` stays at 1e-9 pending F-0150
-#: (B-8.2 says costs are identical; CALC-003 measured zero spread).
+#: Lock tolerances (absolute), SPEC-TECH-001 v5 7.4. Each final value is max(starting value, 10 x measured
+#: spread); CALC-003 (build/calcs/CALC-003-regression-noise-floor.ipynb) measured spreads of 1e-12 or
+#: less, so every starting value stands. 0 means exact equality. `cost` (and BWR-cost `s`, the same
+#: number) is exact since v5 (F-0150): B-8.2 says costs are identical, and CALC-003 measured a spread of
+#: exactly 0 for it in every variant.
 TOLERANCES = {
     # k-type, delta-k
     "keff": 1e-7, "keff_rod": 1e-7, "k_stuck": 1e-7, "R": 1e-7, "sdm": 1e-7,
@@ -57,7 +58,7 @@ TOLERANCES = {
     # EFPD
     "L_efpd": 1e-3, "shortfall": 1e-3,
     "violations": 1e-5, "cv": 1e-5,
-    "cost": 1e-9,
+    "cost": 0,
     "n_fresh": 0, "n_lim": 0,
 }
 #: solve_core outputs (7.4: k 1e-9, maps 1e-8).

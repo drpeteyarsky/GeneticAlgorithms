@@ -12,3 +12,13 @@ build/prototypes/split/*
 !build/prototypes/split/COMMIT.txt
 __pycache__/
 build/calcs/CALC-011-timing-calibration/v0-aa/
+build/prototypes/solver/c1/
+build/prototypes/solver/c1a/
+build/prototypes/solver/c1b/
+build/prototypes/solver/c4/
+build/prototypes/solver/c1a+c1b/
+build/prototypes/solver/pl-cheb-v0/
+build/prototypes/solver/pl-c1/
+build/prototypes/solver/pl-c1a/
+build/prototypes/solver/pl-c1b/
+build/prototypes/solver/pl-c1a+c1b/

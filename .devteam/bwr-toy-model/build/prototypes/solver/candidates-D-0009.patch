@@ -1,0 +1,658 @@
+--- a/ssga/bwr_toy.py
++++ b/ssga/bwr_toy.py
+@@ -29,6 +29,7 @@
+ 
+ import numpy as np
+ 
++from . import _solvers
+ from .problems import Problem
+ 
+ DATA_PATH = os.path.join(os.path.dirname(os.path.abspath(__file__)), "data", "bwr_toy_data.json")
+@@ -38,9 +39,32 @@
+ # self._solver when it is built, so a test or notebook can switch one instance. It is code, not
+ # data, so it is not read from the data file (SPEC-TECH-001 2.3).
+ #   "cheb-v0":         today's Chebyshev-accelerated power iteration (bit-identical to v0).
+-#   "cheb-v0-rowstop": per-loading convergence (SPEC-TECH-001 2.5); reserved, built in M3.6.
+-_SOLVER = "cheb-v0"
+-_SOLVERS = ("cheb-v0", "cheb-v0-rowstop")
++#   "cheb-v0-rowstop": per-loading convergence (SPEC-TECH-001 2.5) on v0's method, no added warm starts.
++#   M3.3 candidates (SPEC-TECH-001 v5 11.4; dispatch D-0009), each with the C1 warm starts:
++#   "c1":       v0's Chebyshev arithmetic with warm starts everywhere (C1).
++#   "c1a":      adaptive per-loading Chebyshev bound (C1a).
++#   "c1b":      float32 iteration with float64 steps to finish (C1b).
++#   "c4":       batched Lanczos on the symmetrised operator, per-row residual stopping (C4; it is its
++#               own per-loading-convergence variant).
++#   "c1a+c1b":  C1a and C1b together.
++#   "<m>-rowstop" for m in c1, c1a, c1b, c1a+c1b: the same method with per-row stopping (M3.6, 2.5).
++# The methods live in ssga/_solvers.py; _SOLVER_SPEC says which options each name switches on.
++_SOLVER = "c1"
++_SOLVER_SPEC = {
++    # name:               (kind,     warm,  rowstop, adaptive, float32)
++    "cheb-v0":            ("cheb-v0", False, False, False, False),
++    "cheb-v0-rowstop":    ("cheb",    False, True,  False, False),
++    "c1":                 ("cheb",    True,  False, False, False),
++    "c1a":                ("cheb",    True,  False, True,  False),
++    "c1b":                ("cheb",    True,  False, False, True),
++    "c1a+c1b":            ("cheb",    True,  False, True,  True),
++    "c4":                 ("lanczos", True,  True,  False, False),
++    "c1-rowstop":         ("cheb",    True,  True,  False, False),
++    "c1a-rowstop":        ("cheb",    True,  True,  True,  False),
++    "c1b-rowstop":        ("cheb",    True,  True,  False, True),
++    "c1a+c1b-rowstop":    ("cheb",    True,  True,  True,  True),
++}
++_SOLVERS = tuple(_SOLVER_SPEC)
+ 
+ 
+ # ----------------------------------------------------------------------------
+@@ -253,6 +277,13 @@
+         # first-order importance (flux^2 of a uniform cold core) for picking the stuck rod
+         _, phi0 = power_iteration(self.Ainv_cold, np.ones((1, self.n_pos)), tol=1e-12, max_iter=20000)
+         self.importance = phi0[0] ** 2
++        # private data for the solve methods behind the seam (SPEC-TECH-001 2.4: data a method
++        # precomputes at model build). The uniform cold flux of the importance solve is the C1 warm
++        # start of the first cold stuck-rod solve (11.4); the float32 copies of the inverses are C1b's.
++        # Ainv_hot and Ainv_cold themselves are unchanged float64 attributes.
++        self._phi_cold_uniform = phi0[0].copy()
++        self._Ainv32 = {"hot": self.Ainv_hot.astype(np.float32), "cold": self.Ainv_cold.astype(np.float32)}
++        self._solve_log = None                  # set to a list to log every seam solve (bounds, counts)
+         # fuel tables
+         self.types = sorted(d["fuel_types"])
+         ft = d["fuel_types"]
+@@ -332,10 +363,15 @@
+ 
+         Raises:
+             ValueError: if ``which`` is not "hot" or "cold", or ``self._solver`` names no method.
+-            NotImplementedError: for "cheb-v0-rowstop", which is reserved and not built yet.
+ 
+         Assumes the method named by ``self._solver`` keeps the rules of SPEC-TECH-001 2.4
+         (deterministic, no added batch dependence, warm starts only from the same loading).
++
++        Side outputs (private): every method except "cheb-v0" sets ``self._last_solve_info``, a dict
++        with per-row ``iterations`` and ``capped`` (the per-row cap flag of F-0023 B; the timing
++        worker reads it) and, for the adaptive bound, the per-row bound ``beta_row``, the uncapped
++        estimate ``dr_est`` and ``settled``. When ``self._solve_log`` is a list, the same dict is
++        appended to it with ``which`` and ``method`` added, so a run can log every row's bound.
+         """
+         if which == "hot":
+             Ainv, beta = self.Ainv_hot, self.beta_hot
+@@ -347,13 +383,50 @@
+         if method == "cheb-v0":
+             # exactly the call every site made in v0, so outputs stay bit-identical
+             return power_iteration(Ainv, kin, phi0=phi0, tol=tol, beta=beta)
+-        if method == "cheb-v0-rowstop":
+-            # Stub only (D-0008 item 4): per-loading convergence is designed in SPEC-TECH-001 v4
+-            # section 2.5 and built in M3.6. Refuse rather than fall back, so a run that selects
+-            # it can never time or compare the v0 method by mistake.
+-            raise NotImplementedError("solver 'cheb-v0-rowstop' (per-loading convergence, SPEC-TECH-001 2.5) "
+-                                      "is reserved and not implemented yet; it is built in M3.6")
+-        raise ValueError(f"unknown solver {method!r}; known: {', '.join(_SOLVERS)}")
++        if method not in _SOLVER_SPEC:
++            raise ValueError(f"unknown solver {method!r}; known: {', '.join(_SOLVERS)}")
++        kind, _, rowstop, adaptive, f32 = _SOLVER_SPEC[method]
++        if kind == "cheb":
++            k, phi, info = _solvers.chebyshev(Ainv, kin, phi0=phi0, tol=tol, beta=beta, rowstop=rowstop,
++                                              adaptive=adaptive, Ainv32=self._Ainv32[which] if f32 else None)
++        else:
++            kin2 = np.atleast_2d(np.asarray(kin, float))
++            pos = np.all(kin2 > 0, axis=1)
++            if pos.all():
++                k, phi, info = _solvers.lanczos(Ainv, kin2, phi0=phi0, tol=tol)
++            else:
++                # K^1/2 needs k-inf > 0. A row with a node at or below 0 (never on the shipped data)
++                # is solved alone by v0's Chebyshev arithmetic with per-row stopping, so it never
++                # changes another row's result.
++                k, phi = np.empty(len(kin2)), np.empty_like(kin2)
++                info = dict(iterations=np.zeros(len(kin2), np.int64), capped=np.zeros(len(kin2), bool))
++                p0 = None if phi0 is None else np.asarray(phi0)
++                for sel, fn in ((pos, "lanczos"), (~pos, "chebyshev")):
++                    if not sel.any():
++                        continue
++                    ps = None if p0 is None else p0[sel]
++                    if fn == "lanczos":
++                        ks, fs, inf = _solvers.lanczos(Ainv, kin2[sel], phi0=ps, tol=tol)
++                    else:
++                        ks, fs, inf = _solvers.chebyshev(Ainv, kin2[sel], phi0=ps, tol=tol, beta=beta, rowstop=True)
++                    k[sel], phi[sel] = ks, fs
++                    info["iterations"][sel], info["capped"][sel] = inf["iterations"], inf["capped"]
++        self._last_solve_info = info
++        if self._solve_log is not None:
++            self._solve_log.append(dict(info, which=which, method=method))
++        return k, phi
++
++    def _warm_everywhere(self):
++        """True when the selected method takes the C1 warm starts (SPEC-TECH-001 v5 11.4, C1).
++
++        The warm starts are added only at the sites 11.4 names, and only from the same loading: the
++        state-0 all-rods-out solve from the loading's last Haling flux; the first cold stuck-rod
++        solve from the uniform cold flux (the importance solve, a model constant); the second
++        stuck-rod solve from the first one's flux. "cheb-v0" and "cheb-v0-rowstop" keep v0's flat
++        starts, so they stay comparable with v0.
++        """
++        spec = _SOLVER_SPEC.get(self._solver)
++        return bool(spec and spec[1])
+ 
+     # -- encoding -----------------------------------------------------------
+     def decode(self, keys):
+@@ -423,6 +496,10 @@
+             _, phi = self._solve("hot", kin, phi0=phi, tol=1e-6)
+             pn = phi * kin
+             p = (1.0 - damp) * p + damp * pn / pn.mean(axis=1, keepdims=True)
++        # C1 warm start (11.4): evaluate_loading reads and clears this right after the call, so it
++        # only ever reaches the same loadings' state-0 solve in the same evaluation
++        if self._warm_everywhere():
++            self._haling_phi = phi
+         return p
+ 
+     def critical_search(self, kin, phi_aro, keff_aro, x0, phi0=None, p_target=None):
+@@ -575,7 +652,12 @@
+         phi = phi_r = None
+         x_prev = np.full(P, self.ctl["x_guess"])
+         rpf_boc = None
++        warm = self._warm_everywhere()
++        self.__dict__.pop("_haling_phi", None)
+         p_hal = self.haling_shape(t, E) if self.ctl.get("rank_by", "haling") == "haling" else None
++        phi_hal = self.__dict__.pop("_haling_phi", None)
++        if warm and phi_hal is not None:
++            phi = phi_hal                        # C1: state-0 ARO solve warm from the last Haling flux
+         for s in range(S + 1):
+             kin = self.kinf_hot(t, E)
+             keff[:, s], phi, rod_x[:, s], keff_rod[:, s], phi_r, rpf = self.state_solve(kin, phi, x_prev, phi_r, p_hal)
+@@ -601,9 +683,13 @@
+         score = (kc * self.importance) @ self.cell_onehot        # (P, n_cells) first-order worth estimate
+         top = np.argsort(-score, axis=1)[:, :2]
+         k_stuck = np.zeros(P)
++        # C1: the first stuck-rod solve starts from the uniform cold flux, the second from the first
++        phi_c = np.tile(self._phi_cold_uniform, (P, 1)) if warm else None
+         for m in range(top.shape[1]):
+             stuck = self.cell[None, :] == top[:, m:m + 1]
+-            kk, _ = self._solve("cold", np.where(stuck, kc, rodded), tol=1e-6)
++            kk, ph_c = self._solve("cold", np.where(stuck, kc, rodded), phi0=phi_c, tol=1e-6)
++            if warm:
++                phi_c = ph_c
+             k_stuck = np.maximum(k_stuck, kk)
+         n_lim = n_lim_steps
+         R = np.maximum(0.0, keff[:, :n_lim].max(axis=1) - keff[:, 0])
+--- /dev/null
++++ b/ssga/_solvers.py
+@@ -0,0 +1,481 @@
++"""Private eigenvalue-solve methods behind the solver seam ``ToyBWR._solve`` (M3.3 / M3.6 prototype).
++
++This module holds the candidate methods of SPEC-TECH-001 v5 section 11.4 and the per-loading
++convergence ("PL", per-row stopping) variants of section 2.5. It is a prototype module for the
++workspace exports in ``build/prototypes/solver/`` (dispatch D-0009, tasks T-M3.3-3 to T-M3.3-7 and
++T-M3.6-2). It is not public: no name here is part of the frozen interface (SPEC-TECH-001 section 3).
++
++Every function solves the batched eigenproblem of ``ssga.bwr_toy.power_iteration``::
++
++    A phi = (1 / k) diag(kinf) phi,   one problem per row of ``kin``,
++
++with the shared inverse loss matrix ``Ainv`` (symmetric, n x n), and returns ``(keff, phi, info)``:
++
++* ``keff``  (P,) float64 k-eff per row;
++* ``phi``   (P, n) float64 flux per row, normalised to mean 1 over the nodes (the contract of
++  ``power_iteration``);
++* ``info``  dict of per-row diagnostics: ``iterations`` (P,) int, the number of operator
++  applications made for that row (the dense products of the iteration, not counting the final
++  k-eff product, which is how CALC-002 counts v0 iterations); ``capped`` (P,) bool, the per-row
++  cap flag (the row stopped at ``max_iter`` without passing its stopping test; F-0023 option B);
++  plus method-specific entries described in each function.
++
++Methods (SPEC-TECH-001 v5 11.4; names as the seam uses them):
++
++* ``chebyshev``  Chebyshev-accelerated power iteration with the arithmetic of v0's
++  ``power_iteration`` (8.8). Options: a per-row bound (C1a), float32 iteration with a float64 polish
++  (C1b), and per-row stopping with active-row compaction (PL, 2.5). With a scalar bound, float64,
++  no estimation phase and batch-wide stopping it reproduces ``power_iteration(..., beta=beta)``
++  bit for bit (checked in the D-0009 build note).
++* ``lanczos``    Batched Lanczos on the symmetrised operator S_p = K^1/2 Ainv K^1/2 with full
++  re-orthogonalisation and per-row residual stopping (C4).
++
++Rules every method keeps (SPEC-TECH-001 v5 2.4 and 2.5):
++
++* deterministic: no random numbers; the same inputs give bit-identical outputs;
++* no added batch dependence: a row's bound, step count and stopping test never read another row.
++  The batch-wide stopping test of v0 (8.8) is kept where the method keeps v0's stopping rule
++  (C1, C1a, C1b and their combination, as M3.3 judges candidates on v0's rule); it is replaced by a
++  per-row test in the PL variants and in C4. Rounding differences of the BLAS product at different
++  numbers of rows remain; they are round-off, measured by CALC-012, not forbidden (2.4);
++* public ``power_iteration``, ``solve_core`` and the importance solve are not touched: this module
++  never calls or replaces them.
++"""
++import numpy as np
++
++# -----------------------------------------------------------------------------------------------
++# Method parameters. They are first choices for the prototype, not tuned values. M3.3 judges the
++# result (CALC-007, T-M3.3-9); the riskiest assumption of each method (SPEC-TECH-001 v5 11.4) is
++# tested there on the regression cases and the adversarial set.
++# -----------------------------------------------------------------------------------------------
++# C1a: adaptive per-loading bound from plain power steps
++EST_STEPS = 10         # plain power steps per solve used to estimate the row's dominance ratio
++EST_SETTLE = 0.01      # the last three ratio estimates must lie within this range to count as settled
++EST_MARGIN = 0.03      # added to a settled estimate; the same margin the model adds to the uniform-core
++                       # ratio for its own bound (SPEC-TECH-001 8.8), because a short estimate is low
++EST_FLOOR = 1e-12      # flux-change norm below which a ratio is round-off and is not used
++# C1b: float32 iteration, then float64 steps
++TOL32_SWITCH = 2e-5    # a row leaves float32 when its flux-change test value is below this (or below
++                       # tol), or when it stalls; float32 cannot reach tol = 1e-6 reliably: its round-off
++                       # floor on the 8.8 test is about 1e-6 to 7e-5 on the shipped cores
++STALL_BLOCKS = 3       # float32 stall: this many tests in a row without a 2% improvement on the best
++# C4: Lanczos basis size before an explicit restart from the current Ritz vector
++LANCZOS_MAX_BASIS = 40
++
++
++def _empty_info(P):
++    """Return the per-row diagnostic arrays every method fills.
++
++    Args:
++        P: number of rows.
++
++    Returns:
++        dict with ``iterations`` (zeros, int64) and ``capped`` (False, bool), both shape (P,).
++    """
++    return dict(iterations=np.zeros(P, np.int64), capped=np.zeros(P, bool))
++
++
++def _estimate_bounds(norms, beta, margin=EST_MARGIN, settle=EST_SETTLE):
++    """Per-row Chebyshev bound from the flux-change norms of a few plain power steps (C1a).
++
++    For plain power iteration the flux change between steps shrinks by the dominance ratio (DR) of
++    the row once the slowest error mode dominates (SPEC-TECH-001 1.3). The ratio of two successive
++    change norms is therefore an estimate of the row's own DR. It approaches the DR from below as the
++    faster modes die out, which is why a margin is added and why an estimate that has not settled
++    falls back to the model's bound (SPEC-TECH-001 v5 11.4, C1a).
++
++    Args:
++        norms: (m, j) Euclidean norms of the flux change at each of j plain steps, per row (j >= 1).
++        beta: the model's bound for this solve (``beta_hot`` or ``beta_cold``): cap and fallback.
++        margin: added to a settled estimate.
++        settle: the last three ratios must lie within this range.
++
++    Returns:
++        (beta_row (m,), dr_est (m,), settled (m,) bool). ``dr_est`` is the last ratio, uncapped, NaN
++        when fewer than 4 norms are available or a norm is at round-off; it is reported so the log
++        shows where the model's bound caps the estimate.
++
++    Assumes each row's norms come from its own steps only, so no row reads another (2.4).
++    """
++    m, j = norms.shape
++    if j < 4:
++        nan = np.full(m, np.nan)
++        return np.full(m, float(beta)), nan, np.zeros(m, bool)
++    with np.errstate(divide="ignore", invalid="ignore"):
++        r = norms[:, 1:] / norms[:, :-1]
++    ok = np.all(norms[:, -4:] > EST_FLOOR, axis=1)
++    last3 = r[:, -3:]
++    settled = ok & (last3.max(axis=1) - last3.min(axis=1) <= settle) & (r[:, -1] < 1.0) & (r[:, -1] > 0.0)
++    dr_est = np.where(ok, r[:, -1], np.nan)
++    beta_row = np.where(settled, np.minimum(float(beta), dr_est + margin), float(beta))
++    return beta_row, dr_est, settled
++
++
++class _Group:
++    """The active rows of one precision (float64, or float32 for C1b) and their iteration state.
++
++    Each row carries its own state, so a row's sequence of iterates never depends on which other
++    rows share the group (SPEC-TECH-001 v5 2.4, 2.5 rule 1). Attributes (one entry per row):
++    ``rows`` global row ids; ``x``, ``xold`` current and previous iterate; ``k`` nodal k-inf;
++    ``b`` (m, 1) the row's bound; ``g``, ``rho`` (m, 1) float64 Chebyshev constants from ``b``;
++    ``w`` (m, 1) float64 Chebyshev weight; ``phase`` 0 = estimation (plain steps, C1a), 1 = Chebyshev;
++    ``s`` Chebyshev steps taken (0 = the next step is the first); ``it`` operator applications so
++    far; ``ne`` plain estimation steps taken; ``best``, ``nobest`` the float32 stall tracker.
++    """
++
++    FIELDS = ("rows", "x", "xold", "k", "b", "g", "rho", "w", "phase", "s", "it", "ne", "best", "nobest")
++
++    def __init__(self, dtype, A, **arrays):
++        """Store the precision, the matrix of that precision and the per-row arrays."""
++        self.dtype, self.A = dtype, A
++        for f in self.FIELDS:
++            setattr(self, f, arrays[f])
++
++    def take(self, mask):
++        """Return the arrays of the rows selected by ``mask`` and drop them from this group."""
++        out = {f: getattr(self, f)[mask] for f in self.FIELDS}
++        for f in self.FIELDS:
++            setattr(self, f, getattr(self, f)[~mask])
++        return out
++
++    def add(self, arrays):
++        """Append rows (arrays as returned by ``take``, already in this group's dtype)."""
++        for f in self.FIELDS:
++            setattr(self, f, np.concatenate([getattr(self, f), arrays[f]]))
++
++    @property
++    def size(self):
++        """Number of active rows."""
++        return len(self.rows)
++
++
++def _set_bound(st, b):
++    """Set the per-row bound ``b`` (m,) and the Chebyshev constants of 8.8 from it, in place."""
++    b = np.asarray(b, float).reshape(-1, 1)
++    st["b"] = b
++    st["g"] = 2.0 / (2.0 - b)
++    st["rho"] = b / (2.0 - b)
++
++
++def chebyshev(Ainv, kin, phi0=None, tol=1e-6, beta=0.95, max_iter=5000, rowstop=False,
++              adaptive=False, Ainv32=None):
++    """Chebyshev-accelerated power iteration (v0's method and the C1, C1a, C1b and PL variants).
++
++    The recurrence is that of SPEC-TECH-001 8.8: with g = 2/(2 - b) and rho = b/(2 - b),
++    x1 = x0 + g (T(x0) - x0), w1 = 1/(1 - rho^2/2); then x_{m+1} = x_{m-1} + w_m [g (T(x_m) - x_m)
++    + x_m - x_{m-1}], w_{m+1} = 1/(1 - rho^2 w_m / 4), with T(v) = ((v * k) Ainv) / row sum. After
++    the first step the test max |x_m - x_{m-1}| * n < tol is made after every block of 4 steps. At
++    the end, y = (x * k) Ainv, k-eff = sum(y) / sum(x) and phi = n x, in float64. The bound b is the
++    model's ``beta`` for every row, or each row's own bound when ``adaptive`` is set.
++
++    Args:
++        Ainv: (n, n) float64 inverse loss matrix (``Ainv_hot`` or ``Ainv_cold``).
++        kin: (P, n) nodal k-inf.
++        phi0: optional (P, n) warm-start flux of the same rows (any positive scale).
++        tol: stopping tolerance on the largest change of the mean-1 flux (8.8).
++        beta: the model's Chebyshev bound for this solve (a float).
++        max_iter: iteration cap (5000 at every seam site, 8.8). As in v0, a row is stopped at the
++            first test at or after ``max_iter`` operator applications.
++        rowstop: False keeps v0's batch-wide test: the batch stops when every row passes, so all rows
++            take the same steps. True is per-loading convergence (SPEC-TECH-001 v5 2.5): each row
++            stops on its own test, keeps its final iterate and leaves the active rows; products use
++            only the active rows; each row has its own cap and cap flag.
++        adaptive: True for C1a: ``EST_STEPS`` plain power steps first (each tested with the plain
++            test of 8.8, every step), then each row's bound from ``_estimate_bounds`` (capped at
++            ``beta``, ``beta`` as fallback), then Chebyshev with the row's own constants.
++        Ainv32: optional float32 copy of ``Ainv`` (built once at model build). When given (C1b), each
++            row iterates in float32 until its test value is below max(tol, ``TOL32_SWITCH``) or it
++            stalls; it then continues the same recurrence (same bound, weight and step count) in
++            float64 until the float64 test of 8.8 holds. The k-eff estimate is in float64.
++
++    Returns:
++        (keff (P,), phi (P, n), info). ``info`` has ``iterations`` and ``capped`` per row (module
++        docstring); with ``adaptive`` also ``beta_row`` (the bound each row used; the model's bound
++        for a row that finished in the estimation phase), ``dr_est`` (the uncapped estimate, NaN when
++        not available) and ``settled``; with ``Ainv32`` also ``it_f32`` (float32 steps per row).
++
++    Raises:
++        ValueError: if ``kin`` and ``phi0`` shapes differ.
++
++    With a scalar bound, float64, no estimation phase and ``rowstop`` False, every row takes the same
++    steps with the same float64 constants as v0, so the result equals ``power_iteration(Ainv, kin,
++    phi0, tol, max_iter, beta)`` bit for bit (checked in the D-0009 build note).
++    """
++    kin = np.atleast_2d(np.asarray(kin, float))
++    P, n = kin.shape
++    if phi0 is not None and np.shape(phi0) != kin.shape:
++        raise ValueError(f"phi0 has shape {np.shape(phi0)}, expected {kin.shape}")
++    # start: flat, or the warm-start flux rescaled to sum 1 per row (v0's arithmetic)
++    x0 = np.ones_like(kin) / n if phi0 is None else phi0 / phi0.sum(axis=1, keepdims=True)
++    info = _empty_info(P)
++    out_x = np.empty((P, n))
++    beta_row = np.full(P, float(beta))
++    dr_est = np.full(P, np.nan)
++    settled = np.zeros(P, bool)
++    norms = np.zeros((P, EST_STEPS)) if adaptive else None
++    it_f32 = np.zeros(P, np.int64)
++
++    st = dict(rows=np.arange(P), x=x0, xold=x0.copy(), k=kin, w=np.full((P, 1), np.nan),
++              phase=np.full(P, 0 if adaptive else 1), s=np.zeros(P, np.int64), it=np.zeros(P, np.int64),
++              ne=np.zeros(P, np.int64), best=np.full(P, np.inf), nobest=np.zeros(P, np.int64))
++    _set_bound(st, beta_row)
++    g64 = _Group(np.float64, Ainv, **{f: st[f][:0] for f in _Group.FIELDS})
++    g32 = None
++    if Ainv32 is not None:
++        st32 = dict(st, x=x0.astype(np.float32), xold=x0.astype(np.float32), k=kin.astype(np.float32))
++        g32 = _Group(np.float32, Ainv32, **st32)
++    else:
++        g64.add(st)
++
++    def finish(grp, mask, capped):
++        """Write the selected rows' final iterates (as float64) and counts; drop them."""
++        out = grp.take(mask)
++        r = out["rows"]
++        out_x[r] = out["x"]
++        info["iterations"][r] = out["it"]
++        info["capped"][r] = capped[mask]
++
++    def to_float64(mask):
++        """Move the selected float32 rows to the float64 group, keeping their iteration state."""
++        out = g32.take(mask)
++        r = out["rows"]
++        it_f32[r] = out["it"]
++        # a row that leaves float32 while still estimating (a warm start already near its answer)
++        # keeps the model's bound: too few steps for an estimate
++        out["phase"] = np.ones_like(out["phase"])
++        out["x"], out["xold"], out["k"] = out["x"].astype(np.float64), out["xold"].astype(np.float64), kin[r]
++        g64.add(out)
++
++    def end_estimation(grp):
++        """Give the rows that finished their plain estimation steps their own bound (C1a)."""
++        ready = (grp.phase == 0) & (grp.ne >= EST_STEPS)
++        if not ready.any():
++            return
++        r = grp.rows[ready]
++        b, e, ok = _estimate_bounds(norms[r], beta)
++        beta_row[r], dr_est[r], settled[r] = b, e, ok
++        nb = grp.b[:, 0].copy()
++        nb[ready] = b
++        sub = {}
++        _set_bound(sub, nb)
++        grp.b, grp.g, grp.rho = sub["b"], sub["g"], sub["rho"]
++        grp.phase = np.where(ready, 1, grp.phase)
++
++    while (g32 is not None and g32.size) or g64.size:
++        for grp in ((g32, g64) if g32 is not None else (g64,)):
++            if grp.size == 0:
++                continue
++            # ---- one step for every active row of this precision ------------------------------
++            y = (grp.x * grp.k) @ grp.A
++            Tx = y / y.sum(axis=1, keepdims=True)
++            est = grp.phase == 0
++            first = ~est & (grp.s == 0)
++            rec = ~est & (grp.s > 0)
++            g = grp.g.astype(grp.dtype) if grp.dtype is np.float32 else grp.g
++            w = grp.w.astype(grp.dtype) if grp.dtype is np.float32 else grp.w
++            if rec.all():                        # the common case: no masks, v0's expression
++                xn = grp.xold + w * (g * (Tx - grp.x) + grp.x - grp.xold)
++            else:
++                xn = np.empty_like(grp.x)
++                xn[est] = Tx[est]
++                xn[first] = grp.x[first] + g[first] * (Tx[first] - grp.x[first])
++                xn[rec] = grp.xold[rec] + w[rec] * (g[rec] * (Tx[rec] - grp.x[rec]) + grp.x[rec] - grp.xold[rec])
++            # weights: w1 = 1/(1 - rho^2/2) after the first step, then w <- 1/(1 - rho^2 w / 4)
++            if rec.all():
++                grp.w = 1.0 / (1.0 - grp.rho * grp.rho * grp.w / 4.0)
++            else:
++                wn = grp.w.copy()
++                wn[first] = 1.0 / (1.0 - grp.rho[first] * grp.rho[first] / 2.0)
++                wn[rec] = 1.0 / (1.0 - grp.rho[rec] * grp.rho[rec] * grp.w[rec] / 4.0)
++                grp.w = wn
++            grp.xold, grp.x = grp.x, xn
++            grp.it = grp.it + 1
++            grp.s = np.where(est, grp.s, grp.s + 1)
++            if est.any():
++                d = (grp.x[est] - grp.xold[est]).astype(np.float64)
++                norms[grp.rows[est], grp.ne[est]] = np.sqrt((d * d).sum(axis=1))
++                grp.ne = np.where(est, grp.ne + 1, grp.ne)
++            # ---- tests: plain rows every step, Chebyshev rows after each block of 4 -------------
++            tested = est | ((grp.s >= 5) & ((grp.s - 1) % 4 == 0))
++            if not tested.any():
++                if adaptive:
++                    end_estimation(grp)
++                continue
++            c = np.abs(grp.x - grp.xold).max(axis=1) * n
++            lim = tol if grp.dtype is np.float64 else max(tol, TOL32_SWITCH)
++            passed = tested & (c < lim)
++            if grp.dtype is np.float32:          # stall tracker on the Chebyshev tests
++                cheb_t = tested & ~est
++                better = c < 0.98 * grp.best
++                grp.best = np.where(cheb_t & better, c, grp.best)
++                grp.nobest = np.where(cheb_t, np.where(better, 0, grp.nobest + 1), grp.nobest)
++                passed = passed | (cheb_t & (grp.nobest >= STALL_BLOCKS))
++            capped = tested & ~passed & (grp.it >= max_iter)
++            if not rowstop:
++                # v0's batch-wide rule: in batch mode every row is tested at the same step
++                passed = np.full(grp.size, bool(passed.all()) and bool(tested.all()))
++                capped = tested & ~passed & (grp.it >= max_iter)
++            stop = passed | capped
++            if grp is g64:
++                if stop.any():
++                    finish(g64, stop, capped)
++            else:
++                if capped.any():                 # cap reached in float32: stop with its last iterate
++                    out = g32.take(capped)
++                    r = out["rows"]
++                    it_f32[r] = out["it"]
++                    out_x[r] = out["x"].astype(np.float64)
++                    info["iterations"][r], info["capped"][r] = out["it"], True
++                    passed = passed[~capped]
++                if passed.any():
++                    to_float64(passed)
++                if adaptive and g32.size:
++                    end_estimation(g32)
++                continue
++            if adaptive:
++                end_estimation(grp)
++    # v0's end step (8.8), in float64 for every method
++    y = (out_x * kin) @ Ainv
++    k = y.sum(axis=1) / out_x.sum(axis=1)
++    if adaptive:
++        info.update(beta_row=beta_row, dr_est=dr_est, settled=settled)
++    if Ainv32 is not None:
++        info["it_f32"] = it_f32
++    return k, out_x * n, info
++
++
++def lanczos(Ainv, kin, phi0=None, tol=1e-6, max_iter=5000, max_basis=LANCZOS_MAX_BASIS):
++    """Batched Lanczos on the symmetrised operator, with per-row residual stopping (C4).
++
++    For row p, with K = diag(kin_p) and d = sqrt(kin_p), the eigenproblem Ainv K x = lambda x of
++    ``power_iteration`` is similar to the symmetric problem S y = lambda y, S = K^1/2 Ainv K^1/2,
++    y = K^1/2 x. The largest eigenvalue lambda_1 is k-eff and x = K^-1/2 y is the flux. Each row
++    builds its own Krylov basis from products with the shared Ainv: S q = ((q * d) @ Ainv) * d.
++
++    Per step: w = S q_j - beta_{j-1} q_{j-1}; alpha_j = q_j . w; w -= alpha_j q_j; full
++    re-orthogonalisation against every basis vector, two passes of classical Gram-Schmidt; beta_j =
++    |w|. The tridiagonal matrix of each row is diagonalised (``numpy.linalg.eigh``, one small matrix
++    per row) and its largest Ritz pair (theta, s) taken. The row stops when its residual, expressed
++    on the mean-1 flux scale, is below ``tol``:
++
++        beta_j |s_j| / (sqrt(min k_p) * |mean(K^-1/2 y)| * theta) < tol,
++
++    where s_j is the last component of the Ritz vector s in the basis and y = Q s. beta_j |s_j| is
++    |S y - theta y| (2-norm, y of unit norm); dividing by sqrt(min k_p) bounds the largest node value
++    of K^-1/2 (S y - theta y); dividing by mean(K^-1/2 y) and theta puts it on the scale of the
++    mean-1 flux, the scale of ``tol`` (8.8). mean(K^-1/2 y) is s . u with u_i = mean(q_i / d), kept
++    per basis vector, so y itself is formed only when a row stops or restarts. When the basis reaches
++    ``max_basis`` vectors the row restarts from its current Ritz vector. A row that stops leaves the
++    active batch (per-row stopping: C4 is its own PL variant, SPEC-TECH-001 v5 2.5 rule 1).
++
++    Args:
++        Ainv: (n, n) float64 inverse loss matrix (symmetric).
++        kin: (P, n) nodal k-inf, every value > 0 (``ToyBWR._solve`` sends any row that is not to
++            ``chebyshev`` with the model's bound).
++        phi0: optional (P, n) warm-start flux: start vector K^1/2 phi0; otherwise K^1/2 1.
++        tol: stopping tolerance on the mean-1 flux scale.
++        max_iter: cap on the products per row.
++        max_basis: basis size at which a row restarts.
++
++    Returns:
++        (keff (P,), phi (P, n), info): keff is the Ritz value theta; phi = K^-1/2 y scaled to mean 1;
++        ``info`` has ``iterations`` (products per row), ``capped``, ``restarts`` and ``residual``
++        (the stopping quantity at exit) per row.
++
++    Raises:
++        ValueError: if any k-inf value is not > 0, or shapes differ.
++
++    Assumes Ainv is symmetric to round-off (it is the inverse of the symmetric loss matrix). The
++    start vector is deterministic, so the method is. Each row's basis, Ritz pair and test use only
++    that row's arrays; the batched ``matmul``/``eigh`` calls work one row's matrix at a time.
++    """
++    kin = np.atleast_2d(np.asarray(kin, float))
++    P, n = kin.shape
++    if phi0 is not None and np.shape(phi0) != kin.shape:
++        raise ValueError(f"phi0 has shape {np.shape(phi0)}, expected {kin.shape}")
++    if not np.all(kin > 0):
++        raise ValueError("lanczos needs k-inf > 0 in every node")
++    m_max = int(min(max_basis, n))
++    d_all = np.sqrt(kin)
++    smin_all = np.sqrt(kin.min(axis=1))
++    info = _empty_info(P)
++    info["restarts"] = np.zeros(P, np.int64)
++    info["residual"] = np.full(P, np.nan)
++    k_out, phi_out = np.empty(P), np.empty((P, n))
++    start = d_all * (np.ones_like(kin) if phi0 is None else phi0)
++    total = np.zeros(P, np.int64)
++
++    act = np.arange(P)
++    q = start / np.linalg.norm(start, axis=1, keepdims=True)
++    idx = np.arange(m_max)
++    while act.size:
++        # one Lanczos run of up to m_max steps for the active rows; rows that stop are compacted out
++        m = act.size
++        d, smin = d_all[act], smin_all[act]
++        Q = np.zeros((m, m_max, n))
++        U = np.zeros((m, m_max))                 # u_i = mean(q_i / d) per basis vector
++        alpha = np.zeros((m, m_max))
++        betas = np.zeros((m, m_max))
++        Q[:, 0] = q
++        U[:, 0] = (q / d).mean(axis=1)
++        rows = act                               # global row ids of this run's arrays
++        for j in range(m_max):
++            qj = Q[:, j]
++            w = ((qj * d) @ Ainv) * d
++            total[rows] += 1
++            a = np.einsum("ij,ij->i", qj, w)
++            w = w - a[:, None] * qj
++            if j > 0:
++                w = w - betas[:, j - 1][:, None] * Q[:, j - 1]
++            Qa = Q[:, :j + 1]
++            for _ in range(2):                   # full re-orthogonalisation, two passes
++                c = np.matmul(Qa, w[:, :, None])                   # (m, j+1, 1)
++                w = w - np.matmul(c.transpose(0, 2, 1), Qa)[:, 0, :]
++            b = np.linalg.norm(w, axis=1)
++            alpha[:, j], betas[:, j] = a, b
++            # largest Ritz pair of each row's (j+1) x (j+1) tridiagonal matrix
++            Tm = np.zeros((len(rows), j + 1, j + 1))
++            ii = idx[:j + 1]
++            Tm[:, ii, ii] = alpha[:, :j + 1]
++            if j > 0:
++                Tm[:, ii[:-1], ii[1:]] = betas[:, :j]
++                Tm[:, ii[1:], ii[:-1]] = betas[:, :j]
++            evals, evecs = np.linalg.eigh(Tm)
++            theta, s = evals[:, -1], evecs[:, :, -1]
++            mean_x = np.einsum("ij,ij->i", s, U[:, :j + 1])
++            res = b * np.abs(s[:, -1]) / (smin * np.abs(mean_x) * theta)
++            done = res < tol
++            capped = ~done & (total[rows] >= max_iter)
++            stop = done | capped
++            last = j == m_max - 1
++            if stop.any() or last:
++                # form the Ritz vectors only for rows that stop now, or all rows at a restart
++                need = stop | last
++                y = np.matmul(s[need][:, None, :], Q[need, :j + 1])[:, 0, :]
++                x = y / d[need]
++                if stop.any():
++                    sel = stop[need]
++                    r_stop = rows[stop]
++                    k_out[r_stop] = theta[stop]
++                    phi_out[r_stop] = x[sel] / x[sel].mean(axis=1, keepdims=True)
++                    info["iterations"][r_stop] = total[r_stop]
++                    info["capped"][r_stop] = capped[stop]
++                    info["residual"][r_stop] = res[stop]
++                keep = ~stop
++                if last:
++                    ynext = y[keep[need]]
++                rows = rows[keep]
++                if rows.size == 0:
++                    break
++                if last:
++                    break
++                Q, U, alpha, betas, d, smin = Q[keep], U[keep], alpha[keep], betas[keep], d[keep], smin[keep]
++                w, b = w[keep], b[keep]
++            qn = w / b[:, None]
++            Q[:, j + 1] = qn
++            U[:, j + 1] = (qn / d).mean(axis=1)
++        act = rows
++        if act.size:                             # explicit restart from the current Ritz vector
++            info["restarts"][act] += 1
++            q = ynext / np.linalg.norm(ynext, axis=1, keepdims=True)
++    return k_out, phi_out, info

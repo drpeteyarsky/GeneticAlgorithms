@@ -1,0 +1,1479 @@
+#!/usr/bin/env python3
+"""Independent class N / class S checks for a solver candidate of the toy BWR model (T-M3.3-8).
+
+Frontmatter (C0)
+    id: TOOL-CLASS-CHECK · type: component (test tool) · author_role: test-engineer · milestone: M3
+    version: 1 · status: in-review · owner: team
+    inputs: [SPEC-TECH-001 v5 (2.4, 6.4 V-13, 6.6, 7.1, 7.4, 7.5, 7.7), SPEC-BEH-001 v4 (B-8.2, B-10.4),
+             PLAN-TASKS-001 v4 (T-M3.3-8), CALC-008 v1, F-0142, F-0143, F-0152, F-0153, D-0009]
+    visible_to: [team-lead, architect, test-engineer, engineer, qa-reviewer]
+
+What it does
+    Given the saved outputs of a candidate solve method and of the model version it would replace,
+    it reports, side by side and without choosing:
+
+    * the accuracy class of every output, per key, case and state: class N (within the B-8.2
+      ceiling), class S (within the class S limits of SPEC-TECH-001 v5 7.5) or outside;
+    * the class S verdict under each of the three rodded-output options of the 7.5 open item
+      (customer Decision 3, F-0153):
+        - **A**: where a loading's search step pattern differs between the two versions, that
+          loading's rodded outputs are judged from a test-only rerun of the candidate at the replaced
+          version's rod positions (the node insertion fractions of every critical search fixed to the
+          replaced version's); those loadings are listed with the size of their as-produced change;
+        - **B**: strict 0.5% on every output as produced;
+        - **C**: only the ARO and Haling powers (``rpf_boc``, ``p_haling``) are judged among the
+          powers; the rodded outputs are reported, not judged.
+      ``keff_rod`` and ``rod_x`` keep their 7.5 rows in every mode. ``--verdict-mode`` names the
+      option whose verdict is the headline; by default none is chosen;
+    * the cycle-length limit of 7.5 (F-0152): ``L_efpd`` and ``shortfall`` are judged per loading
+      against the **box limit**, the largest change that the replaced version's own
+      ``_cycle_length`` gives over the 2^(S+1) corners of the +/-2.0e-4 box around its hot ARO k-eff
+      values. The closed form (2.0e-4 x 39.13 / |s|) x (1 + 2e/dE) is reported for explanation only;
+    * an optional V-13 check of the candidate on the adversarial set (Decision 1, F-0142, F-0143):
+      each GA-setting solve (alone, flat start) against a plain tol 1e-12 solve, with
+      |dk| <= 1e-6, max |dphi| <= 1e-4 and no cap hits, per core and solve type. It is reported
+      apart from the class verdict and never changes it;
+    * for a float32 candidate (``--float32``): class S unless the class N check passes in full at one
+      and at four BLAS threads and in reversed batch order (7.5, decision #13);
+    * cap hits of the candidate's solves and rod searches that did not converge where the replaced
+      version's did (7.5 "both classes must");
+    * whether counts and costs are identical (``cost``, BWR-cost ``s``, ``n_fresh``, ``n_lim``
+      compared exactly; 7.4, F-0150);
+    * Kendall tau and the top-10% overlap of the BWR-cost and BWR-margin orderings per case, with a
+      flag when tau < 0.99 or the overlap < 90% and the verdict is class S (7.5).
+
+    Not checked here (other tasks own them): CALC-012 rule R2 (batch dependence), the existing tests,
+    and run-to-run determinism.
+
+Terms
+    * **Search step pattern** (7.5): for every call of ``critical_search`` in an evaluation, the
+      number of search solves each loading took (0 when it did not search). Two versions whose
+      patterns differ for a loading made a different discrete decision for it (it stopped one step
+      earlier or later, or started or did not start searching).
+    * **Rodded outputs** (7.5): ``rpf_states`` and the outputs computed from it: ``rpf_max``,
+      ``pbpr``, ``violations[:, 0]``, ``cv``, ``E_states``, ``E_target``.
+    * **Box limit** (7.5, F-0152): defined above.
+    * **Device check** (mode A): the replaced version rerun at its own rod positions, compared with
+      its as-produced outputs. It measures how much the rerun device itself moves the rodded outputs
+      (it replaces each search by one solve at the final rod positions, with a different warm start).
+
+Commands
+    ``collect``  evaluate the cases of one export and save outputs, search traces and box limits::
+
+        python class_check.py collect --export DIR --out FILE.npz [--sets regression adversarial rank300]
+                                      [--threads N] [--reverse] [--fix-from OLD.npz] [--cases NAME ...]
+
+    ``compare``  judge saved outputs and write ``class_check_report.json`` and ``.md``::
+
+        python class_check.py compare --old OLD.npz --new NEW.npz --report-dir DIR [--new-fixed F]
+               [--old-fixed F] [--float32] [--new-threads4 F] [--new-reversed F] [--v13 V13.json]
+               [--verdict-mode A|B|C]
+
+    ``v13``      the optional V-13 check of one export on the adversarial set::
+
+        python class_check.py v13 --export DIR --out V13.json [--cores c240 c560 c764]
+
+    ``check``    all of the above in fresh processes, one export per process::
+
+        python class_check.py check --old-export DIR --new-export DIR --work DIR [--float32] [--v13]
+               [--sets ...] [--verdict-mode A|B|C]
+
+    An export is a folder with ``ssga/bwr_toy.py`` (a ``git archive`` export of main, or one with the
+    solver seam applied). Two exports both define ``ssga``, so each is evaluated in its own process.
+
+Assumptions
+    * The candidate keeps the frozen names of SPEC-TECH-001 3 and the structure of
+      ``critical_search`` (2.4: only the solve changes), so the search's ``rows`` local and the
+      returned node fractions are observable. The tool raises ``ClassCheckError`` otherwise.
+    * Solves go through ``ToyBWR._solve`` when the class has it (2.4), else through the module
+      function ``power_iteration`` (v0). In the second case cap hits are counted exactly: the solve
+      gets a counting view of ``Ainv`` (one product per iteration plus one), which leaves the
+      arithmetic unchanged. With a seam, cap hits come from the result key ``n_solve_unconverged``
+      when it exists; otherwise they are reported as not observable and the verdict is incomplete.
+    * BLAS threads are pinned to 1 (or ``--threads``) before numpy is imported, as for B0.
+
+Errors
+    ``ClassCheckError`` (exit status 2 on the command line) when an export or file is missing or
+    malformed, the two files do not hold the same cases and loadings, or the candidate's search is
+    not observable.
+"""
+import os
+import sys
+
+
+def _early_threads(argv):
+    """Pin BLAS threads before numpy is imported: ``--threads N`` if given, else 1 unless already set."""
+    n = None
+    for i, a in enumerate(argv):
+        if a == "--threads" and i + 1 < len(argv):
+            n = argv[i + 1]
+        elif a.startswith("--threads="):
+            n = a.split("=", 1)[1]
+    for v in ("OMP_NUM_THREADS", "OPENBLAS_NUM_THREADS", "MKL_NUM_THREADS"):
+        if n is not None:
+            os.environ[v] = str(n)
+        else:
+            os.environ.setdefault(v, "1")
+
+
+if __name__ == "__main__":
+    _early_threads(sys.argv[1:])
+    sys.dont_write_bytecode = True     # never write __pycache__ into an export
+
+import argparse  # noqa: E402
+import datetime  # noqa: E402
+import glob  # noqa: E402
+import importlib  # noqa: E402
+import itertools  # noqa: E402
+import json  # noqa: E402
+import math  # noqa: E402
+import platform  # noqa: E402
+import subprocess  # noqa: E402
+
+import numpy as np  # noqa: E402
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+#: Default location of the adversarial set (SPEC-TECH-001 6.6) in the workspace.
+ADVERSARIAL_DEFAULT = os.path.abspath(os.path.join(HERE, "..", "adversarial", "bwr_toy_adversarial_set.npz"))
+
+# ----------------------------------------------------------------------------------------------
+# Limits (SPEC-TECH-001 v5 7.4, 7.5; SPEC-BEH-001 B-8.2)
+# ----------------------------------------------------------------------------------------------
+
+DK = 2.0e-4          #: class S primary limit on k-eff (20 pcm)
+DP = 0.005           #: class S primary limit on bundle power (0.5% of the bundle's value)
+TAU_MIN = 0.99       #: rank-agreement flag thresholds for a class S candidate (7.5)
+OVERLAP_MIN = 0.90
+
+#: Class N ceiling (B-8.2, 7.5 "Class N"), absolute; 0 means identical.
+CEIL_N = {
+    "keff": 1e-5, "keff_rod": 1e-5, "k_stuck": 1e-5, "R": 1e-5, "sdm": 1e-5,
+    "rpf_boc": 1e-4, "rpf_states": 1e-4, "p_haling": 1e-4, "pbpr": 1e-4, "rpf_max": 1e-4,
+    "E_states": 1e-3, "E_target": 1e-3, "rod_x": 1e-3,
+    "L_efpd": 0.1, "shortfall": 0.1,
+    "violations": 1e-4, "cv": 1e-4,
+    "cost": 0.0, "n_fresh": 0.0, "n_lim": 0.0,
+}
+CEIL_N_SOLVE_CORE = {"keff": 1e-5, "flux_map": 1e-4, "power_map": 1e-4}
+CEIL_N_PROBLEM = {"BWR-cost": {"c": 0.1, "s": 0.0, "cv": 1e-4}, "BWR-margin": {"c": 0.1, "s": 1e-4, "cv": 1e-4}}
+
+#: Keys with a state axis (axis 1 of length S + 1).
+STATE_KEYS = ("keff", "keff_rod", "rod_x", "rpf_states", "E_states")
+#: Rodded outputs of the 7.5 open item (violations: column 0 only).
+RODDED_KEYS = ("rpf_states", "rpf_max", "pbpr", "violations", "cv", "E_states", "E_target")
+#: Result keys that are diagnostics, not judged outputs (F-0023 B), and keys never stored.
+DIAG_KEYS = ("n_solve_unconverged", "search_converged")
+EXCLUDED_KEYS = ("model_version",)
+SCALAR_KEYS = ("n_lim",)
+MODES = ("A", "B", "C")
+
+#: Regression cases of SPEC-TECH-001 7.1 (same seeds and order as the B0 generator).
+CORES = (("c240", "bwr_toy_data.json", 1240, 20, 2240, 3240),
+         ("c560", "bwr_toy_data_560.json", 1560, 10, 2560, 3560),
+         ("c764", "bwr_toy_data_764.json", 1764, 10, 2764, 3764))
+CTL_VARIANTS = (("mode_sequence", "mode", "sequence"), ("rank_power", "rank_by", "power"),
+                ("rank_kinf", "rank_by", "kinf"), ("rods_off", "enabled", False), ("pc_off", "pc", False))
+PROBLEM_NAMES = ("BWR-cost", "BWR-margin")
+#: The problem outputs that equal c240_base outputs (9.11): name -> {output: c240_base key}.
+PROBLEM_ALIAS = {"BWR-cost": {"c": "shortfall", "s": "cost", "cv": "cv"},
+                 "BWR-margin": {"c": "shortfall", "s": "pbpr", "cv": "cv"}}
+
+#: V-13 thresholds (SPEC-TECH-001 6.4) and settings.
+V13_DK, V13_DPHI, GA_TOL, REF_TOL = 1e-6, 1e-4, 1e-6, 1e-12
+
+
+class ClassCheckError(RuntimeError):
+    """Raised when the check cannot be made as SPEC-TECH-001 7.5 requires (see module docstring)."""
+
+
+# ----------------------------------------------------------------------------------------------
+# Small helpers
+# ----------------------------------------------------------------------------------------------
+
+class CountingArray(np.ndarray):
+    """A view of a matrix that counts how often it is the right operand of ``@``.
+
+    ``power_iteration`` applies its operator as ``(v * kinf) @ Ainv``; a subclass's reflected method
+    is called first, so this counts each product and returns exactly ``np.matmul(v, Ainv)``. One
+    call makes one product per iteration plus one final product (the same device as the adversarial
+    set generator).
+    """
+
+    count = 0
+
+    def __rmatmul__(self, other):
+        """Count one product and return ``other @ self`` as a plain ndarray."""
+        CountingArray.count += 1
+        return np.matmul(other, self.view(np.ndarray))
+
+
+def import_model(export):
+    """Import ``ssga.bwr_toy`` from the export folder ``export``.
+
+    Args:
+        export: folder holding ``ssga/bwr_toy.py``.
+
+    Returns:
+        The module.
+
+    Raises:
+        ClassCheckError: if the folder has no ``ssga/bwr_toy.py`` or another ``ssga`` was imported.
+    """
+    export = os.path.abspath(export)
+    if not os.path.isfile(os.path.join(export, "ssga", "bwr_toy.py")):
+        raise ClassCheckError(f"{export} has no ssga/bwr_toy.py")
+    if export not in sys.path:
+        sys.path.insert(0, export)
+    bt = importlib.import_module("ssga.bwr_toy")
+    where = os.path.dirname(os.path.dirname(os.path.abspath(bt.__file__)))
+    if os.path.realpath(where) != os.path.realpath(export):
+        raise ClassCheckError(f"ssga was imported from {where}, not from {export}")
+    return bt
+
+
+def find_commit(export):
+    """Return the export's commit: ``COMMIT.txt``, or git HEAD when the export is a git top level.
+
+    The top-level test keeps an export inside the workspace repository from taking that
+    repository's commit (as in the fixed baseline generator, F-0155).
+    """
+    try:
+        top = subprocess.run(["git", "-C", export, "rev-parse", "--show-toplevel"], capture_output=True,
+                             text=True, timeout=30)
+        if top.returncode == 0 and os.path.realpath(top.stdout.strip()) == os.path.realpath(export):
+            p = subprocess.run(["git", "-C", export, "rev-parse", "HEAD"], capture_output=True, text=True, timeout=30)
+            if p.returncode == 0:
+                return p.stdout.strip()
+    except (OSError, subprocess.SubprocessError):
+        pass
+    txt = os.path.join(export, "COMMIT.txt")
+    if os.path.isfile(txt):
+        with open(txt, encoding="utf-8") as f:
+            for line in f:
+                if line.startswith("commit:"):
+                    return line.split(":", 1)[1].strip()
+    return None
+
+
+def blas_info():
+    """Return the BLAS thread variables and the thread count OpenBLAS reports (None if not found)."""
+    info = {v: os.environ.get(v) for v in ("OMP_NUM_THREADS", "OPENBLAS_NUM_THREADS", "MKL_NUM_THREADS")}
+    count = None
+    for lib in glob.glob(os.path.join(os.path.dirname(np.__file__), "..", "numpy.libs", "*openblas*.so*")):
+        try:
+            import ctypes
+            handle = ctypes.CDLL(lib)
+        except OSError:
+            continue
+        for sym in ("scipy_openblas_get_num_threads64_", "openblas_get_num_threads64_", "openblas_get_num_threads"):
+            if hasattr(handle, sym):
+                count = int(getattr(handle, sym)())
+                break
+    info["openblas_threads"] = count
+    return info
+
+
+def abs_diff(old, new):
+    """Return |new - old| elementwise as float; NaN on both sides is 0, NaN on one side is inf.
+
+    Raises:
+        ClassCheckError: if the shapes differ.
+    """
+    o = np.asarray(old, dtype=float)
+    n = np.asarray(new, dtype=float)
+    if o.shape != n.shape:
+        raise ClassCheckError(f"shape {n.shape} differs from {o.shape}")
+    both = np.isnan(o) & np.isnan(n)
+    d = np.where(both, 0.0, np.abs(n - o))
+    return np.where(np.isnan(d), np.inf, d)
+
+
+def ratio(d, lim):
+    """Return d / lim elementwise, with 0/0 = 0, x/0 = inf (x > 0) and anything / inf = 0."""
+    d = np.asarray(d, float)
+    lim = np.broadcast_to(np.asarray(lim, float), d.shape)
+    with np.errstate(divide="ignore", invalid="ignore"):
+        r = np.where(lim > 0, d / np.where(lim > 0, lim, 1.0), np.where(d > 0, np.inf, 0.0))
+    return np.where(np.isinf(lim), 0.0, r)
+
+
+def _json_default(o):
+    """JSON encoder for numpy scalars and arrays."""
+    if isinstance(o, (np.integer,)):
+        return int(o)
+    if isinstance(o, (np.floating,)):
+        return None if not np.isfinite(o) else float(o)
+    if isinstance(o, (np.bool_,)):
+        return bool(o)
+    if isinstance(o, np.ndarray):
+        return o.tolist()
+    raise TypeError(type(o))
+
+
+def _finite(x):
+    """Return x as a JSON-safe float (inf and NaN become strings)."""
+    x = float(x)
+    return x if math.isfinite(x) else ("inf" if x > 0 else "nan")
+
+
+# ----------------------------------------------------------------------------------------------
+# Cycle-length box limit (7.5, F-0152)
+# ----------------------------------------------------------------------------------------------
+
+def box_limits(m, keff, dk=DK):
+    """Return the per-loading box limit of ``L_efpd`` in EFPD (SPEC-TECH-001 v5 7.5, F-0152).
+
+    Args:
+        m: the replaced version's ``ToyBWR`` (its own ``_cycle_length`` is used).
+        keff: (P, S+1) hot ARO k-eff of the replaced version.
+        dk: half-width of the box (2.0e-4).
+
+    Returns:
+        (P,) largest |delta L_efpd| over the 2^(S+1) corners of the box.
+
+    Assumptions: the corners give the largest change (``_cycle_length`` is monotone in each input
+    piece by piece; CALC-008 v1 A3 found no interior point above the corners).
+    """
+    keff = np.atleast_2d(np.asarray(keff, float))
+    P, n = keff.shape
+    corners = np.array(list(itertools.product((-1.0, 1.0), repeat=n)))
+    L0 = m._cycle_length(keff)
+    Lc = m._cycle_length((keff[:, None, :] + dk * corners[None]).reshape(-1, n)).reshape(P, len(corners))
+    return np.abs(Lc - L0[:, None]).max(axis=1) * m.efpd_per_gwdt
+
+
+def closed_form_limits(m, keff, dk=DK):
+    """Return (closed-form limit (P,) in EFPD, branch (P,) str): the explanation of 7.5, not judged.
+
+    (dk x EFPD/GWd / |s|) x (1 + 2e/dE) on the "mid" (e = 0) and "end" branches, 0 at the 2-step
+    cap, dk x EFPD/GWd / 1e-4 under the slope clamp, and dk x EFPD/GWd / lin_slope when never
+    critical.
+    """
+    keff = np.atleast_2d(np.asarray(keff, float))
+    out, br = [], []
+    for k in keff:
+        n = len(k)
+        above = k >= m.k_target
+        last = n - 1 - int(np.argmax(above[::-1])) if above.any() else -1
+        if 0 <= last < n - 1:
+            s = (k[last + 1] - k[last]) / m.dE
+            out.append(dk / abs(s)); br.append("mid")
+        elif last == n - 1:
+            raw = (k[-1] - k[-2]) / m.dE
+            s = min(raw, -1e-4)
+            e = (k[-1] - m.k_target) / -s
+            if e >= 2 * m.dE:
+                out.append(0.0); br.append("end-cap")
+            elif raw > -1e-4:
+                out.append(dk / 1e-4); br.append("end-clamp")
+            else:
+                out.append(dk / abs(s) * (1 + 2 * e / m.dE)); br.append("end")
+        else:
+            out.append(dk / m.lin_slope); br.append("none")
+    return np.array(out) * m.efpd_per_gwdt, np.array(br)
+
+
+# ----------------------------------------------------------------------------------------------
+# Tracing one evaluation: search step pattern, rod positions, cap hits; and the mode A device
+# ----------------------------------------------------------------------------------------------
+
+class Tracer:
+    """Observe (and, for mode A, replace) the critical searches of one model during one evaluation.
+
+    Installs instance attributes on ``m`` (``critical_search`` and, with a seam, ``_solve``) and,
+    without a seam, replaces the module function ``power_iteration`` by a counting wrapper.
+    ``uninstall`` restores everything. Use as a context manager.
+
+    Args:
+        bt: the model module.
+        m: the ``ToyBWR`` instance being evaluated.
+        n_rows: number of loadings in the evaluation (P).
+        fixed: optional dict with arrays ``f`` (C, P, n_pos), ``x`` (C, P) and ``act`` (C, P) of the
+            replaced version: each search is replaced by one solve at those rod positions (mode A).
+
+    Attributes after the evaluation:
+        calls: list of dicts per ``critical_search`` call: x, keff, f, steps, act, conv (arrays).
+        cap_hits: (P,) solves per loading that hit their iteration cap (None if not observable).
+        cap_unattributed: cap hits in solves whose rows could not be matched to loadings.
+        max_iterations: largest iteration count seen in one solve (None if not observable).
+    """
+
+    def __init__(self, bt, m, n_rows, fixed=None):
+        """See the class docstring."""
+        self.bt, self.m, self.P, self.fixed = bt, m, n_rows, fixed
+        self.has_seam = callable(getattr(type(m), "_solve", None))
+        self.calls = []
+        self.cap_hits = None if self.has_seam else np.zeros(n_rows, int)
+        self.cap_unattributed = 0
+        self.max_iterations = None if self.has_seam else 0
+        self._steps = None
+        self._orig_pi = None
+
+    # -- install / uninstall -------------------------------------------------------------------
+    def __enter__(self):
+        """Install the wrappers."""
+        m = self.m
+        self._orig_cs = m.critical_search
+        m.critical_search = self._critical_search
+        if self.has_seam:
+            self._orig_solve = m._solve
+            m._solve = self._solve_wrap
+        else:
+            self._orig_pi = self.bt.power_iteration
+            self.bt.power_iteration = self._pi_wrap
+        return self
+
+    def __exit__(self, *exc):
+        """Restore the model and the module."""
+        for name in ("critical_search", "_solve"):
+            self.m.__dict__.pop(name, None)
+        if self._orig_pi is not None:
+            self.bt.power_iteration = self._orig_pi
+        return False
+
+    # -- solve wrappers --------------------------------------------------------------------------
+    def _note_rows(self, frame, n_in_call):
+        """Return the loading indices of a solve, and count a search step when called from the search."""
+        if frame.f_code.co_name == "critical_search" and self._steps is not None:
+            rows = frame.f_locals.get("rows")
+            if rows is None:
+                raise ClassCheckError("critical_search has no 'rows' local: the search step pattern is not "
+                                      "observable (SPEC-TECH-001 2.4 keeps critical_search unchanged)")
+            rows = np.asarray(rows)
+            self._steps[rows] += 1
+            return rows
+        if n_in_call == self.P:
+            return np.arange(self.P)
+        return None
+
+    def _pi_wrap(self, Ainv, kinf, phi0=None, tol=1e-7, max_iter=5000, beta=None):
+        """Counting wrapper of v0's ``power_iteration`` (same arithmetic; see CountingArray)."""
+        rows = self._note_rows(sys._getframe(1), np.atleast_2d(kinf).shape[0])
+        CountingArray.count = 0
+        k, phi = self._orig_pi(np.asarray(Ainv).view(CountingArray), kinf, phi0=phi0, tol=tol,
+                               max_iter=max_iter, beta=beta)
+        iters = CountingArray.count - 1
+        self.max_iterations = max(self.max_iterations, iters)
+        if iters >= max_iter:        # the loop ran out (a break at exactly the cap is counted too)
+            if rows is None:
+                self.cap_unattributed += 1
+            else:
+                self.cap_hits[rows] += 1
+        return k, phi
+
+    def _solve_wrap(self, which, kin, phi0=None, tol=1e-6):
+        """Wrapper of the seam ``_solve`` (step pattern only; cap hits come from the result key)."""
+        self._note_rows(sys._getframe(1), np.atleast_2d(kin).shape[0])
+        return self._orig_solve(which, kin, phi0=phi0, tol=tol)
+
+    def _hot_solve(self, kin, phi0):
+        """One GA-setting hot solve exactly as ``critical_search`` calls it (seam or v0)."""
+        if self.has_seam:
+            return self.m._solve("hot", kin, phi0=phi0, tol=1e-6)
+        return self.bt.power_iteration(self.m.Ainv_hot, kin, phi0=phi0, tol=1e-6, beta=self.m.beta_hot)
+
+    # -- critical search -------------------------------------------------------------------------
+    def _critical_search(self, kin, phi_aro, keff_aro, x0, phi0=None, p_target=None):
+        """Record one search (or, in mode A, replace it by a solve at fixed rod positions)."""
+        m = self.m
+        ctl = m.ctl
+        kc, tol = ctl["k_crit"], ctl["search_tol_dk"]
+        P = len(kin)
+        c = len(self.calls)
+        self._steps = np.zeros(P, int)
+        if self.fixed is None:
+            x, keff, phi, f = self._orig_cs(kin, phi_aro, keff_aro, x0, phi0, p_target)
+        else:
+            if c >= len(self.fixed["x"]):
+                raise ClassCheckError("the candidate makes more critical searches than the replaced version")
+            f_old, x_old, act_old = self.fixed["f"][c], self.fixed["x"][c], self.fixed["act"][c].astype(bool)
+            x = np.zeros(P)
+            keff, phi = keff_aro.copy(), phi_aro.copy()
+            f = np.zeros_like(kin)
+            idx = np.flatnonzero(act_old)
+            if idx.size:
+                start = (phi0 if phi0 is not None else phi_aro)[idx]
+                k_r, phi_r = self._hot_solve(kin[idx] - ctl["rod_worth_hot_dk_inf"] * f_old[idx], start)
+                x[idx], keff[idx], phi[idx], f[idx] = x_old[idx], k_r, phi_r, f_old[idx]
+            self._steps[idx] = 1
+        xmax = float(m.n_groups) if ctl["mode"] == "sequence" else 1.0 + ctl["ceiling_width"]
+        act = keff_aro > kc + tol
+        conv = ~act | (np.abs(keff - kc) <= tol) | ((keff > kc) & (x >= xmax))
+        self.calls.append(dict(x=np.array(x, float), keff=np.array(keff, float), f=np.array(f, float),
+                               steps=self._steps.copy(), act=act.copy(), conv=conv.copy()))
+        self._steps = None
+        return x, keff, phi, f
+
+    def trace_arrays(self, n_pos):
+        """Return the trace as arrays: x, keff (C, P); f (C, P, n_pos); steps, act, conv (C, P)."""
+        P, C = self.P, len(self.calls)
+        out = {}
+        for k in ("x", "keff", "steps", "act", "conv"):
+            out[k] = np.array([cl[k] for cl in self.calls]) if C else np.zeros((0, P))
+        out["f"] = np.array([cl["f"] for cl in self.calls]) if C else np.zeros((0, P, n_pos))
+        out["steps"] = out["steps"].astype(int)
+        out["act"] = out["act"].astype(bool)
+        out["conv"] = out["conv"].astype(bool)
+        return out
+
+
+# ----------------------------------------------------------------------------------------------
+# Cases (SPEC-TECH-001 7.1, 6.6, 7.7)
+# ----------------------------------------------------------------------------------------------
+
+def core_paths(bt):
+    """Return {core label: data-file path}, every file next to ``bt.DATA_PATH``."""
+    folder = os.path.dirname(bt.DATA_PATH)
+    return {c[0]: os.path.join(folder, c[1]) for c in CORES}
+
+
+def build_cases(bt, sets=("regression", "adversarial"), adversarial=ADVERSARIAL_DEFAULT, only=None):
+    """Return the list of cases to evaluate, as dicts.
+
+    Each dict has ``name``, ``kind`` ("result", "solve_core" or "problem"), ``core`` and the inputs:
+    for "result", ``model`` (a fresh ``ToyBWR``) and either ``pat`` (patterns, evaluated with
+    ``evaluate_patterns``) or ``loading`` (t, E0, fresh for ``evaluate_loading``); for "solve_core",
+    ``model`` and ``maps``; for "problem", ``problem`` and ``X``. ``labels`` holds row labels where
+    the set has them.
+
+    Args:
+        bt: the model module.
+        sets: any of "regression" (7.1), "adversarial" (6.6, one batch per core), "rank300" (the 300
+            random-key loadings per core of 7.7, ``default_rng(3240 / 3560 / 3764)``).
+        adversarial: path of ``bwr_toy_adversarial_set.npz``.
+        only: optional collection of case names to keep.
+
+    Raises:
+        ClassCheckError: for an unknown set name or a missing adversarial set.
+    """
+    unknown = set(sets) - {"regression", "adversarial", "rank300"}
+    if unknown:
+        raise ClassCheckError(f"unknown set(s) {sorted(unknown)}")
+    paths = core_paths(bt)
+    cases = []
+
+    def keep(name):
+        return only is None or name in only
+
+    if "regression" in sets:
+        pats = {}
+        for label, _, seed, n_rand, _, _ in CORES:
+            m = bt.ToyBWR(paths[label])
+            keys = np.random.default_rng(seed).random((n_rand, m.n_cand))
+            pats[label] = np.vstack([m.reference_pattern[None, :], m.decode(keys)])
+            if keep(f"{label}_base"):
+                cases.append(dict(name=f"{label}_base", kind="result", core=label, model=m, pat=pats[label]))
+        for suffix, field, value in CTL_VARIANTS:
+            if keep(f"c240_{suffix}"):
+                m = bt.ToyBWR(paths["c240"])
+                m.ctl[field] = value
+                cases.append(dict(name=f"c240_{suffix}", kind="result", core="c240", model=m, pat=pats["c240"]))
+        if keep("c240_fresh_given"):
+            m = bt.ToyBWR(paths["c240"])
+            ref = m.reference_pattern[None, :]
+            cases.append(dict(name="c240_fresh_given", kind="result", core="c240", model=m,
+                              loading=(m.cand_type[ref], m.cand_E0[ref], m.cand_fresh[ref])))
+        for label, _, _, _, sseed, _ in CORES:
+            if keep(f"{label}_solve_core"):
+                m = bt.ToyBWR(paths[label])
+                maps = np.random.default_rng(sseed).uniform(0.95, 1.20, size=(5,) + m.mask.shape)
+                maps[:, ~m.mask] = np.nan
+                cases.append(dict(name=f"{label}_solve_core", kind="solve_core", core=label, model=m, maps=maps))
+        m = bt.ToyBWR(paths["c240"])
+        X = np.vstack([m.reference_keys()[None, :], np.random.default_rng(1240).random((20, m.n_cand))])
+        for pname in PROBLEM_NAMES:
+            if keep(f"problem_{pname}"):
+                cases.append(dict(name=f"problem_{pname}", kind="problem", core="c240",
+                                  problem=bt.BWR_PROBLEMS[pname], X=X))
+    if "adversarial" in sets:
+        if not os.path.isfile(adversarial):
+            raise ClassCheckError(f"adversarial set not found: {adversarial}")
+        with np.load(adversarial, allow_pickle=False) as z:
+            for label, *_ in CORES:
+                if keep(f"adv_{label}"):
+                    m = bt.ToyBWR(paths[label])
+                    cases.append(dict(name=f"adv_{label}", kind="result", core=label, model=m,
+                                      pat=z[f"{label}/patterns"].astype(int), labels=z[f"{label}/label"]))
+    if "rank300" in sets:
+        for label, *_, rseed in CORES:
+            if keep(f"r300_{label}"):
+                m = bt.ToyBWR(paths[label])
+                pat = m.decode(np.random.default_rng(rseed).random((300, m.n_cand)))
+                cases.append(dict(name=f"r300_{label}", kind="result", core=label, model=m, pat=pat))
+    return cases
+
+
+def _reverse_rows(r):
+    """Reverse the loading axis of every per-loading array of a result dict (in place copy)."""
+    out = {}
+    for k, v in r.items():
+        if v is None or k in SCALAR_KEYS or k in EXCLUDED_KEYS or np.ndim(v) == 0:
+            out[k] = v
+        else:
+            out[k] = np.ascontiguousarray(np.asarray(v)[::-1])
+    return out
+
+
+def evaluate_case(bt, case, reverse=False, fixed=None):
+    """Evaluate one case and return ``(outputs dict, trace dict or None, info dict)``.
+
+    Args:
+        bt: the model module.
+        case: one dict from ``build_cases``.
+        reverse: evaluate the batch in reversed loading order and return outputs in forward order.
+        fixed: for "result" cases, the replaced version's trace (mode A device); rows in forward order.
+
+    Returns:
+        outputs: {key: ndarray} (``None`` keys left out; listed in info["none_keys"]);
+        trace: for "result" cases, the Tracer arrays plus ``cap_hits``; else None;
+        info: kind, core, n_loadings, keys, none_keys, ctl, cap source and other facts.
+    """
+    kind, info = case["kind"], dict(kind=case["kind"], core=case["core"])
+    if kind == "solve_core":
+        m, maps = case["model"], case["maps"]
+        order = range(len(maps) - 1, -1, -1) if reverse else range(len(maps))
+        res = {i: bt.solve_core(maps[i], m.hot) for i in order}
+        out = {"keff": np.array([float(res[i][0]) for i in range(len(maps))]),
+               "flux_map": np.stack([res[i][1] for i in range(len(maps))]),
+               "power_map": np.stack([res[i][2] for i in range(len(maps))])}
+        info.update(n_loadings=len(maps), keys=sorted(out), none_keys=[])
+        return out, None, info
+    if kind == "problem":
+        X = case["X"][::-1] if reverse else case["X"]
+        c, s, cv = case["problem"].evaluate(X)
+        out = {"c": np.asarray(c), "s": np.asarray(s), "cv": np.asarray(cv)}
+        if reverse:
+            out = {k: np.ascontiguousarray(v[::-1]) for k, v in out.items()}
+        info.update(n_loadings=len(X), keys=sorted(out), none_keys=[])
+        return out, None, info
+    m = case["model"]
+    if "pat" in case:
+        pat = case["pat"][::-1] if reverse else case["pat"]
+        P = len(pat)
+        call = lambda: m.evaluate_patterns(pat)            # noqa: E731
+    else:
+        t, E0, fresh = case["loading"]
+        P = len(t)
+        sl = slice(None, None, -1) if reverse else slice(None)
+        call = lambda: m.evaluate_loading(t[sl], E0[sl], fresh=fresh[sl])   # noqa: E731
+    fx = None
+    if fixed is not None:
+        fx = {k: (np.asarray(fixed[k])[:, ::-1] if reverse else np.asarray(fixed[k])) for k in ("f", "x", "act")}
+    with Tracer(bt, m, P, fixed=fx) as tr:
+        r = call()
+    tra = tr.trace_arrays(m.n_pos)
+    if reverse:
+        r = _reverse_rows(r)
+        tra = {k: (np.ascontiguousarray(v[:, ::-1]) if v.ndim >= 2 else v) for k, v in tra.items()}
+    out, none_keys = {}, []
+    for k, v in r.items():
+        if k in EXCLUDED_KEYS:
+            continue
+        if v is None:
+            none_keys.append(k)
+            continue
+        out[k] = np.asarray(v)
+    if "n_solve_unconverged" in out:
+        cap_hits, cap_source = np.asarray(out["n_solve_unconverged"]).astype(int), "result key n_solve_unconverged"
+    elif tr.cap_hits is not None:
+        cap_hits, cap_source = (tr.cap_hits[::-1] if reverse else tr.cap_hits), "counted (power_iteration products)"
+    else:
+        cap_hits, cap_source = None, "not observable (seam without n_solve_unconverged)"
+    trace = dict(tra)
+    if cap_hits is not None:
+        trace["cap_hits"] = np.asarray(cap_hits, int)
+    info.update(n_loadings=P, keys=sorted(k for k in out if k not in DIAG_KEYS), none_keys=sorted(none_keys),
+                ctl={k: m.ctl[k] for k in ("mode", "rank_by", "enabled", "pc", "k_crit", "search_tol_dk",
+                                            "ceiling_width", "max_iter")},
+                n_groups=int(m.n_groups), cap_source=cap_source, cap_unattributed=int(tr.cap_unattributed),
+                max_iterations=tr.max_iterations, n_search_calls=len(tr.calls), has_seam=tr.has_seam)
+    return out, trace, info
+
+
+def collect(bt, export, sets=("regression", "adversarial"), reverse=False, fixed_from=None, only=None,
+            adversarial=ADVERSARIAL_DEFAULT):
+    """Evaluate every case of ``sets`` and return ``(arrays, meta)`` ready to save.
+
+    Args:
+        bt: the model module (imported from ``export``).
+        export: the export folder (for the metadata).
+        sets, only, adversarial: see ``build_cases``.
+        reverse: evaluate every batch in reversed loading order.
+        fixed_from: optional path of the replaced version's ``collect`` file: run every "result"
+            case at its rod positions (mode A device). Only "result" cases are evaluated then.
+
+    Returns:
+        arrays: {"<case>/<key>", "trace/<case>/<name>", "aux/<case>/<name>", "inputs/<case>/<name>"};
+        meta: dict (stored as ``meta/json``).
+    """
+    fixed_arrays, fixed_meta = None, None
+    if fixed_from is not None:
+        fixed_arrays, fixed_meta = load_run(fixed_from)
+    cases = build_cases(bt, sets, adversarial, only)
+    arrays, infos = {}, {}
+    for case in cases:
+        name = case["name"]
+        fx = None
+        if fixed_arrays is not None:
+            if case["kind"] != "result":
+                continue
+            if f"trace/{name}/f" not in fixed_arrays:
+                raise ClassCheckError(f"{fixed_from} has no trace for case {name}")
+            fx = {k: fixed_arrays[f"trace/{name}/{k}"] for k in ("f", "x", "act")}
+        out, trace, info = evaluate_case(bt, case, reverse=reverse, fixed=fx)
+        for k, v in out.items():
+            arrays[f"{name}/{k}"] = v
+        if trace is not None:
+            for k, v in trace.items():
+                arrays[f"trace/{name}/{k}"] = v
+            m = case["model"]
+            arrays[f"aux/{name}/box_limit"] = box_limits(m, out["keff"])
+            cf, br = closed_form_limits(m, out["keff"])
+            arrays[f"aux/{name}/closed_form"] = cf
+            arrays[f"aux/{name}/branch"] = br.astype("U9")
+        if "pat" in case:
+            arrays[f"inputs/{name}/patterns"] = np.asarray(case["pat"])
+        if "labels" in case:
+            arrays[f"inputs/{name}/labels"] = np.asarray(case["labels"]).astype("U40")
+        infos[name] = info
+    # The problem triples must equal c240_base's outputs (same loadings, one batch; 9.11).
+    alias = {}
+    for pname, mp in PROBLEM_ALIAS.items():
+        if f"problem_{pname}/c" in arrays and "c240_base/shortfall" in arrays:
+            alias[pname] = all(np.array_equal(arrays[f"problem_{pname}/{o}"], arrays[f"c240_base/{k}"])
+                               for o, k in mp.items())
+    meta = dict(tool="class_check.py collect", date_utc=datetime.datetime.now(datetime.timezone.utc)
+                .isoformat(timespec="seconds"), export=os.path.abspath(export), commit=find_commit(export),
+                model_version=getattr(bt, "MODEL_VERSION", None), has_seam=callable(getattr(bt.ToyBWR, "_solve", None)),
+                python=platform.python_version(), numpy=np.__version__, platform=platform.platform(),
+                blas=blas_info(), batch_order="reversed" if reverse else "forward", sets=list(sets),
+                fixed_from=None if fixed_from is None else dict(path=os.path.abspath(fixed_from),
+                                                                 export=fixed_meta.get("export"),
+                                                                 date_utc=fixed_meta.get("date_utc")),
+                cases=infos, problem_alias_equal=alias)
+    return arrays, meta
+
+
+def save_run(path, arrays, meta):
+    """Write a ``collect`` result to ``path`` (.npz with a ``meta/json`` entry)."""
+    d = os.path.dirname(os.path.abspath(path))
+    os.makedirs(d, exist_ok=True)
+    np.savez(path, **arrays, **{"meta/json": np.array(json.dumps(meta, default=_json_default, sort_keys=True))})
+
+
+def load_run(path):
+    """Read a ``collect`` file and return ``(arrays dict, meta dict)``.
+
+    Raises:
+        ClassCheckError: if the file is missing or has no ``meta/json``.
+    """
+    if not os.path.isfile(path):
+        raise ClassCheckError(f"file not found: {path}")
+    with np.load(path, allow_pickle=False) as z:
+        arrays = {k: z[k] for k in z.files}
+    if "meta/json" not in arrays:
+        raise ClassCheckError(f"{path} is not a class_check collect file (no meta/json)")
+    meta = json.loads(str(arrays.pop("meta/json")))
+    return arrays, meta
+
+
+# ----------------------------------------------------------------------------------------------
+# Judging
+# ----------------------------------------------------------------------------------------------
+
+def class_s_limit(key, o, info, aux):
+    """Return the elementwise class S limit of one output (7.5), or None when it is not judged.
+
+    Args:
+        key: result key.
+        o: the replaced version's array.
+        info: the case info of the replaced version (for ``ctl``).
+        aux: {"box_limit": (P,)} of the replaced version.
+
+    ``keff_rod`` is handled by ``keff_rod_limit``. ``rod_x`` is reported, not judged.
+    """
+    o = np.asarray(o, float)
+    if key in ("keff", "k_stuck"):
+        return np.full(o.shape, DK)
+    if key in ("rpf_boc", "rpf_states", "p_haling", "rpf_max", "pbpr"):
+        return DP * np.abs(o)
+    if key == "R":
+        return np.full(o.shape, 2 * DK)
+    if key == "sdm":
+        return np.full(o.shape, 3 * DK)
+    if key in ("L_efpd", "shortfall"):
+        return np.asarray(aux["box_limit"], float)
+    if key in ("cost", "n_fresh", "n_lim"):
+        return np.zeros(o.shape)
+    if key == "rod_x":
+        return None
+    raise ClassCheckError(f"no class S limit for key {key!r}")
+
+
+def keff_rod_limit(o, n, kc, tol):
+    """7.5 ``keff_rod`` row: |dk| <= 2.0e-4, or both versions within ``search_tol_dk`` of k_crit."""
+    both = (np.abs(np.asarray(o) - kc) <= tol) & (np.abs(np.asarray(n) - kc) <= tol)
+    return np.where(both, np.inf, DK)
+
+
+def step_pattern_differs(tr_old, tr_new, P):
+    """Return a (P,) bool: True where a loading's search step pattern differs between the two versions."""
+    so, sn = tr_old.get("steps"), tr_new.get("steps")
+    if so is None or sn is None:
+        return np.zeros(P, bool)
+    if so.shape != sn.shape:
+        return np.ones(P, bool)
+    return (so != sn).any(axis=0) | (tr_old["act"] != tr_new["act"]).any(axis=0)
+
+
+def _per_key_record(case, key, d, r_n, r_s_by_mode, judged_by_mode, has_state):
+    """Summarise one (case, key): worst values, worst loading and state, class per mode and per state."""
+    rec = dict(case=case, key=key, max_abs_diff=_finite(d.max()) if d.size else 0.0)
+    if d.size:
+        flat = int(np.argmax(d))
+        idx = np.unravel_index(flat, d.shape)
+        rec["worst_loading"] = int(idx[0]) if d.ndim >= 1 else None
+        rec["worst_state"] = int(idx[1]) if has_state else None
+    rec["ratio_N"] = _finite(r_n.max()) if r_n.size else 0.0
+    rec["class"] = {}
+    rec["ratio_S"] = {}
+    rec["per_state"] = {} if has_state else None
+    for mode in MODES:
+        rs = r_s_by_mode[mode]
+        judged = judged_by_mode[mode]
+        rmax = float(rs.max()) if rs.size else 0.0
+        rec["ratio_S"][mode] = _finite(rmax) if judged else "not judged"
+        if rec["ratio_N"] != "inf" and float(r_n.max() if r_n.size else 0.0) <= 1.0:
+            cls = "N"
+        elif not judged:
+            cls = "S (reported, not judged)"
+        elif rmax <= 1.0:
+            cls = "S"
+        else:
+            cls = "outside"
+        rec["class"][mode] = cls
+        if has_state:
+            ax = tuple(i for i in range(d.ndim) if i != 1)
+            rn_s = r_n.max(axis=ax)
+            rs_s = rs.max(axis=ax) if judged else np.zeros_like(rn_s)
+            rec["per_state"][mode] = ["N" if a <= 1 else ("S" if (b <= 1 or not judged) else "outside")
+                                      for a, b in zip(rn_s, rs_s)]
+    return rec
+
+
+def judge(old, new, new_fixed=None, old_fixed=None):
+    """Judge one candidate run against the replaced version's run.
+
+    Args:
+        old, new: ``(arrays, meta)`` from ``load_run`` (or ``collect``).
+        new_fixed: optional ``(arrays, meta)`` of the candidate rerun at the replaced version's rod
+            positions (mode A); needed for every case where some loading's step pattern differs.
+        old_fixed: optional ``(arrays, meta)`` of the replaced version rerun at its own rod
+            positions (the device check of mode A).
+
+    Returns:
+        dict with ``records`` (per case and key), ``classN`` (bool), ``classS`` ({mode: bool}),
+        ``modeA`` (listed loadings, missing reruns, device check), ``conditions`` and ``exact``.
+
+    Raises:
+        ClassCheckError: when the two runs do not hold the same cases, keys or shapes.
+    """
+    oa, om = old
+    na, nm = new
+    fa = new_fixed[0] if new_fixed is not None else {}
+    ofa = old_fixed[0] if old_fixed is not None else {}
+    missing = sorted(set(om["cases"]) - set(nm["cases"]))
+    if missing:
+        raise ClassCheckError(f"the candidate run lacks cases {missing}")
+    records, listed, missing_fixed, device, cond = [], [], [], [], dict(cap=[], search=[], cap_unknown=[])
+    exact = []
+    for case, info in sorted(om["cases"].items()):
+        ninfo = nm["cases"][case]
+        if sorted(info["none_keys"]) != sorted(ninfo["none_keys"]):
+            raise ClassCheckError(f"case {case}: None keys differ ({info['none_keys']} vs {ninfo['none_keys']})")
+        kind = info["kind"]
+        P = info["n_loadings"]
+        if kind == "solve_core":
+            for key in info["keys"]:
+                o, n = oa[f"{case}/{key}"], na[f"{case}/{key}"]
+                d = abs_diff(o, n)
+                r_n = ratio(d, CEIL_N_SOLVE_CORE[key])
+                lim_s = np.full(d.shape, DK) if key == "keff" else DP * np.abs(np.nan_to_num(o))
+                r_s = ratio(d, lim_s)
+                records.append(_per_key_record(case, key, d, r_n, {mm: r_s for mm in MODES},
+                                               {mm: True for mm in MODES}, False))
+            continue
+        if kind == "problem":
+            pname = case[len("problem_"):]
+            alias_ok = om.get("problem_alias_equal", {}).get(pname) and nm.get("problem_alias_equal", {}).get(pname)
+            for key in info["keys"]:
+                o, n = oa[f"{case}/{key}"], na[f"{case}/{key}"]
+                d = abs_diff(o, n)
+                r_n = ratio(d, CEIL_N_PROBLEM[pname][key])
+                if alias_ok:
+                    # Identical to c240_base outputs in both runs: class S is judged there.
+                    rec = _per_key_record(case, key, d, r_n, {mm: np.zeros_like(d) for mm in MODES},
+                                          {mm: True for mm in MODES}, False)
+                    rec["note"] = "class S judged through c240_base (outputs identical in both runs)"
+                else:
+                    base_key = PROBLEM_ALIAS[pname][key]
+                    lim = class_s_limit(base_key, o, info,
+                                        {"box_limit": oa.get("aux/c240_base/box_limit", np.zeros(P))})
+                    if base_key == "cv":
+                        lim = DP * np.abs(oa["c240_base/pbpr"]) + 0.06
+                    r_s = ratio(d, lim)
+                    rec = _per_key_record(case, key, d, r_n, {mm: r_s for mm in MODES},
+                                          {mm: True for mm in MODES}, False)
+                    rec["note"] = "not identical to c240_base: judged as produced"
+                if key == "s" and pname == "BWR-cost":
+                    exact.append(dict(case=case, key=key, identical=bool(np.array_equal(o, n))))
+                records.append(rec)
+            continue
+        # -- result cases ---------------------------------------------------------------------
+        tr_o = {k.split("/")[-1]: v for k, v in oa.items() if k.startswith(f"trace/{case}/")}
+        tr_n = {k.split("/")[-1]: v for k, v in na.items() if k.startswith(f"trace/{case}/")}
+        aux = {"box_limit": oa[f"aux/{case}/box_limit"], "closed_form": oa[f"aux/{case}/closed_form"]}
+        differs = step_pattern_differs(tr_o, tr_n, P)
+        L = np.flatnonzero(differs)
+        have_fixed = all(f"{case}/{k}" in fa for k in RODDED_KEYS)
+        if L.size and not have_fixed:
+            missing_fixed.append(case)
+        kc, tol = info["ctl"]["k_crit"], info["ctl"]["search_tol_dk"]
+        # both-class conditions: cap hits and search convergence
+        if "cap_hits" in tr_n:
+            hits = np.flatnonzero(tr_n["cap_hits"] > 0)
+            if hits.size or ninfo.get("cap_unattributed"):
+                cond["cap"].append(dict(case=case, loadings=hits.tolist(), unattributed=ninfo.get("cap_unattributed", 0)))
+        else:
+            cond["cap_unknown"].append(case)
+        if "conv" in tr_o and "conv" in tr_n and tr_o["conv"].shape == tr_n["conv"].shape:
+            bad = tr_o["conv"] & ~tr_n["conv"]
+            if bad.any():
+                calls, rows = np.nonzero(bad)
+                cond["search"].append(dict(case=case, pairs=[[int(c), int(r)] for c, r in zip(calls, rows)]))
+        elif "conv" in tr_n and not tr_n["conv"].all():
+            cond["search"].append(dict(case=case, note="search call structure differs; unconverged in candidate"))
+        o_pbpr = oa[f"{case}/pbpr"]
+        for key in info["keys"]:
+            o, n = oa[f"{case}/{key}"], na[f"{case}/{key}"]
+            d = abs_diff(o, n)
+            r_n = ratio(d, CEIL_N[key])
+            has_state = key in STATE_KEYS and d.ndim >= 2
+            r_s, judged = {}, {}
+            for mode in MODES:
+                n_use = n
+                if mode == "A" and key in RODDED_KEYS and L.size and have_fixed:
+                    n_use = np.array(n, float, copy=True)
+                    nf = fa[f"{case}/{key}"]
+                    if key == "violations":
+                        n_use[L, 0] = nf[L, 0]
+                    else:
+                        n_use[L] = nf[L]
+                dm = abs_diff(o, n_use)
+                if mode == "C" and key in RODDED_KEYS:
+                    if key == "violations":      # the SDM column is still judged
+                        lim = np.stack([np.full(len(o), np.inf), np.full(len(o), 3 * DK / 0.01)], axis=1)
+                        r_s[mode], judged[mode] = ratio(dm, lim), True
+                    else:
+                        r_s[mode], judged[mode] = np.zeros_like(dm), False
+                    continue
+                if key == "keff_rod":
+                    lim = keff_rod_limit(o, n_use, kc, tol)
+                elif key == "violations":
+                    lim = np.stack([DP * o_pbpr, np.full(len(o), 3 * DK / 0.01)], axis=1)
+                elif key == "cv":
+                    lim = DP * o_pbpr + 3 * DK / 0.01
+                elif key in ("E_states", "E_target"):
+                    E0 = oa[f"{case}/E_states"][:, 0]
+                    lim = DP * np.abs(np.asarray(o) - (E0[:, None, :] if key == "E_states" else E0))
+                else:
+                    lim = class_s_limit(key, o, info, aux)
+                if lim is None:
+                    r_s[mode], judged[mode] = np.zeros_like(dm), False
+                else:
+                    if key in ("L_efpd", "shortfall"):
+                        lim = np.asarray(lim, float)
+                    r_s[mode], judged[mode] = ratio(dm, lim), True
+            rec = _per_key_record(case, key, d, r_n, r_s, judged, has_state)
+            if key in ("L_efpd", "shortfall") and d.size:
+                i = int(np.argmax(ratio(d, aux["box_limit"])))
+                rec["box_limit_at_worst"] = dict(loading=i, change=_finite(d[i]), box_limit=_finite(aux["box_limit"][i]),
+                                                 closed_form_explanation=_finite(aux["closed_form"][i]),
+                                                 branch=str(oa[f"aux/{case}/branch"][i]))
+            records.append(rec)
+            if key in ("cost", "n_fresh", "n_lim"):
+                exact.append(dict(case=case, key=key, identical=bool(np.array_equal(o, n))))
+        # mode A listing: loadings whose step pattern differs, with the as-produced change
+        labels = oa.get(f"inputs/{case}/labels")
+        for i in L:
+            o_r, n_r = oa[f"{case}/rpf_states"][i], na[f"{case}/rpf_states"][i]
+            item = dict(case=case, loading=int(i), label=None if labels is None else str(labels[i]),
+                        as_produced=dict(
+                            rpf_states_rel=_finite(np.max(np.abs(n_r - o_r) / np.abs(o_r))),
+                            keff_rod_pcm=_finite(np.max(np.abs(na[f"{case}/keff_rod"][i] - oa[f"{case}/keff_rod"][i])) / 1e-5),
+                            rod_x=_finite(np.max(np.abs(na[f"{case}/rod_x"][i] - oa[f"{case}/rod_x"][i]))),
+                            keff_pcm=_finite(np.max(np.abs(na[f"{case}/keff"][i] - oa[f"{case}/keff"][i])) / 1e-5),
+                            L_efpd=_finite(abs(na[f"{case}/L_efpd"][i] - oa[f"{case}/L_efpd"][i]))),
+                        calls_differing=np.flatnonzero((tr_o["steps"][:, i] != tr_n["steps"][:, i]) if
+                                                       tr_o["steps"].shape == tr_n["steps"].shape else
+                                                       np.ones(1, bool)).tolist())
+            if have_fixed:
+                item["at_fixed_rods_rpf_states_rel"] = _finite(np.max(np.abs(fa[f"{case}/rpf_states"][i] - o_r) / np.abs(o_r)))
+            listed.append(item)
+        if L.size and all(f"{case}/{k}" in ofa for k in RODDED_KEYS):
+            dev = {}
+            for key in ("rpf_states", "pbpr", "E_states", "E_target"):
+                o = oa[f"{case}/{key}"][L]
+                dd = abs_diff(o, ofa[f"{case}/{key}"][L])
+                if key in ("E_states", "E_target"):
+                    E0 = oa[f"{case}/E_states"][L, 0]
+                    lim = DP * np.abs(o - (E0[:, None, :] if key == "E_states" else E0))
+                else:
+                    lim = DP * np.abs(o)
+                dev[key] = _finite(ratio(dd, lim).max())
+            device.append(dict(case=case, loadings=L.tolist(), largest_fraction_of_limit=dev))
+    classN = all(r["class"]["B"] == "N" for r in records)
+    classS = {mode: all(r["class"][mode] != "outside" for r in records) for mode in MODES}
+    return dict(records=records, classN=classN, classS=classS,
+                modeA=dict(listed=listed, cases_missing_fixed_rerun=missing_fixed, device_check=device),
+                conditions=cond, exact=exact)
+
+
+def rank_agreement(old, new):
+    """Kendall tau and top-10% overlap of the BWR-cost and BWR-margin orderings, per result case.
+
+    The ordering is lexicographic on cv, then c (the shortfall), then s, then the loading index
+    (7.7). Returns a list of dicts; ``flag`` is True when tau < 0.99 or the overlap < 90%.
+    """
+    oa, om = old
+    na, _ = new
+    out = []
+    for case, info in sorted(om["cases"].items()):
+        if info["kind"] != "result" or info["n_loadings"] < 10:
+            continue
+        for pname, skey in (("BWR-cost", "cost"), ("BWR-margin", "pbpr")):
+            def order(a):
+                return np.lexsort((np.arange(len(a[f"{case}/cv"])), a[f"{case}/{skey}"], a[f"{case}/shortfall"],
+                                   a[f"{case}/cv"]))
+            po = np.empty(info["n_loadings"], int)
+            pn = np.empty(info["n_loadings"], int)
+            po[order(oa)] = np.arange(len(po))
+            pn[order(na)] = np.arange(len(pn))
+            n = len(po)
+            so = np.sign(po[:, None] - po[None, :])
+            sn = np.sign(pn[:, None] - pn[None, :])
+            tau = float((so * sn).sum() / (n * (n - 1)))
+            k = max(1, math.ceil(0.1 * n))
+            overlap = len(set(np.argsort(po)[:k]) & set(np.argsort(pn)[:k])) / k
+            out.append(dict(case=case, problem=pname, n=n, kendall_tau=tau, top10_overlap=overlap, top_k=k,
+                            flag=bool(tau < TAU_MIN or overlap < OVERLAP_MIN)))
+    return out
+
+
+def _run_kind_ok(meta, threads=None, reverse=None):
+    """Return True when a run's metadata shows the thread count and batch order asked for."""
+    if threads is not None:
+        b = meta.get("blas", {})
+        n = b.get("openblas_threads")
+        if n is None:
+            n = int(b.get("OPENBLAS_NUM_THREADS") or b.get("OMP_NUM_THREADS") or 0)
+        if int(n) != threads:
+            return False
+    if reverse is not None and (meta.get("batch_order") == "reversed") != reverse:
+        return False
+    return True
+
+
+def report(old, new, new_fixed=None, old_fixed=None, float32=False, new_threads4=None, new_reversed=None,
+           v13=None, verdict_mode=None):
+    """Make the full class-check report (a dict) for one candidate.
+
+    Args:
+        old, new, new_fixed, old_fixed: see ``judge``.
+        float32: the candidate computes part of a solve in float32 (7.5 single-precision rule).
+        new_threads4, new_reversed: ``(arrays, meta)`` of the candidate at four BLAS threads, and in
+            reversed batch order (both at one thread unless stated); needed for class N of a float32
+            candidate.
+        v13: optional V-13 result dict (``v13_check``); reported apart, never changes the verdict.
+        verdict_mode: "A", "B", "C" or None; names the headline verdict (Decision 3 is Pete's).
+
+    Returns:
+        The report dict (see ``write_report`` for the Markdown form).
+    """
+    j = judge(old, new, new_fixed, old_fixed)
+    cond = j["conditions"]
+    reasons = []
+    if cond["cap"]:
+        reasons.append("cap hits in the candidate's solves")
+    if cond["search"]:
+        reasons.append("rod searches that did not converge where the replaced version's did")
+    if not all(e["identical"] for e in j["exact"]):
+        reasons.append("counts or costs not identical")
+    incomplete = []
+    if cond["cap_unknown"]:
+        incomplete.append("cap hits not observable for cases " + ", ".join(cond["cap_unknown"]))
+    f32 = None
+    classN = j["classN"]
+    if float32:
+        f32 = dict(threads1=classN)
+        for label, run, kw in (("threads4", new_threads4, dict(threads=4)),
+                               ("reversed", new_reversed, dict(reverse=True))):
+            if run is None or not _run_kind_ok(run[1], **kw):
+                f32[label] = "missing" if run is None else "run is not what it claims (threads / order)"
+            else:
+                f32[label] = judge(old, run)["classN"]
+        f32["classN_shown"] = all(v is True for v in f32.values())
+        if not f32["classN_shown"]:
+            classN = False
+    verdicts = {}
+    for mode in MODES:
+        if reasons:
+            v = "outside"
+        elif classN:
+            v = "N"
+        elif j["classS"][mode]:
+            v = "S"
+        else:
+            v = "outside"
+        if mode == "A" and j["modeA"]["cases_missing_fixed_rerun"]:
+            v += " (incomplete: no fixed-rod rerun for " + ", ".join(j["modeA"]["cases_missing_fixed_rerun"]) + ")"
+        verdicts[mode] = v
+    ranks = rank_agreement(old, new)
+    rank_flags = {mode: [r for r in ranks if r["flag"]] if verdicts[mode].startswith("S") else []
+                  for mode in MODES}
+    om, nm = old[1], new[1]
+    return dict(
+        tool="class_check.py", spec="SPEC-TECH-001 v5 7.4, 7.5 (provisional table; Decision 3 open), 6.4 V-13",
+        date_utc=datetime.datetime.now(datetime.timezone.utc).isoformat(timespec="seconds"),
+        replaced=dict(export=om.get("export"), commit=om.get("commit"), model_version=om.get("model_version")),
+        candidate=dict(export=nm.get("export"), commit=nm.get("commit"), model_version=nm.get("model_version"),
+                       float32=float32),
+        verdicts=verdicts,
+        headline=dict(mode=verdict_mode, verdict=verdicts[verdict_mode] if verdict_mode else
+                      "none chosen: Decision 3 (F-0153) is open; see all three"),
+        not_admissible_reasons=reasons, incomplete=incomplete,
+        classN=classN, classS=j["classS"], float32_rule=f32,
+        conditions=cond, counts_and_costs=j["exact"],
+        modeA=j["modeA"], rank_agreement=ranks, rank_flags=rank_flags,
+        v13=v13, records=j["records"],
+        notes=["Class S verdicts are provisional until T-M3.4-5 (7.5 table provisional; Decision 3 open).",
+               "Not checked here: CALC-012 rule R2, the existing tests, determinism.",
+               "The V-13 result is reported apart and never changes the class verdict (Decision 1 open)."])
+
+
+def write_report(rep, out_dir):
+    """Write ``class_check_report.json`` and a Markdown summary ``class_check_report.md`` to ``out_dir``.
+
+    Returns:
+        (json path, md path).
+    """
+    os.makedirs(out_dir, exist_ok=True)
+    jp = os.path.join(out_dir, "class_check_report.json")
+    with open(jp, "w", encoding="utf-8") as f:
+        json.dump(rep, f, indent=1, default=_json_default)
+        f.write("\n")
+    lines = ["# Class check report", "",
+             f"- Replaced version: `{rep['replaced']['export']}` (commit {rep['replaced']['commit']}, "
+             f"MODEL_VERSION {rep['replaced']['model_version']})",
+             f"- Candidate: `{rep['candidate']['export']}` (commit {rep['candidate']['commit']}, "
+             f"MODEL_VERSION {rep['candidate']['model_version']}, float32: {rep['candidate']['float32']})",
+             f"- Headline: {rep['headline']['verdict']}" + (f" (mode {rep['headline']['mode']})" if rep['headline']['mode'] else ""),
+             "", "## Verdict under each rodded-output option (7.5 open item, Decision 3)", "",
+             "| Option | Verdict |", "|---|---|"]
+    desc = {"A": "A: rodded outputs at the replaced version's rod positions where the step pattern differs",
+            "B": "B: strict 0.5% on every output as produced", "C": "C: ARO and Haling powers only"}
+    for mode in MODES:
+        lines.append(f"| {desc[mode]} | {rep['verdicts'][mode]} |")
+    lines += ["", f"Class N: {rep['classN']}. Not admissible because: {rep['not_admissible_reasons'] or 'nothing'}. "
+              f"Incomplete: {rep['incomplete'] or 'no'}.", ""]
+    if rep["float32_rule"]:
+        lines += [f"Float32 rule (7.5): {rep['float32_rule']}", ""]
+    lines += ["## Loadings whose search step pattern differs (mode A list)", ""]
+    if rep["modeA"]["listed"]:
+        lines += ["| Case | Loading | Label | rpf_states as produced (rel.) | at fixed rods (rel.) | keff_rod (pcm) | rod_x | keff (pcm) | L_efpd (EFPD) |",
+                  "|---|---|---|---|---|---|---|---|---|"]
+        for it in rep["modeA"]["listed"]:
+            a = it["as_produced"]
+            lines.append(f"| {it['case']} | {it['loading']} | {it['label'] or ''} | {a['rpf_states_rel']:.4g} | "
+                         f"{it.get('at_fixed_rods_rpf_states_rel', 'n/a')} | {a['keff_rod_pcm']:.3g} | {a['rod_x']:.3g} | "
+                         f"{a['keff_pcm']:.3g} | {a['L_efpd']:.3g} |")
+    else:
+        lines.append("None.")
+    if rep["modeA"]["device_check"]:
+        lines += ["", f"Device check (replaced version at its own rod positions): {rep['modeA']['device_check']}"]
+    lines += ["", "## Worst output per case and key", "",
+              "| Case | Key | max abs diff | /N ceiling | /S limit (A, B, C) | class (A, B, C) | worst loading, state |",
+              "|---|---|---|---|---|---|---|"]
+    for r in rep["records"]:
+        rs = ", ".join(str(r["ratio_S"][m] if isinstance(r["ratio_S"][m], str) else f"{r['ratio_S'][m]:.3g}") for m in MODES)
+        cl = ", ".join(r["class"][m] for m in MODES)
+        rn = r["ratio_N"] if isinstance(r["ratio_N"], str) else f"{r['ratio_N']:.3g}"
+        md = r["max_abs_diff"] if isinstance(r["max_abs_diff"], str) else f"{r['max_abs_diff']:.3g}"
+        lines.append(f"| {r['case']} | {r['key']} | {md} | {rn} | {rs} | {cl} | {r.get('worst_loading')}, {r.get('worst_state')} |")
+    lines += ["", "## Conditions for both classes", "",
+              f"- Cap hits: {rep['conditions']['cap'] or 'none'}; not observable: {rep['conditions']['cap_unknown'] or 'none'}",
+              f"- Searches unconverged where the replaced version converged: {rep['conditions']['search'] or 'none'}",
+              f"- Counts and costs identical: {all(e['identical'] for e in rep['counts_and_costs'])}",
+              "", "## Rank agreement (7.5, 7.7)", "", "| Case | Problem | n | Kendall tau | top-10% overlap | flag |", "|---|---|---|---|---|---|"]
+    for r in rep["rank_agreement"]:
+        lines.append(f"| {r['case']} | {r['problem']} | {r['n']} | {r['kendall_tau']:.4f} | {r['top10_overlap']:.2f} | {r['flag']} |")
+    if rep["v13"] is not None:
+        lines += ["", "## V-13 on the adversarial set (reported apart; Decision 1)", "",
+                  "| Core | Solve type | maps | pass | worst dk | worst max dphi | cap hits |", "|---|---|---|---|---|---|---|"]
+        for r in rep["v13"]["results"]:
+            lines.append(f"| {r['core']} | {r['solve_type']} | {r['n_maps']} | {r['pass']} | {r['worst_dk']:.3g} | "
+                         f"{r['worst_dphi']:.3g} | {r['cap_hits']} |")
+    lines += ["", "## Notes", ""] + [f"- {n}" for n in rep["notes"]]
+    mp = os.path.join(out_dir, "class_check_report.md")
+    with open(mp, "w", encoding="utf-8") as f:
+        f.write("\n".join(lines) + "\n")
+    return jp, mp
+
+
+# ----------------------------------------------------------------------------------------------
+# V-13 on the adversarial set (6.4 V-13 (a) as Decision 1 option A would apply it)
+# ----------------------------------------------------------------------------------------------
+
+def v13_maps(bt, m, pat):
+    """Return {solve type: (which, maps (N, n_pos))} for the state-0 solves of patterns ``pat``.
+
+    Solve types (6.6): ``hot_aro`` (BOC hot unrodded k-inf), ``hot_rod`` (after the state-0
+    critical search of the model under test, as one batch), ``cold`` (both stuck-cell maps of the
+    SDM evaluation, stacked).
+    """
+    t, E0 = m.cand_type[pat], m.cand_E0[pat]
+    kin = m.kinf_hot(t, E0)
+    has_seam = callable(getattr(type(m), "_solve", None))
+    if has_seam:
+        k_aro, phi = m._solve("hot", kin, phi0=None, tol=GA_TOL)
+    else:
+        k_aro, phi = bt.power_iteration(m.Ainv_hot, kin, phi0=None, tol=GA_TOL, beta=m.beta_hot)
+    if m.ctl["enabled"]:
+        p_hal = m.haling_shape(t, E0) if m.ctl.get("rank_by", "haling") == "haling" else None
+        _, _, _, f = m.critical_search(kin, phi, k_aro, np.full(len(kin), m.ctl["x_guess"]), None, p_hal)
+        krod = kin - m.ctl["rod_worth_hot_dk_inf"] * f
+    else:
+        krod = kin
+    kc = m.kinf_cold(t, E0)
+    rodded = kc - m.lim["rod_worth_dk_inf"]
+    top = np.argsort(-((kc * m.importance) @ m.cell_onehot), axis=1)[:, :2]
+    cold = np.concatenate([np.where(m.cell[None, :] == top[:, j:j + 1], kc, rodded) for j in range(2)])
+    return {"hot_aro": ("hot", kin), "hot_rod": ("hot", krod), "cold": ("cold", cold)}
+
+
+def default_ga_solve(bt, m):
+    """Return ``solve(which, kin (1, n)) -> (k (1,), phi (1, n), cap_hit or None)`` at GA settings.
+
+    With a seam: ``m._solve(which, kin, None, tol=1e-6)`` (cap hit not observable unless the method
+    reports it). Without: ``power_iteration(Ainv, kin, tol=1e-6, beta=beta)``, flat start, with the
+    exact cap count of ``CountingArray``.
+    """
+    if callable(getattr(type(m), "_solve", None)):
+        def solve(which, kin):
+            k, phi = m._solve(which, kin, phi0=None, tol=GA_TOL)
+            return k, phi, None
+        return solve
+
+    def solve(which, kin):
+        Ainv, beta = (m.Ainv_hot, m.beta_hot) if which == "hot" else (m.Ainv_cold, m.beta_cold)
+        CountingArray.count = 0
+        k, phi = bt.power_iteration(np.asarray(Ainv).view(CountingArray), kin, tol=GA_TOL, beta=beta)
+        return k, phi, (CountingArray.count - 1) >= 5000
+    return solve
+
+
+def plain_reference(bt, Ainv, maps, max_iter=1_000_000):
+    """Plain power iteration at tol 1e-12 on all maps as one batch (the V-13 reference).
+
+    The batch-wide stopping test only makes every row at least as converged as alone. Returns
+    (k (N,), phi (N, n), iterations, cap hit).
+    """
+    CountingArray.count = 0
+    k, phi = bt.power_iteration(np.asarray(Ainv).view(CountingArray), maps, tol=REF_TOL, max_iter=max_iter)
+    iters = CountingArray.count - 1
+    return k, phi, iters, iters >= max_iter
+
+
+def v13_check(bt, export, adversarial=ADVERSARIAL_DEFAULT, cores=("c240", "c560", "c764"), ga_solve=None,
+              loadings=None):
+    """Run the optional V-13 check of one model version on the adversarial set.
+
+    Each GA-setting solve (alone, flat start) is compared with a plain tol 1e-12 solve of the same
+    map: |dk| <= 1e-6, max |dphi| <= 1e-4 (phi mean 1), no cap hit. Reported per core and solve type.
+
+    Args:
+        bt: the model module of the version under test.
+        export: its export folder (metadata only).
+        adversarial: the adversarial set file.
+        cores: core labels to check.
+        ga_solve: optional factory ``ga_solve(bt, m)`` returning the GA-setting solve (tests use it to
+            plant a miss); default ``default_ga_solve``.
+        loadings: optional index array to check a subset of each core's loadings (tests).
+
+    Returns:
+        dict with ``results`` (list per core and solve type) and ``pass`` (bool).
+    """
+    paths = core_paths(bt)
+    factory = ga_solve or default_ga_solve
+    results = []
+    with np.load(adversarial, allow_pickle=False) as z:
+        for core in cores:
+            m = bt.ToyBWR(paths[core])
+            pat = z[f"{core}/patterns"].astype(int)
+            if loadings is not None:
+                pat = pat[loadings]
+            solve = factory(bt, m)
+            for stype, (which, maps) in v13_maps(bt, m, pat).items():
+                Ainv = m.Ainv_hot if which == "hot" else m.Ainv_cold
+                k_ref, phi_ref, ref_iters, ref_cap = plain_reference(bt, Ainv, maps)
+                dk, dphi, caps, unknown = [], [], 0, 0
+                for i in range(len(maps)):
+                    k, phi, cap = solve(which, maps[i:i + 1])
+                    dk.append(abs(float(k[0]) - float(k_ref[i])))
+                    dphi.append(float(np.max(np.abs(phi[0] - phi_ref[i]))))
+                    if cap is None:
+                        unknown += 1
+                    elif cap:
+                        caps += 1
+                dk, dphi = np.array(dk), np.array(dphi)
+                ok = bool((dk <= V13_DK).all() and (dphi <= V13_DPHI).all() and caps == 0 and not ref_cap)
+                results.append(dict(core=core, solve_type=stype, n_maps=len(maps), pass_=ok, worst_dk=float(dk.max()),
+                                    worst_dphi=float(dphi.max()), worst_map=int(np.argmax(np.maximum(dk / V13_DK, dphi / V13_DPHI))),
+                                    n_fail=int(((dk > V13_DK) | (dphi > V13_DPHI)).sum()), cap_hits=caps,
+                                    cap_not_observable=unknown, reference_iterations=ref_iters, reference_cap_hit=bool(ref_cap)))
+    for r in results:
+        r["pass"] = r.pop("pass_")
+    return dict(tool="class_check.py v13", export=os.path.abspath(export), commit=find_commit(export),
+                thresholds=dict(dk=V13_DK, dphi=V13_DPHI, ga_tol=GA_TOL, reference_tol=REF_TOL),
+                results=results, **{"pass": all(r["pass"] for r in results)})
+
+
+# ----------------------------------------------------------------------------------------------
+# Command line
+# ----------------------------------------------------------------------------------------------
+
+def _sub(args, threads=1):
+    """Run this script with ``args`` in a fresh process (one export per process)."""
+    env = dict(os.environ, PYTHONDONTWRITEBYTECODE="1")
+    for v in ("OMP_NUM_THREADS", "OPENBLAS_NUM_THREADS", "MKL_NUM_THREADS"):
+        env[v] = str(threads)
+    p = subprocess.run([sys.executable, os.path.abspath(__file__), *args, "--threads", str(threads)], env=env,
+                       capture_output=True, text=True)
+    if p.returncode != 0:
+        raise ClassCheckError(f"{' '.join(args[:1])} failed: {p.stderr.strip()}")
+    return p.stdout
+
+
+def cases_needing_rerun(old_path, new_path):
+    """Return the result cases where some loading's search step pattern differs (mode A reruns)."""
+    oa, om = load_run(old_path)
+    na, _ = load_run(new_path)
+    out = []
+    for case, info in om["cases"].items():
+        if info["kind"] != "result":
+            continue
+        tr_o = {k.split("/")[-1]: v for k, v in oa.items() if k.startswith(f"trace/{case}/")}
+        tr_n = {k.split("/")[-1]: v for k, v in na.items() if k.startswith(f"trace/{case}/")}
+        if step_pattern_differs(tr_o, tr_n, info["n_loadings"]).any():
+            out.append(case)
+    return out
+
+
+def main(argv=None):
+    """Command-line entry point; returns the exit status (0 done, 2 error)."""
+    ap = argparse.ArgumentParser(description="Independent class N / S checks (SPEC-TECH-001 v5 7.5; T-M3.3-8)")
+    sp = ap.add_subparsers(dest="cmd", required=True)
+    c = sp.add_parser("collect", help="evaluate one export and save outputs and traces")
+    c.add_argument("--export", required=True)
+    c.add_argument("--out", required=True)
+    c.add_argument("--sets", nargs="+", default=["regression", "adversarial"])
+    c.add_argument("--reverse", action="store_true")
+    c.add_argument("--fix-from", default=None, help="replaced version's collect file: rerun at its rod positions")
+    c.add_argument("--cases", nargs="+", default=None)
+    c.add_argument("--adversarial", default=ADVERSARIAL_DEFAULT)
+    c.add_argument("--threads", type=int, default=None)
+    k = sp.add_parser("compare", help="judge saved outputs and write the report")
+    k.add_argument("--old", required=True)
+    k.add_argument("--new", required=True)
+    k.add_argument("--new-fixed", default=None)
+    k.add_argument("--old-fixed", default=None)
+    k.add_argument("--float32", action="store_true")
+    k.add_argument("--new-threads4", default=None)
+    k.add_argument("--new-reversed", default=None)
+    k.add_argument("--v13", default=None, help="V-13 JSON from the v13 command")
+    k.add_argument("--verdict-mode", choices=MODES, default=None)
+    k.add_argument("--report-dir", required=True)
+    k.add_argument("--threads", type=int, default=None)
+    v = sp.add_parser("v13", help="V-13 of one export on the adversarial set")
+    v.add_argument("--export", required=True)
+    v.add_argument("--out", required=True)
+    v.add_argument("--cores", nargs="+", default=["c240", "c560", "c764"])
+    v.add_argument("--adversarial", default=ADVERSARIAL_DEFAULT)
+    v.add_argument("--threads", type=int, default=None)
+    h = sp.add_parser("check", help="collect both versions, rerun where needed, and compare")
+    h.add_argument("--old-export", required=True)
+    h.add_argument("--new-export", required=True)
+    h.add_argument("--work", required=True)
+    h.add_argument("--sets", nargs="+", default=["regression", "adversarial"])
+    h.add_argument("--float32", action="store_true")
+    h.add_argument("--v13", action="store_true")
+    h.add_argument("--verdict-mode", choices=MODES, default=None)
+    h.add_argument("--adversarial", default=ADVERSARIAL_DEFAULT)
+    h.add_argument("--threads", type=int, default=None)
+    a = ap.parse_args(argv)
+    try:
+        if a.cmd == "collect":
+            bt = import_model(a.export)
+            arrays, meta = collect(bt, a.export, a.sets, a.reverse, a.fix_from, a.cases, a.adversarial)
+            save_run(a.out, arrays, meta)
+            print(f"wrote {a.out}: {len(meta['cases'])} cases")
+        elif a.cmd == "compare":
+            ld = lambda p: None if p is None else load_run(p)        # noqa: E731
+            v13 = None
+            if a.v13:
+                with open(a.v13, encoding="utf-8") as f:
+                    v13 = json.load(f)
+            rep = report(load_run(a.old), load_run(a.new), ld(a.new_fixed), ld(a.old_fixed), a.float32,
+                         ld(a.new_threads4), ld(a.new_reversed), v13, a.verdict_mode)
+            jp, mp = write_report(rep, a.report_dir)
+            print(f"verdicts {rep['verdicts']}; headline: {rep['headline']['verdict']}; wrote {jp} and {mp}")
+        elif a.cmd == "v13":
+            bt = import_model(a.export)
+            res = v13_check(bt, a.export, a.adversarial, a.cores)
+            os.makedirs(os.path.dirname(os.path.abspath(a.out)), exist_ok=True)
+            with open(a.out, "w", encoding="utf-8") as f:
+                json.dump(res, f, indent=1, default=_json_default)
+            print(f"V-13 pass: {res['pass']}; wrote {a.out}")
+        else:
+            w = os.path.abspath(a.work)
+            os.makedirs(w, exist_ok=True)
+            p = lambda name: os.path.join(w, name)                    # noqa: E731
+            common = ["--sets", *a.sets, "--adversarial", a.adversarial]
+            _sub(["collect", "--export", a.old_export, "--out", p("old.npz"), *common])
+            _sub(["collect", "--export", a.new_export, "--out", p("new.npz"), *common])
+            cmp = ["compare", "--old", p("old.npz"), "--new", p("new.npz"), "--report-dir", w]
+            rerun = cases_needing_rerun(p("old.npz"), p("new.npz"))
+            if rerun:
+                _sub(["collect", "--export", a.new_export, "--out", p("new_fixed.npz"), "--fix-from", p("old.npz"),
+                      "--cases", *rerun, *common])
+                _sub(["collect", "--export", a.old_export, "--out", p("old_fixed.npz"), "--fix-from", p("old.npz"),
+                      "--cases", *rerun, *common])
+                cmp += ["--new-fixed", p("new_fixed.npz"), "--old-fixed", p("old_fixed.npz")]
+            if a.float32:
+                _sub(["collect", "--export", a.new_export, "--out", p("new_t4.npz"), *common], threads=4)
+                _sub(["collect", "--export", a.new_export, "--out", p("new_rev.npz"), "--reverse", *common])
+                cmp += ["--float32", "--new-threads4", p("new_t4.npz"), "--new-reversed", p("new_rev.npz")]
+            if a.v13:
+                _sub(["v13", "--export", a.new_export, "--out", p("v13.json"), "--adversarial", a.adversarial])
+                cmp += ["--v13", p("v13.json")]
+            if a.verdict_mode:
+                cmp += ["--verdict-mode", a.verdict_mode]
+            print(_sub(cmp).strip())
+    except (ClassCheckError, OSError, ValueError, KeyError) as e:
+        print(f"error: {type(e).__name__}: {e}", file=sys.stderr)
+        return 2
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())
