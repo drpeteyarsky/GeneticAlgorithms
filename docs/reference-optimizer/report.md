@@ -96,7 +96,7 @@ The run script writes its reports to `results/reference-ga/` (`run_seed<N>.txt` 
 
 ## 7. Future Work
 
-Future work will use the reference as the baseline for the SSGA comparison.  Before that comparison, Pete may want to decide whether to raise the weight on cycle length or rescale F0 per generation, which would depart from [1] but give the baseline a fairer chance at the cycle-length target, and whether moves 4 to 6 should act on the repaired batch map.
+Future work will use the reference as the baseline for the SSGA comparison.  Pete decided (2026-12-01) that the reference must represent the method of [1] faithfully, so the weights of [1] and the constant F0 are kept even though they make cycle length cheap and leave little selection pressure late in the run (Limitations 1 and 2); these are properties of the benchmark, not defects to be fixed.  Pete also decided that once a genome's batch map is fixed it is not altered, so mutation moves 4 to 6 continue to act on the genome and the repair continues to set the loaded map (Limitation 3).
 
 ## References
 

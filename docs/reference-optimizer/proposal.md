@@ -148,6 +148,9 @@ These estimates exclude the decoding and operator overhead, which the developers
 8. **Minimum once-burned bundles (2026-12-01).**  Every cycle loads at least 12 once-burned bundles, so that Region 2 always holds twice-burned fuel.
 9. **Fixed batch map (2026-12-01).**  The supply rule is applied once per genome against its own equilibrium counts, and the resulting batch map is used in every cycle, as Section 3.3 describes.  The fitness still scores the last cycle only.  The exposure under-relaxation of [3] is kept as an option, off by default, for cases where period doubling is observed during the equilibrium search.
 
+10. **Faithful benchmark (2026-12-01).**  The reference represents the method of [1] faithfully, including its weights and a constant F0, so that it serves as the benchmark for the comparison.
+11. **Batch map not altered (2026-12-01).**  Once a genome's batch map is fixed by the supply rule, it is not altered; mutation moves 4 to 6 act on the genome, not on the repaired map.
+
 ### 5.2 Remaining Items
 
 The crossover and mutation probabilities (0.8 and 0.2) remain assumptions because [1] does not state them.  The comparison with the SSGA (in particular, whether it runs on the same genome, operators, fitness and evaluation budget) is deferred until the reference GA is settled.
