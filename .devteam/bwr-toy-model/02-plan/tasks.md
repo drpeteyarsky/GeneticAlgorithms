@@ -3,16 +3,61 @@ id: PLAN-TASKS-001
 type: task-plan
 author_role: planner
 milestone: M3
-version: 5.1
+version: 5.2
 status: in-review
 owner: team
-inputs: [PLAN-TASKS-001 v5, PLAN-MS-001 v4, team roster (02-plan/team.md), SPEC-TECH-001 v6, F-0189, F-0193, F-0199, D-0011 (assignment text, items 1 to 8; T-M2.3-12 notes)]
+inputs: [PLAN-TASKS-001 v5.1, SPEC-TECH-001 v6.1, PLAN-MS-001 v4 (with the D-0012 section 5 note), F-0204, F-0212, F-0225, D-0012 (assignment text), PLAN-TASKS-001 v5, PLAN-MS-001 v4, team roster (02-plan/team.md), SPEC-TECH-001 v6, F-0189, F-0193, F-0199, D-0011 (assignment text, items 1 to 8; T-M2.3-12 notes)]
 visible_to: [team-lead, liaison, planner, architect, engineer, test-engineer, qa-reviewer, writer, researcher, beta-tester, release-manager]
 ---
 
 # Task plan
 
-## Change summary (version 5.1, dispatch D-0011)
+## Change summary (version 5.2, dispatch D-0012)
+
+I added the D-0012 work to version 5.1. It comes from the Team Lead's ruling on F-0225 (option 1: lean exports, an identity rule and a pre-check before WT-2), the D-0012 assignment text, SPEC-TECH-001 v6.1 and the section 5 note in milestones.md. SPEC-BEH-001 stays at v4. No milestone, acceptance criterion or customer decision changes. What changed, and why:
+
+1. **Why WT-2 moves.** F-0225 found that the D-0009 exports' `_solvers.chebyshev` and `_solvers.lanczos` loops carry a fixed per-step cost that v0 does not have. Timed as built, PL and C1 would look 2 to 4 times slower than v0 for a reason unrelated to the method. The Team Lead ruled that new **lean exports** are built beside the D-0009 ones, which stay unchanged, and that WT-2 stays closed until a **pre-check** passes. A lean export is a copy of a D-0009 export with fast paths in the solve loop: C1 uses v0's loop with warm starts; the row-stop variants keep scalar constants and do mask work only on test steps; C1b uses the same lean loop in float32; C4 uses a tridiagonal eigensolver.
+2. **New tasks (D-0012).** Each has inputs, output, done-when, depends-on and a machine or window mark:
+   - **T-M3.3-35:** build the lean exports and their slot exports (Engineer, M, L);
+   - **T-M3.3-36:** check them under the identity rule (Test Engineer, M, L; H only for a full recheck);
+   - **T-M3.3-37:** QA's review of the lean code and the identity checks (QA Reviewer, S, L);
+   - **T-M3.3-38:** the pre-check (Engineer, S, T), in its own window **WT-PC**, straight before WT-2 in the same timing session. **WT-2 opens only on a passed pre-check;**
+   - **CALC-011 v3.1 (Engineer, L):** I placed it on T-M3.3-32, whose output becomes v3.1. That is my reading, open in F-0239 item 4;
+   - **T-M3.3-39:** SPEC-TECH-001 v6.2 (Architect, S, —);
+   - **T-M2.3-16:** this revision, with my confirmations of F-0204 and F-0212 (done).
+3. **Tasks I added that the list does not name.** Each follows from a text I have, and each is flagged so the Team Lead can drop it:
+   - **T-M3.3-40:** the Team Lead's call if the pre-check fails (contingent, —). The ruling says WT-2 stays closed, but no task said who decides what happens next.
+   - **T-M3-12:** finder confirmations for D-0012 (F-0225, F-0239).
+   - **T-M3-13:** milestones.md v5 (Team Lead). The F-0212 note puts the full revision "at T-M3-2", but T-M3-2 is my task and its output is `tasks.md`. T-M3-2 now depends on T-M3-13.
+   - **T-M2.3-17:** the Team Lead's review of v5.2.
+4. **Changed tasks.**
+   - **T-M3.3-10 (WT-2)** times the lean `c1`, `c1b` and `c4`. It depends on a passed T-M3.3-38, and on T-M3.3-35, T-M3.3-37 and T-M3.3-39.
+   - **T-M3.6-5 (WT-P)** times the lean `pl-cheb-v0` and `pl-c1`, with the lean `c1` as item 2's reference.
+   - **T-M3.3-11, T-M3.6-9 and T-M3.2-14** carry a verdict over where a lean export is bit-identical to its D-0009 export, and use T-M3.3-36's full recheck where it is not (identity rule).
+   - **T-M3.3-32** now outputs CALC-011 v3.1 and is dispatched in D-0012.
+   - **T-M3.3-33** has returned (SPEC-TECH-001 v6.1).
+   - Section 2.1 (timing rule) and section 3 (groups and windows) now carry WT-PC and the D-0012 order.
+5. **Order of this dispatch (section 3, "D-0012 order").** In short: the — tasks start at once; the lean build, its identity checks and QA's review run as light compute before WT-PC; then WT-PC, WT-2 and WT-P run back to back with only — tasks alongside; any full recheck (H) that cannot finish before WT-PC runs after WT-P closes.
+6. **Confirmations.**
+   - **F-0204: closed.** SPEC-TECH-001 v6.1 names CALC-014's speed-up section in the 11.1 scope sentence and in rule 2b. Rule 2b now limits the nearest-R-median search to the same core and takes the R median from CALC-002 (one-thread median, or its per-loading-cost estimate).
+   - **F-0212: closed.** The section 5 note in milestones.md carries all three items: WT-2 no longer waits for Decision 1; Decision 3 is withdrawn, with the five-mode rule; the candidates are C1, C1b and C4. Risk R2 in section 4 still names Decision 3. Option 2 did not ask for that change, so it goes to T-M3-13.
+7. **New finding F-0239** (Team Lead; spec-gap-technical; major). The pre-check's pass rule does not define a "slow" process. It also does not say which statistic the 0.95 and 0.90 limits are read on, or whether lean `c1b`, `c4` and `pl-c1` run in the pre-check. T-M3.3-38 does not start until items 1 and 2 are answered. The finding also records that the D-0012 assignment list was not in my inputs.
+8. **What I could not see.**
+   - The D-0012 assignment list. I planned from the assignment text and the F-0225 ruling.
+   - The contents of spec v6.2. T-M3.3-39 says only what D-0012 must put in it, so far as F-0225 shows.
+   - The D-0012 group letters other than mine (C). Section 3 gives the order by dependency instead.
+   - Whether T-M3.3-30, T-M3.3-31, T-M3.3-9 and T-M3.6-3 have returned. F-0225 cites a D-0011 dry run of the worker, but no status, so I left them as v5.1 had them.
+
+Rules I kept from version 5.1:
+- no repository writes before M4.1;
+- the timing rule, now with WT-PC: one T task per window, no H or L work beside one;
+- independent checking (the Test Engineer checks the lean exports; QA reviews them before the pre-check);
+- a confirmation task for every open team finding;
+- no task depends on an undecided customer option;
+- only T-M3.3-12, T-M3.3-16 and (under its condition) T-M3.6-8 carry a **Waits for** mark.
+
+
+## Change summary (version 5.1, dispatch D-0011), kept for the record
 
 I revised the plan for the Team Lead's notes on v5 (T-M2.3-12, D-0011), the D-0011 rulings in F-0189, F-0193 and F-0199, and SPEC-TECH-001 v6. SPEC-BEH-001 stays at v4. What changed, and why:
 
@@ -370,6 +415,7 @@ Each task has:
    - A heavy-compute (H) group, such as D-0009 group B, never runs while a window such as WT-Q is open.
    - WT-AA (v5) runs alone. The H work dispatched in D-0010 pauses or has not started while it is open.
    - WT-2 and WT-P (v5.1, D-0011) run with only — tasks alongside. Every H or L task that is not finished when WT-2 opens pauses, or does not start, until WT-P closes.
+   - (v5.2, D-0012) WT-PC, the pre-check window, comes straight before WT-2 in the same timing session, with only — tasks alongside. The rule above applies from the moment WT-PC opens. WT-2 opens only on a passed pre-check (F-0225 ruling).
 3. **Model version sequence** (SPEC-TECH-001 v5 5.5, 5.6; the order ruled in F-0147):
    - v0, then 1.0.0, internal. 1.0.0 is built in this order: the package split (M4.10, bit-identical), then the checks (M4.3), then the stamp (including saved GA results), the seam and the diagnostics (M4.4).
    - Optionally, a class N solver change (M4.6) after M4.4. It is 1.1.0 if it lands before the hot worth; otherwise it takes the next `2.0.0-dev.N`.
@@ -481,24 +527,36 @@ Groups run in the order listed. A group starts when the dependencies of its task
 
 WT-AA (v5) was a window of its own before T-M3.3-18, and is not part of that session.
 
+**D-0012 order (v5.2; F-0225 ruling).** WT-PC, WT-2 and WT-P are one timing session, run back to back with no computation between them. I could see only my own group letter (C), so I give the order by dependency:
+1. **At once (—):** T-M2.3-16 (this revision, group C), T-M3.3-39 (spec v6.2), T-M2.3-17 (review of v5.2, after T-M2.3-16), and the Team Lead's answer to F-0239.
+2. **Light compute before WT-PC (GS-lean; L):** T-M3.3-35 (lean exports), then T-M3.3-36's identity part, then T-M3.3-37 (QA review). T-M3.3-32 (CALC-011 v3.1, L) may run alongside them. Tasks in this step may run in parallel with each other and with the GS tasks of v5.1 (T-M3.3-30, T-M3.3-31). None runs while a window is open.
+3. **Heavy compute (H), only if it ends before WT-PC opens:** T-M3.3-36's full recheck of any lean export that is not bit-identical. Otherwise it waits until WT-P closes (G2). WT-PC does not wait for it.
+4. **WT-PC (T):** T-M3.3-38, the pre-check. It opens when steps 2 and F-0239 items 1 and 2 are done, and when T-M3.3-9 and T-M3.6-3 (H, D-0010) have returned, so that the machine is free.
+5. **On a pass, straight on:** WT-2 (T-M3.3-10), then WT-P (T-M3.6-5). **On a fail:** the session stops, nothing else is timed, and the Team Lead decides (T-M3.3-40).
+6. **After WT-P (G2 onward):** as in v5.1, plus any full recheck left from step 3, then T-M3-12.
+
+
 | Group | Kind | Tasks (machine mark) |
 |---|---|---|
 | G0 (done or returned) | as dispatched | T-M2.7-1, T-M2.3-4, T-M2.7-3, T-M2.6-1, T-M2.6-2, T-M2.8-1, T-M2.3-7, T-M2.3-8, T-M2.6-3, T-M2.8-6, T-M2.8-9. From D-0008: T-M3.1-1 to T-M3.1-7, T-M3.2-1 to T-M3.2-4, T-M3.2-8, T-M3.3-1, T-M3.3-2, T-M3.3-17 (WT-C), T-M3.4-1, T-M3.5-1 to T-M3.5-5, T-M2.6-5 (WT-1), T-M2.6-9, T-M2.6-10 (WT-1a). From D-0009 (v5): T-M2.3-9, T-M2.6-11, T-M2.8-4, T-M3.1-9 to T-M3.1-11, T-M3.3-3 to T-M3.3-8, T-M3.3-21 (WT-Q), T-M3.3-22, T-M3.4-2, T-M3.6-2. Done by the Team Lead (v5): T-M2.3-10, T-M2.6-6, T-M2.6-7, T-M2.8-8, T-M3.1-8, T-M3.1-12. From D-0010 (v5.1): T-M2.3-11, T-M2.3-12 (Team Lead), T-M2.3-13, T-M2.8-12, T-M3.1-14, T-M3-7, T-M3.2-12, T-M3.3-18, T-M3.3-20, T-M3.3-23, T-M3.3-25 (WT-AA), T-M3.3-26, T-M3.6-4 |
 | D-0008 (still dispatched) | as D-0008 sets it | —: T-M2.7-2 |
 | D-0009 (dispatched; my inputs do not show them returned) | groups as D-0009 sets them, never inside a window | **Group B (H):** T-M3.2-6, T-M3.2-9, T-M3.4-6. **Group E (—):** T-M3.5-10. **Other.** L: T-M3.5-6 (test reruns). —: T-M2.8-11, T-M3.5-6 (reading), T-M3.5-9 |
 | D-0010 (dispatched; my inputs do not show them returned) | H, never inside a window | T-M3.3-9 (H); T-M3.4-4 (H); T-M3.6-3 (H), after T-M3.3-9 returns. T-M3.3-10 waits for T-M3.3-9 and T-M3.6-3. T-M3.4-4 pauses while WT-2 or WT-P is open |
-| D-0011 group A | no compute | —: T-M2.3-14 (this run) |
+| D-0011 group A | no compute | —: T-M2.3-14 (done) |
+| D-0012 group C | no compute | —: T-M2.3-16 (this run): F-0204 and F-0212 confirmations, this version |
 | G1 | shared, no timing | —: T-M2.3-2, T-M2.3-15, T-M2.4-2, T-M2.4-3, T-M2.7-6, T-M2.8-10, T-M2.8-13, T-M2-4, T-M3.1-13, T-M3.1-15 (reading), T-M3.2-7, T-M3.3-24, T-M3.3-27, T-M3.3-28, T-M3.3-33, T-M3.6-1, T-M3-8, T-M3-11 (rows whose fix is in). L: T-M2.8-5 (CALC-001 relabel; any time before M4.2). H: T-M3.2-10. Its L and H tasks run only outside WT-2 and WT-P |
+| GS-lean (v5.2, D-0012; before WT-PC) | light compute, no timing | L: T-M3.3-35 (lean exports), then T-M3.3-36 (identity checks, L part), then T-M3.3-37 (QA review). T-M3.3-36's H part (full recheck of any export that is not bit-identical) runs here only if it ends before WT-PC opens; otherwise in G2. —: T-M3.3-39 (spec v6.2), T-M2.3-17 |
 | GS (before WT-2; v5.1) | light compute, no timing | L: T-M3.3-30 (worker change), then T-M3.3-31 (QA review); T-M3.3-32 (CALC-011 note, F-0190). All three end before WT-2 opens. If T-M3.3-32 is not finished by then, it pauses until WT-P closes |
-| WT-2 | timing window, one (session start; D-0011) | T-M3.3-10 (T). C1, C1b and C4 interleaved, each with its own v0 series. Alongside it, only — tasks |
+| WT-PC (v5.2, D-0012) | timing window (session start) | T-M3.3-38 (T): the pre-check. Alongside it, only — tasks. Passed: WT-2 opens straight after. Failed: the session stops, and T-M3.3-40 (—) decides |
+| WT-2 | timing window, one (straight after a passed WT-PC; v5.2) | T-M3.3-10 (T). Lean C1, C1b and C4 interleaved, each with its own v0 series. Alongside it, only — tasks |
 | WT-P | timing window (straight after WT-2) | T-M3.6-5 (T). Alongside it, only — tasks |
-| G2 (after WT-P; v5.1) | shared, no timing | H: T-M3.2-11, T-M3.2-13, T-M3.2-14 (CALC-012 v3), T-M3.2-15 (after T-M3.2-14), T-M3.4-4 (dispatched; resumes), T-M3.4-7 (CALC-008 labels). L then H: T-M3-9 (F-0195). —: T-M3-10 (briefing prep), T-M3.4-3, T-M3.4-5, T-M3.3-34 (admission call), T-M3-11 (remaining rows) |
+| G2 (after WT-P; v5.1) | shared, no timing | H (v5.2): T-M3.3-36's full recheck, if it did not end before WT-PC. H: T-M3.2-11, T-M3.2-13, T-M3.2-14 (CALC-012 v3), T-M3.2-15 (after T-M3.2-14), T-M3.4-4 (dispatched; resumes), T-M3.4-7 (CALC-008 labels). L then H: T-M3-9 (F-0195). —: T-M3-10 (briefing prep), T-M3.4-3, T-M3.4-5, T-M3.3-34 (admission call), T-M3-11 (remaining rows), T-M3-12 (D-0012 rows) |
 | G3 | shared, no timing | L: T-M3.3-11, T-M3.6-9 (v5.1: neither waits for Decision 3). —: T-M3.5-7, T-M3.5-8, T-M3-6 |
 | G4 | shared, no timing | L: T-M3.6-7. —: T-M3.3-19, T-M3.3-29, T-M3.6-6, T-M3.3-12 (waits for Decision 1) |
 | WT-3 | timing window | T-M3.3-13 (T; about 44 minutes for the long-run cell, information only (F-0199 option 2), plus about 5 minutes of default-thread runs) |
 | G5 | no compute | T-M3.3-14 (—) |
 | WT-4 | timing window | T-M3.3-15 (T, includes the M3.6 section) |
-| G6 | no compute | T-M3.3-16 (waits for Decision 1), T-M3.6-8 (waits for Decision 2 only if per-loading convergence fails its rule), T-M3.6-V, T-M3.6-10, T-M3-1 to T-M3-3 (—) |
+| G6 | no compute | T-M3.3-16 (waits for Decision 1), T-M3.6-8 (waits for Decision 2 only if per-loading convergence fails its rule), T-M3.6-V, T-M3.6-10, T-M3-1 to T-M3-3, T-M3-13 (milestones.md v5; v5.2) (—) |
 | any | no compute, on Pete's answer | T-M2.8-7 (F-0135), T-M3-4 (Decision 1), T-M3-5 (Decision 2) |
 
 A group's H and L tasks may start before WT-2 opens only if they will finish before it opens. Because the session starts now, I planned them after WT-P.
@@ -666,6 +724,29 @@ M3.5 runs outside windows only (milestones.md: "light compute, not alongside a t
   - the tasks I added beyond the D-0011 list (T-M3.3-33, T-M3.2-15, T-M3.3-34, and the F-0165 and F-0167 rows of T-M3-11) are kept or dropped;
   - my reading of "the first five" in D-0011 item 1 is confirmed or corrected;
   - the tasks that cite inputs I could not read are checked against them: T-M3.3-30, T-M3.3-31, T-M3.3-32, T-M3.2-14, T-M3.4-7, T-M3-9 and T-M3.3-33.
+- Status (v5.2): F-0212 was triaged in D-0012 (option 2). My inputs do not show the approval of v5.1 itself; T-M2.3-17 covers v5.2.
+
+**T-M2.3-16: Revise the task plan to version 5.2; confirm F-0204 and F-0212 (finder) (new; D-0012)**
+- Role: Planner · Size: S · Machine: — · Group: D-0012 group C (after spec v6.1 returned)
+- Inputs: this file v5.1; `01-spec/technical.md` v6.1; `02-plan/milestones.md` (v4, with the D-0012 section 5 note); `findings/F-0204.md`, `F-0212.md`, `F-0225.md`; the D-0012 assignment text. The D-0012 assignment list was not among my inputs.
+- Output: this file (v5.2) with a change summary; my confirmations in F-0204 and F-0212; finding F-0239
+- Depends on: T-M3.3-33 (spec v6.1)
+- Done when:
+  - F-0204 and F-0212 each carry my confirmation or a reopening;
+  - every D-0012 task is in the plan with inputs, output, done-when, depends-on and a machine or window mark;
+  - WT-2 opens only on a passed pre-check, and WT-PC, WT-2 and WT-P run with only — tasks alongside.
+- Status: **done** by this version (F-0204 and F-0212 closed).
+
+**T-M2.3-17: Review and accept the task plan (version 5.2) (new; D-0012)**
+- Role: Team Lead · Size: S · Machine: — · Group: G1
+- Inputs: this file, F-0239
+- Output: a decision on PLAN-TASKS-001 v5.2; triage of F-0239
+- Depends on: T-M2.3-16
+- Done when:
+  - the plan is approved or returned with notes;
+  - F-0239 is triaged; items 1 and 2 before T-M3.3-38 starts;
+  - the tasks I added beyond the D-0012 text (T-M3.3-40, T-M3-12, T-M3-13) are kept or dropped;
+  - my readings of "CALC-011 v3.1" (T-M3.3-32) and "spec v6.2" (T-M3.3-39) are checked against the D-0012 assignment list.
 
 ### M2.4: research and cost profile
 
@@ -1158,7 +1239,8 @@ Note on T-M3.2-3. Spec v4 moves V-14 (b), batch against alone, from CALC-006 to 
   - CALC-003 v2 (lock tolerances);
   - `findings/F-0193.md` (with the Team Lead's ruling), `F-0194.md` and `F-0202.md`. I read only F-0193.
 - Output: `build/calcs/CALC-012-batch-dependence.ipynb` (v3); Resolution in F-0194 and F-0202 (fixed-pending-confirmation)
-- Depends on: T-M3.2-12, T-M3.3-20, T-M3.6-4, T-M3.3-33
+- Depends on: T-M3.2-12, T-M3.3-20, T-M3.6-4, T-M3.3-33; T-M3.3-36 (v5.2)
+- (v5.2, D-0012) CALC-012 v3 stays on the D-0009 exports. For a lean export that T-M3.3-36 found bit-identical, its CALC-012 verdicts carry over (F-0225 identity rule), and the notebook says so. For one that is not, T-M3.3-36's full recheck adds its own CALC-012 v3 section (R2, or R3 for a PL variant).
 - Done when:
   - R2 and R3 use the tolerances that v6.1 6.9 names, and each is still written once and called by every section;
   - every item F-0194 and F-0202 ask for is in the notebook, each named where it is met;
@@ -1433,8 +1515,10 @@ Note on T-M3.2-3. Spec v4 moves V-14 (b), batch against alone, from CALC-006 to 
 **T-M3.3-32: CALC-011 note for F-0190 (new; D-0011)**
 - Role: Engineer · Size: S · Machine: L · Group: GS (before WT-2), or after WT-P closes; never inside a window
 - Inputs: CALC-011 v3; `findings/F-0190.md` (I did not read it) with the Team Lead's ruling on it; SPEC-TECH-001 v6 11.6.1 (7)
-- Output: `build/calcs/CALC-011-timing-calibration.ipynb` (the note F-0190 asks for); Resolution in F-0190 (fixed-pending-confirmation)
+- Output: `build/calcs/CALC-011-timing-calibration.ipynb` **v3.1** (v5.2: the note F-0190 asks for); Resolution in F-0190 (fixed-pending-confirmation)
 - Depends on: T-M3.3-25 (returned); the Team Lead's ruling on F-0190, if the note records it
+- (v5.2, D-0012) D-0012 dispatches CALC-011 v3.1 (Engineer, L). I read it as this task's deliverable, because this is the only planned CALC-011 work that is Engineer and L. I did not see the D-0012 assignment list, so the reading is open in F-0239 item 4. It runs in GS-lean or GS, ends before WT-PC opens, or pauses until WT-P closes. No window waits for it.
+- Status: **dispatched** (D-0012, as CALC-011 v3.1).
 - Done when:
   - the note says what F-0190 asks for. If it adds a computed value, that value comes from a cell run on the stored WT-AA raw times only (2.2, exception), with no new timing;
   - every other recorded output of CALC-011 v3 is unchanged;
@@ -1454,6 +1538,7 @@ Note on T-M3.2-3. Spec v4 moves V-14 (b), batch against alone, from CALC-006 to 
   - v6.1 writes in no answer to Decisions 1 or 2.
 
   The Team Lead did not list this task. I added it because the D-0011 texts say v6.1 carries these three items, and T-M3.4-3, T-M3.3-11, T-M3.6-9, T-M3.3-13 and T-M3.2-14 depend on it. If v6.1 is already dispatched, this task only records it.
+- Status (v5.2): **returned** (SPEC-TECH-001 v6.1). It also answers F-0204 (option 1), which I closed in D-0012. Whether F-0199 is closed is not in my inputs; its row in T-M3-11 stays.
 
 **T-M3.3-34: Admit or not C1 and C1b (Team Lead; new; added in v5.1 from the F-0193 ruling)**
 - Role: Team Lead · Size: S · Machine: — · Group: G2
@@ -1461,6 +1546,78 @@ Note on T-M3.2-3. Spec v4 moves V-14 (b), batch against alone, from CALC-006 to 
 - Output: a decision record on the admission of C1 and of C1b; a note in F-0193
 - Depends on: T-M3.2-14, T-M3.2-15
 - Done when: C1 and C1b are each admitted or not, with the evidence per key. Any excess on a key where v0 already exceeds B-8.2 is recorded as a B-10.7 matter for the customer, to go to Pete only if the pick is C1 or C1b and PL does not remove the excess (F-0193 ruling). No timing waits for this; T-M3.3-12 does.
+
+**T-M3.3-35: Build the lean exports (new; D-0012, F-0225 option 1)**
+- Role: Engineer · Size: M · Machine: L · Group: GS-lean, before WT-PC, never inside a window
+- Inputs: `findings/F-0225.md` (with the Team Lead's ruling); the D-0009 exports `build/prototypes/solver/c1/`, `c1b/`, `c4/`, `pl-cheb-v0/`, `pl-c1/` and their shared `_solvers.py`; `build/prototypes/solver/investigate-F-0225/` (profiles and `micro_step.py`); SPEC-TECH-001 v6.1 11.4, 2.4, 2.5 and 11.1 rule 2c (export slots, equal-length names)
+- Output:
+  - lean exports of C1, C1b, C4, `pl-cheb-v0` and `pl-c1` in `build/prototypes/solver/`, beside the D-0009 exports, each with its tests and a `COMMIT.txt` naming the D-0009 export it derives from;
+  - slot exports of each lean version in `slot-a/` and `slot-b/`, in the layout of T-M3.3-30;
+  - a build note `build/prototypes/solver/build-note-D-0012.md` listing, per export, the fast path used and what was left on the general path.
+- Depends on: T-M3.3-3, T-M3.3-5, T-M3.3-6, T-M3.6-2 (all returned); T-M3.3-30 (slot layout)
+- Done when:
+  - **the D-0009 exports are unchanged** (byte-identical trees before and after);
+  - **C1:** the solve uses v0's loop with warm starts and Python-float g, rho and w;
+  - **row-stop variants (`pl-cheb-v0`, `pl-c1`):** the loop keeps scalar constants, and mask and compaction work happen only on test steps;
+  - **C1b:** the same lean loop in float32, with its float64 polish unchanged;
+  - **C4:** a tridiagonal eigensolver (for example `scipy.linalg.eigh_tridiagonal`) on the same steps as before;
+  - public `power_iteration`, `solve_core` and the importance solve are untouched, as in T-M3.6-2;
+  - outputs are deterministic, and the existing tests pass in each export;
+  - every lean version folder name in the WT-PC, WT-2 and WT-P windows has the same length as the others (v6.1 11.1 rule 2c). A name that cannot meet this is reported to the Team Lead before WT-PC;
+  - nothing is written to the repository.
+
+**T-M3.3-36: Check the lean exports under the identity rule (new; D-0012)**
+- Role: Test Engineer · Size: M · Machine: L for the identity checks; H for a full recheck · Group: GS-lean for the L part; the H part before WT-PC only if it ends before WT-PC opens, otherwise G2. Never inside a window.
+- Inputs: the T-M3.3-35 outputs; the D-0009 exports and their saved outputs in `build/prototypes/solver/outputs/`; the regression cases (7.1) and the stored adversarial set; `class_check.py` (T-M3.3-26); CALC-012 v2 and the batch set; the D-0009 bit-identity selfcheck and determinism digests; `findings/F-0225.md`
+- Output: a CALC-007 section "Lean exports: identity (F-0225)" in `build/calcs/CALC-007-solver-candidates.ipynb`; for an export that is not bit-identical, its saved outputs in `build/prototypes/solver/outputs/<lean name>/` and its class and CALC-012 sections
+- Depends on: T-M3.3-35
+- Done when:
+  - **identity (L):** for each lean export, every output on the regression cases and the adversarial set is compared bit for bit with its D-0009 export's saved outputs, and the section states "bit-identical" or lists the first differing keys and cases;
+  - the D-0009 bit-identity selfcheck, the determinism digests and the existing tests pass on each lean export;
+  - **bit-identical exports:** the section records that their class and CALC-012 verdicts carry over (F-0225 identity rule);
+  - **not bit-identical (H):** the export is checked again in full: the accuracy, robustness and rank runs of T-M3.3-9 (or T-M3.6-3 for a PL variant), `class_check.py` under all five modes, and its CALC-012 v3 section (R2, or R3 for a PL variant). Its results enter T-M3.3-11, T-M3.6-9 and T-M3.2-14 in place of the D-0009 ones;
+  - the notebook done-when of 2.2 holds.
+
+**T-M3.3-37: QA review of the lean exports and their identity checks (new; D-0012)**
+- Role: QA Reviewer · Size: S · Machine: L · Group: GS-lean, after T-M3.3-36's identity part, before WT-PC, never inside a window
+- Inputs: the T-M3.3-35 outputs and build note; the T-M3.3-36 identity section; `findings/F-0225.md`
+- Output: a QA review record of the lean exports
+- Depends on: T-M3.3-35, T-M3.3-36 (identity part)
+- Done when:
+  - QA confirms, from the code, that each fast path is the one the ruling names, and that no row's stopping test reads another row in the row-stop variants;
+  - QA confirms that the D-0009 exports are unchanged, and that each lean slot pair is byte-identical;
+  - QA reruns the identity comparison (L) and gets the same verdict per export;
+  - any gap is a finding. WT-PC does not open while a gap from this review is open, unless the Team Lead rules otherwise.
+
+**T-M3.3-38: The pre-check before WT-2 (new; D-0012, F-0225 ruling)**
+- Role: Engineer · Size: S · Machine: T · Group: **WT-PC**, straight before WT-2 in the same timing session
+- Inputs: the lean slot exports (T-M3.3-35) and v0; `build/prototypes/solver/investigate-F-0225/fresh_timing.py` with the unchanged `timing_worker.Worker`; SPEC-TECH-001 v6.1 11.1 rules 1 and 4 (one BLAS thread; idle machine); `findings/F-0225.md` (ruling) and F-0239 (as the Team Lead answers it)
+- Output: a CALC-007 section "Pre-check before WT-2 (F-0225)" in `build/calcs/CALC-007-solver-candidates.ipynb`, with every raw time kept, and a pass or fail statement
+- Depends on: T-M3.3-35, T-M3.3-36 (identity part), T-M3.3-37; F-0239 items 1 and 2 answered; T-M3.3-9 and T-M3.6-3 returned (so that the machine is free)
+- Done when:
+  - fresh-process runs at 240 / P = 75 and 240 / P = 1, 5 × 5 calls per version, one BLAS thread;
+  - 8 fresh processes per version at 240 / P = 1, to look for the slow mode, each process marked slow or not by the test F-0239 settles;
+  - the versions are at least v0, lean C1 and lean `pl-cheb-v0`, plus any others that the answer to F-0239 item 3 adds;
+  - the section reports t_v0 / t per version and P, read as F-0239 settles, and the count of slow processes per version;
+  - **pass** only if all hold: lean C1 has t_v0 / t ≥ 0.95 at both P; lean `pl-cheb-v0` (PL on v0's method) has t_v0 / t ≥ 0.90 at P = 75; no version other than v0 is slow in 2 or more of its 8 processes, while v0 is slow in at most 1;
+  - the window records its start and end times and load averages, and only — tasks ran while it was open;
+  - on a pass, WT-2 opens straight after. On a fail, nothing else is timed, and the section goes to the Team Lead (T-M3.3-40).
+
+**T-M3.3-39: Write SPEC-TECH-001 v6.2 (new; D-0012)**
+- Role: Architect · Size: S · Machine: — · Group: GS-lean (no compute; any time)
+- Inputs: `01-spec/technical.md` v6.1; `findings/F-0225.md` (ruling); the D-0012 assignment list (not among my inputs)
+- Output: `01-spec/technical.md` v6.2
+- Depends on: none
+- Done when: v6.2 carries what D-0012 assigns to it. From the F-0225 ruling I expect it to name the lean exports as the versions WT-2 and WT-P time, and to state the identity rule and the pre-check. It writes in no answer to Decisions 1 or 2. The Team Lead checks this done-when against the assignment list (T-M2.3-17). T-M3.3-10 depends on it, so that WT-2 is timed under the spec that names what it times.
+
+**T-M3.3-40: Decide after a failed pre-check (Team Lead; contingent; new; added in v5.2)**
+- Role: Team Lead · Size: S · Machine: — · Group: any, after WT-PC
+- Inputs: the T-M3.3-38 section; `findings/F-0225.md`
+- Output: a decision record: for example more engine work and a new pre-check, or another route
+- Depends on: T-M3.3-38
+- Done when: if the pre-check passed, this task closes at once. If it failed, the decision is recorded, and I re-plan WT-2 and WT-P to it. WT-2 does not open before that.
+
+  The Team Lead did not list this task. I added it because the ruling keeps WT-2 closed on a fail but names no next step.
 
 T-M3.3-3 to T-M3.3-7 have **returned** (D-0009; build-note-D-0009, F-0166). Their deliverables stood as below. Their review notes for T-M3.3-4 sit in the build note, and T-M3.3-9 carries them into CALC-007 (F-0166).
 
@@ -1580,6 +1737,11 @@ T-M3.3-3 to T-M3.3-7 have **returned** (D-0009; build-note-D-0009, F-0166). Thei
 **T-M3.3-10: Run the CALC-007 default timing grid (paired) (changed in v5.1)**
 - Role: Engineer · Size: L · Machine: T · Group: **WT-2**, one window (v5.1, D-0011; it starts the M3.3 session)
 - (v5.1) No **Waits for** mark: its start no longer waits for Decision 1 (D-0011 item 2). It runs on the assumption that Pete does not choose "fix now" (option C). If he does, I re-plan M3.3 and M3.6, and this task and T-M3.6-5 are run again (T-M3-4).
+- **(v5.2, D-0012; F-0225 ruling) WT-2 times the lean exports, and opens only on a passed pre-check.**
+  - The candidates timed are the lean `c1`, `c1b` and `c4` of T-M3.3-35, from their slot exports, not the D-0009 exports (which stay unchanged and are not timed in WT-2). v0 is unchanged.
+  - WT-2 opens straight after WT-PC (T-M3.3-38), with no computation between them, and only if the pre-check passed. If it failed, WT-2 stays closed until the Team Lead decides (T-M3.3-40).
+  - Wherever the inputs and done-when below say C1, C1b, C4 or `c1`, `c1b`, `c4`, read the lean exports.
+  - A lean export that was not bit-identical to its D-0009 export may be timed before its full recheck (T-M3.3-36) ends. Its timing counts toward selection only once that recheck has passed.
 - Inputs:
   - the timing worker as changed for F-0186 and F-0187 (T-M3.3-30), with QA's review (T-M3.3-31);
   - the slot exports of v0, `c1`, `c1b` and `c4` (T-M3.3-30);
@@ -1587,7 +1749,7 @@ T-M3.3-3 to T-M3.3-7 have **returned** (D-0009; build-note-D-0009, F-0166). Thei
   - `findings/F-0193.md` (the candidate set);
   - the D-0010 notes section 3 (the timing session).
 - Output: `build/calcs/CALC-007-solver-candidates.ipynb` (timing sections, items 1 to 4)
-- Depends on: T-M3.3-9, T-M3.6-3 (so the machine is free), T-M3.3-18, T-M3.3-30, T-M3.3-31, T-M3.6-4. (v5.1: T-M3-4 dropped.)
+- Depends on: T-M3.3-9, T-M3.6-3 (so the machine is free), T-M3.3-18, T-M3.3-30, T-M3.3-31, T-M3.6-4. (v5.1: T-M3-4 dropped.) (v5.2) T-M3.3-38 passed (or T-M3.3-40 rules that WT-2 opens), T-M3.3-35, T-M3.3-37, T-M3.3-39.
 - Done when:
   - **Candidates (v5.1, F-0193 ruling).** WT-2 times C1, C1b and C4. C1a and C1a+C1b are not timed: they are not admissible.
   - **One window (v5.1, v6 11.1 rule 2c).** All three candidates run in WT-2. Their series are interleaved: series 1 of each candidate, then series 2 of each, and so on. The candidates run in the same order in every configuration. Each candidate's series runs against its own fresh v0 worker, so each candidate has its own v0 series in the window.
@@ -1614,7 +1776,8 @@ T-M3.3-3 to T-M3.3-7 have **returned** (D-0009; build-note-D-0009, F-0166). Thei
 - (v5.1) No **Waits for** mark: Decision 3 is withdrawn (D-0011).
 - Inputs: the saved outputs from T-M3.3-9; the revised `class_check.py` (T-M3.3-26) with its five modes; the final 7.5 limits (T-M3.4-3) and the five-mode rule of SPEC-TECH-001 v6.1 7.5 (T-M3.3-33)
 - Output: the CALC-007 accuracy section (updated)
-- Depends on: T-M3.3-9, T-M3.3-26 (v5), T-M3.4-5, T-M3.3-33 (v5.1)
+- Depends on: T-M3.3-9, T-M3.3-26 (v5), T-M3.4-5, T-M3.3-33 (v5.1); T-M3.3-36 (v5.2)
+- (v5.2, D-0012) The verdicts apply to the lean exports that WT-2 times. Where T-M3.3-36 found a lean export bit-identical to its D-0009 export, the verdict on the D-0009 saved outputs carries over (F-0225 identity rule). Where it did not, the verdict is given on the lean export's own saved outputs from T-M3.3-36's full recheck.
 - Done when:
   - for C1, C1b and C4, the revised `class_check.py` gives the class S verdict under each of the five modes, on the saved outputs, with the confirmed limits. No solve is rerun;
   - a class S verdict is recorded as final only where all five modes give it (v6.1 7.5);
@@ -1733,7 +1896,8 @@ Per-loading convergence ("PL") is the per-row stopping of SPEC-TECH-001 v4 2.5, 
 - (v5.1) No **Waits for** mark: Decision 3 is withdrawn (D-0011).
 - Inputs: the T-M3.6-3 outputs; the revised `class_check.py` (T-M3.3-26) with its five modes; the final 7.5 limits (T-M3.4-3) and the five-mode rule of SPEC-TECH-001 v6.1 7.5 (T-M3.3-33)
 - Output: the CALC-007 M3.6 section (updated)
-- Depends on: T-M3.6-3, T-M3.3-26 (v5), T-M3.4-5, T-M3.3-33 (v5.1)
+- Depends on: T-M3.6-3, T-M3.3-26 (v5), T-M3.4-5, T-M3.3-33 (v5.1); T-M3.3-36 (v5.2)
+- (v5.2, D-0012) As in T-M3.3-11: for lean `pl-cheb-v0` and lean `pl-c1`, the verdict carries over where T-M3.3-36 found them bit-identical to their D-0009 exports, and is given on their own saved outputs where it did not.
 - Done when:
   - for `pl-cheb-v0` and `pl-c1` (and C4, its own PL variant), the revised `class_check.py` gives the class S verdict under each of the five modes, on the saved outputs, with the confirmed limits. No solve is rerun;
   - a class S verdict is recorded as final only where all five modes give it (v6.1 7.5);
@@ -1744,7 +1908,8 @@ Per-loading convergence ("PL") is the per-row stopping of SPEC-TECH-001 v4 2.5, 
 - Role: Engineer · Size: S · Machine: T · Group: **WT-P** (straight after WT-2)
 - Inputs: the timing worker as changed for F-0186 and F-0187 (T-M3.3-30, reviewed in T-M3.3-31); the slot exports of `pl-cheb-v0`, v0, `pl-c1` and `c1` (T-M3.3-30); SPEC-TECH-001 v6: 11.1 rules 2b and 2c (the k × n_s table, export slots, the window rule), 11.6.1 (including (10) and (12)), and 11.7 (item 2 takes the headline values, 4 × 65); `findings/F-0193.md`
 - Output: the CALC-007 section "M3.6: per-loading convergence cost (11.7)" (F-0148, confirmed)
-- Depends on: T-M3.3-10, T-M3.6-2, T-M3.3-31 (v5.1)
+- (v5.2, D-0012; F-0225 ruling) The PL versions timed are the lean `pl-cheb-v0` and lean `pl-c1` of T-M3.3-35, and item 2's reference is the lean `c1`, each from its slot exports. v0 is unchanged. Wherever this task names `pl-cheb-v0`, `pl-c1` or `c1`, read the lean exports. A lean export not bit-identical to its D-0009 export counts toward adoption only once its full recheck (T-M3.3-36) has passed.
+- Depends on: T-M3.3-10, T-M3.6-2, T-M3.3-31 (v5.1); T-M3.3-35, T-M3.3-38 (v5.2)
 - Done when:
   - WT-P opens straight after WT-2 closes, with no other computation between them;
   - the judged series of 11.7 item 1 is timed: `pl-cheb-v0` against v0 at the headline, paired, 4 × 65;
@@ -1905,7 +2070,7 @@ All M3.5 tasks are light compute or none, and none runs inside a timing window. 
 - Role: Planner · Size: M · Machine: — · Group: G6
 - Inputs: the M3 gate proposal, this file, any component specs that exist
 - Output: the next version of `02-plan/tasks.md` (v6 or later), with a change summary at the top
-- Depends on: T-M3-1
+- Depends on: T-M3-1; T-M3-13 (v5.2)
 - Done when:
   - every M4 task has full detail;
   - only the chosen path is left (M4.6 class N, class S or skipped; M4.11 or option C);
@@ -2013,6 +2178,29 @@ All M3.5 tasks are light compute or none, and none runs inside a timing window. 
 | F-0167 (added in v5.1) | v6 6.4 V-13: the reference's cap; spec v6 says the Test Engineer reruns V-13 and confirms. If CALC-006 v2 (T-M3.2-10) runs V-13 with the cap, that run serves; otherwise a V-13 rerun (H, outside any window) | Test Engineer | T-M3.2-10 |
 
   The F-0165 and F-0167 rows are not in the D-0011 list. I added them because spec v6 fixed both, and v5 had no confirmation task for either (rule 2.1 item 6).
+
+**T-M3-12: Finder confirmations of the D-0012 work (new; added in v5.2)**
+- Role: the finder of each finding (below) · Size: S each · Machine: — · Group: G2
+- Output: status in each finding (closed, or reopened with a reason)
+- Done when: every row below is closed by its finder or reopened with a reason.
+
+| Finding | What the finder confirms | Finder | Depends on |
+|---|---|---|---|
+| F-0204 | v6.1 11.1 scope sentence and rule 2b | Planner | done in v5.2 (closed) |
+| F-0212 | the section 5 note in milestones.md | Planner | done in v5.2 (closed) |
+| F-0225 | the lean exports, the identity checks and the pre-check result | Engineer | T-M3.3-36, T-M3.3-38 |
+| F-0239 | the Team Lead's answer, as written into T-M3.3-38 (and v6.2 if it carries it) | Planner | the answer; T-M3.3-39 if used |
+
+  The D-0012 text does not list this task. I added it under rule 2.1 item 6.
+
+**T-M3-13: Revise milestones.md to version 5 (new; added in v5.2 from the F-0212 note)**
+- Role: Team Lead · Size: S · Machine: — · Group: G6
+- Inputs: `02-plan/milestones.md` v4 with its D-0012 note; `findings/F-0212.md`; the M3 gate proposal (T-M3-1)
+- Output: `02-plan/milestones.md` v5
+- Depends on: T-M3-1
+- Done when: section 5 drops the WT-2 start from the Decision 1 row and marks Decision 3 withdrawn, with the v6.1 7.5 rule; the M3.3, M3.4 and M3.6 status entries follow D-0011 and D-0012; risk R2 no longer says "with Pete as Decision 3"; the M3.3 criteria name the admissible candidates (C1, C1b, C4) on the lean exports.
+
+  The note in milestones.md puts this revision "at T-M3-2", which is my task and writes `tasks.md`. The Team Lead may fold this task into T-M3-2 instead.
 
 ## 6. M4: build, verify and document (lighter detail; refined at T-M3-2)
 
@@ -2328,7 +2516,10 @@ This block runs only if T-M3.6-8 adopts per-loading convergence. It lands after 
 | F-0147, F-0148, F-0149 | **closed** in this version (my confirmations in each file) | Planner | done by T-M2.3-9 |
 | F-0179 | **closed** (answered in spec v6) | Planner | T-M2.3-13 (done) |
 | F-0189 | **closed** in v5.1 (my confirmation in the finding) | Planner | T-M2.3-14 (done) |
-| F-0212 | open (this plan, v5.1) | Planner | after the Team Lead's triage (T-M2.3-15) |
+| F-0212 | **closed** in v5.2 (my confirmation in the finding; the R2 residual goes to T-M3-13) | Planner | T-M2.3-16 (done) |
+| F-0204 | **closed** in v5.2 (answered in spec v6.1; my confirmation in the finding) | Planner | T-M2.3-16 (done) |
+| F-0225 | in progress; ruled option 1 (D-0012): lean exports, identity rule, pre-check | Engineer | T-M3-12, after T-M3.3-38 |
+| F-0239 | open (this plan, v5.2) | Planner | T-M3-12, after the Team Lead answers it |
 | F-0021, F-0022, F-0023, F-0080 (customer) | **closed** (T-M2.8-6) | Architect | done |
 | F-0125, F-0126 (customer) | decided (#13) | Team Lead | T-M2-4 |
 | F-0142, F-0143 (customer) | escalated; Decision 1 with Pete | Test Engineer | after T-M3-4 |
@@ -2360,6 +2551,11 @@ I did not read F-0150, F-0152, F-0155, F-0156, F-0158, F-0160, F-0161, F-0163 or
 | T-M7-3 | Tell the GA developers about the final version | — | — | **superseded**: the one notice is T-M4.12-13, before the pull request | — | — |
 
 ## 9. Findings I raised
+
+### In version 5.2
+
+- **F-0239** (Team Lead; spec-gap-technical; major). The pre-check's pass rule (F-0225 ruling) does not define a "slow" process, does not say which statistic the two ratio limits are read on, and does not list every version that runs in the pre-check. The D-0012 assignment list was not in my inputs, so I planned CALC-011 v3.1 and spec v6.2 from their names. T-M3.3-38 waits for items 1 and 2.
+- **F-0204** and **F-0212** are closed: my confirmations are in the findings.
 
 ### In version 5.1
 

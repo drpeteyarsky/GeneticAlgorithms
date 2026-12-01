@@ -1,12 +1,16 @@
-"""Tests of ``class_check.py`` (T-M3.3-8): it must flag what SPEC-TECH-001 v5 7.5 says it must.
+"""Tests of ``class_check.py`` (T-M3.3-8): it must flag what SPEC-TECH-001 v6.1 7.5 says it must.
 
 Frontmatter (C0)
     id: TEST-M3.3-CLASS-CHECK · type: test-plan (test code) · author_role: test-engineer · milestone: M3
-    version: 2 · status: in-review · owner: team
-    inputs: [SPEC-TECH-001 v5.1 (6.4 V-13, 7.4, 7.5), PLAN-TASKS-001 v4 (T-M3.3-8), F-0152, F-0153, F-0167,
-             F-0168, F-0175, D-0009, D-0010 (revised Decision 3)]
+    version: 3 · status: in-review · owner: team
+    inputs: [SPEC-TECH-001 v6.1 (6.4 V-13, 7.4, 7.5), PLAN-TASKS-001 v4 (T-M3.3-8), F-0152, F-0153, F-0167,
+             F-0168, F-0175, F-0192, F-0195, D-0009, D-0010, D-0011, D-0012]
     change note (v2, D-0010): every verdict check covers modes A2 and C2; new tests for the
         sensitive-loading rule, the converged reference, an ARO k-eff step flip and the check command.
+    change note (v3, D-0012): F-0195 regression tests (seam cap flags and iterations read from
+        ``_last_solve_info`` by the tracer and by the V-13 solve; never a stale flag; a seam that sets
+        none is not observable; a real seam export end to end). F-0192: the final verdict needs all
+        five modes (7.5 v6.1); the rerun floor is reported for every rerun mode.
     visible_to: [team-lead, architect, test-engineer, engineer, qa-reviewer]
 
 Traceability (test -> spec item; every test is automatic)
@@ -37,11 +41,19 @@ Traceability (test -> spec item; every test is automatic)
     test_unconverged_search_fails_both_classes              7.5 both classes (rod search converges)
     test_rank_flag_for_class_s                              7.5 rank agreement
     test_report_files_written                               T-M3.3-8 output (report)
+    test_seam_cap_flags_are_read                            7.5 both classes (no cap hit); F-0195
+    test_seam_flags_attributed_to_search_rows               7.5 both classes; F-0195 (per-loading counts)
+    test_seam_without_flags_is_not_observable_never_stale   7.5 both classes (no silent pass); F-0195
+    test_v13_seam_solve_reports_cap_flag                    6.4 V-13 "no cap hits"; F-0195
+    test_seam_export_cap_hits_observable_end_to_end         7.5 both classes; F-0195 (real seam export)
+    test_final_verdict_needs_all_five_modes                 7.5 v6.1 (final only when all five agree); F-0192
+    test_rerun_floor_reported_for_every_rerun_mode          7.5 v6.1 fixed-rod rerun, rerun floor; F-0192
     ======================================================  ===============================================
 
 How to run
     From ``build/prototypes/solver/``: ``PYTHONDONTWRITEBYTECODE=1 python3 -m pytest -q -p no:cacheprovider
     test_class_check.py`` (about two minutes on one core). ``BWR_V0_EXPORT`` overrides the v0 export (default ``../v0``).
+    ``BWR_SEAM_EXPORT`` names a seam export for the F-0195 end-to-end test (default ``L1``; skipped if absent).
 
 Assumptions
     Only the v0 export is available, so the "candidates" here are v0 with a planted change: either a
@@ -114,7 +126,8 @@ def test_identity_is_class_n(old, sens):
     assert rep["modeA"]["listed"] == [] and rep["not_admissible_reasons"] == [] and rep["incomplete"] == []
     assert rep["modeA2"]["sensitive"] == [] and rep["modeA2"]["incomplete"] == []
     assert all(e["identical"] for e in rep["counts_and_costs"])
-    assert "none chosen" in rep["headline"]["verdict"]
+    assert rep["final"] == dict(final=True, verdict="N", by_mode=ALL5("N"))
+    assert rep["headline"]["verdict"] == "N"
     # Without the sensitive file, A2 says it is incomplete instead of passing silently.
     assert "incomplete" in cc.report(old, old)["verdicts"]["A2"]
 
@@ -547,7 +560,142 @@ def test_rank_flag_for_class_s(old, sens):
     assert cc.report(old, old)["rank_flags"] == {m: [] for m in cc.MODES}
 
 
-def test_report_files_written(old, tmp_path):
-    """The report is written as JSON and Markdown."""
-    jp, mp = cc.write_report(cc.report(old, old), str(tmp_path))
-    assert os.path.getsize(jp) > 0 and "Verdict under each rodded-output option" in open(mp, encoding="utf-8").read()
+def test_report_files_written(old, sens, tmp_path):
+    """The report is written as JSON and Markdown, with the final verdict first."""
+    jp, mp = cc.write_report(cc.report(old, old, sens=sens), str(tmp_path))
+    md = open(mp, encoding="utf-8").read()
+    assert os.path.getsize(jp) > 0 and "Verdict under each mode of the rodded-output rule" in md
+    assert "Final verdict (7.5 v6.1, all five modes): N" in md
+
+
+# --- F-0195: cap hits of seam solves come from the method's own flags --------------------------------
+
+class _SeamStub:
+    """A minimal model with the solver seam: ``_solve`` sets ``_last_solve_info`` from a script.
+
+    Args:
+        script: list, one entry per solve: (capped list, iterations list), or None for a solve that
+            sets no flags (as the ``cheb-v0`` method does).
+    """
+
+    n_pos = 4
+
+    def __init__(self, script):
+        """See the class docstring."""
+        self.script = list(script)
+
+    def critical_search(self, *a, **k):
+        """Not used by these tests (the tracer wraps it)."""
+        raise AssertionError("not called")
+
+    def _solve(self, which, kin, phi0=None, tol=1e-6):
+        """Return flat results and set the scripted flags (or leave ``_last_solve_info`` alone)."""
+        step = self.script.pop(0)
+        if step is not None:
+            self._last_solve_info = dict(capped=np.array(step[0], bool), iterations=np.array(step[1], np.int64))
+        n = np.atleast_2d(kin).shape[0]
+        return np.ones(n), np.ones((n, self.n_pos))
+
+
+def test_seam_cap_flags_are_read(bt):
+    """A full-batch seam solve's per-row cap flags and iterations reach ``cap_hits`` and ``row_iterations``."""
+    m = _SeamStub([([True, False, True], [5000, 12, 5000]), ([False, False, True], [3, 4, 5000])])
+    tr = cc.Tracer(bt, m, n_rows=3)
+    with tr:
+        m._solve("hot", np.ones((3, 4)))
+        m._solve("cold", np.ones((3, 4)))
+    assert tr.cap_hits.tolist() == [1, 0, 2] and tr.row_iterations.tolist() == [5003, 16, 10000]
+    assert tr.max_iterations == 5000 and tr.seam_solves == 2 and tr.seam_row_solves == 6
+    assert tr.seam_unobserved == 0 and tr.cap_unattributed == 0
+    assert "_solve" not in m.__dict__                         # restored
+
+
+def test_seam_flags_attributed_to_search_rows(bt):
+    """A search solve of a subset of loadings charges its flags to those loadings (the search's ``rows``)."""
+    m = _SeamStub([([True], [5000]), ([False, True], [7, 9])])
+    tr = cc.Tracer(bt, m, n_rows=5)
+
+    def critical_search(rows):          # the tracer finds the loadings in a caller frame of this name
+        return m._solve("hot", np.ones((len(rows), 4)))
+    with tr:
+        tr._steps = np.zeros(5, int)    # as inside Tracer._critical_search
+        critical_search(np.array([3]))
+        tr._steps = None
+        m._solve("hot", np.ones((2, 4)))    # 2 rows of 5, outside a search: not attributable
+    assert tr.cap_hits.tolist() == [0, 0, 0, 1, 0] and tr.row_iterations.tolist() == [0, 0, 0, 5000, 0]
+    assert tr.cap_unattributed == 1 and tr.iter_unattributed == 16
+
+
+def test_seam_without_flags_is_not_observable_never_stale(bt):
+    """A seam solve that sets no flags makes caps not observable; a flag from an earlier solve is never reused."""
+    m = _SeamStub([([True, True], [5000, 5000]), None])
+    tr = cc.Tracer(bt, m, n_rows=2)
+    with tr:
+        m._solve("hot", np.ones((2, 4)))
+        m._solve("hot", np.ones((2, 4)))                     # leaves no flags: the capped ones must not be read again
+    assert tr.seam_unobserved == 1 and tr.cap_hits is None and tr.row_iterations is None and tr.max_iterations is None
+    assert tr._cap_hits.tolist() == [1, 1]                   # only the first solve was counted
+
+
+def test_v13_seam_solve_reports_cap_flag(bt):
+    """``default_ga_solve`` returns the seam method's own cap flag (F-0195), None when it sets none."""
+    m = _SeamStub([([True], [5000]), ([False], [10]), None])
+    solve = cc.default_ga_solve(bt, m)
+    assert solve("hot", np.ones((1, 4)))[2] is True
+    assert solve("hot", np.ones((1, 4)))[2] is False
+    assert solve("cold", np.ones((1, 4)))[2] is None
+
+
+SEAM = os.path.abspath(os.environ.get("BWR_SEAM_EXPORT", os.path.join(HERE, "L1")))
+
+
+@pytest.mark.skipif(not os.path.isfile(os.path.join(SEAM, "ssga", "bwr_toy.py")), reason="no seam export")
+def test_seam_export_cap_hits_observable_end_to_end(tmp_path, old):
+    """``collect`` on a real seam export records cap hits and iterations from the seam flags (no 'not observable').
+
+    The seam export runs in its own process (each export defines ``ssga``). Every seam solve must set
+    its flags; the report then has no case whose cap hits are not observable.
+    """
+    out = str(tmp_path / "seam.npz")
+    env = dict(os.environ, PYTHONDONTWRITEBYTECODE="1")
+    p = subprocess.run([sys.executable, os.path.join(HERE, "class_check.py"), "collect", "--export", SEAM, "--out", out,
+                        "--sets", "regression", "--cases", CASE], env=env, capture_output=True, text=True, timeout=600)
+    assert p.returncode == 0, p.stderr
+    a, meta = cc.load_run(out)
+    info = meta["cases"][CASE]
+    assert info["has_seam"] and info["cap_source"].startswith("seam flags")
+    assert info["seam_solves"] > 0 and info["seam_unobserved_solves"] == 0 and info["max_iterations"] > 0
+    assert a[f"trace/{CASE}/cap_hits"].shape == (info["n_loadings"],)
+    assert a[f"trace/{CASE}/row_iterations"].min() > 0
+    rep = cc.report(old, (a, meta))
+    assert rep["conditions"]["cap_unknown"] == [] and not any("not observable" in s for s in rep["incomplete"])
+    assert not os.path.exists(os.path.join(SEAM, "ssga", "__pycache__"))
+
+
+# --- F-0192: the five modes as 7.5 v6.1 defines them ------------------------------------------------
+
+def test_final_verdict_needs_all_five_modes(step_change, sens):
+    """A class S verdict is final only when all five modes give it (7.5 v6.1); otherwise it says it depends on the mode."""
+    s = step_change
+    rep = cc.report(s["old"], s["new"], s["new_fixed"], s["old_fixed"], sens=sens)
+    assert rep["final"]["final"] is False and "depends on the mode" in rep["final"]["verdict"]
+    assert "outside under B" in rep["final"]["verdict"] and "Pete" in rep["final"]["verdict"]
+    assert rep["headline"]["verdict"] == rep["final"]["verdict"]
+    assert cc.final_verdict(ALL5("S")) == dict(final=True, verdict="S", by_mode=ALL5("S"))
+    inc = dict(ALL5("S"), A2="S (incomplete: sensitive loadings not determined (no sensitive file))")
+    assert cc.final_verdict(inc)["final"] is False and "incomplete" in cc.final_verdict(inc)["verdict"]
+    assert cc.final_verdict(dict(ALL5("S"), A2="invalid (cap)"))["final"] is False
+
+
+def test_rerun_floor_reported_for_every_rerun_mode(step_change, sens, tmp_path):
+    """The device check (rerun floor) is reported beside A, A2 and C2, and covers keff and L_efpd too."""
+    s = step_change
+    rep = cc.report(s["old"], s["new"], s["new_fixed"], s["old_fixed"], sens=sens)
+    (dev,) = rep["modeA"]["device_check"]
+    assert sorted(dev["used_by"]) == ["A", "A2", "C2"]
+    assert set(dev["largest_fraction_of_limit"]) == set(cc.FLOOR_KEYS)
+    _, mp = cc.write_report(rep, str(tmp_path))
+    assert "Rerun floor (device check)" in open(mp, encoding="utf-8").read()
+    # Without the replaced version's rerun the floor is said to be missing, not left out.
+    (dev2,) = cc.report(s["old"], s["new"], s["new_fixed"], sens=sens)["modeA"]["device_check"]
+    assert dev2["largest_fraction_of_limit"] is None and "no rerun" in dev2["note"]

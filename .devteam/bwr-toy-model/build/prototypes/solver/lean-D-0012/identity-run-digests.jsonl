@@ -1,0 +1,10 @@
+{"export": ".../c1", "solver": "c1", "arrays": 2402, "sha256": "d8866cc6190935db60616a2cb939a22a716d095b24e4e01f1495e53251f67229"}
+{"export": ".../L1", "solver": "c1", "arrays": 2402, "sha256": "d8866cc6190935db60616a2cb939a22a716d095b24e4e01f1495e53251f67229"}
+{"export": ".../c1b", "solver": "c1b", "arrays": 2415, "sha256": "8beb3b84ccf701643fe318e21d15907c07d23a817c09baec6b340d62ed94a56b"}
+{"export": ".../Lb", "solver": "c1b", "arrays": 2415, "sha256": "8beb3b84ccf701643fe318e21d15907c07d23a817c09baec6b340d62ed94a56b"}
+{"export": ".../pl-cheb-v0", "solver": "cheb-v0-rowstop", "arrays": 2402, "sha256": "c22a00b31a399ac328aad518ecc9adba70f2905c9862f76684f8885e1724fa6a"}
+{"export": ".../Lv", "solver": "cheb-v0-rowstop", "arrays": 2402, "sha256": "c22a00b31a399ac328aad518ecc9adba70f2905c9862f76684f8885e1724fa6a"}
+{"export": ".../pl-c1", "solver": "c1-rowstop", "arrays": 2402, "sha256": "d9c1c5a78f1a916684e1d8cd4618f93b0dd2f1b5fe7b6070840a06fcea91be8f"}
+{"export": ".../Lp", "solver": "c1-rowstop", "arrays": 2402, "sha256": "d9c1c5a78f1a916684e1d8cd4618f93b0dd2f1b5fe7b6070840a06fcea91be8f"}
+{"export": ".../c4", "solver": "c4", "arrays": 2415, "sha256": "3dcd152319c607725e0458f1320195f194535df0198ef4ad04b017416f857470"}
+{"export": ".../L4", "solver": "c4", "arrays": 2415, "sha256": "1c120974af24a9763b04032b88e4a254d043bfd93f2a64b7cd3db7c5e995e8b4"}

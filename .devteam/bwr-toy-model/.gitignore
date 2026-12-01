@@ -26,3 +26,8 @@ build/prototypes/solver/outputs/**/*.npz
 build/prototypes/solver/outputs/**/*.pkl
 build/prototypes/solver/slot-a/
 build/prototypes/solver/slot-b/
+build/prototypes/solver/L1/
+build/prototypes/solver/Lb/
+build/prototypes/solver/L4/
+build/prototypes/solver/Lv/
+build/prototypes/solver/Lp/
