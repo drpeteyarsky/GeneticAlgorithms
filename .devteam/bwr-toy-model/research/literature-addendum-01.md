@@ -1,0 +1,710 @@
+---
+id: RES-LIT-002
+type: literature-review
+author_role: researcher
+milestone: M2.4
+version: 1
+status: draft
+owner: team
+inputs: [BRIEF-001 (v2), RES-LIT-001 (v2), RES-BEN-001, CALC-001, D-0004, F-0001, F-0004, F-0005, F-0006, F-0007, F-0008, F-0009, F-0010, F-0011, F-0012]
+visible_to: [team-lead, liaison, architect, researcher, writer, test-engineer, qa-reviewer]
+---
+
+# Literature addendum 01: solve method, hot blade worth, CPR-equivalent bundle power
+
+This addendum answers the three targeted questions of dispatch D-0004 for brief v2: the fastest coarse-mesh solve for population evaluation (Part 1, AC-9, decisions #4 and #8), a literature-consistent hot blade worth at about 45% void (Part 2, AC-11, decision #3), and a CPR-limited equivalent bundle power (Part 3, AC-13, decision #5). References R1 to R34 are in `research/literature-review.md` (RES-LIT-001, now version 2). New references start at R35 (section 6). I did not see the code; the facts about the solver come from the Team Lead's assignment text.
+
+Evidence grades follow RES-LIT-001: **strong** (several independent sources), **moderate** (one good source), **weak** (indirect or dated). Where a number is my own calculation, I say "my estimate" and the script is in Appendix A or B. Finding F-0040 asks for those scripts to go into a calculation notebook, as F-0004 did for the benchmarks.
+
+## 0. Research questions and search log
+
+**Questions.**
+- **Q1.** For a one-group, 2D, one-node-per-assembly core with n = 60 to 191 nodes, where the loss operator A is the same for every loading and only the diagonal fission term changes, which eigenvalue method gives the fastest solve for a batch of P loadings, at what accuracy, and does it keep the shared operator?
+- **Q2.** How accurate is one node per assembly in finite differences, and how much do nodal methods, CMFD, or a finer mesh change k-eff and node-average power?
+- **Q3.** What hot blade worth (delta-k on k-inf) do published lattice calculations give at about 45% void, and how does it map to the model's worth per fully inserted blade?
+- **Q4.** What are typical OLMCPR, MFLCPR at full power, and peak and average bundle powers for modern BWR fuel, and what CPR-limited equivalent peak bundle power follows?
+
+**Search log.** All searches were made on 2026-12-01 with the general web search tool (standard or extended mode) and direct fetches of the pages found. Direct `curl` downloads of PDFs from dspace.mit.edu were refused by the network proxy, so I read documents through a text-extraction fetch, which returns about the first 100,000 characters.
+
+| # | Where | Query |
+|---|---|---|
+| S17 | Web | `Borresen 1971 simplified coarse-mesh three-dimensional diffusion scheme gross power distribution boiling water reactor Nuclear Science and Engineering` |
+| S18 | Web | `Lawrence "Progress in nodal methods for the solution of the neutron diffusion and transport equations" Progress in Nuclear Energy 1986 accuracy eigenvalue assembly power` |
+| S19 | Web | `Warsa Wareing Morel Krylov subspace iterations deterministic k-eigenvalue calculations Arnoldi Nuclear Science and Engineering 2004` |
+| S20 | Web | `Gill Azmy Newton's method k-eigenvalue neutron diffusion theory comparison power iteration Chebyshev Wielandt Nuclear Science and Engineering 2011` |
+| S21 | Web | `comparison eigenvalue solvers neutron diffusion Krylov-Schur SLEPc power iteration Wielandt Chebyshev Verdú Ginestar Hernández Vidal` |
+| S22 | Web | `IAEA 2D benchmark finite difference coarse mesh error eigenvalue pcm assembly power error nodal expansion method analytic nodal method comparison table one node per assembly` |
+| S23 | Web | `Smith "analytic nodal method" 1979 thesis MIT two-group multidimensional static transient neutron diffusion IAEA benchmark accuracy` |
+| S24 | Web (extended) | `"finite difference" "nodal expansion method" IAEA 2D PWR benchmark mesh size 20 cm eigenvalue error pcm maximum assembly power error percent Nuclear Engineering and Technology` |
+| S25 | Web (extended) | `coarse mesh finite difference error IAEA benchmark "one mesh per assembly" OR "20 cm mesh" eigenvalue error assembly power error percent ...` |
+| S26 | Web | `PARCS theory manual CMFD nonlinear analytic nodal method two-node problem update frequency computing time ratio finite difference` |
+| S27 | Web | `Wielandt shift outer iterations reduced CMFD eigenvalue diffusion number of outer iterations power iteration comparison table pcm nuclear` |
+| S28 | Web | `Knyazev 2001 "Toward the optimal preconditioned eigensolver: ..." SIAM Journal on Scientific Computing 23 517` |
+| S29 | Web (extended) | `BWR lattice control rod worth versus burnup exposure gadolinia depletion "control rod worth" decreases increases with exposure CASMO ...` |
+| S30 | Web | `NEDC-33173P safety evaluation peak bundle power MWt hot bundle power-to-flow ratio extended power uprate GE14` |
+| S31 | Web | `"MFLCPR" typical value full power BWR core monitoring 0.9 operating limit MCPR 1.4 GNF2 cycle` |
+| S32 | Web (extended) | `"peak bundle power" MWt BWR extended power uprate ...`; `"hot bundle" power "MWt" BWR radial peaking ...`; `BWR "peak bundle power" OR "maximum bundle power" "MWt" MELLLA+ OR "power uprate" ...` |
+| S33 | Web | `Finnemann Bennewitz Wagner 1977 "Interface current techniques for multidimensional reactor calculations" Atomkernenergie` |
+| S34 | Web, OpenAlex API | Bibliographic look-ups: Space-Dependent Wielandt Shifts (Yee et al.); LOBPCG (Knyazev); R6 and R7 authors (see RES-LIT-001 v2) |
+
+**Terms used below.**
+- *Power iteration*: repeat phi <- A^-1 F phi and rescale; it converges to the fundamental mode at a rate set by the *dominance ratio* (second eigenvalue over first).
+- *Chebyshev acceleration*: a three-term recurrence that combines successive power iterates so the error falls much faster than the dominance ratio alone allows. It needs an estimate (a *bound*) of the dominance ratio. *Adaptive* Chebyshev updates that bound during the iteration.
+- *Wielandt (shifted inverse) iteration*: power iteration on (A - F/k_s)^-1 F, with k_s a shift slightly above k-eff; it lowers the effective dominance ratio but needs a new operator for every shift and every loading. *Rayleigh-quotient iteration* updates the shift every step.
+- *Krylov eigensolvers*: methods that build the best approximation from the space spanned by x, Gx, G^2 x, ... *Arnoldi* is the general form; *Lanczos* is the form for symmetric operators; *LOBPCG* is a block Krylov-like method that uses warm starts well.
+- *Nodal methods* (*NEM*, nodal expansion method; *ANM*, analytic nodal method): solve the diffusion equation on assembly-size nodes with a polynomial or analytic flux shape inside each node, so they are far more accurate than finite differences at the same node size.
+- *CMFD* (coarse-mesh finite difference, in the acceleration sense): a finite-difference problem on the assembly mesh whose coupling coefficients are corrected so it reproduces a nodal (or transport) answer.
+- *pcm*: 1E-5 in k.
+
+## 1. Part 1: Fastest coarse-mesh solve for population evaluation (AC-9)
+
+### 1.1 One fact about the problem that shapes every answer
+
+The eigenproblem is A phi = (1/k) F_p phi, with A symmetric positive definite and the same for every loading, and F_p = diag(k-inf_p Sigma_a) diagonal and positive. So it is a symmetric-definite pencil. Writing y = F_p^(1/2) phi turns it into the ordinary symmetric problem S_p y = k y, with S_p = F_p^(1/2) A^-1 F_p^(1/2). This is standard linear algebra (my statement, not from a reactor-physics source). Two consequences follow (my interpretation):
+- All eigenvalues are real and positive, so Chebyshev and Lanczos theory for symmetric operators applies.
+- One product with S_p costs the same as one power-iteration step: a diagonal scaling, one product with the shared dense A^-1, and another scaling. So any method built from products with A^-1 keeps the shared operator. Any method that needs (A - sigma F_p)^-1, or a new coupling matrix per loading, loses it.
+
+### 1.2 How accurate is one node per assembly (finite differences)?
+
+This sets the scale of "acceptable accuracy" for every candidate, because a method that changes the discretisation moves the numbers by about this much.
+
+- *Literature.* Assembly-size finite differences are known to need many more unknowns than nodal methods for the same accuracy: Sims and Henry say fine-mesh finite differences require "an excessive number of unknowns" [R40, Sec. 1.3]; Adams reports nodal methods give power errors "on the order of 1%" at assembly-size nodes in 2D LWR tests [R41]. Zerkle states that nodal accuracy at assembly size is "much higher than finite-difference methods" [R20, abstract]. I could not read a table of finite-difference errors at one node per assembly for a published benchmark: the relevant tables in R20 (Tables 4-5 to 4-7) and R40 (Table 3.5) were beyond the part of the text I could extract.
+- *My estimate* (Appendix A, `coarse_error.py`). I solved an 8 x 8 quarter core (hot constants, albedo 0.85) with each assembly split into m x m sub-nodes and took the Richardson extrapolation of m = 4 and 8 as the reference:
+
+  | Loading | m = 1 (current) dk, pcm | max / rms node power error, % | m = 2 dk, pcm | max / rms, % |
+  |---|---|---|---|---|
+  | Uniform k-inf 1.10 (BM-02) | +6 | 0.17 / 0.05 | +2 | 0.04 / 0.01 |
+  | Checkerboard 1.20 / 1.00 | +217 | 2.9 / 2.2 | +64 | 0.8 / 0.6 |
+  | Random k-inf 0.95 to 1.25, 15% of nodes rodded (-0.16), three cases | +295 to +398 | 5.8 to 7.6 / 2.9 to 3.5 | +79 to +106 | 1.5 to 2.1 / 0.8 to 0.9 |
+
+  So on GA-like heterogeneous loadings, one node per assembly is about 200 to 400 pcm high in k and up to about 8% off in node power, much more than the 80 pcm of the smooth two-zone slab BM-07. The error falls by about 4 for each halving of the mesh, as expected for a second-order scheme.
+
+**What I conclude (my interpretation).** Any candidate that changes the discretisation (nodal, CMFD, a finer mesh, a corrected scheme) will change k-eff by hundreds of pcm and node powers by several percent on GA loadings. Any candidate that keeps the discretisation and only changes the eigensolver changes the numbers by less than the convergence tolerance. These are two different kinds of change under AC-1. I raise F-0041 so that Pete can say which kind "acceptable accuracy" in AC-9 allows.
+
+**Grade.** Weak for the size of the coarse-mesh error (my calculation on a square test core; literature agrees qualitatively). Strong that nodal methods are much more accurate than finite differences at assembly size (R20, R40, R41, R42 agree).
+
+### 1.3 Speed evidence: my timing sketch
+
+The literature on eigensolvers deals with large sparse problems (thousands to millions of unknowns), where dense inverses are impossible. Our problem is tiny (n <= 191) and batched, so the literature gives the theory but not the timings. I therefore timed the candidates that keep the discretisation, on a square N x N quarter core with the model's constants, P = 200 random heterogeneous loadings, numpy 2.5.3 and scipy 1.18.1 on a shared 4-core Intel Xeon (2.1 GHz). Convergence target: 1E-6 on the flux change, as in the model. The error columns compare with a dense symmetric eigensolver. Appendix A has the script (`solver_timing.py`). **All rows are my estimates.** The times are from a run on a quiet machine. A rerun while other jobs loaded the machine gave identical iteration counts and errors but times up to 10 times (in one row far more) longer, with the rows slowed unevenly; so only ratios from one quiet run mean anything, and the M3.3 prototype must time the candidates again.
+
+**N = 14 (n = 196, close to the 191-node 764 core). Uniform dominance ratio 0.968; population range 0.948 to 0.983.**
+
+| Method (same discretisation) | Time per population (s) | us per loading | Iterations | max dk (pcm) | max node power error (%) |
+|---|---|---|---|---|---|
+| Power, dense A^-1, unaccelerated | 0.335 | 1676 | 451 | 1.3E-4 | 0.058 |
+| **Power + Chebyshev, bound = uniform DR + 0.03 (current), flat start** | **0.096** | **478** | **121** | 3E-7 | 0.013 |
+| Same, warm start from a nearby loading | 0.076 | 382 | 95 | 7E-7 | 0.010 |
+| Same, float32 arithmetic | 0.046 | 228 | 122 | 0.054 | 0.014 |
+| Lanczos on S_p, 25 steps, flat start | 0.050 | 250 | 25 | 1.6E-5 | 0.021 |
+| Lanczos on S_p, 30 steps, flat start | 0.065 | 322 | 30 | 1E-8 | 0.0005 |
+| Dense symmetric eigensolver, one pair per loading (LAPACK evr, loop) | 0.304 | 1521 | - | 7E-11 | 4E-11 |
+| Dense symmetric eigensolver, all modes, batched | 0.856 | 4278 | - | reference | reference |
+| Rayleigh-quotient (Wielandt) iteration, 3 LU factorisations per loading | 0.458 | 2288 | 3 | 2E-10 | 8E-5 |
+
+**N = 8 (n = 64, close to the 60-node 240 core). Uniform dominance ratio 0.919; population range 0.899 to 0.949.**
+
+| Method | Time per population (s) | Iterations | max dk (pcm) | max node power error (%) |
+|---|---|---|---|---|
+| Power, unaccelerated | 0.026 | 152 | 1.4E-5 | 0.011 |
+| **Power + Chebyshev (current), flat start** | **0.0065** | **30** | 3E-7 | 0.002 |
+| Same, warm start | 0.0051 | 23 | 4E-7 | 0.0009 |
+| Same, float32 | 0.0040 | 30 | 0.032 | 0.002 |
+| Lanczos, 20 steps | 0.014 | 20 | 2E-10 | 4E-5 |
+| Dense eigensolver, one pair per loading | 0.154 | - | 9E-11 | 8E-12 |
+| Dense eigensolver, all modes, batched | 0.076 | - | reference | reference |
+| Rayleigh-quotient (Wielandt), 3 LU per loading | 0.034 | 3 | 2E-10 | 1E-9 |
+
+**Chebyshev bound sensitivity** (Appendix A, `cheb_sigma.py`; same loadings; my estimate):
+
+| Core | Bound used | Iterations | max node power error (%) |
+|---|---|---|---|
+| n = 196 | 0.9990 | 165 | 0.016 |
+| n = 196 | 0.9979 (uniform DR + 0.03, current) | 122 | 0.015 |
+| n = 196 | 0.9931 (population maximum + 0.01) | 73 | 0.014 |
+| n = 196 | 0.9861 (population maximum + 0.003) | 52 | 0.011 |
+| n = 196 | 0.9779 (uniform + 0.01, below the population maximum 0.983) | 69 | 0.005 |
+| n = 64 | 0.9990 | 173 | 0.003 |
+| n = 64 | 0.9555 (population maximum + 0.01) | 32 | 0.0015 |
+| n = 64 | 0.9490 (uniform DR + 0.03, current) | 30 | 0.002 |
+| n = 64 | 0.9290 (uniform + 0.01, below the population maximum 0.946) | 41 | 0.003 |
+
+Other observations from the same runs (my estimates):
+- **Sparse factorisation instead of the dense inverse.** 60 sweeps with a sparse LU of A (one factorisation, P right-hand sides per sweep) took about the same time as the dense product at n = 196 (0.18 s versus 0.14 s) and about 7 times longer at n = 64. The dense inverse is the better choice at these sizes.
+- **Population size.** At P = 1000 the Chebyshev solve took 0.58 s per population (579 us per loading) against 478 us at P = 200: cost per loading is nearly flat in P, as expected for one batched matrix product per step.
+- **Tolerance.** A 1E-6 limit on the flux change leaves node powers converged to about 1E-4 relative (0.01%) at n = 196, because convergence is slow when the dominance ratio is near 1. k is converged far better (about 1E-8).
+- **Heterogeneous dominance ratios.** Some random loadings have a higher dominance ratio than the uniform core (0.983 against 0.968 at n = 196; 0.946 against 0.919 at n = 64). The current +0.03 margin covers this; a margin of +0.01 would not, for some loadings, although in my test those loadings still converged, more slowly.
+- **Bound too high costs a lot.** A bound of 0.999 needs 165 to 173 steps at either core size. At n = 64 the current bound is already near the best; at n = 196 it is not.
+
+### 1.4 Candidates
+
+For each candidate: (a) accuracy at one node per assembly (k-eff, node-average power), (b) cost and scaling, (c) shared operator kept or not, (d) same discretisation (same numbers) or new discretisation (new numbers), (e) robustness on heterogeneous loadings and with warm starts.
+
+**C1. Finite differences, dense A^-1, Chebyshev power iteration (current).**
+- (a) It *is* the model's discretisation: 6 pcm and 0.2% from the fine-mesh limit on a uniform core, 200 to 400 pcm and up to about 8% node power on heterogeneous loadings (section 1.2, my estimate).
+- (b) Each step is one batched product, 2 n^2 flops per loading. Steps: about 30 (n = 64) to 120 (n = 196) from a flat start at the current bound; 20 to 25% fewer with warm starts (my estimate). Steps grow as the dominance ratio approaches 1, which it does for larger cores (BM-09; R21, R23). Cost is linear in P.
+- (c) Yes. (d) Reference. (e) Robust while the bound is above the true dominance ratio; Chebyshev theory says an underestimate slows or can spoil convergence [R23]. Chebyshev acceleration of the outer iteration is the long-standing production practice in finite-difference codes (PDQ-7 [R41]; Ferguson and Derstine [R21]; DIF3D [R22]).
+- Grade: strong for the method (R21, R22, R23, R41); weak for my timings.
+
+**C1a. Same, with an adaptive (or population-based) Chebyshev bound.** Hageman and Young describe adaptive procedures that estimate the bound during the iteration [R23; I saw the book record only]. My estimate: at n = 196, setting the bound near the population's largest dominance ratio cuts the steps from 122 to 52 (2.3 times); at n = 64 there is no gain (30 steps either way), because the current bound is already close. Same discretisation and operator; numbers change only within the tolerance. Risk: a loading whose dominance ratio is above the bound; my under-estimate case (0.978) still converged in 69 steps, but that is one test, not a proof.
+
+**C1b. Same, in single precision (float32) for the iteration.** My estimate: 1.6 times (n = 64) to 2.1 times (n = 196) faster, with k changed by 0.03 to 0.05 pcm and node powers unchanged at the tolerance. The matrix product dominates, and single precision halves its memory traffic. Same discretisation, but the last digits of k change, so it needs a float64 final step (for example a float64 Rayleigh quotient or a few float64 steps) to meet a tight AC-1 tolerance. I found no reactor-physics source for this; it is my own measurement.
+
+**C2. Sparse direct or iterative linear solves.**
+- (a) Same numbers. (b) My estimate: no faster than the dense inverse at n = 196 and about 7 times slower at n = 64. Inner iterative solves (CG, BiCGSTAB, multigrid) would add an inner loop per step; they pay off only for large problems. PARCS uses Krylov linear solvers (BiCGSTAB, GMRES with incomplete-LU preconditioning) because its 3D problems are large [R36, Sec. 3.2].
+- (c) A sparse factorisation of A can be shared. (d) Same discretisation. (e) Robust.
+- Verdict (my interpretation): no gain at n <= 191, where the dense inverse fits in cache (191^2 x 8 bytes = 0.3 MB).
+
+**C3. Wielandt (shifted) inverse iteration, including Rayleigh-quotient iteration.**
+- (a) Same numbers; converges in very few steps (3 Rayleigh-quotient steps reached 2E-10 pcm in my test).
+- (b) Each step needs (A - F_p / k_s)^-1, which depends on the loading, so each loading needs its own factorisation, about n^3/3 operations, at every shift change. My estimate: 3 to 5 times slower than C1 for P = 200 (0.46 s against 0.096 s at n = 196). The literature reports large savings in *outer* iterations (PARCS uses a Wielandt shift of delta-k = 0.04 [R36, Sec. 2.1]; space-dependent shifts cut power iterations by up to 46% and time by 40% against a standard Wielandt shift in 1D [R37]), but those codes pay for inner iterative solves anyway, which we do not.
+- (c) **No**: the shared inverse is lost. (d) Same discretisation. (e) A shift too close to the eigenvalue makes the system ill-conditioned; a shift too far slows convergence; Rayleigh-quotient iteration from a poor start can lock onto the wrong mode (standard theory; R23).
+- Verdict (my interpretation): not a speed-up here.
+
+**C4. Krylov eigensolvers (Arnoldi, Lanczos, LOBPCG, Newton-Krylov).**
+- (a) Same numbers. (b) Each Lanczos step is one product with S_p (same cost as a power step) plus orthogonalisation (about 2 m n per step with full re-orthogonalisation). Warsa et al. found implicitly restarted Arnoldi about 5 times faster than unaccelerated power iteration for a transport problem with dominance ratio 0.985 [R38 (conference version), Table V], and note it suits problems with dominance ratios near 1 [R39]. Gill and Azmy report Newton-Krylov (JFNK) as feasible and beneficial on 2D diffusion benchmarks, with little sensitivity to the dominance ratio in 1D [R43; abstract only]. Note that these comparisons are against *unaccelerated* power iteration; Chebyshev acceleration already captures much of the same gain. My estimate: Lanczos with 25 to 30 steps matches or beats the current Chebyshev accuracy at 0.5 to 0.7 of its time at n = 196 (1.5 to 1.9 times faster); at n = 64 it is about 2 times *slower*. Against an adaptive bound (C1a, 52 steps) I expect little or no gain.
+- (c) **Yes**, because S_p uses the shared A^-1 (section 1.1). (d) Same discretisation. (e) Lanczos needs no bound, so it adapts to each loading's dominance ratio. Single-vector Lanczos made poor use of my warm starts (15 warm steps gave 0.3% power error at n = 196). LOBPCG [R44] is designed to use warm starts; a study of sequences of related eigenproblems found 2.5 to 3 times speed-ups from reusing previous eigenvectors in LOBPCG and Chebyshev-filtered methods [R45; preprint, not peer reviewed; different field]. I did not test LOBPCG.
+- Grade: moderate for the literature claim that Krylov methods beat *unaccelerated* power iteration (R38, R39, R43); weak for any gain over Chebyshev here (my estimate only).
+
+**C5. Direct batched dense eigensolvers.**
+- (a) Exact to rounding (useful as a test oracle). (b) O(n^3) per loading, with no benefit from warm starts or loose tolerances. My estimate: 3 to 16 times slower than C1 (n = 196: 0.30 s with a one-pair LAPACK driver, 0.86 s batched all-modes; n = 64: 0.08 to 0.15 s against 0.0065 s).
+- (c) Uses A^-1 but must factor each S_p. (d) Same discretisation. (e) Fully robust.
+- Verdict: slower; keep as a reference for tests. GPU batched solvers are outside the brief's numpy and scipy constraint.
+
+**C6. Nodal methods (NEM, ANM) at one node per assembly.**
+- (a) Much more accurate than finite differences at the same node size. Examples: NEM on the two-group IAEA 2D benchmark at one node per assembly gives -7.6 pcm and 1.22% maximum assembly power error (0.43% average); a higher-order expansion gives 0.7 pcm and 0.91%; on 3D LRA BWR, -16 pcm and 2.15% [R42, results tables; conference paper]. Adams reports about 1% power errors at assembly size [R41]. Nodal methods are reported to be one to two orders of magnitude faster than finite differences *at equal accuracy* [R20, Sec. 1.1; R40, abstract].
+- (b) The equal-accuracy speed-up is against a *fine-mesh* finite-difference solve. At the *same* mesh, a nodal method does more work per iteration than C1 (it solves for intranodal shape terms as well as node averages). Zerkle's polynomial nodal code took 17 to 21 outer iterations on the IAEA 2D problem at 20 cm nodes [R20, Table 3-1]. I found no source that times a nodal method against an assembly-mesh finite-difference solve.
+- (c) **No** (my interpretation): the nodal coupling depends on the solution, so there is no single linear operator to invert once for the population.
+- (d) **Changes the discretisation**: k-eff moves by about 200 to 400 pcm and node powers by up to about 8% on GA loadings (section 1.2). It would need Pete's approval as a physics change (AC-1).
+- (e) Robust in production use; NEM is used where ANM is ill-conditioned near critical nodes [R36, Sec. 4.1.2].
+- Verdict (my interpretation): an accuracy upgrade, not a speed-up. It is a dead end for AC-9 unless Pete wants the accuracy and accepts the slower solve.
+
+**C7. CMFD-accelerated nodal methods.**
+- (a) Same accuracy as C6 (CMFD reproduces the nodal answer) [R18, R19, R36].
+- (b) The CMFD problem costs about as much as C1 per iteration, plus periodic nodal two-node updates [R36, Secs. 1, 4.2]. So the cost is at least that of C1 and usually more.
+- (c) **No**: the corrected coupling coefficients depend on the flux, so each loading has its own CMFD matrix and the shared inverse is lost.
+- (d) Changes the discretisation (as C6). (e) Robust in production (PARCS).
+- Verdict: as C6.
+
+**C8. Cheaper coarse-mesh corrections.**
+- *Sub-meshing (m x m finite-difference nodes per assembly).* Keeps a fixed linear operator, so the shared inverse survives. m = 2 cuts the error by about 4 (my estimate: 300 to 400 pcm down to 80 to 106 pcm; 7.6% down to about 2%; BM-07: 79 to 20 pcm). Cost: n grows 4 times, so each dense product costs about 16 times more, and the dominance ratio rises slightly. Changes the numbers. My interpretation: an accuracy option, not a speed option.
+- *Børresen's coarse-mesh scheme.* Developed for BWR gross power distribution with the mesh equal to the assembly pitch, with very modest memory, and reported as better than the nodal coupling methods of its time [R35; abstract only, no accuracy numbers seen]. I could not confirm whether its operator stays fixed between loadings. Changes the numbers.
+- Grade: weak (one abstract; my estimate for sub-meshing).
+
+**Out of scope but relevant.** The number of eigenvalue solves per cycle evaluation (Haling passes, rod search, shutdown-margin cases) multiplies whatever per-solve gain a method gives. Warm starts help C1 by 20 to 25% in my test. Solve-count reductions are design choices, not solver methods, so I note them only.
+
+### 1.5 Ranked shortlist for the M3.3 timing prototype
+
+All four keep the current discretisation (so AC-1 holds within tolerance) and the shared A^-1. The speed-ups are my estimates from Appendix A, per eigenvalue solve, against the current method; timing in the real code decides.
+
+| Rank | Candidate | Expected speed-up | Main risk |
+|---|---|---|---|
+| 1 | **C1a: Chebyshev with an adaptive or population-based bound** (Hageman and Young adaptive procedure [R23], or a bound from a quick estimate of each batch's dominance ratio) | 1.0x on the 240 core; about 1.5 to 2.3x on the 560 and 764 cores | A loading with a dominance ratio above the bound converges slowly or erratically; needs a safe fallback to the current bound. |
+| 2 | **C1b: float32 batched products with a float64 final step** (combinable with 1 or 3) | 1.6 to 2.1x | Last-digit changes in k (about 0.05 pcm) unless the float64 polish step is right; AC-1's "tight tolerance" must allow for it. |
+| 3 | **C4: batched Lanczos (or LOBPCG) on the symmetrised operator F^1/2 A^-1 F^1/2** | 0.5x (240 core) to 1.9x (764 core) against the current bound; probably about 1x against rank 1 | Orthogonalisation cost and Python overhead per step at small n; stopping rule per loading; poor use of warm starts by single-vector Lanczos (LOBPCG may do better, untested). |
+| 4 | C1 as is, with warm starts everywhere (baseline) | 1.2 to 1.3x where warm starts are not yet used | None; this is the reference for timing. |
+
+Ruled out for speed by the evidence above: dense eigensolvers (3 to 16x slower), Wielandt and Rayleigh-quotient iteration (3 to 5x slower, loses the shared operator), sparse solves (no gain at n <= 191), nodal and CMFD-nodal methods (slower per solve at the same mesh, lose the shared operator, and change k by hundreds of pcm). Combined, ranks 1 and 2 might give about 1.6x (240 core) to 3 to 5x (764 core) per solve; this is my estimate only.
+
+**Grade for the shortlist.** Weak (my timings on a square test core, one machine, my own implementations). The ranking rests on the theory in R21, R23, R38 and R39 and on section 1.1.
+
+## 2. Part 2: Hot blade worth at about 45% void (AC-11, decision #3)
+
+### 2.1 Sources and lattices
+
+I used only delta-k values (uncontrolled minus controlled k-inf), hot conditions:
+- **R8** (Pallotta and Blomquist, Table 3): GE11 and SPC 9x9 BOL lattices with gadolinia; CASMO-3G and VIM Monte Carlo; fuel 1000 K, coolant 560 K; 0, 40 and 70% void.
+- **R9** (Lawing, Palmtag and Asgari, Tables 22 to 25, worths computed by me as uncontrolled minus controlled): Peach Bottom Type 6 (8x8), GE-9, GE-14, GE-14 with vanished rods; Serpent 2; moderator 600 K, fuel 900 K; 0, 40 and 80% void.
+- **R10** is not used: its worth is a reactivity from a 1977 PDQ equivalent-slab model (F-0006).
+- **New source R46** (Cumberland et al., ORNL/TM-2020/1835, Sec. 3.2, Figure 9): control blade worth versus burnup for a GNF2-type 10x10 lattice with gadolinia, at 40% void, from Polaris. It gives worth in pcm of reactivity and only as a figure, so I use it for the trend with burnup, not for a value.
+
+### 2.2 From 0/40/70% (and 80%) void to 45%
+
+I interpolated linearly in void between 40% and the next published void (70% for R8, 80% for R9): w45 = w40 + (w_high - w40) x 5 / (high - 40). For R8, a quadratic through 0, 40 and 70% changes the result by at most 0.0004, so curvature does not matter at this precision (Appendix B, my calculation).
+
+| Lattice | Source | w40 | w70 or w80 | w45 (my interpolation) |
+|---|---|---|---|---|
+| GE11 9x9 (mean of CASMO 0.2195 and VIM 0.2223) | R8 | 0.2153 / 0.2183 | 0.2408 / 0.2426 (70%) | 0.221 |
+| SPC 9x9 (CASMO = VIM) | R8 | 0.2221 | 0.2505 (70%) | 0.227 |
+| Peach Bottom Type 6 (8x8) | R9 | 0.266 | 0.321 (80%) | 0.273 |
+| GE-9 | R9 | 0.272 | 0.306 (80%) | 0.276 |
+| GE-14 (10x10) | R9 | 0.186 | 0.199 (80%) | 0.188 |
+| GE-14 with vanished rods (10x10) | R9 | 0.215 | 0.229 (80%) | 0.217 |
+
+Spread across the six lattices: **0.188 to 0.276 delta-k**; median 0.224; mean 0.234. Modern 9x9 and 10x10 designs (GE11, SPC 9x9, GE-14) give 0.188 to 0.227; older 8x8-era designs (Peach Bottom Type 6, GE-9) give 0.27 to 0.28.
+
+### 2.3 Value I propose
+
+**control.rod_worth_hot_dk_inf = 0.22 delta-k on k-inf per fully inserted blade, at about 45% void, hot operating conditions; literature range 0.19 to 0.28.** 0.22 is the median of the six lattices, rounded to two figures, and sits at the centre of the modern 9x9/10x10 group. It is about 1.4 times the cold value of 0.16 (which stays unchanged). Whether to use the median of all designs or a modern-fuel value (0.19 to 0.23) is Pete's choice; I give 0.22 because it is inside both groups' reach and central to the whole set.
+
+**Grade.** Strong for the range (two independent sources, three codes, six lattices). Moderate for the single value 0.22 (it depends on which lattices one treats as representative).
+
+### 2.4 Blade geometry: how the lattice worth maps to the model
+
+- *What the sources compute.* R8 and R9 are 2D single-assembly lattice calculations with reflective boundaries and the blade along the assembly's two wide-gap faces (the corner of a four-assembly control cell). With reflective boundaries, this represents an infinite array in which every assembly sits next to one fully inserted blade. So the published delta-k is the drop in k-inf of an assembly that has one fully inserted blade at its corner (my reading of the lattice convention, as in RES-LIT-001 section 4).
+- *How that maps to the model.* If the model lowers the k-inf of each of the four assemblies around a blade location by the blade worth times the insertion fraction, then the lattice delta-k is the right input for "worth per fully inserted blade": each of the four assemblies sees 0.22 when the blade is fully in. I was not told exactly how the model applies the worth; if it spreads the worth differently (for example over one node only, or divided among the four), the input would need the matching conversion. I flag this as information needed (section 5).
+- *What the model leaves out (my interpretation).* A real blade also raises absorption, which shortens the diffusion length of the rodded assembly. The model keeps D and Sigma_a and lowers only k-inf. This is consistent with using k-inf as the only rod input; the leakage effect is second order for a toy model.
+- *Insertion.* No source tests a worth that is linear in insertion fraction (RES-LIT-001 section 4); this has not changed.
+
+### 2.5 Are BOL lattice worths with gadolinia fair across a cycle?
+
+- R46 reports that hot blade worth at 40% void **grows in magnitude with burnup** in all its 10x10 lattices "as the spectrum ... become[s] more thermal" (Sec. 3.2, Figure 9), and that higher enrichment lowers the worth. Gadolinia, while present, absorbs thermal neutrons and competes with the blade, so BOL-with-gadolinia lattices give values toward the low end of the cycle (my interpretation of the mechanism; R46 states only the trend).
+- So the R8 values (BOL with gadolinia) are likely low compared with a cycle average, and the proposed 0.22 is not biased high. I could not read absolute worths from R46's figure, so I cannot say by how much.
+- **Grade.** Moderate (one source for the burnup trend, R46, consistent with the void trend in R8 and R9).
+
+## 3. Part 3: CPR-limited equivalent bundle power (AC-13, decision #5)
+
+**Terms.** *Critical power* is the bundle power at which boiling transition starts, for the bundle's flow, pressure, inlet subcooling and power shapes. *CPR* (critical power ratio) = critical power / actual bundle power. *OLMCPR* is the operating limit on the minimum CPR in the core; *SLMCPR* is the safety limit. *MFLCPR* (maximum fraction of limiting CPR) = OLMCPR / CPR, taken at the most limiting bundle; MFLCPR = 1 means that bundle is at its operating limit.
+
+**What the sources say.**
+- OLMCPR is typically 1.2 to 1.5, "around 1.44" for GE-14-class fuel; SLMCPR about 1.07 [R30, Sec. 1.8.5.2 to 1.8.5.3]. A GNF mixed-core report gives SLMCPR 1.06 (two-loop) [R47, Sec. 1.0].
+- MFLCPR at full power: R30's sample core edit (99.6% power) shows a highest MFLCPR of 0.874, with the top ten from 0.833 to 0.874 [R30, Figure 1.8-18]. GNF's design margin target is MFLCPR 0.93 [R47, Table 5.2]. GE's hypothetical ESBWR design uses a 10% MCPR design margin [R48, Table 2-2].
+- Peak and average bundle powers: an AREVA operating-experience table for 18 BWRs (444 to 840 assemblies; several uprated) lists average bundle power 3.9 to 5.6 MWt and approximate peak bundle power 6.9 to 8.6 MWt (median 7.65 MWt); peak/average 1.48 to 1.78 (median 1.64) [R49, Table 2-1]. R30 gives 4.31 MWt average for a BWR/4 (Table 1.8-1).
+- R47, R48 and R49 are vendor licensing documents on the NRC docket (non-proprietary versions). I treat them as technical reports from recognised institutions, not as marketing; QA may wish to check that choice.
+
+**Back-calculation (my calculation, Appendix B).** If the CPR-limiting bundle is the peak-power bundle, and its critical power stays fixed as its power rises (same flow), then MFLCPR rises in proportion to its power. The power at which it reaches the limit (MFLCPR = 1) is
+
+  P_lim = P_peak / MFLCPR  (equivalently P_lim = P_critical / OLMCPR).
+
+With P_peak = 6.9 to 8.6 MWt and MFLCPR = 0.874 to 0.93:
+
+| MFLCPR assumed | P_lim range (MWt) | P_lim at median peak 7.65 MWt | Peaking allowance P_lim / P_avg (median) |
+|---|---|---|---|
+| 0.874 (R30 sample) | 7.9 to 9.8 | 8.75 | 1.88 |
+| 0.90 (mid) | 7.7 to 9.6 | 8.50 | 1.83 |
+| 0.93 (R47 design target) | 7.4 to 9.3 | 8.23 | 1.77 |
+
+**Result.** A typical CPR-limited equivalent peak bundle power is **about 8.5 MWt (range about 7.4 to 9.8 MWt)**, or a peaking allowance over the average bundle of **about 1.8 (range about 1.6 to 2.0)**. The model's 9.0 MWt on a 4.6 MWt average is an allowance of 1.96: at the top of the range. At the model's 4.6 MWt average, the median allowance 1.83 would give about 8.4 MWt. I recommend nothing; 9.0 MWt stays unless Pete decides otherwise (decision #5).
+
+**Assumptions and limits (my interpretation).**
+- The peak-power bundle is assumed to be the CPR-limiting one. In practice the limiting bundle also depends on axial shape, local (R-factor) peaking and flow, so it is often near, not at, the peak-power bundle.
+- Critical power is held fixed as bundle power rises. In a real hot bundle, more power means more two-phase pressure drop and less flow, so critical power falls a little; P_lim above is therefore slightly high.
+- The peak powers in R49 are "approximate" design values, and the MFLCPR values are from other plants. Pairing them assumes a typical plant.
+- I could not find a published critical power for a GE14 or GNF2 bundle at rated conditions, so I could not use the P_critical / OLMCPR form independently.
+
+**Grade.** Moderate for OLMCPR (R30, consistent with R47). Moderate for MFLCPR at full power (two sources: one sample edit and one design target). Moderate for peak and average bundle powers (one table, 18 plants). Weak for the back-calculated 8.5 MWt (my calculation on paired typical values).
+
+## 4. Negative results and disagreements
+
+- **Nodal methods are not a speed-up at the same mesh.** The literature's claims that nodal methods are 10 to 100 times faster are made against fine-mesh finite differences at equal accuracy [R20, R40], not against assembly-mesh finite differences. At the same mesh they cost more per solve and change the answer.
+- **Krylov and Wielandt gains are measured against unaccelerated power iteration** in large sparse codes [R36, R37, R38, R39]. Against a Chebyshev-accelerated power iteration on a dense, shared, tiny operator, my timings show little or no gain (Lanczos) or a loss (Wielandt).
+- **Coarse-mesh error is larger on GA-like loadings than on the smooth benchmarks.** BM-07 suggests about 80 pcm; random heterogeneous loadings give 200 to 400 pcm and up to about 8% in node power (my estimate).
+- **Blade worth depends on design era.** 8x8-era lattices (R9: Peach Bottom Type 6, GE-9) are about 0.05 delta-k higher than modern 9x9 and 10x10 lattices at the same void. A single value cannot match both.
+
+## 5. Information I needed but was not given
+
+- How the model applies the blade worth to nodes (to the four assemblies around a blade location, or otherwise). Section 2.4 assumes the four neighbours.
+- The model's actual dominance ratios for the 240, 560 and 764 cores and its current Chebyshev implementation; my timings use a square core and my own implementation.
+- The fuel type the model is meant to represent (8x8-era or modern 10x10), which would narrow the hot worth range.
+
+## 6. New references (R35 onward)
+
+Access notes as in RES-LIT-001: [full], [partial], [abstract], [record].
+
+- **[R35]** S. Børresen, "A simplified, coarse-mesh, three-dimensional diffusion scheme for calculating the gross power distribution in a boiling water reactor," *Nuclear Science and Engineering* 44(1), 37-43 (1971). doi:10.13182/NSE71-A18903. https://www.ans.org/pubs/journals/nse/article-18903/ [abstract] Foundational.
+- **[R36]** T. Downar, Y. Xu, V. Seker, N. Hudson, *Theory Manual for the PARCS Kinetics Core Simulator Module*, PARCS v3.0, University of Michigan and U.S. NRC, draft 12/1/09. ADAMS ML101610117. https://www.nrc.gov/docs/ML1016/ML101610117.pdf [partial; Secs. 1 to 4.2]
+- **[R37]** B. C. Yee, B. M. Kochunas, E. W. Larsen, Y. Xu, "Space-dependent Wielandt shifts for multigroup diffusion eigenvalue problems," *Nuclear Science and Engineering* 188(2), 140-159 (2017). doi:10.1080/00295639.2017.1350001. https://www.osti.gov/biblio/1565597 [abstract]
+- **[R38]** J. S. Warsa, T. A. Wareing, J. E. Morel, J. M. McGhee, R. B. Lehoucq, "Krylov subspace iterations for the calculation of k-eigenvalues with SN transport codes," Nuclear Mathematical and Computational Sciences Conference, Gatlinburg, TN, April 6-11, 2003 (LANL). https://core.ac.uk/download/71328794.pdf [partial; Tables III to VI partly garbled in extraction]
+- **[R39]** J. S. Warsa, T. A. Wareing, J. E. Morel, J. M. McGhee, R. B. Lehoucq, "Krylov subspace iterations for deterministic k-eigenvalue calculations," *Nuclear Science and Engineering* 147(1), 26-42 (2004). doi:10.13182/NSE04-1. https://www.ans.org/pubs/journals/nse/article-2416/ [abstract]
+- **[R40]** R. N. Sims, A. F. Henry, *A Coarse-Mesh Nodal Diffusion Method Based on Response Matrix Considerations*, MIT Department of Nuclear Engineering (from R. N. Sims's doctoral thesis), 1977. https://core.ac.uk/download/78054937.pdf [partial; abstract and Chapters 1 to 3; results tables not extracted; report number not legible]
+- **[R41]** C. H. Adams, "Current trends in methods for neutron diffusion calculations," Argonne National Laboratory, prepared for the ANS Topical Meeting on Improved Methods for Analysis of Nuclear Systems, Tucson, AZ, March 28-30, 1977. https://scispace.com/pdf/current-trends-in-methods-for-neutron-diffusion-calculations-gzzkreks8r.pdf [partial; report number not legible] Dated, but describes practice that still governs (Chebyshev outer acceleration).
+- **[R42]** S. B. Paixão, F. C. Silva, "Extending the nodal expansion method basis functions," International Nuclear Atlantic Conference (INAC 2021), virtual, 2021. https://inac2021.aben.com.br/resumos/R0051-1.pdf [full; conference paper; table column headers lost in extraction, so I matched values to the legend order]
+- **[R43]** D. F. Gill, Y. Y. Azmy, "Newton's method for solving k-eigenvalue problems in neutron diffusion theory," *Nuclear Science and Engineering* 167(2), 141-153 (2011). doi:10.13182/NSE09-98. https://www.ans.org/pubs/journals/nse/article-11556/ [abstract]
+- **[R44]** A. V. Knyazev, "Toward the optimal preconditioned eigensolver: locally optimal block preconditioned conjugate gradient method," *SIAM Journal on Scientific Computing* 23(2), 517-541 (2001). doi:10.1137/S1064827500366124 [record]
+- **[R45]** E. Di Napoli, M. Berljafa, "Block iterative eigensolvers for sequences of correlated eigenvalue problems," arXiv:1206.3768 (AICES-2012/12-1), 2012. https://arxiv.org/pdf/1206.3768 [partial; **preprint, not peer reviewed** in the version I read; electronic-structure field, used only for the warm-start mechanism]
+- **[R46]** R. Cumberland, R. Sweet, U. Mertyurek, R. Hall, W. A. Wieselquist, *Isotopic and Fuel Lattice Parameter Trends in Extended Enrichment and Higher Burnup LWR Fuel, Volume II: BWR Fuel*, ORNL/TM-2020/1835, Oak Ridge National Laboratory, March 2021. https://info.ornl.gov/sites/publications/Files/Pub149874.pdf [partial; Sec. 3.2 and Figure 9 caption and text; values not read from the figure]
+- **[R47]** Global Nuclear Fuel - Americas, *Mixed Core Analysis Report (MCAR) for Hope Creek Reload 12 Cycle 13*, 0000-0029-7705-MCAR Rev. 0, April 2005 (attachment to PSEG letter LR-N05-0330). ADAMS ML053190242. https://www.nrc.gov/docs/ML0531/ML053190242.pdf [partial; Sec. 1.0, Table 5.2; vendor licensing document, non-proprietary version]
+- **[R48]** GE Nuclear Energy, *Hypothetical ESBWR Core Design*, Rev. 1, Enclosure 2 to MFN 04-063, June 6, 2004. ADAMS ML041740135. https://www.nrc.gov/docs/ML0417/ML041740135.pdf [partial; Tables 2-2 and 4-1; vendor licensing document]
+- **[R49]** AREVA NP Inc., *Applicability of AREVA NP BWR Methods to Monticello*, ANP-3224NP Rev. 2, June 2013. ADAMS ML13200A190. https://www.nrc.gov/docs/ML1320/ML13200A190.pdf [partial; Table 2-1, p. 2-2; text extraction garbled the table layout, so column assignments are inferred from the headers; vendor licensing document]
+
+Also used: R8, R9, R18 to R23, R30 (RES-LIT-001 v2).
+
+## 7. Proposed glossary entries
+
+- **Chebyshev acceleration:** a way of combining successive power-iteration results so that the eigenvalue solve converges much faster; it needs an estimate of the dominance ratio.
+- **Wielandt shift:** a change to the power iteration that subtracts part of the fission source from both sides, so each step converges faster but needs a harder linear solve.
+- **Krylov eigensolver (Arnoldi, Lanczos, LOBPCG):** a method that finds the best eigenvector approximation from a growing set of repeated operator products; Lanczos is the version for symmetric problems.
+- **Nodal method (NEM, ANM):** a solver that represents the flux shape inside each assembly-size node with polynomials or analytic functions, giving near-fine-mesh accuracy with one node per assembly.
+- **Critical power:** the bundle power at which boiling transition begins on the fuel rods, for the bundle's flow and conditions.
+- **CPR, MCPR, OLMCPR, SLMCPR:** critical power ratio (critical power over actual power); its minimum over the core; the operating limit on that minimum; the safety limit.
+- **MFLCPR:** maximum fraction of limiting CPR, the operating limit divided by the bundle's CPR, at the most limiting bundle; 1.0 means at the limit.
+- **Peaking allowance (bundle power):** the ratio of a bundle power limit to the core-average bundle power.
+
+## Appendix A: Solver timing and coarse-mesh error scripts (my estimates)
+
+Run each with `python3 -I <script>` (numpy and scipy only). Outputs in section 1 come from `solver_timing.py 14 200 1` and `solver_timing.py 8 200 2`, `cheb_sigma.py <folder holding solver_timing.py>`, and `coarse_error.py`, on 2026-12-01 (numpy 2.5.3, scipy 1.18.1, Python 3.13). Timings vary between runs and machines; iteration counts and errors are reproducible for a given seed.
+
+**`solver_timing.py`**
+
+```python
+"""Timing and accuracy sketch of batched one-group eigensolvers (RES-LIT-002, Appendix A).
+
+Builds a square quarter core (mirror on the inner faces, albedo on the outer faces,
+mesh-centred finite differences, one node per assembly, half-node albedo term), then
+solves A phi = (1/k) F_p phi for a population of P random loadings (F_p = diag(kinf_p Sa))
+with several eigensolvers that keep the same discretisation. Reports wall time per
+population solve, iterations, and the error in k and node power against a dense
+symmetric eigensolver reference.
+
+Run: python3 -I solver_timing.py [N] [P] [seed]
+Needs numpy and scipy only. All numbers are the Researcher's own estimates on one machine;
+the geometry is a square N x N quarter core, not the model's actual core outline.
+"""
+import sys
+import time
+import numpy as np
+import scipy.linalg as sla
+import scipy.sparse as sp
+import scipy.sparse.linalg as spla
+
+H, D, SA, BETA = 15.24, 1.3, 0.013, 0.85
+G = (1 - BETA) / (2 * (1 + BETA))
+TOL = 1e-6
+
+
+def build_A(N):
+    """Return the dense n x n loss operator (per unit volume) for an N x N quarter core."""
+    n = N * N
+    c = D / H**2
+    gb = (G * (2 * D / H) / (2 * D / H + G)) / H     # half-node albedo leakage
+    A = np.zeros((n, n))
+    for i in range(N):
+        for j in range(N):
+            p = i * N + j
+            A[p, p] += SA
+            for di, dj in ((1, 0), (-1, 0), (0, 1), (0, -1)):
+                ii, jj = i + di, j + dj
+                if 0 <= ii < N and 0 <= jj < N:
+                    A[p, p] += c
+                    A[p, ii * N + jj] -= c
+                elif ii == N or jj == N:                    # outer face: albedo
+                    A[p, p] += gb
+                # ii or jj == -1: mirror, no leakage
+    return A
+
+
+def loadings(N, P, rng):
+    """Random heterogeneous loadings: kinf uniform in 0.95..1.25; 15% of nodes lowered by 0.16 x U(0.2, 1) (partly rodded)."""
+    k = rng.uniform(0.95, 1.25, size=(P, N * N))
+    rod = rng.random((P, N * N)) < 0.15
+    k[rod] -= 0.16 * rng.uniform(0.2, 1.0, size=rod.sum())
+    return k
+
+
+def ref_eigh(A, kinf):
+    """Reference: dense symmetric eigensolver on S = F^1/2 A^-1 F^1/2 (batched, all modes)."""
+    Ainv = np.linalg.inv(A)
+    s = np.sqrt(kinf * SA)
+    S = s[:, :, None] * Ainv[None] * s[:, None, :]
+    w, v = np.linalg.eigh(S)
+    k = w[:, -1]
+    phi = np.abs(v[:, :, -1]) / s                      # back to flux
+    dr = w[:, -2] / w[:, -1]
+    return k, phi, dr
+
+
+def power(phi_w, kinf, cheb=True, sigma=None, warm=None):
+    """Batched power iteration x <- A^-1 F x with optional Chebyshev (interval [0, sigma])."""
+    P, n = kinf.shape
+    f = kinf * SA
+    x = np.ones((P, n), dtype=kinf.dtype) if warm is None else warm.astype(kinf.dtype)
+    x /= np.linalg.norm(x, axis=1, keepdims=True)
+    k = np.ones(P)
+    xm1 = None
+    it = 0
+    if cheb:
+        gam, c = 2 / sigma, sigma / 2
+        z0 = (2 - sigma) / sigma
+        tm1, t = 1.0, z0
+    while True:
+        it += 1
+        y = (x * f) @ phi_w                             # A^-1 symmetric: (A^-1 F x)^T = x^T F A^-1
+        knew = np.einsum('pi,pi->p', y, x * f) / np.einsum('pi,pi->p', x, x * f)  # Rayleigh quotient
+        By = y / knew[:, None]
+        if cheb and it > 3:
+            if xm1 is None:
+                xn = gam * (By - c * x) / z0
+                tm1, t = 1.0, z0
+            else:
+                tn = 2 * z0 * t - tm1
+                xn = (2 * t / tn) * gam * (By - c * x) - (tm1 / tn) * xm1
+                tm1, t = t, tn
+            xm1 = x
+        else:
+            xn = By
+        nrm = np.linalg.norm(xn, axis=1, keepdims=True)
+        xn_n = xn / nrm
+        dx = np.abs(xn_n - x / np.linalg.norm(x, axis=1, keepdims=True)).max()
+        if xm1 is not None:
+            xm1 = xm1 / nrm
+        x = xn_n
+        dk = np.abs(knew - k).max()
+        k = knew
+        if (dx < TOL and dk < TOL) or it > 2000:
+            break
+    return k, np.abs(x), it
+
+
+def lanczos(Ainv, kinf, m=30, warm=None):
+    """Batched Lanczos (full reorthogonalisation) on S = F^1/2 A^-1 F^1/2, m steps, Ritz value."""
+    P, n = kinf.shape
+    s = np.sqrt(kinf * SA)
+    q = (np.ones((P, n)) if warm is None else warm * s)
+    q /= np.linalg.norm(q, axis=1, keepdims=True)
+    Q = np.zeros((P, m, n)); al = np.zeros((P, m)); be = np.zeros((P, m))
+    Q[:, 0] = q
+    for j in range(m):
+        w = ((Q[:, j] * s) @ Ainv) * s
+        al[:, j] = np.einsum('pi,pi->p', w, Q[:, j])
+        # full reorthogonalisation (twice) against the basis so far
+        for _ in range(2):
+            w -= np.einsum('pj,pjn->pn', np.einsum('pjn,pn->pj', Q[:, :j + 1], w), Q[:, :j + 1])
+        if j + 1 < m:
+            be[:, j] = np.linalg.norm(w, axis=1)
+            Q[:, j + 1] = w / be[:, j:j + 1]
+    T = np.zeros((P, m, m))
+    idx = np.arange(m)
+    T[:, idx, idx] = al
+    T[:, idx[:-1], idx[1:]] = be[:, :-1]
+    T[:, idx[1:], idx[:-1]] = be[:, :-1]
+    w, v = np.linalg.eigh(T)
+    y = np.einsum('pjn,pj->pn', Q, v[:, :, -1])
+    return w[:, -1], np.abs(y) / s
+
+
+def wielandt_rqi(A, kinf, k0, its=3):
+    """Shifted inverse (Rayleigh-quotient) iteration with a new LU per loading per step."""
+    P, n = kinf.shape
+    f = kinf * SA
+    x = np.ones((P, n)); lam = 1 / k0
+    for _ in range(its):
+        M = A[None] - lam[:, None, None] * (np.eye(n)[None] * f[:, None, :])
+        y = np.linalg.solve(M, (x * f)[:, :, None])[:, :, 0]
+        y /= np.linalg.norm(y, axis=1, keepdims=True)
+        lam = np.einsum('pi,ij,pj->p', y, A, y) / np.einsum('pi,pi->p', y, y * f)
+        x = y
+    return 1 / lam, np.abs(x)
+
+
+def errs(k, phi, kref, phiref, kinf):
+    """Max |dk| in pcm and max node power error in percent (power = kinf Sa phi, mean 1)."""
+    def pw(ph):
+        p = kinf * ph
+        return p / p.mean(axis=1, keepdims=True)
+    return np.abs(k - kref).max() * 1e5, (np.abs(pw(phi) - pw(phiref)) / pw(phiref)).max() * 100
+
+
+def tm(fn, rep=3):
+    """Best wall time of rep calls and the last result."""
+    best = 1e9
+    for _ in range(rep):
+        t0 = time.perf_counter(); r = fn(); best = min(best, time.perf_counter() - t0)
+    return best, r
+
+
+def main():
+    N = int(sys.argv[1]) if len(sys.argv) > 1 else 14
+    P = int(sys.argv[2]) if len(sys.argv) > 2 else 200
+    rng = np.random.default_rng(int(sys.argv[3]) if len(sys.argv) > 3 else 1)
+    A = build_A(N); n = N * N
+    Ainv = np.linalg.inv(A)
+    kinf = loadings(N, P, rng)
+    t_ref, (kref, phiref, dr) = tm(lambda: ref_eigh(A, kinf), 1)
+    _, _, dr_u = ref_eigh(A, np.full((1, n), 1.1))
+    sig = dr_u[0] + 0.03
+    print(f"N={N} n={n} P={P}  uniform DR={dr_u[0]:.4f}  population DR range {dr.min():.4f}..{dr.max():.4f}")
+    print(f"{'method':44} {'time/pop (s)':>12} {'us/solve':>9} {'iters':>6} {'dk pcm':>9} {'dP %':>9}")
+    def row(name, t, it, k, phi):
+        ek, ep = errs(k, phi, kref, phiref, kinf)
+        print(f"{name:44} {t:12.4f} {t / P * 1e6:9.1f} {str(it):>6} {ek:9.2e} {ep:9.2e}")
+    row("dense eigh, all modes (batched)", t_ref, '-', kref, phiref)
+    # subset eigh per loading (MRRR, one eigenpair)
+    def sub():
+        s = np.sqrt(kinf * SA); ks = []; ps = []
+        for p in range(P):
+            S = s[p][:, None] * Ainv * s[p][None]
+            w, v = sla.eigh(S, subset_by_index=[n - 1, n - 1], driver='evr')
+            ks.append(w[0]); ps.append(np.abs(v[:, 0]) / s[p])
+        return np.array(ks), np.array(ps)
+    t, (k, phi) = tm(sub, 1); row("dense eigh, one pair per loading (evr loop)", t, '-', k, phi)
+    t, (k, phi, it) = tm(lambda: power(Ainv, kinf, cheb=False)); row("power, dense A^-1, unaccelerated", t, it, k, phi)
+    t, (k, phi, it) = tm(lambda: power(Ainv, kinf, cheb=True, sigma=sig)); row("power + Chebyshev (DR_u+0.03), flat start", t, it, k, phi)
+    # warm start: exact solution of a nearby loading (kinf perturbed by 0.005 per node, as between Haling passes)
+    _, warm, _ = ref_eigh(A, kinf + 0.005 * rng.standard_normal(kinf.shape))
+    t, (k, phi, it) = tm(lambda: power(Ainv, kinf, cheb=True, sigma=sig, warm=warm)); row("power + Chebyshev, warm start (nearby loading)", t, it, k, phi)
+    t, (k, phi, it) = tm(lambda: power(Ainv, kinf, cheb=False, warm=warm)); row("power unaccelerated, warm start", t, it, k, phi)
+    t, (k, phi, it) = tm(lambda: power(Ainv.astype(np.float32), kinf.astype(np.float32), cheb=True, sigma=np.float32(sig))); row("power + Chebyshev, float32", t, it, k, phi)
+    for m in (12, 20, 25, 30):
+        t, (k, phi) = tm(lambda: lanczos(Ainv, kinf, m)); row(f"Lanczos m={m}, flat start", t, m, k, phi)
+    for m in (6, 10, 15):
+        t, (k, phi) = tm(lambda: lanczos(Ainv, kinf, m, warm=warm)); row(f"Lanczos m={m}, warm start", t, m, k, phi)
+    t, (k, phi) = tm(lambda: wielandt_rqi(A, kinf, kref * (1 + 0.003 * rng.standard_normal(P)), 3), 1)
+    row("Rayleigh-quotient (Wielandt) iter, 3 LU/loading", t, 3, k, phi)
+    # sparse LU of A once, power iteration with P right-hand sides per step (unaccelerated count)
+    As = sp.csc_matrix(A); lu = spla.splu(As)
+    def sparse_pi(maxit=60):
+        f = kinf * SA; x = np.ones((P, n))
+        for _ in range(maxit):
+            x = lu.solve((x * f).T).T
+            x /= np.linalg.norm(x, axis=1, keepdims=True)
+        return x
+    t, _ = tm(lambda: sparse_pi(60), 1)
+    t_d, _ = tm(lambda: [((np.ones((P, n)) * kinf) @ Ainv) for _ in range(60)], 1)
+    print(f"60 sweeps: sparse LU solves {t:.4f} s vs dense A^-1 GEMM {t_d:.4f} s")
+
+
+if __name__ == "__main__":
+    main()
+```
+
+**`cheb_sigma.py`**
+
+```python
+"""Sensitivity of Chebyshev iteration count to the dominance-ratio bound (RES-LIT-002 App. A)."""
+import sys, numpy as np
+sys.path.insert(0, sys.argv[1])
+import solver_timing as st
+for N in (8, 14):
+    rng = np.random.default_rng(1)
+    A = st.build_A(N); Ainv = np.linalg.inv(A); kinf = st.loadings(N, 200, rng)
+    kref, phiref, dr = st.ref_eigh(A, kinf)
+    _, _, dru = st.ref_eigh(A, np.full((1, N*N), 1.1))
+    print(f"N={N}: uniform DR {dru[0]:.4f}, population max {dr.max():.4f}")
+    for sig in sorted({round(dr.max()+0.003,4), round(dr.max()+0.01,4), round(dru[0]+0.01,4), round(dru[0]+0.03,4), 0.999}):
+        k, phi, it = st.power(Ainv, kinf, cheb=True, sigma=sig)
+        ek, ep = st.errs(k, phi, kref, phiref, kinf)
+        print(f"  sigma={sig:.4f}: iters {it:4d}  dk {ek:.1e} pcm  dP {ep:.1e} %")
+```
+
+**`coarse_error.py`**
+
+```python
+"""One-node-per-assembly FD error in k and assembly power for heterogeneous 2D loadings
+(RES-LIT-002, Appendix A). Square N x N quarter core, hot constants, albedo 0.85;
+each assembly split into m x m sub-nodes; reference = Richardson extrapolation of m = 4, 8.
+Run: python3 -I coarse_error.py   (numpy, scipy)."""
+import numpy as np, scipy.sparse as sp, scipy.sparse.linalg as spla
+H, D, SA, G = 15.24, 1.3, 0.013, 0.15 / 3.7
+
+def solve(kinf_asm, N, m):
+    """k and assembly-power map for sub-mesh m (sparse shift-invert eigensolve)."""
+    M = N * m; h = H / m; c = D / h**2; gb = (G * (2*D/h) / (2*D/h + G)) / h
+    kin = np.kron(kinf_asm.reshape(N, N), np.ones((m, m))).ravel()
+    rows, cols, vals = [], [], []
+    for i in range(M):
+        for j in range(M):
+            p = i*M + j; d = SA
+            for di, dj in ((1,0),(-1,0),(0,1),(0,-1)):
+                ii, jj = i+di, j+dj
+                if 0 <= ii < M and 0 <= jj < M:
+                    d += c; rows.append(p); cols.append(ii*M+jj); vals.append(-c)
+                elif ii == M or jj == M:
+                    d += gb
+            rows.append(p); cols.append(p); vals.append(d)
+    A = sp.csc_matrix((vals, (rows, cols)), shape=(M*M, M*M))
+    F = sp.diags(kin * SA)
+    w, v = spla.eigsh(F, k=1, M=A, which='LA')     # F x = k A x -> largest k
+    phi = np.abs(v[:, 0]); pw = (kin * phi).reshape(N, m, N, m).sum(axis=(1, 3)).ravel()
+    return w[0], pw / pw.mean()
+
+rng = np.random.default_rng(7)
+N = 8
+cases = {"uniform 1.10": np.full(N*N, 1.10),
+         "checkerboard 1.20/1.00": np.array([1.20 if (i+j) % 2 == 0 else 1.00 for i in range(N) for j in range(N)])}
+for s in range(3):
+    k = rng.uniform(0.95, 1.25, N*N); rod = rng.random(N*N) < 0.15; k[rod] -= 0.16
+    cases[f"random #{s+1} (0.95..1.25, 15% rodded -0.16)"] = k
+print(f"{'case':44} {'m':>2} {'k':>10} {'dk pcm':>8} {'max dP %':>9} {'rms dP %':>9}")
+for name, kv in cases.items():
+    res = {m: solve(kv, N, m) for m in (1, 2, 4, 8)}
+    kref = (4*res[8][0] - res[4][0]) / 3
+    pref = (4*res[8][1] - res[4][1]) / 3
+    for m in (1, 2, 4):
+        k, p = res[m]; e = (p - pref) / pref * 100
+        print(f"{name:44} {m:>2} {k:10.6f} {(k-kref)*1e5:8.1f} {np.abs(e).max():9.2f} {np.sqrt((e**2).mean()):9.2f}")
+```
+
+**Output of `coarse_error.py`**
+
+```
+case                                          m          k   dk pcm  max dP %  rms dP %
+uniform 1.10                                  1   1.077323      6.3      0.17      0.05
+uniform 1.10                                  2   1.077276      1.6      0.04      0.01
+uniform 1.10                                  4   1.077264      0.4      0.01      0.00
+checkerboard 1.20/1.00                        1   1.081346    217.3      2.89      2.15
+checkerboard 1.20/1.00                        2   1.079810     63.7      0.77      0.63
+checkerboard 1.20/1.00                        4   1.079347     17.5      0.21      0.17
+random #1 (0.95..1.25, 15% rodded -0.16)      1   1.076306    398.3      7.24      3.54
+random #1 (0.95..1.25, 15% rodded -0.16)      2   1.073379    105.6      1.98      0.93
+random #1 (0.95..1.25, 15% rodded -0.16)      4   1.072593     27.0      0.51      0.24
+random #2 (0.95..1.25, 15% rodded -0.16)      1   1.072786    294.9      5.76      2.94
+random #2 (0.95..1.25, 15% rodded -0.16)      2   1.070631     79.4      1.49      0.79
+random #2 (0.95..1.25, 15% rodded -0.16)      4   1.070042     20.5      0.38      0.20
+random #3 (0.95..1.25, 15% rodded -0.16)      1   1.050981    337.9      7.60      3.35
+random #3 (0.95..1.25, 15% rodded -0.16)      2   1.048489     88.7      2.06      0.88
+random #3 (0.95..1.25, 15% rodded -0.16)      4   1.047828     22.6      0.53      0.22
+```
+
+## Appendix B: Hot worth interpolation and CPR back-calculation (my calculation)
+
+Run with `python3 -I worth_cpr.py` (standard library only). Inputs are the published values quoted in sections 2 and 3.
+
+```python
+"""RES-LIT-002 Appendix B: hot blade worth at 45% void and CPR-equivalent bundle power."""
+import statistics as st
+# Blade worth, delta k-inf (uncontrolled - controlled), from R8 Table 3 and R9 Tables 22-25.
+r8 = {"GE11 CASMO": (0.2153, 0.2408), "GE11 VIM": (0.2183, 0.2426),
+      "SPC 9x9 CASMO": (0.2221, 0.2505), "SPC 9x9 VIM": (0.2221, 0.2505)}      # 40%, 70% void
+r9 = {"Peach Bottom Type 6 (8x8)": (0.266, 0.321), "GE-9": (0.272, 0.306),
+      "GE-14": (0.186, 0.199), "GE-14 vanished rods": (0.215, 0.229)}           # 40%, 80% void
+w45 = {}
+for k, (a, b) in r8.items():
+    w45[k] = a + (b - a) * 5 / 30
+for k, (a, b) in r9.items():
+    w45[k] = a + (b - a) * 5 / 40
+for k, v in w45.items():
+    print(f"{k:28} {v:.4f}")
+lat = {"GE11": (w45["GE11 CASMO"] + w45["GE11 VIM"]) / 2, "SPC 9x9": (w45["SPC 9x9 CASMO"] + w45["SPC 9x9 VIM"]) / 2,
+       **{k: w45[k] for k in r9}}
+vals = sorted(lat.values())
+print("per lattice:", {k: round(v, 4) for k, v in lat.items()})
+print(f"min {min(vals):.4f} max {max(vals):.4f} median {st.median(vals):.4f} mean {st.mean(vals):.4f}")
+# Curvature check on R8 0/40/70: linear 40->70 vs quadratic through 0/40/70 at 45%
+r8_0 = {"GE11 CASMO": 0.1870, "GE11 VIM": 0.1886, "SPC 9x9 CASMO": 0.1924, "SPC 9x9 VIM": 0.1934}
+for k, (a, b) in r8.items():
+    y0 = r8_0[k]; x = 45
+    q = y0*(x-40)*(x-70)/((0-40)*(0-70)) + a*(x-0)*(x-70)/((40-0)*(40-70)) + b*(x-0)*(x-40)/((70-0)*(70-40))
+    print(f"{k:16} linear {w45[k]:.4f} quadratic {q:.4f} diff {q-w45[k]:+.4f}")
+# CPR: ANP-3224NP Table 2-1 (avg, peak MWt/FA)
+t21 = [(4.4,7.2),(4.4,7.4),(4.3,7.3),(4.4,7.5),(5.0,8.0),(4.1,7.3),(4.3,7.6),(4.7,8.0),(4.9,8.1),(5.2,7.8),
+       (5.6,8.6),(3.9,6.9),(5.0,7.7),(4.9,7.7),(4.6,7.2),(5.2,8.0),(5.2,7.7),(4.1,7.3)]
+pk = [p for a, p in t21]; rat = [p / a for a, p in t21]
+print(f"peak MWt: {min(pk)}..{max(pk)} median {st.median(pk)}; peak/avg {min(rat):.2f}..{max(rat):.2f} median {st.median(rat):.2f}")
+for f in (0.874, 0.90, 0.93):
+    print(f"MFLCPR {f}: P_lim = peak/MFLCPR -> {min(pk)/f:.2f}..{max(pk)/f:.2f}, median {st.median(pk)/f:.2f} MWt;"
+          f" allowance {min(rat)/f:.2f}..{max(rat)/f:.2f}, median {st.median(rat)/f:.2f}; x4.6 MWt -> {4.6*st.median(rat)/f:.2f}")
+print("model allowance 9.0/4.6 =", round(9.0/4.6, 3))
+```
+
+**Output**
+
+```
+GE11 CASMO                   0.2195
+GE11 VIM                     0.2223
+SPC 9x9 CASMO                0.2268
+SPC 9x9 VIM                  0.2268
+Peach Bottom Type 6 (8x8)    0.2729
+GE-9                         0.2762
+GE-14                        0.1876
+GE-14 vanished rods          0.2167
+per lattice: {'GE11': 0.2209, 'SPC 9x9': 0.2268, 'Peach Bottom Type 6 (8x8)': 0.2729, 'GE-9': 0.2762, 'GE-14': 0.1876, 'GE-14 vanished rods': 0.2167}
+min 0.1876 max 0.2762 median 0.2239 mean 0.2335
+GE11 CASMO       linear 0.2195 quadratic 0.2193 diff -0.0003
+GE11 VIM         linear 0.2223 quadratic 0.2222 diff -0.0001
+SPC 9x9 CASMO    linear 0.2268 quadratic 0.2265 diff -0.0004
+SPC 9x9 VIM      linear 0.2268 quadratic 0.2264 diff -0.0004
+peak MWt: 6.9..8.6 median 7.65; peak/avg 1.48..1.78 median 1.64
+MFLCPR 0.874: P_lim = peak/MFLCPR -> 7.89..9.84, median 8.75 MWt; allowance 1.69..2.04, median 1.88; x4.6 MWt -> 8.66
+MFLCPR 0.9: P_lim = peak/MFLCPR -> 7.67..9.56, median 8.50 MWt; allowance 1.65..1.98, median 1.83; x4.6 MWt -> 8.41
+MFLCPR 0.93: P_lim = peak/MFLCPR -> 7.42..9.25, median 8.23 MWt; allowance 1.59..1.91, median 1.77; x4.6 MWt -> 8.14
+model allowance 9.0/4.6 = 1.957
+```
