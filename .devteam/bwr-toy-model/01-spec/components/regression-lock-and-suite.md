@@ -3,14 +3,18 @@ id: SPEC-COMP-M4.1-LOCK
 type: component
 author_role: architect
 milestone: M4.1
-version: 1
+version: 1.1
 status: in-review
 owner: team
-inputs: ["PLAN-TASKS-001 (v6.1: T-M4.1-2, the lean-rule table, T-M4.1-7, T-M3.1-8 to T-M3.1-15)", "SPEC-TECH-001 (v7.1: 6.6, 6.9, 7.3, 7.4, 7.6, 10)", "log/decisions.md (row 16)", build/prototypes/regression/ (B0 and its metadata, the generator, the lock prototype, b0-repeat-check.md, lock-sensitivity.md, make_bwr_regression_baseline-fix-F-0155.md, review-engineer.md), reviews/QA-RERUN-CALC-003]
+inputs: ["D-0017 (the Team Lead's ruling on F-0260)", findings/F-0260, "SPEC-TECH-001 (v7.3: 10.2)", "PLAN-TASKS-001 (v6.1: T-M4.1-2, the lean-rule table, T-M4.1-7, T-M3.1-8 to T-M3.1-15)", "SPEC-TECH-001 (v7.1: 6.6, 6.9, 7.3, 7.4, 7.6, 10)", "log/decisions.md (row 16)", build/prototypes/regression/ (B0 and its metadata, the generator, the lock prototype, b0-repeat-check.md, lock-sensitivity.md, make_bwr_regression_baseline-fix-F-0155.md, review-engineer.md), reviews/QA-RERUN-CALC-003]
 visible_to: [team-lead, liaison, architect, planner, engineer, test-engineer, qa-reviewer, writer, researcher, release-manager]
 ---
 
 # Regression lock and test-suite layout (T-M4.1-2, lean note)
+
+## 0. Change note
+
+**Version 1.1 (dispatch D-0017, F-0260).** `tests/test_cpga.py` is an existing GA-side test file that this note left out. It tests the CPGA and must pass unchanged in every model version (B-2.3, SPEC-TECH-001 v7.3 10.2). In 4.2 it now has a budget of its own, 10 s, taken from the 25 s the other three existing files had together. Those three now have 15 s. The GA-side total stays at 177 s. F-0260 reports `test_cpga.py` at 4.6 to 5.7 s on one core, and the other three at 5 to 7 s together, in the WT-a0 timing run (`build/prototypes/suite-timing.md`, which I did not read). Nothing else changed.
 
 ## 1. What this note is
 
@@ -59,7 +63,7 @@ Rules for the copy:
 
 ## 4. Test-file split and runtime budgets
 
-The split is the one in 10.1 and 10.2; I do not change it. The limit is 300 s for the whole suite on one core, with a target of 180 s (B-5.1, 10.4). The budgets below add up to 177 s. The only measured numbers in the cited records are the GA-side lock (about 3 s) and a generator run (about 2.5 s); every other budget is an allocation that T-M4.1-3 checks.
+The split is the one in 10.1 and 10.2; I do not change it. The limit is 300 s for the whole suite on one core, with a target of 180 s (B-5.1, 10.4). The budgets below add up to 177 s. The only measured numbers in the cited records are the GA-side lock (about 3 s) and a generator run (about 2.5 s); every other budget is an allocation that T-M4.1-3 checks. (v1.1: F-0260 also reports the WT-a0 times of the four existing files; I quote them in the change note.)
 
 ### 4.1 Model side: `toybwr/tests/` (one subprocess, run by `tests/test_toybwr_suite.py`)
 
@@ -81,7 +85,8 @@ The split is the one in 10.1 and 10.2; I do not change it. The limit is 300 s fo
 
 | File | Lands | Budget (s) |
 |---|---|---|
-| `test_bwr_toy.py`, `test_reference_ga.py`, `test_ssga.py` (unchanged, B-2.3) | exist | 25 together |
+| `test_bwr_toy.py`, `test_reference_ga.py`, `test_ssga.py` (unchanged, B-2.3) | exist | 15 together |
+| `test_cpga.py` (unchanged, B-2.3; v1.1, F-0260) | exist | 10 |
 | `test_bwr_toy_regression.py` (the lock) | **M4.1** | 10 |
 | `test_bwr_toy_adapter.py` | M4.10 | 10 |
 | `test_saved_results_stamp.py` | M4.4 | 5 |

@@ -10,6 +10,8 @@ inputs: [D-0014, D-0013, "decision #14", "decision #15", CALC-007 v5, QA-RERUN-C
 visible_to: [team-lead, liaison, planner, architect, engineer, test-engineer, qa-reviewer, writer, researcher, beta-tester, release-manager]
 ---
 
+> **Note (D-0017, decision #16).** Pete chose M3 gate option B at 23:15Z on 1 December: proceed without per-loading convergence. M4.11 is not run, so the parts of section 3a that concern it (M4.11, WT-m, WT-n, WT-z) and risk R12 no longer apply. The M4 path is the option C plan of PLAN-TASKS-001 v6.2, section 6.13. The version sequence is 1.0.0 → `2.0.0-dev.1` (hot worth) → 2.0.0. The rest of this version stands.
+
 # Milestones
 
 **Change note (version 5, D-0014; T-M3-13, F-0212).** M3 is complete, subject to Pete's gate answer.

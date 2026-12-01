@@ -6,13 +6,28 @@ milestone: M3
 version: 5
 status: in-review
 owner: customer
-inputs: ["D-0016 (the Team Lead's assignment to the Architect, item 6)", "log/decisions.md (rows 13 and 16)", "findings/F-0144 (option 1 text)", "log/decisions.md (rows 14 and 15)", "SPEC-BEH-001 (v4)", "SPEC-TECH-001 (v6.3, v7)", F-0240, "CALC-007 (v5 Conclusions)", "D-0014 (Team Lead's assignment, item 7)", BRIEF-001 (v5), UC-001, SPEC-BEH-001 (v3), SPEC-TECH-001 (v3), PLAN-MS-001 (v3), RCR-001, EXT-CPGA-001, CALC-001 (v2), CALC-002 (v2), F-0020, F-0021, F-0022, F-0023, F-0080, F-0125, F-0126, F-0127, F-0128, F-0132, "decision #12", "decision #13", D-0008]
+inputs: ["D-0017 (the Team Lead's assignment to the Architect, items 3 and 4: the F-0259 ruling and the F-0262 item 1 check)", findings/F-0259, findings/F-0262, "CALC-005 (v2, Part B)", QA-RERUN-CALC-005, "log/decisions.md (rows 3 and 16)", "D-0016 (the Team Lead's assignment to the Architect, item 6)", "log/decisions.md (rows 13 and 16)", "findings/F-0144 (option 1 text)", "log/decisions.md (rows 14 and 15)", "SPEC-BEH-001 (v4)", "SPEC-TECH-001 (v6.3, v7)", F-0240, "CALC-007 (v5 Conclusions)", "D-0014 (Team Lead's assignment, item 7)", BRIEF-001 (v5), UC-001, SPEC-BEH-001 (v3), SPEC-TECH-001 (v3), PLAN-MS-001 (v3), RCR-001, EXT-CPGA-001, CALC-001 (v2), CALC-002 (v2), F-0020, F-0021, F-0022, F-0023, F-0080, F-0125, F-0126, F-0127, F-0128, F-0132, "decision #12", "decision #13", D-0008]
 visible_to: [team-lead, liaison, architect, planner, engineer, test-engineer, qa-reviewer, writer, researcher, beta-tester, release-manager]
 ---
 
 # Behaviour specification: toy BWR core model, hardened for GA comparisons
 
 ## 0. Change notes
+
+### 0.0000 Version 5 draft, D-0017 addition (milestone M4, 2026-12-01)
+
+This addition only records two things Pete already decided. It changes no requirement. I read rows 3 and 16 of `log/decisions.md`.
+
+- **Decision #16** (row 16). Pete chose "Proceed without per-loading conv." (decision card, 23:15Z). The logged change says, in part: "per-loading convergence NOT adopted" and "Hot worth 0.22 lands as the only number-moving change in 2.0.0."
+- **Decision #3** (row 3). Pete's answer: "Let's update the hot worth to be consistent with literature". B-7.5 made 0.22 final once the calculation notebook of F-0040 reproduces it. That condition is now met.
+
+| Change | Items | Basis |
+|---|---|---|
+| Three items that still offered per-loading convergence as a possible change are marked "(not adopted, decision #16)". The wording is otherwise unchanged | B-0.1, B-8.4 (c), B-8.6 item 6 | #16 (row 16); F-0259 option 1, Team Lead's ruling (D-0017) |
+| The hot blade worth 0.22 is marked final. CALC-005 v2, Part B (`worth_cpr.py`), reproduces it: the six lattice worths at 45% void have a median of 0.2239, which is 0.22 at two figures. QA's rerun (QA-RERUN-CALC-005) repeats every number behind it, and F-0040 is closed. The value and its range are unchanged | B-7.5 | #3 (row 3), with B-7.5's own condition; F-0040; F-0262 item 1, Team Lead's check (D-0017) |
+| Decision #16's rows in the traceability and decisions tables name the three annotated items | 15, 16 | #16 |
+
+**Not changed.** B-2.3 keeps its wording. The Team Lead reads "All existing tests" as covering `tests/test_cpga.py` (F-0260, D-0017), so that is a technical-layer change only (SPEC-TECH-001 v7.3, 10.2).
 
 ### 0.000 Version 5 draft, D-0016 addition (milestone M4, 2026-12-01)
 
@@ -155,7 +170,7 @@ This layer says what a GA developer, or Pete, can do with the hardened toy BWR m
 
 ## 2. Constraints I must respect (from the brief)
 
-- **B-0.1** The model computes the same physics as today, except for the changes Pete has approved: the hot blade worth (decision #3), the solve method (decisions #4, #8, #9) and, if it meets its rule, per-loading convergence (decision #13). Each approved change comes in on its own (section 11), and only the final version reaches GA users (decision #12). The team changes no other number the model produces unless Pete approves it (AC-1, Out of scope).
+- **B-0.1** The model computes the same physics as today, except for the changes Pete has approved: the hot blade worth (decision #3), the solve method (decisions #4, #8, #9) and, if it meets its rule, per-loading convergence (decision #13) (not adopted, decision #16). Each approved change comes in on its own (section 11), and only the final version reaches GA users (decision #12). The team changes no other number the model produces unless Pete approves it (AC-1, Out of scope).
 - **B-0.2** These physics choices stay: the 240-assembly core is primary and the 560- and 764-assembly cores are in appendices; hot k-inf at about 45% void with no void feedback; Haling-target, octant-symmetric rod insertion; blade worth applied on k-inf in proportion to the insertion fraction, with a cold worth of 0.16 and the hot worth of B-7.5 (decision #3); thermal limit of peak bundle power over 9.0 MWt; and the reference loading with a 40% reload, a fresh/once-burned interior checkerboard, burnable absorber in all bundles and twice-burned fuel on the periphery (brief v5 constraints).
 - **B-0.3** The model runs with Python 3, numpy and scipy only (the project's `requirements.txt`).
 - **B-0.4** No new physics (void feedback, CPR or R-factor, new fuel types, 3D), no pin-power or subnodal reconstruction (decision #8), and no change to any GA.
@@ -234,7 +249,7 @@ This layer says what a GA developer, or Pete, can do with the hardened toy BWR m
 - **B-7.2** For blade worth, the manual says: the cold worth (0.16 Δk on k-inf, used for the shutdown margin) matches published cold lattice worths; the hot worth is the value of B-7.5, taken from published hot lattice worths at about 40% to 80% void and brought to 45% void; a worth that varies linearly with insertion has no source found and is an assumption; and the model applies the full worth to each assembly next to a fully inserted blade, which is the convention of the published lattice calculations (decision #3; RES-LIT-002 sections 2.1 to 2.4).
 - **B-7.3** For the bundle power limit, the manual calls 9.0 MWt a surrogate for the licensed thermal limits (MCPR, LHGR and MAPLHGR), states that it allows a peak bundle of 9.0 / 4.6 = 1.96 times the average bundle on every core size, and points to the CPR-equivalent note of B-11.6. The limit stays 9.0 MWt unless Pete changes it (decision #5).
 - **B-7.4** The manual names the diffusion solve "coarse-mesh finite-difference diffusion solve (one node per assembly, no nodal correction)", defines Pete's shorthand "CMFD" as that solve, and notes that it is not CMFD acceleration in the sense of Smith (1983). It also names the solve method in use (B-10.1).
-- **B-7.5** The hot blade worth is **0.22 Δk on k-inf per fully inserted blade, at about 45% void, hot operating conditions**, with a published range of about 0.19 to 0.28 (RES-LIT-002 section 2.3). This value is **proposed; it becomes final once the calculation notebook of F-0040 reproduces it.** The cold worth (0.16) is unchanged. The new hot worth comes in as its own model version (section 11) (decision #3, AC-11).
+- **B-7.5** The hot blade worth is **0.22 Δk on k-inf per fully inserted blade, at about 45% void, hot operating conditions**, with a published range of about 0.19 to 0.28 (RES-LIT-002 section 2.3). This value is **final**. It was proposed until the calculation notebook of F-0040 reproduced it, and that condition is met: CALC-005 v2, Part B (`worth_cpr.py`), reproduces it as the median (0.2239) of the six published lattice worths at 45% void, QA's rerun (QA-RERUN-CALC-005) repeats it, and F-0040 is closed. The cold worth (0.16) is unchanged. The new hot worth comes in as its own model version (section 11) (decision #3, AC-11).
 
 ## 10. The diffusion solve is verified (AC-3)
 
@@ -251,7 +266,7 @@ This layer says what a GA developer, or Pete, can do with the hardened toy BWR m
 
 - **B-8.2** For the reference loading and a fixed set of seeded loadings on each of the 240-, 560- and 764-assembly cores, every output of the cycle evaluation matches the output of the model version it replaces. The first comparison is with the current main branch before any hardening change. The largest allowed difference is: k-eff, stuck-rod k-eff, reactivity rise and SDM, 1 × 10⁻⁵; relative powers and the peak bundle power ratio, 1 × 10⁻⁴; exposures, 1 × 10⁻³ GWd/t; rod-search parameter, 1 × 10⁻³; cycle length and shortfall, 0.1 EFPD; normalised violations, 1 × 10⁻⁴. Counts, costs and the number of limit states are identical. On the machine that made the baseline, the team aims for much tighter agreement (SPEC-TECH-001 section 7). The only exceptions are the approved changes of B-8.4, each judged by its own rule.
 - **B-8.3** If the team finds an error in the physics, it reports it to Pete with options. It does not fix it silently. (Example: the flux exception of B-8.0 was reported this way. Pete chose to keep today's numbers and document it; decision #14.)
-- **B-8.4** The approved changes are: (a) the hot blade worth of B-7.5; (b) a faster solve method (section 13), when it changes any output by more than the B-8.2 limits; and (c) per-loading convergence, if it meets the rule of B-1.9 (decision #13). Each comes in on its own, never together with another number-changing change. The hot worth comes first; the technical layer sets the order of the others. A solve-method change that stays within the B-8.2 limits is not a physics change and may come in at any time after the regression lock exists.
+- **B-8.4** The approved changes are: (a) the hot blade worth of B-7.5; (b) a faster solve method (section 13), when it changes any output by more than the B-8.2 limits; and (c) per-loading convergence, if it meets the rule of B-1.9 (decision #13) (not adopted, decision #16). Each comes in on its own, never together with another number-changing change. The hot worth comes first; the technical layer sets the order of the others. A solve-method change that stays within the B-8.2 limits is not a physics change and may come in at any time after the regression lock exists.
 - **B-8.5** Each approved change that moves numbers gets its own model version, its own regression baseline, and its own before/after report for Pete. These versions are internal steps on the team's branch: their identifiers are marked as steps toward the final version, so none can be mistaken for it. The final version, on the numbers of the last step, is the only one released to GA users, and it has a new major version number (decision #12 (1)).
 - **B-8.6** The before/after report Pete receives for each approved change shows:
   1. what changed and why, with the decision number, and the old and new version identifiers;
@@ -259,7 +274,7 @@ This layer says what a GA developer, or Pete, can do with the hardened toy BWR m
   3. for the regression loadings and 300 random loadings per core, the largest and the typical (median) change of each scoring result, and how many loadings changed from feasible to infeasible or back;
   4. whether GA rankings move: how closely the order of loadings by GA score agrees before and after, and how many of the best tenth stay in the best tenth;
   5. core maps of the reference loading on the 240-assembly core: rodded bundle power at beginning of cycle and at the state with the highest peak bundle power ratio, and the rod pattern, old and new;
-  6. for a solve-method change, the speed-up (B-10.3) and the largest k-eff and bundle-power differences found, against the allowance of B-10.4; for per-loading convergence, the batch-dependence measurement of B-1.9 before and after, and its cost;
+  6. for a solve-method change, the speed-up (B-10.3) and the largest k-eff and bundle-power differences found, against the allowance of B-10.4; for per-loading convergence, the batch-dependence measurement of B-1.9 before and after, and its cost (not adopted, decision #16);
   7. a plain statement that results from the two versions must not be mixed in one comparison, and how to tell them apart (the version identifier).
 - **B-8.7** The report is a calculation notebook in `build/calcs/` that anyone can rerun, plus a one-page summary in plain words that the Liaison gives Pete.
 - **B-8.8** On the team's branch, each step's regression lock checks against that step's own baseline. From the final version on, the lock checks against the final baseline, and the manual quotes the numbers of the final version (B-11.2).
@@ -343,7 +358,7 @@ This layer says what a GA developer, or Pete, can do with the hardened toy BWR m
 | Decision #13 committee recommendations | B-1.9, B-1.10, B-5.9, B-6.5, B-8.4, B-10.1 to B-10.4, B-10.7, B-11.8, B-2.6, B-12.4, B-12.7, B-12.8 | 5.7, 6.9, 7.5, 7.7, 9, 11 |
 | Decision #14 a new solve method passes the flux check outright; today's exception documented | B-8.0, B-8.3, B-10.4 | SPEC-TECH-001 v7: 2.4, 6.4 V-13, 6.6, 11.3 (d), 11.4, 12 |
 | Decision #15 per-loading convergence judged by its own rule | B-1.9 item 3, B-10.4 | SPEC-TECH-001 v7: 2.4, 2.5, 11.7, 12 |
-| Decision #16 build without per-loading convergence; batch effect documented (option C) | B-1.9, B-8.0, B-10.4 | SPEC-TECH-001 v7.2: 2.5, 5.6, 6.9, 12 |
+| Decision #16 build without per-loading convergence; batch effect documented (option C) | B-0.1, B-1.9, B-8.0, B-8.4, B-8.6, B-10.4 | SPEC-TECH-001 v7.2: 2.5, 5.6, 6.9, 12 |
 
 ## 16. Decisions made at the M2 gate (decision #13), before it, and at M3 (decisions #14 to #16)
 
@@ -364,7 +379,7 @@ Every decision that the items above depend on is made. The questions still open 
 | #13 | Version stamp in saved GA results | Every saved GA result records the identifier that scored it | B-5.9 |
 | #14 | What a faster solve method must show on the difficult loadings where today's method misses the flux check (F-0142, F-0143) | "Must pass the flux check outright": today's numbers kept and the miss documented; a new solve method must pass the flux check on every difficult loading, with no exception | B-8.0, B-8.3, B-10.4 |
 | #15 | Whether that rule also applies to per-loading convergence (F-0240) | "No, use its own rule": per-loading convergence is judged by the rule of B-1.9 item 3 (decision #13) | B-1.9, B-10.4 |
-| #16 | Whether to authorise the full build as proposed, with per-loading convergence (M3 gate; answers Decision 2, F-0144) | "Proceed without per-loading conv.": the build goes ahead without per-loading convergence, and the manual documents the batch effect on power shapes (F-0144 option C wording) | B-1.9, B-8.0, B-10.4 |
+| #16 | Whether to authorise the full build as proposed, with per-loading convergence (M3 gate; answers Decision 2, F-0144) | "Proceed without per-loading conv.": the build goes ahead without per-loading convergence, and the manual documents the batch effect on power shapes (F-0144 option C wording) | B-0.1, B-1.9, B-8.0, B-8.4, B-8.6, B-10.4 |
 
 Questions open with Pete. None changes an item above until he answers:
 - **F-0135** Whether a faster solve method must also show no clear slowdown when loadings are scored one at a time (a batch of one), as an annealing-type optimizer would score them. Today the bars of B-10.1 look at the headline case and the larger cores only; B-12.11 only reports the one-at-a-time speed. Recommended: add the no-clear-slowdown test at one loading (option B of the finding).

@@ -3,14 +3,22 @@ id: RES-LIT-002
 type: literature-review
 author_role: researcher
 milestone: M3
-version: 4
+version: 4.1
 status: draft
 owner: team
-inputs: [BRIEF-001 (v3), RES-LIT-001 (v3), RES-BEN-001, CALC-001, CALC-002, D-0004, D-0005, QA-CIT-002, F-0001, F-0004, F-0005, F-0006, F-0007, F-0008, F-0009, F-0010, F-0011, F-0012, F-0050, F-0051, F-0052, F-0053, F-0054, CALC-005, F-0100, F-0101, F-0102, QA-RERUN-CALC-005, F-0145]
+inputs: [BRIEF-001 (v3), RES-LIT-001 (v3), RES-BEN-001, CALC-001, CALC-002, D-0004, D-0005, QA-CIT-002, F-0001, F-0004, F-0005, F-0006, F-0007, F-0008, F-0009, F-0010, F-0011, F-0012, F-0050, F-0051, F-0052, F-0053, F-0054, CALC-005, F-0100, F-0101, F-0102, QA-RERUN-CALC-005, F-0145, RES-PROV-SRC-001, F-0262]
 visible_to: [team-lead, liaison, architect, researcher, writer, test-engineer, qa-reviewer]
 ---
 
 # Literature addendum 01: solve method, hot blade worth, CPR-equivalent bundle power
+
+## Change note (version 4.1, minor, dispatch D-0017, 2026-12-01)
+
+F-0262 item 2: I added R50 (DOE-HDBK-1019/2-93) to the reference list in section 6, so that the provenance table and the manual's reference list can point to it. I first cited it in the source check for the provenance table (RES-PROV-SRC-001 section 4), as context for row 7 (blade worth linear in insertion). It is not a source for any value in this addendum. No text, number, grade or rank in sections 0 to 5 or in the appendices changed.
+
+| Item | Where | Change |
+|---|---|---|
+| F-0262 item 2 | Sec. 6 | New entry R50, with its access note and its use (context only). |
 
 ## Change note (version 4, dispatch D-0009, 2026-12-01)
 
@@ -372,6 +380,7 @@ Access notes as in RES-LIT-001: [full], [partial], [abstract], [record].
 - **[R47]** Global Nuclear Fuel - Americas, *Mixed Core Analysis Report (MCAR) for Hope Creek Reload 12 Cycle 13*, 0000-0029-7705-MCAR Rev. 0, April 2005 (attachment to PSEG letter LR-N05-0330). ADAMS ML053190242. https://www.nrc.gov/docs/ML0531/ML053190242.pdf [partial; Sec. 1.0, Table 5.2; vendor licensing document, non-proprietary version]
 - **[R48]** GE Nuclear Energy, *Hypothetical ESBWR Core Design*, Rev. 1, Enclosure 2 to MFN 04-063, June 6, 2004. ADAMS ML041740135. https://www.nrc.gov/docs/ML0417/ML041740135.pdf [partial; Tables 2-2 and 4-1; vendor licensing document]
 - **[R49]** AREVA NP Inc., *Applicability of AREVA NP BWR Methods to Monticello*, ANP-3224NP Rev. 2, June 2013. ADAMS ML13200A190. https://www.nrc.gov/docs/ML1320/ML13200A190.pdf [partial; Table 2-1, p. 2-2: 17 operating-experience plants A to Q, seven marked "(X)" (fuel licensing only, Europe), plus Monticello for comparison only; re-read 2026-12-01; text extraction garbled the table layout, so column assignments are inferred from the headers; vendor licensing document]
+- **[R50]** U.S. Department of Energy, *DOE Fundamentals Handbook: Nuclear Physics and Reactor Theory, Volume 2*, DOE-HDBK-1019/2-93, Module 3 "Reactor Theory (Nuclear Parameters)", "Integral and Differential Control Rod Worth", pp. 51 to 52. OSTI ID 10144945. https://www.osti.gov/biblio/10144945 [partial; pp. 51 to 52 read through a text mirror of the handbook (nuclearpowertraining.tpub.com), used only as a lead to the DOE report; figures not shown; the OSTI record confirms the report number and title but lists no authors, no date and no full-text link] Training handbook, not peer reviewed. Cited as context only: integral rod worth is the sum of the differential worths, which peak near the core mid-plane, so a real rod's worth is not linear in its position (p. 52). Not a source for the model's linear-in-insertion rule, which stays "assumed, no published source found". First cited in RES-PROV-SRC-001 section 4 (added in version 4.1).
 
 Also used: R8, R9, R18 to R23, R30 (RES-LIT-001 v2).
 
