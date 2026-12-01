@@ -2,17 +2,53 @@
 id: PLAN-TASKS-001
 type: task-plan
 author_role: planner
-milestone: M3
-version: 6.1
+milestone: M4
+version: 6.2
 status: in-review
 owner: team
-inputs: ["D-0015 (Planner assignment text, with the Team Lead's F-0251 ruling and the D-0014 items it quotes)", PLAN-TASKS-001 v6, "findings/F-0251 (Team Lead ruling, D-0015)", SPEC-TECH-001 v7, D-0014 (Planner assignment text, T-M3-2), PLAN-TASKS-001 v5.3, PLAN-MS-001 v5, SPEC-TECH-001 v6.3, "findings/F-0244 (with the Team Lead's D-0013 v2 ruling)", team roster (02-plan/team.md), PLAN-TASKS-001 v5.2, findings/F-0239 (with the Team Lead's D-0012 v2 answer), findings/F-0240, log/decisions.md (row 14), D-0013 (Planner assignment text), PLAN-TASKS-001 v5.1, SPEC-TECH-001 v6.1, PLAN-MS-001 v4 (with the D-0012 section 5 note), F-0204, F-0212, F-0225, D-0012 (assignment text), PLAN-TASKS-001 v5, PLAN-MS-001 v4, team roster (02-plan/team.md), SPEC-TECH-001 v6, F-0189, F-0193, F-0199, D-0011 (assignment text, items 1 to 8; T-M2.3-12 notes)]
+inputs: ["D-0016 (Planner assignment text, which states decision #16 and the T0 of 23:15 UTC on 1 December)", PLAN-TASKS-001 v6.1, PLAN-MS-001 v5, "findings/F-0255 (Team Lead ruling and D-0016 triage)", "findings/F-0256 (D-0016 triage)", SPEC-TECH-001 v7.1, "D-0015 (Planner assignment text, with the Team Lead's F-0251 ruling and the D-0014 items it quotes)", PLAN-TASKS-001 v6, "findings/F-0251 (Team Lead ruling, D-0015)", SPEC-TECH-001 v7, D-0014 (Planner assignment text, T-M3-2), PLAN-TASKS-001 v5.3, PLAN-MS-001 v5, SPEC-TECH-001 v6.3, "findings/F-0244 (with the Team Lead's D-0013 v2 ruling)", team roster (02-plan/team.md), PLAN-TASKS-001 v5.2, findings/F-0239 (with the Team Lead's D-0012 v2 answer), findings/F-0240, log/decisions.md (row 14), D-0013 (Planner assignment text), PLAN-TASKS-001 v5.1, SPEC-TECH-001 v6.1, PLAN-MS-001 v4 (with the D-0012 section 5 note), F-0204, F-0212, F-0225, D-0012 (assignment text), PLAN-TASKS-001 v5, PLAN-MS-001 v4, team roster (02-plan/team.md), SPEC-TECH-001 v6, F-0189, F-0193, F-0199, D-0011 (assignment text, items 1 to 8; T-M2.3-12 notes)]
 visible_to: [team-lead, liaison, planner, architect, engineer, test-engineer, qa-reviewer, writer, researcher, beta-tester, release-manager]
 ---
 
 # Task plan
 
-## Change summary (version 6.1, dispatch D-0015)
+## Change summary (version 6.2, dispatch D-0016)
+
+I revised version 6.1 for D-0016. My inputs were: this file v6.1; milestones.md v5; F-0255 with the Team Lead's ruling and D-0016 triage; F-0256 with the D-0016 triage; SPEC-TECH-001 v7.1; and the D-0016 Planner assignment text. The assignment points to `log/decisions.md` row 16, but that file was not staged to me. I worked from the assignment text, which states decision #16, and from milestones.md v5 section 5, which records Decision 2 as answered by decision #16 with option C. Here is what changed, and why.
+
+1. **Decision #16: no per-loading convergence.** Pete chose gate option B at **T0 = 23:15 UTC on 1 December**: the build proceeds without per-loading convergence (PL). So:
+   - T-M3-3 is done at T0. T-M3-5 is triggered: decision #16 answers Decision 2 with option C.
+   - **M4.11 is not run.** Every M4.11 task is superseded by decision #16 (6.8). There is no `2.0.0-dev.2`, no CALC-013 and nothing for R12 to drop.
+   - **M4.12 runs on `2.0.0-dev.1`.** P1 and P2 now apply to M4.12: T-M4.12-1 starts after the `2.0.0-dev.1` baseline (T-M4.5-6), and T-M4.12-14 waits for M4.5's acceptance (T-M4.5-15). P3 and P4 point at M4.5 in place of M4.11.
+   - The batch-dependence bound of the running version is the option C one throughout. T-M4.10-16 keeps the B-8.2 ceiling (6.9 item 6), and T-M4.12-7 gives the number that the manual states.
+2. **6.13 is re-clocked from T0.** The option C table of v6.1 is the plan from K8 on (cycles C8 to C20), now in full detail. K1 to K7 are unchanged, apart from the new Writer task in K1. The cycle rules are unchanged (the Team Lead accepted my count: F-0256 item 2, option (a)).
+   - The pull request opens at **T0 + 14.3 h, about 13:33 UTC on 2 December**. That is 8 h 27 min before 22:00.
+   - With 15 minutes per link in the four long chains (K3, K5, C9 and C12), it opens at about T0 + 15.5 to 16 h. **The latest is about T0 + 16 h, about 15:15 UTC.**
+   - The table with PL and the R12 drop points are removed. They stay in version 6.1 of this file for the record. R12's row in 6.13 reads "closed by decision #16".
+3. **WT-m and WT-n are removed,** with their pre-checks (T-M4.11-20, and the one inside T-M5-4) and the product-layout A/A run that opened each. T-M5-4 is superseded. The M4 windows are now WT-a0, WT-a, WT-s, WT-b, WT-d, WT-g and WT-h. Only WT-b, WT-d and WT-h have a pre-check.
+4. **F-0255 under decision #16:**
+   - Item 1 is moot: there is no WT-m, so there is no c_m. **WT-h's bar is B_h = 1.10 at every judged row** (T-M4.9-6). SPEC-TECH-001 v7.1 11.2 already states this as its option C case (c_m = 1).
+   - Item 2 stands (option (b)). **T-M4.5-7 (CALC-009) now reports the number of solves and iterations per call site**, 1.0.0 against `2.0.0-dev.1`, at the 11.2 entry points. T-M4.9-6 cites them beside WT-h. If any count changes by more than 2% at an entry point, CALC-004 (final) says in words that the 1.10 budget also covers the hot-worth work change. That is information, not a new bar.
+   - I also added one recounted entry point to T-M4.5-8, the independent check of CALC-009. The Team Lead can drop that.
+   - The Architect (finder) confirms F-0255 against v7.2 (T-M3-16).
+5. **New Technical Writer task T-M4.8-11:** F-0144's option C wording on batch dependence, drafted in K1 as `docs/fragments/M4.8-batch-dependence.md`. T-M4.8-7 puts it into the manual. Pete sees it in the M7 package (T-M7-1). T-M4.8-5 takes its batch-dependence statement from this fragment.
+   - **T-M4.8-7 now also waits for T-M4.12-7,** because the batch-dependence number of the final version comes from that CALC-012 rerun. Both run in C9, and M4.8 stays off the critical path.
+6. **F-0256 is closed** by me as finder, with the reason "moot under decision #16". My closure is in the finding.
+7. **T-M2.8-5** runs in K1: the Test Engineer fixes the label, then the Architect confirms F-0136. I mark the task done when F-0136 closes.
+8. **Spec version.** T-M3-15 has returned, so the M4 tasks and the M5 to M7 outline now cite SPEC-TECH-001 v7.1. Where v7.2 will change the text that a task uses (11.2 for WT-h; 7.7 for CALC-009 and CALC-014), the task cites "v7.2 when it returns". I added **T-M3-16** for v7.2 (dispatched in D-0016, as F-0255's triage note says). No M4 task waits for it, because the F-0255 ruling and decision #16 state each rule this plan uses.
+9. **New tasks:** T-M2.3-24 (this revision; done), T-M2.3-25 (the Team Lead's review of v6.2), T-M3-16 (spec v7.2) and T-M4.8-11 (the option C fragment). T-M2.3-23 is done (D-0016).
+10. **New finding F-0263** (Team Lead; requirement-mismatch; minor). milestones.md v5 section 5 records decision #16, but sections 3a and 4, the M4.11 row and the gate row still describe the build with per-loading convergence and the gate as open.
+
+**What I did not have:** `log/decisions.md` (row 16), F-0144 and SPEC-BEH-001 v5. milestones.md v5 says that B-1.9 and B-8.0 take the option C wording in SPEC-BEH v5. T-M4.8-11 lists F-0144 and SPEC-BEH-001 as its inputs and quotes their wording; it does not write new wording of its own.
+
+Rules I kept from version 6.1:
+- no repository writes before M4.1;
+- the timing rule: one T task per window, and no H or L work beside one;
+- independent checking;
+- a confirmation task for every open team finding;
+- the gate (T-M3-3, now answered), the single check-in (T-M4.12-12), the appendices (T-M6-1) and the sign-off (T-M7-1) are the only customer steps on the path.
+
+## Change summary (version 6.1, dispatch D-0015), kept for the record
 
 I applied the Team Lead's D-0015 ruling on F-0251 to version 6. My inputs were: this file v6; milestones.md v5; the team roster; F-0251 with the ruling; SPEC-TECH-001 v7; and the D-0015 Planner assignment text, which quotes the D-0014 items I lacked. **My staged copy of SPEC-TECH-001 was v7.** The M4 tasks therefore cite v7 and the ruling, and T-M3-15 lists the tasks that I re-cite at the next revision. While I worked, the Architect's note in F-0251 (D-0015) reported v7.1 written, and its choices agree with this plan (item 5 below). No M4 task waits for v7.1, because the ruling states each rule in full. Here is what changed, and why.
 
@@ -520,6 +556,7 @@ I turned each open minor milestone of `02-plan/milestones.md` (PLAN-MS-001 v4) i
 - **Full detail:** M2 (M2.3 to M2.8) and M3 (M3.1 to M3.6 and the M3 gate).
 - **Full detail (v6):** M4, for the lean path of milestones.md v5 section 3a, with hours, windows and the critical path (section 6). M4.6 is skipped.
 - **(v6.1)** The F-0251 ruling applied: overlaps P1 to P4 and cuts C1 to C3 taken, the schedule rescaled to dispatch cycles, the R12 drop points recomputed and the M4 standing pre-check defined (sections 6 and 6.13).
+- **(v6.2)** Decision #16 applied: M4.11 superseded, WT-m and WT-n removed, WT-h's bar set to 1.10, the CALC-009 counts and the option C wording task added, and 6.13 re-clocked from T0 = 23:15 UTC as the option C plan.
 - **Lighter detail (until v5.3):** M4.1 to M4.12, one block per milestone. Version 6 replaced it at T-M3-2.
 - **Outline:** M5, M6 and M7.
 
@@ -561,7 +598,9 @@ Each task has:
 - **Admissible candidate (v5.3):** a faster solve method that may be selected. Under decision #14 it must pass the V-13 flux check outright. Today only C4 is admissible.
 - **Pre-check (v5.2; WT-PC, called WT-pre in D-0012 v2):** a short fresh-process timing run before WT-2. It checks that the lean exports carry no fixed per-step cost that v0 does not have (F-0225). WT-2 opens only if it passes.
 - **Dispatch cycle (v6.1):** one group run, its return and the Team Lead's acceptance; about 0.6 h on the D-0014 record (F-0251 ruling). Section 6.13 counts the schedule in cycles.
-- **R12 drop point (v6.1):** the latest clock time at which a named task must be reached for the pull request to open by 22:00 UTC on 2 December with per-loading convergence kept. If it is missed, per-loading convergence drops to option C, but only if dropping brings the pull request back inside 18:00 to 22:00 UTC.
+- **T0 (v6.2):** the time of Pete's gate answer, 23:15 UTC on 1 December (decision #16). Section 6.13 counts the schedule from it.
+- **B_h (v7.1; v6.2):** the bar that WT-h's CALC-004 rerun on 2.0.0 is judged against. Under decision #16 it is 1.10 at every judged row.
+- **R12 drop point (v6.1; superseded in v6.2 by decision #16, since there is no per-loading convergence to drop):** the latest clock time at which a named task must be reached for the pull request to open by 22:00 UTC on 2 December with per-loading convergence kept. If it is missed, per-loading convergence drops to option C, but only if dropping brings the pull request back inside 18:00 to 22:00 UTC.
 - **M4 standing pre-check (v6.1):** before each judged M4 window, one short unpaired series of each version in the window at 240 / P = 75. It passes when t_ref / t_test ≥ 0.80 (ratio of pooled medians); everything else is information (F-0251 ruling, item 2).
 - **Class check mode (v5.1):** one of the five ways `class_check.py` judges rodded outputs (T-M3.3-26). Under SPEC-TECH-001 v6.1 7.5, a class S verdict is final only when all five modes give it.
 
@@ -596,7 +635,7 @@ Each task has:
    - Optionally, a class N solver change (M4.6) after M4.4. It is 1.1.0 if it lands before the hot worth; otherwise it takes the next `2.0.0-dev.N`.
    - `2.0.0-dev.1`: the hot worth (M4.5).
    - Next `2.0.0-dev.N`: a class S solver (M4.6), if M3.3 selects one.
-   - Next `2.0.0-dev.N`: per-loading convergence (M4.11), if M3.6 adopts it.
+   - Next `2.0.0-dev.N`: per-loading convergence (M4.11), if M3.6 adopts it. **(v6.2) Not built (decision #16):** `2.0.0-dev.1` is the last internal step.
    - `2.0.0`, the final version (M4.12): the only version GA users see.
 
    N is given in landing order, so conditional steps leave no gaps. Each number-moving step has its own baseline and before/after notebook (CALC-009, CALC-010, CALC-013). Pete receives them all at one check-in (T-M4.12-12), together with CALC-014.
@@ -611,7 +650,7 @@ Each task has:
    - CALC-010: before/after solver.
    - CALC-011: timing calibration on v0 (`CALC-011-timing-calibration.ipynb`). v2 adds the "pairs needed" section, from recorded raw times only (F-0157).
    - CALC-012: batch dependence, a standing check (`CALC-012-batch-dependence.ipynb`).
-   - CALC-013: before/after per-loading convergence (`CALC-013-before-after-per-loading-convergence.ipynb`).
+   - CALC-013: before/after per-loading convergence (`CALC-013-before-after-per-loading-convergence.ipynb`). **(v6.2) Not made (decision #16).**
    - CALC-014: final-version report (`CALC-014-final-version-report.ipynb`).
 
    CALC-002 stays the v0 record and is not reopened.
@@ -647,7 +686,7 @@ Tasks that returned or were dispatched before v5 keep the v4 wording of this lis
 
 | Finding | Decided option | Where the plan carries it |
 |---|---|---|
-| F-0021 batch dependence | Committee recommendation:<br>- measure now with seeded batches and rank flips (CALC-012), kept as a standing check;<br>- prototype per-loading convergence (M3.6) and fold it into the final version if it meets the class S limits, reaches round-off, costs at most 5% and causes no delay;<br>- otherwise option C (document the CALC-012 effect) | T-M3.2-8, T-M3.2-9, T-M3.3-20, all of M3.6, T-M4.6-18, all of M4.11, T-M4.12-7, T-M4.8-5 |
+| F-0021 batch dependence | Committee recommendation:<br>- measure now with seeded batches and rank flips (CALC-012), kept as a standing check;<br>- prototype per-loading convergence (M3.6) and fold it into the final version if it meets the class S limits, reaches round-off, costs at most 5% and causes no delay;<br>- otherwise option C (document the CALC-012 effect) | T-M3.2-8, T-M3.2-9, T-M3.3-20, all of M3.6, T-M4.6-18, all of M4.11, T-M4.12-7, T-M4.8-5. **(v6.2) Decision #16: option C.** M4.11 is superseded; T-M4.8-11, T-M4.8-5, T-M4.8-7 and T-M4.12-7 carry the option C statement |
 | F-0022 single 1D loading | A: a batch of one | T-M4.3-2, T-M4.3-5, T-M4.3-6, T-M4.3-9 |
 | F-0023 silent iteration caps | B: diagnostic keys `n_solve_unconverged` and `search_converged`, plus a quick-start sentence | T-M4.4-2, T-M4.4-3, T-M4.4-5, T-M4.4-6, T-M4.4-8, T-M4.4-10, T-M4.8-5 |
 | F-0080 adoption bar | B on paired medians: class N 1.1x or more; class S 1.3x or more; the median's two-standard-error interval above 1.0 (v5, F-0157; was Q1 above 1.0); float32 is class S unless shown otherwise | T-M3.3-8, T-M3.3-9, T-M3.3-12, T-M3.3-14 |
@@ -668,7 +707,7 @@ Tasks that returned or were dispatched before v5 keep the v4 wording of this lis
 | Decision | Findings | Tasks that wait (**Waits for**) | Trigger tasks when Pete answers |
 |---|---|---|---|
 | 1. Loadings above the Chebyshev bound β; one V-13 flux miss | F-0142, F-0143 | **None (v5.3): answered as decision #14, option B.** Until v5.2, T-M3.3-12 and T-M3.3-16 waited for it | T-M3-4 (v5.3: triggered; the record is done, and the spec part is open): the Team Lead records the answer; the Architect writes it into the spec (14.1 items). If the answer is "fix now" (option C), I re-plan M3.3 and M3.6, and WT-2 and WT-P are run again |
-| 2. Batch dependence above B-8.2 on power-shape outputs | F-0144 | **None (v5.3):** T-M3.6-8 waits for F-0240 only (D-0013). Until v5.2, it waited for this answer if per-loading convergence failed its adoption rule | T-M3-5: the Team Lead records the answer; the Architect writes it into the spec (6.9 R1, the option C statement, the 6.9 item 6 bound, 2.5, 11.7, 7.7 item 8, 12) |
+| 2. Batch dependence above B-8.2 on power-shape outputs | F-0144 | **None (v5.3):** T-M3.6-8 waits for F-0240 only (D-0013). Until v5.2, it waited for this answer if per-loading convergence failed its adoption rule | T-M3-5: the Team Lead records the answer; the Architect writes it into the spec (6.9 R1, the option C statement, the 6.9 item 6 bound, 2.5, 11.7, 7.7 item 8, 12). **(v6.2) Answered by decision #16 (option C); T-M3-5 triggered** |
 | F-0240 (v5.3): does decision #14 ("pass V-13 outright") also cover per-loading convergence? | F-0240 | T-M3.6-8 | T-M3-14: the Team Lead records the answer; the Architect writes it into the spec (2.5, 6.4 V-13, 11.7) |
 | 3. How the 0.5% bundle-power allowance applies to rodded outputs when the rod search steps differently (re-posed in D-0010, F-0175) | F-0153, F-0175 | **None (v5.1): withdrawn in D-0011.** T-M3.4-3, T-M3.4-5, T-M3.3-11 and T-M3.6-9 use the v6.1 7.5 rule instead | T-M3-6 (v5.1): the Team Lead records the withdrawal, and re-poses only if a verdict differs between modes |
 
@@ -691,8 +730,8 @@ Tasks that returned or were dispatched before v5 keep the v4 wording of this lis
 | R8 split breaks a caller | T-M3.5-4 to T-M3.5-6 | T-M3.5-8 |
 | R9 no judged headline | T-M3.3-17, T-M3.3-21 | T-M3.3-18, T-M3.3-19 |
 | R10 timing noise too large for 1.1x or 5% | T-M3.3-17 (A/A paired run), T-M3.3-21, T-M3.3-25 (WT-AA, v5) | **Occurred:** F-0157, F-0177, F-0180. Response: judging on M ± 2 × SE over k series of fresh worker pairs (v5.1), at least 3 series where a threshold is judged (F-0181); σ_b and series counts from CALC-011 v2 and the σ_c test of CALC-011 v3 (T-M3.3-22, T-M3.3-25, T-M3.3-23), set in spec v6 (T-M3.3-18); T-M3.6-5 states the smallest cost it can resolve; T-M3.6-6; F-0179 (answered in v6) for configurations CALC-011 did not measure |
-| R11 batch dependence grows or flips ranks | T-M3.2-8, T-M3.3-20, T-M3.6-4, T-M4.6-18, T-M4.11-18 | **Measured:** v0 exceeds B-8.2 on power-shape outputs (560, 764), with no rank flips: F-0144, with Pete as Decision 2. A candidate failing R2 is not admissible (T-M3.3-12); M3.6 is the fix |
-| R12 a late step delays the final version | T-M3-1 (M4 path), T-M4.11-19 | per-loading convergence dropped to option C (T-M4.11-19); a class S solver that would slip goes to Pete through the Team Lead (T-M4.6-19) |
+| R11 batch dependence grows or flips ranks | T-M3.2-8, T-M3.3-20, T-M3.6-4, T-M4.6-18, T-M4.11-18 | **Measured:** v0 exceeds B-8.2 on power-shape outputs (560, 764), with no rank flips: F-0144, with Pete as Decision 2. A candidate failing R2 is not admissible (T-M3.3-12); M3.6 is the fix. **(v6.2) Decision #16: option C;** the manual documents the effect (T-M4.8-11, T-M4.8-7) |
+| R12 a late step delays the final version | T-M3-1 (M4 path), T-M4.11-19 (superseded) | **(v6.2) Closed by decision #16:** per-loading convergence is not built, so there is nothing to drop and no drop point (6.13). M4.6 was skipped, so no class S solver can slip either |
 
 ## 3. Parallel groups and timing windows
 
@@ -749,11 +788,11 @@ A group's H and L tasks may start before WT-2 opens only if they will finish bef
 
 M3.5 runs outside windows only (milestones.md: "light compute, not alongside a timing run").
 
-**M4 windows and streams (v6, D-0014; v6.1, D-0015).** Section 6.13 holds them in full. In short:
-- **Streams:** M4.1, then M4.10, alone. After T-M4.10-14, M4.4, M4.3 and M4.2 run in parallel (L and H), with M4.7 and M4.8 (—, short L tasks) running from the gate onward. Then M4.5, M4.11 and M4.12, one at a time. M4.9 comes last.
-- **Windows, one at a time and in this order (v6.1):** WT-a0 (T-M4.1-3), WT-a (T-M4.1-8), WT-s (T-M4.10-10), WT-b (T-M4.3-3), WT-d (T-M4.4-8), WT-m (T-M4.11-9), WT-g (T-M4.9-5), WT-h (T-M4.9-6). In M5: WT-n (T-M5-4, the timing part moved by C2).
-- **Standing pre-check (v6.1):** before each judged window (WT-b, WT-d, WT-m, WT-n, WT-h), in its own short window straight before it. Its content is in the general rules of section 6.
-- **Dropped:** WT-c (folded into WT-d), WT-e and WT-f (M4.6 skipped), WT-z and WT-z2 (C1, v6.1).
+**M4 windows and streams (v6, D-0014; v6.1, D-0015; v6.2, D-0016).** Section 6.13 holds them in full. In short:
+- **Streams:** M4.1, then M4.10, alone. After T-M4.10-14, M4.4, M4.3 and M4.2 run in parallel (L and H), with M4.7 and M4.8 (—, short L tasks) running from the gate onward. Then M4.5 and M4.12, one at a time ((v6.2) M4.11 is not run, decision #16). M4.9 comes last.
+- **Windows, one at a time and in this order (v6.2):** WT-a0 (T-M4.1-3), WT-a (T-M4.1-8), WT-s (T-M4.10-10), WT-b (T-M4.3-3), WT-d (T-M4.4-8), WT-g (T-M4.9-5), WT-h (T-M4.9-6). There is no window in M5.
+- **Standing pre-check (v6.1; v6.2):** before each judged window (WT-b, WT-d, WT-h), in its own short window straight before it. Its content is in the general rules of section 6.
+- **Dropped:** WT-c (folded into WT-d), WT-e and WT-f (M4.6 skipped), WT-z and WT-z2 (C1, v6.1), and (v6.2) WT-m and WT-n with their pre-checks (decision #16).
 - **During any M4 window:** H and L work pauses.
 - **Series counts in M4 (F-0179; v5):** unchanged. Every judged M4 timing runs the k and n_s of 11.1 rule 2b, with at least 3 series wherever a threshold is judged (F-0181). T-M4.3-2 computes the CALC-004 counts before WT-b.
 
@@ -976,6 +1015,25 @@ M3.5 runs outside windows only (milestones.md: "light compute, not alongside a t
   - the plan is approved or returned with notes;
   - the cycle count of 6.13 is accepted, or rescaled where it differs from the Team Lead's own;
   - F-0256 is triaged. Item 1 (the second drop point) is answered before T-M4.11-1.
+- Status (v6.2): **done** (D-0016). F-0256 is triaged as moot under decision #16, for me to close. My cycle count stands (F-0256 item 2, option (a)).
+
+**T-M2.3-24: Apply decision #16 and F-0255: version 6.2; close F-0256 (finder) (new; D-0016)**
+- Role: Planner · Size: M · Machine: — · Group: D-0016 group A
+- Inputs: this file v6.1; `02-plan/milestones.md` v5; `findings/F-0255.md` and `findings/F-0256.md` (with the D-0016 triage); `01-spec/technical.md` v7.1; the D-0016 Planner assignment text. `log/decisions.md` row 16 was not among my inputs.
+- Output: this file (v6.2) with a change summary; my closure of F-0256; finding F-0263
+- Depends on: T-M2.3-23
+- Done when: 6.13 is the option C plan clocked from T0 = 23:15 UTC; M4.11, WT-m and WT-n are superseded; the CALC-009 counts and the batch-dependence wording task are in; F-0256 is closed.
+- Status: **done** by this version (F-0256 closed).
+
+**T-M2.3-25: Review and accept the task plan (version 6.2) (new; D-0016)**
+- Role: Team Lead · Size: S · Machine: — · Group: any, during K1
+- Inputs: this file; F-0263
+- Output: a decision on PLAN-TASKS-001 v6.2; triage of F-0263
+- Depends on: T-M2.3-24
+- Done when:
+  - the plan is approved or returned with notes;
+  - my choices beyond the D-0016 text are kept or reversed: T-M4.8-7 waits for T-M4.12-7; T-M4.5-8 recounts one entry point; T-M4.12-8 depends on T-M4.5-7; T-M5-4 is superseded;
+  - F-0263 is triaged.
 
 ### M2.4: research and cost profile
 
@@ -1138,6 +1196,7 @@ M3.5 runs outside windows only (milestones.md: "light compute, not alongside a t
   - it still passes 137 of 137 checks;
   - the notebook done-when of 2.2 holds;
   - the Architect closes F-0136.
+- Status (v6.2, D-0016): **runs in K1.** The Test Engineer fixes the label, then the Architect confirms and closes F-0136. I mark this task done when F-0136 closes. T-M4.2-1 keeps the dependency.
 - Status (v6.1, D-0015): **open, not done.** F-0136 is deferred. It is a citation-label slip in CALC-001 (the BM-07-2D check is called "V-07"; it should be V-05), and no value is affected. The task stays as a small L task for the Test Engineer, with the Architect confirming, at any time before M4.2. It is off the critical path; 6.13 places it in cycle K1. T-M4.2-1 keeps the dependency.
 
 **T-M2.8-6: Close the decided customer findings (finder)**
@@ -2362,6 +2421,7 @@ All M3.5 tasks are light compute or none, and none runs inside a timing window. 
 - Done when: Pete's answer is recorded. M4 starts only after it.
 - Status (v6): open (D-0014 card). Every M4 task waits for it.
 - (v6.1) Section 6.13 counts the schedule from an authorisation at 23:30 UTC on 1 December, as the Team Lead set it in D-0015. On Pete's answer, the Team Lead writes D-0016 (the M4 start) from this version.
+- Status (v6.2): **done.** Pete chose gate option B at T0 = 23:15 UTC on 1 December (decision #16): proceed without per-loading convergence. Section 6.13 counts from T0.
 
 **T-M3-4: Handle Pete's answer to Decision 1 (F-0142, F-0143) (new)**
 - Role: Team Lead (records); Architect (writes the spec change) · Size: S · Machine: — · Group: any
@@ -2390,6 +2450,7 @@ All M3.5 tasks are light compute or none, and none runs inside a timing window. 
 - Depends on: Pete's answer
 - Done when: the answer is recorded, and the spec states the batch-dependence rule and the wording that apply if per-loading convergence is not adopted. The finder of F-0144, the Test Engineer, closes it once the spec carries the answer.
 - (v6.1, D-0015) **A drop of M4.11 (R12) no longer triggers this task.** Under a drop, the manual carries F-0144's option C wording (T-M4.8-5), and Pete sees it in the M7 package (T-M7-1). There is no separate card and no wait.
+- Status (v6.2, D-0016): **triggered. Decision #16 answers Decision 2 with option C** (milestones.md v5 section 5). The record part is the Team Lead's (`log/decisions.md` row 16). The spec part is T-M3-16 (v7.2). milestones.md v5 says that SPEC-BEH v5 B-1.9 and B-8.0 take the option C wording; that is Pete's text, written through the Architect, and I did not see it. The manual's wording is T-M4.8-11 and T-M4.8-7. F-0144 stays open until Pete's M7 sign-off covers the wording (T-M7-1; section 7).
 
 **T-M3-6: Record the withdrawal of Decision 3; re-pose only if a verdict differs between modes (changed in v5.1)**
 - Role: Team Lead · Size: S · Machine: — · Group: G3
@@ -2509,6 +2570,21 @@ All M3.5 tasks are light compute or none, and none runs inside a timing window. 
 - Depends on: none (dispatched in D-0015)
 - Done when: the spec states (a) the M4 standing pre-check in 11.3 (item 2); (b) the headline A/A in the product layout, with its bound as information (item 3); (c) that per-loading convergence is not a "solver step" under 7.7, so CALC-014 has no speed-up section and WT-z is not run (item 5); (d) in 11.2, WT-h compares 2.0.0 against main as built and passes at a ratio of at most 1.10 × c_m, with c_m WT-m's measured cost (item 6).
 - Status: **dispatched** (D-0015). My staged copy of the spec was v7, so the M4 tasks cite v7 and the ruling. The Architect's note in F-0251 reports v7.1 written (change note 0.00000000), with choices that match this plan. No M4 task waits for it: the ruling states each rule in full. When v7.1 returns, I re-cite it in the tasks that use (a) to (d): T-M4.3-12, T-M4.4-15, T-M4.11-20, T-M4.9-12, T-M5-4 (a); T-M4.11-2, T-M4.11-9, T-M5-4 (b); T-M4.12-2, T-M4.12-8 (c); T-M4.9-6 (d).
+- Status (v6.2): **returned.** v7.1 was staged to me for D-0016, and the M4 tasks now cite it. Under decision #16, (b) and (d) apply only in their option C form: there is no WT-m, so (b) does not run, and (d) gives B_h = 1.10.
+
+**T-M3-16: SPEC-TECH-001 v7.2 for decision #16 and F-0255 (new; added in v6.2)**
+- Role: Architect · Size: S · Machine: — · Group: D-0016 (dispatched, as F-0255's triage note says)
+- Inputs: decision #16; `findings/F-0255.md` (the Team Lead's ruling and D-0016 triage); SPEC-TECH-001 v7.1
+- Output: SPEC-TECH-001 v7.2; the Architect's confirmation of F-0255 (finder)
+- Depends on: none (dispatched in D-0016)
+- Done when, for what this plan uses:
+  - (a) 11.2 "Basis on 2.0.0" gives B_h = 1.10 at every judged row, with no c_m;
+  - (b) 7.7 has CALC-009 report the number of solves and iterations per call site, 1.0.0 against `2.0.0-dev.1`, at the 11.2 entry points, and 11.2 has CALC-004 (final) cite them, with the 2% statement as information;
+  - (c) the M4 windows (11.1 rule 2c, 11.3) no longer list WT-m and WT-n, their pre-checks or their A/A run;
+  - F-0255 is closed by the Architect against v7.2.
+
+  The rest of what decision #16 changes in the spec (for example 2.5, 5.6, 6.9, 11.7 and 14.1) is set by the Architect's own assignment, which I did not see.
+- Status: **dispatched** (D-0016). No M4 task waits for it. When v7.2 returns, I re-cite it in T-M4.5-7, T-M4.12-2 and T-M4.12-8 (7.7) and in T-M4.9-6 (11.2).
 
 ## 6. M4: build, verify and document (full detail; refined in v6 at T-M3-2 for the lean path)
 
@@ -2516,13 +2592,15 @@ All M3.5 tasks are light compute or none, and none runs inside a timing window. 
 1. M4.1, then M4.10;
 2. after M4.10: M4.4, with M4.2, M4.3, M4.7 and M4.8 alongside;
 3. M4.5 (hot worth, `2.0.0-dev.1`);
-4. M4.11 (per-loading convergence on v0's method, `2.0.0-dev.2`), which carries the lean `Lv` code over;
+4. M4.11 (per-loading convergence on v0's method, `2.0.0-dev.2`), which carries the lean `Lv` code over. **(v6.2) Not run (decision #16);**
 5. M4.12 (final `2.0.0`);
 6. M4.9 (integration), then M5 to M7.
 
 M4.6 is skipped (D-0014: no admissible candidate passed its bar). Its block is kept below for the record, with every task superseded.
 
 **(v6.1, D-0015)** The F-0251 ruling is applied: P1 to P4 and C1 to C3 are taken, the M4 standing pre-check is defined below, and 6.13 counts the schedule in dispatch cycles from an authorisation at 23:30 UTC on 1 December. The tasks cite SPEC-TECH-001 v7, my staged copy. The Architect's note in F-0251 reports v7.1 written, with choices that match this plan; I re-cite v7.1 at the next revision (T-M3-15).
+
+**(v6.2, D-0016)** Pete chose gate option B at T0 = 23:15 UTC on 1 December (decision #16): the build proceeds without per-loading convergence. M4.11 is superseded (6.8), M4.12 follows M4.5 on `2.0.0-dev.1`, WT-m and WT-n are removed, and WT-h's bar is 1.10 at every judged row (F-0255). 6.13 is the option C plan, clocked from T0. The tasks cite SPEC-TECH-001 v7.1, and v7.2 where it will change the text a task uses (T-M3-16).
 
 **Nothing in M4 starts before Pete authorises the build** at the M3 gate (T-M3-3). Every M4 task depends on it, directly or through its milestone's first task.
 
@@ -2539,7 +2617,7 @@ Every M4 block runs the five-step cycle of milestones.md section 1:
 |---|---|---|
 | M4.1 step 2 (T-M4.1-2) | M3.1 (accepted, D-0010) | B0 and its metadata; the generator with the F-0155 and F-0184 fixes (T-M3.1-11, T-M3.1-14); CALC-003 v2; QA's rerun record (T-M3.1-9) and its v2 addendum (T-M3.1-13); the batch set (T-M3.2-8) |
 | M4.10 steps 2 and 3 (T-M4.10-2; T-M4.10-3 and T-M4.10-4 folded in) | M3.5 (accepted, D-0011) | `split.patch`; `bit-identity.md` (T-M3.5-4); `callers-check.md` (T-M3.5-5); QA's `review-qa.md` (T-M3.5-6) and `review-optimizer-neutral.md` (T-M3.5-9); the proceed decision (T-M3.5-8) |
-| M4.11 steps 2 and 3 (T-M4.11-2; T-M4.11-3 folded in) | M3.6 (accepted, D-0014) and the lean `Lv` export (T-M3.3-35) | `Lv` (lean `pl-cheb-v0`) and its identity check (T-M3.3-36) and QA review (T-M3.3-37); the CALC-007 M3.6 section with its class S verdict (T-M3.6-9), cost c = 1.038 [0.998, 1.078] and name-offset bound \|g\| ≤ 0.055 (F-0246); CALC-012's R3 verdict; QA's rerun records (T-M3.6-7, T-M3.3-15); the adoption record (T-M3.6-8) |
+| M4.11 steps 2 and 3 (T-M4.11-2; T-M4.11-3 folded in). **(v6.2) Superseded: M4.11 is not run (decision #16)** | M3.6 (accepted, D-0014) and the lean `Lv` export (T-M3.3-35) | `Lv` (lean `pl-cheb-v0`) and its identity check (T-M3.3-36) and QA review (T-M3.3-37); the CALC-007 M3.6 section with its class S verdict (T-M3.6-9), cost c = 1.038 [0.998, 1.078] and name-offset bound \|g\| ≤ 0.055 (F-0246); CALC-012's R3 verdict; QA's rerun records (T-M3.6-7, T-M3.3-15); the adoption record (T-M3.6-8) |
 
 **General rules for M4** (kept from v5.3, with v6 changes marked):
 - The Test Engineer writes tests from the component spec alongside the build, never after it.
@@ -2547,15 +2625,15 @@ Every M4 block runs the five-step cycle of milestones.md section 1:
 - Every task that writes to the repository depends on T-M4.1-5.
 - Every M4 milestone after M4.1, except M4.10, depends on T-M4.10-14. All code changes from then on land in `toybwr/`.
 - **No M4 task merges to main.** Tags are on the team branch. Only T-M7-2 opens the one pull request.
-- **Judged timings** (CALC-004, CALC-013 item 8, and their QA reruns; (v6.1) CALC-014 has no speed-up section, C1) run the k and n_s of SPEC-TECH-001 11.1 rule 2b as series of fresh worker pairs (rule 2c), with at least 3 series wherever a threshold is judged. A configuration that CALC-011 did not measure follows the F-0179 rule of 11.1 rule 2b. Each is judged on M ± 2 × SE (11.6.1 (3)), and the notebook done-when of 2.2 applies. "Unresolved" keeps its rerun-then-Team-Lead path.
-- **(v6.1) M4 standing pre-check** (F-0251 ruling, item 2; SPEC-TECH-001 v7 11.3 states the D-0013 v2 rule as a standing step; v7.1 11.3 will state this M4 form, T-M3-15):
-  - **Where:** before each judged window: WT-b, WT-d, WT-m, WT-n (in M5, T-M5-4) and WT-h. It runs in its own short window straight before the judged one, with no computation between them. The suite-runtime windows WT-a0, WT-a, WT-s and WT-g get none.
+- **Judged timings** (CALC-004 and its QA rerun; (v6.1) CALC-014 has no speed-up section, C1; (v6.2) there is no CALC-013, decision #16) run the k and n_s of SPEC-TECH-001 11.1 rule 2b as series of fresh worker pairs (rule 2c), with at least 3 series wherever a threshold is judged. A configuration that CALC-011 did not measure follows the F-0179 rule of 11.1 rule 2b. Each is judged on M ± 2 × SE (11.6.1 (3)), and the notebook done-when of 2.2 applies. "Unresolved" keeps its rerun-then-Team-Lead path.
+- **(v6.1) M4 standing pre-check** (F-0251 ruling, item 2; SPEC-TECH-001 v7.1 11.3 states this M4 form):
+  - **Where:** before each judged window: WT-b, WT-d and WT-h ((v6.2) WT-m and WT-n are removed, decision #16). It runs in its own short window straight before the judged one, with no computation between them. The suite-runtime windows WT-a0, WT-a, WT-s and WT-g get none.
   - **What:** one short unpaired series of each version in the window, at 240 / P = 75. Each pre-check task names the reference version (ref) and the version under test (test). The series is 5 fresh processes, each with 1 warm-up and 5 timed calls (the v7 11.3 design at P = 75 only; the Architect's v7.1 choice, as F-0251's note gives it). My planning time is 0.1 h.
   - **Pass rule:** t_ref / t_test ≥ 0.80, the ratio of pooled medians. Everything else is information.
   - **On a fail:** the judged series do not start, the Engineer (or QA, for T-M5-4) raises a finding, and the Team Lead decides.
-  - The byte-identical A/A copy in WT-m and WT-n gets no series of its own; the A/A run tests it (the Architect's v7.1 choice, as F-0251's note gives it).
-- **(v6; v6.1) Headline A/A in the product layout.** WT-m (and WT-n, now in M5 under C2) each open with an A/A run at the headline (240 / P = 75 / 1 cycle): the version under test against a byte-identical copy of itself, laid out as the window lays out its versions (team-branch worktrees or exports, in the two slots of 11.1 rule 2c). It uses the rule 2c cycle of four and 4 × 65 pairs (about 86 s, a planning estimate), and the rule that 11.1 rule 2c fixes for the WT-AA run: if M ± 2 × SE contains 1, the bound \|g\| ≤ \|M − 1\| + 2 × SE is recorded and the window goes on; if it excludes 1, the judged series do not start and the Engineer reports to the Team Lead. The bound is stated beside the 11.7 reading. (v6.1) The Team Lead's ruling keeps this plan, and the bound is information (F-0246 option 1). SPEC-TECH-001 v7 11.7 already runs a fresh A/A in the product layout at the start of WT-m; v7.1 writes the M4 run in full (F-0251 item 3; T-M3-15).
-- **Decisions.** Decision 1 is answered (#14), F-0240 is answered (#15, option A), Decision 2 is not needed while M4.11 lands (milestones.md v5 section 5), and Decision 3 is withdrawn. No M4 task waits for a customer answer, except through T-M3-3 (the gate) and the single check-in (T-M4.12-12). **(v6.1) If M4.11 is dropped to option C (R12),** the manual carries F-0144's option C wording (T-M4.8-5), and Pete sees it in the M7 package (T-M7-1). There is no separate card and no wait (F-0251 ruling).
+  - (v6.1) The byte-identical A/A copy in WT-m and WT-n got no series of its own. **(v6.2) Moot:** there is no WT-m or WT-n.
+- **(v6; v6.1) Headline A/A in the product layout. (v6.2) Superseded by decision #16:** it opened WT-m and WT-n, which are removed. The v6.1 text follows for the record. WT-m (and WT-n, now in M5 under C2) each open with an A/A run at the headline (240 / P = 75 / 1 cycle): the version under test against a byte-identical copy of itself, laid out as the window lays out its versions (team-branch worktrees or exports, in the two slots of 11.1 rule 2c). It uses the rule 2c cycle of four and 4 × 65 pairs (about 86 s, a planning estimate), and the rule that 11.1 rule 2c fixes for the WT-AA run: if M ± 2 × SE contains 1, the bound \|g\| ≤ \|M − 1\| + 2 × SE is recorded and the window goes on; if it excludes 1, the judged series do not start and the Engineer reports to the Team Lead. The bound is stated beside the 11.7 reading. (v6.1) The Team Lead's ruling keeps this plan, and the bound is information (F-0246 option 1). SPEC-TECH-001 v7.1 11.7 already runs a fresh A/A in the product layout at the start of WT-m; v7.1 writes the M4 run in full (F-0251 item 3; T-M3-15).
+- **Decisions.** Decision 1 is answered (#14), F-0240 is answered (#15, option A), **(v6.2) Decision 2 and the gate are answered by decision #16 (option C: no per-loading convergence)**, and Decision 3 is withdrawn. No M4 task waits for a customer answer, except through T-M3-3 (the gate) and the single check-in (T-M4.12-12). **(v6.1) If M4.11 is dropped to option C (R12),** the manual carries F-0144's option C wording (T-M4.8-5), and Pete sees it in the M7 package (T-M7-1). There is no separate card and no wait (F-0251 ruling). **(v6.2)** Under decision #16 this is the plan: T-M4.8-11 drafts the wording, T-M4.8-7 puts it into the manual, and Pete sees it in the M7 package (T-M7-1).
 
 **Sizes and hours (v6).** The day-based sizes of v5.3 cannot express a one-day target. For M4 to M7, I use elapsed team hours:
 - **S:** up to 0.5 h;
@@ -2580,14 +2658,14 @@ Stream: alone, first. Nothing else in M4 runs alongside it except M4.7 and M4.8 
 | ID | Task | Role | Inputs | Output | Done when | Depends on | Size | Est. h | Mark |
 |---|---|---|---|---|---|---|---|---|---|
 | T-M4.1-1 | Confirm the local goal | Team Lead | milestones.md v5 M4.1; M3.1 record | note | restated; F-0150, F-0155 and F-0184 closed | T-M3-3, T-M3.1-15 | S | 0.1 | — |
-| T-M4.1-2 | **(v6, lean)** Note: lock and suite layout, citing M3.1 | Architect | the M3.1 items of the lean-rule table; SPEC-TECH-001 v7 7.3, 7.6, 6.9, 10 | `01-spec/components/regression-lock-and-suite.md` (short note) | cites the M3.1 prototype and its QA record; fixes the M4.1 file list (the 7.3 table, batch set included) and the test-file split of 10.1 and 10.2 with a per-file runtime budget; states nothing that the cited records do not already show | T-M4.1-1 | S | 0.25 | — |
+| T-M4.1-2 | **(v6, lean)** Note: lock and suite layout, citing M3.1 | Architect | the M3.1 items of the lean-rule table; SPEC-TECH-001 v7.1 7.3, 7.6, 6.9, 10 | `01-spec/components/regression-lock-and-suite.md` (short note) | cites the M3.1 prototype and its QA record; fixes the M4.1 file list (the 7.3 table, batch set included) and the test-file split of 10.1 and 10.2 with a per-file runtime budget; states nothing that the cited records do not already show | T-M4.1-1 | S | 0.25 | — |
 | T-M4.1-3 | Prototype: does the planned suite fit in 5 minutes on one core? | Test Engineer | the lock prototype; the M3.5 split tests; draft tests | `build/prototypes/suite-timing.md` | estimated suite time on one core, including the model suite in its own subprocess (10.4) | T-M4.1-2 | S | 0.25 | T (WT-a0; not judged, no pre-check) |
 | T-M4.1-4 | Proceed decision | Team Lead | T-M4.1-3 | decision record | proceed, or tests re-scoped to the notebooks | T-M4.1-3 | S | 0.05 | — |
 | T-M4.1-5 | Create the team branch (first repository write) | Release Manager | `repo:` main, B0 commit `2de313f9` | team branch | branch exists from the B0 commit | T-M4.1-4 | S | 0.1 | — |
-| T-M4.1-6 | Test plan | Test Engineer | SPEC-BEH-001 v4; SPEC-TECH-001 v7 10; T-M4.1-2 note | `build/test-plan.md` | every B-item that has a test is mapped to a test file on the model side or the GA side | T-M4.1-2 | M | 1.0 | — |
+| T-M4.1-6 | Test plan | Test Engineer | SPEC-BEH-001 v4; SPEC-TECH-001 v7.1 10; T-M4.1-2 note | `build/test-plan.md` | every B-item that has a test is mapped to a test file on the model side or the GA side | T-M4.1-2 | M | 1.0 | — |
 | T-M4.1-7 | Move the M3 artefacts into the repository (lock only) | Test Engineer | `build/prototypes/regression/`, `adversarial/`, `batch/`; the T-M4.1-2 file list | `repo:` the listed files, including `toybwr/tests/data/bwr_toy_batch_set.json` | committed on the team branch; B0, the adversarial set and the batch set byte-identical to the workspace copies; the generator carries the F-0155 and F-0184 fixes; the lock uses the CALC-003 v2 tolerances, with `cost` and BWR-cost `s` exact (F-0150); nothing under `toybwr/` except `toybwr/tests/data/`; no product code changed; B0's real size reported (7.6) | T-M4.1-5 | M | 0.75 | L |
 | T-M4.1-8 | Run the full suite on unchanged product code | Test Engineer | team branch | test results entry | all tests pass; total ≤ 5 minutes on one core (target 3) | T-M4.1-7 | S | 0.15 | T (WT-a; not judged, no pre-check) |
-| T-M4.1-9 | QA review of the lock | QA Reviewer | T-M4.1-7 files; SPEC-TECH-001 v7 7 | review | lock matches 7.3 and 7.4; generator unchanged from M3.1 apart from the `--out` default | T-M4.1-7 | M | 0.6 | L |
+| T-M4.1-9 | QA review of the lock | QA Reviewer | T-M4.1-7 files; SPEC-TECH-001 v7.1 7 | review | lock matches 7.3 and 7.4; generator unchanged from M3.1 apart from the `--out` default | T-M4.1-7 | M | 0.6 | L |
 | T-M4.1-10 | Docs fragment: confirming the model is healthy (UC-004, lock part) | Technical Writer | B-5.1 to B-5.7 | `docs/fragments/M4.1-health-check.md` | running the suite and reading the lock messages explained | T-M4.1-2 | S | 0.3 | — |
 | T-M4.1-V | Finder confirmations | finders | M4.1 findings | finding status | generic | T-M4.1-9 | S | 0.1 | — |
 | T-M4.1-12 | Accept M4.1 | Team Lead | all of the above | milestone done | M4.1 acceptance criteria hold, the test plan included | T-M4.1-6, T-M4.1-8, T-M4.1-9, T-M4.1-V | S | 0.1 | — |
@@ -2599,19 +2677,19 @@ Stream: alone, after M4.1. The split gets no version of its own. It is the first
 | ID | Task | Role | Inputs | Output | Done when | Depends on | Size | Est. h | Mark |
 |---|---|---|---|---|---|---|---|---|---|
 | T-M4.10-1 | Confirm the local goal; **(v6)** record the proceed decision by citing T-M3.5-8 | Team Lead | milestones.md v5 M4.10; T-M3.5-8 record | note | restated; the M3.5 "proceed to M4.10" decision cited (this replaces T-M4.10-4) | T-M4.1-12, T-M3.5-8 | S | 0.1 | — |
-| T-M4.10-2 | **(v6, lean)** Note: package split and adapter, citing M3.5 | Architect | the M3.5 items of the lean-rule table; SPEC-TECH-001 v7 2.1, 9, 10 | `01-spec/components/package-split.md` (short note) | cites the M3.5 prototype and its QA records; names the file list, adapter contents and test list as the prototype has them; F-0125 A and F-0126 A; the 9.11 neutral-text rule. It replaces the prototype step (T-M4.10-3): M3.5 already showed the patch moves code without change and keeps every B0 case bit-identical | T-M4.10-1 | S | 0.25 | — |
+| T-M4.10-2 | **(v6, lean)** Note: package split and adapter, citing M3.5 | Architect | the M3.5 items of the lean-rule table; SPEC-TECH-001 v7.1 2.1, 9, 10 | `01-spec/components/package-split.md` (short note) | cites the M3.5 prototype and its QA records; names the file list, adapter contents and test list as the prototype has them; F-0125 A and F-0126 A; the 9.11 neutral-text rule. It replaces the prototype step (T-M4.10-3): M3.5 already showed the patch moves code without change and keeps every B0 case bit-identical | T-M4.10-1 | S | 0.25 | — |
 | T-M4.10-3 | Prototype: `split.patch` applies to the team branch | — | — | — | **superseded (v6, lean rule):** covered by M3.5 and cited in T-M4.10-2. The patch is applied in T-M4.10-5 and its bit-identity is checked in T-M4.10-8 | — | — | — | — |
 | T-M4.10-4 | Proceed decision | — | — | — | **superseded (v6, lean rule):** T-M4.10-1 cites T-M3.5-8 | — | — | — | — |
 | T-M4.10-5 | Build: apply `split.patch` (`toybwr/` with `__init__.py`, `model.py` with the neutral docstring, `cli.py`, `__main__.py`, `data/`; adapter `ssga/bwr_toy.py`; `ssga/data/` copies) | Engineer | T-M4.10-2 note; `build/prototypes/split/split.patch` | team branch commits | GA-side lock passes against B0 bit-identically; three existing test files pass unchanged; no `ssga` import under `toybwr/`; any difference from the patch is stated in the commit message | T-M4.10-2 | M | 1.0 | L |
-| T-M4.10-6 | Model-side tests: `toybwr/tests/__init__.py`, `conftest.py`, `test_physics.py`, `test_cycle.py`, `test_data_files.py` (labels part), `test_regression.py`, `test_isolation.py`, `test_cli.py` | Test Engineer | SPEC-TECH-001 v7 7.3, 9.8, 10.1; the M3.5 tests; `findings/F-0173.md` | `repo:toybwr/tests/` | written from the spec alongside T-M4.10-5, starting from the M3.5 tests; `python -m pytest toybwr/tests` passes with `ssga` blocked; each file imports only `toybwr`; the five items of F-0173 are each covered by a test that names its item | T-M4.10-2 | M | 1.0 | L |
-| T-M4.10-7 | GA-side tests: `tests/test_bwr_toy_adapter.py` (with the "no warning" check and the `_f_cost`/`_f_margin` key equality of 10.2), `tests/test_bwr_toy_data_copies.py`, `tests/test_toybwr_suite.py` | Test Engineer | SPEC-TECH-001 v7 9.2 to 9.7, 9.11, 10.2; the M3.5 tests | `repo:tests/` | every 9.4 row, the completeness list, the `model()` rule, CLI equivalence, no warning and objective equality tested; all pass | T-M4.10-2 | M | 0.75 | L |
+| T-M4.10-6 | Model-side tests: `toybwr/tests/__init__.py`, `conftest.py`, `test_physics.py`, `test_cycle.py`, `test_data_files.py` (labels part), `test_regression.py`, `test_isolation.py`, `test_cli.py` | Test Engineer | SPEC-TECH-001 v7.1 7.3, 9.8, 10.1; the M3.5 tests; `findings/F-0173.md` | `repo:toybwr/tests/` | written from the spec alongside T-M4.10-5, starting from the M3.5 tests; `python -m pytest toybwr/tests` passes with `ssga` blocked; each file imports only `toybwr`; the five items of F-0173 are each covered by a test that names its item | T-M4.10-2 | M | 1.0 | L |
+| T-M4.10-7 | GA-side tests: `tests/test_bwr_toy_adapter.py` (with the "no warning" check and the `_f_cost`/`_f_margin` key equality of 10.2), `tests/test_bwr_toy_data_copies.py`, `tests/test_toybwr_suite.py` | Test Engineer | SPEC-TECH-001 v7.1 9.2 to 9.7, 9.11, 10.2; the M3.5 tests | `repo:tests/` | every 9.4 row, the completeness list, the `model()` rule, CLI equivalence, no warning and objective equality tested; all pass | T-M4.10-2 | M | 0.75 | L |
 | T-M4.10-8 | Bit-identity review against B0 | Test Engineer | team branch; B0 | test results entry | every B0 case bit-identical through both names and both data folders; both CLIs byte-identical to the B0 text | T-M4.10-5 | S | 0.25 | L |
 | T-M4.10-9 | Callers on the team branch | Test Engineer | workspace export of the team branch; `build/prototypes/cpga/` (commit `8f657667efee`, F-0159) | test results entry | as T-M3.5-5 | T-M4.10-5, T-M4.10-6, T-M4.10-7 | M | 0.6 | L |
 | T-M4.10-10 | Full suite on the split | Test Engineer | team branch | test results entry | `python -m pytest tests` passes in ≤ 5 minutes on one core, model suite included; `python -m pytest toybwr/tests` passes alone | T-M4.10-6, T-M4.10-7, T-M4.10-8, T-M4.10-16 | S | 0.15 | T (WT-s; not judged, no pre-check) |
 | T-M4.10-11 | QA code review | QA Reviewer | commits, tests, T-M4.10-2 note | review | code moved without change; adapter matches 9.3; tests match the spec | T-M4.10-5, T-M4.10-6, T-M4.10-7 | M | 0.75 | L |
-| T-M4.10-12 | Docs fragment: the `toybwr` package and the GA's way in | Technical Writer | T-M4.10-2 note; SPEC-TECH-001 v7 9.5, 9.11, 12 | `docs/fragments/M4.10-package.md` | covers `import toybwr`, `python -m toybwr`, `python -m pytest toybwr/tests`, the data folders, "From GA code" (rebinding rule included), the README rows; neutral wording (9.11) | T-M4.10-2 | S | 0.3 | — |
-| T-M4.10-15 | Optimizer-neutral review of the built `toybwr` interface (9.11) | QA Reviewer | team branch `toybwr/`; SPEC-TECH-001 v7 9.11; B-12.10; the T-M3.5-9 review | review | every 9.11 row holds on the branch; no GA term or GA state in new names, docstrings or messages; frozen names unchanged | T-M4.10-5 | S | 0.3 | — |
-| T-M4.10-16 | `toybwr/tests/test_batch_dependence.py`, the fast CALC-012 subset (6.9 item 6) | Test Engineer | SPEC-TECH-001 v7 6.9 item 6; the batch set | `repo:toybwr/tests/test_batch_dependence.py` | 240 core, stored seeds and first batch, as built and reversed, against each seed alone; **(v6)** asserts the B-8.2 ceiling until M4.11 lands (T-M4.11-5 tightens it); under one second | T-M4.10-5 | S | 0.3 | L |
+| T-M4.10-12 | Docs fragment: the `toybwr` package and the GA's way in | Technical Writer | T-M4.10-2 note; SPEC-TECH-001 v7.1 9.5, 9.11, 12 | `docs/fragments/M4.10-package.md` | covers `import toybwr`, `python -m toybwr`, `python -m pytest toybwr/tests`, the data folders, "From GA code" (rebinding rule included), the README rows; neutral wording (9.11) | T-M4.10-2 | S | 0.3 | — |
+| T-M4.10-15 | Optimizer-neutral review of the built `toybwr` interface (9.11) | QA Reviewer | team branch `toybwr/`; SPEC-TECH-001 v7.1 9.11; B-12.10; the T-M3.5-9 review | review | every 9.11 row holds on the branch; no GA term or GA state in new names, docstrings or messages; frozen names unchanged | T-M4.10-5 | S | 0.3 | — |
+| T-M4.10-16 | `toybwr/tests/test_batch_dependence.py`, the fast CALC-012 subset (6.9 item 6) | Test Engineer | SPEC-TECH-001 v7.1 6.9 item 6; the batch set | `repo:toybwr/tests/test_batch_dependence.py` | 240 core, stored seeds and first batch, as built and reversed, against each seed alone; **(v6)** asserts the B-8.2 ceiling until M4.11 lands (T-M4.11-5 tightens it); **(v6.2)** under decision #16 there is no M4.11, so the bound stays the B-8.2 ceiling, the option C bound of 6.9 item 6; under one second | T-M4.10-5 | S | 0.3 | L |
 | T-M4.10-V | Finder confirmations | finders | M4.10 findings | status | generic | T-M4.10-11, T-M4.10-15 | S | 0.1 | — |
 | T-M4.10-14 | Accept M4.10 | Team Lead | all | done | M4.10 acceptance criteria hold, the optimizer-neutral review included | T-M4.10-8, T-M4.10-9, T-M4.10-10, T-M4.10-11, T-M4.10-15, T-M4.10-V | S | 0.1 | — |
 
@@ -2622,12 +2700,12 @@ Stream: after M4.10, in parallel with M4.4, M4.2, M4.7 and M4.8. **(v6)** WT-c i
 | ID | Task | Role | Inputs | Output | Done when | Depends on | Size | Est. h | Mark |
 |---|---|---|---|---|---|---|---|---|---|
 | T-M4.3-1 | Confirm the local goal | Team Lead | milestones.md v5 M4.3 | note | restated | T-M4.10-14 | S | 0.05 | — |
-| T-M4.3-2 | Component spec: checks module `toybwr/checks.py`; the CALC-004 series design for WT-b and WT-d | Architect | SPEC-TECH-001 v7 4, 3.1, 9.3, 11.1 rule 2b, 11.2 | `01-spec/components/input-checks.md` | every rule of section 4 placed; a 1D loading is a batch of one (F-0022 A); k and n_s of every CALC-004 judged configuration stated by the F-0179 rule (nearest measured CALC-011 configuration, pooled σ_b, at least 3 series where a threshold is judged), with the planned time of WT-b and WT-d. **(v6)** If WT-d's planned time exceeds the 20-minute notebook budget of 11.2, the spec says so and the Team Lead decides before WT-d | T-M4.3-1 | M | 0.75 | — |
-| T-M4.3-12 | **(v6; v6.1)** M4 standing pre-check before WT-b | Engineer | the general rules above; SPEC-TECH-001 v7 11.3 (v7.1 11.3 when it returns); the timing worker | pre-check record in CALC-004 | ref = main (v0 export), test = the prototype checks build; t_ref / t_test ≥ 0.80 at 240 / P = 75 stated with every raw time kept; on a fail WT-b does not open and a finding is raised | T-M4.3-2; the prototype checks of T-M4.3-3 ready | S | 0.1 | T (WT-b/pre) |
-| T-M4.3-3 | Prototype: the checks alone cost ≤ 2% (R5) | Engineer | prototype checks; SPEC-TECH-001 v7 11.1, 11.2 | CALC-004 (v1, checks-alone section) | 2.2 holds; checks alone ≤ 2% at P = 75 and 100 on each core | T-M4.3-2, T-M4.3-12 (passed) | M | 0.65 (window about 0.15) | L (prototype), then T (WT-b) |
+| T-M4.3-2 | Component spec: checks module `toybwr/checks.py`; the CALC-004 series design for WT-b and WT-d | Architect | SPEC-TECH-001 v7.1 4, 3.1, 9.3, 11.1 rule 2b, 11.2 | `01-spec/components/input-checks.md` | every rule of section 4 placed; a 1D loading is a batch of one (F-0022 A); k and n_s of every CALC-004 judged configuration stated by the F-0179 rule (nearest measured CALC-011 configuration, pooled σ_b, at least 3 series where a threshold is judged), with the planned time of WT-b and WT-d. **(v6)** If WT-d's planned time exceeds the 20-minute notebook budget of 11.2, the spec says so and the Team Lead decides before WT-d | T-M4.3-1 | M | 0.75 | — |
+| T-M4.3-12 | **(v6; v6.1)** M4 standing pre-check before WT-b | Engineer | the general rules above; SPEC-TECH-001 v7.1 11.3; the timing worker | pre-check record in CALC-004 | ref = main (v0 export), test = the prototype checks build; t_ref / t_test ≥ 0.80 at 240 / P = 75 stated with every raw time kept; on a fail WT-b does not open and a finding is raised | T-M4.3-2; the prototype checks of T-M4.3-3 ready | S | 0.1 | T (WT-b/pre) |
+| T-M4.3-3 | Prototype: the checks alone cost ≤ 2% (R5) | Engineer | prototype checks; SPEC-TECH-001 v7.1 11.1, 11.2 | CALC-004 (v1, checks-alone section) | 2.2 holds; checks alone ≤ 2% at P = 75 and 100 on each core | T-M4.3-2, T-M4.3-12 (passed) | M | 0.65 (window about 0.15) | L (prototype), then T (WT-b) |
 | T-M4.3-4 | Proceed decision | Team Lead | CALC-004 v1 | record | proceed, or the Architect moves checks out of the hot path | T-M4.3-3 | S | 0.05 | — |
 | T-M4.3-5 | Build: `toybwr/checks.py` with `ToyBWRInputError`, entry-point checks, CLI checks (4.4), `core_data_path`, "no input checks" docstrings (4.5); adapter re-export | Engineer | component spec | team branch commits | lock passes against B0; no public signature changes; isolation test passes | T-M4.3-4 | L | 1.5 | L |
-| T-M4.3-6 | Error tests: every rule with its message; shipped files pass every load rule; `label` test; 4.7 caller inputs accepted; adapter row for `ToyBWRInputError` | Test Engineer | SPEC-TECH-001 v7 4, 9.4; component spec | `repo:toybwr/tests/test_errors.py`, `test_data_files.py` (load-rule part), `tests/test_bwr_toy_adapter.py` (row) | written from the spec before T-M4.3-5 ends; all pass | T-M4.3-2 | M | 1.0 | L |
+| T-M4.3-6 | Error tests: every rule with its message; shipped files pass every load rule; `label` test; 4.7 caller inputs accepted; adapter row for `ToyBWRInputError` | Test Engineer | SPEC-TECH-001 v7.1 4, 9.4; component spec | `repo:toybwr/tests/test_errors.py`, `test_data_files.py` (load-rule part), `tests/test_bwr_toy_adapter.py` (row) | written from the spec before T-M4.3-5 ends; all pass | T-M4.3-2 | M | 1.0 | L |
 | T-M4.3-7 | CALC-004 v2: hardened vs main | — | — | — | **superseded (v6):** WT-c is not in the lean window list. Its judged rows run once in WT-d (T-M4.4-8) on the hardened 1.0.0 | — | — | — | — |
 | T-M4.3-8 | QA code review | QA Reviewer | T-M4.3-5 commits, tests | review | messages follow 4.1; no check on the hot path | T-M4.3-5, T-M4.3-6 | M | 0.6 | L |
 | T-M4.3-9 | Docs fragment: errors and how to handle them | Technical Writer | component spec | `docs/fragments/M4.3-errors.md` | every message family has an example | T-M4.3-2 | S | 0.3 | — |
@@ -2641,15 +2719,15 @@ Stream: after M4.10, in parallel with M4.3, M4.2, M4.7 and M4.8. Parallel inside
 | ID | Task | Role | Inputs | Output | Done when | Depends on | Size | Est. h | Mark |
 |---|---|---|---|---|---|---|---|---|---|
 | T-M4.4-1 | Confirm the local goal | Team Lead | milestones.md v5 M4.4 | note | restated | T-M4.10-14 | S | 0.05 | — |
-| T-M4.4-2 | Component spec: stamp, seam, diagnostics, saved-result stamp | Architect | SPEC-TECH-001 v7 2.4, 5 (5.1, 5.7, 5.8), 9.2 | `01-spec/components/version-stamp-seam-diagnostics.md` | names and places per 5.2; seam contract; F-0023 B keys; the 5.7 changes per script; the two 5.7 checks done | T-M4.4-1 | M | 0.75 | — |
+| T-M4.4-2 | Component spec: stamp, seam, diagnostics, saved-result stamp | Architect | SPEC-TECH-001 v7.1 2.4, 5 (5.1, 5.7, 5.8), 9.2 | `01-spec/components/version-stamp-seam-diagnostics.md` | names and places per 5.2; seam contract; F-0023 B keys; the 5.7 changes per script; the two 5.7 checks done | T-M4.4-1 | M | 0.75 | — |
 | T-M4.4-3 | Prototype: a seam with its own copy of the arithmetic and per-row cap flags is bit-identical | Engineer | the M3.3 seam prototype, ported to `toybwr.model` | note in `build/prototypes/solver/` | lock passes bit-identically with cap reporting on | T-M4.4-2 | S | 0.4 | L |
 | T-M4.4-4 | Proceed decision | Team Lead | T-M4.4-3 | record | proceed | T-M4.4-3 | S | 0.05 | — |
 | T-M4.4-5 | Build: `toybwr/version.py`, `__version__`; `ToyBWR.version`, `data_sha256`, `data_is_released`, `data_path`; `model_version` with the `.modified` suffix (5.1, 5.4); `--version` and the stderr line; `_solve` "cheb-v0" at every call site; diagnostic keys; adapter re-exports | Engineer | component spec | team branch commits | lock passes against B0; no existing key changes; isolation test passes | T-M4.4-4 | L | 1.5 | L |
-| T-M4.4-6 | Tests: `toybwr/tests/test_version.py` (5.1 grammar, 7.6 baseline selection); adapter rows for the version objects and `Problem.model_version`; data-copy guard hash check; seam fast V-13; diagnostics | Test Engineer | SPEC-TECH-001 v7 5, 7.6, 9.2, 9.4, 10 | `repo:toybwr/tests/`, `repo:tests/` | written from the spec alongside T-M4.4-5; all pass | T-M4.4-2 | M | 1.0 | L |
+| T-M4.4-6 | Tests: `toybwr/tests/test_version.py` (5.1 grammar, 7.6 baseline selection); adapter rows for the version objects and `Problem.model_version`; data-copy guard hash check; seam fast V-13; diagnostics | Test Engineer | SPEC-TECH-001 v7.1 5, 7.6, 9.2, 9.4, 10 | `repo:toybwr/tests/`, `repo:tests/` | written from the spec alongside T-M4.4-5; all pass | T-M4.4-2 | M | 1.0 | L |
 | T-M4.4-13 | Build: the identifier in saved GA results (5.7): `make_problems` sets `p.model_version`; `run_benchmark.py` stamps; `analyze.py` `model_versions.json`, the per-problem line, the mixed-identifier refusal and `--allow-mixed-models`; `run_reference_ga.py` JSON keys and the text line | Engineer | component spec | team branch commits | every change additive; files saved before the change load and analyse as before; `ssga/reference_ga.py` and `ssga/problems.py` unchanged | T-M4.4-5 | M | 0.75 | L |
-| T-M4.4-14 | Tests: `tests/test_saved_results_stamp.py` (5.7, 10.2) | Test Engineer | SPEC-TECH-001 v7 5.7 | `repo:tests/test_saved_results_stamp.py` | the four checks of 5.7 "Tests" written from the spec alongside T-M4.4-13; all pass | T-M4.4-2 | S | 0.4 | L |
+| T-M4.4-14 | Tests: `tests/test_saved_results_stamp.py` (5.7, 10.2) | Test Engineer | SPEC-TECH-001 v7.1 5.7 | `repo:tests/test_saved_results_stamp.py` | the four checks of 5.7 "Tests" written from the spec alongside T-M4.4-13; all pass | T-M4.4-2 | S | 0.4 | L |
 | T-M4.4-7 | QA code review | QA Reviewer | commits, tests | review | matches the component spec | T-M4.4-5, T-M4.4-6, T-M4.4-13, T-M4.4-14 | M | 0.6 | L |
-| T-M4.4-15 | **(v6; v6.1)** M4 standing pre-check before WT-d | Engineer | the general rules above; SPEC-TECH-001 v7 11.3 (v7.1 11.3 when it returns) | pre-check record in CALC-004 | ref = main (v0 export), test = the hardened 1.0.0 candidate; t_ref / t_test ≥ 0.80 at 240 / P = 75 stated with every raw time kept; on a fail WT-d does not open and a finding is raised | T-M4.4-5, T-M4.4-13, T-M4.3-5 | S | 0.1 | T (WT-d/pre) |
+| T-M4.4-15 | **(v6; v6.1)** M4 standing pre-check before WT-d | Engineer | the general rules above; SPEC-TECH-001 v7.1 11.3 | pre-check record in CALC-004 | ref = main (v0 export), test = the hardened 1.0.0 candidate; t_ref / t_test ≥ 0.80 at 240 / P = 75 stated with every raw time kept; on a fail WT-d does not open and a finding is raised | T-M4.4-5, T-M4.4-13, T-M4.3-5 | S | 0.1 | T (WT-d/pre) |
 | T-M4.4-8 | **(v6: takes over T-M4.3-7)** CALC-004 v2: hardened 1.0.0 (split, checks, stamp, seam, diagnostics) vs main, same solve method, at the 11.2 entry points, paired | Engineer | CALC-004 v1; team branch; v0 export; the T-M4.3-2 series design | CALC-004 (v2) | 2.2 holds; median paired cost ratio ≤ 1.10 at the 11.2 judged points; checks-alone and diagnostics cost stated; unresolved ones rerun once, then to the Team Lead | T-M4.4-15 (passed), T-M4.3-3 | M | 0.9 (window about 0.6) | T (WT-d) |
 | T-M4.4-9 | Tag 1.0.0 on the team branch (internal; not merged) | Release Manager | T-M4.4-7, T-M4.4-8 | tag `1.0.0` | lock passes (both readers); suite passes | T-M4.4-7, T-M4.4-8, T-M4.3-11 | S | 0.1 | L |
 | T-M4.4-10 | Docs fragment: version identifier, diagnostics, recording the version | Technical Writer | component spec | `docs/fragments/M4.4-version.md` | B-3.4, B-3.5, B-5.3 to B-5.9 and B-6.5 covered, through both names; the quick-start sentence of B-11.8 | T-M4.4-2 | S | 0.3 | — |
@@ -2660,17 +2738,17 @@ Note: the 1.0.0 tag waits for M4.3 (T-M4.3-11), because 1.0.0 includes the split
 
 ### 6.5 M4.2: diffusion verification complete (needs M2.6)
 
-Stream: after M4.10, in parallel with M4.3 and M4.4 (H). Its H tasks pause while any window is open; I added 0.5 h to T-M4.2-5 for that. It is off the critical path; (v6.1) its acceptance comes about 3.4 h before T-M4.9-1 needs it (6.13).
+Stream: after M4.10, in parallel with M4.3 and M4.4 (H). Its H tasks pause while any window is open; I added 0.5 h to T-M4.2-5 for that. It is off the critical path; (v6.2) its acceptance comes about 1.8 h before T-M4.9-1 needs it (6.13; 3.4 h in v6.1).
 
 | ID | Task | Role | Inputs | Output | Done when | Depends on | Size | Est. h | Mark |
 |---|---|---|---|---|---|---|---|---|---|
 | T-M4.2-1 | Confirm the local goal | Team Lead | milestones.md v5 M4.2 | note | restated | T-M4.10-14, T-M2.8-5 (F-0136 fixed before M4.2) | S | 0.05 | — |
-| T-M4.2-2 | Component spec: verification suite and sparse reference solver | Architect | SPEC-TECH-001 v7 6, 10.1 | `01-spec/components/diffusion-verification.md` | fast/slow split and the m limits set; V-13 as the standing gate of decision #14 | T-M4.2-1 | S | 0.4 | — |
+| T-M4.2-2 | Component spec: verification suite and sparse reference solver | Architect | SPEC-TECH-001 v7.1 6, 10.1 | `01-spec/components/diffusion-verification.md` | fast/slow split and the m limits set; V-13 as the standing gate of decision #14 | T-M4.2-1 | S | 0.4 | — |
 | T-M4.2-3 | Prototype: the independent sparse solver agrees with the code at m = 4, and m = 8 dense fits in memory | Test Engineer | CALC-006 v2 | `build/prototypes/sparse-ref/` and a note | agreement ≤ 1e-9 in k at m = 4; m = 8 run time and memory recorded | T-M4.2-2 | M | 1.0 | H |
 | T-M4.2-4 | Proceed decision | Team Lead | T-M4.2-3 | record | proceed or re-scope | T-M4.2-3 | S | 0.05 | — |
 | T-M4.2-5 | Complete CALC-006: V-01 to V-15, importing only `toybwr`; V-14 (b) cited from CALC-012 | Test Engineer | CALC-001 v2, CALC-006 v2, CALC-012, team branch | CALC-006 (v3) | 2.2 holds; every V-item meets its 6.4 rule, with v0's one V-13 miss documented as decision #14 keeps it; V-05 judged against CALC-001 v2; the 6.7 coarse-mesh numbers stated | T-M4.2-4, T-M2.6-7 | L | 3.0 | H |
 | T-M4.2-6 | V-13 (b) on the seam `toybwr.ToyBWR._solve` | Test Engineer | CALC-006 v3; the M4.4 seam | CALC-006 (v4) | V-13 (b) passes, hot and cold, with and without warm starts | T-M4.2-5, T-M4.4-5 | S | 0.5 | H |
-| T-M4.2-7 | Fast subset (m ≤ 4) and the fast seam V-13 in pytest | Test Engineer | CALC-006; SPEC-TECH-001 v7 10.1 | `repo:toybwr/tests/test_physics.py` (extended) | fast subset passes with `ssga` blocked; the suite stays within its budget | T-M4.2-5, T-M4.2-6 | M | 0.75 | L |
+| T-M4.2-7 | Fast subset (m ≤ 4) and the fast seam V-13 in pytest | Test Engineer | CALC-006; SPEC-TECH-001 v7.1 10.1 | `repo:toybwr/tests/test_physics.py` (extended) | fast subset passes with `ssga` blocked; the suite stays within its budget | T-M4.2-5, T-M4.2-6 | M | 0.75 | L |
 | T-M4.2-8 | QA rerun of CALC-006 | QA Reviewer | CALC-006 v4 | rerun record | verdicts and numbers reproduce | T-M4.2-6 | M | 1.0 | H |
 | T-M4.2-9 | Docs fragment: coarse-mesh error in plain numbers (B-8.1) | Technical Writer | CALC-006 6.7 numbers | `docs/fragments/M4.2-coarse-mesh-error.md` | numbers match CALC-006 | T-M4.2-5 | S | 0.3 | — |
 | T-M4.2-V | Finder confirmations | finders | M4.2 findings | status | generic | T-M4.2-8 | S | 0.1 | — |
@@ -2678,23 +2756,23 @@ Stream: after M4.10, in parallel with M4.3 and M4.4 (H). Its H tasks pause while
 
 ### 6.6 M4.5: hot worth as internal step `2.0.0-dev.1` (needs M4.4 and M2.6)
 
-Stream: the first number-moving step, after M4.4. Parallel inside the block: T-M4.5-6 alongside T-M4.5-7; T-M4.5-8 and T-M4.5-9 together; T-M4.5-13 alongside.
+Stream: the first number-moving step, after M4.4. **(v6.2) It is also the last internal step (decision #16): M4.12 follows it on `2.0.0-dev.1`.** Parallel inside the block: T-M4.5-6 alongside T-M4.5-7; T-M4.5-8 and T-M4.5-9 together; T-M4.5-13 alongside.
 
 | ID | Task | Role | Inputs | Output | Done when | Depends on | Size | Est. h | Mark |
 |---|---|---|---|---|---|---|---|---|---|
 | T-M4.5-1 | Confirm the local goal | Team Lead | milestones.md v5 M4.5 | note | restated | T-M4.4-12, T-M2.6-7 | S | 0.05 | — |
-| T-M4.5-2 | Component spec: the hot-worth step | Architect | SPEC-TECH-001 v7 5.6 step 2, 7.6, 7.7, 9.2 | `01-spec/components/hot-worth-step.md` | exactly the listed changes, in both data folders; identifier `2.0.0-dev.1`; nothing else | T-M4.5-1 | S | 0.25 | — |
+| T-M4.5-2 | Component spec: the hot-worth step | Architect | SPEC-TECH-001 v7.1 5.6 step 2, 7.6, 7.7, 9.2 | `01-spec/components/hot-worth-step.md` | exactly the listed changes, in both data folders; identifier `2.0.0-dev.1`; nothing else | T-M4.5-1 | S | 0.25 | — |
 | T-M4.5-3 | Prototype: the existing tests pass on 0.22 | Test Engineer | workspace export of the team branch with 0.22 | note | TB and TR pass unchanged, or a finding is raised | T-M4.5-2 | S | 0.3 | L |
 | T-M4.5-4 | Proceed decision | Team Lead | T-M4.5-3 | record | proceed | T-M4.5-3 | S | 0.05 | — |
 | T-M4.5-5 | Build: 0.16 → 0.22 in the three files of `toybwr/data/` and their copies in `ssga/data/` (same commit), `RELEASED_DATA_SHA256`, `MODEL_VERSION` `2.0.0-dev.1` | Engineer | component spec | step branch | only those changes in the diff; data-copy guard passes | T-M4.5-4 | S | 0.25 | L |
 | T-M4.5-6 | Step baseline with the unchanged generator; both readers target it; baseline-metadata test | Test Engineer | generator, T-M4.5-5 | `repo:toybwr/tests/data/bwr_toy_regression_baseline_2.0.0-dev.1.npz` and `.json` | metadata cites decision #3; B0 kept | T-M4.5-5 | S | 0.3 | L |
-| T-M4.5-7 | CALC-009 before/after report (7.7 items 1 to 7), 1.0.0 vs `2.0.0-dev.1` in two worktrees | Engineer | SPEC-TECH-001 v7 7.7 | `build/calcs/CALC-009-before-after-hot-worth.ipynb` | 2.2 holds; items 1 to 7 present | T-M4.5-5 | L | 1.5 | H |
-| T-M4.5-8 | Independent check of CALC-009 | Test Engineer | CALC-009 | check record | reference-loading table and a sample of differences recomputed independently and matching | T-M4.5-7 | M | 0.75 | H |
+| T-M4.5-7 | CALC-009 before/after report (7.7 items 1 to 7), 1.0.0 vs `2.0.0-dev.1` in two worktrees; **(v6.2, F-0255 item 2)** with the solve and iteration counts | Engineer | SPEC-TECH-001 v7.1 7.7, 8.9, 11.1 rule 7, 11.2 (v7.2 7.7 when it returns); `findings/F-0255.md` (ruling, item 2) | `build/calcs/CALC-009-before-after-hot-worth.ipynb` | 2.2 holds; items 1 to 7 present; **(v6.2)** a counts section: for 1.0.0 and for `2.0.0-dev.1`, the number of eigenvalue solves and of power iterations at each call site of 8.9, at every entry point of the 11.2 table (`evaluate_patterns` and the one-cycle `evaluate_population`, each core and P, the same inputs as CALC-004), counted as CALC-002 item 2 counts them; the relative change per entry point, and its largest value, stated; every entry point where a count changes by more than 2% named. No timing: the counts are exact and machine-independent (11.1 rule 7), so they need no window | T-M4.5-5 | L | 1.5 | H |
+| T-M4.5-8 | Independent check of CALC-009 | Test Engineer | CALC-009 | check record | reference-loading table and a sample of differences recomputed independently and matching; **(v6.2)** the solve and iteration counts recounted at one 11.2 entry point and equal | T-M4.5-7 | M | 0.75 | H |
 | T-M4.5-9 | QA rerun of CALC-009 | QA Reviewer | CALC-009 | rerun record | reproduces | T-M4.5-7 | M | 0.75 | H |
 | T-M4.5-10 | One-page summary of CALC-009 for the single check-in (T-M4.12-12) | Customer Liaison | CALC-009, `checkins.md` | summary in the M4.12 check-in pack | sections 1 to 7 summarised; no separate check-in (decision #12) | T-M4.5-8, T-M4.5-9 | S | 0.25 | — |
 | T-M4.5-11 | Tell the GA developers before merge | — | — | — | **superseded** (decision #12): one notice, T-M4.12-13 | — | — | — | — |
 | T-M4.5-12 | Tag `2.0.0-dev.1` on the team branch (internal; not merged) | Release Manager | all above | tag | lock passes against `_2.0.0-dev.1` (both readers); suite passes; the Test Engineer's existing-test confirmation (5.6) on record | T-M4.5-6, T-M4.5-8, T-M4.5-9 | S | 0.1 | L |
-| T-M4.5-13 | Docs fragment: hot worth rationale (AC-14 item 1) | Technical Writer | CALC-005, CALC-009, SPEC-TECH-001 v7 12 | `docs/fragments/M4.5-hot-worth.md` | numbers match CALC-005 and CALC-009; manual numbers wait for the final version (T-M4.8-7) | T-M4.5-7 | M | 0.5 | — |
+| T-M4.5-13 | Docs fragment: hot worth rationale (AC-14 item 1) | Technical Writer | CALC-005, CALC-009, SPEC-TECH-001 v7.1 12 | `docs/fragments/M4.5-hot-worth.md` | numbers match CALC-005 and CALC-009; manual numbers wait for the final version (T-M4.8-7) | T-M4.5-7 | M | 0.5 | — |
 | T-M4.5-V | Finder confirmations | finders | M4.5 findings | status | generic | T-M4.5-9 | S | 0.1 | — |
 | T-M4.5-15 | Accept M4.5 | Team Lead | all | done | criteria hold | T-M4.5-12, T-M4.5-V | S | 0.05 | — |
 
@@ -2702,69 +2780,67 @@ Stream: the first number-moving step, after M4.4. Parallel inside the block: T-M
 
 **Superseded in v6.** M3.3 selected no method: C4, the only admissible candidate, failed the 1.3x bar (M = 0.15, CALC-007 v5), and v0's solver stays (milestones.md v5). Every task T-M4.6-1 to T-M4.6-19 is **superseded**, and windows WT-e and WT-f are dropped. The v5.3 table is not repeated here; it stays in version 5.3 of this file for the record. Steps renumber in landing order: per-loading convergence is `2.0.0-dev.2` (SPEC-TECH-001 5.6).
 
-### 6.8 M4.11: per-loading convergence as internal step `2.0.0-dev.2` (adopted, T-M3.6-8)
+### 6.8 M4.11: per-loading convergence as internal step `2.0.0-dev.2` — not run (decision #16)
 
-Stream: the second number-moving step, after M4.5. It carries the lean `Lv` code (lean `pl-cheb-v0`, T-M3.3-35) into `toybwr.ToyBWR._solve`. It is judged by the class S limits of 7.5 against `2.0.0-dev.1` and by decision #13's rule (decision #15, F-0240 option A). **R12 (v6.1):** two drop points, at T-M4.11-1 (11:18 UTC) and T-M4.11-17 (14:06 UTC), from 6.13. A drop happens only if it brings the pull request back inside 18:00 to 22:00 UTC; otherwise per-loading convergence stays and the Liaison reports the slip.
+**Superseded in v6.2 (D-0016).** Pete chose gate option B at T0 = 23:15 UTC on 1 December (decision #16): the build proceeds without per-loading convergence. M4.11 is not run. So there is no `2.0.0-dev.2`, no CALC-013, no WT-m, no WT-n and no R12 drop. M4.12 follows M4.5 and runs on `2.0.0-dev.1` (6.9). Every M4.11 task is superseded by decision #16, as listed below. The v6.1 table stays in version 6.1 of this file for the record. The M3.6 adoption record (T-M3.6-8) stays as the M3 record.
 
-Window order inside the block: WT-m comes straight after the build, before the H work, so that the H tasks do not have to pause. (v6.1, C2) WT-n's timing part moves to M5 (T-M5-4).
-
-| ID | Task | Role | Inputs | Output | Done when | Depends on | Size | Est. h | Mark |
-|---|---|---|---|---|---|---|---|---|---|
-| T-M4.11-1 | Confirm the local goal and that M4.11 applies; **(v6.1)** check R12 drop point 1 (6.13) | Team Lead | T-M3.6-8 record; M3 gate record; the clock time and section 6.13 | note | condition confirmed (adopted on v0's method); identifier `2.0.0-dev.2` stated; the R12 check recorded: reached by 11:18 UTC, go on; reached between 11:18 and 13:18, drop to option C (T-M4.11-19); reached after 13:18, go on and the Liaison reports the slip | T-M3.6-8, **(v6.1, P1)** T-M4.5-6 | S | 0.05 | — |
-| T-M4.11-2 | **(v6, lean)** Note: per-row stopping inside `toybwr.ToyBWR._solve`, citing M3.6 and `Lv` | Architect | the M3.6 items of the lean-rule table; SPEC-TECH-001 v7 2.4, 2.5, 5.6, 6.9, 7.5, 7.6, 11.7 | `01-spec/components/per-loading-convergence.md` (short note) | cites `Lv` and its QA records; states the stopping rule as `Lv` has it, the identifier, the judging limits, the `test_batch_dependence.py` bound change (R3) and the WT-m and WT-n content (headline A/A in the product layout, then the 11.7 item 1 series). It replaces the prototype step (T-M4.11-3) | T-M4.11-1 | S | 0.25 | — |
-| T-M4.11-3 | Prototype: port the M3.6 PL variant and run the class S check | — | — | — | **superseded (v6, lean rule):** `Lv` is the port, and its class S verdict is final (T-M3.6-9); cited in T-M4.11-2 | — | — | — | — |
-| T-M4.11-4 | Proceed decision | Team Lead | T-M4.11-2; T-M3.6-8 | record | proceed (citing T-M3.6-8), or option C (T-M4.11-19) | T-M4.11-2 | S | 0.05 | — |
-| T-M4.11-5 | Build: carry `Lv`'s per-row stopping into `toybwr.ToyBWR._solve` on top of `2.0.0-dev.1`; `MODEL_VERSION` `2.0.0-dev.2`; `test_batch_dependence.py` bound tightened to the lock tolerance | Engineer (code); Test Engineer (test bound) | T-M4.11-2 note; `build/prototypes/solver/` `Lv` export | step branch | the row-stop code matches `Lv` apart from module placement (diff stated); existing tests pass; isolation test passes | T-M4.11-4 | M | 1.0 | L |
-| T-M4.11-20 | **(v6; v6.1)** M4 standing pre-check before WT-m | Engineer | the general rules above; SPEC-TECH-001 v7 11.3 (v7.1 11.3 when it returns) | pre-check record in CALC-013 | ref = `2.0.0-dev.1`, test = `2.0.0-dev.2`; t_ref / t_test ≥ 0.80 at 240 / P = 75 stated with every raw time kept; on a fail WT-m does not open and a finding is raised | T-M4.11-5 | S | 0.1 | T (WT-m/pre) |
-| T-M4.11-9 | Re-time the cost, paired, at the headline (11.7), opened with a headline A/A in the product layout | Engineer | timing worker; `2.0.0-dev.1` and `2.0.0-dev.2` in two slots each; a byte-identical copy of `2.0.0-dev.2` for the A/A | CALC-013 item 8 (cost section), with every raw time kept | the A/A runs first, 4 × 65 at the headline, and its rule is applied (general rules above); then `2.0.0-dev.2` against `2.0.0-dev.1`, 4 × 65 at the headline; c = M with each series' Q1 and Q3 and [c_lo, c_hi] = M ∓ 2 × SE; verdict within (≤ 1.05) / clearly over / unresolved; the A/A bound stated beside it; the window's start, end and load averages recorded | T-M4.11-20 (passed) | S | 0.3 | T (WT-m) |
-| T-M4.11-6 | Class S check, V-13 on the adversarial set | Test Engineer | `class_check.py`, CALC-006 | CALC-006 (new version) | class S confirmed against `2.0.0-dev.1` under the five-mode rule of 7.5; V-13 on the adversarial set gives v0's result (the one documented miss, no more), as for `Lv` | T-M4.11-9 | M | 0.75 | H |
-| T-M4.11-18 | CALC-012 rerun on the product (rule R3, round-off level) | Test Engineer | CALC-012, the batch set, the step branch | CALC-012 (new version, naming `2.0.0-dev.2`) | R3 holds, or a finding goes to the Team Lead | T-M4.11-9 | S | 0.4 | L |
-| T-M4.11-7 | Step baseline | Test Engineer | generator | `repo:toybwr/tests/data/bwr_toy_regression_baseline_2.0.0-dev.2.npz` and `.json` | metadata cites decisions #13 and #15; earlier baselines kept | T-M4.11-6 | S | 0.3 | L |
-| T-M4.11-19 | Keep or drop the step (decision #13, R12) | Team Lead | T-M4.11-6, T-M4.11-9, T-M4.11-18 results; the R12 drop points of 6.13 | record | kept if class S holds, R3 holds and cost ≤ 1.05, and no drop is called for at either drop point; otherwise dropped to option C: the step branch is not tagged, the Writer is told to use F-0144's option C wording (T-M4.8-5), M4.12 follows M4.5, and **(v6.1)** no Decision 2 card goes to Pete: he sees the wording in the M7 package (T-M7-1). **(v6.1)** A late T-M4.11-17 (after 14:06 UTC) is a reason to drop only if the drop brings the pull request inside 22:00 UTC; on my path that is never so after 13:18 UTC (6.13; F-0256 item 1) | T-M4.11-6, T-M4.11-9, T-M4.11-18 | S | 0.05 | — |
-| T-M4.11-8 | CALC-013 before/after report (7.7 items 1 to 5, 7 and 8), `2.0.0-dev.1` vs `2.0.0-dev.2` in two worktrees | Engineer | SPEC-TECH-001 v7 7.7 | `build/calcs/CALC-013-before-after-per-loading-convergence.ipynb` | 2.2 holds; item 8 has the CALC-012 tables before and after and the cost from T-M4.11-9 | T-M4.11-7, T-M4.11-18, T-M4.11-9 | L | 1.5 | H |
-| T-M4.11-21 | Standing pre-check before WT-n | — | — | — | **superseded (v6.1, C2):** the timing part of WT-n moves to M5; its pre-check is part of T-M5-4 | — | — | — | — |
-| T-M4.11-11 | QA rerun of CALC-013, non-timing parts **(v6.1, C2: the timing part, with its A/A and pre-check, moves to T-M5-4)** | QA Reviewer | CALC-013 | rerun record | the non-timing parts reproduce | T-M4.11-8 | M | 0.5 | H |
-| T-M4.11-10 | Independent check of CALC-013 | Test Engineer | CALC-013 | check record | matches | T-M4.11-8 | M | 0.6 | H |
-| T-M4.11-12 | One-page summary of CALC-013 for the single check-in | Customer Liaison | CALC-013 | summary in the M4.12 check-in pack | no separate check-in (decision #12) | T-M4.11-10, T-M4.11-11, T-M4.11-19 | S | 0.25 | — |
-| T-M4.11-13 | Tell the GA developers | — | — | — | **superseded** (decision #12): one notice, T-M4.12-13 | — | — | — | — |
-| T-M4.11-14 | Tag `2.0.0-dev.2` on the team branch (internal) | Release Manager | all above | tag | lock passes against `_2.0.0-dev.2` (both readers); suite passes | T-M4.11-7, T-M4.11-11, T-M4.11-12, **(v6.1, P1)** T-M4.5-12 | S | 0.1 | L |
-| T-M4.11-15 | Docs fragment: per-loading convergence and batch independence (B-1.9, B-8.5) | Technical Writer | T-M4.11-2 note, CALC-013 | `docs/fragments/M4.11-per-loading-convergence.md` | numbers match the report | T-M4.11-8 | S | 0.4 | — |
-| T-M4.11-V | Finder confirmations; **(v6)** F-0144 closed by its finder once T-M4.11-18 shows R3 in the product (milestones.md v5 section 5) | finders; Test Engineer (F-0144) | M4.11 findings; F-0144 | status | generic; F-0144 closed, or **(v6.1)** under a drop left open until Pete's M7 sign-off covers the option C wording (T-M7-1) | T-M4.11-11, T-M4.11-18 | S | 0.1 | — |
-| T-M4.11-17 | Accept M4.11 (or record that it was dropped) | Team Lead | all | done | criteria hold, or option C recorded | T-M4.11-14 and T-M4.11-V, or T-M4.11-19 (drop) | S | 0.05 | — |
+| ID | Task (v6.1 title) | Status (v6.2) |
+|---|---|---|
+| T-M4.11-1 | Confirm the local goal and that M4.11 applies; check R12 drop point 1 | **superseded** (decision #16) |
+| T-M4.11-2 | Note: per-row stopping inside `toybwr.ToyBWR._solve`, citing M3.6 and `Lv` | **superseded** (decision #16) |
+| T-M4.11-3 | Prototype: port the M3.6 PL variant and run the class S check | **superseded** (v6, lean rule; and decision #16) |
+| T-M4.11-4 | Proceed decision | **superseded** (decision #16) |
+| T-M4.11-5 | Build: per-row stopping in `_solve`; `MODEL_VERSION` `2.0.0-dev.2`; pytest bound tightened | **superseded** (decision #16). The pytest bound stays the B-8.2 ceiling (T-M4.10-16) |
+| T-M4.11-20 | M4 standing pre-check before WT-m | **superseded** (decision #16) |
+| T-M4.11-9 | Re-time the cost at the headline, opened with a product-layout A/A (WT-m) | **superseded** (decision #16). WT-m is removed |
+| T-M4.11-6 | Class S check, V-13 on the adversarial set | **superseded** (decision #16) |
+| T-M4.11-18 | CALC-012 rerun on the product (R3) | **superseded** (decision #16). The final-version rerun stays (T-M4.12-7) |
+| T-M4.11-7 | Step baseline `_2.0.0-dev.2` | **superseded** (decision #16) |
+| T-M4.11-19 | Keep or drop the step (decision #13, R12) | **superseded** (decision #16; R12 closed, 6.13) |
+| T-M4.11-8 | CALC-013 before/after report | **superseded** (decision #16) |
+| T-M4.11-21 | Standing pre-check before WT-n | **superseded** (v6.1, C2; and decision #16) |
+| T-M4.11-11 | QA rerun of CALC-013, non-timing parts | **superseded** (decision #16) |
+| T-M4.11-10 | Independent check of CALC-013 | **superseded** (decision #16) |
+| T-M4.11-12 | One-page summary of CALC-013 for the single check-in | **superseded** (decision #16) |
+| T-M4.11-13 | Tell the GA developers | **superseded** (decision #12; and decision #16) |
+| T-M4.11-14 | Tag `2.0.0-dev.2` on the team branch | **superseded** (decision #16) |
+| T-M4.11-15 | Docs fragment: per-loading convergence and batch independence | **superseded** (decision #16). The option C fragment is T-M4.8-11 |
+| T-M4.11-V | Finder confirmations; F-0144 closed once R3 holds in the product | **superseded** (decision #16). F-0144 stays open until Pete's M7 sign-off covers the option C wording (T-M7-1; section 7) |
+| T-M4.11-17 | Accept M4.11 (or record that it was dropped) | **superseded** (decision #16). The tasks that waited for it now wait for T-M4.5-15 |
 
 ### 6.9 M4.12: the final model version 2.0.0 (decision #12)
 
-Stream: after the last internal step (M4.11, or M4.5 if M4.11 is dropped). **(v6.1)** P2 is taken: T-M4.12-1 to T-M4.12-7 start on the `2.0.0-dev.2` code and baseline once the step is kept, alongside the end of M4.11 (on `2.0.0-dev.1` after T-M4.5-6 under option C). WT-z is not run (C1).
+Stream: after the last internal step. **(v6.2) That is M4.5 (`2.0.0-dev.1`), under decision #16.** P1 and P2 apply to M4.12: T-M4.12-1 starts once the `2.0.0-dev.1` baseline exists (T-M4.5-6), alongside the end of M4.5, and T-M4.12-14 waits for M4.5's acceptance. **(v6.1, for the record)** P2 is taken: T-M4.12-1 to T-M4.12-7 start on the `2.0.0-dev.2` code and baseline once the step is kept, alongside the end of M4.11 (on `2.0.0-dev.1` after T-M4.5-6 under option C). WT-z is not run (C1).
 
 | ID | Task | Role | Inputs | Output | Done when | Depends on | Size | Est. h | Mark |
 |---|---|---|---|---|---|---|---|---|---|
-| T-M4.12-1 | Confirm the local goal; name the last internal step | Team Lead | milestones.md v5 M4.12; step records | note | last step named (`2.0.0-dev.2`, or `2.0.0-dev.1` under option C) | **(v6.1, P2)** T-M4.11-7 and T-M4.11-19 (kept); under option C, T-M4.5-6 and the drop record | S | 0.05 | — |
-| T-M4.12-2 | Component spec: the final version | Architect | SPEC-TECH-001 v7 5.5, 5.6 step 5, 7.6, 7.7 (CALC-014); v7.1 7.7 when it returns | `01-spec/components/final-version.md` | `MODEL_VERSION` `2.0.0`; baseline `_2.0.0`; lock switch; CALC-014 contents. **(v6.1)** CALC-014 has no speed-up section: per-loading convergence is not a solver step under 7.7 (F-0251 ruling, item 5) | T-M4.12-1 | S | 0.25 | — |
+| T-M4.12-1 | Confirm the local goal; name the last internal step | Team Lead | milestones.md v5 M4.12; step records; decision #16 | note | last step named: **(v6.2)** `2.0.0-dev.1` (decision #16) | **(v6.2, P1 and P2 on M4.12)** T-M4.5-6 | S | 0.05 | — |
+| T-M4.12-2 | Component spec: the final version | Architect | SPEC-TECH-001 v7.1 5.5, 5.6 step 5, 7.6, 7.7 (CALC-014; v7.2 7.7 when it returns) | `01-spec/components/final-version.md` | `MODEL_VERSION` `2.0.0`; baseline `_2.0.0`; lock switch; CALC-014 contents. **(v6.1)** CALC-014 has no speed-up section: per-loading convergence is not a solver step under 7.7 (F-0251 ruling, item 5). **(v6.2)** The per-step table has one step, from CALC-009 (decision #16) | T-M4.12-1 | S | 0.25 | — |
 | T-M4.12-3 | Prototype: a baseline generated from a workspace export of the last step with `MODEL_VERSION` 2.0.0 equals the last step's baseline in every number | Test Engineer | generator, last-step export | note | every array bit-identical; only metadata differs | T-M4.12-2 | S | 0.25 | L |
 | T-M4.12-4 | Proceed decision | Team Lead | T-M4.12-3 | record | proceed | T-M4.12-3 | S | 0.05 | — |
 | T-M4.12-5 | Build: `MODEL_VERSION` `2.0.0` (nothing else) | Engineer | component spec | team branch commit | only that change in the diff; data hashes unchanged from the last step | T-M4.12-4 | S | 0.1 | L |
 | T-M4.12-6 | Final baseline `_2.0.0`; both readers target it; bit-identity to the last step's baseline checked before the switch | Test Engineer | generator | `repo:toybwr/tests/data/bwr_toy_regression_baseline_2.0.0.npz` and `.json` | every number equals the last step's baseline; all earlier baselines kept; existing tests pass on 2.0.0 (5.6) | T-M4.12-5 | S | 0.3 | L |
 | T-M4.12-18 | Standing pre-check before WT-z | — | — | — | **superseded (v6.1, C1):** WT-z is not run | — | — | — | — |
 | T-M4.12-9 | CALC-014 speed-up of 2.0.0 against v0 | — | — | — | **superseded (v6.1, C1):** WT-z is not run; per-loading convergence is not a solver step under 7.7 (F-0251 ruling, item 5) | — | — | — | — |
-| T-M4.12-7 | CALC-012 rerun on the final version (standing check; F-0149) | Test Engineer | CALC-012, the batch set | CALC-012 (new version, `2.0.0`) | tables of 6.9 item 3 for the final version; round-off level if M4.11 landed, or the number the manual states under option C | **(v6.1)** T-M4.12-5 | S | 0.4 | L |
-| T-M4.12-8 | CALC-014 cumulative report | Engineer | SPEC-TECH-001 v7 7.7; CALC-009, CALC-013; the v0 export | `build/calcs/CALC-014-final-version-report.ipynb` | 2.2 holds; items 1 to 7 for v0 vs `2.0.0`; the per-step contribution table; the CALC-012 result (T-M4.12-7); **(v6.1)** no speed-up section (C1); "What one rerun changes"; step reports attached | T-M4.12-6, T-M4.12-7, **(v6.1, P2)** T-M4.11-8 (not under option C) | L | 2.0 | H |
+| T-M4.12-7 | CALC-012 rerun on the final version (standing check; F-0149) | Test Engineer | CALC-012, the batch set | CALC-012 (new version, `2.0.0`) | tables of 6.9 item 3 for the final version; **(v6.2)** the number the manual states under option C (decision #16), which T-M4.8-7 puts into the manual | **(v6.1)** T-M4.12-5 | S | 0.4 | L |
+| T-M4.12-8 | CALC-014 cumulative report | Engineer | SPEC-TECH-001 v7.1 7.7 (v7.2 7.7 when it returns); CALC-009; the v0 export | `build/calcs/CALC-014-final-version-report.ipynb` | 2.2 holds; items 1 to 7 for v0 vs `2.0.0`; the per-step contribution table ((v6.2) one step: CALC-009); the CALC-012 result (T-M4.12-7); **(v6.1)** no speed-up section (C1); "What one rerun changes"; step reports attached | T-M4.12-6, T-M4.12-7, **(v6.2)** T-M4.5-7 | L | 2.0 | H |
 | T-M4.12-10 | Independent check of CALC-014 | Test Engineer | CALC-014 | check record | the reference-loading table and the step contributions recomputed independently and matching | T-M4.12-8 | M | 0.75 | H |
 | T-M4.12-11 | QA rerun of CALC-014 | QA Reviewer | CALC-014 | rerun record | reproduces. **(v6.1)** CALC-014 has no timing part (C1), so WT-z2 is dropped | T-M4.12-8 | M | 0.75 | H |
-| T-M4.12-12 | The single check-in with Pete: every step summary and the CALC-014 summary together | Customer Liaison | T-M4.5-10, T-M4.11-12 (if M4.11 landed), CALC-014, `checkins.md` | check-in record; Pete's answer in `log/decisions.md` | Pete has seen every step report and the cumulative report before the pull request. The 0.5 h assumes Pete answers promptly | T-M4.12-10, T-M4.12-11, T-M4.5-10, T-M4.11-12 | S | 0.5 | — |
-| T-M4.12-14 | Tag `2.0.0` on the team branch | Release Manager | all above | tag `2.0.0` | lock passes against `_2.0.0` (both readers); suite passes | T-M4.12-6, T-M4.12-12, **(v6.1, P2)** T-M4.11-17 (or T-M4.11-19 under a drop) | S | 0.1 | L |
+| T-M4.12-12 | The single check-in with Pete: every step summary and the CALC-014 summary together | Customer Liaison | T-M4.5-10, CALC-014, `checkins.md` | check-in record; Pete's answer in `log/decisions.md` | Pete has seen every step report ((v6.2) CALC-009 only) and the cumulative report before the pull request. The 0.5 h assumes Pete answers promptly | T-M4.12-10, T-M4.12-11, T-M4.5-10 | S | 0.5 | — |
+| T-M4.12-14 | Tag `2.0.0` on the team branch | Release Manager | all above | tag `2.0.0` | lock passes against `_2.0.0` (both readers); suite passes | T-M4.12-6, T-M4.12-12, **(v6.2, P2 on M4.12)** T-M4.5-15 | S | 0.1 | L |
 | T-M4.12-13 | Tell the GA developers and the CPGA thread, once, before the pull request (B-8.9, 5.8) | Customer Liaison | final identifier, CALC-014 "What one rerun changes" | notice | sent once; carries the three 5.8 requests; says no internal step reached main | T-M4.12-14 | S | 0.2 | — |
-| T-M4.12-15 | Docs fragment: the final version for GA users | Technical Writer | CALC-014, CALC-012 (final), SPEC-TECH-001 v7 12 | `docs/fragments/M4.12-final-version.md` | numbers match CALC-014 and CALC-012; internal steps not described (12) | T-M4.12-8 | S | 0.4 | — |
+| T-M4.12-15 | Docs fragment: the final version for GA users | Technical Writer | CALC-014, CALC-012 (final), SPEC-TECH-001 v7.1 12 | `docs/fragments/M4.12-final-version.md` | numbers match CALC-014 and CALC-012; internal steps not described (12) | T-M4.12-8 | S | 0.4 | — |
 | T-M4.12-V | Finder confirmations | finders | M4.12 findings | status | generic | T-M4.12-11 | S | 0.1 | — |
 | T-M4.12-17 | Accept M4.12 | Team Lead | all | done | M4.12 acceptance criteria hold | T-M4.12-13, T-M4.12-14, T-M4.12-V | S | 0.05 | — |
 
 ### 6.10 M4.7: inputs traced to sources; research rationale in the manual
 
-Stream: documentation, from the gate onward, alongside the build (—, with one L task). Off the critical path; (v6.1) its acceptance comes about 5.3 h before T-M4.9-1 needs it (6.13).
+Stream: documentation, from the gate onward, alongside the build (—, with one L task). Off the critical path; (v6.2) its acceptance comes about 3.7 h before T-M4.9-1 needs it (6.13; 5.3 h in v6.1).
 
 | ID | Task | Role | Inputs | Output | Done when | Depends on | Size | Est. h | Mark |
 |---|---|---|---|---|---|---|---|---|---|
 | T-M4.7-1 | Confirm the local goal | Team Lead | milestones.md v5 M4.7 | note | restated | T-M3-3 | S | 0.05 | — |
-| T-M4.7-2 | Component spec: provenance table, appendices and data `about` fields | Architect | SPEC-TECH-001 v7 8, 12; `research/literature-review.md` section 9 | `01-spec/components/provenance-and-rationale-docs.md` | structure set | T-M4.7-1 | S | 0.25 | — |
+| T-M4.7-2 | Component spec: provenance table, appendices and data `about` fields | Architect | SPEC-TECH-001 v7.1 8, 12; `research/literature-review.md` section 9 | `01-spec/components/provenance-and-rationale-docs.md` | structure set | T-M4.7-1 | S | 0.25 | — |
 | T-M4.7-3 | Prototype: every B-7.1 input has a source or the plain words "assumed, no published source found" | Technical Writer, with the Researcher | `research/literature-review.md`, `research/literature-addendum-01.md`, `research/benchmarks.md` | draft provenance table | no blank row | T-M4.7-2 | M | 0.75 | — |
 | T-M4.7-4 | Proceed decision | Team Lead | draft | record | proceed | T-M4.7-3 | S | 0.05 | — |
 | T-M4.7-5 | Write the provenance table (B-7.1 to B-7.3), AC-12 appendix (F-0002), AC-13 CPR note (F-0001, F-0005, CALC-005), AC-14 rationale (hot worth; **(v6)** solver choice: v0 kept, with the M3.3 numbers and decision #14's V-13 rule; CPR), CMFD wording (F-0003) | Technical Writer | sources above; `reviews/QA-CIT-002.md`, `QA-CIT-003.md`; CALC-005; CALC-007 v5 | manual sections and appendices on the team branch | every number matches its notebook | T-M4.7-4, T-M3.3-16 (v0 stays) | L | 2.5 | — |
@@ -2776,43 +2852,44 @@ Stream: documentation, from the gate onward, alongside the build (—, with one 
 
 ### 6.11 M4.8: user guide, manual update and glossary appendix
 
-Stream: documentation, alongside the build. **(v6.1)** P3 is taken: T-M4.8-7 takes its numbers from the `2.0.0-dev.2` baseline, so T-M4.8-7, T-M4.8-8 and T-M4.8-V run alongside M4.11 and M4.12 and are off the critical path (6.13).
+Stream: documentation, alongside the build. **(v6.2)** P3 applies on `2.0.0-dev.1`: T-M4.8-7 takes its numbers from the `2.0.0-dev.1` baseline and the batch-dependence number from T-M4.12-7. So T-M4.8-7, T-M4.8-8 and T-M4.8-V run alongside M4.12 in C9, off the critical path (6.13). T-M4.8-11 drafts F-0144's option C wording in K1 (decision #16).
 
 | ID | Task | Role | Inputs | Output | Done when | Depends on | Size | Est. h | Mark |
 |---|---|---|---|---|---|---|---|---|---|
 | T-M4.8-1 | Confirm the local goal | Team Lead | milestones.md v5 M4.8 | note | restated | T-M3-3 | S | 0.05 | — |
-| T-M4.8-2 | Component spec: user guide, manual and README structure | Architect | SPEC-BEH-001 v4 14, 17; SPEC-TECH-001 v7 3, 9.5, 9.11, 12, 13 | `01-spec/components/user-guide-and-manual.md` | outline set, including "From GA code", "Using the results in an optimizer" and the README rows | T-M4.8-1 | S | 0.4 | — |
+| T-M4.8-2 | Component spec: user guide, manual and README structure | Architect | SPEC-BEH-001 v4 14, 17; SPEC-TECH-001 v7.1 3, 9.5, 9.11, 12, 13 | `01-spec/components/user-guide-and-manual.md` | outline set, including "From GA code", "Using the results in an optimizer" and the README rows | T-M4.8-1 | S | 0.4 | — |
+| T-M4.8-11 | **(v6.2, new; decision #16)** Docs fragment: batch dependence under option C (F-0144's option C wording) | Technical Writer | `findings/F-0144.md` (its option C wording); decision #16 (`log/decisions.md` row 16); SPEC-BEH-001 B-1.9 and B-8.0 (v5 when it carries the option C wording, milestones.md v5 section 5); SPEC-TECH-001 v7.1 6.9; the T-M4.8-2 outline | `docs/fragments/M4.8-batch-dependence.md` | F-0144's option C wording, with no change of meaning; every number in it left as a marked placeholder that names its source (T-M4.12-7: CALC-012 on the final version); Pete's voice; neutral wording (9.11); internal steps not described | T-M4.8-2, T-M3-3 (decision #16) | S | 0.3 | — |
 | T-M4.8-3 | Prototype: the UC-001 section's code examples run as written | Technical Writer (draft); Test Engineer (runs them) | draft section | note | every snippet runs on the team branch, through `toybwr` and through `ssga.bwr_toy` where shown | T-M4.8-2, T-M4.4-12 | S | 0.4 | L |
 | T-M4.8-4 | Proceed decision | Team Lead | T-M4.8-3 | record | proceed | T-M4.8-3 | S | 0.05 | — |
-| T-M4.8-5 | User guide (UC-001 to UC-006, units for every result key, "From GA code", "Using the results in an optimizer", the quick-start diagnostic sentence, recording the version); manual describing `toybwr` for any optimizer; README rows and Quick Start; use-case appendices; Tables 6 and 7 as `toybwr` names (F-0024); batch-dependence statement (round-off if M4.11 landed; otherwise the option C number from T-M4.12-7 in F-0144's option C wording; (v6.1) no Decision 2 card, Pete sees it in the M7 package); **(v6)** the flux-error statement of decision #14 (SPEC-TECH-001 v7 12); glossary appendix; Pete's voice | Technical Writer | fragments of M4.1 to M4.5, M4.7, M4.10 to M4.12 | docs on the team branch; `docs/glossary.md` | every result key has its unit; Tables 6 and 7 match 3.1 and 3.4; the manual does not name `ssga`; no GA words in new text (9.11); internal steps not described | T-M4.8-4 | L | 3.0 | — |
+| T-M4.8-5 | User guide (UC-001 to UC-006, units for every result key, "From GA code", "Using the results in an optimizer", the quick-start diagnostic sentence, recording the version); manual describing `toybwr` for any optimizer; README rows and Quick Start; use-case appendices; Tables 6 and 7 as `toybwr` names (F-0024); batch-dependence statement: **(v6.2)** the T-M4.8-11 fragment (F-0144's option C wording, decision #16), with its number left for T-M4.8-7; Pete sees it in the M7 package (T-M7-1); **(v6)** the flux-error statement of decision #14 (SPEC-TECH-001 v7.1 12); glossary appendix; Pete's voice | Technical Writer | fragments of M4.1 to M4.5, M4.7, M4.10 and M4.12, and (v6.2) `docs/fragments/M4.8-batch-dependence.md` (T-M4.8-11); no M4.11 fragment | docs on the team branch; `docs/glossary.md` | every result key has its unit; Tables 6 and 7 match 3.1 and 3.4; the manual does not name `ssga`; no GA words in new text (9.11); internal steps not described | T-M4.8-4, **(v6.2)** T-M4.8-11 | L | 3.0 | — |
 | T-M4.8-6 | F-0024 docstring parts; `toybwr/model.py` neutral docstring (9.11) | Engineer | `findings/F-0024.md` | code docstrings | lock passes (PATCH) | T-M4.8-4, T-M4.10-14 | S | 0.3 | L |
-| T-M4.8-7 | Final numbers in the manual (B-8.8, B-11.2) | Technical Writer | **(v6.1, P3)** the `2.0.0-dev.2` baseline (bit-identical to `_2.0.0` under 7.6), or `2.0.0-dev.1` under option C | manual | every quoted number is that of the last internal step, which 2.0.0 carries unchanged; T-M4.12-6's bit-identity check confirms it | **(v6.1, P3)** T-M4.11-7 (or T-M4.5-6 under option C), T-M4.8-5 | S | 0.5 | — |
+| T-M4.8-7 | Final numbers in the manual (B-8.8, B-11.2); **(v6.2)** the batch-dependence fragment put into the manual with its number | Technical Writer | **(v6.2, P3 on `2.0.0-dev.1`)** the `2.0.0-dev.1` baseline (bit-identical to `_2.0.0` under 7.6); CALC-012 on the final version (T-M4.12-7); `docs/fragments/M4.8-batch-dependence.md` (T-M4.8-11) | manual | every quoted number is that of `2.0.0-dev.1`, which 2.0.0 carries unchanged; T-M4.12-6's bit-identity check confirms it; **(v6.2)** the manual carries F-0144's option C wording, with the batch-dependence number from T-M4.12-7 in place of the placeholder | **(v6.2)** T-M4.5-6, T-M4.8-5, T-M4.8-11, T-M4.12-7 | S | 0.5 | — |
 | T-M4.8-8 | QA review: docs against code | QA Reviewer | docs, team branch | review | names, keys, defaults and numbers match | T-M4.8-5, T-M4.8-7 | M | 0.75 | L |
 | T-M4.8-V | Finder confirmations: F-0024 (Architect) and new findings | Architect; finders | findings | status | closed | T-M4.8-8 | S | 0.1 | — |
 | T-M4.8-10 | Accept M4.8 | Team Lead | all | done | criteria hold | T-M4.8-V, T-M4.8-6 | S | 0.05 | — |
 
 ### 6.12 M4.9: integration (last M4 work)
 
-Stream: last. WT-g, then WT-h, back to back. **(v6.1)** P4 is taken: T-M4.9-11, T-M4.9-1, T-M4.9-2 and T-M4.9-3 start once M4.11 is accepted (or dropped), alongside M4.12's check-in; T-M4.9-4 waits for M4.12 and M4.8.
+Stream: last. WT-g, then WT-h, back to back. **(v6.1; v6.2)** P4 is taken: T-M4.9-11, T-M4.9-1, T-M4.9-2 and T-M4.9-3 start once M4.5 is accepted ((v6.2) M4.11 is not run, decision #16), alongside M4.12's check-in; T-M4.9-4 waits for M4.12 and M4.8.
 
 | ID | Task | Role | Inputs | Output | Done when | Depends on | Size | Est. h | Mark |
 |---|---|---|---|---|---|---|---|---|---|
-| T-M4.9-11 | Recheck the CPGA branch tip before M4.9 (F-0159) | Engineer | `git ls-remote origin` (read only); `build/prototypes/cpga/COMMIT.txt` | note in `build/prototypes/cpga/` | as v5.3: the tip of `claude/project-thread-iijlec` recorded with the date; if it moved, the new commit is fetched and exported with `git archive`, `COMMIT.txt` updated, and the Team Lead and the Liaison told (R7); the remote-tracking ref is never used as the input by name | **(v6.1, P4)** T-M4.11-17 (or T-M4.11-19 under a drop) | S | 0.1 | L |
-| T-M4.9-1 | Confirm the local goal | Team Lead | milestones.md v5 M4.9 | note | restated | T-M4.1-12, T-M4.10-14, T-M4.2-11, T-M4.3-11, T-M4.4-12, T-M4.5-15, T-M4.7-10, **(v6.1, P4)** T-M4.11-17 (or T-M4.11-19 under a drop) | S | 0.05 | — |
-| T-M4.9-2 | Component spec: integration test set | Architect | SPEC-TECH-001 v7 3.10 to 3.12, 5.7, 9, 10.2; `log/external/cpga-interface-usage.md` | `01-spec/components/integration.md` | test set fixed | T-M4.9-1 | S | 0.25 | — |
+| T-M4.9-11 | Recheck the CPGA branch tip before M4.9 (F-0159) | Engineer | `git ls-remote origin` (read only); `build/prototypes/cpga/COMMIT.txt` | note in `build/prototypes/cpga/` | as v5.3: the tip of `claude/project-thread-iijlec` recorded with the date; if it moved, the new commit is fetched and exported with `git archive`, `COMMIT.txt` updated, and the Team Lead and the Liaison told (R7); the remote-tracking ref is never used as the input by name | **(v6.2, P4)** T-M4.5-15 | S | 0.1 | L |
+| T-M4.9-1 | Confirm the local goal | Team Lead | milestones.md v5 M4.9 | note | restated | T-M4.1-12, T-M4.10-14, T-M4.2-11, T-M4.3-11, T-M4.4-12, T-M4.5-15, T-M4.7-10 ((v6.2) no M4.11 dependency, decision #16) | S | 0.05 | — |
+| T-M4.9-2 | Component spec: integration test set | Architect | SPEC-TECH-001 v7.1 3.10 to 3.12, 5.7, 9, 10.2; `log/external/cpga-interface-usage.md` | `01-spec/components/integration.md` | test set fixed | T-M4.9-1 | S | 0.25 | — |
 | T-M4.9-3 | Prototype: the CPGA usage of EXT-CPGA-001 as a shim test, and the CPGA branch's real calls from a fresh export | Test Engineer | EXT-CPGA-001; `build/prototypes/cpga/` at the commit T-M4.9-11 records; workspace export of the branch at the `2.0.0` commit | shim test draft; note | both run on 2.0.0; **(v6.1)** the CPGA commit integrated against is named (moved here from T-M4.9-1) | T-M4.9-2, **(v6.1, P4)** T-M4.9-11, T-M4.12-5 | S | 0.5 | L |
 | T-M4.9-4 | Integration tests through `ssga.bwr_toy`: reference GA, `benchmarks/` scripts, `tests/test_ssga.py`, CPGA shim (in the repository); CPGA branch calls (workspace export) | Engineer | component spec | `repo:tests/` integration tests; run note | all run unchanged on 2.0.0; saved results carry the 2.0.0 identifier | T-M4.9-3, **(v6.1, P4)** T-M4.12-17, T-M4.8-10 | M | 1.0 | L |
 | T-M4.9-5 | Full suite on 2.0.0: both lock readers against `_2.0.0`; `toybwr` tests with `ssga` not importable; import-isolation test | Test Engineer | team branch | test results | passes in ≤ 5 minutes on one core | T-M4.9-4 | S | 0.2 | T (WT-g; not judged, no pre-check) |
-| T-M4.9-12 | **(v6; v6.1)** M4 standing pre-check before WT-h | Engineer | the general rules above; SPEC-TECH-001 v7 11.3 (v7.1 11.3 when it returns) | pre-check record in CALC-004 | ref = main (v0 export), test = 2.0.0; t_ref / t_test ≥ 0.80 at 240 / P = 75 stated with every raw time kept; on a fail WT-h does not open and a finding is raised | T-M4.9-5 | S | 0.1 | T (WT-h/pre) |
-| T-M4.9-6 | CALC-004 rerun on 2.0.0 | Engineer | CALC-004 v2; T-M4.11-9's measured cost c_m | CALC-004 (final) | **(v6.1, F-0251 ruling item 6)** 2.0.0 against main as built, paired, at the 11.2 judged points; pass when the ratio is at most 1.10 × c_m, where c_m is WT-m's measured cost (M of T-M4.11-9), with the clear-fail and unresolved cases of 11.2 read against that bar; per-loading convergence is not judged again here. Under option C, c_m = 1, so the bar is 1.10 (the Architect's v7.1 11.2, as F-0251's note gives it). Cites SPEC-TECH-001 v7 11.2, and v7.1 11.2 when it returns | T-M4.9-12 (passed) | S | 0.8 (window about 0.6) | T (WT-h) |
+| T-M4.9-12 | **(v6; v6.1)** M4 standing pre-check before WT-h | Engineer | the general rules above; SPEC-TECH-001 v7.1 11.3 | pre-check record in CALC-004 | ref = main (v0 export), test = 2.0.0; t_ref / t_test ≥ 0.80 at 240 / P = 75 stated with every raw time kept; on a fail WT-h does not open and a finding is raised | T-M4.9-5 | S | 0.1 | T (WT-h/pre) |
+| T-M4.9-6 | CALC-004 rerun on 2.0.0 | Engineer | CALC-004 v2; **(v6.2)** CALC-009's solve and iteration counts (T-M4.5-7) | CALC-004 (final) | **(v6.2, decision #16; F-0255)** 2.0.0 against main as built, paired, at the 11.2 judged points. **B_h = 1.10 at every judged row:** pass when c ≤ 1.10; a clear fail when c_lo > 1.10; otherwise unresolved (rerun once under rule 3, then the Team Lead). The checks-alone row is unchanged. There is no c_m (no WT-m). CALC-009's counts are cited beside the WT-h rows; if any count changes by more than 2% at any entry point, the notebook says in words that the 1.10 budget also covers the hot-worth work change (information, not a new bar). Cites SPEC-TECH-001 v7.1 11.2 ("Basis on 2.0.0", its option C case: c_m = 1, B_h = 1.10), and v7.2 11.2 when it returns | T-M4.9-12 (passed), T-M4.5-7 | S | 0.8 (window about 0.6) | T (WT-h) |
 | T-M4.9-7 | QA review of integration | QA Reviewer | above | review | criteria met | T-M4.9-5, T-M4.9-6 | S | 0.4 | — |
 | T-M4.9-8 | Branch ready for the single pull request | Release Manager | team branch | ready state | clean history; tags 1.0.0, every step tag and 2.0.0 present; all baselines in `toybwr/tests/data/` | T-M4.9-7 | S | 0.25 | — |
 | T-M4.9-V | Finder confirmations | finders | M4.9 findings | status | generic | T-M4.9-7 | S | 0.1 | — |
 | T-M4.9-10 | Accept M4.9 and hold the M4→M5 gate | Team Lead | all | gate record | M4 criteria hold; general docs exist | T-M4.9-8, T-M4.9-V | S | 0.1 | — |
 
-### 6.13 Schedule: windows, dispatch cycles, critical path and the R12 drop points (rescaled in v6.1)
+### 6.13 Schedule: windows, dispatch cycles and critical path (re-clocked from T0 in v6.2)
 
-**(v6.1, D-0015)** This section replaces the v6 hour count, which the Team Lead found too generous (F-0251 ruling, item 1). The v6 text stays in version 6 of this file for the record.
+**(v6.2, D-0016)** Pete chose gate option B at **T0 = 23:15 UTC on 1 December** (decision #16): the build proceeds without per-loading convergence. The option C table of v6.1 is now the plan from K8 on. I re-clocked it from T0 and gave it full detail. The v6.1 table with per-loading convergence and the R12 drop points are removed; they stay in version 6.1 of this file for the record. The cycle rules are unchanged: the Team Lead accepted my count (F-0256 item 2, option (a)).
 
 **Timing windows in M4, one at a time and in this order:**
 
@@ -2823,99 +2900,70 @@ Stream: last. WT-g, then WT-h, back to back. **(v6.1)** P4 is taken: T-M4.9-11, 
 | 3 | WT-s | T-M4.10-10 (full suite on the split) | no | — | 0.15 |
 | 4 | WT-b | T-M4.3-3 (CALC-004 v1, checks alone) | yes | T-M4.3-12 | 0.1 + 0.15 |
 | 5 | WT-d | T-M4.4-8 (CALC-004 v2, hardened 1.0.0; takes over WT-c) | yes | T-M4.4-15 | 0.1 + 0.6 |
-| 6 | WT-m | T-M4.11-9 (headline A/A in the product layout, then the 11.7 cost series) | yes | T-M4.11-20 | 0.1 + 0.3 |
-| 7 | WT-g | T-M4.9-5 (full suite on 2.0.0) | no | — | 0.2 |
-| 8 | WT-h | T-M4.9-6 (CALC-004 on 2.0.0, bar 1.10 × c_m) | yes | T-M4.9-12 | 0.1 + 0.6 |
-| M5 | WT-n | T-M5-4 (QA's CALC-013 timing rerun: pre-check, headline A/A, cost series; moved by C2) | yes | inside T-M5-4 | 0.1 + 0.3 |
+| 6 | WT-g | T-M4.9-5 (full suite on 2.0.0) | no | — | 0.2 |
+| 7 | WT-h | T-M4.9-6 (CALC-004 on 2.0.0, B_h = 1.10 at every judged row) | yes | T-M4.9-12 | 0.1 + 0.6 |
 
-Dropped: WT-c (folded into WT-d), WT-e and WT-f (M4.6 skipped), WT-z and WT-z2 (C1). During any window, every H and L task pauses; only — tasks go on. Every window length is a planning estimate, not a judged result. T-M4.3-2 replaces the WT-d and WT-h lengths with its computed figure.
+Dropped: WT-c (folded into WT-d), WT-e and WT-f (M4.6 skipped), WT-z and WT-z2 (C1), and **(v6.2) WT-m and WT-n, with their pre-checks and A/A runs (decision #16)**. There is no window in M5. During any window, every H and L task pauses; only — tasks go on. Every window length is a planning estimate, not a judged result. T-M4.3-2 replaces the WT-d and WT-h lengths with its computed figure.
 
-**How I count (the F-0251 ruling).**
+**How I count (the F-0251 ruling; unchanged except where marked).**
 1. **One dispatch cycle is 0.6 h:** one group run, its return and the Team Lead's acceptance.
-2. **The Team Lead's own steps take no cycle.** "Confirm the local goal" is done when the dispatch is written. Proceed, accept, and keep-or-drop decisions are taken at acceptance. So a cycle ends wherever a Team Lead decision or a customer answer sits on the chain.
-3. **Between two such points, tasks run as one group in dependency order,** across roles. This is how D-0012's group GS-lean (exports, identity check, QA review) and D-0013's Engineer run (WT-AA2, WT-2, WT-P) ran. Tasks one role does in one run count once.
+2. **The Team Lead's own steps take no cycle.** "Confirm the local goal" is done when the dispatch is written. Proceed and accept decisions are taken at acceptance. So a cycle ends wherever a Team Lead decision or a customer answer sits on the chain.
+3. **Between two such points, tasks run as one group in dependency order,** across roles. This is how D-0012's group GS-lean and D-0013's Engineer run worked. Tasks that one role does in one run count once.
 4. **Window lengths are kept,** each with its 0.1 h pre-check where it has one. They are added to the cycle that holds the window, because everything else on the machine pauses.
-5. **Rework cycles:** one each at M4.4, M4.11 and M4.9, and two in M5. The 1.0.0 and `2.0.0-dev.2` tags run in the rework cycle, after any fix.
+5. **Rework cycles:** one each at M4.4 and M4.9, and two in M5. (v6.2) The M4.11 rework cycle goes with M4.11. The 1.0.0 tag runs in the rework cycle, after any fix.
 6. **Each customer step takes one cycle** (the check-in T-M4.12-12, the appendices T-M6-1 and the sign-off T-M7-1). This assumes Pete answers within the cycle.
-7. **Compute outside windows fits in its cycle.** This covers the H notebooks: CALC-006, CALC-009, CALC-013 and CALC-014.
-8. **P1 to P4 and C1 to C3 are taken.**
+7. **Compute outside windows fits in its cycle.** This covers the H notebooks: CALC-006, CALC-009 (with its counts) and CALC-014. (v6.2) There is no CALC-013.
+8. **P1 to P4 and C1 to C3 are taken.** (v6.2) P1 and P2 apply to M4.12, which starts on the `2.0.0-dev.1` baseline. P3 and P4 point at M4.5 in place of M4.11.
 
-**Cycle table, with per-loading convergence (PL).** Hours are from Pete's authorisation at 23:30 UTC on 1 December (T-M3-3 = 0). Clock times are UTC on 2 December unless marked. "→" means "then, in the same group run".
+**Cycle table (v6.2): the plan.** Hours are from T0 = 23:15 UTC on 1 December (Pete's gate answer, T-M3-3 = 0). Clock times are UTC on 2 December unless marked. "→" means "then, in the same group run". K1 to K7 are as in v6.1, re-clocked; C8 to C20 are v6.1's option C table in full detail.
 
 | Cycle | Hours | Clock | On the critical path | Alongside, off the path | Ends with (Team Lead) |
 |---|---|---|---|---|---|
-| K1 | 0.00–0.75 | 23:30 (1 Dec)–00:15 | T-M4.1-1; T-M4.1-2 → T-M4.1-3 (WT-a0), T-M4.1-6; T-M4.1-10 | T-M4.7-1, T-M4.8-1; T-M4.7-2, T-M4.8-2 → T-M4.7-3; T-M2.8-5 (L; pauses during WT-a0) → Architect closes F-0136 | T-M4.1-4, T-M4.7-4 |
-| K2 | 0.75–1.50 | 00:15–01:00 | T-M4.1-5 → T-M4.1-7 → T-M4.1-8 (WT-a) and T-M4.1-9 → T-M4.1-V | T-M4.7-5 → T-M4.7-7 → T-M4.7-8 → T-M4.7-V | T-M4.1-12 |
-| K3 | 1.50–2.25 | 01:00–01:45 | M4.10 in one run: T-M4.10-1; T-M4.10-2 → T-M4.10-5, -6, -7, -12 → -8, -16, -9, -11, -15 → -10 (WT-s) → -V | — | T-M4.10-14 |
-| K4 | 2.25–3.10 | 01:45–02:36 | T-M4.4-1, T-M4.3-1, T-M4.2-1; T-M4.4-2, T-M4.3-2, T-M4.2-2 → T-M4.4-3; the prototype checks → T-M4.3-12 and T-M4.3-3 (WT-b); T-M4.4-6, -14, T-M4.3-6 (tests from the spec) | T-M4.2-3 (H); T-M4.4-10, T-M4.3-9; T-M4.7-6 | T-M4.4-4, T-M4.3-4, T-M4.2-4, T-M4.7-10 |
-| K5 | 3.10–4.40 | 02:36–03:54 | T-M4.4-5 → T-M4.4-13; T-M4.3-5 → T-M4.4-15 and T-M4.4-8 (WT-d) → T-M4.4-7, T-M4.3-8 → T-M4.4-V, T-M4.3-V | T-M4.2-5 → T-M4.2-6 (H; pause during WT-d) | T-M4.3-11 |
-| K6 | 4.40–5.00 | 03:54–04:30 | M4.4 rework cycle → T-M4.4-9 (tag 1.0.0) | T-M4.2-7, T-M4.2-8 → T-M4.2-V | T-M4.4-12, T-M4.2-11 |
-| K7 | 5.00–5.60 | 04:30–05:06 | T-M4.5-1; T-M4.5-2 → T-M4.5-3 | T-M4.8-3 | T-M4.5-4, T-M4.8-4 |
-| K8 | 5.60–6.20 | 05:06–05:42 | **T-M4.11-1 (R12 point 1, reached 05:06)**; T-M4.5-5 → T-M4.5-6 → (P1) T-M4.11-2; T-M4.5-7 → T-M4.5-8, T-M4.5-9 → T-M4.5-10; T-M4.5-13 → T-M4.5-12 (tag `2.0.0-dev.1`) → T-M4.5-V | T-M4.8-5, T-M4.8-6 | T-M4.5-15, T-M4.11-4 |
-| K9 | 6.20–7.20 | 05:42–06:42 | T-M4.11-5 → T-M4.11-20 and T-M4.11-9 (WT-m) → T-M4.11-6, T-M4.11-18 → T-M4.11-7 | — | T-M4.11-19 (keep or drop) |
-| K10 | 7.20–7.80 | 06:42–07:18 | T-M4.11-8 → T-M4.11-10, T-M4.11-11 (H), T-M4.11-15 → T-M4.11-12; (P2) T-M4.12-1; T-M4.12-2 → T-M4.12-3 | (P3) T-M4.8-7 → T-M4.8-8 → T-M4.8-V | T-M4.12-4, T-M4.8-10 |
-| K11 | 7.80–8.40 | 07:18–07:54 | M4.11 rework cycle → T-M4.11-14 (tag `2.0.0-dev.2`) → T-M4.11-V (F-0144 closed); T-M4.12-5 → T-M4.12-6, T-M4.12-7 → T-M4.12-8 → T-M4.12-10, T-M4.12-11, T-M4.12-15 | — | **T-M4.11-17 (R12 point 2, reached 07:54)** |
-| K12 | 8.40–9.00 | 07:54–08:30 | T-M4.12-12 (the single check-in with Pete) | (P4) T-M4.9-11; T-M4.9-1; T-M4.9-2 → T-M4.9-3 | Pete's answer recorded |
-| K13 | 9.00–9.60 | 08:30–09:06 | T-M4.12-14 (tag `2.0.0`) → T-M4.12-13 (one notice) → T-M4.12-V | — | T-M4.12-17 |
-| K14 | 9.60–11.10 | 09:06–10:36 | T-M4.9-4 → T-M4.9-5 (WT-g) → T-M4.9-12 and T-M4.9-6 (WT-h) → T-M4.9-7 → T-M4.9-8 → T-M4.9-V | — | — |
-| K15 | 11.10–11.70 | 10:36–11:12 | M4.9 rework cycle | — | T-M4.9-10 (M4→M5 gate) |
-| K16 | 11.70–12.70 | 11:12–12:12 | T-M5-1, T-M5-2, T-M5-3 → T-M5-4 (WT-n with its pre-check) | — | — |
-| K17 | 12.70–13.30 | 12:12–12:48 | T-M5-5 → T-M5-6 | — | — |
-| K18, K19 | 13.30–14.50 | 12:48–14:00 | M5 rework cycles 1 and 2 | — | T-M5-7 (M5→M6 gate) |
-| K20 | 14.50–15.10 | 14:00–14:36 | T-M6-1 (appendices with Pete), T-M6-2, T-M6-3 | — | — |
-| K21 | 15.10–15.70 | 14:36–15:12 | T-M7-1 (Pete's sign-off) | — | — |
-| K22 | 15.70–16.30 | 15:12–15:48 | T-M7-2 (the single pull request) | — | **pull request open at 16.3 h, about 15:48 UTC** |
-
-**Without per-loading convergence (option C from the start).** K1 to K7 are the same. M4.12 runs on `2.0.0-dev.1` in place of M4.11 (P1 and P2 then apply to M4.12):
-
-| Cycle | Hours | Clock | Critical path |
-|---|---|---|---|
-| C8 | 5.60–6.20 | 05:06–05:42 | M4.5 as K8; T-M4.12-1 (names `2.0.0-dev.1`); T-M4.12-2 → T-M4.12-3 after T-M4.5-6 |
-| C9 | 6.20–6.80 | 05:42–06:18 | T-M4.12-5 → T-M4.12-6, -7 → T-M4.12-8 → T-M4.12-10, -11, -15 (T-M4.8-7 alongside, from `2.0.0-dev.1`) |
-| C10 | 6.80–7.40 | 06:18–06:54 | T-M4.12-12 (check-in); M4.9's first run alongside (T-M4.9-11, -1, -2, -3) |
-| C11 | 7.40–8.00 | 06:54–07:30 | T-M4.12-14 → T-M4.12-13 → T-M4.12-V; T-M4.12-17 |
-| C12 | 8.00–9.50 | 07:30–09:00 | M4.9 run with WT-g and WT-h, as K14 |
-| C13 | 9.50–10.10 | 09:00–09:36 | M4.9 rework cycle; T-M4.9-10 |
-| C14 to C17 | 10.10–12.50 | 09:36–12:00 | M5: checks (T-M5-4 has nothing to time, so no window), fixes, two rework cycles |
-| C18 to C20 | 12.50–14.30 | 12:00–13:48 | T-M6-1 to T-M6-3; T-M7-1; T-M7-2: **pull request open at 14.3 h, about 13:48 UTC** |
+| K1 | 0.00–0.75 | 23:15 (1 Dec)–00:00 | T-M4.1-1; T-M4.1-2 → T-M4.1-3 (WT-a0), T-M4.1-6; T-M4.1-10 | T-M4.7-1, T-M4.8-1; T-M4.7-2, T-M4.8-2 → T-M4.7-3, **(v6.2)** T-M4.8-11 (option C batch-dependence fragment); T-M2.8-5 (L; pauses during WT-a0) → Architect closes F-0136 | T-M4.1-4, T-M4.7-4 |
+| K2 | 0.75–1.50 | 00:00–00:45 | T-M4.1-5 → T-M4.1-7 → T-M4.1-8 (WT-a) and T-M4.1-9 → T-M4.1-V | T-M4.7-5 → T-M4.7-7 → T-M4.7-8 → T-M4.7-V | T-M4.1-12 |
+| K3 | 1.50–2.25 | 00:45–01:30 | M4.10 in one run: T-M4.10-1; T-M4.10-2 → T-M4.10-5, -6, -7, -12 → -8, -16, -9, -11, -15 → -10 (WT-s) → -V | — | T-M4.10-14 |
+| K4 | 2.25–3.10 | 01:30–02:21 | T-M4.4-1, T-M4.3-1, T-M4.2-1; T-M4.4-2, T-M4.3-2, T-M4.2-2 → T-M4.4-3; the prototype checks → T-M4.3-12 and T-M4.3-3 (WT-b); T-M4.4-6, -14, T-M4.3-6 (tests from the spec) | T-M4.2-3 (H); T-M4.4-10, T-M4.3-9; T-M4.7-6 | T-M4.4-4, T-M4.3-4, T-M4.2-4, T-M4.7-10 |
+| K5 | 3.10–4.40 | 02:21–03:39 | T-M4.4-5 → T-M4.4-13; T-M4.3-5 → T-M4.4-15 and T-M4.4-8 (WT-d) → T-M4.4-7, T-M4.3-8 → T-M4.4-V, T-M4.3-V | T-M4.2-5 → T-M4.2-6 (H; pause during WT-d) | T-M4.3-11 |
+| K6 | 4.40–5.00 | 03:39–04:15 | M4.4 rework cycle → T-M4.4-9 (tag 1.0.0) | T-M4.2-7, T-M4.2-8 → T-M4.2-V | T-M4.4-12, T-M4.2-11 |
+| K7 | 5.00–5.60 | 04:15–04:51 | T-M4.5-1; T-M4.5-2 → T-M4.5-3 | T-M4.8-3 | T-M4.5-4, T-M4.8-4 |
+| C8 | 5.60–6.20 | 04:51–05:27 | T-M4.5-5 → T-M4.5-6 → (P1) T-M4.12-1 (names `2.0.0-dev.1`) → T-M4.12-2 → T-M4.12-3; T-M4.5-7 (CALC-009 with the counts) → T-M4.5-8, T-M4.5-9 → T-M4.5-10; T-M4.5-13 → T-M4.5-12 (tag `2.0.0-dev.1`) → T-M4.5-V | T-M4.8-5, T-M4.8-6 | T-M4.5-15, T-M4.12-4 |
+| C9 | 6.20–6.80 | 05:27–06:03 | T-M4.12-5 → T-M4.12-6, T-M4.12-7 → T-M4.12-8 → T-M4.12-10, T-M4.12-11, T-M4.12-15 | (P3) T-M4.12-7 → T-M4.8-7 → T-M4.8-8 → T-M4.8-V | T-M4.8-10 |
+| C10 | 6.80–7.40 | 06:03–06:39 | T-M4.12-12 (the single check-in with Pete) | (P4) T-M4.9-11; T-M4.9-1; T-M4.9-2 → T-M4.9-3 | Pete's answer recorded |
+| C11 | 7.40–8.00 | 06:39–07:15 | T-M4.12-14 (tag `2.0.0`) → T-M4.12-13 (one notice) → T-M4.12-V | — | T-M4.12-17 |
+| C12 | 8.00–9.50 | 07:15–08:45 | T-M4.9-4 → T-M4.9-5 (WT-g) → T-M4.9-12 and T-M4.9-6 (WT-h, B_h = 1.10) → T-M4.9-7 → T-M4.9-8 → T-M4.9-V | — | — |
+| C13 | 9.50–10.10 | 08:45–09:21 | M4.9 rework cycle | — | T-M4.9-10 (M4→M5 gate) |
+| C14 | 10.10–10.70 | 09:21–09:57 | T-M5-1, T-M5-2, T-M5-3 (T-M5-4 superseded: nothing to time, no window) | — | — |
+| C15 | 10.70–11.30 | 09:57–10:33 | T-M5-5 → T-M5-6 | — | — |
+| C16, C17 | 11.30–12.50 | 10:33–11:45 | M5 rework cycles 1 and 2 | — | T-M5-7 (M5→M6 gate) |
+| C18 | 12.50–13.10 | 11:45–12:21 | T-M6-1 (appendices with Pete), T-M6-2, T-M6-3 | — | — |
+| C19 | 13.10–13.70 | 12:21–12:57 | T-M7-1 (Pete's sign-off; the M7 package shows F-0144's option C wording) | — | — |
+| C20 | 13.70–14.30 | 12:57–13:33 | T-M7-2 (the single pull request) | — | **pull request open at T0 + 14.3 h, about 13:33 UTC** |
 
 **Result.**
 
-| Plan (P1 to P4 and C1 to C3 taken) | Hours to the pull request | Pull request opens (2 December, UTC) | Margin to 22:00 |
+| Plan (decision #16; P1 to P4 and C1 to C3 taken) | Hours from T0 | Pull request opens (2 December, UTC) | Margin to 22:00 |
 |---|---|---|---|
-| With per-loading convergence | **16.3** | **15:48** | 6 h 12 min |
-| Without it (option C) | **14.3** | **13:48** | 8 h 12 min |
+| Expected (cycle count) | **14.3** | **about 13:33** | 8 h 27 min |
+| Latest on the link sensitivity (below) | about 15.5 to 16 | about 14:45 to **15:15** | 6 h 45 min at the late end |
 
-Both are ahead of the 18:00 to 22:00 window, with no M3-style rework. Each M3-style round of timing rework adds a cycle plus its window, about 1.0 h at WT-m and 1.3 h at WT-d or WT-h.
+Both are ahead of the 18:00 to 22:00 window, with no M3-style rework. Each M3-style round of timing rework adds a cycle plus its window, about 1.3 h at WT-d or WT-h. Two such rounds on top of the late end still open the pull request at about 17:51 UTC.
 
-**Where my count differs from the Team Lead's** (his: about 17 to 18 h with PL, PR about 17:00 UTC; about 2 h less without):
-- **With PL, mine is 0.7 to 1.7 h shorter.** I chain tasks of different roles inside one group run wherever no Team Lead decision sits between them (rule 3). So M4.10 takes one cycle (its proceed decision is superseded by the lean rule), and the other milestones take two each (prototype to proceed; build to acceptance), plus the rework cycles. P1, P2 and P4 then put whole cycles alongside the path.
-- **Sensitivity.** Four cycles hold long chains: K3, K5, K11 and K14, with four or five links each. If each link takes 15 minutes, the top of today's 3 to 15 minute range, those cycles run about 0.3 to 0.4 h over. That puts the path at about 17.5 to 18 h, which is the Team Lead's figure. The drop points below then move up to about 1.2 h earlier.
-- **Without PL, I agree:** mine is 2.0 h less. M4.11's K9 (with WT-m) and K10 come before M4.12's build can start, which is 1.6 h. WT-n in M5 adds 0.4 h. M4.11's rework cycle runs alongside M4.12's build, so it adds nothing.
+**Link sensitivity.** Four cycles hold long chains: K3, K5, C9 and C12, with four to six links each. If each link takes 15 minutes, the top of today's 3 to 15 minute range, those cycles run about 0.3 to 0.4 h over. That puts the path at about 15.5 to 15.9 h, so the latest is about T0 + 16 h (about 15:15 UTC). As the F-0256 ruling did for the count with per-loading convergence, I suggest that the Liaison gives Pete this band: about 13:33 to 15:15 UTC.
 
-Off the path, each milestone is accepted well before T-M4.9-1 needs it (K12, 8.4 h):
-- M4.7 at 3.1 h;
-- M4.2 at 5.0 h;
-- M4.8 at 7.8 h.
+**Off the path,** each milestone is accepted before the task that needs it:
+- M4.7 at 3.1 h (02:21) and M4.2 at 5.0 h (04:15). T-M4.9-1 needs both at C10 (6.8 h, 06:03).
+- M4.8 at 6.8 h (end of C9, 06:03). T-M4.9-4 needs it at C12 (8.0 h, 07:15). If C9's chain runs long, M4.8's acceptance moves into C10 or C11 and still comes first.
+- T-M2.8-5 runs in K1, ahead of M4.2 (K4).
 
-T-M4.9-4 needs M4.8 at 9.6 h. T-M2.8-5 runs in K1, ahead of M4.2 (K4).
+**R12 on the schedule.**
 
-**R12 drop points** (decision #13, "no delay"). These are clock times on 2 December (UTC), for a pull request at 22:00 at the latest, with no margin, counted from my path:
+| Risk | Status (v6.2) |
+|---|---|
+| R12: a late number-moving step delays the final version | **closed by decision #16.** Per-loading convergence is not built, so there is nothing to drop and no drop point. The only number-moving step is M4.5 (hot worth), which is on the path above. F-0256 is closed as moot |
 
-| Check | Reached on my path | Latest time for a 22:00 pull request with PL | Team Lead's time | Move |
-|---|---|---|---|---|
-| T-M4.11-1 (in K8) | 05:06 (5.6 h) | **11:18** (10.7 h still to go) | 10:00 | **1 h 18 min later: more than an hour, so I report it** |
-| T-M4.11-17 (end of K11) | 07:54 (8.4 h) | **14:06** (7.9 h still to go) | 14:00 | 6 min later |
+Under decision #16, the manual carries F-0144's option C wording (T-M4.8-11, T-M4.8-7), and Pete sees it in the M7 package (T-M7-1). There is no separate card and no wait.
 
-**When a drop helps.** The ruling allows a drop only if it brings the pull request back inside 18:00 to 22:00. After a drop, M4.12 runs on `2.0.0-dev.1` from its first cycle. From there to the pull request is 8.7 h: C8 to C20 of the option C table, from 5.6 h to 14.3 h. So a drop at clock time X gives a pull request at X + 8.7 h. That is inside 22:00 only if X is no later than **13:18**.
-- **At T-M4.11-1:**
-  - reached by 11:18: go on with PL;
-  - reached between 11:18 and 13:18: drop to option C, and the pull request opens between 20:00 and 22:00;
-  - reached after 13:18: PL stays, and the Liaison reports the slip.
-- **At T-M4.11-17:** if it is not reached by 14:06, the time is already past 13:18. A drop then needs M4.12 rebuilt on `2.0.0-dev.1`: 8.7 h, or about 8.1 h if the Team Lead reuses the M4.12 note and proceed decision. Either way that takes the pull request past 22:00, so **on my path this point never drops PL.** PL stays, and the Liaison reports the slip. F-0256 item 1 asks whether a projected check at 13:18 should replace it.
-- **Under a drop,** the manual carries F-0144's option C wording (T-M4.8-5), and Pete sees it in the M7 package (T-M7-1). There is no separate card and no wait.
-
-These are planning counts, not measurements. They assume each of Pete's answers (gate, check-in, appendices, sign-off) comes within its cycle. The Team Lead can rescale the cycle length; the drop points then move by the same share of the remaining path.
+These are planning counts, not measurements. They assume each of Pete's answers (check-in, appendices, sign-off) comes within its cycle. The Team Lead can rescale the cycle length; the clock times then move by the same share.
 
 ## 7. Finder confirmations for open team findings
 
@@ -2932,7 +2980,7 @@ These are planning counts, not measurements. They assume each of Pete's answers 
 | F-0060, F-0120 | fixed-pending-confirmation | Engineer | T-M2.7-2 (dispatched, D-0008) |
 | F-0127 | **closed** in spec v6 (finder) | Architect | T-M3.3-18 (returned) |
 | F-0154 | **closed** (milestones.md, D-0010) | Engineer | T-M2.8-4 (done) |
-| F-0136 | **deferred** (D-0015); the label fix still runs before M4.2 | Architect | T-M2.8-5 (before M4.2; not done) |
+| F-0136 | **deferred** (D-0015); the label fix still runs before M4.2. (v6.2) It runs in K1 | Architect | T-M2.8-5 (K1; done when F-0136 closes) |
 | F-0150 | **closed** (milestones.md, D-0010) | Test Engineer | T-M3.1-10 (done) |
 | F-0152 | fixed in spec v5 | Test Engineer | T-M3.4-2 (CALC-008 v2 A3) |
 | F-0155 | **closed** (milestones.md, D-0010) | finder named in F-0155 | T-M3.1-12 (done) |
@@ -2971,12 +3019,14 @@ These are planning counts, not measurements. They assume each of Pete's answers 
 | F-0239 | **closed** in v5.3 (answered in D-0012 v2; my confirmation in the finding) | Planner | T-M2.3-18 (done) |
 | F-0244 | **closed** in v6 (D-0013 v2 ruling; my confirmation in the finding) | Planner | T-M2.3-20 (done) |
 | F-0251 (v6) | **closed** in v6.1 (ruled in D-0015; my confirmation in the finding). Its spec text is T-M3-15 (v7.1) | Planner | T-M2.3-22 (done) |
-| F-0256 (v6.1) | open (this plan) | Planner | after T-M2.3-23 triage |
+| F-0256 (v6.1) | **closed** in v6.2 (moot under decision #16; my closure in the finding) | Planner | T-M2.3-24 (done) |
+| F-0255 | in progress: item 1 moot under decision #16 (B_h = 1.10, T-M4.9-6); item 2 option (b) in T-M4.5-7 and T-M4.9-6; the Architect writes v7.2 | Architect | T-M3-16 (confirms against v7.2) |
+| F-0263 (v6.2) | open (this plan) | Planner | after T-M2.3-25 triage |
 | F-0021, F-0022, F-0023, F-0080 (customer) | **closed** (T-M2.8-6) | Architect | done |
 | F-0125, F-0126 (customer) | decided (#13) | Team Lead | T-M2-4 |
 | F-0142, F-0143 (customer) | answered: decision #14, option B (v5.3); the spec part of T-M3-4 is open | Test Engineer | after T-M3-4 |
 | F-0240 (customer) | answered: decision #15, option A (milestones.md v5) | Team Lead | T-M3-14 |
-| F-0144 (customer) | Decision 2 not needed while M4.11 lands (milestones.md v5); closes when M4.11 shows R3 in the product. (v6.1) If M4.11 is dropped (R12), the manual carries its option C wording and Pete sees it in the M7 package; no separate card | Test Engineer | T-M4.11-V, or T-M7-1 if M4.11 is dropped |
+| F-0144 (customer) | **(v6.2)** Decision 2 answered by decision #16 (option C). The manual carries its option C wording (T-M4.8-11, T-M4.8-7), and Pete sees it in the M7 package; no separate card. It closes once Pete's sign-off covers the wording | Test Engineer | after T-M7-1 |
 | F-0153 (customer) | Decision 3 withdrawn (D-0011); 7.5 takes the five-mode rule (v6.1) | its finder | after T-M3.4-3 and T-M3-6 |
 | F-0135 (customer) | open with Pete | Architect | T-M2.8-7 (no task waits for it) |
 | F-0160 (customer, polish) | raised in spec v5 (B-7.5 "proposed" mark) | Architect | none planned. It is customer-owned, so the Team Lead routes it. No task waits for it |
@@ -2987,25 +3037,30 @@ I did not read F-0150, F-0152, F-0155, F-0156, F-0158, F-0160, F-0161, F-0163 or
 
 ## 8. M5 to M7 (outline)
 
-(v6) Section 6.13 gives outline hour estimates for these tasks, so that the critical path reaches the pull request. They are not a plan of M5 to M7. (v6.1) 6.13 now counts them in dispatch cycles, with two rework cycles in M5.
+(v6) Section 6.13 gives outline hour estimates for these tasks, so that the critical path reaches the pull request. They are not a plan of M5 to M7. (v6.1) 6.13 now counts them in dispatch cycles, with two rework cycles in M5. (v6.2) They are re-clocked from T0 (cycles C14 to C20).
 
 | ID | Task | Role | Output | Done when | Depends on | Mark |
 |---|---|---|---|---|---|---|
 | T-M5-1 | Walk UC-001 to UC-006 from the docs alone | Beta Tester | beta report and findings | every use case walked | T-M4.9-10 | L |
 | T-M5-2 | Test results | Test Engineer | test-results document | every test-plan item has a result | T-M4.9-10 | L |
-| T-M5-3 | QA review of code, tests and notebooks; reruns of CALC-006, CALC-008, CALC-009, CALC-012 (final), and CALC-013 if it exists (v6: CALC-010 does not exist; M4.6 skipped) | QA Reviewer | review and rerun records | reproduces | T-M4.9-10 | H |
-| T-M5-4 | **(v6.1)** QA's timing rerun of CALC-013 (window WT-n, moved from M4.11 by C2): the M4 standing pre-check (ref = `2.0.0-dev.1`, test = `2.0.0-dev.2`), then the headline A/A in the product layout under its rule, then the cost series, which reproduces its verdict. CALC-014 has no timing section (C1) and the CALC-007 rerun is dropped (C3). Under option C there is no CALC-013, so this task closes at once | QA Reviewer | rerun record | reproduces | T-M5-3 | T (WT-n, after its pre-check) |
-| T-M5-5 | Fix the M5 findings | Engineer, Technical Writer, Test Engineer | fixes | each fixed; a fix that moves a number goes to the Team Lead before any change (AC-1) | T-M5-1 to T-M5-4 | L |
+| T-M5-3 | QA review of code, tests and notebooks; reruns of CALC-006, CALC-008, CALC-009 (with its counts), CALC-012 (final) and CALC-014 (v6: CALC-010 does not exist; M4.6 skipped; (v6.2) CALC-013 does not exist, decision #16) | QA Reviewer | review and rerun records | reproduces | T-M4.9-10 | H |
+| T-M5-4 | QA's timing rerun of CALC-013 (window WT-n) | — | — | **superseded (v6.2, decision #16):** there is no CALC-013 and no WT-n, so nothing is timed in M5 | — | — |
+| T-M5-5 | Fix the M5 findings | Engineer, Technical Writer, Test Engineer | fixes | each fixed; a fix that moves a number goes to the Team Lead before any change (AC-1) | T-M5-1 to T-M5-3 ((v6.2) T-M5-4 superseded) | L |
 | T-M5-6 | Finder confirmations for every M5 finding | finders | finding status | all closed | T-M5-5 | — |
 | T-M5-7 | M5→M6 gate | Team Lead | gate record | all findings closed | T-M5-6 | — |
 | T-M6-1 | Walk the appendices through with Pete (glossary, AC-12, AC-13, AC-14, use-case appendices) | Customer Liaison | confirmation record | Pete confirms | T-M5-7 | — |
 | T-M6-2 | Release notes and manifest | Release Manager | release notes; manifest | complete; release notes describe 2.0.0 only | T-M5-7 | — |
 | T-M6-3 | Lessons appendix | Team Lead | `docs/appendices/_lessons.md` | written | T-M5-7 | — |
-| T-M7-1 | Pete's sign-off | Customer Liaison | sign-off record | signed; **(v6.1)** under an R12 drop, the M7 package shows F-0144's option C wording, and the sign-off covers it | T-M6-1 to T-M6-3 | — |
+| T-M7-1 | Pete's sign-off | Customer Liaison | sign-off record | signed; **(v6.2)** the M7 package shows F-0144's option C wording (decision #16; T-M4.8-11, T-M4.8-7), and the sign-off covers it | T-M6-1 to T-M6-3 | — |
 | T-M7-2 | Open the single pull request (decision #12 (2), F-0125 A) | Release Manager | pull request | opened; it is the first change to main | T-M7-1 | — |
 | T-M7-3 | Tell the GA developers about the final version | — | — | **superseded**: the one notice is T-M4.12-13, before the pull request | — | — |
 
 ## 9. Findings I raised
+
+### In version 6.2
+
+- **F-0263** (Team Lead; requirement-mismatch; minor). milestones.md v5 records decision #16 in section 5 (Decision 2 row), but other parts still describe the build with per-loading convergence: section 3a step 4 (M4.11) and its window list (WT-m, WT-n and WT-z), the M4.11 row, risk R12's response ("per-loading convergence is dropped to option C"), and the gate row ("open"). This plan follows decision #16. No task waits for the answer.
+- **F-0256** is closed: moot under decision #16. My closure is in the finding.
 
 ### In version 6.1
 
