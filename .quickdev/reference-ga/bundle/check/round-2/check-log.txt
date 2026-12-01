@@ -1,0 +1,623 @@
+Commands ran in rerun/round-2/, a copy of bundle/; paths are relative to that folder.
+
+Planned checks, round 2 (Checker).  Written before the rerun copy was made, from the success test
+and constraints of the current mission.md (fixed batch map, under-relaxation option, reworded S1, new S2b).
+Format: check id | item tested (class) | pass condition.
+
+C1 | S1 Decoder (core) | At least 300 random genomes (my own seed) plus 60 skewed genomes (Region 3 genes drawn with a strong bias towards fresh, once or twice, 20 each), decoded by the prototype over 8 cycles with the loadings kept.  My own checking script must find, for every genome and every cycle: (a) the batch map is the same in cycles 1-8 (the Builder states that no cycle-1 inventory adjustment is used, so cycle 1 must use the same map too); (b) 60 positions; (c) Region 0 positions fresh, Region 1 once-burned, Region 2 twice-burned; (d) at least 12 once-burned bundles; (e) once-burned count <= fresh count and twice-burned count <= once-burned count in the map; (f) the map differs from the genome's nominal map only at Region 3 positions and equals my own implementation of the repair order the Builder states in README section 4 (one position at a time: if twice > once, last Region 3 twice position in scan order -> once, or if none, last Region 3 fresh position -> once; else if once > fresh, last Region 3 once position -> fresh); (g) no bundle id loaded twice in a cycle; (h) once-burned count <= supply and twice-burned count <= supply (24 / 24 in cycle 1; the previous cycle's fresh / once-burned bundles later); (i) the bundles at the once / twice positions in scan order are exactly the supply entries named by the permutation in order, with labels >= the supply size skipped; (j) every once-burned bundle in cycle c>1 was fresh in cycle c-1 and every twice-burned bundle was once-burned in cycle c-1; (k) no bundle that was loaded as twice-burned appears in any later cycle.  Pass = zero violations.
+C1x | S1 Decoder (core) | The map rule "for any genome": for every one of the 561 mixes of Region 3 counts (fresh, once, twice summing to 32), 3 random arrangements each (my seed), the prototype's fixed_batch_map gives a map that meets (c), (d), (e) and (f) of C1, and needs at most 24 once-burned and 24 twice-burned bundles (so cycle 1 fits the inventory without an adjustment).  Pass = zero violations.
+C1e | S1 Decoder (core) | Edge genomes: Region 3 all fresh, all once-burned, all twice-burned (random fresh types and permutations, my seed), decoded by the prototype over 8 cycles.  Pass = every C1 condition (a)-(k) holds for all three.
+C2 | S1 Decoder, hand-worked (core) | Hand-worked genome HA: Region 3 positions 4,5,6,7 twice-burned, the other 28 Region 3 positions once-burned; perm1 = [51, 23, 30, 22] then the other labels ascending; perm2 = [40, 5, 3] then the other labels ascending; ftype[i] = 1 if i % 3 == 0 else 0.  Worked by hand: the map repair changes 14 positions (Region 3 positions 38, 39, 41-46, 48-51, 54, 55 become fresh), giving fresh 22 / once 22 / twice 16; cycle 1: once positions 0,2,10,12,13,14,15,16,18,20,22,23,24,27,29,30,31,32,34,35,36,37 hold candidates 53,52,30,31,...,49; twice positions 4,5,6,7,8,17,25,33,40,47,52,53,56,57,58,59 hold candidates 59,57,54,55,56,58,60,...,69; the i-th fresh position in scan order has type ftype[i]; burned exposures are the data file's.  Cycle 2: the k-th once-burned position in scan order holds the bundle that sat at the k-th fresh position of cycle 1; twice positions 4,5,6,7,8,17,25,33,40,47,52,53,56,57,58,59 hold the bundles of cycle-1 positions 14,12,0,2,10,13,15,16,18,20,22,23,24,27,29,30 (ids 33,31,53,52,30,32,34,35,36,37,38,39,40,41,42,43).  Pass = exact match of map, n_repair, ids and types in cycles 1 and 2.
+C2b | S1 Decoder, hand-worked (core) | Hand-worked genome HB: Region 3 positions 4 and 5 once-burned, 55 twice-burned, the rest fresh.  By hand: nominal 37 / 10 / 13; repair 1: position 55 twice -> once; repair 2: no Region 3 twice left, so the last Region 3 fresh position, 54, -> once; map 36 / 12 / 12, 2 changes, once positions 0,2,4,5,10,12,18,20,27,29,54,55.  Pass = exact match, and the same map in all 8 cycles.
+C3 | S1 Regions (core) | Region 2 = the 12 positions where the data file's reference_pattern holds twice-burned fuel; Regions 0 and 1 = the 4 x 4 block node rows 0-3, columns 0-3, with 8 fresh and 8 once-burned in a checkerboard; 32 Region 3 positions; the prototype's layout equals mine.  Pass = all hold.
+C4 | S2 Equilibrium evaluation (core) | For one random genome (my seed) and the rerun's seed-0 best genome, evaluated together as one batch over 8 cycles with the loadings kept: exactly 8 cycles; cycle-1 burned bundles carry the data-file BOC exposures; in each cycle c>1 every burned bundle's BOC exposure equals that bundle's exposure at the 620 EFPD target in cycle c-1, which I recompute myself by calling evaluate_loading on the decoded loadings (same two-genome batch) and interpolating the state exposures linearly at target_E / dE; and the data file's target equals 620 EFPD.  Pass = all hold, max abs difference <= 1e-5 GWd/t.
+C5 | S2 Fitness (core) | For the same two genomes, from my own evaluate_loading call on the decoded cycle-8 loadings (same batch): f_k = mean over states 0..n_lim-1 of |1 - keff_rod|; f_pbpr = mean over the same states of max(0, max_pos(rpf) * p_assy / 9.0 - 1); f_sdm = max(0, 0.01 - SDM)/0.01; f_eoc = EFPD/620; f_cost = fresh cost/28.8; F_raw = -100 f_k - 160 f_pbpr - 160 f_sdm + f_eoc - 0.2 f_cost; F = F_raw + F0.  Pass = every term and F agree with the prototype to 1e-5, AND the terms from cycle 7 differ from the reported ones (only the last cycle scored), AND the module constants are 100/160/160/1/0.2, PBPR ref 1.0 with the 9.0 MWt limit, SDM_min 0.01, 620 EFPD, 8 cycles, cost reference 28.8 M$ equal to the data file's reference-pattern fresh cost.  (The use of the toy model's n_lim states, which include the first state past the target, is an existing README section 4 row; I keep the round-1 reading.)
+C6a | S2b Under-relaxation off by default (core) | R.RELAX is False; the default of relax in evaluate_population, Evaluator and run is False; the rerun's out/run_seed0.json (README command without --relax) records relax false and its text says under-relaxation off.  Pass = all hold.
+C6b | S2b Under-relaxation on (core) | One random genome (my seed) and the rerun's seed-0 best genome, evaluated with relax=True over 8 cycles with the loadings kept.  With my own evaluate_loading calls on the decoded loadings (same batch) and my own interpolation at the target, I compute each cycle's EOC exposures; then, for each cycle n+1 = 3..8 and each burned bundle loaded with supply label j, the expected BOC exposure is the average over cycles k = 2..n of the EOC exposure of the bundle that held supply label j at the end of cycle k (label j = the j-th fresh (for once) or once-burned (for twice) position of cycle k in raster order), found by following the labels cycle by cycle, not by assuming fixed positions.  Cycle 2's BOC exposures equal cycle 1's EOC (the set of cycles 2..1 is empty; I accept this reading).  Pass = max abs difference <= 1e-5 GWd/t in cycles 2-8, AND at least one cycle's carried exposures differ from the default by more than 1e-3 (the option really acts).
+C6c | S2b With the option off the results equal the default (core) | (1) evaluate_population(relax=False) equals evaluate_population() with default arguments in every field for 20 random genomes (my seed); (2) R.run(seed=11, pop_size=12, n_gen=4, relax=False) equals R.run(seed=11, pop_size=12, n_gen=4) in best, hall of fame and history; (3) the README rerun's run_seed0.json equals a run of the script with the defaults again (C10's run) except time_s.  Pass = all three identical.
+C7 | S3 Crossover (core) | 3000 crossovers on random parent pairs and on parents from the rerun's hall of fame: every child valid (batch genes length 32 in {0,1,2}, fresh-type genes length 52 in {0,1}, perm1 and perm2 permutations of 0..51), Region 0-2 nominal batch unchanged, crossover() equal to region crossover on the drawn cell followed by a two-point swap of the fresh-type genes (one contiguous segment exchanged).  Pass = zero failures.
+C8 | S3 Mutation moves (core) | Each of the six moves 500 times: move 1 changes exactly one fresh-type gene among the nominal fresh positions to the other type and nothing else; moves 2 / 3 swap exactly two entries of perm1 / perm2 and nothing else; moves 4 / 5 / 6 change exactly one Region 3 batch gene to fresh / once / twice (nominal count of that batch +1, of the old batch -1), child valid.  Pass = zero failures (no-ops when no Region 3 position is eligible are counted apart, not failures).
+C9 | S4 GA settings (core) | The rerun's out/run_seed0.json records pop 75, gen 75, pc 0.8, pm 0.2, cycles 8, 76 generations of history and a hall of fame of 5; code reading of run() shows roulette selection (rng.choice with p = F_sel / sum), crossover with probability pc, mutation with probability pm per child, generational replacement with one elite.  Pass = all hold.
+C10 | S4 Elite (core) | Instrumented short run (pop 20, 10 generations, seed 7): the most fit genome of each generation is present unchanged, with the same F, in the next.  Pass = 10 of 10.
+C11 | S4 Reproducible (core) | A second full seed-0 run (C13's pinned run, output to a separate folder) gives a JSON identical to the README rerun's out/run_seed0.json in every field except time_s.  Pass = identical.
+C12 | S4 Best F never decreases (core) | In the rerun's out/run_seed0.json ... run_seed4.json the per-generation best F is non-decreasing over 76 generations.  Pass = no decrease.
+C13 | S5 Cost (core) | One full run (seed 0, defaults) pinned with taskset -c 0, nothing else heavy running, timed with bash time: wall time <= 300 s.  Pass = wall time <= 300 s.
+C14 | S6 Best-design report (secondary) | The rerun's out/run_seed0.txt reports for the best design F and the five terms, PBPR, SDM, EFPD, fresh cost, batch sizes and the convergence residual, and the same for the reference pattern as an equilibrium genome.  Pass = all present.
+C15 | S7 Multi-seed (secondary) | The rerun's out/multiseed_summary.txt covers at least 5 seeds and gives the spread of best F, PBPR, SDM and EFPD.  Pass = all present.
+C16 | S8 Toy model (secondary) | tests/test_bwr_toy.py passes in the rerun; calcs/check_evaluate_identical.py prints ALL IDENTICAL; my own comparison of evaluate_patterns between a copy of the user-original bwr_toy.py (and problems.py, __init__.py) and src/ssga/bwr_toy.py is bit-identical on every key for 40 random patterns (my seed) plus the reference pattern.  Pass = all three hold.
+K1 | Constraint: Python 3.13 with numpy, no heavy dependencies | python3 is 3.13; src/ssga/reference_ga.py and src/run_reference_ga.py import only the standard library, numpy and the ssga package.  Pass = both hold.
+K2 | Constraint: 240-bundle core only | The run's model has 60 quarter-core positions (240 bundles).  Pass = n_pos 60.
+K3 | Constraint: no change to the toy model's physics | diff of src/ssga/bwr_toy.py against the user original shows only the evaluate_patterns / evaluate_loading split and the target-exposure interpolation, and C16's bit-identity holds.  Pass = both hold.
+K4 | Constraint: one self-contained module plus tests in a copy of ssga in src/ | src/ssga/reference_ga.py imports only numpy, the standard library and .bwr_toy; tests in src/tests/; the other ssga files are byte copies of the repo's.  Pass = all hold.
+K5 | Constraint: SSGA comparison out of scope | No SSGA comparison code or run in src/ or calcs/.  Pass = none found.
+
+User originals: I recompute the SHA-256 of each of the six files listed in mission.md and compare (every round).
+Uncheckable items: none foreseen.
+
+======================================================================
+LOG (round 2)
+======================================================================
+Set-up: I made the copy from .quickdev/reference-ga/ with `mkdir -p rerun` and `cp -a bundle rerun/round-2` (the target did not exist), after plan.txt was written.
+From the copy's root I ran:
+$ rm -rf out check/round-2
+
+--- User originals (SHA-256: mission.md value / value now) ---
+/home/user/GeneticAlgorithms/docs/reference-optimizer/proposal.md  mission 6a4a407d12173338a7cace1de73e67230811984080de24815b13e7eb5d530b4a  now 6a4a407d12173338a7cace1de73e67230811984080de24815b13e7eb5d530b4a  MATCH
+/home/user/GeneticAlgorithms/ssga/bwr_toy.py  mission 468175df5fb5b2ee635623bd7467aca46585cbe96f696284f27270bfa751928a  now 468175df5fb5b2ee635623bd7467aca46585cbe96f696284f27270bfa751928a  MATCH
+/home/user/GeneticAlgorithms/ssga/data/bwr_toy_data.json  mission 5d7719efc8d1a742332575ff06dace82a64c16e73a1a056c43a410cadd996998  now 5d7719efc8d1a742332575ff06dace82a64c16e73a1a056c43a410cadd996998  MATCH
+/home/user/GeneticAlgorithms/ssga/problems.py  mission 3b59366d830c3f7392ea89c6b28734d83c185f03e2764ec7d1059734f8012011  now 3b59366d830c3f7392ea89c6b28734d83c185f03e2764ec7d1059734f8012011  MATCH
+/home/user/GeneticAlgorithms/ssga/__init__.py  mission 7bd1c04ee98b126694f95aeda972fecdc570837cacad4f20206e5b2a689ac46c  now 7bd1c04ee98b126694f95aeda972fecdc570837cacad4f20206e5b2a689ac46c  MATCH
+/home/user/GeneticAlgorithms/tests/test_bwr_toy.py  mission 934faeeedeab786ab0cfa0686f1346bfc4a9b82ee8c333b0b45ef5a7b6418c91  now 934faeeedeab786ab0cfa0686f1346bfc4a9b82ee8c333b0b45ef5a7b6418c91  MATCH
+$ sha256sum <each path above>  (done with sha256sum; all six compared)
+
+--- Rerun from README alone (section 2 then section 3), in the copy's root ---
+$ python3 --version
+Python 3.13.18
+[exit 0]
+$ python3 -m pip install numpy pytest
+Requirement already satisfied: numpy in /usr/local/lib/python3.13/site-packages (2.5.3)
+Requirement already satisfied: pytest in /usr/local/lib/python3.13/site-packages (9.1.1)
+Requirement already satisfied: iniconfig>=1.0.1 in /usr/local/lib/python3.13/site-packages (from pytest) (2.3.0)
+Requirement already satisfied: packaging>=22 in /usr/local/lib/python3.13/site-packages (from pytest) (26.3)
+Requirement already satisfied: pluggy<2,>=1.5 in /usr/local/lib/python3.13/site-packages (from pytest) (1.6.0)
+Requirement already satisfied: pygments>=2.7.2 in /usr/local/lib/python3.13/site-packages (from pytest) (2.21.0)
+WARNING: Running pip as the 'root' user can result in broken permissions and conflicting behaviour with the system package manager. It is recommended to use a virtual environment instead: https://pip.pypa.io/warnings/venv
+[exit 0]
+$ (cd src && python3 -m pytest -q tests/)
+.................................                                        [100%]
+33 passed in 4.79s
+[exit 0]
+$ python3 calcs/check_evaluate_identical.py
+P=  1 L_efpd       identical=True
+P=  1 shortfall    identical=True
+P=  1 pbpr         identical=True
+P=  1 rpf_max      identical=True
+P=  1 sdm          identical=True
+P=  1 R            identical=True
+P=  1 k_stuck      identical=True
+P=  1 cost         identical=True
+P=  1 n_fresh      identical=True
+P=  1 violations   identical=True
+P=  1 cv           identical=True
+P=  1 p_haling     identical=True
+P=  1 rpf_boc      identical=True
+P=  1 rpf_states   identical=True
+ALL IDENTICAL
+[exit 0]
+$ python3 src/run_reference_ga.py --seed 0
+Reference GA, seed 0: population 75, generations 75, cycles 8, pc 0.8, pm 0.2, exposure under-relaxation off
+run time 61.2 s, distinct genomes evaluated 4666
+
+BEST DESIGN (equilibrium, last cycle)
+  F = 798.9352  (F_raw = -1.0648, F0 = 800.0)
+  terms: f_k = 0.01606  f_pbpr = 0.00000  f_sdm = 0.0000  f_eoc = 0.7061  f_cost = 0.8264
+  weighted: -100 f_k = -1.606  -160 f_pbpr = -0.000  -160 f_sdm = -0.000  +f_eoc = 0.706  -0.2 f_cost = -0.165
+  PBPR (worst state to target) = 0.9765   SDM = +0.01054 dk   cycle length = 437.8 EFPD   fresh cost = 23.80 M$
+  batch sizes (quarter core, last cycle): fresh 20 (A 9, B 11), once 20, twice 20  -> reload fraction 33.3%
+  fixed batch map (used in every cycle): positions changed by the map repair 5
+  convergence residual (BOC exposure change, cycle 7 -> 8): max 0.0610 GWd/t, mean 0.0118 GWd/t
+  per cycle EFPD: 572 494 457 445 441 439 438 438
+  per cycle PBPR: 1.260 1.115 1.042 1.005 0.994 0.982 0.978 0.977
+  per cycle SDM : -0.0342 +0.0053 +0.0058 +0.0098 +0.0102 +0.0104 +0.0105 +0.0105
+  per cycle fresh count: 20 20 20 20 20 20 20 20
+  GA fitness at selection time: 798.935206
+
+  last-cycle core map (quarter core; f/o/t = fresh/once/twice; fresh shows type, burned shows BOC GWd/t; * = Regions 0-2):
+o22.9* f   B* o22.7* f   B* o24.3  t33.7  o25.0  o24.2  t37.0*
+f   B* o21.3* f   B* o25.4* f   B  t30.4  o25.1  t42.3  t44.7*
+o23.6* f   B* o24.3* f   B* f   A  f   A  t46.5  t31.9*   .   
+f   A* o13.2* f   A* o16.5* o22.4  o20.3  o18.3  t40.1*   .   
+t37.8  o17.1  t35.2  t37.3  f   B  f   B  t41.5*   .      .   
+o24.7  o19.8  o15.9  o18.0  f   A  f   B  t35.9*   .      .   
+f   A  f   A  f   A  t36.8  t38.3* t42.4*   .      .      .   
+f   A  f   B  t44.1* t34.8*   .      .      .      .      .   
+t40.2* t44.4*   .      .      .      .      .      .      .   
+
+DATA-FILE REFERENCE PATTERN as an equilibrium genome (same labels every cycle)
+  F = 372.8838  (F_raw = -427.1162, F0 = 800.0)
+  terms: f_k = 0.00158  f_pbpr = 0.04808  f_sdm = 2.6257  f_eoc = 1.0524  f_cost = 1.0000
+  weighted: -100 f_k = -0.158  -160 f_pbpr = -7.693  -160 f_sdm = -420.117  +f_eoc = 1.052  -0.2 f_cost = -0.200
+  PBPR (worst state to target) = 1.3805   SDM = -0.01626 dk   cycle length = 652.5 EFPD   fresh cost = 28.80 M$
+  batch sizes (quarter core, last cycle): fresh 24 (A 12, B 12), once 24, twice 12  -> reload fraction 40.0%
+  fixed batch map (used in every cycle): positions changed by the map repair 0
+  convergence residual (BOC exposure change, cycle 7 -> 8): max 0.0212 GWd/t, mean 0.0051 GWd/t
+  per cycle EFPD: 701 672 659 655 653 653 653 652
+  per cycle PBPR: 1.260 1.406 1.385 1.383 1.381 1.381 1.381 1.381
+  per cycle SDM : -0.0093 -0.0153 -0.0151 -0.0161 -0.0161 -0.0162 -0.0162 -0.0163
+  per cycle fresh count: 24 24 24 24 24 24 24 24
+
+DATA-FILE REFERENCE PATTERN, single cycle from the data-file inventory
+  F = 486.4880  (F_raw = -313.5120, F0 = 800.0)
+  terms: f_k = 0.00008  f_pbpr = 0.03247  f_sdm = 1.9327  f_eoc = 1.1301  f_cost = 1.0000
+  weighted: -100 f_k = -0.008  -160 f_pbpr = -5.196  -160 f_sdm = -309.238  +f_eoc = 1.130  -0.2 f_cost = -0.200
+  PBPR (worst state to target) = 1.2598   SDM = -0.00933 dk   cycle length = 700.7 EFPD   fresh cost = 28.80 M$
+  batch sizes (quarter core, last cycle): fresh 24 (A 12, B 12), once 24, twice 12  -> reload fraction 40.0%
+  fixed batch map (used in every cycle): positions changed by the map repair 0
+  convergence residual: none (one cycle)
+  per cycle EFPD: 701
+  per cycle PBPR: 1.260
+  per cycle SDM : -0.0093
+  per cycle fresh count: 24
+
+convergence of the best F by generation:
+  796.657 798.448 798.564 798.914 798.914 798.914 798.914 798.914 798.914 798.915 798.915 798.935 798.935 798.935 798.935 798.935
+hall of fame F: 798.9352 798.9352 798.9352 798.9154 798.9145
+
+[exit 0]
+$ python3 src/run_reference_ga.py --seeds 0 1 2 3 4
+Reference GA, seed 0: population 75, generations 75, cycles 8, pc 0.8, pm 0.2, exposure under-relaxation off
+run time 59.2 s, distinct genomes evaluated 4666
+
+BEST DESIGN (equilibrium, last cycle)
+  F = 798.9352  (F_raw = -1.0648, F0 = 800.0)
+  terms: f_k = 0.01606  f_pbpr = 0.00000  f_sdm = 0.0000  f_eoc = 0.7061  f_cost = 0.8264
+  weighted: -100 f_k = -1.606  -160 f_pbpr = -0.000  -160 f_sdm = -0.000  +f_eoc = 0.706  -0.2 f_cost = -0.165
+  PBPR (worst state to target) = 0.9765   SDM = +0.01054 dk   cycle length = 437.8 EFPD   fresh cost = 23.80 M$
+  batch sizes (quarter core, last cycle): fresh 20 (A 9, B 11), once 20, twice 20  -> reload fraction 33.3%
+  fixed batch map (used in every cycle): positions changed by the map repair 5
+  convergence residual (BOC exposure change, cycle 7 -> 8): max 0.0610 GWd/t, mean 0.0118 GWd/t
+  per cycle EFPD: 572 494 457 445 441 439 438 438
+  per cycle PBPR: 1.260 1.115 1.042 1.005 0.994 0.982 0.978 0.977
+  per cycle SDM : -0.0342 +0.0053 +0.0058 +0.0098 +0.0102 +0.0104 +0.0105 +0.0105
+  per cycle fresh count: 20 20 20 20 20 20 20 20
+  GA fitness at selection time: 798.935206
+
+  last-cycle core map (quarter core; f/o/t = fresh/once/twice; fresh shows type, burned shows BOC GWd/t; * = Regions 0-2):
+o22.9* f   B* o22.7* f   B* o24.3  t33.7  o25.0  o24.2  t37.0*
+f   B* o21.3* f   B* o25.4* f   B  t30.4  o25.1  t42.3  t44.7*
+o23.6* f   B* o24.3* f   B* f   A  f   A  t46.5  t31.9*   .   
+f   A* o13.2* f   A* o16.5* o22.4  o20.3  o18.3  t40.1*   .   
+t37.8  o17.1  t35.2  t37.3  f   B  f   B  t41.5*   .      .   
+o24.7  o19.8  o15.9  o18.0  f   A  f   B  t35.9*   .      .   
+f   A  f   A  f   A  t36.8  t38.3* t42.4*   .      .      .   
+f   A  f   B  t44.1* t34.8*   .      .      .      .      .   
+t40.2* t44.4*   .      .      .      .      .      .      .   
+
+DATA-FILE REFERENCE PATTERN as an equilibrium genome (same labels every cycle)
+  F = 372.8838  (F_raw = -427.1162, F0 = 800.0)
+  terms: f_k = 0.00158  f_pbpr = 0.04808  f_sdm = 2.6257  f_eoc = 1.0524  f_cost = 1.0000
+  weighted: -100 f_k = -0.158  -160 f_pbpr = -7.693  -160 f_sdm = -420.117  +f_eoc = 1.052  -0.2 f_cost = -0.200
+  PBPR (worst state to target) = 1.3805   SDM = -0.01626 dk   cycle length = 652.5 EFPD   fresh cost = 28.80 M$
+  batch sizes (quarter core, last cycle): fresh 24 (A 12, B 12), once 24, twice 12  -> reload fraction 40.0%
+  fixed batch map (used in every cycle): positions changed by the map repair 0
+  convergence residual (BOC exposure change, cycle 7 -> 8): max 0.0212 GWd/t, mean 0.0051 GWd/t
+  per cycle EFPD: 701 672 659 655 653 653 653 652
+  per cycle PBPR: 1.260 1.406 1.385 1.383 1.381 1.381 1.381 1.381
+  per cycle SDM : -0.0093 -0.0153 -0.0151 -0.0161 -0.0161 -0.0162 -0.0162 -0.0163
+  per cycle fresh count: 24 24 24 24 24 24 24 24
+
+DATA-FILE REFERENCE PATTERN, single cycle from the data-file inventory
+  F = 486.4880  (F_raw = -313.5120, F0 = 800.0)
+  terms: f_k = 0.00008  f_pbpr = 0.03247  f_sdm = 1.9327  f_eoc = 1.1301  f_cost = 1.0000
+  weighted: -100 f_k = -0.008  -160 f_pbpr = -5.196  -160 f_sdm = -309.238  +f_eoc = 1.130  -0.2 f_cost = -0.200
+  PBPR (worst state to target) = 1.2598   SDM = -0.00933 dk   cycle length = 700.7 EFPD   fresh cost = 28.80 M$
+  batch sizes (quarter core, last cycle): fresh 24 (A 12, B 12), once 24, twice 12  -> reload fraction 40.0%
+  fixed batch map (used in every cycle): positions changed by the map repair 0
+  convergence residual: none (one cycle)
+  per cycle EFPD: 701
+  per cycle PBPR: 1.260
+  per cycle SDM : -0.0093
+  per cycle fresh count: 24
+
+convergence of the best F by generation:
+  796.657 798.448 798.564 798.914 798.914 798.914 798.914 798.914 798.914 798.915 798.915 798.935 798.935 798.935 798.935 798.935
+hall of fame F: 798.9352 798.9352 798.9352 798.9154 798.9145
+
+Reference GA, seed 1: population 75, generations 75, cycles 8, pc 0.8, pm 0.2, exposure under-relaxation off
+run time 64.5 s, distinct genomes evaluated 4600
+[exit 0]
+(The two run commands above: I logged the first 60 lines of each stdout; the full reports are in out/, saved below.)
+$ cat out/multiseed_summary.txt
+Multi-seed summary: seeds [0, 1, 2, 3, 4], population 75, generations 75, cycles 8, under-relaxation off; wall time 124.0 s on 4 workers
+seed      F    PBPR      SDM    EFPD  cost  fresh once twice  resid_max  time_s
+   0  798.935  0.9765 +0.01054   437.8  23.8    20   20    20     0.0610    59.2
+   1  799.212  0.9905 +0.01393   456.4  24.2    20   20    20     0.0363    64.5
+   2  799.493  1.0098 +0.02055   519.8  25.3    21   21    18     0.0160    63.2
+   3  799.021  0.9889 +0.01479   442.7  24.0    20   20    20     0.0486    64.9
+   4  799.703  0.9704 +0.01212   505.0  24.6    20   20    20     0.0175    64.1
+F       mean  799.2729  std   0.3219  min  798.9352  max  799.7034
+pbpr    mean    0.9872  std   0.0152  min    0.9704  max    1.0098
+sdm     mean    0.0144  std   0.0038  min    0.0105  max    0.0206
+L_efpd  mean  472.3184  std  37.5571  min  437.7936  max  519.7692
+cost    mean   24.3800  std   0.5933  min   23.8000  max   25.3000
+n_fresh mean   20.2000  std   0.4472  min   20.0000  max   21.0000
+$ python3 calcs/convergence_check.py
+case       relax  map same all cycles  fresh/once/twice  max|dE| c7->8  c15->16   EFPD c8 / c16      F c8 / c16
+reference  off    True                 24/24/12             0.021     0.000    652.5 /  652.4    372.884 /  372.797
+seed 0     off    True                 20/20/20             0.061     0.000    437.8 /  437.7    798.935 /  798.934
+seed 1     off    True                 20/20/20             0.036     0.000    456.4 /  456.2    799.212 /  799.204
+seed 2     off    True                 21/21/18             0.016     0.000    519.8 /  519.8    799.493 /  799.493
+seed 3     off    True                 20/20/20             0.049     0.000    442.7 /  442.5    799.021 /  799.020
+seed 4     off    True                 20/20/20             0.018     0.000    505.0 /  505.0    799.703 /  799.703
+reference  on     True                 24/24/12             0.075     0.018    654.7 /  653.7    377.963 /  375.727
+seed 0     on     True                 20/20/20             0.199     0.045    444.7 /  441.9    788.508 /  797.400
+seed 1     on     True                 20/20/20             0.090     0.022    460.8 /  459.0    799.258 /  799.241
+seed 2     on     True                 21/21/18             0.102     0.023    522.4 /  521.2    799.078 /  799.198
+seed 3     on     True                 20/20/20             0.201     0.049    450.3 /  447.1    798.816 /  799.017
+seed 4     on     True                 20/20/20             0.080     0.016    506.0 /  505.6    799.712 /  799.708
+
+[exit 0]
+$ python3 calcs/round1_genomes_fixed_map.py
+seed 0 relax off fresh/once/twice 22/21/17 (map changes 1)  EFPD c8 539.0 c16 539.0 c24 539.0  max|dE| c7->8 0.018 c15->16 0.000 c23->24 0.000
+seed 1 relax off fresh/once/twice 21/20/19 (map changes 4)  EFPD c8 530.2 c16 530.2 c24 530.2  max|dE| c7->8 0.015 c15->16 0.000 c23->24 0.000
+seed 2 relax off fresh/once/twice 20/20/20 (map changes 6)  EFPD c8 490.3 c16 489.9 c24 489.9  max|dE| c7->8 0.138 c15->16 0.000 c23->24 0.000
+seed 3 relax off fresh/once/twice 20/20/20 (map changes 6)  EFPD c8 515.1 c16 515.0 c24 515.0  max|dE| c7->8 0.073 c15->16 0.000 c23->24 0.000
+seed 4 relax off fresh/once/twice 20/20/20 (map changes 7)  EFPD c8 485.4 c16 485.2 c24 485.2  max|dE| c7->8 0.054 c15->16 0.000 c23->24 0.000
+seed 0 relax on  fresh/once/twice 22/21/17 (map changes 1)  EFPD c8 541.3 c16 540.3 c24 540.0  max|dE| c7->8 0.094 c15->16 0.022 c23->24 0.010
+seed 1 relax on  fresh/once/twice 21/20/19 (map changes 4)  EFPD c8 532.5 c16 531.5 c24 531.1  max|dE| c7->8 0.099 c15->16 0.020 c23->24 0.009
+seed 2 relax on  fresh/once/twice 20/20/20 (map changes 6)  EFPD c8 497.7 c16 494.9 c24 493.8  max|dE| c7->8 0.176 c15->16 0.049 c23->24 0.025
+seed 3 relax on  fresh/once/twice 20/20/20 (map changes 6)  EFPD c8 519.0 c16 517.6 c24 517.0  max|dE| c7->8 0.071 c15->16 0.022 c23->24 0.011
+seed 4 relax on  fresh/once/twice 20/20/20 (map changes 7)  EFPD c8 491.8 c16 489.1 c24 488.2  max|dE| c7->8 0.162 c15->16 0.043 c23->24 0.021
+
+[exit 0]
+$ python3 calcs/batch_dependence.py
+21 genomes, alone vs in a batch of 75: max |dF| = 6.05e-04, median |dF| = 8.96e-05, max |dEFPD| = 6.62e-05
+[exit 0]
+$ python3 calcs/choose_f0.py
+{
+ "n": 375,
+ "percentiles_F_raw": {
+  "0": -943.015500697473,
+  "1": -752.2823280015315,
+  "5": -605.407842194696,
+  "25": -347.10207868523526,
+  "50": -164.54290918013297,
+  "75": -26.83336122591888,
+  "95": -5.939244585573128,
+  "100": -2.0014161329991955
+ },
+ "F0_rule": 800.0,
+ "share_positive_with_rule": 0.9946666666666667,
+ "F0_in_module": 800.0,
+ "share_positive_with_module_F0": 0.9946666666666667
+}
+[exit 0]
+$ python3 src/run_reference_ga.py --seed 0 --relax
+Reference GA, seed 0: population 75, generations 75, cycles 8, pc 0.8, pm 0.2, exposure under-relaxation on
+run time 63.4 s, distinct genomes evaluated 4649
+
+BEST DESIGN (equilibrium, last cycle)
+  F = 799.2010  (F_raw = -0.7990, F0 = 800.0)
+  terms: f_k = 0.01366  f_pbpr = 0.00000  f_sdm = 0.0000  f_eoc = 0.7352  f_cost = 0.8403
+  weighted: -100 f_k = -1.366  -160 f_pbpr = -0.000  -160 f_sdm = -0.000  +f_eoc = 0.735  -0.2 f_cost = -0.168
+  PBPR (worst state to target) = 0.9984   SDM = +0.01387 dk   cycle length = 455.8 EFPD   fresh cost = 24.20 M$
+  batch sizes (quarter core, last cycle): fresh 20 (A 11, B 9), once 20, twice 20  -> reload fraction 33.3%
+  fixed batch map (used in every cycle): positions changed by the map repair 9
+  convergence residual (BOC exposure change, cycle 7 -> 8): max 0.2011 GWd/t, mean 0.0365 GWd/t
+  per cycle EFPD: 564 509 470 463 460 458 457 456
+[exit 0]
+(Logged the first 12 lines; full report in out/run_seed0_relax.txt.)
+Reran from README alone? yes.  Every section 2 and section 3 command ran with exit 0 and no step beyond the README; the outputs match the README's expected output (33 passed; ALL IDENTICAL; seed 0 best F 798.9352; multi-seed F 798.935-799.703, PBPR 0.970-1.010, SDM 0.0105-0.0206, EFPD 437.8-519.8, fresh 20-21; convergence 0.000 for every off case; max |dF| = 6.05e-04; F0_rule 800; --relax F 799.2010, 455.8 EFPD).
+Save: I copied the copy's out/ (everything the section 3 commands wrote) into check/round-2/rerun-out/ before any probe.
+
+--- Checks (probes) ---
+Set-up: I copied my script check/round-2/check_s1.py into the copy's check/round-2/.
+$ python3 check/round-2/check_s1.py
+C3 {'n_r2': 12, 'n_centre': 16, 'n_r0': 8, 'n_r1': 8, 'n_r3': 32, 'centre_overlaps_r2': False, 'same_as_prototype': True, 'checkerboard': True} PASS
+C1 batch 0: 72 genomes x 8 cycles, violations 0
+C1 batch 1: 72 genomes x 8 cycles, violations 0
+C1 batch 2: 72 genomes x 8 cycles, violations 0
+C1 batch 3: 72 genomes x 8 cycles, violations 0
+C1 batch 4: 72 genomes x 8 cycles, violations 0
+   maps seen: fresh 20-36, once 12-24, twice 12-20, repairs 0-31 (genomes needing a repair: 338 of 360)
+C1 PASS total violations 0 over 360 genomes
+C1x: 561 count mixes x 3 arrangements, largest once 24, largest twice 20, violations 0 PASS
+C1e Region 3 all fresh: 1 genomes x 8 cycles, violations 0
+   map 36/12/12, repairs 4, per-cycle fresh [36, 36, 36, 36, 36, 36, 36, 36]
+C1e Region 3 all once: 1 genomes x 8 cycles, violations 0
+   map 24/24/12, repairs 16, per-cycle fresh [24, 24, 24, 24, 24, 24, 24, 24]
+C1e Region 3 all twice: 1 genomes x 8 cycles, violations 0
+   map 20/20/20, repairs 36, per-cycle fresh [20, 20, 20, 20, 20, 20, 20, 20]
+C1e PASS
+   C2 n_repair 14: True
+   C2 counts 22/22/16: True
+   C2 fresh positions: True
+   C2 once positions: True
+   C2 twice positions: True
+   C2 cycle-1 once ids: True
+   C2 cycle-1 twice ids: True
+   C2 cycle-1 burned E0 = data file: True
+   C2 cycle-1 burned types = data file: True
+   C2 fresh types ftype[i] (cycles 1, 2): True
+   C2 cycle-2 map same: True
+   C2 cycle-2 once = k-th fresh of cycle 1: True
+   C2 cycle-2 once E0 = cycle-1 EOC: True
+   C2 cycle-2 twice from hand list: True
+   C2 cycle-2 twice E0 = cycle-1 EOC: True
+   C2 cycle-1 once ids: [53, 52, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41, 42, 43, 44, 45, 46, 47, 48, 49]
+   C2 cycle-1 twice ids: [59, 57, 54, 55, 56, 58, 60, 61, 62, 63, 64, 65, 66, 67, 68, 69]
+   C2 cycle-2 twice ids: [33, 31, 53, 52, 30, 32, 34, 35, 36, 37, 38, 39, 40, 41, 42, 43]
+C2 PASS
+   C2b changes 2, once positions [0, 2, 4, 5, 10, 12, 18, 20, 27, 29, 54, 55], counts [36, 12, 12]
+C2b PASS
+[exit 0]
+Set-up: I copied my script check/round-2/check_s2.py into the copy's check/round-2/.
+$ python3 check/round-2/check_s2.py
+target_E 15.844444 GWd/t = 620.000000 EFPD; interpolate states 6,7 w=0.337778
+constants {'W': (100.0, 160.0, 160.0, 1.0, 0.2), 'PBPR_REF': 1.0, 'limit': 9.0, 'SDM_min': 0.01, 'target': 620.0, 'data_target': 620.0, 'COST_REF': 28.8, 'ref_cost': 28.799999999999997, 'N_CYCLES': 8, 'F0': 800.0}
+== random genome: 8 cycles; cycle-1 burned E0 vs data file max|d| 0.00e+00; cycles 2-8 BOC vs my EOC at 620 EFPD of the previous cycle max|d| 0.00e+00 GWd/t
+   mine cycle 8: {'f_k': 0.0236502, 'f_pbpr': 0.0536566, 'f_sdm': 0.0, 'f_eoc': 0.622629, 'f_cost': 0.8125, 'F_raw': -10.4899499, 'F': 789.5100501}
+   prototype   : {'f_k': 0.0236502, 'f_pbpr': 0.0536566, 'f_sdm': 0.0, 'f_eoc': 0.622629, 'f_cost': 0.8125, 'F_raw': -10.4899499, 'F': 789.5100501}
+   mine cycle 7: {'f_k': 0.0235894, 'f_pbpr': 0.05375, 'f_sdm': 0.0, 'f_eoc': 0.6233505, 'f_cost': 0.8125, 'F_raw': -10.4980948, 'F': 789.5019052}
+   max|mine - prototype| 0.00e+00; cycle-7 terms differ: True
+== seed-0 best genome: 8 cycles; cycle-1 burned E0 vs data file max|d| 0.00e+00; cycles 2-8 BOC vs my EOC at 620 EFPD of the previous cycle max|d| 0.00e+00 GWd/t
+   mine cycle 8: {'f_k': 0.0160564, 'f_pbpr': 0.0, 'f_sdm': 0.0, 'f_eoc': 0.7061188, 'f_cost': 0.8263889, 'F_raw': -1.064794, 'F': 798.935206}
+   prototype   : {'f_k': 0.0160564, 'f_pbpr': 0.0, 'f_sdm': 0.0, 'f_eoc': 0.7061188, 'f_cost': 0.8263889, 'F_raw': -1.064794, 'F': 798.935206}
+   mine cycle 7: {'f_k': 0.0160315, 'f_pbpr': 0.0, 'f_sdm': 0.0, 'f_eoc': 0.7064615, 'f_cost': 0.8263889, 'F_raw': -1.0619687, 'F': 798.9380313}
+   max|mine - prototype| 0.00e+00; cycle-7 terms differ: True
+C4 PASS
+C5 PASS (constants ok: True)
+C6a RELAX = False defaults {'evaluate_population': False, '__init__': False, 'run': False} | run_seed0.json relax = False | Reference GA, seed 0: population 75, generations 75, cycles 8, pc 0.8, pm 0.2, exposure under-relaxation off
+C6a PASS
+== relax on, random genome: max|BOC - my label-wise average of cycles 2..n| = 0.00e+00 GWd/t; max|BOC(on) - BOC(off)| per cycle [0.0, 0.0, 0.0, 2.2667, 2.8165, 2.9351, 2.7759, 2.5705]
+   F on 789.8219 vs off 789.5101
+== relax on, seed-0 best genome: max|BOC - my label-wise average of cycles 2..n| = 0.00e+00 GWd/t; max|BOC(on) - BOC(off)| per cycle [0.0, 0.0, 0.0, 1.3731, 2.0306, 1.8757, 1.7079, 1.5688]
+   F on 788.5079 vs off 798.9352
+C6b PASS
+C6c(1) evaluate_population relax=False vs default, 20 genomes, all fields identical: True
+C6c(2) run(seed 11, pop 12, gen 4) relax=False vs default identical: True best F 794.6873188482239
+C6c parts 1-2 PASS
+[exit 0]
+Set-up: I copied my script check/round-2/check_s3_s4.py (adapted from my round-1 script, new seed) into the copy's check/round-2/.
+$ python3 check/round-2/check_s3_s4.py
+K2: n_pos = 60 n_cand = 78 PASS
+hall-of-fame genomes loaded from out/: 30
+C7 failures: {'invalid child': 0, 'fresh-type not a two-point swap': 0, 'Region 0-2 nominal batch changed': 0} cells used: 17 of 17 PASS
+C8 failures per move: {0: 0, 1: 0, 2: 0, 3: 0, 4: 0, 5: 0} no-ops (no eligible position): {0: 0, 1: 0, 2: 0, 3: 0, 4: 0, 5: 0} PASS
+C9 settings {'pop': 75, 'gen': 75, 'cycles': 8, 'pc': 0.8, 'pm': 0.2, 'F0': 800.0, 'relax': False} history 76 hof 5 PASS(json part)
+C10 generations recorded: 11 elite missing in 0 PASS(elite part)
+C12 out/run_seed0.json: 76 generations, best F 796.6567 -> 798.9352, decreases at []
+C12 out/run_seed0_relax.json: 76 generations, best F 796.5577 -> 799.2010, decreases at []
+C12 out/run_seed1.json: 76 generations, best F 793.9928 -> 799.2117, decreases at []
+C12 out/run_seed2.json: 76 generations, best F 797.9838 -> 799.4925, decreases at []
+C12 out/run_seed3.json: 76 generations, best F 797.6989 -> 799.0215, decreases at []
+C12 out/run_seed4.json: 76 generations, best F 796.5064 -> 799.7034, decreases at []
+C12 PASS
+[exit 0]
+C9 code reading of run() in src/ssga/reference_ga.py: each generation computes w = F_sel (F floored at 1e-3), keeps pop[argmax F] as the one elite (new = [pop[elite]]), draws parents with rng.choice(pop_size, 2, p=w / w.sum()) (roulette), applies crossover when rng.random() < p_cross else copies the parents, mutates each child when rng.random() < p_mut, fills to pop_size and replaces the whole population (pop = new).  Generational replacement with one elite: holds.
+Set-up: I copied my script check/round-2/c11_compare.py into the copy's check/round-2/.
+ 01:19:04 up 30 min,  0 user,  load average: 0.36, 0.77, 0.64
+$ time taskset -c 0 python3 src/run_reference_ga.py --seed 0 --out check/round-2/c13-out
+Reference GA, seed 0: population 75, generations 75, cycles 8, pc 0.8, pm 0.2, exposure under-relaxation off
+run time 59.5 s, distinct genomes evaluated 4666
+
+
+real	0m59.962s
+user	0m59.609s
+sys	0m0.088s
+[exit 0]
+$ python3 check/round-2/c11_compare.py out/run_seed0.json check/round-2/c13-out/run_seed0.json
+fields: ['best', 'best_genome', 'ga_best_F', 'history', 'hof', 'n_eval', 'reference_equilibrium', 'reference_single_cycle', 'seed', 'settings']
+IDENTICAL (except time_s)
+[exit 0]
+Save/set-up: I copied the user originals bwr_toy.py, problems.py and data/bwr_toy_data.json (read-only, from the mission's paths) into check/round-2/origpkg/orig_ssga/ with an empty __init__.py (the original __init__.py imports algorithms.py, which the comparison does not need), and copied that folder and my script check/round-2/check_s8.py into the copy's check/round-2/.
+$ python3 check/round-2/check_s8.py
+P=40: 17 keys compared, keys differing: []
+P=1: 17 keys compared, keys differing: []
+C16 own bit-identity PASS
+[exit 0]
+$ diff data/bwr_toy.py src/ssga/bwr_toy.py | grep -c '^[<>]'
+57
+[exit 0]
+$ diff data/bwr_toy.py src/ssga/bwr_toy.py | head -80
+471c471,487
+<         """Run the cycle model for loading patterns pat (P, n_pos).  Returns a dict of results.
+---
+>         """Run the cycle model for loading patterns pat (P, n_pos) of candidate ids.  Returns a dict of results.
+> 
+>         Looks up each candidate's fuel type, BOC exposure and fresh-fuel cost and calls
+>         ``evaluate_loading``; see there for the keys.
+>         """
+>         pat = np.atleast_2d(pat)
+>         return self.evaluate_loading(self.cand_type[pat], self.cand_E0[pat],
+>                                      cost=self.cand_cost[pat].sum(axis=1), n_fresh=self.cand_fresh[pat].sum(axis=1))
+> 
+>     def evaluate_loading(self, t, E0, fresh=None, cost=None, n_fresh=None):
+>         """Run the cycle model for loadings given per position.  Returns a dict of results.
+> 
+>         t:  (P, n_pos) fuel-type index per position (index into ``self.types``).
+>         E0: (P, n_pos) BOC exposure per position (GWd/t).
+>         fresh: optional (P, n_pos) bool, True where the bundle is fresh; used for the fresh-fuel cost
+>                and count when cost / n_fresh are not given (default: no fresh bundles).
+>         cost, n_fresh: optional (P,) values put in the result as they are.
+484c500,502
+<         rpf_boc (P, n_pos) BOC all-rods-out shape, rpf_states (P, steps+1, n_pos) rodded shapes.
+---
+>         rpf_boc (P, n_pos) BOC all-rods-out shape, rpf_states (P, steps+1, n_pos) rodded shapes,
+>         n_lim (number of states up to the first one at or past the target), E_states (P, steps+1, n_pos)
+>         nodal exposures at each state, E_target (P, n_pos) nodal exposures at the target (EOC).
+486,487c504,510
+<         pat = np.atleast_2d(pat)
+<         P = len(pat)
+---
+>         t = np.atleast_2d(np.asarray(t))
+>         E0 = np.atleast_2d(np.asarray(E0, float))
+>         P = len(t)
+>         if cost is None or n_fresh is None:
+>             fr = np.zeros(t.shape, bool) if fresh is None else np.atleast_2d(np.asarray(fresh, bool))
+>             cost = np.where(fr, self.tp["cost_Musd"][t], 0.0).sum(axis=1) if cost is None else cost
+>             n_fresh = fr.sum(axis=1) if n_fresh is None else n_fresh
+489,490c512
+<         t = self.cand_type[pat]
+<         E = self.cand_E0[pat].copy()
+---
+>         E = E0.copy()
+491a514
+>         E_states = np.empty((P, S + 1, self.n_pos))
+508a532
+>             E_states[:, s] = E
+521,522c545
+<         t0, E0 = self.cand_type[pat], self.cand_E0[pat]
+<         kc = self.kinf_cold(t0, E0)
+---
+>         kc = self.kinf_cold(t, E0)
+542,543c565,580
+<                     cost=self.cand_cost[pat].sum(axis=1), n_fresh=self.cand_fresh[pat].sum(axis=1),
+<                     violations=viol, cv=viol.sum(axis=1), p_haling=p_hal, rpf_boc=rpf_boc, rpf_states=rpf_states)
+---
+>                     cost=cost, n_fresh=n_fresh,
+>                     violations=viol, cv=viol.sum(axis=1), p_haling=p_hal, rpf_boc=rpf_boc, rpf_states=rpf_states,
+>                     n_lim=n_lim, E_states=E_states, E_target=self._exposure_at_target(E_states))
+> 
+>     def _exposure_at_target(self, E_states):
+>         """Nodal exposures (P, n_pos) when the core-average exposure gain reaches the target.
+> 
+>         The core-average gain over one depletion step is dE (the rodded shapes have mean 1), so the
+>         target lies a fixed fraction of the way between two states; the nodal exposures are
+>         interpolated linearly between those states (or extrapolated with the last step if the
+>         target lies past the last state).
+>         """
+>         S = E_states.shape[1] - 1
+>         j = min(int(np.floor(self.target_E / self.dE + 1e-12)), S - 1)
+>         w = self.target_E / self.dE - j
+>         return E_states[:, j] + w * (E_states[:, j + 1] - E_states[:, j])
+[exit 0]
+$ grep -nE '^(import|from) |^    (import|from) ' src/ssga/reference_ga.py src/run_reference_ga.py
+src/ssga/reference_ga.py:39:import time
+src/ssga/reference_ga.py:41:import numpy as np
+src/ssga/reference_ga.py:43:from .bwr_toy import ToyBWR
+src/run_reference_ga.py:12:import os
+src/run_reference_ga.py:17:import argparse  # noqa: E402
+src/run_reference_ga.py:18:import json  # noqa: E402
+src/run_reference_ga.py:19:import sys  # noqa: E402
+src/run_reference_ga.py:20:import time  # noqa: E402
+src/run_reference_ga.py:22:import numpy as np  # noqa: E402
+src/run_reference_ga.py:27:from ssga import bwr_toy, reference_ga as R  # noqa: E402
+[exit 0]
+$ for f in __init__.py algorithms.py metrics.py operators.py problems.py data/bwr_toy_data.json data/bwr_toy_data_560.json data/bwr_toy_data_764.json; do cmp src/ssga/$f /home/user/GeneticAlgorithms/ssga/$f && echo "same $f"; done; cmp src/tests/test_bwr_toy.py /home/user/GeneticAlgorithms/tests/test_bwr_toy.py && echo 'same tests/test_bwr_toy.py'; cmp data/bwr_toy.py /home/user/GeneticAlgorithms/ssga/bwr_toy.py && echo 'same data/bwr_toy.py'; cmp data/bwr_toy_data.json /home/user/GeneticAlgorithms/ssga/data/bwr_toy_data.json && echo 'same data/bwr_toy_data.json'
+same __init__.py
+same algorithms.py
+same metrics.py
+same operators.py
+same problems.py
+same data/bwr_toy_data.json
+same data/bwr_toy_data_560.json
+same data/bwr_toy_data_764.json
+same tests/test_bwr_toy.py
+same data/bwr_toy.py
+same data/bwr_toy_data.json
+[exit 0]
+$ ls src/tests src/ssga
+src/ssga:
+__init__.py
+__pycache__
+algorithms.py
+bwr_toy.py
+data
+metrics.py
+operators.py
+problems.py
+reference_ga.py
+
+src/tests:
+__pycache__
+test_bwr_toy.py
+test_reference_ga.py
+[exit 0]
+$ grep -rniE 'ssga\.algorithms|from \.algorithms|import algorithms|sexual|attractiv' src/ssga/reference_ga.py src/run_reference_ga.py src/tests/test_reference_ga.py calcs/ || echo 'no SSGA comparison code found'
+no SSGA comparison code found
+[exit 0]
+
+--- Shortcut audit ---
+Set-up: I copied my script check/round-2/audit_probe.py into the copy's check/round-2/.
+$ python3 check/round-2/audit_probe.py
+move 1 (change fresh type): decoded cycle-1 loading unchanged in 0 of 1000
+move 2 (swap once labels): decoded cycle-1 loading unchanged in 337 of 1000
+move 3 (swap twice labels): decoded cycle-1 loading unchanged in 340 of 1000
+move 4 (add fresh): decoded cycle-1 loading unchanged in 43 of 1000; repaired-map count of that batch not raised in 630 of 1000
+move 5 (add once): decoded cycle-1 loading unchanged in 96 of 1000; repaired-map count of that batch not raised in 896 of 1000
+move 6 (add twice): decoded cycle-1 loading unchanged in 91 of 1000; repaired-map count of that batch not raised in 853 of 1000
+[exit 0]
+$ (cd src && python3 -m pytest -q tests/test_bwr_toy.py)
+...............                                                          [100%]
+15 passed in 0.91s
+[exit 0]
+$ grep -nE 'multiprocessing|concurrent|import ' src/run_reference_ga.py
+12:import os
+17:import argparse  # noqa: E402
+18:import json  # noqa: E402
+19:import sys  # noqa: E402
+20:import time  # noqa: E402
+22:import numpy as np  # noqa: E402
+27:from ssga import bwr_toy, reference_ga as R  # noqa: E402
+141:        from multiprocessing import Pool
+[exit 0]
+Set-up: I copied my script check/round-2/audit_probe2.py into the copy's check/round-2/.
+$ python3 check/round-2/audit_probe2.py
+hall-of-fame genomes: 25 nominal vs repaired counts of the first five: [((np.int64(16), np.int64(23), np.int64(21)), (np.int64(20), np.int64(20), np.int64(20))), ((np.int64(16), np.int64(23), np.int64(21)), (np.int64(20), np.int64(20), np.int64(20))), ((np.int64(16), np.int64(23), np.int64(21)), (np.int64(20), np.int64(20), np.int64(20))), ((np.int64(16), np.int64(22), np.int64(22)), (np.int64(20), np.int64(20), np.int64(20))), ((np.int64(16), np.int64(22), np.int64(22)), (np.int64(20), np.int64(20), np.int64(20)))]
+move 4 (add fresh): repaired-map count not raised in 189 of 200; repaired map unchanged in 31 of 200
+move 5 (add once): repaired-map count not raised in 200 of 200; repaired map unchanged in 48 of 200
+move 6 (add twice): repaired-map count not raised in 160 of 200; repaired map unchanged in 40 of 200
+[exit 0]
+
+--- C14 / C15 (read from the rerun outputs saved in check/round-2/rerun-out/) ---
+$ grep -nE '^(BEST|DATA-FILE)|F = |terms:|PBPR \(|batch sizes|convergence residual' check/../../../bundle/check/round-2/rerun-out/run_seed0.txt | head -0; grep -nE '^(BEST|DATA-FILE)|F = |terms:|PBPR \(|batch sizes|convergence residual' out/run_seed0.txt
+4:BEST DESIGN (equilibrium, last cycle)
+5:  F = 798.9352  (F_raw = -1.0648, F0 = 800.0)
+6:  terms: f_k = 0.01606  f_pbpr = 0.00000  f_sdm = 0.0000  f_eoc = 0.7061  f_cost = 0.8264
+8:  PBPR (worst state to target) = 0.9765   SDM = +0.01054 dk   cycle length = 437.8 EFPD   fresh cost = 23.80 M$
+9:  batch sizes (quarter core, last cycle): fresh 20 (A 9, B 11), once 20, twice 20  -> reload fraction 33.3%
+11:  convergence residual (BOC exposure change, cycle 7 -> 8): max 0.0610 GWd/t, mean 0.0118 GWd/t
+29:DATA-FILE REFERENCE PATTERN as an equilibrium genome (same labels every cycle)
+30:  F = 372.8838  (F_raw = -427.1162, F0 = 800.0)
+31:  terms: f_k = 0.00158  f_pbpr = 0.04808  f_sdm = 2.6257  f_eoc = 1.0524  f_cost = 1.0000
+33:  PBPR (worst state to target) = 1.3805   SDM = -0.01626 dk   cycle length = 652.5 EFPD   fresh cost = 28.80 M$
+34:  batch sizes (quarter core, last cycle): fresh 24 (A 12, B 12), once 24, twice 12  -> reload fraction 40.0%
+36:  convergence residual (BOC exposure change, cycle 7 -> 8): max 0.0212 GWd/t, mean 0.0051 GWd/t
+42:DATA-FILE REFERENCE PATTERN, single cycle from the data-file inventory
+43:  F = 486.4880  (F_raw = -313.5120, F0 = 800.0)
+44:  terms: f_k = 0.00008  f_pbpr = 0.03247  f_sdm = 1.9327  f_eoc = 1.1301  f_cost = 1.0000
+46:  PBPR (worst state to target) = 1.2598   SDM = -0.00933 dk   cycle length = 700.7 EFPD   fresh cost = 28.80 M$
+47:  batch sizes (quarter core, last cycle): fresh 24 (A 12, B 12), once 24, twice 12  -> reload fraction 40.0%
+49:  convergence residual: none (one cycle)
+[exit 0]
+$ head -3 out/multiseed_summary.txt; grep -E '^(F|pbpr|sdm|L_efpd) ' out/multiseed_summary.txt
+Multi-seed summary: seeds [0, 1, 2, 3, 4], population 75, generations 75, cycles 8, under-relaxation off; wall time 124.0 s on 4 workers
+seed      F    PBPR      SDM    EFPD  cost  fresh once twice  resid_max  time_s
+   0  798.935  0.9765 +0.01054   437.8  23.8    20   20    20     0.0610    59.2
+F       mean  799.2729  std   0.3219  min  798.9352  max  799.7034
+pbpr    mean    0.9872  std   0.0152  min    0.9704  max    1.0098
+sdm     mean    0.0144  std   0.0038  min    0.0105  max    0.0206
+L_efpd  mean  472.3184  std  37.5571  min  437.7936  max  519.7692
+[exit 0]
+(Note: the first part of the C14 grep command above, which names a path through ../, was a typing slip; with head -0 it printed nothing and read nothing in the copy.  The check rests on the second grep, on the copy's out/run_seed0.txt, which is the same file as check/round-2/rerun-out/run_seed0.txt.)
+
+--- Results per check ---
+C1   pass  360 genomes (300 random, 60 skewed) x 8 cycles: 0 violations of (a)-(k); maps seen fresh 20-36, once 12-24, twice 12-20; 338 of 360 needed a repair; n_repair equals my count.
+C1x  pass  561 count mixes x 3 arrangements: 0 violations; my repair order gives the same map and count every time; largest once 24, largest twice 20 (so cycle 1 always fits the 24/24 inventory; no cycle-1 adjustment needed or used).
+C1e  pass  all-fresh 36/12/12 (4 repairs), all-once 24/24/12 (16), all-twice 20/20/20 (36): 0 violations over 8 cycles each; Region 2 twice-burned in every cycle.
+C2   pass  hand-worked HA: 14 repairs, 22/22/16, every hand-written position, id, type and exposure in cycles 1 and 2 matches.
+C2b  pass  hand-worked HB: 2 repairs (55 twice->once, then 54 fresh->once), 36/12/12, same map in all 8 cycles.
+C3   pass  12 / 8 + 8 checkerboard / 32; prototype layout equals mine.
+C4   pass  8 cycles; cycle-1 exposures = data file; cycles 2-8 BOC = my own 620 EFPD interpolation of the previous cycle (max diff 0); data-file target = 620.000 EFPD.
+C5   pass  all five terms, F_raw and F match my recomputation exactly for both genomes; cycle-7 terms differ; constants as in the mission; reference cost 28.8 M$.
+C6a  pass  RELAX False; relax defaults False in evaluate_population, Evaluator and run; README run records relax false and "under-relaxation off".
+C6b  pass  relax on: every burned BOC exposure in cycles 2-8 equals my label-wise average of cycles 2..n (max diff 0), labels followed cycle by cycle; cycles 1-3 equal the default, cycle 4 on differ by up to 2.9 GWd/t.
+C6c  pass  (1) evaluate_population relax=False identical to default (20 genomes, all fields); (2) run relax=False identical to default; (3) a second default seed-0 run (C13) identical to the README run except time_s.
+C7   pass  3000 crossovers, 0 failures, all 17 cells used.
+C8   pass  6 moves x 500, 0 failures.
+C9   pass  pop 75, gen 75, pc 0.8, pm 0.2, 8 cycles, 76 generations, hall of fame 5; roulette, one elite, generational replacement by code reading.
+C10  pass  elite carried unchanged with the same F in 10 of 10 generations.
+C11  pass  second seed-0 run identical except time_s.
+C12  pass  best F never decreases over 76 generations in seeds 0-4 (and in the --relax run).
+C13  pass  59.96 s wall time pinned to core 0 (limit 300 s).
+C14  pass  all quantities present for the best design and the reference pattern as an equilibrium genome.
+C15  pass  5 seeds; mean, std, min, max of F, PBPR, SDM, EFPD.
+C16  pass  15 toy-model tests pass; ALL IDENTICAL; my own comparison with the user original: 17 keys identical on 40 + 1 patterns.
+K1   pass  Python 3.13.18; imports are standard library (time, os, argparse, json, sys, multiprocessing), numpy and ssga.
+K2   pass  n_pos 60 (240-bundle core).
+K3   pass  diff shows only the evaluate_patterns / evaluate_loading split, the state exposures and the target interpolation; bit-identity holds.
+K4   pass  reference_ga.py imports only time, numpy and .bwr_toy; tests in src/tests/; other ssga files and data are byte copies.
+K5   pass  no SSGA comparison code.
+User originals: all six SHA-256 values match mission.md.
+
+--- Shortcut audit ---
+I read src/ssga/reference_ga.py, src/run_reference_ga.py, src/ssga/bwr_toy.py (diff) and the five scripts in calcs/ against the six kinds in README section 4.
+Earlier rows added by the Checker (round 1): still apply.  (1) fitness_terms still averages f_k and f_pbpr over the toy model's n_lim states, which include the first state past the target.  (2) The batch dependence of F is still there (the README's own row now gives up to 6e-4).  (3) mutate() still picks the first swap gene among the nominal count of positions: audit_probe.py now finds 337 and 340 of 1000 swap moves leave the decoded cycle-1 loading unchanged (34 %, round 1: 31-32 %).  (4) run() still draws both parents with rng.choice(pop_size, 2, p=...), with replacement.
+New, unlisted: moves 4-6 ("increase the number of fresh / once / twice bundles by one") raise the genome's nominal count, but the fixed-map repair is applied after them, so the batch sizes actually loaded often do not rise: on random genomes the repaired count of the named batch does not rise in 630, 896 and 853 of 1000 moves; on the rerun's hall-of-fame genomes (nominal 16/22-23/21-22, repaired to 20/20/20) in 189, 200 and 160 of 200 moves (audit_probe.py, audit_probe2.py).  The moves mostly move batches between positions rather than change batch sizes.  README section 4 states that the repair is applied at every decoding but not this effect.  I added a row.
+No other unlisted shortcut found.  The README section 4 rows on the fixed map, the cycle-1 inventory, the equilibrium residual and the under-relaxation agree with the code and with C1, C1x and C6b.
+
+--- Verdict ---
+Core items S1 (C1, C1x, C1e, C2, C2b, C3), S2 (C4, C5), S2b (C6a, C6b, C6c), S3 (C7, C8), S4 (C9, C10, C11, C12) and S5 (C13) all pass, and the rerun from the README alone needed no unlisted step.  By the fixed verdict rule (every core item passes and the rerun from the README alone worked) the verdict is "works".  Secondary items S6, S7, S8 and all five constraint checks also pass.
+Verdict: works
+Save: I copied the copy's check/round-2/c13-out/ (C11/C13 run) into check/round-2/c13-out/.
