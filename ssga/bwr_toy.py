@@ -468,7 +468,23 @@ class ToyBWR:
         return k_aro, phi, x, k_rod, phi_r, rpf / rpf.mean(axis=1, keepdims=True)
 
     def evaluate_patterns(self, pat):
-        """Run the cycle model for loading patterns pat (P, n_pos).  Returns a dict of results.
+        """Run the cycle model for loading patterns pat (P, n_pos) of candidate ids.  Returns a dict of results.
+
+        Looks up each candidate's fuel type, BOC exposure and fresh-fuel cost and calls
+        ``evaluate_loading``; see there for the keys.
+        """
+        pat = np.atleast_2d(pat)
+        return self.evaluate_loading(self.cand_type[pat], self.cand_E0[pat],
+                                     cost=self.cand_cost[pat].sum(axis=1), n_fresh=self.cand_fresh[pat].sum(axis=1))
+
+    def evaluate_loading(self, t, E0, fresh=None, cost=None, n_fresh=None):
+        """Run the cycle model for loadings given per position.  Returns a dict of results.
+
+        t:  (P, n_pos) fuel-type index per position (index into ``self.types``).
+        E0: (P, n_pos) BOC exposure per position (GWd/t).
+        fresh: optional (P, n_pos) bool, True where the bundle is fresh; used for the fresh-fuel cost
+               and count when cost / n_fresh are not given (default: no fresh bundles).
+        cost, n_fresh: optional (P,) values put in the result as they are.
 
         At each depletion state: an all-rods-out (ARO) hot solve gives k-eff ARO (for the cycle
         length); a critical search (``critical_search``) then finds the rod pattern that holds
@@ -481,14 +497,21 @@ class ToyBWR:
         L_efpd, shortfall, pbpr (peak bundle power over the bundle power limit), rpf_max (both the
         worst over the states up to the target, rodded shapes), sdm, R, k_stuck, cost, n_fresh,
         violations (P, 2) normalized (bundle power, SDM), cv,
-        rpf_boc (P, n_pos) BOC all-rods-out shape, rpf_states (P, steps+1, n_pos) rodded shapes.
+        rpf_boc (P, n_pos) BOC all-rods-out shape, rpf_states (P, steps+1, n_pos) rodded shapes,
+        n_lim (number of states up to the first one at or past the target), E_states (P, steps+1, n_pos)
+        nodal exposures at each state, E_target (P, n_pos) nodal exposures at the target (EOC).
         """
-        pat = np.atleast_2d(pat)
-        P = len(pat)
+        t = np.atleast_2d(np.asarray(t))
+        E0 = np.atleast_2d(np.asarray(E0, float))
+        P = len(t)
+        if cost is None or n_fresh is None:
+            fr = np.zeros(t.shape, bool) if fresh is None else np.atleast_2d(np.asarray(fresh, bool))
+            cost = np.where(fr, self.tp["cost_Musd"][t], 0.0).sum(axis=1) if cost is None else cost
+            n_fresh = fr.sum(axis=1) if n_fresh is None else n_fresh
         lim = self.lim
-        t = self.cand_type[pat]
-        E = self.cand_E0[pat].copy()
+        E = E0.copy()
         S = self.n_steps
+        E_states = np.empty((P, S + 1, self.n_pos))
         keff = np.empty((P, S + 1))
         keff_rod = np.empty((P, S + 1))
         rod_x = np.zeros((P, S + 1))
@@ -506,6 +529,7 @@ class ToyBWR:
             if s == 0:
                 rpf_boc = phi * kin / (phi * kin).mean(axis=1, keepdims=True)
             rpf_states[:, s] = rpf
+            E_states[:, s] = E
             if s < n_lim_steps:
                 rpfm = np.maximum(rpfm, rpf.max(axis=1))
             if s < S:
@@ -518,8 +542,7 @@ class ToyBWR:
                     E = E + rpf * self.dE
         L = self._cycle_length(keff)
         # cold shutdown margin at BOC with the highest-worth rod stuck out, minus R
-        t0, E0 = self.cand_type[pat], self.cand_E0[pat]
-        kc = self.kinf_cold(t0, E0)
+        kc = self.kinf_cold(t, E0)
         rodded = kc - lim["rod_worth_dk_inf"]
         score = (kc * self.importance) @ self.cell_onehot        # (P, n_cells) first-order worth estimate
         top = np.argsort(-score, axis=1)[:, :2]
@@ -539,8 +562,22 @@ class ToyBWR:
         target = self.target_E * self.efpd_per_gwdt
         return dict(keff=keff, keff_rod=keff_rod, rod_x=rod_x, L_efpd=L_efpd, shortfall=np.maximum(0.0, target - L_efpd),
                     pbpr=rpfm * self.p_assy / lim["bundle_power_limit_MWt"], rpf_max=rpfm, sdm=sdm, R=R, k_stuck=k_stuck,
-                    cost=self.cand_cost[pat].sum(axis=1), n_fresh=self.cand_fresh[pat].sum(axis=1),
-                    violations=viol, cv=viol.sum(axis=1), p_haling=p_hal, rpf_boc=rpf_boc, rpf_states=rpf_states)
+                    cost=cost, n_fresh=n_fresh,
+                    violations=viol, cv=viol.sum(axis=1), p_haling=p_hal, rpf_boc=rpf_boc, rpf_states=rpf_states,
+                    n_lim=n_lim, E_states=E_states, E_target=self._exposure_at_target(E_states))
+
+    def _exposure_at_target(self, E_states):
+        """Nodal exposures (P, n_pos) when the core-average exposure gain reaches the target.
+
+        The core-average gain over one depletion step is dE (the rodded shapes have mean 1), so the
+        target lies a fixed fraction of the way between two states; the nodal exposures are
+        interpolated linearly between those states (or extrapolated with the last step if the
+        target lies past the last state).
+        """
+        S = E_states.shape[1] - 1
+        j = min(int(np.floor(self.target_E / self.dE + 1e-12)), S - 1)
+        w = self.target_E / self.dE - j
+        return E_states[:, j] + w * (E_states[:, j + 1] - E_states[:, j])
 
     def _cycle_length(self, keff):
         """Core-average cycle exposure (GWd/t) where hot k-eff falls to k_target.

@@ -79,7 +79,7 @@ In equilibrium mode, cycle 1 loads from the data-file inventory, which represent
 
 In single-cycle mode, the same decoding runs once with the data-file inventory, so that the shuffle genes become a permutation of the 24 once-burned and 24 twice-burned candidates.  This mode is cheap and close to the existing BWR-cost problem, but it does not exercise the shuffle in the sense of [1].
 
-A batch-size rule arises in equilibrium that [1] does not discuss: a cycle cannot load more once-burned bundles than the previous cycle loaded fresh ones, or more twice-burned bundles than the previous cycle loaded once-burned ones.  The developers propose a deterministic repair in the decoder: when a genome asks for too many once-burned (or twice-burned) positions, the excess Region 3 positions, last in scan order, are changed to the next younger batch.  Pete chose this repair over a penalty term (Section 5).
+A batch-size rule arises in equilibrium that [1] does not discuss: a cycle cannot load more once-burned bundles than the previous cycle loaded fresh ones, or more twice-burned bundles than the previous cycle loaded once-burned ones.  The developers first applied a repair cycle by cycle, against what the previous cycle actually produced.  However, the first build showed that this rule makes the batch sizes of the best designs flip with a period of two or three cycles, because a repair in one cycle changes the supply of the next.  Therefore, the decoder now repairs each genome's batch map once, against the genome's own equilibrium counts (once-burned count no larger than the fresh count, twice-burned count no larger than the once-burned count), and uses that one map in every cycle.  The repair changes only Region 3 positions, last in scan order first, and because Region 2 always holds 12 twice-burned bundles, the map always loads at least 12 once-burned bundles, so that Region 2 holds twice-burned fuel in every cycle.  The same rule keeps both burned batches at or below 24, so that cycle 1 always fits the data-file inventory.  An exposure under-relaxation after Yarsky and Bielen [3], in which the exposures carried into the next cycle are the average of the end-of-cycle exposures of the previous cycles, is available as an option, off by default, for use if period doubling appears in the equilibrium search.
 
 The toy model needs one change for this: an evaluation entry point that takes bundle types and BOC exposures per position (rather than candidate numbers from the data file) and returns the EOC exposures at the target, interpolated between depletion steps.  The physics is unchanged.
 
@@ -145,6 +145,8 @@ These estimates exclude the decoding and operator overhead, which the developers
 5. **Supply rule.**  A genome that asks for more once- or twice-burned bundles than the previous cycle supplies is repaired in the decoder, as Section 3.3 describes, rather than penalized.
 6. **Weights.**  The weights of [1] are carried over where a term has a counterpart (w1 = 100, w2 = 160, w5 = 1, w7 = 0.2), and the SDM weight equals the thermal-limit weight (w3 = 160).
 7. **Core size.**  The reference is developed on the 240-bundle core only for now.  The cost estimates for the 560- and 764-bundle cores in Section 4 are kept for later use.
+8. **Minimum once-burned bundles (2026-12-01).**  Every cycle loads at least 12 once-burned bundles, so that Region 2 always holds twice-burned fuel.
+9. **Fixed batch map (2026-12-01).**  The supply rule is applied once per genome against its own equilibrium counts, and the resulting batch map is used in every cycle, as Section 3.3 describes.  The fitness still scores the last cycle only.  The exposure under-relaxation of [3] is kept as an option, off by default, for cases where period doubling is observed during the equilibrium search.
 
 ### 5.2 Remaining Items
 
@@ -152,10 +154,12 @@ The crossover and mutation probabilities (0.8 and 0.2) remain assumptions becaus
 
 ## 6. Next Steps
 
-With the decisions of Section 5 settled, the developers will add the per-position evaluation entry point to the toy model, implement the genome, decoder and operators as a separate reference module next to the SSGA harness, test the decoder and operators against hand-worked cases, and run the reference on the 240-bundle core before any comparison with the SSGA.
+The developers have built the reference GA as specified here; docs/reference-optimizer/report.md describes the implementation and the first results on the 240-bundle core.
 
 ## References
 
 [1] M. J. Mueterthies et al., "Design of Boiling Water Reactor Equilibrium Cycles Using Genetic Algorithms with PARCS and Neural Network Surrogates," Nucl. Technol. (2026); https://doi.org/10.1080/00295450.2026.2633663.
 
 [2] C.-H. Chen, P.-F. Lin, and Y.-N. Huang, "Playgo: Program for BWR LP-CRP Automatic Yielding by Using GA Optimization," Nucl. Eng. Des., 322, 427 (2017).
+
+[3] P. Yarsky and A. Bielen, "Equilibrium Cycle Convergence during Predicted Bifurcation using PARCS/PATHS for BWRs," Trans. Am. Nucl. Soc., 120, 847 (2019).

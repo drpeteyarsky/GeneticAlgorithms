@@ -1,0 +1,13 @@
+Multi-seed summary: seeds [0, 1, 2, 3, 4], population 75, generations 75, cycles 8; wall time 139.3 s on 4 workers
+seed      F    PBPR      SDM    EFPD  cost  fresh once twice  resid_max  time_s
+   0  799.755  0.9981 +0.01762   516.7  26.4    22   21    17    20.4550    68.6
+   1  799.912  0.9792 +0.01809   528.7  27.0    22   19    19    20.9661    68.8
+   2  800.002  0.9971 +0.01123   541.7  29.6    24   18    18    39.2311    68.4
+   3  799.761  0.9830 +0.01308   517.7  28.1    23   17    20    43.0709    69.8
+   4  799.735  0.9995 +0.01138   509.8  29.4    24   17    19    44.2714    69.8
+F       mean  799.8330  std   0.1179  min  799.7351  max  800.0020
+pbpr    mean    0.9914  std   0.0095  min    0.9792  max    0.9995
+sdm     mean    0.0143  std   0.0033  min    0.0112  max    0.0181
+L_efpd  mean  522.9414  std  12.4999  min  509.8402  max  541.7420
+cost    mean   28.1000  std   1.4177  min   26.4000  max   29.6000
+n_fresh mean   23.0000  std   1.0000  min   22.0000  max   24.0000
