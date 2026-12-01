@@ -1,0 +1,25 @@
+{
+ "about": "Made-up toy BWR data, 240-assembly core (quarter core, mirror symmetry). Not a real plant. Units in keys. Hot lattice k-inf curves are roughly representative of 45% void, rods out; every fuel type carries gadolinium.",
+ "geometry": {
+  "quarter_row_lengths": [
+   9,
+   9,
+   8,
+   8,
+   7,
+   7,
+   6,
+   4,
+   2
+  ],
+  "node_width_cm": 15.24,
+  "control_cell": 2
+ },
+ "diffusion": {
+  "hot": {
+   "D_cm": 1.3,
+   "sigma_a_per_cm": 0.013,
+   "albedo": 0.85
+  },
+  "cold": {
+   "D_cm": 1

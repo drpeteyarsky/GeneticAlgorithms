@@ -502,7 +502,7 @@ class Evaluator:
 
 
 def run(seed=0, pop_size=POP_SIZE, n_gen=N_GEN, p_cross=P_CROSS, p_mut=P_MUT, n_hof=N_HOF,
-        n_cycles=N_CYCLES, model=None, verbose=False, relax=RELAX):
+        n_cycles=N_CYCLES, model=None, verbose=False, relax=RELAX, hook=None):
     """Run the reference GA.  Returns a dict with best (genome, result), hof (list of
     (genome, result)), history (per generation: best F, mean F, best terms), n_eval and time_s.
 
@@ -510,6 +510,11 @@ def run(seed=0, pop_size=POP_SIZE, n_gen=N_GEN, p_cross=P_CROSS, p_mut=P_MUT, n_
     fit genome unchanged (one elite) and fills the rest with children of roulette-selected parents
     (crossover with probability p_cross, else copies; each child mutated with probability p_mut).
     relax switches on the exposure under-relaxation (off by default).
+    hook (optional, default None): a logging callable, called once per generation after the new
+    population is evaluated as hook(gen, parents, parent_results, children, child_results, lineage),
+    where lineage[i] = (index of parent a, index of parent b or None, crossed, mutation move or None)
+    for child i (the elite is (elite, None, False, None)).  The hook only reads; it uses no random
+    numbers, so the results are the same with or without it.
     """
     t0 = time.perf_counter()
     m = model if model is not None else ToyBWR()
@@ -543,20 +548,27 @@ def run(seed=0, pop_size=POP_SIZE, n_gen=N_GEN, p_cross=P_CROSS, p_mut=P_MUT, n_
         w = np.array([r["F_sel"] for r in res])
         elite = int(np.argmax(F))
         new = [pop[elite]]
+        lineage = [(elite, None, False, None)]
         while len(new) < pop_size:
             a, b = rng.choice(pop_size, 2, p=w / w.sum())
-            if rng.random() < p_cross:
+            crossed = rng.random() < p_cross
+            if crossed:
                 kids = crossover(lay, rng, pop[a], pop[b])
             else:
                 kids = (pop[a].copy(), pop[b].copy())
-            for kid in kids:
+            for kid, (pa, pb) in zip(kids, ((a, b), (b, a))):
+                mv = None
                 if rng.random() < p_mut:
-                    kid, _ = mutate(lay, rng, kid)
+                    kid, mv = mutate(lay, rng, kid)
                 if len(new) < pop_size:
                     new.append(kid)
+                    lineage.append((int(pa), int(pb) if crossed else None, bool(crossed), mv))
+        old_pop, old_res = pop, res
         pop = new
         res = ev(pop)
         update(pop, res)
+        if hook is not None:
+            hook(gen + 1, old_pop, old_res, pop, res, lineage)
     hof_list = sorted(hof.values(), key=lambda gr: -gr[1]["F"])
     return dict(best=hof_list[0], hof=hof_list, history=history, n_eval=ev.n_eval,
                 time_s=time.perf_counter() - t0, layout=lay, seed=seed, relax=relax)
