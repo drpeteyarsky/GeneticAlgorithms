@@ -12,3 +12,13 @@ After the export, the package split of SPEC-TECH-001 v4 section 9 was applied in
 (T-M3.5-2). split.patch holds the full change against the export. This file, split.patch and the
 M3.5 records (bit-identity.md, callers-check.md, optimizer-neutral-review.md, run_*.py, *.log)
 are not in the commit.
+
+F-0174 (D-0010): split.patch now also adds the two B0 copies that the model-side tests need,
+made with `git diff --no-index --binary /dev/null <file>`:
+  toybwr/tests/data/bwr_toy_regression_baseline_v0.json
+    sha256 1526c53446ae3ff01557b9e6a380d3610e53154b4a7884b73acc771e5e115a9e
+  toybwr/tests/data/bwr_toy_regression_baseline_v0.npz
+    sha256 16462e6a3f1b18b1b5acf1cefa7f01e6d891ed7c03637eca58a419649f55b999
+Both are byte copies of build/prototypes/regression/bwr_toy_regression_baseline_v0.json and .npz
+(the B0 files of T-M3.1; same sha256). Check: a fresh `git archive` of the commit plus
+`git apply split.patch` gives the folder's 17 changed or added files byte for byte.

@@ -22,3 +22,5 @@ build/prototypes/solver/pl-c1/
 build/prototypes/solver/pl-c1a/
 build/prototypes/solver/pl-c1b/
 build/prototypes/solver/pl-c1a+c1b/
+build/prototypes/solver/outputs/**/*.npz
+build/prototypes/solver/outputs/**/*.pkl

@@ -2,8 +2,11 @@
 
 Frontmatter (C0)
     id: TEST-M3.3-CLASS-CHECK · type: test-plan (test code) · author_role: test-engineer · milestone: M3
-    version: 1 · status: in-review · owner: team
-    inputs: [SPEC-TECH-001 v5 (6.4 V-13, 7.4, 7.5), PLAN-TASKS-001 v4 (T-M3.3-8), F-0152, F-0153, D-0009]
+    version: 2 · status: in-review · owner: team
+    inputs: [SPEC-TECH-001 v5.1 (6.4 V-13, 7.4, 7.5), PLAN-TASKS-001 v4 (T-M3.3-8), F-0152, F-0153, F-0167,
+             F-0168, F-0175, D-0009, D-0010 (revised Decision 3)]
+    change note (v2, D-0010): every verdict check covers modes A2 and C2; new tests for the
+        sensitive-loading rule, the converged reference, an ARO k-eff step flip and the check command.
     visible_to: [team-lead, architect, test-engineer, engineer, qa-reviewer]
 
 Traceability (test -> spec item; every test is automatic)
@@ -20,6 +23,13 @@ Traceability (test -> spec item; every test is automatic)
     test_box_limit_reproduces_calc008                       7.5 box limit values, F-0152
     test_rod_step_change_modes_a_b_c                        7.5 open item, F-0153, Decision 3 (test 5)
     test_mode_a_incomplete_without_fixed_rerun              7.5 open item (no silent pass)
+    test_aro_keff_step_flip_fails_b_passes_a2               revised Decision 3 (D-0010), F-0175 fact 1, F-0168
+    test_sensitivity_none_on_c240_regression                A2 sensitive-loading rule (definition)
+    test_sensitivity_flags_high_gain_764_loadings           A2 sensitive-loading rule, F-0175 fact 2
+    test_planted_sensitive_loading_judged_against_reference A2 sensitive-loading rule; C2 has no such rule
+    test_capped_reference_makes_a2_invalid                  6.4 V-13 reference cap, F-0167
+    test_converged_reference_is_computed                    A2 converged reference (tol 1e-12, cap 1e6)
+    test_check_command_end_to_end                           T-M3.3-8 output, check pipeline incl. A2
     test_v13_planted_flux_miss_fails / _clean_passes        6.4 V-13, Decision 1 (T-M3.3-8 test 6)
     test_keff_rod_rule                                      7.5 keff_rod row
     test_cost_must_be_identical                             7.4 (cost exact, F-0150), 7.5 both classes
@@ -30,8 +40,8 @@ Traceability (test -> spec item; every test is automatic)
     ======================================================  ===============================================
 
 How to run
-    From ``build/prototypes/solver/``: ``PYTHONDONTWRITEBYTECODE=1 python3 -m pytest -q test_class_check.py``
-    (a few seconds). ``BWR_V0_EXPORT`` overrides the v0 export (default ``../v0``).
+    From ``build/prototypes/solver/``: ``PYTHONDONTWRITEBYTECODE=1 python3 -m pytest -q -p no:cacheprovider
+    test_class_check.py`` (about two minutes on one core). ``BWR_V0_EXPORT`` overrides the v0 export (default ``../v0``).
 
 Assumptions
     Only the v0 export is available, so the "candidates" here are v0 with a planted change: either a
@@ -40,6 +50,7 @@ Assumptions
 """
 import copy
 import os
+import subprocess
 import sys
 
 for _v in ("OMP_NUM_THREADS", "OPENBLAS_NUM_THREADS", "MKL_NUM_THREADS"):
@@ -70,6 +81,15 @@ def old(bt):
     return cc.collect(bt, V0, sets=("regression",), only={CASE})
 
 
+@pytest.fixture(scope="module")
+def sens(bt, old):
+    """The sensitive-loading classification of the 240 base case (v0): no loading is sensitive."""
+    return cc.sensitivity(bt, V0, old, sets=("regression",), only={CASE})
+
+
+ALL5 = lambda v: {m: v for m in cc.MODES}           # noqa: E731  same verdict under every mode
+
+
 def planted(run, changes):
     """Return a deep copy of ``run`` with ``changes(arrays, meta)`` applied (the planted candidate)."""
     a, m = copy.deepcopy(run[0]), copy.deepcopy(run[1])
@@ -87,13 +107,16 @@ def test_tracer_reproduces_b0_bit_for_bit(old):
             assert b.dtype == n.dtype and b.shape == n.shape and b.tobytes() == n.tobytes(), k
 
 
-def test_identity_is_class_n(old):
+def test_identity_is_class_n(old, sens):
     """The replaced version against itself is class N under every option, with nothing listed."""
-    rep = cc.report(old, old)
-    assert rep["verdicts"] == {"A": "N", "B": "N", "C": "N"}
+    rep = cc.report(old, old, sens=sens)
+    assert rep["verdicts"] == ALL5("N")
     assert rep["modeA"]["listed"] == [] and rep["not_admissible_reasons"] == [] and rep["incomplete"] == []
+    assert rep["modeA2"]["sensitive"] == [] and rep["modeA2"]["incomplete"] == []
     assert all(e["identical"] for e in rep["counts_and_costs"])
     assert "none chosen" in rep["headline"]["verdict"]
+    # Without the sensitive file, A2 says it is incomplete instead of passing silently.
+    assert "incomplete" in cc.report(old, old)["verdicts"]["A2"]
 
 
 # --- primary limits -------------------------------------------------------------------------------
@@ -104,37 +127,38 @@ def _set_keff(delta):
     return ch
 
 
-def test_planted_21_pcm_is_outside(old):
+def test_planted_21_pcm_is_outside(old, sens):
     """A 21 pcm k-eff difference at one state is outside class S under every option."""
-    rep = cc.report(old, planted(old, _set_keff(21e-5)))
-    assert rep["verdicts"] == {"A": "outside", "B": "outside", "C": "outside"}
+    rep = cc.report(old, planted(old, _set_keff(21e-5)), sens=sens)
+    assert rep["verdicts"] == ALL5("outside")
+    assert all(rep["outside_loadings"][m] == [dict(case=CASE, loadings=[3], keys={"keff": [3]})] for m in cc.MODES)
     rec = [r for r in rep["records"] if r["key"] == "keff"][0]
     assert rec["worst_loading"] == 3 and rec["worst_state"] == 2
     assert rec["per_state"]["B"][2] == "outside" and rec["per_state"]["B"][1] == "N"
 
 
-def test_planted_19_pcm_is_class_s(old):
+def test_planted_19_pcm_is_class_s(old, sens):
     """19 pcm is above the class N ceiling and within the class S limit."""
-    rep = cc.report(old, planted(old, _set_keff(19e-5)))
-    assert rep["verdicts"] == {"A": "S", "B": "S", "C": "S"}
+    rep = cc.report(old, planted(old, _set_keff(19e-5)), sens=sens)
+    assert rep["verdicts"] == ALL5("S")
 
 
-def test_planted_0_6_percent_bundle_power_is_outside(old):
-    """A 0.6% difference in one ARO bundle power is outside class S under A, B and C; 0.4% is S."""
+def test_planted_0_6_percent_bundle_power_is_outside(old, sens):
+    """A 0.6% difference in one ARO bundle power is outside class S under every option; 0.4% is S."""
     def ch(f):
         def g(a, m):
             a[f"{CASE}/rpf_boc"][2, 10] *= f
         return g
-    assert cc.report(old, planted(old, ch(1.006)))["verdicts"] == {"A": "outside", "B": "outside", "C": "outside"}
-    assert cc.report(old, planted(old, ch(1.004)))["verdicts"] == {"A": "S", "B": "S", "C": "S"}
+    assert cc.report(old, planted(old, ch(1.006)), sens=sens)["verdicts"] == ALL5("outside")
+    assert cc.report(old, planted(old, ch(1.004)), sens=sens)["verdicts"] == ALL5("S")
 
 
-def test_planted_rodded_power_without_step_change(old):
-    """A 0.6% rodded power change with the same step pattern: outside under A and B, reported under C."""
+def test_planted_rodded_power_without_step_change(old, sens):
+    """A 0.6% rodded power change with the same step pattern: outside under A, B and A2, reported under C and C2."""
     def g(a, m):
         a[f"{CASE}/rpf_states"][4, 3, 7] *= 1.006
-    rep = cc.report(old, planted(old, g))
-    assert rep["verdicts"] == {"A": "outside", "B": "outside", "C": "S"}
+    rep = cc.report(old, planted(old, g), sens=sens)
+    assert rep["verdicts"] == {"A": "outside", "B": "outside", "C": "S", "A2": "outside", "C2": "S"}
 
 
 # --- float32 rule -----------------------------------------------------------------------------------
@@ -161,7 +185,7 @@ def test_float32_with_full_class_n_evidence_is_class_n(old):
 
 # --- cycle length (F-0152) ------------------------------------------------------------------------------
 
-def test_cycle_length_just_above_box_limit_is_flagged(old):
+def test_cycle_length_just_above_box_limit_is_flagged(old, sens):
     """L_efpd just above a loading's box limit is outside class S; just below, class S."""
     i = 7                                            # 240 core loading 7: the branch-boundary case of F-0152
     box = old[0][f"aux/{CASE}/box_limit"][i]
@@ -170,12 +194,12 @@ def test_cycle_length_just_above_box_limit_is_flagged(old):
         def g(a, m):
             a[f"{CASE}/L_efpd"][i] += f * box
         return g
-    rep = cc.report(old, planted(old, ch(1.001)))
-    assert rep["verdicts"] == {"A": "outside", "B": "outside", "C": "outside"}
+    rep = cc.report(old, planted(old, ch(1.001)), sens=sens)
+    assert rep["verdicts"] == ALL5("outside")
     rec = [r for r in rep["records"] if r["key"] == "L_efpd"][0]
     assert rec["box_limit_at_worst"]["loading"] == i
     assert rec["box_limit_at_worst"]["closed_form_explanation"] < rec["box_limit_at_worst"]["box_limit"]
-    assert cc.report(old, planted(old, ch(0.999)))["verdicts"]["B"] == "S"
+    assert cc.report(old, planted(old, ch(0.999)), sens=sens)["verdicts"] == ALL5("S")
 
 
 def test_box_limit_reproduces_calc008(bt):
@@ -259,17 +283,19 @@ def step_change(bt, old, tmp_path_factory):
     return dict(old=old, new=new, new_fixed=new_fixed, old_fixed=old_fixed, shift=shift)
 
 
-def test_rod_step_change_modes_a_b_c(step_change):
-    """A planted step change: reported (listed) under A and judged S, outside under B, S under C."""
+def test_rod_step_change_modes_a_b_c(step_change, sens):
+    """A planted step change: reported (listed) under A and judged S, outside under B, S under C, A2 and C2."""
     s = step_change
-    rep = cc.report(s["old"], s["new"], s["new_fixed"], s["old_fixed"])
+    rep = cc.report(s["old"], s["new"], s["new_fixed"], s["old_fixed"], sens=sens)
     listed = rep["modeA"]["listed"]
     assert len(listed) >= 1 and all(it["case"] == CASE for it in listed)
     assert max(it["as_produced"]["rpf_states_rel"] for it in listed) > cc.DP          # B must fail on it
     assert all(it["at_fixed_rods_rpf_states_rel"] < cc.DP for it in listed)            # A judges it within
-    assert rep["verdicts"] == {"A": "S", "B": "outside", "C": "S"}
+    assert rep["verdicts"] == {"A": "S", "B": "outside", "C": "S", "A2": "S", "C2": "S"}
     rec = [r for r in rep["records"] if r["key"] == "rpf_states"][0]
-    assert rec["class"] == {"A": "S", "B": "outside", "C": "S (reported, not judged)"}
+    assert rec["class"] == {"A": "S", "B": "outside", "C": "S (reported, not judged)", "A2": "S",
+                            "C2": "S (reported, not judged)"}
+    assert rep["outside_loadings"]["B"] and not rep["outside_loadings"]["A2"]
     # The rerun device itself moves the rodded outputs by a small fraction of the limit.
     dev = rep["modeA"]["device_check"][0]["largest_fraction_of_limit"]
     assert max(dev.values()) < 0.1
@@ -277,10 +303,155 @@ def test_rod_step_change_modes_a_b_c(step_change):
     assert cc.report(s["old"], s["new"], s["new_fixed"], s["old_fixed"], verdict_mode="B")["headline"]["verdict"] == "outside"
 
 
-def test_mode_a_incomplete_without_fixed_rerun(step_change):
-    """Without the fixed-rod rerun, mode A is marked incomplete rather than passed."""
-    rep = cc.report(step_change["old"], step_change["new"])
-    assert "incomplete" in rep["verdicts"]["A"]
+def test_mode_a_incomplete_without_fixed_rerun(step_change, sens):
+    """Without the fixed-rod rerun, modes A, A2 and C2 are marked incomplete rather than passed."""
+    rep = cc.report(step_change["old"], step_change["new"], sens=sens)
+    assert all("incomplete" in rep["verdicts"][m] for m in ("A", "A2", "C2"))
+
+
+# --- revised Decision 3 (D-0010): modes A2 and C2, sensitive loadings ------------------------------------
+
+def test_aro_keff_step_flip_fails_b_passes_a2(bt):
+    """A step flip that moves the ARO k-eff by more than 20 pcm: outside under A, B and C; S under A2 and C2.
+
+    The candidate is v0 with a uniform -0.1 pcm shift on every solve, on the 300 random loadings of
+    the 560 core (7.7). CALC-008 v2 E4b found that loading 58 then flips one search step and moves its
+    ARO k-eff by 23.7 pcm (F-0175 fact 1). A and C judge the ARO k-eff as produced; A2 and C2 judge
+    every output of that loading at v0's rod positions, where it moves by the shift alone.
+    """
+    kw = dict(sets=("rank300",), only={"r300_c560"})
+    old = cc.collect(bt, V0, **kw)
+    sens = cc.sensitivity(bt, V0, old, **kw)
+    assert not sens[0]["sens/r300_c560/mask"].any()          # no sensitive loading here: A2 needs no reference
+    new = cc.collect(bt, V0, shift=-1e-6, **kw)
+    new_fixed = cc.collect(bt, V0, shift=-1e-6, fixed_from=old, **kw)
+    rep = cc.report(old, new, new_fixed, sens=sens)
+    item = {it["loading"]: it for it in rep["modeA"]["listed"]}[58]
+    assert item["as_produced"]["keff_pcm"] > 20                       # B (and A, C) must fail on it
+    assert item["at_fixed_rods_keff_pcm"] < 0.2                       # at v0's rod positions: the shift only
+    assert rep["verdicts"] == {"A": "outside", "B": "outside", "C": "outside", "A2": "S", "C2": "S"}
+    keff = [r for r in rep["records"] if r["key"] == "keff"][0]
+    assert keff["class"]["B"] == "outside" and keff["class"]["A2"] == "S" and keff["class"]["C2"] == "S"
+    assert 58 in rep["outside_loadings"]["B"][0]["loadings"] and rep["outside_loadings"]["A"][0]["keys"]["keff"] == [58] and rep["outside_loadings"]["A2"] == []
+
+
+def test_sensitivity_none_on_c240_regression(sens):
+    """The rule's measured gains on the 240 base case are far below the threshold: nothing is sensitive."""
+    a, m = sens
+    g = a[f"sens/{CASE}/gain_u"]
+    assert not a[f"sens/{CASE}/mask"].any() and np.isfinite(g).all() and g.max() < 0.2 * cc.SENS_U
+    assert m["delta"] == cc.SENS_DELTA and m["threshold_limits_per_pcm"] == cc.SENS_U
+    assert m["cases"][CASE]["n_sensitive"] == 0
+
+
+ADV_ROWS = [0, 290, 335, 336]      # 764 adversarial set: the reference loading and the three F-0175 fact 2 loadings
+
+
+@pytest.fixture(scope="module")
+def adv764(bt):
+    """v0 on four adversarial 764-core loadings (one batch), its sensitivity and converged reference."""
+    kw = dict(sets=("adversarial",), only={"adv_c764"})
+    rows = {"adv_c764": ADV_ROWS}
+    old = cc.collect(bt, V0, rows_from=rows, **kw)
+    plus = cc.collect(bt, V0, rows_from=rows, shift=cc.SENS_DELTA, **kw)
+    minus = cc.collect(bt, V0, rows_from=rows, shift=-cc.SENS_DELTA, **kw)
+    sens = cc.sensitivity_from_runs(old, plus, minus)
+    S = {"adv_c764": np.asarray(ADV_ROWS)[np.flatnonzero(sens[0]["sens/adv_c764/mask"])]}
+    ref = cc.collect(bt, V0, rows_from=S, reference=True, **kw)
+    old_fixed_ref = cc.collect(bt, V0, rows_from=S, fixed_from=ref, **kw)
+    return dict(kw=kw, rows=rows, old=old, sens=sens, S=S, ref=ref, old_fixed_ref=old_fixed_ref)
+
+
+def test_sensitivity_flags_high_gain_764_loadings(adv764):
+    """The rule flags 764 loadings 290, 335 and 336 (F-0175 fact 2) and not the reference loading.
+
+    335 and 336 have a v0 hot rodded DR above beta; 290 (DR 0.991) is caught by the measured gain.
+    """
+    a, m = adv764["sens"]
+    assert a["sens/adv_c764/rows"].tolist() == ADV_ROWS
+    assert a["sens/adv_c764/mask"].tolist() == [False, True, True, True]
+    assert (a["sens/adv_c764/dr_hot_rod"] > a["sens/adv_c764/beta_hot"]).tolist() == [False, False, True, True]
+    assert m["cases"]["adv_c764"]["sensitive"] == [1, 2, 3]
+
+
+def test_converged_reference_is_computed(adv764):
+    """The converged reference runs plain power iteration at tol 1e-12 within its cap, and v0 is reported against it."""
+    ref_a, ref_m = adv764["ref"]
+    info = ref_m["cases"]["adv_c764"]
+    assert ref_m["reference"] is True and ref_m["reference_settings"]["cap"] == cc.REF_CAP
+    assert info["rows"] == [290, 335, 336] and info["cap_source"] == "counted (reference solves)"
+    assert ref_a["trace/adv_c764/cap_hits"].sum() == 0 and info["cap_unattributed"] == 0
+    assert 5000 < info["max_iterations"] < cc.REF_CAP          # far more than a GA-setting solve's 5000 cap
+    rep = cc.report(adv764["old"], adv764["old"], sens=adv764["sens"], ref=adv764["ref"],
+                    old_fixed_ref=adv764["old_fixed_ref"])
+    assert rep["verdicts"]["A2"] == "N" and rep["modeA2"]["invalid"] == []
+    got = {it["loading"]: it["replaced_vs_reference"] for it in rep["modeA2"]["sensitive"]}
+    assert sorted(got) == [290, 335, 336]
+    assert all(v["worst_ratio"] < 1 and v["keff_pcm"] < 1 for v in got.values())   # v0 is within S of the reference
+
+
+def test_planted_sensitive_loading_judged_against_reference(old, sens):
+    """A planted sensitive loading where v0 is 30 pcm and 2% off the converged reference.
+
+    The candidate agrees with the reference. A2 judges it against the reference: S. Every other mode
+    judges it against v0: outside (C and C2 through the ARO k-eff). v0's own distance is reported.
+    """
+    i = 4
+    conv = planted(old, lambda a, m: (a[f"{CASE}/keff"].__setitem__(i, a[f"{CASE}/keff"][i] + 30e-5),
+                                      a[f"{CASE}/rpf_states"].__setitem__(i, a[f"{CASE}/rpf_states"][i] * 1.02)))
+    ref = _subset_run(conv, CASE, [i])
+    s = planted(sens, lambda a, m: a[f"sens/{CASE}/mask"].__setitem__(i, True))
+    rep = cc.report(old, conv, sens=s, ref=ref)
+    assert rep["verdicts"] == {"A": "outside", "B": "outside", "C": "outside", "A2": "S", "C2": "outside"}
+    (it,) = rep["modeA2"]["sensitive"]
+    assert it["loading"] == i and it["candidate_vs_reference"]["worst_ratio"] == 0.0
+    assert it["replaced_vs_reference"]["keff_pcm"] == pytest.approx(30, rel=1e-6)
+    assert it["replaced_vs_reference"]["worst_ratio"] > 1
+    # A candidate equal to v0 is class N, whatever the reference says (class N is judged against v0).
+    assert cc.report(old, old, sens=s, ref=ref)["verdicts"]["A2"] == "N"
+    # Without the reference, A2 is incomplete, not passed.
+    assert "no converged reference" in cc.report(old, conv, sens=s)["verdicts"]["A2"]
+
+
+def test_capped_reference_makes_a2_invalid(old, sens):
+    """A reference solve that reached its cap makes the A2 verdict invalid, not passed (F-0167)."""
+    i = 4
+    ref = _subset_run(old, CASE, [i])
+    ref[0][f"trace/{CASE}/cap_hits"][0] = 1
+    s = planted(sens, lambda a, m: a[f"sens/{CASE}/mask"].__setitem__(i, True))
+    rep = cc.report(old, planted(old, _set_keff(5e-5)), sens=s, ref=ref)
+    assert rep["verdicts"]["A2"].startswith("invalid") and rep["verdicts"]["B"] == "S"
+
+
+def _subset_run(run, case, rows):
+    """A copy of ``run`` holding only loadings ``rows`` of the result case ``case`` (a synthetic reference file)."""
+    a, m = run
+    P = m["cases"][case]["n_loadings"]
+    rows = np.asarray(rows)
+    out = {}
+    for k, v in a.items():
+        if k.startswith(f"{case}/") or k.startswith(f"aux/{case}/"):
+            out[k] = np.array(v[rows]) if np.ndim(v) and len(v) == P else np.array(v)
+        elif k.startswith(f"trace/{case}/"):
+            out[k] = np.array(v[..., rows]) if np.ndim(v) == 1 else np.array(v[:, rows])
+    out[f"aux/{case}/rows"] = rows
+    meta = copy.deepcopy(m)
+    meta["cases"] = {case: dict(meta["cases"][case], n_loadings=len(rows), rows=rows.tolist())}
+    return out, meta
+
+
+def test_check_command_end_to_end(tmp_path):
+    """``check`` runs every step in fresh processes (incl. the sensitive file) and writes the report; v0 vs v0 is N."""
+    env = dict(os.environ, PYTHONDONTWRITEBYTECODE="1")
+    p = subprocess.run([sys.executable, os.path.join(HERE, "class_check.py"), "check", "--old-export", V0,
+                        "--new-export", V0, "--work", str(tmp_path), "--sets", "regression", "--verdict-mode", "A2"],
+                       env=env, capture_output=True, text=True, timeout=600)
+    assert p.returncode == 0, p.stderr
+    assert (tmp_path / "sens.npz").exists() and (tmp_path / "class_check_report.md").exists()
+    import json
+    rep = json.loads((tmp_path / "class_check_report.json").read_text())
+    assert rep["verdicts"] == ALL5("N") and rep["headline"]["verdict"] == "N"
+    assert not os.path.exists(os.path.join(V0, "ssga", "__pycache__"))
 
 
 # --- V-13 (Decision 1) ------------------------------------------------------------------------------
@@ -321,7 +492,7 @@ def test_v13_planted_flux_miss_fails(bt):
 
 # --- other rows and conditions -------------------------------------------------------------------------
 
-def test_keff_rod_rule(old):
+def test_keff_rod_rule(old, sens):
     """keff_rod: a change above 20 pcm is allowed only when both versions are within search_tol of k_crit."""
     k = old[0][f"{CASE}/keff_rod"]
     kc, tol = 1.0, 5e-4
@@ -329,16 +500,17 @@ def test_keff_rod_rule(old):
     mirror = kc - np.sign(k[i, s] - kc) * (tol - 1e-6)      # still within tol, but more than 20 pcm away
     assert abs(mirror - k[i, s]) > cc.DK
     inside = planted(old, lambda a, m: a[f"{CASE}/keff_rod"].__setitem__((i, s), mirror))
-    assert cc.report(old, inside)["verdicts"] == {"A": "S", "B": "S", "C": "S"}
+    assert cc.report(old, inside, sens=sens)["verdicts"] == ALL5("S")
     outside = planted(old, lambda a, m: a[f"{CASE}/keff_rod"].__setitem__((i, s), kc + 2 * tol))
-    assert cc.report(old, outside)["verdicts"] == {"A": "outside", "B": "outside", "C": "outside"}
+    assert cc.report(old, outside, sens=sens)["verdicts"] == ALL5("outside")
 
 
 def test_cost_must_be_identical(old):
     """cost is compared exactly (7.4 v5): a 1e-12 change makes the candidate not admissible."""
     rep = cc.report(old, planted(old, lambda a, m: a[f"{CASE}/cost"].__setitem__(0, a[f"{CASE}/cost"][0] + 1e-12)))
     assert "counts or costs not identical" in rep["not_admissible_reasons"]
-    assert rep["verdicts"] == {"A": "outside", "B": "outside", "C": "outside"}
+    assert rep["verdicts"] == {m: v for m, v in ALL5("outside").items() if m != "A2"} | {
+        "A2": "outside (incomplete: sensitive loadings not determined (no sensitive file))"}
 
 
 def test_cap_hit_is_counted_and_fails_both_classes(bt, old):
@@ -360,19 +532,19 @@ def test_unconverged_search_fails_both_classes(old):
     assert "rod searches that did not converge where the replaced version's did" in rep["not_admissible_reasons"]
 
 
-def test_rank_flag_for_class_s(old):
+def test_rank_flag_for_class_s(old, sens):
     """A rank change within the class S limits is flagged for a class S candidate (tau < 0.99, overlap < 90%)."""
     cv = old[0][f"{CASE}/cv"]
     best = int(np.lexsort((old[0][f"{CASE}/cost"], old[0][f"{CASE}/shortfall"], cv))[0])
 
     def g(a, m):
         a[f"{CASE}/cv"][best] += 0.05                # within the cv limit (0.005 x pbpr + 0.06), drops the best loading
-    rep = cc.report(old, planted(old, g))
-    assert rep["verdicts"] == {"A": "S", "B": "S", "C": "S"}
+    rep = cc.report(old, planted(old, g), sens=sens)
+    assert rep["verdicts"] == ALL5("S")
     flagged = [r for r in rep["rank_agreement"] if r["flag"]]
     assert flagged and all(r["case"] == CASE for r in flagged)
     assert all(rep["rank_flags"][mode] for mode in cc.MODES)
-    assert cc.report(old, old)["rank_flags"] == {"A": [], "B": [], "C": []}
+    assert cc.report(old, old)["rank_flags"] == {m: [] for m in cc.MODES}
 
 
 def test_report_files_written(old, tmp_path):

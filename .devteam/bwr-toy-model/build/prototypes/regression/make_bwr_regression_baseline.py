@@ -49,6 +49,9 @@ Assumptions
       ``OPENBLAS_NUM_THREADS`` and ``MKL_NUM_THREADS`` to 1 before numpy is imported, so a baseline is
       made the way the timing rules of SPEC-TECH-001 11.1 run the model. The metadata records the
       variables and the thread count OpenBLAS reports.
+    * **No bytecode in the export (F-0184).** ``import_model`` sets ``sys.dont_write_bytecode`` before
+      it imports ``ssga``, and ``run_cli`` starts each child with ``PYTHONDONTWRITEBYTECODE=1``, so a
+      plain run leaves no ``__pycache__`` in ``--repo`` (an export holds only the commit's files).
     * ``--reverse-batch`` is for the noise-floor study (CALC-003) only: it evaluates every batch in
       reversed loading order and puts the outputs back in the forward order. A baseline is never made
       with it; the metadata records the order.
@@ -152,12 +155,17 @@ def import_model(repo):
     Raises:
         GeneratorError: if ``repo`` has no ``ssga`` package, or another ``ssga`` was already imported
             from a different place.
+
+    Side effect: sets ``sys.dont_write_bytecode`` to True for the rest of the process (F-0184).
     """
     repo = os.path.abspath(repo)
     if not os.path.isfile(os.path.join(repo, "ssga", "bwr_toy.py")):
         raise GeneratorError(f"{repo} has no ssga/bwr_toy.py")
     if repo not in sys.path:
         sys.path.insert(0, repo)
+    # Never write bytecode into the checkout or export being read (F-0184): an export must hold only
+    # the commit's files (COMMIT.txt). This holds for every later import in this process too.
+    sys.dont_write_bytecode = True
     bt = importlib.import_module("ssga.bwr_toy")
     where = os.path.dirname(os.path.dirname(os.path.abspath(bt.__file__)))
     if os.path.realpath(where) != os.path.realpath(repo):
@@ -312,6 +320,7 @@ def run_cli(repo, bt):
         GeneratorError: if a run exits with a non-zero status.
     """
     env = dict(os.environ)
+    env["PYTHONDONTWRITEBYTECODE"] = "1"     # the child must not write __pycache__ into the export (F-0184)
     env["PYTHONPATH"] = os.path.abspath(repo) + (os.pathsep + env["PYTHONPATH"] if env.get("PYTHONPATH") else "")
     out = {}
     for label, path in core_paths(bt).items():

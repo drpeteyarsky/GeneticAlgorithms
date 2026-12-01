@@ -1,0 +1,29 @@
+{
+ "export": "/home/user/ga/.devteam/bwr-toy-model/build/prototypes/solver/pl-c1a",
+ "seam_counted": true,
+ "wall_s": 1.4970300197601318,
+ "blas": {
+  "OMP_NUM_THREADS": "1",
+  "OPENBLAS_NUM_THREADS": "1",
+  "MKL_NUM_THREADS": "1",
+  "openblas_threads": 1
+ },
+ "caps": {
+  "adv_c560": {
+   "solves": 91,
+   "row_solves": 181,
+   "capped_row_solves": 0,
+   "capped_solves": 0,
+   "unobserved_solves": 0,
+   "max_row_iterations": 603
+  },
+  "adv_c764": {
+   "solves": 92,
+   "row_solves": 1179,
+   "capped_row_solves": 0,
+   "capped_solves": 0,
+   "unobserved_solves": 0,
+   "max_row_iterations": 1295
+  }
+ }
+}

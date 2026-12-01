@@ -3,10 +3,10 @@ id: QA-RERUN-CALC-011
 type: review
 author_role: qa-reviewer
 milestone: M3.3
-version: 1
+version: 2
 status: draft
 owner: team
-inputs: [CALC-011 (v1), SPEC-TECH-001 (v4, section 11), F-0157, build/prototypes/solver/, build/calcs/CALC-011-timing-calibration/]
+inputs: [CALC-011 (v1; v3 for the addendum), SPEC-TECH-001 (v4, section 11; v5.1 11.1 and 11.6.1 for the addendum), F-0157, D-0010 (notes section 3), build/prototypes/solver/, build/calcs/CALC-011-timing-calibration/ (calc011-raw.json, calc011-raw-s3.json), _runs/D-0009-qaWTQ/calc011-raw-qa-rerun.json]
 visible_to: [team-lead, architect, engineer, test-engineer, qa-reviewer, planner]
 ---
 
@@ -119,3 +119,72 @@ All C13 sections are present; inputs have sources and units; assumptions are sta
 
 ## Findings
 - **F-0177** (design-concern, major, to the Architect): A/A acceptance fails on the rerun, and A/A medians scatter between series far beyond 2 × RSE (7 of 28 series beyond 2 × RSE in both runs); the flag list changed. Bears on the F-0157 ruling and on CALC-011 v2's "pairs needed".
+
+---
+
+# Addendum (v2): re-execution of CALC-011 v3 from raw times (T-M3.3-23, extended; D-0010, window after WT-AA)
+Verdict on CALC-011 v3: pass with fixes
+
+Every number the Architect will set in v6 reproduces exactly from the stored raw times. That covers σ_b, σ_p, σ_c, the order and path effects, the case verdict, k, n_s and the session times, for both the v2 "pairs needed" section and the new S3 section. I also recomputed the key numbers with my own code, written from SPEC-TECH-001 v5.1 11.6.1 and not from the notebook's code, and they agree. The formulas in the notebook are those of 11.6.1. One point needs a fix before v6 relies on the verdict. The case (i) / (iii) split depends on how "the upper 90% bound" of σ_c is read, and the notebook does not state its reading. I raise this as **F-0190**.
+
+## What I ran
+- **Copy.** I copied `build/calcs/CALC-011-timing-calibration.ipynb` (v3) unchanged to `_runs/D-0010-qa011/CALC-011-rerun-v3.ipynb`. SHA-256 of the copy before the run: `4a20d5f7c329b1f2bdde685bcbe8c22436c723b0743093b1de1d4c5fc5c48495`. This is identical to the workspace file. After execution the copy's SHA-256 is `56b1b4d3…62c433` (new execution metadata only; see the comparison below).
+- **Raw files (read only), SHA-256 before and after my run, unchanged:**
+  - S1 `build/calcs/CALC-011-timing-calibration/calc011-raw.json`: `d698ff87…660ac`;
+  - S2 `_runs/D-0009-qaWTQ/calc011-raw-qa-rerun.json`: `6adeee14…dbbe53`;
+  - S3 `build/calcs/CALC-011-timing-calibration/calc011-raw-s3.json`: `80a17aad5e7d5fb72003b9d993b637b38708f68d8625e77daa74f25ea8f990e7`. The notebook's own check in S3 step 1 passed.
+
+  In raw-times mode the notebook writes nothing. Its `save()` returns early, and the S3 cell writes only in timing mode. So no mount trick was needed this time.
+- **Command.** From the workspace root: `CALC011_FROM_RAW=1 jupyter nbconvert --to notebook --execute --inplace --ExecutePreprocessor.timeout=-1 _runs/D-0010-qa011/CALC-011-rerun-v3.ipynb`, with a fresh kernel. `CALC011_S3_TIME` and `CALC011_SMOKE` were unset. It ran from 17:12:52 to 17:13:16 UTC (24 s), with no errors. Nothing was timed.
+- **Comparison.** I compared the text of every code-cell output in my executed copy with the recorded v3 notebook. All 71 cells have identical sources. **Every code-cell output is identical in text, in the v1, v2 and v3 sections alike (0 of 31 code cells differ).** The fixed seeds (0, 11, 12, 13, 14) make the bootstraps and permutations repeat exactly.
+- **Independent recomputation.** I wrote short scripts from 11.6.1 and the raw files only: the reference prefix, (1), (7), the v2 split, the OLS effects, the F tests, the permutation test with my own seed, and the (9) design search by brute force over k and n_s. They are kept in my run folder as `indep.py`, `design_chk.py` and `up.py`.
+
+## Do the v6 numbers repeat?
+
+| Item | Notebook v3 (recorded) | My clean-kernel rerun | My independent code |
+|---|---|---|---|
+| v2: pooled σ_b, S1 + S2 (N = 56) | 0.0351 (90%: 0.0227 to 0.0436) | identical | 0.0351 |
+| v2: σ_p, σ_c (S1 + S2) | 0.0238, 0.0257 | identical | 0.0238, 0.0257 |
+| v2: session per candidate, pooled point, option A / B / A with k ≥ 3 | 1915 / 1835 / 1957 s; 11.7: 3 × 81, 81 s | identical | 1915 / 1835 / 1957 s; 3 × 81 |
+| v2: S1 alone, S2 alone (option A) | 2120 s, 1407 s | identical | 2120 s, 1407 s |
+| v2: judged designs, pooled, option A | 240/P75 1 × 63; 560/P16 3 × 34; 560/P64 4 × 11; 560/P75 3 × 11; 560/P256 3 × 7; 764/P16 4 × 19; 764/P64 4 × 8; 764/P75 3 × 7; 764/P256 3 × 7; 560/P16/8 5 × 7; 764/P16/8 4 × 7 | identical | identical |
+| S3: series, children, BLAS threads, void | 40, 80, [1], none | identical | 40 series; 2 per configuration × cell; every pair of positions sums to 39 (mirror order holds) |
+| S3: order effect (R first − C first) | −0.0137, SE 0.0149 (0.92 SE), perm. p 0.237 | identical | −0.0137, SE 0.0149 |
+| S3: path effect (R from v0 − R from v0-aa) | −0.0289, SE 0.0149 (1.94 SE), perm. p 0.068 | identical | −0.0289, SE 0.0149 |
+| S3: interactions o×p, o×cfg, p×cfg | p 0.79, 0.67, **0.0005** | identical | identical (F 0.07, 0.60, 6.91) |
+| S3: path effect at 560 / P = 16 / 1 | −0.147 (SE 0.025) | identical | −0.1470 |
+| S3: configuration effect under alternation | perm. p 0.9488; F(4, 33) 0.18, p 0.945 | identical | perm. p 0.9485 (own seed); F p 0.9451 |
+| S3 alone: σ_b, σ_p, σ_c | 0.0389, 0.0417, 0 | identical | 0.0389, 0.0417, 0 |
+| Pooled S1–S3 (N = 96): b̂, σ_b, σ_p, σ_c | +0.0018, 0.0371, 0.0372, 0 | identical | identical |
+| Pooled σ_c, upper end of the 90% interval (p95 of 4000 cluster resamples, seed 11) | 0.0188; 2 × = 0.0377 | identical | 0.018846 (seed 11); 0.0188 and 0.0186 with seeds 101 and 202 |
+| Case verdict | (iii), by the final `else` branch | identical | identical **under the notebook's reading** (see F-0190) |
+| S3 step 5, k ≥ 3, case (iii) model (σ_p 0.0372, σ_c 0) | 240/P75 (g 0.10) 3 × 65; 11.7 PL 4 × 65, 86 s; 560/P16 5 × 34; 560/P64 5 × 13; 560/P75 4 × 9; 560/P256 3 × 7; 764/P16 4 × 21; 764/P64 4 × 9; 764/P75 3 × 9; 764/P256 3 × 9; 560/P16/8 5 × 8; 764/P16/8 4 × 7 | identical | identical, with the same 2 × SE to 0.01% |
+| Session per candidate, case (iii) model / σ_c = 0 model / σ_c upper | 2292 s / 2279 s / 4521 s (cap 2500 s) | identical | 2292 / 2279 / 4521 s (exact upper bound) |
+
+The conclusions text of v3 (items 1 to 8) matches these outputs. I checked every number in it against the outputs, including the 560 / P = 16 path halves (0.912 to 0.949 against 1.020 to 1.133). There is one exception: the pre-window load average of 0.00 at 16:48 UTC is not in any output or in the raw file (the recorded start value is 0.237). I cannot check it. It does not affect a result.
+
+## Are the formulas those of 11.6.1?
+- **(1) RSE** = 0.93 × (IQR / m) / √n: yes. `rse_formula` asserts it against the worker's own value for every series.
+- **(7) σ_b** = √max(0, Σ[(m_j − 1 − b̂)² − (RSE_j m_j)²] / (N − 1)): yes (`sigma_b_hat`). In v3 the pool is extended to S1 to S3, as (7)'s last sentence asks.
+- **(8) b̂ and its SE** √[(σ_b² + w̄²) / N], with w̄² the mean of (RSE_j m_j)², and the acceptance |b̂| ≤ 2 SE: yes (`bias_test`). The S3 bias line uses the S1 + S2 σ_b (0.0351), not the S1-to-S3 one. It is for information only, and is labelled so.
+- **(9) design:** SE(k, n_s) = √[(σ_b² + (0.93 q_r / √n_s)²) / k], 2 × SE < g strictly, and k > (2σ_b / g)². The search is exact: I matched it by brute force at every judged row. Three departures are stated in the notebook and ruled in D-0010:
+  - the time minimised includes the per-series overhead;
+  - k ≥ 3 at the threshold-judged configurations (F-0181);
+  - in case (iii) a term σ_c that does not average down, SE² = σ_c² + (σ_p² + w̄²) / k (D-0010 section 3, F-0180 option 2).
+
+  The pooled σ_b is used, not the per-class values, as the F-0181 ruling asks.
+- **(10) χ² check** s_k² > (σ_b² + w̄²) χ²_{k−1, 0.99} / (k − 1): yes (v2 Step 6).
+- **σ_p / σ_c split** (v2 Step 6): this is not an 11.6.1 formula. D-0010 uses it by name. I checked that its bias correction is right: for independent within-series errors, E[Σ_j (e_j − ē)²] = ((k − 1) / k) Σ_j w_j².
+
+## What the reproduction shows that v6 should know
+- **The verdict is (iii) only by the default branch, and it is fragile.** The configuration effect does not survive alternation (p = 0.95), and the pooled σ_c is 0 at its point value. Case (i) fails only on its second condition, 2 × 0.0377 against 0.035. Case (ii) fails because the path main effect is 1.94 SE, not 2. The case (iii) model therefore gives almost the v5.1 numbers: 2292 s against 2279 s. The Engineer has raised F-0187 on the case reading and the path effect. I did not have F-0186 or F-0187 among my inputs, so I have not reviewed them.
+- **The bound's reading decides the case (F-0190).** The notebook takes "the upper 90% bound" to be the 95th percentile of the cluster bootstrap, that is the upper end of a two-sided 90% interval. Read as a one-sided 90% upper bound, which is the 90th percentile, it is 0.0163, so 2 × = 0.0327 < 0.035, and **case (i) holds** (0.0323 to 0.0329 over three seeds). The p95 reading gives 0.0371 to 0.0377 over the same seeds. So each reading is stable under Monte Carlo error, and they disagree. Also, 53% of the bootstrap resamples give σ_c = 0 exactly, so the bound comes from a distribution piled up at zero.
+- **The σ_c-upper session time also depends on that reading.** It is 4521 s with p95 and 3551 s with p90, and both exceed the 2500 s cap. If v6 plans on an upper σ_c rather than the point value, the cap fails either way.
+- **Path × configuration (p = 0.0005) does not bias the verdict's test.** Each configuration's S3 mean averages both paths equally, so the interaction cancels there. It does raise the within-configuration σ_p (0.024 in S1 + S2 against 0.037 pooled), and through it every k above. This bears on F-0187.
+
+## Readability points (not raised as findings)
+- "How to reproduce" lists the seeds as 0, 11, 12 and 13. v3 also uses 14 (the Inputs table says so).
+- The v2 text and code still call any new timing-mode run of the v1 cells "sample S3". `SAMPLES["S3"] = RAW` in Step 1 would now clash with v3's S3 label in `POOL3` if someone ran the v1 cells in timing mode. This is harmless in raw-times mode, but it should be renamed.
+
+## Findings (addendum)
+- **F-0190** (spec-gap-technical, major, to the Team Lead): D-0010 section 3 does not say which "upper 90% bound" of σ_c it means. The notebook's reading (p95) gives case (iii). The one-sided reading (p90) gives case (i). The notebook should state its reading, and the Team Lead should confirm which one the rule meant.

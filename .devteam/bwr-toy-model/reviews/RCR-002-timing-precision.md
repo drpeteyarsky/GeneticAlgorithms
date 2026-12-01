@@ -3,10 +3,10 @@ id: RCR-002
 type: review
 author_role: qa-reviewer
 milestone: M3
-version: 1
+version: 2
 status: in-review
 owner: team
-inputs: [RCR-001, QA-RERUN-CALC-005, RES-LIT-002 (v3), CALC-005 (v2), CALC-011 (v1), SPEC-TECH-001 (v4, section 11), F-0101, F-0145, F-0146, F-0154, F-0156, F-0157]
+inputs: [RCR-001, QA-RERUN-CALC-005, RES-LIT-002 (v3), CALC-005 (v2), CALC-011 (v1), SPEC-TECH-001 (v4, section 11), F-0101, F-0145, F-0146, F-0154, F-0156, F-0157, "v2 addendum: SPEC-TECH-001 (v5.1, section 11), QA-RERUN-CALC-011, F-0161, F-0177, F-0179, F-0180, F-0181"]
 visible_to: [team-lead, architect, engineer, test-engineer, qa-reviewer, planner, researcher]
 ---
 
@@ -103,3 +103,48 @@ Every other text (dispatches, notebooks, reviews) cites that definition by secti
 ## 6. Proposed glossary entries
 - **Repeat spread:** how much a timed number moves between repeated runs, stated as a named statistic (for example IQR / median) computed in a notebook.
 - **Resolving power:** the smallest effect a timing measurement can tell apart from no effect: 2 × RSE for a median, δ for a band test.
+
+## 7. Addendum (version 2, dispatch D-0010, 2026-12-01): five findings since RCR-002
+Five more findings on the timing protocol have landed since version 1: F-0161, F-0177, F-0179, F-0180 and F-0181. The Team Lead did not order a new review. These findings are the planned output of the R10 calibration (CALC-011 v1, QA's WT-Q rerun, CALC-011 v2). For each finding I say whether one of the causes in section 2 covers it. Where none does, I name a new cause and give one process change. I did reading only, against SPEC-TECH-001 v5.1 section 11 and QA-RERUN-CALC-011. The verdict stays **pass with fixes**. I raise no new finding.
+
+**Terms used here.**
+- *Sampling unit:* the smallest thing that is repeated independently in a timing design. Under SPEC-TECH-001 v5.1 rule 2c it is one series, run in one fresh pair of worker processes.
+- *Error model:* the assumed sources of scatter in a judged number, with how each one shrinks as the design repeats things. For example, SPEC-TECH-001 11.6.1 (3) assumes that the within-series noise falls with more pairs and that the offset of each worker pair (σ_b) falls with more series.
+
+### 7.1 Mapping
+
+| Finding | What it is | Covered by an existing cause? | Process change |
+|---|---|---|---|
+| F-0161 | The F-0157 ruling names no gap for two judged thresholds: the 1.10 budget of 11.2, and 1.0 at P = 75 in 11.3 (b). | **Yes, cause B.** Process change B asks for the resolving power to be written next to the gap of every effect judged. Where a judged threshold has no gap, that step cannot be done, which shows the gap is missing. The Architect found it this way while writing v5. | Process change B, as it stands. |
+| F-0177 | A/A series medians scatter between series far more than one series' 2 × RSE allows (7 of 28 beyond 2 × RSE in both runs). Each fresh worker pair carries its own offset. | **No.** Cause B was about noise against the size of the effect. It took one series' 2 × RSE as the resolving power of a median, and process change B even names that formula. That formula assumes a single source of noise. Nobody tested it against independent repeats. | **New cause D, process change D** (7.2). |
+| F-0180 | Part of the A/A offset belongs to the configuration and repeats between sessions (σ_c about 0.026). So it may not average down over k series. No recorded series alternated spawn order or export path, so the data cannot say where it comes from. | **No, cause D again, one level up.** v5.1 fixed F-0177 with a new error model, a fresh offset per series. That model was also written before it was tested against repeats across sessions, and the calibration held two factors fixed that the judged design will vary. | **Process change D** (7.2). It covers this case because it requires the calibration to vary every factor the judged design varies. |
+| F-0179 | No rule sets the pair minimum (now k and n_s) for judged configurations that CALC-011 did not measure: CALC-004, the M3.6 item 2 series, and the M4 re-times. | **Yes, cause C.** Process change C says that a derived bound states the range of n, or the cases, where it holds. Stating that the CALC-011 calibration holds only for its 24 grid configurations and the A/A cases shows the gap at once. The Planner found it from that scope. | Process change C, with one clarification. When a precision value holds only for measured cases, the rule that owns it also says what an unmeasured case uses. The D-0010 ruling on F-0179 (nearest measured configuration, pooled σ_b, at least 3 series) is such a rule. |
+| F-0181 | The χ² check of 11.6.1 (10) needs k ≥ 3, but the least-time design rule of 11.6.1 (9) often gives k = 1 or 2. So the safeguard is off exactly where σ_b is set lowest. | **No.** Each rule was defined once, as cause C asks, and each is right on its own. The fault is in how they combine. No step checked the rule set as a whole for each judged configuration. | **New cause E, process change E** (7.2). |
+
+### 7.2 New causes and process changes
+
+**Cause D: the error model behind a precision formula was assumed, not tested against independent repeats.**
+**Explains:** F-0177 and F-0180.
+- v4 and v5 judged a median on 2 × RSE from within one series. That assumes that call-to-call noise is the only source of scatter. The A/A data show a second source, an offset per worker pair, which within-series RSE cannot see (F-0177).
+- v5.1 added that offset as σ_b, fresh for each series, so it averages down as 1/√k. CALC-011 v2 then found that about half of its variance repeats per configuration across sessions (F-0180). In every recorded series, R started first and ran from the same export path. So the calibration could not separate a configuration effect from a start-order or path effect.
+- In both cases a formula was written, and a design was sized from it, before anyone checked that the scatter of independent repeats matches the formula.
+
+**Process change D.** Test the error model before it judges. Before a precision formula judges anything, a notebook cell checks it against independent repeats of the unit it claims to average over. These are fresh worker pairs and, where the formula is meant to hold across sessions, separate sessions. The cell compares the observed scatter of the repeat estimates with the formula's standard error, using a named statistic. Examples are the standard deviation of (estimate − true value) / SE, which should be about 1, or the χ² check of SPEC-TECH-001 11.6.1 (10). The calibration varies every factor that the judged design will vary, such as spawn order and export path. Until the check passes, a reading made with the formula is reported as unresolved or as direction only.
+
+**Cause E: rules were checked one at a time, not as a set.**
+**Explains:** F-0181.
+- 11.6.1 (9) picks the least-time (k, n_s), and that pushes k down. 11.6.1 (10) runs only when k ≥ 3. Each rule is sound alone. Together they switch the safeguard off where it matters most, at the long-call configurations with the lowest σ_b.
+
+**Process change E.** Dry-run the whole rule set for each judged configuration. When a rule set includes a safeguard with a precondition (for example k ≥ 3), the dry run lists, for every judged configuration, the design that the rules choose and whether each safeguard runs. The safeguard's precondition is then written into the design rule as a constraint. Otherwise the rule says plainly where the safeguard does not run, and the Team Lead accepts that. This widens RCR-001 item 3 (dry-run every threshold), which process change B already widened to resolving power.
+
+### 7.3 One correction to process change B
+Process change B (section 2) says: "For a median that is 2 × RSE, and for a band test it is δ." That sentence restates a formula, which process change C forbids, and F-0177 has made it wrong. It now reads: **resolving power as defined in SPEC-TECH-001 11.6.1 (5)**. At v5.1 that is 2 × SE for the judged series design. The glossary entry in section 6 should be read the same way.
+
+### 7.4 Note on what worked
+F-0177, F-0180 and F-0181 were all found from recorded calibration data before any candidate was judged. That is RCR-001 item 7 ("measure, then specify") and the R10 calibration doing their job. Causes D and E explain why the v5 and v5.1 designs needed a calibration run to expose these problems. Process changes D and E aim to catch the same kind of problem when the rule is written.
+
+One related item from the same dispatch: I reopened F-0164 in D-0010. Part of the reason is that SPEC-TECH-001 v5.1 11.4 paraphrases RES-LIT-002 v3's precision wording, and that wording changed in v4. That is a cause C case: a paraphrase drifted when its source changed.
+
+### 7.5 Proposed glossary entries
+- **Sampling unit:** the smallest part of a timing design that is repeated independently. Its scatter sets how precise the judged number is. Here it is one series in a fresh pair of worker processes.
+- **Error model:** the stated sources of scatter in a measured number, and how each one shrinks as the design repeats things. It is checked against independent repeats before it judges anything (process change D).

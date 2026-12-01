@@ -1,0 +1,125 @@
+{
+ "export": "/home/user/ga/.devteam/bwr-toy-model/build/prototypes/solver/cheb-v0",
+ "seam_counted": true,
+ "wall_s": 58.4740309715271,
+ "blas": {
+  "OMP_NUM_THREADS": "1",
+  "OPENBLAS_NUM_THREADS": "1",
+  "MKL_NUM_THREADS": "1",
+  "openblas_threads": 1
+ },
+ "caps": {
+  "c240_base": {
+   "solves": 145,
+   "row_solves": 0,
+   "capped_row_solves": 0,
+   "capped_solves": 0,
+   "unobserved_solves": 145,
+   "max_row_iterations": 0
+  },
+  "c560_base": {
+   "solves": 154,
+   "row_solves": 0,
+   "capped_row_solves": 0,
+   "capped_solves": 0,
+   "unobserved_solves": 154,
+   "max_row_iterations": 0
+  },
+  "c764_base": {
+   "solves": 156,
+   "row_solves": 0,
+   "capped_row_solves": 0,
+   "capped_solves": 0,
+   "unobserved_solves": 156,
+   "max_row_iterations": 0
+  },
+  "c240_mode_sequence": {
+   "solves": 148,
+   "row_solves": 0,
+   "capped_row_solves": 0,
+   "capped_solves": 0,
+   "unobserved_solves": 148,
+   "max_row_iterations": 0
+  },
+  "c240_rank_power": {
+   "solves": 81,
+   "row_solves": 0,
+   "capped_row_solves": 0,
+   "capped_solves": 0,
+   "unobserved_solves": 81,
+   "max_row_iterations": 0
+  },
+  "c240_rank_kinf": {
+   "solves": 72,
+   "row_solves": 0,
+   "capped_row_solves": 0,
+   "capped_solves": 0,
+   "unobserved_solves": 72,
+   "max_row_iterations": 0
+  },
+  "c240_rods_off": {
+   "solves": 70,
+   "row_solves": 0,
+   "capped_row_solves": 0,
+   "capped_solves": 0,
+   "unobserved_solves": 70,
+   "max_row_iterations": 0
+  },
+  "c240_pc_off": {
+   "solves": 108,
+   "row_solves": 0,
+   "capped_row_solves": 0,
+   "capped_solves": 0,
+   "unobserved_solves": 108,
+   "max_row_iterations": 0
+  },
+  "c240_fresh_given": {
+   "solves": 120,
+   "row_solves": 0,
+   "capped_row_solves": 0,
+   "capped_solves": 0,
+   "unobserved_solves": 120,
+   "max_row_iterations": 0
+  },
+  "problem_BWR-cost": {
+   "solves": 145,
+   "row_solves": 0,
+   "capped_row_solves": 0,
+   "capped_solves": 0,
+   "unobserved_solves": 145,
+   "max_row_iterations": 0
+  },
+  "problem_BWR-margin": {
+   "solves": 145,
+   "row_solves": 0,
+   "capped_row_solves": 0,
+   "capped_solves": 0,
+   "unobserved_solves": 145,
+   "max_row_iterations": 0
+  },
+  "adv_c240": {
+   "solves": 156,
+   "row_solves": 0,
+   "capped_row_solves": 0,
+   "capped_solves": 0,
+   "unobserved_solves": 156,
+   "max_row_iterations": 0
+  },
+  "adv_c560": {
+   "solves": 176,
+   "row_solves": 0,
+   "capped_row_solves": 0,
+   "capped_solves": 0,
+   "unobserved_solves": 176,
+   "max_row_iterations": 0
+  },
+  "adv_c764": {
+   "solves": 176,
+   "row_solves": 0,
+   "capped_row_solves": 0,
+   "capped_solves": 0,
+   "unobserved_solves": 176,
+   "max_row_iterations": 0
+  }
+ }
+}

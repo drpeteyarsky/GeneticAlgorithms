@@ -2,8 +2,9 @@
 
 Frontmatter (C0)
     id: TEST-M3.1-GEN-F0155 · type: test-plan (test code) · author_role: test-engineer · milestone: M3
-    version: 1 · status: in-review · owner: team
-    inputs: [findings/F-0155.md, SPEC-TECH-001 v5 (7.3, 7.6), make_bwr_regression_baseline.py, B0, v0 export]
+    version: 2 · status: in-review · owner: team
+    change note (v2, D-0010): test 5 for F-0184.
+    inputs: [findings/F-0155.md, findings/F-0184.md, SPEC-TECH-001 v5 (7.3, 7.6), make_bwr_regression_baseline.py, B0, v0 export]
     visible_to: [team-lead, test-engineer, engineer, architect, qa-reviewer]
 
 What it checks (each test traces to F-0155 "How to check the fix" and SPEC-TECH-001 v5)
@@ -15,6 +16,8 @@ What it checks (each test traces to F-0155 "How to check the fix" and SPEC-TECH-
        refuses the workspace repository's own commit for that export.
     4. (slow, about 3 s) The generator run on the v0 export gives every array byte-equal to the
        stored B0, the same command-line text, and metadata equal to B0's except the date.
+    5. (slow, about 3 s; F-0184) A plain run on a copy of the export, with no
+       ``PYTHONDONTWRITEBYTECODE`` and no ``-B``, leaves no ``__pycache__`` anywhere in the copy.
 
 How to run
     From ``build/prototypes/regression/``: ``PYTHONDONTWRITEBYTECODE=1 python3 -m pytest -q
@@ -189,3 +192,25 @@ def test_b0_regenerates_byte_equal(tmp_path):
         jb = json.load(f)
     differ = sorted(k for k in set(ja) | set(jb) if ja.get(k) != jb.get(k))
     assert differ == ["date_utc"], differ
+
+
+# --- 5. No bytecode in the export (F-0184, slow) ------------------------------------------------
+
+def test_plain_run_writes_no_pycache_into_the_export(tmp_path):
+    """F-0184: a plain run (caller without PYTHONDONTWRITEBYTECODE or -B) leaves the export as it was.
+
+    The generator runs on a copy of the v0 export's ``ssga`` package and ``COMMIT.txt``, with the
+    command-line cases on, so both the generator's own import and the CLI children are covered.
+    """
+    export = tmp_path / "export"
+    shutil.copytree(os.path.join(V0, "ssga"), export / "ssga",
+                    ignore=shutil.ignore_patterns("__pycache__", "*.pyc"))
+    shutil.copy2(os.path.join(V0, "COMMIT.txt"), export / "COMMIT.txt")
+    before = sorted(str(p.relative_to(export)) for p in export.rglob("*"))
+    env = {k: v for k, v in os.environ.items() if k not in ("PYTHONDONTWRITEBYTECODE", "PYTHONPYCACHEPREFIX")}
+    p = subprocess.run([sys.executable, os.path.join(HERE, "make_bwr_regression_baseline.py"),
+                        "--repo", str(export), "--out", str(tmp_path / "out")],
+                       env=env, capture_output=True, text=True)
+    assert p.returncode == 0, p.stderr
+    assert list(export.rglob("__pycache__")) == [] and list(export.rglob("*.pyc")) == []
+    assert sorted(str(p.relative_to(export)) for p in export.rglob("*")) == before

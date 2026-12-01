@@ -3,10 +3,14 @@
 
 Frontmatter (C0)
     id: TOOL-CLASS-CHECK · type: component (test tool) · author_role: test-engineer · milestone: M3
-    version: 1 · status: in-review · owner: team
-    inputs: [SPEC-TECH-001 v5 (2.4, 6.4 V-13, 6.6, 7.1, 7.4, 7.5, 7.7), SPEC-BEH-001 v4 (B-8.2, B-10.4),
-             PLAN-TASKS-001 v4 (T-M3.3-8), CALC-008 v1, F-0142, F-0143, F-0152, F-0153, D-0009]
+    version: 2 · status: in-review · owner: team
+    inputs: [SPEC-TECH-001 v5.1 (2.4, 6.4 V-13, 6.6, 7.1, 7.4, 7.5, 7.7), SPEC-BEH-001 v4 (B-8.2, B-10.4),
+             PLAN-TASKS-001 v4 (T-M3.3-8), CALC-008 v2, F-0142, F-0143, F-0152, F-0153, F-0167, F-0168,
+             F-0175, D-0009, D-0010 (revised Decision 3)]
     visible_to: [team-lead, architect, test-engineer, engineer, qa-reviewer]
+    change note (v2, D-0010): modes A2 and C2 of the revised Decision 3, the sensitive-loading rule
+        (``sensitive`` command, converged reference, ``--reference``), uniform-shift runs
+        (``--shift``), loading subsets (``--rows-from``), and per-loading "outside" lists.
 
 What it does
     Given the saved outputs of a candidate solve method and of the model version it would replace,
@@ -23,6 +27,18 @@ What it does
         - **B**: strict 0.5% on every output as produced;
         - **C**: only the ARO and Haling powers (``rpf_boc``, ``p_haling``) are judged among the
           powers; the rodded outputs are reported, not judged.
+      and under the two revised options of D-0010 (F-0175):
+        - **A2** (revised A): where a loading's step pattern differs, **every** output of that
+          loading (ARO ``keff``, ``L_efpd``, ``shortfall``, ``R``, ``sdm`` and the rest, not only the
+          rodded outputs) is taken from the fixed-rod rerun (all 15 searches fixed, as in A). On
+          **sensitive loadings** (defined below) the candidate is judged against a **converged
+          reference** instead of the replaced version, with the same 20 pcm / 0.5% limits; where
+          the candidate's step pattern differs from the reference's, the candidate is judged at the
+          reference's rod positions. How far the replaced version itself is from the reference is
+          reported;
+        - **C2** (revised C): judged outputs as in C (rodded outputs reported, not judged), with
+          A2's fixed positions for every output of a loading whose step pattern differs, and no
+          special rule for sensitive loadings.
       ``keff_rod`` and ``rod_x`` keep their 7.5 rows in every mode. ``--verdict-mode`` names the
       option whose verdict is the headline; by default none is chosen;
     * the cycle-length limit of 7.5 (F-0152): ``L_efpd`` and ``shortfall`` are judged per loading
@@ -56,18 +72,41 @@ Terms
     * **Device check** (mode A): the replaced version rerun at its own rod positions, compared with
       its as-produced outputs. It measures how much the rerun device itself moves the rodded outputs
       (it replaces each search by one solve at the final rod positions, with a different warm start).
+    * **Smooth gain**: the change of an output per pcm of a uniform k-eff shift added to every solve
+      of the replaced version, on a loading whose step pattern that shift does not change.
+    * **Sensitive loading** (mode A2; my proposed definition, D-0010): a loading of the replaced
+      version whose smooth gain, measured with a shift of +/-0.01 pcm (``SENS_DELTA``) on every
+      solve, exceeds 2 class S limits per pcm (``SENS_U``) in its rodded bundle power (1% of the
+      bundle's value per pcm) or in its hot ARO k-eff (40 pcm per pcm). Such a loading uses up a
+      primary limit with a uniform per-solve difference of 0.5 pcm and no step flip. A loading
+      whose step pattern flips under both signs counts as sensitive (gain not measurable).
+    * **Converged reference** (mode A2): the replaced version's evaluation of the sensitive loadings
+      (as one batch per case) with every solve replaced by plain power iteration at tol 1e-12 and a
+      cap of 1,000,000 iterations (6.4 V-13, F-0167). A reference that reaches its cap makes the A2
+      verdict invalid, not passed.
 
 Commands
     ``collect``  evaluate the cases of one export and save outputs, search traces and box limits::
 
         python class_check.py collect --export DIR --out FILE.npz [--sets regression adversarial rank300]
                                       [--threads N] [--reverse] [--fix-from OLD.npz] [--cases NAME ...]
+                                      [--rows-from SENS_OR_REF.npz] [--reference] [--shift DK]
+
+        ``--rows-from`` evaluates only the listed loadings of each case (the sensitive loadings of a
+        ``sensitive`` file, or the rows of a reference file), as one batch per case. ``--reference``
+        replaces every solve by the converged reference solve. ``--shift`` adds DK to the k-eff of
+        every solve (test and sensitivity runs only).
+
+    ``sensitive``  find the sensitive loadings of the replaced version (two shifted runs)::
+
+        python class_check.py sensitive --export OLD_DIR --old OLD.npz --out SENS.npz [--sets ...]
 
     ``compare``  judge saved outputs and write ``class_check_report.json`` and ``.md``::
 
         python class_check.py compare --old OLD.npz --new NEW.npz --report-dir DIR [--new-fixed F]
                [--old-fixed F] [--float32] [--new-threads4 F] [--new-reversed F] [--v13 V13.json]
-               [--verdict-mode A|B|C]
+               [--sens SENS.npz] [--ref REF.npz] [--new-fixed-ref F] [--old-fixed-ref F]
+               [--verdict-mode A|B|C|A2|C2]
 
     ``v13``      the optional V-13 check of one export on the adversarial set::
 
@@ -76,7 +115,7 @@ Commands
     ``check``    all of the above in fresh processes, one export per process::
 
         python class_check.py check --old-export DIR --new-export DIR --work DIR [--float32] [--v13]
-               [--sets ...] [--verdict-mode A|B|C]
+               [--sets ...] [--verdict-mode A|B|C|A2|C2]
 
     An export is a folder with ``ssga/bwr_toy.py`` (a ``git archive`` export of main, or one with the
     solver seam applied). Two exports both define ``ssga``, so each is evaluated in its own process.
@@ -165,7 +204,13 @@ RODDED_KEYS = ("rpf_states", "rpf_max", "pbpr", "violations", "cv", "E_states", 
 DIAG_KEYS = ("n_solve_unconverged", "search_converged")
 EXCLUDED_KEYS = ("model_version",)
 SCALAR_KEYS = ("n_lim",)
-MODES = ("A", "B", "C")
+MODES = ("A", "B", "C", "A2", "C2")
+#: Modes that judge the rodded outputs as reported, not judged (option C and revised C).
+C_LIKE = ("C", "C2")
+#: Sensitive-loading rule (mode A2, D-0010): shift used to measure the smooth gain (0.01 pcm) and the
+#: threshold in class S limits per pcm (2 = 1% rodded power or 40 pcm ARO k-eff per pcm).
+SENS_DELTA = 1.0e-7
+SENS_U = 2.0
 
 #: Regression cases of SPEC-TECH-001 7.1 (same seeds and order as the B0 generator).
 CORES = (("c240", "bwr_toy_data.json", 1240, 20, 2240, 3240),
@@ -180,6 +225,8 @@ PROBLEM_ALIAS = {"BWR-cost": {"c": "shortfall", "s": "cost", "cv": "cv"},
 
 #: V-13 thresholds (SPEC-TECH-001 6.4) and settings.
 V13_DK, V13_DPHI, GA_TOL, REF_TOL = 1e-6, 1e-4, 1e-6, 1e-12
+#: Iteration cap of every plain tol 1e-12 reference solve (F-0167, ruled in D-0010).
+REF_CAP = 1_000_000
 
 
 class ClassCheckError(RuntimeError):
@@ -390,6 +437,10 @@ class Tracer:
         n_rows: number of loadings in the evaluation (P).
         fixed: optional dict with arrays ``f`` (C, P, n_pos), ``x`` (C, P) and ``act`` (C, P) of the
             replaced version: each search is replaced by one solve at those rod positions (mode A).
+        shift: k-eff change added to the result of every solve (0 = none). Used for the smooth-gain
+            runs of the sensitive-loading rule and for planted candidates in tests.
+        reference: if True, every solve is the converged reference solve (plain power iteration,
+            tol ``REF_TOL``, cap ``REF_CAP``) whatever the caller asks for (mode A2).
 
     Attributes after the evaluation:
         calls: list of dicts per ``critical_search`` call: x, keff, f, steps, act, conv (arrays).
@@ -398,14 +449,17 @@ class Tracer:
         max_iterations: largest iteration count seen in one solve (None if not observable).
     """
 
-    def __init__(self, bt, m, n_rows, fixed=None):
+    def __init__(self, bt, m, n_rows, fixed=None, shift=0.0, reference=False):
         """See the class docstring."""
         self.bt, self.m, self.P, self.fixed = bt, m, n_rows, fixed
+        self.shift, self.reference = float(shift), bool(reference)
         self.has_seam = callable(getattr(type(m), "_solve", None))
         self.calls = []
-        self.cap_hits = None if self.has_seam else np.zeros(n_rows, int)
+        # The reference solve is always the counted plain power_iteration, so its caps are observable.
+        observable = not self.has_seam or self.reference
+        self.cap_hits = np.zeros(n_rows, int) if observable else None
         self.cap_unattributed = 0
-        self.max_iterations = None if self.has_seam else 0
+        self.max_iterations = 0 if observable else None
         self._steps = None
         self._orig_pi = None
 
@@ -449,9 +503,15 @@ class Tracer:
     def _pi_wrap(self, Ainv, kinf, phi0=None, tol=1e-7, max_iter=5000, beta=None):
         """Counting wrapper of v0's ``power_iteration`` (same arithmetic; see CountingArray)."""
         rows = self._note_rows(sys._getframe(1), np.atleast_2d(kinf).shape[0])
+        if self.reference:           # the converged reference solve, whatever the caller asked for
+            tol, max_iter, beta = REF_TOL, REF_CAP, None
+        k, phi = self._counted(self._orig_pi, Ainv, kinf, phi0, tol, max_iter, beta, rows)
+        return (k + self.shift if self.shift else k), phi
+
+    def _counted(self, pi, Ainv, kinf, phi0, tol, max_iter, beta, rows):
+        """Call ``pi`` on a counting view of ``Ainv`` and record the iterations and any cap hit."""
         CountingArray.count = 0
-        k, phi = self._orig_pi(np.asarray(Ainv).view(CountingArray), kinf, phi0=phi0, tol=tol,
-                               max_iter=max_iter, beta=beta)
+        k, phi = pi(np.asarray(Ainv).view(CountingArray), kinf, phi0=phi0, tol=tol, max_iter=max_iter, beta=beta)
         iters = CountingArray.count - 1
         self.max_iterations = max(self.max_iterations, iters)
         if iters >= max_iter:        # the loop ran out (a break at exactly the cap is counted too)
@@ -462,9 +522,18 @@ class Tracer:
         return k, phi
 
     def _solve_wrap(self, which, kin, phi0=None, tol=1e-6):
-        """Wrapper of the seam ``_solve`` (step pattern only; cap hits come from the result key)."""
-        self._note_rows(sys._getframe(1), np.atleast_2d(kin).shape[0])
-        return self._orig_solve(which, kin, phi0=phi0, tol=tol)
+        """Wrapper of the seam ``_solve`` (step pattern only; cap hits come from the result key).
+
+        With ``reference``, the seam is bypassed: the module's plain ``power_iteration`` solves with
+        the model's ``Ainv_hot`` or ``Ainv_cold`` (counted, so cap hits are observable).
+        """
+        rows = self._note_rows(sys._getframe(1), np.atleast_2d(kin).shape[0])
+        if self.reference:
+            Ainv = self.m.Ainv_hot if which == "hot" else self.m.Ainv_cold
+            k, phi = self._counted(self.bt.power_iteration, Ainv, kin, phi0, REF_TOL, REF_CAP, None, rows)
+        else:
+            k, phi = self._orig_solve(which, kin, phi0=phi0, tol=tol)
+        return (k + self.shift if self.shift else k), phi
 
     def _hot_solve(self, kin, phi0):
         """One GA-setting hot solve exactly as ``critical_search`` calls it (seam or v0)."""
@@ -614,14 +683,36 @@ def _reverse_rows(r):
     return out
 
 
-def evaluate_case(bt, case, reverse=False, fixed=None):
+def subset_case(case, rows):
+    """Return a copy of a "result" case that holds only the loadings ``rows`` (in that order).
+
+    Raises:
+        ClassCheckError: for a case that is not a "result" case.
+    """
+    if case["kind"] != "result":
+        raise ClassCheckError(f"case {case['name']}: only result cases can be subset")
+    rows = np.asarray(rows, int)
+    out = dict(case)
+    if "pat" in case:
+        out["pat"] = np.asarray(case["pat"])[rows]
+    else:
+        out["loading"] = tuple(np.asarray(a)[rows] for a in case["loading"])
+    if "labels" in case:
+        out["labels"] = np.asarray(case["labels"])[rows]
+    out["rows"] = rows
+    return out
+
+
+def evaluate_case(bt, case, reverse=False, fixed=None, shift=0.0, reference=False):
     """Evaluate one case and return ``(outputs dict, trace dict or None, info dict)``.
 
     Args:
         bt: the model module.
-        case: one dict from ``build_cases``.
+        case: one dict from ``build_cases`` (or ``subset_case``).
         reverse: evaluate the batch in reversed loading order and return outputs in forward order.
-        fixed: for "result" cases, the replaced version's trace (mode A device); rows in forward order.
+        fixed: for "result" cases, the trace whose rod positions every search is fixed to (modes A,
+            A2, C2); rows in forward order, one column per loading of ``case``.
+        shift, reference: see ``Tracer`` ("result" cases only).
 
     Returns:
         outputs: {key: ndarray} (``None`` keys left out; listed in info["none_keys"]);
@@ -659,7 +750,7 @@ def evaluate_case(bt, case, reverse=False, fixed=None):
     fx = None
     if fixed is not None:
         fx = {k: (np.asarray(fixed[k])[:, ::-1] if reverse else np.asarray(fixed[k])) for k in ("f", "x", "act")}
-    with Tracer(bt, m, P, fixed=fx) as tr:
+    with Tracer(bt, m, P, fixed=fx, shift=shift, reference=reference) as tr:
         r = call()
     tra = tr.trace_arrays(m.n_pos)
     if reverse:
@@ -673,7 +764,9 @@ def evaluate_case(bt, case, reverse=False, fixed=None):
             none_keys.append(k)
             continue
         out[k] = np.asarray(v)
-    if "n_solve_unconverged" in out:
+    if reference:
+        cap_hits, cap_source = (tr.cap_hits[::-1] if reverse else tr.cap_hits), "counted (reference solves)"
+    elif "n_solve_unconverged" in out:
         cap_hits, cap_source = np.asarray(out["n_solve_unconverged"]).astype(int), "result key n_solve_unconverged"
     elif tr.cap_hits is not None:
         cap_hits, cap_source = (tr.cap_hits[::-1] if reverse else tr.cap_hits), "counted (power_iteration products)"
@@ -686,12 +779,72 @@ def evaluate_case(bt, case, reverse=False, fixed=None):
                 ctl={k: m.ctl[k] for k in ("mode", "rank_by", "enabled", "pc", "k_crit", "search_tol_dk",
                                             "ceiling_width", "max_iter")},
                 n_groups=int(m.n_groups), cap_source=cap_source, cap_unattributed=int(tr.cap_unattributed),
-                max_iterations=tr.max_iterations, n_search_calls=len(tr.calls), has_seam=tr.has_seam)
+                max_iterations=tr.max_iterations, n_search_calls=len(tr.calls), has_seam=tr.has_seam,
+                shift=float(shift), reference=bool(reference),
+                rows=np.asarray(case["rows"]).tolist() if case.get("rows") is not None else None)
     return out, trace, info
 
 
+def case_rows(arrays, case):
+    """Return the loading indices a saved file holds for ``case`` (``aux/<case>/rows``), or None if all."""
+    r = arrays.get(f"aux/{case}/rows")
+    return None if r is None else np.asarray(r, int)
+
+
+def rows_from_file(path):
+    """Return {case: loading indices} from a ``sensitive`` file (its masks) or a subset ``collect`` file.
+
+    Cases with no listed loading are left out.
+
+    Raises:
+        ClassCheckError: if the file has neither masks nor row lists.
+    """
+    arrays, _ = load_run(path)
+    out = {}
+    for k, v in arrays.items():
+        parts = k.split("/")
+        if len(parts) == 3 and parts[0] == "sens" and parts[2] == "mask" and np.any(v):
+            sub = arrays.get(f"sens/{parts[1]}/rows")       # masks of a subset run refer to these loadings
+            out[parts[1]] = np.flatnonzero(v) if sub is None else np.asarray(sub, int)[np.flatnonzero(v)]
+        elif len(parts) == 3 and parts[0] == "aux" and parts[2] == "rows" and np.size(v):
+            out[parts[1]] = np.asarray(v, int)
+    if not out and not any(k.startswith(("sens/", "aux/")) for k in arrays):
+        raise ClassCheckError(f"{path} lists no loadings (neither sens/<case>/mask nor aux/<case>/rows)")
+    return out
+
+
+def _fixed_for(fixed_arrays, name, rows, P, source):
+    """Return the fixed-rod trace (f, x, act) of case ``name`` for the evaluated loadings.
+
+    Args:
+        fixed_arrays: arrays of the file whose rod positions are used.
+        name: case name.
+        rows: evaluated loading indices, or None for the whole case of ``P`` loadings.
+        P: number of loadings of the evaluated batch.
+        source: path of the file (for messages).
+
+    Raises:
+        ClassCheckError: if the file has no trace for the case or lacks some evaluated loading.
+    """
+    if f"trace/{name}/f" not in fixed_arrays:
+        raise ClassCheckError(f"{source} has no trace for case {name}")
+    fx = {k: np.asarray(fixed_arrays[f"trace/{name}/{k}"]) for k in ("f", "x", "act")}
+    have = case_rows(fixed_arrays, name)
+    want = np.arange(P) if rows is None else np.asarray(rows, int)
+    if have is None:
+        if fx["x"].shape[1] <= want.max(initial=-1):
+            raise ClassCheckError(f"{source}: case {name} has fewer loadings than evaluated")
+        pos = want
+    else:
+        where = {int(r): i for i, r in enumerate(have)}
+        if rows is None or any(int(r) not in where for r in want):
+            raise ClassCheckError(f"{source}: case {name} does not hold every evaluated loading")
+        pos = np.array([where[int(r)] for r in want], int)
+    return {k: v[:, pos] for k, v in fx.items()}
+
+
 def collect(bt, export, sets=("regression", "adversarial"), reverse=False, fixed_from=None, only=None,
-            adversarial=ADVERSARIAL_DEFAULT):
+            adversarial=ADVERSARIAL_DEFAULT, rows_from=None, shift=0.0, reference=False, result_only=False):
     """Evaluate every case of ``sets`` and return ``(arrays, meta)`` ready to save.
 
     Args:
@@ -699,28 +852,49 @@ def collect(bt, export, sets=("regression", "adversarial"), reverse=False, fixed
         export: the export folder (for the metadata).
         sets, only, adversarial: see ``build_cases``.
         reverse: evaluate every batch in reversed loading order.
-        fixed_from: optional path of the replaced version's ``collect`` file: run every "result"
-            case at its rod positions (mode A device). Only "result" cases are evaluated then.
+        fixed_from: optional path (or ``(arrays, meta)``) of a ``collect`` file: run every "result"
+            case at its rod positions (modes A, A2, C2 device). Only "result" cases are evaluated then.
+        rows_from: optional path of a ``sensitive`` or subset ``collect`` file, or a dict {case: rows}:
+            evaluate only those loadings of each listed case, as one batch per case; other cases
+            are skipped. Only "result" cases are evaluated then. The rows are saved as
+            ``aux/<case>/rows``.
+        shift: k-eff change added to every solve (``Tracer``).
+        reference: every solve is the converged reference solve (``Tracer``).
+        result_only: evaluate only the "result" cases.
 
     Returns:
         arrays: {"<case>/<key>", "trace/<case>/<name>", "aux/<case>/<name>", "inputs/<case>/<name>"};
         meta: dict (stored as ``meta/json``).
     """
-    fixed_arrays, fixed_meta = None, None
+    fixed_arrays, fixed_meta, fixed_src = None, None, None
     if fixed_from is not None:
-        fixed_arrays, fixed_meta = load_run(fixed_from)
+        if isinstance(fixed_from, (tuple, list)):
+            fixed_arrays, fixed_meta = fixed_from
+            fixed_src = fixed_meta.get("path", "<in memory>")
+        else:
+            fixed_arrays, fixed_meta = load_run(fixed_from)
+            fixed_src = os.path.abspath(fixed_from)
+    rows_map = None
+    if rows_from is not None:
+        rows_map = rows_from_file(rows_from) if isinstance(rows_from, str) else \
+            {k: np.asarray(v, int) for k, v in rows_from.items() if np.size(v)}
     cases = build_cases(bt, sets, adversarial, only)
     arrays, infos = {}, {}
     for case in cases:
         name = case["name"]
+        if (fixed_arrays is not None or rows_map is not None or result_only) and case["kind"] != "result":
+            continue
+        if rows_map is not None:
+            if name not in rows_map:
+                continue
+            case = subset_case(case, rows_map[name])
+        P = len(case["pat"]) if "pat" in case else len(case["loading"][0]) if case["kind"] == "result" else None
         fx = None
         if fixed_arrays is not None:
-            if case["kind"] != "result":
-                continue
-            if f"trace/{name}/f" not in fixed_arrays:
-                raise ClassCheckError(f"{fixed_from} has no trace for case {name}")
-            fx = {k: fixed_arrays[f"trace/{name}/{k}"] for k in ("f", "x", "act")}
-        out, trace, info = evaluate_case(bt, case, reverse=reverse, fixed=fx)
+            fx = _fixed_for(fixed_arrays, name, case.get("rows"), P, fixed_src)
+        out, trace, info = evaluate_case(bt, case, reverse=reverse, fixed=fx, shift=shift, reference=reference)
+        if case.get("rows") is not None:
+            arrays[f"aux/{name}/rows"] = np.asarray(case["rows"], int)
         for k, v in out.items():
             arrays[f"{name}/{k}"] = v
         if trace is not None:
@@ -747,9 +921,11 @@ def collect(bt, export, sets=("regression", "adversarial"), reverse=False, fixed
                 model_version=getattr(bt, "MODEL_VERSION", None), has_seam=callable(getattr(bt.ToyBWR, "_solve", None)),
                 python=platform.python_version(), numpy=np.__version__, platform=platform.platform(),
                 blas=blas_info(), batch_order="reversed" if reverse else "forward", sets=list(sets),
-                fixed_from=None if fixed_from is None else dict(path=os.path.abspath(fixed_from),
+                fixed_from=None if fixed_from is None else dict(path=fixed_src,
                                                                  export=fixed_meta.get("export"),
                                                                  date_utc=fixed_meta.get("date_utc")),
+                shift=float(shift), reference=bool(reference),
+                reference_settings=dict(tol=REF_TOL, cap=REF_CAP, method="plain power iteration") if reference else None,
                 cases=infos, problem_alias_equal=alias)
     return arrays, meta
 
@@ -774,7 +950,137 @@ def load_run(path):
     if "meta/json" not in arrays:
         raise ClassCheckError(f"{path} is not a class_check collect file (no meta/json)")
     meta = json.loads(str(arrays.pop("meta/json")))
+    meta.setdefault("path", os.path.abspath(path))
     return arrays, meta
+
+
+def _trace(arrays, case):
+    """Return the trace arrays of ``case`` in a run, as {name: array}."""
+    return {k.split("/")[-1]: v for k, v in arrays.items() if k.startswith(f"trace/{case}/")}
+
+
+def pattern_differs_cols(tr_a, cols_a, tr_b, cols_b):
+    """Compare the search step patterns of loadings ``cols_a`` of trace ``tr_a`` with ``cols_b`` of ``tr_b``.
+
+    Returns:
+        (n,) bool, True where the pattern (search solves per call, or whether the loading searched)
+        differs. With no trace, or a different number of search calls, every loading counts as
+        differing.
+    """
+    cols_a, cols_b = np.asarray(cols_a, int), np.asarray(cols_b, int)
+    sa, sb = tr_a.get("steps"), tr_b.get("steps")
+    if sa is None or sb is None or sa.shape[0] != sb.shape[0]:
+        return np.ones(len(cols_a), bool)
+    return (sa[:, cols_a] != sb[:, cols_b]).any(axis=0) | (tr_a["act"][:, cols_a] != tr_b["act"][:, cols_b]).any(axis=0)
+
+
+# ----------------------------------------------------------------------------------------------
+# Sensitive loadings (mode A2, D-0010)
+# ----------------------------------------------------------------------------------------------
+
+def sensitivity_from_runs(old, plus, minus, delta=SENS_DELTA, threshold=SENS_U, adversarial=ADVERSARIAL_DEFAULT):
+    """Classify every loading of the replaced version's result cases as sensitive or not.
+
+    Args:
+        old: ``(arrays, meta)`` of the replaced version (unshifted).
+        plus, minus: the same evaluation with every solve shifted by +delta and -delta in k-eff.
+        delta: the shift (Delta k).
+        threshold: sensitive when the smooth gain exceeds this many class S limits per pcm.
+        adversarial: the adversarial set file; its stored v0 hot rodded dominance ratios and hot
+            bound beta are copied for the adversarial cases, for comparison only.
+
+    Returns:
+        ``(arrays, meta)`` with, per case: ``sens/<case>/mask`` (P,) bool; ``gain_u`` (P,) largest
+        primary utilisation per pcm over the signs that did not flip (NaN when both flipped);
+        ``gain_rpf`` (fraction of the bundle's value per pcm) and ``gain_keff`` (pcm per pcm) of the
+        same signs; ``flip_plus`` and ``flip_minus``; for adversarial cases ``dr_hot_rod`` and
+        ``beta_hot``.
+
+    Assumptions: the step pattern of a loading is compared per loading, so a flip elsewhere in the
+    batch does not disqualify a loading (it can still move it slightly through the batch-wide
+    stopping test of the solve; that is part of what is measured).
+    """
+    oa, om = old
+    pcm = delta / 1e-5
+    out, summary = {}, {}
+    adv = None
+    if adversarial and os.path.isfile(adversarial):
+        with np.load(adversarial, allow_pickle=False) as z:
+            adv = {k: z[k] for k in z.files if k.endswith(("/v0_dr", "/v0_beta"))}
+    for case, info in sorted(om["cases"].items()):
+        if info["kind"] != "result":
+            continue
+        P = info["n_loadings"]
+        cols = np.arange(P)
+        o_rpf, o_k = oa[f"{case}/rpf_states"], oa[f"{case}/keff"]
+        tr_o = _trace(oa, case)
+        g_u, g_p, g_k, flips = [], [], [], []
+        for run in (plus, minus):
+            ra = run[0]
+            if f"{case}/keff" not in ra:
+                raise ClassCheckError(f"shifted run lacks case {case}")
+            flips.append(pattern_differs_cols(tr_o, cols, _trace(ra, case), cols))
+            with np.errstate(divide="ignore", invalid="ignore"):
+                dp = (np.abs(ra[f"{case}/rpf_states"] - o_rpf) / np.abs(o_rpf)).reshape(P, -1)
+            dp = np.nan_to_num(dp, nan=0.0, posinf=0.0).max(axis=1) / pcm
+            dk = np.abs(ra[f"{case}/keff"] - o_k).max(axis=1) / delta
+            g_p.append(dp)
+            g_k.append(dk)
+            g_u.append(np.maximum(dp / DP, dk * 1e-5 / DK))
+        g_u, g_p, g_k, flips = (np.array(a) for a in (g_u, g_p, g_k, flips))
+        ok = ~flips
+        gain_u = np.where(ok.any(axis=0), np.where(ok, g_u, -np.inf).max(axis=0), np.nan)
+        gain_p = np.where(ok.any(axis=0), np.where(ok, g_p, -np.inf).max(axis=0), np.nan)
+        gain_k = np.where(ok.any(axis=0), np.where(ok, g_k, -np.inf).max(axis=0), np.nan)
+        mask = np.isnan(gain_u) | (gain_u > threshold)
+        out.update({f"sens/{case}/mask": mask, f"sens/{case}/gain_u": gain_u, f"sens/{case}/gain_rpf": gain_p,
+                    f"sens/{case}/gain_keff": gain_k, f"sens/{case}/flip_plus": flips[0],
+                    f"sens/{case}/flip_minus": flips[1]})
+        rec = dict(core=info["core"], n_loadings=P, n_sensitive=int(mask.sum()),
+                   n_not_measurable=int(np.isnan(gain_u).sum()), sensitive=np.flatnonzero(mask).tolist(),
+                   max_gain_u=_finite(np.nanmax(gain_u)) if np.isfinite(gain_u).any() else None)
+        sub = case_rows(oa, case)              # a subset run: masks refer to these loadings of the case
+        if sub is not None:
+            out[f"sens/{case}/rows"] = sub
+            rec["case_rows"] = sub.tolist()
+        if adv is not None and case.startswith("adv_") and f"{info['core']}/v0_dr" in adv:
+            dr = adv[f"{info['core']}/v0_dr"][:, 1]
+            dr = dr if sub is None else dr[sub]
+            beta = float(adv[f"{info['core']}/v0_beta"][0])
+            out[f"sens/{case}/dr_hot_rod"] = dr
+            out[f"sens/{case}/beta_hot"] = np.array(beta)
+            above = dr > beta
+            rec.update(n_dr_above_beta=int(above.sum()), n_both=int((above & mask).sum()),
+                       dr_above_beta_not_sensitive=np.flatnonzero(above & ~mask).tolist())
+        summary[case] = rec
+    meta = dict(tool="class_check.py sensitive", date_utc=datetime.datetime.now(datetime.timezone.utc)
+                .isoformat(timespec="seconds"), export=om.get("export"), commit=om.get("commit"),
+                old_path=om.get("path"), delta=delta, threshold_limits_per_pcm=threshold,
+                definition=("sensitive: smooth gain (uniform +/-delta k-eff shift on every solve of the replaced "
+                            "version, signs that do not flip the loading's step pattern) above threshold class S "
+                            "limits per pcm in rpf_states (0.5% each) or ARO keff (20 pcm each); both signs "
+                            "flipping counts as sensitive"),
+                cases=summary)
+    return out, meta
+
+
+def sensitivity(bt, export, old, sets=("regression", "adversarial"), only=None, adversarial=ADVERSARIAL_DEFAULT,
+                delta=SENS_DELTA, threshold=SENS_U):
+    """Run the two shifted evaluations of the replaced version and classify its loadings.
+
+    Args:
+        bt, export: the replaced version's module and export folder.
+        old: its ``(arrays, meta)`` (unshifted ``collect`` of the same sets).
+        sets, only, adversarial: see ``build_cases``.
+        delta, threshold: see ``sensitivity_from_runs``.
+
+    Returns:
+        ``(arrays, meta)`` as ``sensitivity_from_runs``.
+    """
+    kw = dict(sets=sets, only=only, adversarial=adversarial, result_only=True)
+    plus = collect(bt, export, shift=+delta, **kw)
+    minus = collect(bt, export, shift=-delta, **kw)
+    return sensitivity_from_runs(old, plus, minus, delta, threshold, adversarial)
 
 
 # ----------------------------------------------------------------------------------------------
@@ -861,19 +1167,63 @@ def _per_key_record(case, key, d, r_n, r_s_by_mode, judged_by_mode, has_state):
     return rec
 
 
-def judge(old, new, new_fixed=None, old_fixed=None):
-    """Judge one candidate run against the replaced version's run.
+def _limit(key, o, n, ctx):
+    """Return the elementwise class S limit of ``key`` for reference values ``o`` and candidate ``n``.
+
+    Args:
+        key: result key.
+        o, n: reference and candidate arrays (any rows).
+        ctx: dict with ``kc``, ``tol`` (search target and tolerance), ``pbpr`` (reference ``pbpr`` of the
+            same rows), ``E0`` (reference BOC exposures (rows, n_pos)), ``box`` (box limits of the same
+            rows) and ``info`` (case info).
+
+    Returns:
+        The limit array, or None when the key is not judged (``rod_x``).
+    """
+    if key == "keff_rod":
+        return keff_rod_limit(o, n, ctx["kc"], ctx["tol"])
+    if key == "violations":
+        return np.stack([DP * ctx["pbpr"], np.full(len(o), 3 * DK / 0.01)], axis=1)
+    if key == "cv":
+        return DP * ctx["pbpr"] + 3 * DK / 0.01
+    if key in ("E_states", "E_target"):
+        E0 = ctx["E0"]
+        return DP * np.abs(np.asarray(o) - (E0[:, None, :] if key == "E_states" else E0))
+    return class_s_limit(key, o, ctx["info"], {"box_limit": ctx["box"]})
+
+
+def _rowmax(a, P):
+    """Largest value per loading of an array whose first axis is the loading axis (P,)."""
+    a = np.asarray(a, float)
+    return a.reshape(P, -1).max(axis=1) if a.size else np.zeros(P)
+
+
+def judge(old, new, new_fixed=None, old_fixed=None, sens=None, ref=None, new_fixed_ref=None, old_fixed_ref=None):
+    """Judge one candidate run against the replaced version's run, under modes A, B, C, A2 and C2.
 
     Args:
         old, new: ``(arrays, meta)`` from ``load_run`` (or ``collect``).
         new_fixed: optional ``(arrays, meta)`` of the candidate rerun at the replaced version's rod
-            positions (mode A); needed for every case where some loading's step pattern differs.
+            positions (all searches fixed); needed for every case where some loading's step pattern
+            differs (modes A, A2, C2).
         old_fixed: optional ``(arrays, meta)`` of the replaced version rerun at its own rod
             positions (the device check of mode A).
+        sens: optional ``(arrays, meta)`` of the ``sensitive`` command (mode A2). Without it, A2 is
+            incomplete.
+        ref: optional ``(arrays, meta)`` of the converged reference (``collect --reference
+            --rows-from SENS``) of the sensitive loadings; needed by A2 wherever a loading is sensitive.
+        new_fixed_ref: optional ``(arrays, meta)`` of the candidate rerun at the reference's rod
+            positions, on the sensitive loadings (``collect --fix-from REF --rows-from REF``); needed
+            where the candidate's step pattern differs from the reference's on a sensitive loading.
+        old_fixed_ref: the same for the replaced version (to report how far it is from the reference
+            where its own step pattern differs from the reference's).
 
     Returns:
         dict with ``records`` (per case and key), ``classN`` (bool), ``classS`` ({mode: bool}),
-        ``modeA`` (listed loadings, missing reruns, device check), ``conditions`` and ``exact``.
+        ``modeA`` (listed loadings, missing reruns, device check), ``modeA2`` (sensitive loadings,
+        candidate and replaced version against the reference, incomplete and invalid reasons),
+        ``modeC2`` (incomplete reasons), ``outside_loadings`` ({mode: [{case, loadings}]}),
+        ``conditions`` and ``exact``.
 
     Raises:
         ClassCheckError: when the two runs do not hold the same cases, keys or shapes.
@@ -882,11 +1232,20 @@ def judge(old, new, new_fixed=None, old_fixed=None):
     na, nm = new
     fa = new_fixed[0] if new_fixed is not None else {}
     ofa = old_fixed[0] if old_fixed is not None else {}
+    sa, smeta = sens if sens is not None else (None, None)
+    ra, rmeta = ref if ref is not None else ({}, {})
+    nfra = new_fixed_ref[0] if new_fixed_ref is not None else {}
+    ofra = old_fixed_ref[0] if old_fixed_ref is not None else {}
     missing = sorted(set(om["cases"]) - set(nm["cases"]))
     if missing:
         raise ClassCheckError(f"the candidate run lacks cases {missing}")
     records, listed, missing_fixed, device, cond = [], [], [], [], dict(cap=[], search=[], cap_unknown=[])
     exact = []
+    a2 = dict(sensitive=[], incomplete=[], invalid=[], per_case={})
+    c2 = dict(incomplete=[])
+    if sens is None:
+        a2["incomplete"].append("sensitive loadings not determined (no sensitive file)")
+    outside = {mode: [] for mode in MODES}
     for case, info in sorted(om["cases"].items()):
         ninfo = nm["cases"][case]
         if sorted(info["none_keys"]) != sorted(ninfo["none_keys"]):
@@ -930,15 +1289,96 @@ def judge(old, new, new_fixed=None, old_fixed=None):
                 records.append(rec)
             continue
         # -- result cases ---------------------------------------------------------------------
-        tr_o = {k.split("/")[-1]: v for k, v in oa.items() if k.startswith(f"trace/{case}/")}
-        tr_n = {k.split("/")[-1]: v for k, v in na.items() if k.startswith(f"trace/{case}/")}
+        tr_o, tr_n = _trace(oa, case), _trace(na, case)
         aux = {"box_limit": oa[f"aux/{case}/box_limit"], "closed_form": oa[f"aux/{case}/closed_form"]}
         differs = step_pattern_differs(tr_o, tr_n, P)
         L = np.flatnonzero(differs)
         have_fixed = all(f"{case}/{k}" in fa for k in RODDED_KEYS)
+        have_fixed_all = all(f"{case}/{k}" in fa for k in info["keys"])
         if L.size and not have_fixed:
             missing_fixed.append(case)
+        if L.size and not have_fixed_all:
+            c2["incomplete"].append(f"no fixed-rod rerun for {case}")
         kc, tol = info["ctl"]["k_crit"], info["ctl"]["search_tol_dk"]
+        # -- A2: sensitive loadings and their converged reference -------------------------------
+        S = np.zeros(0, int)
+        if sa is not None:
+            mask = sa.get(f"sens/{case}/mask")
+            if mask is None:
+                a2["incomplete"].append(f"{case} is not in the sensitive file")
+            else:
+                if len(mask) != P:
+                    raise ClassCheckError(f"sensitive file: case {case} has {len(mask)} loadings, not {P}")
+                S = np.flatnonzero(mask)
+        S_ok, jpos, dref, jfix = np.zeros(0, int), np.zeros(0, int), np.zeros(0, bool), np.zeros(0, int)
+        sub = case_rows(oa, case)                 # loading ids of a subset run (positions otherwise)
+        ids = (lambda pos: int(pos)) if sub is None else (lambda pos: int(sub[pos]))   # noqa: E731
+        if S.size:
+            r_rows = case_rows(ra, case) if f"{case}/keff" in ra else None
+            where = {} if r_rows is None else {int(r): i for i, r in enumerate(r_rows)}
+            S_ok = np.array([s for s in S if ids(s) in where], int)
+            if S_ok.size < S.size:
+                a2["incomplete"].append(f"no converged reference for {case} loadings "
+                                        f"{sorted(set(ids(x) for x in S) - set(ids(x) for x in S_ok))}")
+            jpos = np.array([where[ids(s)] for s in S_ok], int)
+            tr_r = _trace(ra, case)
+            if S_ok.size:
+                hits = tr_r.get("cap_hits")
+                unattr = rmeta.get("cases", {}).get(case, {}).get("cap_unattributed", 0)
+                if (hits is not None and (hits[jpos] > 0).any()) or unattr:
+                    a2["invalid"].append(f"the converged reference of {case} reached its cap of {REF_CAP} iterations")
+                dref = pattern_differs_cols(tr_n, S_ok, tr_r, jpos)
+                f_rows = case_rows(nfra, case) if f"{case}/keff" in nfra else None
+                fwhere = {} if f_rows is None else {int(r): i for i, r in enumerate(f_rows)}
+                lack = [ids(s) for s, dd in zip(S_ok, dref) if dd and ids(s) not in fwhere]
+                if lack:
+                    a2["incomplete"].append(f"no candidate rerun at the reference's rod positions for {case} loadings {lack}")
+                jfix = np.array([fwhere.get(ids(s), -1) for s in S_ok], int)
+        L_ns = np.setdiff1d(L, S_ok)
+        if L_ns.size and not have_fixed_all:
+            a2["incomplete"].append(f"no fixed-rod rerun for {case}")
+        a2["per_case"][case] = dict(n_sensitive=int(S.size), with_reference=int(S_ok.size),
+                                    differ_from_reference=int(dref.sum()), differ_from_replaced=int(L.size))
+
+        def views(key):
+            """Return {mode: (reference array, candidate array)} for one key of this case."""
+            o, n = oa[f"{case}/{key}"], na[f"{case}/{key}"]
+            per_row = np.ndim(o) >= 1 and np.shape(o)[0] == P
+            v = {"B": (o, n), "C": (o, n), "A": (o, n), "C2": (o, n), "A2": (o, n)}
+            if not per_row:
+                return v
+            if key in RODDED_KEYS and L.size and have_fixed:
+                nA = np.array(n, float, copy=True)
+                nf = fa[f"{case}/{key}"]
+                if key == "violations":
+                    nA[L, 0] = nf[L, 0]
+                else:
+                    nA[L] = nf[L]
+                v["A"] = (o, nA)
+            if L.size and have_fixed_all:
+                nC = np.array(n, copy=True)
+                nC[L] = fa[f"{case}/{key}"][L]
+                v["C2"] = (o, nC)
+            if (L_ns.size and have_fixed_all) or S_ok.size:
+                oA, nA = np.array(o, copy=True), np.array(n, copy=True)
+                if L_ns.size and have_fixed_all:
+                    nA[L_ns] = fa[f"{case}/{key}"][L_ns]
+                if S_ok.size:
+                    oA[S_ok] = ra[f"{case}/{key}"][jpos]
+                    use = dref & (jfix >= 0)
+                    if use.any():
+                        nA[S_ok[use]] = nfra[f"{case}/{key}"][jfix[use]]
+                v["A2"] = (oA, nA)
+            return v
+
+        V_pbpr, V_E = views("pbpr"), views("E_states")
+        box = {mode: aux["box_limit"] for mode in MODES}
+        if S_ok.size:
+            b = np.array(aux["box_limit"], float, copy=True)
+            b[S_ok] = ra[f"aux/{case}/box_limit"][jpos]
+            box["A2"] = b
+        ctx = {mode: dict(kc=kc, tol=tol, pbpr=V_pbpr[mode][0], E0=V_E[mode][0][:, 0], box=box[mode], info=info)
+               for mode in MODES}
         # both-class conditions: cap hits and search convergence
         if "cap_hits" in tr_n:
             hits = np.flatnonzero(tr_n["cap_hits"] > 0)
@@ -953,47 +1393,42 @@ def judge(old, new, new_fixed=None, old_fixed=None):
                 cond["search"].append(dict(case=case, pairs=[[int(c), int(r)] for c, r in zip(calls, rows)]))
         elif "conv" in tr_n and not tr_n["conv"].all():
             cond["search"].append(dict(case=case, note="search call structure differs; unconverged in candidate"))
-        o_pbpr = oa[f"{case}/pbpr"]
+        row_out = {mode: np.zeros(P, bool) for mode in MODES}
+        key_out = {mode: {} for mode in MODES}       # mode -> key -> loadings outside on that key
+        cand_ref = np.zeros(S_ok.size)                 # A2: worst ratio of each sensitive loading to its limit
+        cand_ref_key = [""] * S_ok.size
         for key in info["keys"]:
             o, n = oa[f"{case}/{key}"], na[f"{case}/{key}"]
             d = abs_diff(o, n)
             r_n = ratio(d, CEIL_N[key])
             has_state = key in STATE_KEYS and d.ndim >= 2
+            per_row = d.ndim >= 1 and d.shape[0] == P
+            V = views(key)
             r_s, judged = {}, {}
             for mode in MODES:
-                n_use = n
-                if mode == "A" and key in RODDED_KEYS and L.size and have_fixed:
-                    n_use = np.array(n, float, copy=True)
-                    nf = fa[f"{case}/{key}"]
-                    if key == "violations":
-                        n_use[L, 0] = nf[L, 0]
-                    else:
-                        n_use[L] = nf[L]
-                dm = abs_diff(o, n_use)
-                if mode == "C" and key in RODDED_KEYS:
+                o_m, n_m = V[mode]
+                dm = abs_diff(o_m, n_m)
+                if mode in C_LIKE and key in RODDED_KEYS:
                     if key == "violations":      # the SDM column is still judged
                         lim = np.stack([np.full(len(o), np.inf), np.full(len(o), 3 * DK / 0.01)], axis=1)
                         r_s[mode], judged[mode] = ratio(dm, lim), True
                     else:
                         r_s[mode], judged[mode] = np.zeros_like(dm), False
-                    continue
-                if key == "keff_rod":
-                    lim = keff_rod_limit(o, n_use, kc, tol)
-                elif key == "violations":
-                    lim = np.stack([DP * o_pbpr, np.full(len(o), 3 * DK / 0.01)], axis=1)
-                elif key == "cv":
-                    lim = DP * o_pbpr + 3 * DK / 0.01
-                elif key in ("E_states", "E_target"):
-                    E0 = oa[f"{case}/E_states"][:, 0]
-                    lim = DP * np.abs(np.asarray(o) - (E0[:, None, :] if key == "E_states" else E0))
                 else:
-                    lim = class_s_limit(key, o, info, aux)
-                if lim is None:
-                    r_s[mode], judged[mode] = np.zeros_like(dm), False
-                else:
-                    if key in ("L_efpd", "shortfall"):
-                        lim = np.asarray(lim, float)
-                    r_s[mode], judged[mode] = ratio(dm, lim), True
+                    lim = _limit(key, o_m, n_m, ctx[mode])
+                    if lim is None:
+                        r_s[mode], judged[mode] = np.zeros_like(dm), False
+                    else:
+                        r_s[mode], judged[mode] = ratio(dm, lim), True
+                if per_row and judged[mode]:
+                    bad = _rowmax((r_s[mode] > 1.0) & (ratio(dm, CEIL_N[key]) > 1.0), P) > 0
+                    row_out[mode] |= bad
+                    if bad.any():
+                        key_out[mode][key] = np.flatnonzero(bad).tolist()
+                if mode == "A2" and per_row and judged[mode] and S_ok.size:
+                    rm = _rowmax(r_s[mode], P)[S_ok]
+                    for i in np.flatnonzero(rm > cand_ref):
+                        cand_ref[i], cand_ref_key[i] = rm[i], key
             rec = _per_key_record(case, key, d, r_n, r_s, judged, has_state)
             if key in ("L_efpd", "shortfall") and d.size:
                 i = int(np.argmax(ratio(d, aux["box_limit"])))
@@ -1003,6 +1438,10 @@ def judge(old, new, new_fixed=None, old_fixed=None):
             records.append(rec)
             if key in ("cost", "n_fresh", "n_lim"):
                 exact.append(dict(case=case, key=key, identical=bool(np.array_equal(o, n))))
+        for mode in MODES:
+            if row_out[mode].any():
+                outside[mode].append(dict(case=case, loadings=np.flatnonzero(row_out[mode]).tolist(),
+                                          keys=key_out[mode]))
         # mode A listing: loadings whose step pattern differs, with the as-produced change
         labels = oa.get(f"inputs/{case}/labels")
         for i in L:
@@ -1019,7 +1458,22 @@ def judge(old, new, new_fixed=None, old_fixed=None):
                                                        np.ones(1, bool)).tolist())
             if have_fixed:
                 item["at_fixed_rods_rpf_states_rel"] = _finite(np.max(np.abs(fa[f"{case}/rpf_states"][i] - o_r) / np.abs(o_r)))
+            if have_fixed_all:
+                item["at_fixed_rods_keff_pcm"] = _finite(np.max(np.abs(fa[f"{case}/keff"][i] - oa[f"{case}/keff"][i])) / 1e-5)
+                item["at_fixed_rods_L_efpd"] = _finite(abs(fa[f"{case}/L_efpd"][i] - oa[f"{case}/L_efpd"][i]))
             listed.append(item)
+        # mode A2 listing: sensitive loadings, the candidate and the replaced version against the reference
+        if S_ok.size:
+            v0_ref = _against_reference(case, info, oa, ra, ofra, tr_o, _trace(ra, case), S_ok, jpos, kc, tol,
+                                        [ids(s) for s in S_ok])
+            for i, s in enumerate(S_ok):
+                g = sa.get(f"sens/{case}/gain_u")
+                a2["sensitive"].append(dict(
+                    case=case, loading=ids(s), label=None if labels is None else str(labels[s]),
+                    gain_limits_per_pcm=None if g is None else _finite(g[s]),
+                    candidate_pattern_differs_from_reference=bool(dref[i]),
+                    candidate_vs_reference=dict(worst_ratio=_finite(cand_ref[i]), worst_key=cand_ref_key[i] or None),
+                    replaced_vs_reference=v0_ref[i]))
         if L.size and all(f"{case}/{k}" in ofa for k in RODDED_KEYS):
             dev = {}
             for key in ("rpf_states", "pbpr", "E_states", "E_target"):
@@ -1036,7 +1490,61 @@ def judge(old, new, new_fixed=None, old_fixed=None):
     classS = {mode: all(r["class"][mode] != "outside" for r in records) for mode in MODES}
     return dict(records=records, classN=classN, classS=classS,
                 modeA=dict(listed=listed, cases_missing_fixed_rerun=missing_fixed, device_check=device),
-                conditions=cond, exact=exact)
+                modeA2=a2, modeC2=c2, outside_loadings=outside, conditions=cond, exact=exact)
+
+
+def _against_reference(case, info, oa, ra, ofra, tr_o, tr_r, S, jpos, kc, tol, S_ids):
+    """How far the replaced version is from the converged reference on the sensitive loadings ``S``.
+
+    ``S`` are positions in the replaced version's run, ``S_ids`` the same loadings' ids in the case
+    (they differ for a subset run), ``jpos`` their positions in the reference run.
+
+    The replaced version is taken as produced where its step pattern equals the reference's, else
+    from its rerun at the reference's rod positions (``ofra``) when there is one.
+
+    Returns:
+        list (one dict per loading of ``S``): ``worst_ratio`` and ``worst_key`` over every judged
+        output under the strict class S limits (as mode B), ``keff_pcm``, ``rpf_states_rel``,
+        ``L_efpd`` (EFPD), ``pattern_differs`` and ``at`` ("as produced", "reference rod positions"
+        or "as produced (no rerun at the reference's rod positions)").
+    """
+    differs = pattern_differs_cols(tr_o, S, tr_r, jpos)
+    f_rows = case_rows(ofra, case) if f"{case}/keff" in ofra else None
+    fwhere = {} if f_rows is None else {int(r): i for i, r in enumerate(f_rows)}
+    n = len(S)
+
+    def v0(key):
+        a = np.array(oa[f"{case}/{key}"][S], copy=True)
+        for i, s in enumerate(S_ids):
+            if differs[i] and s in fwhere:
+                a[i] = ofra[f"{case}/{key}"][fwhere[s]]
+        return a
+
+    ref = {k: (ra[f"{case}/{k}"][jpos] if np.ndim(ra[f"{case}/{k}"]) else ra[f"{case}/{k}"]) for k in info["keys"]}
+    ctx = dict(kc=kc, tol=tol, pbpr=ref["pbpr"], E0=ref["E_states"][:, 0], box=ra[f"aux/{case}/box_limit"][jpos],
+               info=info)
+    worst, wkey = np.zeros(n), [""] * n
+    for key in info["keys"]:
+        o = ref[key]
+        if np.ndim(o) == 0 or len(o) != n:
+            continue
+        x = v0(key)
+        lim = _limit(key, o, x, ctx)
+        if lim is None:
+            continue
+        r = _rowmax(ratio(abs_diff(o, x), lim), n)
+        for i in np.flatnonzero(r > worst):
+            worst[i], wkey[i] = r[i], key
+    k0, p0, l0 = v0("keff"), v0("rpf_states"), v0("L_efpd")
+    out = []
+    for i, s in enumerate(S_ids):
+        at = "as produced" if not differs[i] else (
+            "reference rod positions" if s in fwhere else "as produced (no rerun at the reference's rod positions)")
+        out.append(dict(worst_ratio=_finite(worst[i]), worst_key=wkey[i] or None,
+                        keff_pcm=_finite(np.abs(k0[i] - ref["keff"][i]).max() / 1e-5),
+                        rpf_states_rel=_finite((np.abs(p0[i] - ref["rpf_states"][i]) / np.abs(ref["rpf_states"][i])).max()),
+                        L_efpd=_finite(abs(l0[i] - ref["L_efpd"][i])), pattern_differs=bool(differs[i]), at=at))
+    return out
 
 
 def rank_agreement(old, new):
@@ -1085,22 +1593,22 @@ def _run_kind_ok(meta, threads=None, reverse=None):
 
 
 def report(old, new, new_fixed=None, old_fixed=None, float32=False, new_threads4=None, new_reversed=None,
-           v13=None, verdict_mode=None):
+           v13=None, verdict_mode=None, sens=None, ref=None, new_fixed_ref=None, old_fixed_ref=None):
     """Make the full class-check report (a dict) for one candidate.
 
     Args:
-        old, new, new_fixed, old_fixed: see ``judge``.
+        old, new, new_fixed, old_fixed, sens, ref, new_fixed_ref, old_fixed_ref: see ``judge``.
         float32: the candidate computes part of a solve in float32 (7.5 single-precision rule).
         new_threads4, new_reversed: ``(arrays, meta)`` of the candidate at four BLAS threads, and in
             reversed batch order (both at one thread unless stated); needed for class N of a float32
             candidate.
         v13: optional V-13 result dict (``v13_check``); reported apart, never changes the verdict.
-        verdict_mode: "A", "B", "C" or None; names the headline verdict (Decision 3 is Pete's).
+        verdict_mode: one of ``MODES`` or None; names the headline verdict (Decision 3 is Pete's).
 
     Returns:
         The report dict (see ``write_report`` for the Markdown form).
     """
-    j = judge(old, new, new_fixed, old_fixed)
+    j = judge(old, new, new_fixed, old_fixed, sens, ref, new_fixed_ref, old_fixed_ref)
     cond = j["conditions"]
     reasons = []
     if cond["cap"]:
@@ -1137,24 +1645,35 @@ def report(old, new, new_fixed=None, old_fixed=None, float32=False, new_threads4
             v = "outside"
         if mode == "A" and j["modeA"]["cases_missing_fixed_rerun"]:
             v += " (incomplete: no fixed-rod rerun for " + ", ".join(j["modeA"]["cases_missing_fixed_rerun"]) + ")"
+        if mode == "A2" and v != "N" and j["modeA2"]["invalid"]:
+            v = "invalid (" + "; ".join(j["modeA2"]["invalid"]) + ")"     # F-0167: a capped reference proves nothing
+        elif mode == "A2" and j["modeA2"]["incomplete"]:
+            v += " (incomplete: " + "; ".join(j["modeA2"]["incomplete"]) + ")"
+        if mode == "C2" and j["modeC2"]["incomplete"]:
+            v += " (incomplete: " + "; ".join(j["modeC2"]["incomplete"]) + ")"
         verdicts[mode] = v
     ranks = rank_agreement(old, new)
     rank_flags = {mode: [r for r in ranks if r["flag"]] if verdicts[mode].startswith("S") else []
                   for mode in MODES}
     om, nm = old[1], new[1]
     return dict(
-        tool="class_check.py", spec="SPEC-TECH-001 v5 7.4, 7.5 (provisional table; Decision 3 open), 6.4 V-13",
+        tool="class_check.py", spec="SPEC-TECH-001 v5.1 7.4, 7.5 (provisional table; Decision 3 open, revised in "
+                                     "D-0010: modes A2, C2), 6.4 V-13",
         date_utc=datetime.datetime.now(datetime.timezone.utc).isoformat(timespec="seconds"),
         replaced=dict(export=om.get("export"), commit=om.get("commit"), model_version=om.get("model_version")),
         candidate=dict(export=nm.get("export"), commit=nm.get("commit"), model_version=nm.get("model_version"),
                        float32=float32),
         verdicts=verdicts,
         headline=dict(mode=verdict_mode, verdict=verdicts[verdict_mode] if verdict_mode else
-                      "none chosen: Decision 3 (F-0153) is open; see all three"),
+                      "none chosen: Decision 3 (F-0153, F-0175) is open; see all five"),
         not_admissible_reasons=reasons, incomplete=incomplete,
         classN=classN, classS=j["classS"], float32_rule=f32,
         conditions=cond, counts_and_costs=j["exact"],
-        modeA=j["modeA"], rank_agreement=ranks, rank_flags=rank_flags,
+        modeA=j["modeA"], modeA2=j["modeA2"], modeC2=j["modeC2"], outside_loadings=j["outside_loadings"],
+        sensitive_rule=None if sens is None else dict(definition=sens[1].get("definition"), delta=sens[1].get("delta"),
+                                                      threshold_limits_per_pcm=sens[1].get("threshold_limits_per_pcm"),
+                                                      per_case=sens[1].get("cases")),
+        rank_agreement=ranks, rank_flags=rank_flags,
         v13=v13, records=j["records"],
         notes=["Class S verdicts are provisional until T-M3.4-5 (7.5 table provisional; Decision 3 open).",
                "Not checked here: CALC-012 rule R2, the existing tests, determinism.",
@@ -1181,7 +1700,11 @@ def write_report(rep, out_dir):
              "", "## Verdict under each rodded-output option (7.5 open item, Decision 3)", "",
              "| Option | Verdict |", "|---|---|"]
     desc = {"A": "A: rodded outputs at the replaced version's rod positions where the step pattern differs",
-            "B": "B: strict 0.5% on every output as produced", "C": "C: ARO and Haling powers only"}
+            "B": "B: strict 0.5% on every output as produced", "C": "C: ARO and Haling powers only",
+            "A2": "A2: every output at the replaced version's rod positions where the step pattern differs; "
+                  "sensitive loadings against the converged reference",
+            "C2": "C2: ARO and Haling powers only, every output at the replaced version's rod positions where "
+                  "the step pattern differs"}
     for mode in MODES:
         lines.append(f"| {desc[mode]} | {rep['verdicts'][mode]} |")
     lines += ["", f"Class N: {rep['classN']}. Not admissible because: {rep['not_admissible_reasons'] or 'nothing'}. "
@@ -1201,8 +1724,32 @@ def write_report(rep, out_dir):
         lines.append("None.")
     if rep["modeA"]["device_check"]:
         lines += ["", f"Device check (replaced version at its own rod positions): {rep['modeA']['device_check']}"]
+    lines += ["", "## Sensitive loadings against the converged reference (mode A2)", ""]
+    if rep.get("sensitive_rule"):
+        lines += [f"Definition: {rep['sensitive_rule']['definition']} (delta {rep['sensitive_rule']['delta']}, "
+                  f"threshold {rep['sensitive_rule']['threshold_limits_per_pcm']} limits per pcm).", ""]
+    a2 = rep.get("modeA2") or {}
+    if a2.get("sensitive"):
+        lines += ["| Case | Loading | Label | gain (limits/pcm) | candidate vs reference (worst ratio, key) | "
+                  "pattern differs from reference | replaced vs reference (worst ratio, key) | replaced: keff (pcm), "
+                  "rpf_states (rel.), L_efpd (EFPD) |", "|---|---|---|---|---|---|---|---|"]
+        for it in a2["sensitive"]:
+            c, v = it["candidate_vs_reference"], it["replaced_vs_reference"]
+            lines.append(f"| {it['case']} | {it['loading']} | {it['label'] or ''} | {it['gain_limits_per_pcm']} | "
+                         f"{c['worst_ratio']:.3g}, {c['worst_key']} | {it['candidate_pattern_differs_from_reference']} | "
+                         f"{v['worst_ratio']:.3g}, {v['worst_key']} | {v['keff_pcm']:.3g}, {v['rpf_states_rel']:.3g}, "
+                         f"{v['L_efpd']:.3g} ({v['at']}) |")
+    else:
+        lines.append("None." if rep.get("sensitive_rule") else "Not determined (no sensitive file).")
+    if a2.get("incomplete") or a2.get("invalid"):
+        lines += ["", f"A2 incomplete: {a2.get('incomplete') or 'no'}; invalid: {a2.get('invalid') or 'no'}"]
+    lines += ["", "## Loadings outside class S, per mode", ""]
+    for mode in MODES:
+        lst = rep.get("outside_loadings", {}).get(mode) or []
+        lines.append(f"- {mode}: " + ("; ".join(f"{x['case']} {x['loadings']}" for x in lst) if lst else "none"))
     lines += ["", "## Worst output per case and key", "",
-              "| Case | Key | max abs diff | /N ceiling | /S limit (A, B, C) | class (A, B, C) | worst loading, state |",
+              "| Case | Key | max abs diff | /N ceiling | /S limit (" + ", ".join(MODES) + ") | class ("
+              + ", ".join(MODES) + ") | worst loading, state |",
               "|---|---|---|---|---|---|---|"]
     for r in rep["records"]:
         rs = ", ".join(str(r["ratio_S"][m] if isinstance(r["ratio_S"][m], str) else f"{r['ratio_S'][m]:.3g}") for m in MODES)
@@ -1365,33 +1912,42 @@ def _sub(args, threads=1):
 
 
 def cases_needing_rerun(old_path, new_path):
-    """Return the result cases where some loading's search step pattern differs (mode A reruns)."""
+    """Return the result cases where some loading's search step pattern differs (fixed-rod reruns)."""
     oa, om = load_run(old_path)
     na, _ = load_run(new_path)
     out = []
     for case, info in om["cases"].items():
         if info["kind"] != "result":
             continue
-        tr_o = {k.split("/")[-1]: v for k, v in oa.items() if k.startswith(f"trace/{case}/")}
-        tr_n = {k.split("/")[-1]: v for k, v in na.items() if k.startswith(f"trace/{case}/")}
-        if step_pattern_differs(tr_o, tr_n, info["n_loadings"]).any():
+        if step_pattern_differs(_trace(oa, case), _trace(na, case), info["n_loadings"]).any():
             out.append(case)
     return out
 
 
 def main(argv=None):
     """Command-line entry point; returns the exit status (0 done, 2 error)."""
-    ap = argparse.ArgumentParser(description="Independent class N / S checks (SPEC-TECH-001 v5 7.5; T-M3.3-8)")
+    ap = argparse.ArgumentParser(description="Independent class N / S checks (SPEC-TECH-001 v5.1 7.5; T-M3.3-8)")
     sp = ap.add_subparsers(dest="cmd", required=True)
     c = sp.add_parser("collect", help="evaluate one export and save outputs and traces")
     c.add_argument("--export", required=True)
     c.add_argument("--out", required=True)
     c.add_argument("--sets", nargs="+", default=["regression", "adversarial"])
     c.add_argument("--reverse", action="store_true")
-    c.add_argument("--fix-from", default=None, help="replaced version's collect file: rerun at its rod positions")
+    c.add_argument("--fix-from", default=None, help="collect file whose rod positions every search is fixed to")
+    c.add_argument("--rows-from", default=None, help="sensitive or subset collect file: evaluate only its loadings")
+    c.add_argument("--reference", action="store_true", help="every solve is the converged reference solve")
+    c.add_argument("--shift", type=float, default=0.0, help="k-eff change added to every solve (tests only)")
     c.add_argument("--cases", nargs="+", default=None)
     c.add_argument("--adversarial", default=ADVERSARIAL_DEFAULT)
     c.add_argument("--threads", type=int, default=None)
+    e = sp.add_parser("sensitive", help="find the sensitive loadings of the replaced version (mode A2)")
+    e.add_argument("--export", required=True)
+    e.add_argument("--old", required=True, help="the replaced version's collect file (same sets)")
+    e.add_argument("--out", required=True)
+    e.add_argument("--sets", nargs="+", default=["regression", "adversarial"])
+    e.add_argument("--cases", nargs="+", default=None)
+    e.add_argument("--adversarial", default=ADVERSARIAL_DEFAULT)
+    e.add_argument("--threads", type=int, default=None)
     k = sp.add_parser("compare", help="judge saved outputs and write the report")
     k.add_argument("--old", required=True)
     k.add_argument("--new", required=True)
@@ -1401,6 +1957,10 @@ def main(argv=None):
     k.add_argument("--new-threads4", default=None)
     k.add_argument("--new-reversed", default=None)
     k.add_argument("--v13", default=None, help="V-13 JSON from the v13 command")
+    k.add_argument("--sens", default=None, help="sensitive file (mode A2)")
+    k.add_argument("--ref", default=None, help="converged reference of the sensitive loadings (mode A2)")
+    k.add_argument("--new-fixed-ref", default=None, help="candidate at the reference's rod positions (mode A2)")
+    k.add_argument("--old-fixed-ref", default=None, help="replaced version at the reference's rod positions")
     k.add_argument("--verdict-mode", choices=MODES, default=None)
     k.add_argument("--report-dir", required=True)
     k.add_argument("--threads", type=int, default=None)
@@ -1424,9 +1984,16 @@ def main(argv=None):
     try:
         if a.cmd == "collect":
             bt = import_model(a.export)
-            arrays, meta = collect(bt, a.export, a.sets, a.reverse, a.fix_from, a.cases, a.adversarial)
+            arrays, meta = collect(bt, a.export, a.sets, a.reverse, a.fix_from, a.cases, a.adversarial,
+                                   rows_from=a.rows_from, shift=a.shift, reference=a.reference)
             save_run(a.out, arrays, meta)
             print(f"wrote {a.out}: {len(meta['cases'])} cases")
+        elif a.cmd == "sensitive":
+            bt = import_model(a.export)
+            arrays, meta = sensitivity(bt, a.export, load_run(a.old), a.sets, a.cases, a.adversarial)
+            save_run(a.out, arrays, meta)
+            print(f"wrote {a.out}: sensitive loadings per case "
+                  f"{ {c: r['n_sensitive'] for c, r in meta['cases'].items()} }")
         elif a.cmd == "compare":
             ld = lambda p: None if p is None else load_run(p)        # noqa: E731
             v13 = None
@@ -1434,7 +2001,8 @@ def main(argv=None):
                 with open(a.v13, encoding="utf-8") as f:
                     v13 = json.load(f)
             rep = report(load_run(a.old), load_run(a.new), ld(a.new_fixed), ld(a.old_fixed), a.float32,
-                         ld(a.new_threads4), ld(a.new_reversed), v13, a.verdict_mode)
+                         ld(a.new_threads4), ld(a.new_reversed), v13, a.verdict_mode,
+                         ld(a.sens), ld(a.ref), ld(a.new_fixed_ref), ld(a.old_fixed_ref))
             jp, mp = write_report(rep, a.report_dir)
             print(f"verdicts {rep['verdicts']}; headline: {rep['headline']['verdict']}; wrote {jp} and {mp}")
         elif a.cmd == "v13":
@@ -1459,6 +2027,18 @@ def main(argv=None):
                 _sub(["collect", "--export", a.old_export, "--out", p("old_fixed.npz"), "--fix-from", p("old.npz"),
                       "--cases", *rerun, *common])
                 cmp += ["--new-fixed", p("new_fixed.npz"), "--old-fixed", p("old_fixed.npz")]
+            # mode A2: sensitive loadings of the replaced version, their converged reference, and both
+            # versions at the reference's rod positions
+            _sub(["sensitive", "--export", a.old_export, "--old", p("old.npz"), "--out", p("sens.npz"), *common])
+            cmp += ["--sens", p("sens.npz")]
+            if rows_from_file(p("sens.npz")):
+                _sub(["collect", "--export", a.old_export, "--out", p("ref.npz"), "--reference",
+                      "--rows-from", p("sens.npz"), *common])
+                for tag, exp in (("new", a.new_export), ("old", a.old_export)):
+                    _sub(["collect", "--export", exp, "--out", p(f"{tag}_fixed_ref.npz"), "--fix-from", p("ref.npz"),
+                          "--rows-from", p("ref.npz"), *common])
+                cmp += ["--ref", p("ref.npz"), "--new-fixed-ref", p("new_fixed_ref.npz"),
+                        "--old-fixed-ref", p("old_fixed_ref.npz")]
             if a.float32:
                 _sub(["collect", "--export", a.new_export, "--out", p("new_t4.npz"), *common], threads=4)
                 _sub(["collect", "--export", a.new_export, "--out", p("new_rev.npz"), "--reverse", *common])
