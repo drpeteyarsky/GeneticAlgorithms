@@ -118,7 +118,7 @@ The initial genes are drawn uniformly within their bounds, except that the initi
 
 ## 6. Comparison and Measures
 
-The CPGA and the reference GA are run with the same five seeds, and the comparison reports:
+The CPGA and the reference GA are run with the same five seeds, the same population, generations, hall of fame, elitism, and crossover and mutation probabilities, so that the key difference between them is how the genome encodes the shuffle and the fresh loading.  The two primary results are (a) the equilibrium cycle that each GA converges on (the loading map of the best design by batch and fresh design, the batch fractions, the cycle length, PBPR, SDM and fresh-fuel cost, and the settled BOC exposures), shown side by side for each seed, and (b) the best and mean fitness against generation number for both GAs.  The comparison also reports:
 
 1. the number of evaluations needed to reach a target fitness, and the best fitness and its five terms, the cycle length (EFPD), the peak bundle power ratio (PBPR), the shutdown margin (SDM), the fresh count and the fresh-fuel cost of the best design of each run;
 2. convergence of the best and mean fitness against generation and against the number of fitness evaluations;
