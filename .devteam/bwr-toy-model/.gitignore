@@ -11,3 +11,4 @@ build/prototypes/split/*
 !build/prototypes/split/*.py
 !build/prototypes/split/COMMIT.txt
 __pycache__/
+build/calcs/CALC-011-timing-calibration/v0-aa/
