@@ -522,6 +522,9 @@ def test_session_wtaa_checks_same_tree(monkeypatch):
     FakeWorker.time_fn = staticmethod(lambda w, n: 0.5)
     rec = tw.run_session(tw.d0013_plan("WT-2"), make_args(slots=True))
     assert rec["same_tree"] is None and len(calls) == 1
+    # F-0253: a WT-AA run without slots does not call the check either (the spy would raise if it did)
+    rec = tw.run_session(tw.d0013_plan("WT-AA"), make_args(slots=False))
+    assert rec["same_tree"] is None and len(calls) == 1
     monkeypatch.setattr(tw, "check_same_tree", lambda pairs, root=None: [{"ok": pairs}])
     rec = tw.run_session(tw.d0013_plan("WT-AA"), make_args(slots=True))
     assert rec["same_tree"] == [{"ok": [["v0", "va"]]}]
