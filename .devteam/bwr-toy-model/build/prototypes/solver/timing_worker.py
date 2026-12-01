@@ -1,6 +1,14 @@
 #!/usr/bin/env python3
 """Timing worker for the M3.3 solver-speed prototype (T-M3.3-2; SPEC-TECH-001 v6 sections 11.1, 11.3, 11.6, 11.7).
 
+Change note (D-0014, F-0245; SPEC-TECH-001 v6.3 11.1 rule 2c, 11.3 "Under decision #14", 11.4)
+    Text and one check; k, n_s, comparisons, order and the series engine are unchanged. The WT-AA
+    stop rule (``D0013_AA_STOP``) now says that it gates WT-P's judged series, not WT-2 (v6.3 rule 2c).
+    The WT-2 headline (v0 against L4) carries its own label ``D0013_WT2_RULE``, "11.3 (a), class S bar
+    1.3x (C4)", in place of the v6 table's "1.1x bar" (L4 is the lean export of C4, class S). Plans may
+    carry ``same_tree`` (WT-AA: [["v0", "va"]]); before a session from the slots, ``check_same_tree``
+    checks that the two versions' slot trees are identical in each slot, and the record keeps the result.
+
 Change note (D-0013, F-0233 option 1 reduced, F-0210; decision #14)
     ``session`` now runs the three reduced D-0013 window plans of ``d0013_plan``, and only those:
     ``--window WT-AA`` (the name-offset A/A run of 11.1 rule 2c: v0 against its byte copy ``va`` at the
@@ -890,6 +898,8 @@ def run_session(plan, args, raw_path=None, slot_root=None):
             optional ``judged`` and ``planned_s`` (copied to the record)).
         args: options with ``threads``, ``min_pairs``, ``min_time``, ``min_time_on``, ``max_pairs``,
             ``stability_limit`` and ``slots`` (True: run from the export slots).
+            A plan may also carry ``same_tree``: pairs of version names whose slot trees must be
+            identical (checked by ``check_same_tree`` when ``slots`` is True).
         raw_path: if given, the raw record is written there after every series (never overwritten:
             the caller checks that it does not exist).
         slot_root: folder that holds ``slot-a`` and ``slot-b`` (default: this file's folder).
@@ -901,7 +911,8 @@ def run_session(plan, args, raw_path=None, slot_root=None):
         comparison: the planned and the judged series ids, replacements, flag and void).
 
     Raises:
-        WorkerError: if a child fails or a slot copy is missing or differs.
+        WorkerError: if a child fails, a slot copy is missing or differs, or (plans with ``same_tree``)
+            two versions that must be byte copies of each other differ in a slot.
 
     Order (rule 2c): configuration by configuration; inside one, series 1 of every comparison in the
     plan's order, then series 2 of every comparison, and so on. Series j of a configuration takes
@@ -914,10 +925,13 @@ def run_session(plan, args, raw_path=None, slot_root=None):
     comps = [list(c) for c in plan["comparisons"]]
     slots_used = bool(getattr(args, "slots", False))
     slot_info = check_slots([v for c in comps for v in c], slot_root) if slots_used else None
+    # WT-AA (F-0245): C must be a byte copy of R, or the run bounds something other than a name offset.
+    same_tree = check_same_tree(plan["same_tree"], slot_root) if slots_used and plan.get("same_tree") else None
     rec = dict(layout=RAW_LAYOUT, mode="session", tool_sha256=file_sha256(os.path.abspath(__file__)),
                machine=machine_info(), session_start=time.strftime("%Y-%m-%dT%H:%M:%S%z"),
                window=plan["window"], comparisons=comps,
-               series_cycle=[list(c) for c in SERIES_CYCLE], slots=slot_info, threads=args.threads,
+               series_cycle=[list(c) for c in SERIES_CYCLE], slots=slot_info, same_tree=same_tree,
+               threads=args.threads,
                plan=plan, series=[], configurations=[])
 
     def save():
@@ -986,6 +1000,44 @@ def run_paired(args):
     res = run_session(plan, args, raw_path=None, slot_root=args.slot_root)
     res.update(mode="paired", reference=args.ref, candidates=args.cand, min_time_on=args.min_time_on)
     return res
+
+def check_same_tree(pairs, root=None):
+    """Check that each pair of versions has identical slot trees in both slots (11.1 rule 2c A/A run; F-0245).
+
+    The name-offset A/A run times v0 against ``va``, which must be a byte copy of v0 under another
+    folder name. ``check_slots`` only compares slot a with slot b of one version; this compares two
+    versions with each other, in slot a and in slot b, with ``tree_digest`` (relative paths and bytes).
+
+    Args:
+        pairs: list of [name, name] (export folder names; a ``:SOLVER`` part is ignored).
+        root: folder that holds ``slot-a`` and ``slot-b`` (default: this file's folder).
+
+    Returns:
+        list of dicts, one per pair: ``versions``, ``tree_sha256`` (the common digest), ``files``.
+
+    Raises:
+        WorkerError: if a slot copy is missing or the two versions' trees differ in either slot.
+    """
+    out = []
+    for pair in pairs:
+        names = [v.partition(":")[0] for v in pair]
+        digests = set()
+        for s in SLOTS:
+            ds = []
+            for name in names:
+                p = os.path.join(slot_dir(s, root), name)
+                if not os.path.isdir(p):
+                    raise WorkerError(f"slot copy {p} is missing (make it with the 'slots' subcommand)")
+                ds.append(tree_digest(p))
+            if ds[0] != ds[1]:
+                raise WorkerError(f"slot-{s}: {names[0]} and {names[1]} are not byte copies "
+                                  f"({ds[0][0]} / {ds[1][0]})")
+            digests.add(ds[0])
+        if len(digests) != 1:                             # same within each slot, different across slots
+            raise WorkerError(f"{names[0]} / {names[1]}: slot-a and slot-b trees differ")
+        (digest, n), = digests
+        out.append(dict(versions=names, tree_sha256=digest, files=n))
+    return out
 
 
 # -- the v6 session plan (11.1 rule 2b, 11.3, 11.7) -----------------------------------------------
@@ -1057,9 +1109,16 @@ def v6_plan(window, comparisons, info=None):
 V62_INFO_117_S = {(560, 75, 1): 25.0, (764, 75, 1): 45.0, (240, 1, 1): 22.0, (560, 1, 1): 22.0, (764, 1, 1): 22.0}
 D0013_P1 = [(240, 1, 1), (560, 1, 1), (764, 1, 1)]      # "P = 1 on each core", one series each
 D0013_AA_RULE = "11.1 rule 2c name-offset A/A (F-0210): bound g, |M - 1| vs 2 x SE"
-D0013_AA_STOP = ("Apply before the WT-2 candidate series start: compute M and M +/- 2 x SE from this raw file "
-                 "(11.6.1). If the interval contains 1, record |g| <= |M - 1| + 2 x SE. If it excludes 1, the "
-                 "WT-2 candidate series do not start; report to the Team Lead and the Liaison.")
+# v6.3 11.1 rule 2c: WT-AA runs before WT-P's judged series and gates those only, not WT-2 (F-0245).
+D0013_AA_STOP = ("Apply before WT-P's judged series start: compute M and M +/- 2 x SE from this raw file "
+                 "(11.6.1). If the interval contains 1, record |g| <= |M - 1| + 2 x SE; WT-P's judged series "
+                 "go on, and the bound is stated beside the 11.7 item 1 reading. If it excludes 1, WT-P's "
+                 "judged series do not start; report to the Team Lead and the Liaison. This rule does not "
+                 "gate WT-2.")
+# v6.3 11.3 "Under decision #14" and 11.4: C4 (lean export L4) is class S, so its bar is 1.3x. The
+# v6 table's label "1.1x bar" is the class N bar and is kept for ``v6_plan`` only (F-0245).
+D0013_WT2_RULE = "11.3 (a), class S bar 1.3x (C4)"
+D0013_AA_SAME_TREE = [["v0", "va"]]                      # va must be a byte copy of v0 (11.1 rule 2c)
 D0013_COMPARISONS = {"WT-AA": [["v0", "va"]], "WT-2": [["v0", "L4"]], "WT-P": [["v0", "Lv"]]}
 
 
@@ -1073,7 +1132,8 @@ def d0013_plan(window):
       rule 2b headline n_s, with k raised from 3 to 4 so that the four-series cycle completes ("at least
       4 series"); this is the rule 2b row 4 x 65, planned 86 s. 560 / P = 16 is not run (D-0013). It runs
       as its own raw file; the plan carries the stop rule, which the notebook applies.
-    * ``WT-2``: R = ``v0``, C = ``L4``. The headline with the rule 2b row for 11.3 (a), 3 x 65, judged;
+    * ``WT-2``: R = ``v0``, C = ``L4``. The headline with the rule 2b row for 11.3 (a), 3 x 65, judged
+      against the class S bar 1.3x (``D0013_WT2_RULE``; C4 is class S);
       then P = 1 on each core (240, 560, 764), one series each, under rule 2's own stopping rule
       (n_s None), information only. Nothing else.
     * ``WT-P``: R = ``v0``, C = ``Lv``. The headline 4 x 65, judged (11.7 item 1); then the 11.7 item 3
@@ -1088,7 +1148,8 @@ def d0013_plan(window):
         the plan dict, with ``basis`` "D-0013", ``comparisons`` (fixed per window) and
         ``configurations``; each configuration carries ``k``, ``n_s``, ``planned_s`` (the spec's planned
         time for all its k series, or None where the spec gives none) and ``judged`` (the rule it is
-        judged under, or None for information). WT-AA's plan also carries ``stop_rule``.
+        judged under, or None for information). WT-AA's plan also carries ``stop_rule`` (it gates
+        WT-P's judged series) and ``same_tree`` (v0 and va, checked by ``check_same_tree``).
 
     Raises:
         ValueError: for another window name.
@@ -1096,7 +1157,7 @@ def d0013_plan(window):
     if window not in D0013_COMPARISONS:
         raise ValueError(f"unknown window {window!r} (WT-AA, WT-2 or WT-P)")
     hl = dict(core=240, P=75, cycles=1)
-    k3, n3, t3, rule3 = V6_RULE_2B[(240, 75, 1)]         # 3 x 65, 65 s, 11.3 (a)
+    k3, n3, t3, _ = V6_RULE_2B[(240, 75, 1)]             # 3 x 65, 65 s, 11.3 (a); label: D0013_WT2_RULE
     k4, n4, t4, rule4 = V6_HEADLINE_117                  # 4 x 65, 86 s, 11.7
     plan = dict(window=window, basis="D-0013", comparisons=[list(c) for c in D0013_COMPARISONS[window]])
     if window == "WT-AA":
@@ -1106,8 +1167,10 @@ def d0013_plan(window):
         assert (k, n_s) == (k4, n4)
         cfgs = [dict(hl, k=k, n_s=n_s, planned_s=t4, judged=D0013_AA_RULE)]
         plan["stop_rule"] = D0013_AA_STOP
+        plan["same_tree"] = [list(p) for p in D0013_AA_SAME_TREE]
     elif window == "WT-2":
-        cfgs = [dict(hl, k=k3, n_s=n3, planned_s=t3, judged=rule3)]
+        # Counts from the rule 2b headline row (3 x 65 holds for either bar); the label is L4's own.
+        cfgs = [dict(hl, k=k3, n_s=n3, planned_s=t3, judged=D0013_WT2_RULE)]
         # No planned time: the spec's 22 s per P = 1 series is for 11.7 item 3 (PL on v0's method).
         cfgs += [dict(core=c, P=P, cycles=cy, k=1, n_s=None, planned_s=None, judged=None) for c, P, cy in D0013_P1]
     else:

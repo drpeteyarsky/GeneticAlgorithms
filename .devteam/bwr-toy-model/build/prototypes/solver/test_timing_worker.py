@@ -7,7 +7,9 @@ What they check
     a "C first" (and an "R first") series is the trace of CALC-011 v3's ``s3_series``; the rule 2c
     replacement and flag; the series interleaving across comparisons; the n_s floor; the v6 plan;
     and (D-0013) the contents of the WT-AA, WT-2 and WT-P plans, that a session passes each
-    configuration's n_s to its series, and the ``session --plan-only`` listing.
+    configuration's n_s to its series, and the ``session --plan-only`` listing; (D-0014, F-0245) that
+    the WT-AA stop rule gates WT-P's judged series and not WT-2, that L4's headline is labelled with the
+    class S bar 1.3x, and that a session checks that v0's slot tree equals ``va``'s.
 
 How
     ``FakeWorker`` replaces ``timing_worker.Worker``. It starts no process. It appends one event per
@@ -30,6 +32,7 @@ import pytest
 import timing_worker as tw
 
 HERE = os.path.dirname(os.path.abspath(__file__))
+REAL_CHECK_SAME_TREE = tw.check_same_tree      # the fixture replaces it; the F-0245 tests use the real one
 CALC011 = os.path.join(HERE, "..", "..", "calcs", "CALC-011-timing-calibration.ipynb")
 
 
@@ -90,6 +93,7 @@ def fake(monkeypatch):
     FakeWorker.fail_on = None
     monkeypatch.setattr(tw, "Worker", FakeWorker)
     monkeypatch.setattr(tw, "check_slots", lambda versions, root=None: {"checked": sorted(set(versions))})
+    monkeypatch.setattr(tw, "check_same_tree", lambda pairs, root=None: [{"checked": list(p)} for p in pairs])
     monkeypatch.setattr(tw, "machine_info", lambda: {"fake": True})
     return FakeWorker
 
@@ -379,7 +383,10 @@ def test_d0013_plan_wtaa():
     hl = plan["configurations"][0]
     assert hl["k"] >= 4 and hl["n_s"] == tw.V6_RULE_2B[(240, 75, 1)][1] == 65     # rule 2b headline n_s
     assert "comparisons" not in hl and "F-0210" in hl["judged"]
-    assert "excludes 1" in plan["stop_rule"] and "WT-2" in plan["stop_rule"]
+    # v6.3 11.1 rule 2c (F-0245): the rule gates WT-P's judged series; it names WT-2 only to say it does not gate it.
+    assert "excludes 1" in plan["stop_rule"] and "WT-P's judged series do not start" in plan["stop_rule"]
+    assert "WT-2 candidate" not in plan["stop_rule"] and "does not gate WT-2" in plan["stop_rule"]
+    assert plan["same_tree"] == [["v0", "va"]]
     assert tw.planned_length(plan) == dict(known_s=86, unknown=[])
 
 
@@ -389,7 +396,10 @@ def test_d0013_plan_wt2():
     assert plan["comparisons"] == [["v0", "L4"]]
     assert plan_rows(plan) == [(240, 75, 1, 3, 65, True), (240, 1, 1, 1, None, False), (560, 1, 1, 1, None, False),
                                (764, 1, 1, 1, None, False)]
-    assert plan["configurations"][0]["judged"] == "11.3 (a), 1.1x bar"
+    # L4 is the lean export of C4, class S: bar 1.3x (v6.3 11.3 "Under decision #14", 11.4; F-0245).
+    assert plan["configurations"][0]["judged"] == tw.D0013_WT2_RULE == "11.3 (a), class S bar 1.3x (C4)"
+    assert "1.1x" not in plan["configurations"][0]["judged"]
+    assert tw.V6_RULE_2B[(240, 75, 1)][:2] == (3, 65)           # counts still from the rule 2b row
     length = tw.planned_length(plan)
     assert length["known_s"] == 65 and len(length["unknown"]) == 3 and "per_comparison_s" not in length
 
@@ -458,3 +468,68 @@ def test_session_refuses_other_comparisons(tmp_path):
     for window, comp in (("WT-AA", ["v0=v0"]), ("WT-2", ["v0=L1", "v0=L4"]), ("WT-P", ["v0=Lv", "L1=Lp"])):
         assert tw.main(["session", "--window", window, "--compare", *comp, "--out", str(out), "--plan-only"]) == 2
     assert not out.exists() and FakeWorker.serial == 0
+
+
+# -- D-0014 (F-0245): v0's slot tree equals va's --------------------------------------------------------
+
+def make_slot_tree(root, name, body=b"print(1)\n"):
+    """Write a minimal export ``name`` (``ssga/bwr_toy.py`` holding ``body``) into both slots under ``root``."""
+    for s in tw.SLOTS:
+        d = root / f"slot-{s}" / name / "ssga"
+        d.mkdir(parents=True)
+        (d / "bwr_toy.py").write_bytes(body)
+
+
+def test_check_same_tree_passes_for_byte_copies(tmp_path):
+    """Byte-identical v0 and va in both slots pass, and the result names the common digest and count."""
+    make_slot_tree(tmp_path, "v0")
+    make_slot_tree(tmp_path, "va")
+    got = REAL_CHECK_SAME_TREE([["v0", "va"]], str(tmp_path))
+    assert got == [dict(versions=["v0", "va"], tree_sha256=tw.tree_digest(tmp_path / "slot-a" / "v0")[0], files=1)]
+
+
+@pytest.mark.parametrize("slot", ["a", "b"])
+def test_check_same_tree_refuses_a_difference(tmp_path, slot):
+    """One changed byte in va, in either slot, is refused."""
+    make_slot_tree(tmp_path, "v0")
+    make_slot_tree(tmp_path, "va")
+    (tmp_path / f"slot-{slot}" / "va" / "ssga" / "bwr_toy.py").write_bytes(b"print(2)\n")
+    with pytest.raises(tw.WorkerError, match=f"slot-{slot}: v0 and va are not byte copies"):
+        REAL_CHECK_SAME_TREE([["v0", "va"]], str(tmp_path))
+
+
+def test_check_same_tree_refuses_a_missing_copy(tmp_path):
+    """A missing va slot copy is refused."""
+    make_slot_tree(tmp_path, "v0")
+    with pytest.raises(tw.WorkerError, match="missing"):
+        REAL_CHECK_SAME_TREE([["v0", "va"]], str(tmp_path))
+
+
+def test_session_wtaa_checks_same_tree(monkeypatch):
+    """A WT-AA session from the slots checks v0 against va before any worker starts and records the result;
+    WT-2 and runs without slots do not call the check."""
+    calls = []
+
+    def spy(pairs, root=None):
+        """Record the call and refuse, so that no series may start."""
+        calls.append((pairs, root))
+        raise tw.WorkerError("differ")
+
+    monkeypatch.setattr(tw, "check_same_tree", spy)
+    with pytest.raises(tw.WorkerError):
+        tw.run_session(tw.d0013_plan("WT-AA"), make_args(slots=True), slot_root="/slots")
+    assert calls == [([["v0", "va"]], "/slots")] and FakeWorker.serial == 0
+    FakeWorker.time_fn = staticmethod(lambda w, n: 0.5)
+    rec = tw.run_session(tw.d0013_plan("WT-2"), make_args(slots=True))
+    assert rec["same_tree"] is None and len(calls) == 1
+    monkeypatch.setattr(tw, "check_same_tree", lambda pairs, root=None: [{"ok": pairs}])
+    rec = tw.run_session(tw.d0013_plan("WT-AA"), make_args(slots=True))
+    assert rec["same_tree"] == [{"ok": [["v0", "va"]]}]
+
+
+def test_workspace_slots_v0_equals_va():
+    """The workspace slots: va is a byte copy of v0 in slot a and in slot b (skipped if the slots are absent)."""
+    if not all(os.path.isdir(os.path.join(tw.slot_dir(s), n)) for s in tw.SLOTS for n in ("v0", "va")):
+        pytest.skip("workspace slot copies of v0 and va are not present")
+    (res,) = REAL_CHECK_SAME_TREE([["v0", "va"]])
+    assert res["versions"] == ["v0", "va"] and res["files"] > 0
