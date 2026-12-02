@@ -898,9 +898,11 @@ def _v13_picks(core, m=None):
     """
     rec = V13_FAST_SET.get(_major())
     if rec is None:
-        raise LookupError(f"no stored fast V-13 set for MAJOR {_major()} (toybwr.MODEL_VERSION "
-                          f"{getattr(toybwr, 'MODEL_VERSION', None)}): CALC-006 picks and records it "
-                          f"(FAST_SET there, V13_FAST_SET here; SPEC-TECH-001 6.6.1, F-0306)")
+        # User terms (F-0351). For developers: CALC-006 picks the set (FAST_SET there, V13_FAST_SET
+        # here; SPEC-TECH-001 6.6.1, F-0306)
+        raise LookupError(f"no stored fast set of check loadings for model version "
+                          f"{getattr(toybwr, 'MODEL_VERSION', None)} (major version {_major()}); the "
+                          f"developers record one set for each major version, and this one has none")
     return list(rec[core])
 
 
@@ -1122,7 +1124,8 @@ def test_v13b_seam_fast_subset(models, core, name, size):
     """
     m = models[core]
     if not hasattr(type(m), "_solve"):
-        pytest.skip("needs the M4.4 seam ToyBWR._solve (SPEC-TECH-001 2.4; SPEC-COMP-M4.2-VERIF 5)")
+        # User terms (F-0351); the seam is the M4.4 one (SPEC-TECH-001 2.4; SPEC-COMP-M4.2-VERIF 5)
+        pytest.skip("needs the solver interface ToyBWR._solve, which this model version does not have")
     with np.load(ADVERSARIAL) as z:
         pats, v0_dr = z[f"{core}/patterns"], z[f"{core}/v0_dr"]
     old_style = m._solver == "cheb-v0"

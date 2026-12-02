@@ -20,20 +20,15 @@ import numpy as np
 import pytest
 
 import toybwr
+from toybwr.tests import lock_limits
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 BATCH_SET = os.path.join(HERE, "data", "bwr_toy_batch_set.json")
 
 #: B-8.2 ceiling per result key (SPEC-TECH-001 7.4): k-type 1e-5; powers 1e-4; exposures and rod_x
-#: 1e-3 (GWd/t); cycle length 0.1 EFPD; violations 1e-4; counts and costs identical (0).
-CEILING = {
-    "keff": 1e-5, "keff_rod": 1e-5, "k_stuck": 1e-5, "R": 1e-5, "sdm": 1e-5,
-    "pbpr": 1e-4, "rpf_max": 1e-4, "rpf_boc": 1e-4, "rpf_states": 1e-4, "p_haling": 1e-4,
-    "E_states": 1e-3, "E_target": 1e-3, "rod_x": 1e-3,
-    "L_efpd": 0.1, "shortfall": 0.1,
-    "violations": 1e-4, "cv": 1e-4,
-    "cost": 0.0, "n_fresh": 0.0, "n_lim": 0.0,
-}
+#: 1e-3 (GWd/t); cycle length 0.1 EFPD; violations 1e-4; counts and costs identical (0). One source:
+#: ``lock_limits.B82_CEILING`` (F-0335), which the model-side lock also reports.
+CEILING = lock_limits.B82_CEILING
 
 
 @pytest.fixture(scope="module")

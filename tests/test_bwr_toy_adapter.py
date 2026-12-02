@@ -456,7 +456,10 @@ def test_cli_baseline_follows_running_version():
     assert set(want) == set(DATA_NAMES)
     if tag != "v0":
         b0 = _b0_cli()
-        assert all(want[name] != b0[name] for name in DATA_NAMES), f"_{tag} holds B0's command-line text"
+        # Same text as the model-side test of this name (F-0351)
+        assert all(want[name] != b0[name] for name in DATA_NAMES), (
+            f"_{tag}, the baseline of this model version, holds the same command-line text as _v0, "
+            f"the baseline of the original model")
 
 
 def _error_lines(err):
@@ -677,9 +680,9 @@ def test_lock_baseline_tag_fails_without_file(tmp_path, v):
     lock = _lock()
     with pytest.raises(LookupError) as e:   # the built reader raises LookupError (d1c39b0)
         lock._baseline_tag(v, str(tmp_path))
-    assert (f"no regression baseline for model version {v}: generate toybwr/tests/data/"
-            f"bwr_toy_regression_baseline_{v}.npz and .json with tests/make_bwr_regression_baseline.py "
-            f"(SPEC-TECH-001 7.6)") in str(e.value)
+    assert (f"no regression baseline for model version {v}: toybwr/tests/data/ has no "
+            f"bwr_toy_regression_baseline_{v}.npz and .json; the full repository, with the GA code, makes "
+            f"them with its baseline generator") in str(e.value)
 
 
 def test_lock_running_version_uses_v0_at_1_x():

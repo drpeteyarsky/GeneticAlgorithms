@@ -17,6 +17,13 @@ What it does
     4. The command-line text: ``python -m toybwr --random 5 --seed 0 --data toybwr/data/<file>`` must
        equal the baseline's text byte for byte.
 
+    When an output is not bit-identical (F-0335), the failure message also gives the largest
+    difference, the loading where it occurs, and whether it is within the lock tolerance (7.4) and
+    within the reproducibility limit (the B-8.2 ceiling, 7.4). Both come from ``lock_limits.py``, the
+    one source the whole-suite lock ``tests/test_bwr_toy_regression.py`` also reads. This only explains
+    a failure: the pass rule is still bit-identity. User-facing messages name the baseline by its file
+    tag (for example ``_2.0.0``) and use no internal document ids.
+
 Assumptions
     One BLAS thread, as for B0. ``conftest.py`` pins it for the in-process cases and sets the thread
     variables for the command-line runs (F-0274); the failure message names the thread setting.
@@ -31,6 +38,7 @@ import numpy as np
 import pytest
 
 import toybwr
+from toybwr.tests import lock_limits
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 #: The commit of B0, recorded in the ``_v0`` metadata (7.3).
@@ -39,7 +47,7 @@ B0_COMMIT = "2de313f9fd1ecc6d00c83d6e9f746afc47066b52"
 
 def _baseline_tag(model_version, data_dir):
     """Return the tag of the baseline a reader uses for ``model_version`` (SPEC-TECH-001 7.6;
-    SPEC-COMP-M4.4-STAMP 7.1). The GA-side lock has its own copy of this rule (7.2).
+    SPEC-COMP-M4.4-STAMP 7.1). The GA-side lock has its own copy of this rule (7.6).
 
     Args:
         model_version: the running ``MODEL_VERSION``, or None on main (v0).
@@ -60,9 +68,10 @@ def _baseline_tag(model_version, data_dir):
         return str(model_version)
     if str(model_version).split(".")[0] == "1":
         return "v0"
-    raise LookupError(f"no regression baseline for model version {model_version}: generate toybwr/tests/data/"
-                      f"bwr_toy_regression_baseline_{model_version}.npz and .json with "
-                      f"tests/make_bwr_regression_baseline.py (SPEC-TECH-001 7.6)")
+    # User terms (F-0344); the GA-side copy has the same text (7.6)
+    raise LookupError(f"no regression baseline for model version {model_version}: toybwr/tests/data/ has no "
+                      f"bwr_toy_regression_baseline_{model_version}.npz and .json; the full repository, "
+                      f"with the GA code, makes them with its baseline generator")
 
 
 def _metadata_mismatch(tag, meta, model_version):
@@ -82,7 +91,8 @@ def _metadata_mismatch(tag, meta, model_version):
     """
     if tag == "v0":
         if meta.get("commit") != B0_COMMIT:
-            return f"baseline _v0 names commit {meta.get('commit')}, not the B0 commit {B0_COMMIT}"
+            return (f"baseline _v0 names commit {meta.get('commit')}, not {B0_COMMIT}, the commit of the "
+                    f"original model that _v0 was made from")
         return None
     ident = meta.get("identifier") or meta.get("model_version") or ""
     if not (str(ident).startswith(f"bwr-toy-{model_version}+data.") or meta.get("model_version") == model_version):
@@ -173,9 +183,64 @@ def bit_identical(a, b):
     return a.dtype == b.dtype and a.shape == b.shape and a.tobytes() == b.tobytes()
 
 
+def _limit_text(diff, bound, name):
+    """Return "<name> <bound>: within" or "<name> <bound>: exceeded", or "<name>: none set".
+
+    Args:
+        diff: the largest absolute difference.
+        bound: the bound, or None when none is set for the output.
+        name: "lock tolerance" or "reproducibility limit".
+
+    Returns:
+        A short phrase for the failure message. "Within" means ``diff <= bound``, the whole-suite
+        lock's rule for the lock tolerance.
+    """
+    if bound is None:
+        return f"{name}: none set for this output"
+    return f"{name} {bound:g}: {'within' if diff <= bound else 'exceeded'}"
+
+
+def explain_difference(kind, key, base_arr, new_arr):
+    """Describe how far one output that is not bit-identical is from the baseline (F-0335).
+
+    Uses the whole-suite lock's comparison and tolerances (``lock_limits``, one source) and the
+    reproducibility limits (the B-8.2 ceiling). It only describes; it decides no pass or fail.
+
+    Args:
+        kind: the case kind in the baseline metadata, "result" or "solve_core".
+        key: the output key, for example ``keff``.
+        base_arr: the baseline array.
+        new_arr: this run's array.
+
+    Returns:
+        One phrase, for example ``largest difference 2.000e-09 at loading 3; lock tolerance 1e-07:
+        within; reproducibility limit 1e-05: within``.
+
+    Assumptions:
+        Every locked output has a reproducibility limit (SPEC-TECH-001 7.4 v7.14, F-0343). A key with
+        none, which would be a new key, is reported as "none set" rather than failing here.
+    """
+    b, n = np.asarray(base_arr), np.asarray(new_arr)
+    if b.shape != n.shape:
+        return f"shape {n.shape}, baseline shape {b.shape}, so no difference can be computed"
+    diff, idx = lock_limits.largest_difference(b, n)
+    where = "" if idx is None else f" at loading {idx}"
+    if kind == "solve_core":
+        tol, lim = lock_limits.SOLVE_CORE_TOLERANCES.get(key), lock_limits.SOLVE_CORE_REPRODUCIBILITY_LIMITS.get(key)
+        where = "" if idx is None else f" at map {idx}"
+    else:
+        tol, lim = lock_limits.TOLERANCES.get(key), lock_limits.REPRODUCIBILITY_LIMITS.get(key)
+    text = (f"largest difference {diff:.3e}{where}; {_limit_text(diff, tol, 'lock tolerance')}; "
+            f"{_limit_text(diff, lim, 'reproducibility limit')}")
+    if diff == 0:
+        # Equal values whose bytes differ: a data type change, -0.0 against 0.0, or another NaN pattern
+        text += f" (the values are equal; data type {n.dtype}, baseline {b.dtype})"
+    return text
+
+
 @pytest.fixture(scope="module")
 def base():
-    """The B0 arrays."""
+    """The baseline arrays (the tag ``TAG`` chose)."""
     with np.load(BASELINE + ".npz") as z:
         return {k: z[k] for k in z.files}
 
@@ -207,7 +272,7 @@ def test_inputs_bit_identical(base, current):
     """SPEC-TECH-001 7.1: the decoded loadings, ``solve_core`` maps and key vectors equal B0 bit for bit."""
     names = [k for k in base if k.startswith("inputs/")]
     bad = [k for k in names if k not in current or not bit_identical(base[k], current[k])]
-    assert not bad, f"inputs differ from B0: {bad}"
+    assert not bad, f"inputs differ from the baseline _{TAG}: {bad}"
 
 
 @pytest.mark.parametrize("case", CASES)
@@ -215,18 +280,22 @@ def test_case_bit_identical(case, base, current):
     """SPEC-TECH-001 9.9, 7.2: every output of one case is bit-identical to B0 (problem triples skipped, 7.3)."""
     info = META["cases"][case]
     if info["kind"] == "problem":
-        pytest.skip(f"{case}: the problem triples are GA glue (SPEC-TECH-001 7.3); the GA-side reader checks them")
+        # The problem triples are GA glue (7.3); the reason is in user terms (F-0335)
+        pytest.skip(f"{case}: this case needs the GA code, which is not part of the model; the "
+                    "repository's full test suite, with the GA code, checks it")
     msgs = []
     for k in info["keys"]:
         name = f"{case}/{k}"
         if name not in current:
             msgs.append(f"{name}: missing from this run")
         elif not bit_identical(base[name], current[name]):
-            msgs.append(f"{name}: not bit-identical to B0 (numpy {META['numpy']} for B0, {np.__version__} now; "
-                        f"B0 used one BLAS thread, OPENBLAS_NUM_THREADS={os.environ.get('OPENBLAS_NUM_THREADS')} now)")
+            msgs.append(f"{name}: not bit-identical to the baseline _{TAG}; "
+                        f"{explain_difference(info['kind'], k, base[name], current[name])}; "
+                        f"numpy {META['numpy']} for the baseline, {np.__version__} now; the baseline used one "
+                        f"BLAS thread, OPENBLAS_NUM_THREADS={os.environ.get('OPENBLAS_NUM_THREADS')} now")
     for k in info["none_keys"]:
         if f"{case}/{k}" in current:
-            msgs.append(f"{case}/{k}: B0 has None, this run has an array")
+            msgs.append(f"{case}/{k}: the baseline _{TAG} has None, this run has an array")
     assert not msgs, "\n".join(msgs)
 
 
@@ -240,4 +309,4 @@ def test_cli_text_bit_identical(core, tmp_path):
     p = subprocess.run([sys.executable, "-m", "toybwr", "--random", "5", "--seed", "0", "--data", data],
                        cwd=str(tmp_path), env=env, capture_output=True, timeout=600)
     assert p.returncode == rec["returncode"] == 0, p.stderr.decode()[-2000:]
-    assert p.stdout == rec["stdout"].encode("utf-8"), "standard output differs from B0"
+    assert p.stdout == rec["stdout"].encode("utf-8"), f"standard output differs from the baseline _{TAG}"

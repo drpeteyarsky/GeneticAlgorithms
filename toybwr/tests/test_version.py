@@ -127,7 +127,7 @@ def test_shipped_file_hashes_equal_table(name):
     """5.3, SPEC-COMP-M4.4-STAMP 3.1, B-5.6: the independent 5.3 hash of each shipped file equals the
     3.1 table and the B0 baseline metadata, while the model is at MAJOR version 1 (runs today)."""
     if _major(getattr(toybwr, "MODEL_VERSION", "1.0.0")) != 1:
-        pytest.skip("the 3.1 table holds for 1.x; from 2.0.0-dev.1 the files change (5.6)")
+        pytest.skip("applies to model version 1 only; the data files changed in version 2")
     assert _hash(_load(os.path.join(DATA_DIR, name))) == RELEASED_1_0_0[name]
     meta = _load(os.path.join(os.path.dirname(__file__), "data", "bwr_toy_regression_baseline_v0.json"))
     assert meta["data_files"][name]["sha256_canonical"] == RELEASED_1_0_0[name]
@@ -152,7 +152,7 @@ def test_released_table():
     base names, 64 lower-case hex each)."""
     _need_stamp()
     if _major(toybwr.MODEL_VERSION) != 1:
-        pytest.skip("RELEASED_DATA_SHA256 is replaced at 2.0.0-dev.1 (SPEC-COMP-M4.4-STAMP 3.1)")
+        pytest.skip("applies to model version 1 only; version 2 has its own data-file hashes")
     assert toybwr.RELEASED_DATA_SHA256 == RELEASED_1_0_0
 
 
@@ -222,7 +222,7 @@ def test_default_model_identifier_at_1_0_0():
     """SPEC-COMP-M4.4-STAMP 3.1: the 240-core identifier of 1.0.0 is ``bwr-toy-1.0.0+data.45cbb63666ac``."""
     _need_stamp()
     if toybwr.MODEL_VERSION != "1.0.0":
-        pytest.skip("this literal is the 1.0.0 identifier")
+        pytest.skip("checks the identifier of model version 1.0.0 only")
     assert toybwr.ToyBWR().version == "bwr-toy-1.0.0+data.45cbb63666ac"
 
 
@@ -476,9 +476,9 @@ def test_baseline_tag_fails_without_file(tmp_path, v, files):
         _fake_baseline(tmp_path, f)
     with pytest.raises(LookupError) as e:              # the built reader raises LookupError (d1c39b0)
         rd._baseline_tag(v, str(tmp_path))
-    assert (f"no regression baseline for model version {v}: generate toybwr/tests/data/"
-            f"bwr_toy_regression_baseline_{v}.npz and .json with tests/make_bwr_regression_baseline.py "
-            f"(SPEC-TECH-001 7.6)") in str(e.value)
+    assert (f"no regression baseline for model version {v}: toybwr/tests/data/ has no "
+            f"bwr_toy_regression_baseline_{v}.npz and .json; the full repository, with the GA code, makes "
+            f"them with its baseline generator") in str(e.value)
 
 
 def test_baseline_tag_one_file_of_the_pair_is_not_enough(tmp_path):

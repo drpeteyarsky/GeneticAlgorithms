@@ -110,7 +110,10 @@ def test_cli_baseline_follows_running_version():
     assert set(want) == set(FILES)
     if tag != "v0":
         b0 = _cli_text("v0")
-        assert all(want[name] != b0[name] for name in FILES), f"_{tag} holds B0's command-line text"
+        # User terms (F-0351): the message names both baselines by their tags
+        assert all(want[name] != b0[name] for name in FILES), (
+            f"_{tag}, the baseline of this model version, holds the same command-line text as _v0, "
+            f"the baseline of the original model")
 
 
 def test_baseline_lookup_is_lazy(monkeypatch):

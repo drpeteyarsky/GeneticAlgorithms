@@ -57,8 +57,9 @@ class SsgaBlocker(importlib.abc.MetaPathFinder):
             ModuleNotFoundError: for ``ssga`` and every ``ssga.*`` module.
         """
         if _is_blocked(fullname):
-            raise ModuleNotFoundError(f"No module named {fullname!r} (blocked: the toybwr tests run "
-                                      "without the GA code, SPEC-TECH-001 9.8)", name=fullname)
+            # User terms (F-0344): no internal document id in a message a user can meet
+            raise ModuleNotFoundError(f"No module named {fullname!r} (blocked: the model's own tests run "
+                                      "without the GA code)", name=fullname)
         return None
 
 

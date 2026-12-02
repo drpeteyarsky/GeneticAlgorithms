@@ -58,9 +58,14 @@ def _env():
 
 def test_ga_package_is_importable_from_parent():
     """9.8 check 1 precondition: in this checkout the GA package sits next to ``toybwr``, so check 1
-    is meaningful (``ssga`` could be imported, and must not be). Skipped where the model was lifted."""
+    is meaningful (the GA package could be imported, and must not be).
+
+    Where the model was lifted out without the GA code, the precondition does not apply and the test
+    passes without output. Before F-0344 it skipped there, and every model-only run printed a skip
+    reason in internal terms; check 1 itself runs in both layouts, in the next test.
+    """
     if not os.path.isdir(os.path.join(PARENT, GA)):
-        pytest.skip("the GA package is not next to toybwr here; check 1 still runs")
+        return      # model-only layout: nothing to check here, and nothing to report (F-0344)
 
 
 def test_fresh_process_imports_no_ga_module(tmp_path):

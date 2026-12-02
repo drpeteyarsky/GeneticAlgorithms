@@ -98,7 +98,7 @@ def test_step_baseline_matches_running_version():
     """7.6: at ``2.0.0-dev.1`` the baseline's hashes are ``RELEASED_DATA_SHA256`` and its identifier is
     the running model's (shipped 240 file, no ``.local``)."""
     if getattr(toybwr, "MODEL_VERSION", None) != STEP:
-        pytest.skip("checked only while the running version is 2.0.0-dev.1")
+        pytest.skip("applies only to an intermediate development version of the model, not to this version")
     m = _meta()
     assert dict(toybwr.RELEASED_DATA_SHA256) == STEP_DATA_SHA256
     assert toybwr.ToyBWR().version == m["identifier"]

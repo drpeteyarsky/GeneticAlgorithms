@@ -31,6 +31,7 @@ Assumptions
     The run uses one BLAS thread unless the caller sets the thread variables (the generator pins
     them to 1 before numpy is imported, as for B0).
 """
+import importlib.util
 import json
 import os
 import sys
@@ -50,7 +51,7 @@ B0_COMMIT = "2de313f9fd1ecc6d00c83d6e9f746afc47066b52"
 
 def _baseline_tag(model_version, data_dir):
     """Return the tag of the baseline the lock uses for ``model_version`` (SPEC-TECH-001 7.6;
-    SPEC-COMP-M4.4-STAMP 7.1). ``toybwr/tests/test_regression.py`` has its own copy (7.2).
+    SPEC-COMP-M4.4-STAMP 7.1). ``toybwr/tests/test_regression.py`` has its own copy (7.6).
 
     Args:
         model_version: ``ssga.bwr_toy.MODEL_VERSION``, or None on main (v0).
@@ -71,9 +72,10 @@ def _baseline_tag(model_version, data_dir):
         return str(model_version)
     if str(model_version).split(".")[0] == "1":
         return "v0"
-    raise LookupError(f"no regression baseline for model version {model_version}: generate toybwr/tests/data/"
-                      f"bwr_toy_regression_baseline_{model_version}.npz and .json with "
-                      f"tests/make_bwr_regression_baseline.py (SPEC-TECH-001 7.6)")
+    # User terms (F-0344); the model-side copy has the same text (7.6)
+    raise LookupError(f"no regression baseline for model version {model_version}: toybwr/tests/data/ has no "
+                      f"bwr_toy_regression_baseline_{model_version}.npz and .json; the full repository, "
+                      f"with the GA code, makes them with its baseline generator")
 
 
 def _metadata_mismatch(tag, meta, model_version):
@@ -93,7 +95,8 @@ def _metadata_mismatch(tag, meta, model_version):
     """
     if tag == "v0":
         if meta.get("commit") != B0_COMMIT:
-            return f"baseline _v0 names commit {meta.get('commit')}, not the B0 commit {B0_COMMIT}"
+            return (f"baseline _v0 names commit {meta.get('commit')}, not {B0_COMMIT}, the commit of the "
+                    f"original model that _v0 was made from")
         return None
     ident = meta.get("identifier") or meta.get("model_version") or ""
     if not (str(ident).startswith(f"bwr-toy-{model_version}+data.") or meta.get("model_version") == model_version):
@@ -113,31 +116,32 @@ else:
         _TAG_ERROR = str(_e)
     BASELINE = os.path.join(DATA_DIR, f"bwr_toy_regression_baseline_{_TAG or 'v0'}")
 
-#: Lock tolerances (absolute), SPEC-TECH-001 7.4 (v7.5; v7.8 adds the two diagnostics, F-0304 (a)). Each final value is max(starting value, 10 x measured
-#: spread); CALC-003 (build/calcs/CALC-003-regression-noise-floor.ipynb) measured spreads of 1e-12 or
-#: less, so every starting value stands. 0 means exact equality. `cost` (and BWR-cost `s`, the same
-#: number) is exact (7.4, F-0150): B-8.2 says costs are identical, and CALC-003 measured a spread of
-#: exactly 0 for it in every variant.
-TOLERANCES = {
-    # k-type, delta-k
-    "keff": 1e-7, "keff_rod": 1e-7, "k_stuck": 1e-7, "R": 1e-7, "sdm": 1e-7,
-    # relative powers and ratios
-    "rpf_boc": 1e-6, "rpf_states": 1e-6, "p_haling": 1e-6, "pbpr": 1e-6, "rpf_max": 1e-6,
-    "rod_x": 1e-5,
-    # exposures, GWd/t
-    "E_states": 1e-5, "E_target": 1e-5,
-    # EFPD
-    "L_efpd": 1e-3, "shortfall": 1e-3,
-    "violations": 1e-5, "cv": 1e-5,
-    "cost": 0,
-    "n_fresh": 0, "n_lim": 0,
-    # Diagnostics of 1.0.0 (SPEC-COMP-M4.4-STAMP 5): a count and a flag, exact like n_fresh (F-0304 (a),
-    # the Team Lead's D-0023 ruling; SPEC-TECH-001 7.4 from v7.8). B0 has neither key; every baseline
-    # made from 1.0.0 or later has both.
-    "n_solve_unconverged": 0, "search_converged": 0,
-}
-#: solve_core outputs (7.4: k 1e-9, maps 1e-8).
-SOLVE_CORE_TOLERANCES = {"keff": 1e-9, "flux_map": 1e-8, "power_map": 1e-8}
+def _load_limits():
+    """Load ``toybwr/tests/lock_limits.py`` of this file's own checkout, by path (F-0335).
+
+    The lock tolerances live there, in one place, so that the model-side lock can report them to a
+    user who has the model without the GA code. The file is loaded by path, not imported as
+    ``toybwr.tests``, so that the tolerances are always this lock's own, also when
+    ``BWR_REGRESSION_REPO`` points at another checkout (one without ``toybwr/``, such as main).
+
+    Returns:
+        The loaded module.
+
+    Raises:
+        FileNotFoundError: if ``toybwr/tests/lock_limits.py`` is missing next to this file's folder.
+    """
+    path = os.path.join(os.path.dirname(HERE), "toybwr", "tests", "lock_limits.py")
+    spec = importlib.util.spec_from_file_location("_bwr_toy_lock_limits", path)
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    return mod
+
+
+_LIMITS = _load_limits()
+#: Lock tolerances (absolute), SPEC-TECH-001 7.4, and the solve_core ones (7.4: k 1e-9, maps 1e-8).
+#: One source: ``toybwr/tests/lock_limits.py`` (F-0335), which records their basis (CALC-003).
+TOLERANCES = _LIMITS.TOLERANCES
+SOLVE_CORE_TOLERANCES = _LIMITS.SOLVE_CORE_TOLERANCES
 #: Problem triples: c is the shortfall; s is the cost (BWR-cost) or the PBPR (BWR-margin); cv.
 PROBLEM_TOLERANCES = {
     "BWR-cost": {"c": TOLERANCES["shortfall"], "s": TOLERANCES["cost"], "cv": TOLERANCES["cv"]},
@@ -168,24 +172,8 @@ def tolerance(case_info, case, key):
     return TOLERANCES[key]
 
 
-def largest_difference(base, new):
-    """Return ``(largest absolute difference, loading index or None)`` between two arrays.
-
-    Exactly equal values, equal infinities of the same sign included, give 0 (F-0266; SPEC-COMP-M4.4-
-    STAMP 7.3). NaN counts as equal only where both arrays hold NaN; NaN on one side only, opposite
-    infinities and an infinity against a finite value are an infinite difference. The loading index is the index on the first axis (the loading axis) of the largest
-    difference; it is None for 0-d arrays. Shapes must already match.
-    """
-    b = np.asarray(base, dtype=float)
-    n = np.asarray(new, dtype=float)
-    with np.errstate(invalid="ignore"):          # inf - inf is NaN; it is replaced below
-        same = (b == n) | (np.isnan(b) & np.isnan(n))
-        d = np.where(same, 0.0, np.abs(b - n))
-    d = np.where(np.isnan(d), np.inf, d)
-    if d.ndim == 0:
-        return float(d), None
-    flat = int(np.argmax(d))
-    return float(d.flat[flat]), int(np.unravel_index(flat, d.shape)[0])
+#: The comparison helper (F-0266), from the same source, so both locks compare the same way.
+largest_difference = _LIMITS.largest_difference
 
 
 def compare_case(meta, base, current, case):
