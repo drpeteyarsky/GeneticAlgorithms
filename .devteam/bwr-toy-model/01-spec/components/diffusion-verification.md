@@ -3,16 +3,26 @@ id: SPEC-COMP-M4.2-VERIF
 type: component
 author_role: architect
 milestone: M4.2
-version: 1.1
+version: 1.2
 status: in-review
 owner: team
-inputs: ["D-0020 (the Team Lead's ruling on F-0281 item 5)", "findings/F-0281", "SPEC-TECH-001 (v7.5)", "D-0019 (T-M4.2-2)", "SPEC-TECH-001 (v7.4: 2.4, 6, 10)", "SPEC-COMP-M4.1-LOCK (v1.1: 4)", "SPEC-COMP-M4.4-STAMP (v1)", "CALC-006 (v2)", "log/decisions.md (rows 14, 16)"]
+inputs: ["D-0022 (F-0296 item 2 and F-0293: mark the warm-start lines provisional on decision #17)", "findings/F-0287", "findings/F-0293", "findings/F-0296", "SPEC-TECH-001 (v7.6: 12; v7.6 change note for 6.4 and 6.6)", "D-0020 (the Team Lead's ruling on F-0281 item 5)", "findings/F-0281", "SPEC-TECH-001 (v7.5)", "D-0019 (T-M4.2-2)", "SPEC-TECH-001 (v7.4: 2.4, 6, 10)", "SPEC-COMP-M4.1-LOCK (v1.1: 4)", "SPEC-COMP-M4.4-STAMP (v1)", "CALC-006 (v2)", "log/decisions.md (rows 14, 16)"]
 visible_to: [team-lead, architect, engineer, test-engineer, qa-reviewer, writer, researcher]
 ---
 
 # Component note: diffusion solve verification, fast and slow (T-M4.2-2)
 
 ## 0. Change note
+
+**v1.2 (dispatch D-0022, 2026-12-02). Provisional on decision #17.** I marked the two places that hold warm-started solves of the known exception to 1.008e-4. SPEC-TECH-001 v7.6 6.4 V-13 now judges those solves, provisionally, against the measured 1.0296e-4 (F-0287 option 1), and CALC-006 v4.1 and `test_v13b_seam_fast_subset` (commit `b1f1c6f`) follow it. This note now points there, so that a reader of this note alone does not conclude that CALC-006 v4.1 breaks it. No other rule, tolerance or mesh limit changes. When Pete answers decision #17, the Team Lead dispatches the final text.
+
+| Section | Change | Basis |
+|---|---|---|
+| 1 | The known-exception term gives both start types | F-0287; F-0296 item 2 |
+| 5, assertion 2 | Provisional on decision #17: warm-started state-0 hot rodded solves of the known exception are judged against 1.0296e-4 (SPEC-TECH-001 v7.6 6.4 V-13); flat starts keep 1.008e-4. The v1.1 text is kept below as a superseded paragraph, and the other options' text is listed | F-0296 item 2; F-0287 option 1 (provisional); SPEC-TECH-001 v7.6 6.4 |
+| 6.3 | The same, in the v0 row of the table, with what each option of decision #17 would put there | F-0296 item 2; F-0293 |
+| 9 | The manual's flux-miss figure marked provisional on decision #17, pointing to SPEC-TECH-001 12.1 (v7.7) | F-0293 |
+| 10 | Glossary entry "warm start" proposed (from F-0296) | F-0296 |
 
 **v1.1 (dispatch D-0020, 2026-12-02).** I wrote in the Team Lead's D-0020 ruling on F-0281 item 5. No pass rule, tolerance or mesh limit changes.
 
@@ -32,7 +42,8 @@ SPEC-TECH-001 v7.4 section 6 lists checks V-01 to V-15 for the diffusion solve. 
 - **Slow set:** the checks that run only in CALC-006 (v3 at T-M4.2-5 and v4 at T-M4.2-6).
 - **Dominance ratio (DR):** λ₂/λ₁ of K^½·A⁻¹·K^½ (6.6). Plain power iteration shrinks its error by about this factor per step.
 - **β (Chebyshev bound):** the DR that the GA-path iteration assumes, min(0.995, DR_uniform + 0.03).
-- **Known exception:** v0's one recorded V-13 miss: 764 core, adversarial set index 330 (`search:hot_rod[0]`), hot rodded map of state 0. DR 0.99934 against β 0.9950, max |Δφ| 1.008e-4 against 1e-4, |Δk| 6.9e-10, 765 iterations (CALC-006 v1 and v2; F-0143).
+- **Known exception:** v0's one recorded V-13 miss: 764 core, adversarial set index 330 (`search:hot_rod[0]`), hot rodded map of state 0. DR 0.99934 against β 0.9950, max |Δφ| 1.008e-4 against 1e-4, |Δk| 6.9e-10, 765 iterations, flat started (CALC-006 v1 and v2; F-0143). Warm started, as the GA path solves it, the same map gives max |Δφ| 1.0296e-4 and |Δk| 7.0e-10 (CALC-006 v4; F-0287). *(v1.2.)*
+- **Warm start / flat start:** a solve that begins from a previous solve's flux, or from a flat flux. In the GA path, each step of the rod search starts from the step before.
 - **Oracle:** the independent value that a check compares the code with.
 
 ## 2. The decisions this note carries out
@@ -107,7 +118,18 @@ The first loading of a search is not always the top-DR loading of its type. On t
 
 **Assertions.**
 1. Every solve: |Δk| ≤ 1e-6 and max |Δφ| ≤ 1e-4, except the known exception's hot rodded state-0 map on the 764 core.
-2. The known exception: |Δk| ≤ 1e-6 and max |Δφ| ≤ 1.008e-4. The bound is the recorded miss, stored in the test as a named constant that cites F-0143 and decision #14. It holds for every model version (section 6.3). If a future solve method is under test (its `_SOLVER` tag is not `cheb-v0`), the exception does not apply, and the map must pass at 1e-4. CALC-006 v2 measured the known exception flat started only. The same bound applies to its warm-started state-0 hot rodded solves. If CALC-006 v3 finds a warm-started value above 1.008e-4 on 1.0.0, that is the customer-owned finding of 6.3, not a reason to raise the bound.
+2. The known exception: |Δk| ≤ 1e-6 and max |Δφ| ≤ 1.008e-4 for a **flat-started** solve. The bound is the recorded miss, stored in the test as a named constant that cites F-0143 and decision #14. It holds for every model version (section 6.3). If a future solve method is under test (its `_SOLVER` tag is not `cheb-v0`), the exception does not apply, and the map must pass at 1e-4.
+
+   **Warm-started solves of the known exception: PROVISIONAL on decision #17 (v1.2).** The rule is SPEC-TECH-001 v7.6 6.4 V-13, not this note. Until Pete answers, it is F-0287 option 1, which the Team Lead told the team to plan on (D-0021):
+   - the GA path's warm-started state-0 hot rodded solves of that map are judged against the measured value, 1.0296e-4 (the test's `V13B_KNOWN_WARM_BOUND` = 1.02965e-4, half a unit of the last digit; CALC-006 v4.1 compares at 5 significant figures);
+   - every other solve keeps 1e-4, and the flat starts of that map keep 1.008e-4;
+   - a warm-started value above that bound, at any model version, is the customer-owned finding of 6.3, not a reason to raise the bound.
+
+   Under the other options the text becomes:
+   - *option 2* (judge V-13 (b) on flat starts only): the warm-started solves of that map are recorded but not judged; the 1.0296e-4 constant goes;
+   - *option 3* (a model defect for 2.0.0): 1.0.0 keeps the option 1 or option 2 text, because it must stay bit-identical to v0; a fix is a new number-moving step and this section is rewritten with it.
+
+   *Superseded in v1.2, kept for the record:* v1.1 said that the 1.008e-4 bound also applied to warm-started state-0 hot rodded solves, and that a warm-started value above it on 1.0.0 was the customer-owned finding of 6.3. CALC-006 v4 found such a value (1.0296e-4); that finding is F-0287.
 3. No solve reaches its cap. For each evaluated loading, `r["n_solve_unconverged"]` is 0 (F-0023 B; SPEC-COMP-M4.4-STAMP 5). The recorder also checks each recorded call's iteration count against `max_iter`.
 4. Each map's DR, from the exact solution, equals the stored `v0_dr` value to 1e-12 on 1.0.0 (the stored maps are v0's). From `2.0.0-dev.1` on, the hot rodded DRs change with the hot worth, so the test asserts this only for the ARO and cold columns, which the hot worth does not change. The stored `v0_dr` is a check that the test solves the maps the set describes.
 
@@ -129,7 +151,7 @@ A plain reference that reaches its 1,000,000-iteration cap makes that core's V-1
 
 | Method under test | Rule |
 |---|---|
-| v0's method (`cheb-v0`), any model version | every map passes, except the known exception, which may not exceed max \|Δφ\| 1.008e-4. Any other failing map, a larger \|Δφ\| on the known exception, or any solve at its cap is a failure. I then want a finding with `owner: customer` (6.6), because a fix would change β or the iteration, and so the outputs (AC-1) |
+| v0's method (`cheb-v0`), any model version | every map passes, except the known exception, which may not exceed max \|Δφ\| 1.008e-4 flat started, and **(provisional on decision #17, v1.2)** 1.0296e-4 warm started (SPEC-TECH-001 v7.6 6.4 V-13; F-0287 option 1; under option 2 warm starts are not judged; section 5 assertion 2). Any other failing map, a larger \|Δφ\| on the known exception than its start type allows, or any solve at its cap is a failure. I then want a finding with `owner: customer` (6.6), because a fix would change β or the iteration, and so the outputs (AC-1) |
 | a new method | every map of every core passes outright, with no exception. If it does not, the method is not admissible, and no finding is needed (decision #14) |
 
 **The hot worth step.** At `2.0.0-dev.1` the hot worth rises from 0.16 to 0.22. That changes every hot rodded map, the known exception's included, while the ARO and cold maps stay the same. So CALC-006 v4 may find the known exception passing, still failing within its bound, or failing by more. It may also find a new failing rodded map. The third and fourth outcomes need the customer-owned finding of the table above. The adversarial set itself is not regenerated: it stays the stored set of 6.6, so every version is judged on the same loadings. The notebook reports every DR against β at every version, as step 3 of 6.6 asks.
@@ -157,7 +179,7 @@ That four or five loadings per core catch, in the suite, what the full 370 catch
 ## 9. For the Writer
 
 - Manual, verification section: the slow set runs in CALC-006 at every model version; the fast set runs in every test run. Name the largest mesh each uses (section 3).
-- Manual: decision #14 in plain words. v0's solve has one documented flux miss (764 core, one difficult rodded loading, 1.008e-4 against 1e-4). Any new solve method must have none.
+- Manual: decision #14 in plain words. v0's solve has one documented flux miss (764 core, one difficult rodded loading, 1.008e-4 against 1e-4). Any new solve method must have none. **Provisional on decision #17 (v1.2):** the figure follows SPEC-TECH-001 12 and 12.1 (v7.7). Under option 1 the manual gives both start types: 1.008e-4 flat started and 1.0296e-4 as the GA path solves it (warm started). The final wording comes with the Team Lead's dispatch after Pete answers.
 - Manual, the hot worth change: CALC-006 v4's result for the known exception at 2.0.0.
 
 ## 10. Proposed glossary entries
@@ -167,5 +189,6 @@ That four or five loadings per core catch, in the suite, what the full 370 catch
 - **Chebyshev bound (β):** the largest dominance ratio the accelerated iteration is tuned for.
 - **Adversarial set:** the stored loadings chosen to be hard for the solve, used by every verification run.
 - **Known exception:** v0's one documented V-13 flux miss, which decision #14 accepts for v0's method only.
+- **Warm start:** a solve that begins from a previous solve's flux instead of a flat flux. (v1.2, from F-0296.)
 - **Fast set / slow set:** the verification checks that run in every test run, and those that run only in the calculation notebook.
 - **Oracle:** the independent value a check compares the code's answer with.
