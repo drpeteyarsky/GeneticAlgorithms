@@ -11,3 +11,4 @@
 - Engineer D-0030: patch v3 (11 files; F-0351 messages in user terms; 7.6 cites); test_cli.py:113 names both _<tag> and _v0 instead of literal _2.0.0 (reading for TL). Runs pass. TE review launched.
 - TE D-0030: patch v3 passes; agrees with test_cli B0 reading. New F-0355 (polish): test_physics.py:984/991/1201, test_batch_dependence.py:74 spec ids in failure-only messages. Preview: cost/n_fresh/n_lim print 0. Returns to TL.
 - TL: test_cli reading accepted; F-0355 deferred past 2.0.0 (RM lists in release notes follow-ups T-M6-2; TE confirms ruling). AFTER-TAG ENGINEER NOTE: commit only the 11 patch files, never __pycache__; git status before commit. Team idle until Pete.
+- 12:32Z PETE ANSWERED #17: option (0) accept measured. Recorded decision #17. Check-in: no explicit answer; no objection raised -> proceed (tag local/movable). Sent TL: start group B.
