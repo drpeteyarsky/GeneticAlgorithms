@@ -628,7 +628,7 @@ def test_lock_baseline_tag(tmp_path, v, files, tag):
 def test_lock_baseline_tag_fails_without_file(tmp_path, v):
     """SPEC-COMP-M4.4-STAMP 7.1 step 5, GA-side copy: the exact failure message, no fallback to v0."""
     lock = _lock()
-    with pytest.raises(BaseException) as e:
+    with pytest.raises(LookupError) as e:   # the built reader raises LookupError (d1c39b0)
         lock._baseline_tag(v, str(tmp_path))
     assert (f"no regression baseline for model version {v}: generate toybwr/tests/data/"
             f"bwr_toy_regression_baseline_{v}.npz and .json with tests/make_bwr_regression_baseline.py "

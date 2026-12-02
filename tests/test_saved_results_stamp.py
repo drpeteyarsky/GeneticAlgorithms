@@ -284,8 +284,11 @@ def test_analyze_mixed_allowed(tmp_path, monkeypatch):
     rows = _rows(lambda p, ia, s: ID_A if (s < 2 or p == "T2") else ID_B)
     rc, out = _run_analyze(tmp_path, rows, monkeypatch, extra=["--allow-mixed-models"])
     assert rc == 0
-    first = _read(os.path.join(out, "results.md")).split("\n")[0]
-    assert "T1" in first and ID_A in first and ID_B in first and "T2" not in first, first
+    head = _read(os.path.join(out, "results.md")).split("\n")[:3]
+    # build note K5 5: the exact first line, one blank line, then the usual heading
+    want = ("Warning: results combine more than one model version (--allow-mixed-models): "
+            f"T1: {ID_A} ({2 * len(ALGS)} runs), {ID_B} ({len(ALGS)} runs)")
+    assert head == [want, "", "# Benchmark results"], head
     assert json.loads(_read(os.path.join(out, "model_versions.json"))) == \
         {"T1": {ID_A: 2 * len(ALGS), ID_B: len(ALGS)}, "T2": {ID_A: 3 * len(ALGS)}}
 

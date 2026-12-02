@@ -896,39 +896,59 @@ def test_seam_identity(models, core, name, size):
     assert "cheb-v0" in str(e.value)
 
 
-def test_seam_carries_every_call_site(models):
-    """SPEC-COMP-M4.4-STAMP 4.3, 4.5: one evaluation of one loading goes through the seam only: a
-    recorder on the instance sees hot and cold solves, and with the seam recorded no call of the public
-    ``power_iteration`` happens during ``evaluate_patterns`` (``solve_core`` and the importance solve
-    are not on that path)."""
+def test_seam_carries_every_call_site(monkeypatch):
+    """SPEC-COMP-M4.4-STAMP 4.3, 4.5, build note K5 1: one evaluation of one loading goes through the
+    seam only. A recorder on the instance's ``_solve`` sees the four GA-path call sites (``haling_shape``,
+    ``state_solve``, ``critical_search`` with ``rows=``, and the cold stuck-rod solve in ``_cycle``);
+    every seam call reaches the ``_SOLVERS`` entry the instance names (looked up at each call), and no
+    call of the public ``power_iteration`` or the unchecked ``_power_iteration`` happens during
+    ``evaluate_patterns`` (``solve_core`` and the importance solve are not on that path). The numbers
+    are unchanged by the recording."""
+    import sys
     m = toybwr.ToyBWR()
-    if not hasattr(type(m), "_solve"):
+    if not hasattr(type(m), "_solve") or not hasattr(toybwr.model, "_SOLVERS"):
         pytest.skip(SEAM_SKIP)
     seen, real = [], m._solve
 
     def recorder(which, kin, phi0=None, tol=1e-6, **kw):
-        """Record the state and pass the call on."""
-        seen.append(which)
+        """Record the caller, the state and the use of ``rows=``, and pass the call on."""
+        seen.append((sys._getframe(1).f_code.co_name, which, "rows" in kw and kw["rows"] is not None))
         return real(which, kin, phi0, tol, **kw)
 
+    entry = []
+    base = toybwr.model._SOLVERS[m._solver]
+
+    def counted(*a, **k):
+        """Count a call of the table entry and pass it on."""
+        entry.append(1)
+        return base(*a, **k)
+
+    direct = []
+
+    def counting(f):
+        """Count a direct call of a solver function and pass it on."""
+        def g(*a, **k):
+            direct.append(f.__name__)
+            return f(*a, **k)
+        return g
+
+    monkeypatch.setitem(toybwr.model._SOLVERS, "test-count", counted)
+    m._solver = "test-count"
     m._solve = recorder
-    calls = []
-    orig = toybwr.model.power_iteration
-
-    def counting(*a, **k):
-        """Count a call of the public solver and pass it on."""
-        calls.append(1)
-        return orig(*a, **k)
-
-    toybwr.model.power_iteration = counting
-    try:
-        r = m.evaluate_patterns(m.reference_pattern[None])
-    finally:
-        toybwr.model.power_iteration = orig
-        del m._solve
-    assert "hot" in seen and "cold" in seen and calls == []
+    monkeypatch.setattr(toybwr.model, "power_iteration", counting(toybwr.model.power_iteration))
+    monkeypatch.setattr(toybwr.model, "_power_iteration", counting(toybwr.model._power_iteration))
+    r = m.evaluate_patterns(m.reference_pattern[None])
+    monkeypatch.undo()
+    sites = {c for c, _, _ in seen}
+    assert {"haling_shape", "state_solve", "critical_search", "_cycle"} <= sites, sites
+    assert {w for c, w, _ in seen if c == "_cycle"} == {"cold"}
+    assert {c for c, _, rows in seen if rows} == {"critical_search"}
+    assert len(entry) == len(seen) and direct == [], (len(entry), len(seen), direct)
     r0 = toybwr.ToyBWR().evaluate_patterns(m.reference_pattern[None])
-    assert r["L_efpd"].tobytes() == r0["L_efpd"].tobytes()
+    assert r.keys() == r0.keys()
+    for k in r:
+        if k != "model_version":
+            assert np.asarray(r[k]).tobytes() == np.asarray(r0[k]).tobytes(), k
 
 
 #: The known exception's bound for the fast V-13 (b) (SPEC-COMP-M4.2-VERIF 5 assertion 2): the recorded

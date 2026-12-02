@@ -406,10 +406,11 @@ def test_cli_reference(capsys):
     assert rc == 0
     lines = out.splitlines()
     assert lines[0].startswith("pattern") and len(lines) == 2
+    assert lines[1].split()[0] == "0"                    # K5 3: a batch of one row, labelled 0
     m = toybwr.ToyBWR()
     r = m.evaluate_patterns(m.reference_pattern[None])
     assert f"{r['L_efpd'][0]:.1f}" in lines[1]
-    assert f"model: {m.version}" in err
+    assert err.splitlines() == [f"model: {r['model_version']}"] and r["model_version"] == m.version
 
 
 @pytest.mark.parametrize("other", [["--keys", "k.csv"], ["--random", "3"]])
@@ -473,7 +474,7 @@ def test_baseline_tag_fails_without_file(tmp_path, v, files):
     rd = _reader()
     for f in files:
         _fake_baseline(tmp_path, f)
-    with pytest.raises(BaseException) as e:            # pytest.fail or an exception, as the reader does it
+    with pytest.raises(LookupError) as e:              # the built reader raises LookupError (d1c39b0)
         rd._baseline_tag(v, str(tmp_path))
     assert (f"no regression baseline for model version {v}: generate toybwr/tests/data/"
             f"bwr_toy_regression_baseline_{v}.npz and .json with tests/make_bwr_regression_baseline.py "
@@ -485,7 +486,7 @@ def test_baseline_tag_one_file_of_the_pair_is_not_enough(tmp_path):
     ``2.0.0-dev.1`` the reader fails (step 5)."""
     rd = _reader()
     open(os.path.join(str(tmp_path), "bwr_toy_regression_baseline_2.0.0-dev.1.npz"), "w").close()
-    with pytest.raises(BaseException):
+    with pytest.raises(LookupError):
         rd._baseline_tag("2.0.0-dev.1", str(tmp_path))
 
 
