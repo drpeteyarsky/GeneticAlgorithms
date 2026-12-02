@@ -117,8 +117,9 @@ def build_operator(mask, params):
             low-index row and column edges are mirror-symmetry planes with zero
             current; "none": every edge is an outer boundary).
     The node balance, divided by sigma_a*h^2, is
-        phi_i + (M^2/h^2) * sum_j (phi_i - phi_j) + b * n_out_i * phi_i = (kinf_i / k) phi_i
-    with M^2 = D/sigma_a.  Returns (A, node index array (n, 2)).
+        phi_i + (L^2/h^2) * sum_j (phi_i - phi_j) + b * n_out_i * phi_i = (kinf_i / k) phi_i
+    with L^2 = D/sigma_a, the one-group diffusion area (not the migration area M^2, which is a
+    two-group quantity).  Returns (A, node index array (n, 2)).
 
     Raises ToyBWRInputError for a mask that is not 2D bool with at least one True, or bad params
     (E-E10, SPEC-TECH-001 4.3).
@@ -216,7 +217,7 @@ def _power_iteration(Ainv, kinf, phi0=None, tol=1e-7, max_iter=5000, beta=None):
 
 
 def solve_core(kinf_map, params, tol=1e-10):
-    """Standalone 2D one-group nodal diffusion solve.
+    """Standalone 2D one-group coarse-mesh finite-difference diffusion solve, one node per assembly.
 
     kinf_map: 2D array (nx, ny) of nodal k-inf, NaN where there is no fuel; or a
               3D array (P, nx, ny) of P maps with the same fuel layout.
@@ -253,7 +254,7 @@ def solve_core(kinf_map, params, tol=1e-10):
 # The solver seam's methods (SPEC-TECH-001 2.4; SPEC-COMP-M4.4-STAMP 4.1, 4.2, 4.4)
 # ----------------------------------------------------------------------------
 
-#: Iteration cap of the GA-path solves: the default of ``power_iteration`` (STAMP 4.2).
+#: Iteration cap of the solves of an evaluation: the default of ``power_iteration`` (STAMP 4.2).
 _SEAM_MAX_ITER = 5000
 
 
@@ -267,7 +268,7 @@ def _cheb_v0(Ainv, kinf, phi0, tol, beta, max_iter=_SEAM_MAX_ITER):
     Args:
         Ainv: (n, n) inverse loss matrix.  kinf: (P, n) nodal k-inf.  phi0: None or (P, n).
         tol: stop tolerance on the largest flux change (times n).  beta: the Chebyshev bound.
-        max_iter: the iteration cap (keyword; 5000 on the GA path). A test may bind a smaller one,
+        max_iter: the iteration cap (keyword; 5000 in an evaluation). A test may bind a smaller one,
             for example with ``functools.partial`` (STAMP v1.1 4.5).
 
     Returns:
@@ -458,13 +459,13 @@ class ToyBWR:
             raise ToyBWRInputError("k-inf curves go non-positive within the exposure range of a cycle")
 
     def _solve(self, which, kin, phi0=None, tol=1e-6, *, rows=None):
-        """The solver seam: one eigenvalue solve of the GA path (SPEC-TECH-001 2.4; STAMP 4.1).
+        """The solver seam: one eigenvalue solve of an evaluation (SPEC-TECH-001 2.4; STAMP 4.1).
 
         Args:
             which: "hot" (``Ainv_hot``, ``beta_hot``) or "cold" (``Ainv_cold``, ``beta_cold``).
             kin: (P, n_pos) nodal k-inf of the rows to solve.
             phi0: optional (P, n_pos) warm start.
-            tol: stop tolerance (1e-6 on the GA path).
+            tol: stop tolerance (1e-6 in an evaluation).
             rows: keyword only, private: int (P,) rows of the evaluation that these rows are, for
                 the cap count; None means 0..P-1.
 
