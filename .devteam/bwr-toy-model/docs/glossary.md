@@ -3,10 +3,10 @@ id: DOCS-GLOSSARY
 type: glossary
 author_role: writer
 milestone: M5
-version: 3
+version: 4
 status: draft
 owner: team
-inputs: ["D-0028 (Writer task item 1: F-0339)", "findings/F-0339 (Team Lead ruling)", "findings/F-0335 (Team Lead ruling: lock messages name the `_2.0.0` baseline, not B0)", "build/notes/F-0335.md (NOTE-F-0335 v1: message texts)", "SPEC-COMP-M4.8-DOCS (v1.1: section 2)", "docs/bwr-toy/user-guide/bwr-toy-user-guide.md (v3: section 9, Appendix G)", "D-0024 (Writer task items 1 and 3: F-0307 item 3; T-M4.8-7)", "CALC-014 (v1, Step 9)", "findings/F-0307 (item 3)", "docs/bwr-toy/manual/bwr-toy-manual.md (Appendix H, workspace copy of D-0023)", "D-0022 (Writer task item 3: glossary curation)", "SPEC-BEH-001 (v5 draft: 1.3)", "SPEC-TECH-001 (v7.6: 9.5, 13)", "SPEC-COMP-M4.8-DOCS (v1: 9)", "DOCS-FRAG-M4.1-health-check (v5)", "DOCS-FRAG-M4.2-coarse-mesh-error (v2)", "DOCS-FRAG-M4.3-errors (v3)", "DOCS-FRAG-M4.4-version (v2)", "DOCS-FRAG-M4.7-provenance-and-rationale (v5)", "DOCS-FRAG-M4.8-batch-dependence (v3)", "DOCS-FRAG-M4.10-package (v4)", "DOCS-FRAG-M4.5-hot-worth (v1)", F-0291]
+inputs: ["D-0029 (Writer task item 2: Reproducibility limit, Batch dependence)", "D-0028 (Writer task item 1: F-0339)", "findings/F-0339 (Team Lead ruling)", "findings/F-0335 (Team Lead ruling: lock messages name the `_2.0.0` baseline, not B0)", "build/notes/F-0335.md (NOTE-F-0335 v1: message texts)", "SPEC-COMP-M4.8-DOCS (v1.1: section 2)", "docs/bwr-toy/user-guide/bwr-toy-user-guide.md (v3: section 9, Appendix G)", "D-0024 (Writer task items 1 and 3: F-0307 item 3; T-M4.8-7)", "CALC-014 (v1, Step 9)", "findings/F-0307 (item 3)", "docs/bwr-toy/manual/bwr-toy-manual.md (Appendix H, workspace copy of D-0023)", "D-0022 (Writer task item 3: glossary curation)", "SPEC-BEH-001 (v5 draft: 1.3)", "SPEC-TECH-001 (v7.6: 9.5, 13)", "SPEC-COMP-M4.8-DOCS (v1: 9)", "DOCS-FRAG-M4.1-health-check (v5)", "DOCS-FRAG-M4.2-coarse-mesh-error (v2)", "DOCS-FRAG-M4.3-errors (v3)", "DOCS-FRAG-M4.4-version (v2)", "DOCS-FRAG-M4.7-provenance-and-rationale (v5)", "DOCS-FRAG-M4.8-batch-dependence (v3)", "DOCS-FRAG-M4.10-package (v4)", "DOCS-FRAG-M4.5-hot-worth (v1)", F-0291]
 visible_to: [team-lead, liaison, architect, planner, engineer, test-engineer, qa-reviewer, writer, researcher, beta-tester, release-manager]
 ---
 
@@ -20,7 +20,7 @@ Terms marked **(GA code)** concern only the GA code's way in to the model. They 
 | Albedo (α) | The fraction of neutrons leaving the core at its edge that are sent back in. 1 is a perfect mirror; 0 sends nothing back. | The model uses 0.85. |
 | All-rods-out (ARO) | The state of the core with every control blade withdrawn. | The hot ARO k-eff decides the cycle length. |
 | Baseline (`_2.0.0`) | The regression baseline of model version 2.0.0: the stored outputs that the model's own lock tests compare with. Their messages name it `_2.0.0`. | `c240_base/keff: not bit-identical to the baseline _2.0.0` |
-| Batch dependence (batch effect) | A loading's results changing slightly with the other loadings evaluated in the same call. | Up to about 3 × 10⁻³ on relative powers on the 764-assembly core (see "Known limits"). |
+| Batch dependence (batch effect) | A loading's results changing slightly with the other loadings evaluated in the same call. It is judged against the same limits as the reproducibility limits, but it is a different check: it compares a loading's results in different batches, not a result with the released baseline. | Up to about 3 × 10⁻³ on relative powers on the 764-assembly core (see "Known limits"). |
 | Batch of one | A single loading passed as a one-dimensional array and treated as a batch with one row. Results keep the batch axis. | `m.decode(keys[0])` gives shape (1, 60). |
 | Batch (P) | The loadings you pass to the model in one call. P is the number of loadings in a batch, 1 or more. | P = 1 for an optimizer that scores one loading at a time. |
 | Before/after report | The comparison of old and new model outputs that the customer receives for each approved change that moves numbers. | |
@@ -100,7 +100,7 @@ Terms marked **(GA code)** concern only the GA code's way in to the model. They 
 | Relative assembly power | An assembly's power divided by the core-average assembly power. | 1.0 is an average assembly; an error of 0.036 is 3.6% of an average assembly's power. |
 | Released data file | A data file whose content is exactly that of one of the data files shipped with the model version, whatever its name or folder. | `m.data_is_released` is `True`. |
 | Repository root | The top folder of the repository, the one that holds `toybwr/`. Run every command from there. | |
-| Reproducibility limit | The largest difference the model allows between two installations for one output. | 1 × 10⁻⁵ on k-eff. |
+| Reproducibility limit | The largest difference the model allows between a result and the released baseline for one output, for example on another installation. | 1 × 10⁻⁵ on k-eff. |
 | Richardson value | An estimate of the infinitely-fine-mesh answer, made by extrapolating from the answers on two meshes, one with nodes half the size of the other. | R(4, 8): from 4 × 4 and 8 × 8 nodes per assembly. |
 | Rod group | Two control cells that are mirror images across the core diagonal, which the rod search always inserts together. | 10 rod groups in the 240-assembly core. |
 | Rod search | The search, at each depletion state, for the control-rod insertion that makes k-eff equal the critical value. | The result key `rod_x`. |

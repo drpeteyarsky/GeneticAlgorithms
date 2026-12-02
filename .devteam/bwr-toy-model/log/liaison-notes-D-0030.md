@@ -1,3 +1,5 @@
 # Liaison notes D-0029
 - ~08:50Z TL D-0029 (cycle 3, ~45 min): F-0342 Architect closes, F-0347 QA closes; F-0343 limits from B-8.2 (keff 1e-5, maps 1e-4, two flags equal) -> SPEC-TECH v7.14 + lock_limits.py; F-0344 all into F-0335 commit; F-0345 pointer stays (bundle shipped in 9b1f42d), add pre-2.0.0 note; glossary 'reproducibility limit' = Writer's reading. PR ~4 h after Pete answers (tell him in 10:00Z nudge).
 - Resumed Architect, Engineer, Writer, QA with D-0029 prompts; TE after Engineer.
+- QA D-0029: F-0347 closed.
+- Architect D-0029: SPEC-TECH v7.14 7.4 reproducibility limits (F-0343 waits Engineer confirm); F-0342 closed.

@@ -161,7 +161,7 @@ python benchmarks/run_bwr_benchmark.py run --seeds 20 --problems BWR-cost BWR-ma
 python benchmarks/run_bwr_benchmark.py analyze --raw results/bwr-toy/raw.json.gz --out results/bwr-toy
 ```
 
-The benchmark takes approximately 27 minutes on four cores.  In Python, `from ssga.bwr_toy import BWR_PROBLEMS, solve_core` gives the two instances and the standalone coarse-mesh finite-difference diffusion solver.  The proof-of-concept record, with the calculations behind every check, both check rounds and the shortcuts register, is in `.quickdev/bwr-toy/bundle/`; its `README.md` gives the commands that rerun it.
+The benchmark takes approximately 27 minutes on four cores.  In Python, `from ssga.bwr_toy import BWR_PROBLEMS, solve_core` gives the two instances and the standalone coarse-mesh finite-difference diffusion solver.  The proof-of-concept record, with the calculations behind every check, both check rounds and the shortcuts register, is in `.quickdev/bwr-toy/bundle/`; its `README.md` gives the commands that rerun it.  The bundle is the proof-of-concept record made with the original model, so its numbers are those of the model version before 2.0.0, not those of version 2.0.0.
 
 ## 7. Future Work
 

@@ -3,15 +3,16 @@ id: DOCS-USER-GUIDE
 type: docs
 author_role: writer
 milestone: M5
-version: 4
+version: 5
 status: draft
 owner: team
-inputs: ["D-0028 (Writer task items 1 to 3: F-0339, F-0335, F-0341)", "DOCS-GLOSSARY (v3)", "build/notes/F-0335.md (NOTE-F-0335 v1: message texts)", "build/prototypes/F-0335/logs", "D-0027 (T-M5-5: F-0332; F-0333 items B-2 to B-4, B-6 to B-8)", "build/notes/F-0332-lock-messages.md (NOTE-F-0332-LOCK-MESSAGES v1)", "reviews/BETA-WALK-M5 (test counts)", "D-0024 (Writer task items 1 to 3: F-0307 items 3 and 4; T-M4.8-7)", "CALC-014 (v1)", "CALC-009 (v1.1, Step 8)", "CALC-006 (v4.4)", "SPEC-TECH-001 (v7.9: 6.6.1)", "findings/F-0307 (items 3 and 4)", "DOCS-GLOSSARY (v2)", "docs/bwr-toy/manual/bwr-toy-manual.md (workspace copy of D-0023: sections 8.3, 8.4, 12)", "D-0022 (Writer task item 2: T-M4.8-5)", "SPEC-COMP-M4.8-DOCS (v1: sections 2 to 7)", "SPEC-BEH-001 (v5 draft: sections 3 to 17)", "SPEC-TECH-001 (v7.6: 3, 9.5, 9.11, 12, 13)", "DOCS-FRAG-M4.1-health-check (v5)", "DOCS-FRAG-M4.2-coarse-mesh-error (v2)", "DOCS-FRAG-M4.3-errors (v3)", "DOCS-FRAG-M4.4-version (v2)", "DOCS-FRAG-M4.7-provenance-and-rationale (v5: Part 2, Part 5.2)", "DOCS-FRAG-M4.8-batch-dependence (v3)", "DOCS-FRAG-M4.8-UC-001 (v1)", "DOCS-FRAG-M4.10-package (v4)", "DOCS-FRAG-M4.5-hot-worth (v1)", "DOCS-GLOSSARY (v1)", "TEST-RES-DOC-CHECKS (v3)", F-0024, F-0292, F-0294, "docs/bwr-toy/manual/bwr-toy-manual.md (Tables 6 and 7, as of the repository head)"]
+inputs: ["D-0029 (Writer task items 2 and 3)", "findings/F-0343 (Team Lead ruling)", "SPEC-TECH-001 (v7.13: 7.4)", "DOCS-GLOSSARY (v4)", "D-0028 (Writer task items 1 to 3: F-0339, F-0335, F-0341)", "DOCS-GLOSSARY (v3)", "build/notes/F-0335.md (NOTE-F-0335 v1: message texts)", "build/prototypes/F-0335/logs", "D-0027 (T-M5-5: F-0332; F-0333 items B-2 to B-4, B-6 to B-8)", "build/notes/F-0332-lock-messages.md (NOTE-F-0332-LOCK-MESSAGES v1)", "reviews/BETA-WALK-M5 (test counts)", "D-0024 (Writer task items 1 to 3: F-0307 items 3 and 4; T-M4.8-7)", "CALC-014 (v1)", "CALC-009 (v1.1, Step 8)", "CALC-006 (v4.4)", "SPEC-TECH-001 (v7.9: 6.6.1)", "findings/F-0307 (items 3 and 4)", "DOCS-GLOSSARY (v2)", "docs/bwr-toy/manual/bwr-toy-manual.md (workspace copy of D-0023: sections 8.3, 8.4, 12)", "D-0022 (Writer task item 2: T-M4.8-5)", "SPEC-COMP-M4.8-DOCS (v1: sections 2 to 7)", "SPEC-BEH-001 (v5 draft: sections 3 to 17)", "SPEC-TECH-001 (v7.6: 3, 9.5, 9.11, 12, 13)", "DOCS-FRAG-M4.1-health-check (v5)", "DOCS-FRAG-M4.2-coarse-mesh-error (v2)", "DOCS-FRAG-M4.3-errors (v3)", "DOCS-FRAG-M4.4-version (v2)", "DOCS-FRAG-M4.7-provenance-and-rationale (v5: Part 2, Part 5.2)", "DOCS-FRAG-M4.8-batch-dependence (v3)", "DOCS-FRAG-M4.8-UC-001 (v1)", "DOCS-FRAG-M4.10-package (v4)", "DOCS-FRAG-M4.5-hot-worth (v1)", "DOCS-GLOSSARY (v1)", "TEST-RES-DOC-CHECKS (v3)", F-0024, F-0292, F-0294, "docs/bwr-toy/manual/bwr-toy-manual.md (Tables 6 and 7, as of the repository head)"]
 visible_to: [team-lead, liaison, architect, planner, engineer, test-engineer, qa-reviewer, writer, researcher, beta-tester, release-manager]
 ---
 
 > **Draft notes (v2, D-0024; v1, D-0022, T-M4.8-5). Remove this box before release, together with every PENDING mark once it is cleared.**
 >
+> - **v5 (D-0029, F-0343; glossary item).** Section 9 table: the `solve_core` reproducibility limit reads "1 × 10⁻⁴ (maps)", because the flux map also has 1 × 10⁻⁴; new row for `n_solve_unconverged` and `search_converged` (identical). I checked the table against SPEC-TECH-001 7.4 v7.13, the version I was given; v7.14, which carries the F-0343 limits, was not among my inputs, so the F-0343 values come from the Team Lead's ruling. The "none set" variant and step now say that you should not see it and should report it. "Reproducibility limit" (section 9 terms and Appendix G) and "Batch dependence" (Appendix G) follow glossary v4. No message text changed since v4; no new texts from the Engineer reached me.
 > - **v4 (D-0028).** F-0339: Appendix G is rebuilt from `docs/glossary.md` v3: new entry "Baseline (`_2.0.0`)", reworded examples for "Bit-identical" and "BLAS thread", the same "Calculation notebook" row as the manual, and no "B0" row. F-0335: "Messages of the model-only run" (section 9), Appendix D step 3 and its common-mistakes rows follow the Engineer's new texts (NOTE-F-0335 v1). The "not bit-identical" line names the baseline `_2.0.0` and gives the largest difference, the lock tolerance and the reproducibility limit, with "within" or "exceeded" for each; the steps say what to do in each case; the skip reasons are listed in user terms. These texts are from the Engineer's workspace export and logs (`build/prototypes/F-0335/`), not yet from a commit. I did not run them myself. F-0341: the "Batch-dependence statement" item below and the section 15 introduction are corrected.
 > - **v3 (D-0027, F-0333).** Fixes to the voiced text: the 764 exposures in 15.2, section 12 and the batch rows of Appendices A, C and E (B-2); `[728.11005825]` in Appendix E (B-3); `import numpy as np` in section 8 (B-4); the 199 and 405 test counts in section 9 (B-6); "Calculation notebook" in Appendix G (B-7); the two `model` names in 13.2 (B-8). F-0332: new subsection "Messages of the model-only run" in section 9, from the Test Engineer's note, with pointers from "Run only the model's own tests" and Appendix D (step 3 and a new common-mistakes row), and glossary entries "B0 (in lock messages)", "Bit-identical" and "BLAS thread". The manual's CHANGES.md lists each change.
 > - **v2 (D-0024, F-0307 items 3 and 4).** Sections 14 and 15 are cut down to pointers into the manual (sections 8.3, 8.4 and 12), so that Tables 6 and 7 and the Known limits have one copy. Each subsection keeps its number, so the cross-references of sections 3, 12 and Appendices A, C and E still resolve. Section 15.1 now gives the 2.0.0 figures, as the manual does. Appendix G is the glossary v2: "Guarded copy" is marked (GA code), "Batch (P)" no longer uses a GA word, and the nine entries of the manual's glossary are added. No code example changed.
@@ -606,7 +607,7 @@ Before you compare optimizers, or compare new results with old ones, check that 
 - **Regression baseline:** the stored outputs of one model version for a fixed set of loadings.  Later runs are compared with it.
 - **Regression lock:** the test that evaluates every stored loading again and compares each output with the regression baseline.  It fails if any output differs by more than its tolerance.
 - **Lock tolerance:** the largest difference the lock accepts for one output.  It is much tighter than the model's reproducibility limits.
-- **Reproducibility limit:** the largest difference the model allows between two installations for one output (the limits in the table below).
+- **Reproducibility limit:** the largest difference the model allows between a result and the released baseline for one output, for example on another installation (the limits in the table below).
 - **Version identifier:** a short text string that names the model version and the data file that produced a result.  If the data file changes, even by one value, the identifier changes.
 
 ## Before you start
@@ -759,7 +760,8 @@ The lock is much tighter than the model's reproducibility limits.  Therefore, th
 | Cycle length, shortfall (EFPD) | `L_efpd`, `shortfall` | 1 × 10⁻³ | 0.1 |
 | Normalised violations and their sum | `violations`, `cv` | 1 × 10⁻⁵ | 1 × 10⁻⁴ |
 | Costs, fresh-bundle count, number of limit states | `cost`, `n_fresh`, `n_lim` | must be identical | must be identical |
-| A single core solve: k, and flux and power maps | `solve_core` outputs | 1 × 10⁻⁹ (k), 1 × 10⁻⁸ (maps) | 1 × 10⁻⁵ (k), 1 × 10⁻⁴ (powers) |
+| A single core solve: k, and flux and power maps | `solve_core` outputs | 1 × 10⁻⁹ (k), 1 × 10⁻⁸ (maps) | 1 × 10⁻⁵ (k), 1 × 10⁻⁴ (maps) |
+| Unconverged-solve counts and rod-search flags | `n_solve_unconverged`, `search_converged` | must be identical | must be identical |
 | Command-line table | – | same text, line by line | – |
 
 **What to do.**
@@ -796,7 +798,7 @@ What it means:
 
 The line can differ from the form above in three ways:
 
-- `reproducibility limit: none set for this output` (or `lock tolerance: none set for this output`): the model sets no such bound for this output, so the message cannot compare the difference with one.  This is the case today for the single core solve outputs and for the two diagnostic keys, `n_solve_unconverged` and `search_converged`.
+- `reproducibility limit: none set for this output` (or `lock tolerance: none set for this output`): the model sets no such bound for this output, so the message cannot compare the difference with one.  Every output in the table above has both bounds, so you should not see this part.  If you do, report the message to the developers.
 - `shape <your shape>, baseline shape <shape>, so no difference can be computed`, in place of the difference and the two bounds: the output no longer has the form the baseline expects.
 - `(the values are equal; data type <type>, baseline <type>)` after the reproducibility part: your numbers are the same as the baseline's, but they are stored as a different data type.
 
@@ -825,7 +827,7 @@ So `python -m pytest toybwr/tests` skips 8 tests in a full checkout, and 9 when 
 2. Read the reproducibility part of each "not bit-identical" line.
    - If every line says `reproducibility limit <limit>: within`, your numbers are within the model's stated limits.  The run still fails, because these tests ask for bit-identical numbers.  The cause is usually a different numpy version or BLAS setting.  Go to step 3 to make the run pass.  If you cannot, you can still use your results, but compare only results that you made on the same installation, and do not mix them with results made on the baseline installation.
    - If any line says `reproducibility limit <limit>: exceeded`, your numbers for that output are outside the model's stated limits.  Do not use results from this installation in a comparison.  Go to step 3.
-   - If a line says `reproducibility limit: none set for this output`, the message does not tell you whether that output is within the model's limits.  Go to step 3 and remove the difference before you rely on that output.
+   - If a line says `reproducibility limit: none set for this output`, the message does not tell you whether that output is within the model's limits.  Report the message to the developers, and go to step 3 to remove the difference before you rely on that output.
 3. Read the numpy and BLAS part of a line.  If the two numpy versions differ, install the baseline's version, for example `python -m pip install numpy==2.5.3`, using the version from your message.  If `OPENBLAS_NUM_THREADS` is not `1` now, set it to `1`.
 4. If the numpy versions are the same and the thread setting is `1`, check that you have not changed the model's code: in a git checkout, `git status` shows any changed file.  Restore it.
 5. Run `python -m pytest toybwr/tests` again, and check that it shows only passed and skipped tests.
@@ -1504,7 +1506,7 @@ Terms marked **(GA code)** concern only the GA code's way in to the model.  They
 | Albedo (α) | The fraction of neutrons leaving the core at its edge that are sent back in. 1 is a perfect mirror; 0 sends nothing back. | The model uses 0.85. |
 | All-rods-out (ARO) | The state of the core with every control blade withdrawn. | The hot ARO k-eff decides the cycle length. |
 | Baseline (`_2.0.0`) | The regression baseline of model version 2.0.0: the stored outputs that the model's own lock tests compare with. Their messages name it `_2.0.0`. | `c240_base/keff: not bit-identical to the baseline _2.0.0` |
-| Batch dependence (batch effect) | A loading's results changing slightly with the other loadings evaluated in the same call. | Up to about 3 × 10⁻³ on relative powers on the 764-assembly core (see "Known limits"). |
+| Batch dependence (batch effect) | A loading's results changing slightly with the other loadings evaluated in the same call. It is judged against the same limits as the reproducibility limits, but it is a different check: it compares a loading's results in different batches, not a result with the released baseline. | Up to about 3 × 10⁻³ on relative powers on the 764-assembly core (see "Known limits"). |
 | Batch of one | A single loading passed as a one-dimensional array and treated as a batch with one row. Results keep the batch axis. | `m.decode(keys[0])` gives shape (1, 60). |
 | Batch (P) | The loadings you pass to the model in one call. P is the number of loadings in a batch, 1 or more. | P = 1 for an optimizer that scores one loading at a time. |
 | Before/after report | The comparison of old and new model outputs that the customer receives for each approved change that moves numbers. | |
@@ -1584,7 +1586,7 @@ Terms marked **(GA code)** concern only the GA code's way in to the model.  They
 | Relative assembly power | An assembly's power divided by the core-average assembly power. | 1.0 is an average assembly; an error of 0.036 is 3.6% of an average assembly's power. |
 | Released data file | A data file whose content is exactly that of one of the data files shipped with the model version, whatever its name or folder. | `m.data_is_released` is `True`. |
 | Repository root | The top folder of the repository, the one that holds `toybwr/`. Run every command from there. | |
-| Reproducibility limit | The largest difference the model allows between two installations for one output. | 1 × 10⁻⁵ on k-eff. |
+| Reproducibility limit | The largest difference the model allows between a result and the released baseline for one output, for example on another installation. | 1 × 10⁻⁵ on k-eff. |
 | Richardson value | An estimate of the infinitely-fine-mesh answer, made by extrapolating from the answers on two meshes, one with nodes half the size of the other. | R(4, 8): from 4 × 4 and 8 × 8 nodes per assembly. |
 | Rod group | Two control cells that are mirror images across the core diagonal, which the rod search always inserts together. | 10 rod groups in the 240-assembly core. |
 | Rod search | The search, at each depletion state, for the control-rod insertion that makes k-eff equal the critical value. | The result key `rod_x`. |
