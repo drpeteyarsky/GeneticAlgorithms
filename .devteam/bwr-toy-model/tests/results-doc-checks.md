@@ -3,14 +3,16 @@ id: TEST-RES-DOC-CHECKS
 type: test-results
 author_role: test-engineer
 milestone: M4.10
-version: 1
+version: 2
 status: in-review
 owner: team
-inputs: [D-0019, F-0276, DOCS-FRAG-M4.10-package (v1), DOCS-FRAG-M4.1-health-check (v2), REL-BRANCH-001, "toybwr-hardening commits 7038417 (M4.10 commit 3) and 785b7af"]
+inputs: [D-0019, D-0020, F-0276, F-0282, DOCS-FRAG-M4.10-package (v1), DOCS-FRAG-M4.1-health-check (v2), DOCS-FRAG-M4.3-errors (v1), DOCS-FRAG-M4.4-version (v1), K5-build-details, REL-BRANCH-001, "toybwr-hardening commits 7038417 (M4.10 commit 3), 785b7af, and 500046e (end of M4.4)"]
 visible_to: [team-lead, liaison, architect, planner, engineer, test-engineer, qa-reviewer, writer, release-manager]
 ---
 
 # Results doc-checks: the documentation steps of F-0276 item 1, run on the team branch
+
+**Version 2 (D-0020).** I added check 7 of F-0276 (DC-7), F-0282 items 1, 2 and 3 (DC-8 to DC-10), the check that no B0 command-line text is an error text (DC-11), and a rerun of the rebinding example of DC-5 at the end of M4.4 (DC-5b). These ran on an export of `500046e` (the Engineer's M4.3 and M4.4 commits `c71a8e9`, `d1c39b0`, `bb20f51`, plus my test-only commits up to `500046e`). Sections 1 to 3.6 are unchanged from version 1. The new results are in sections 2a and 3a.
 
 ## 1. What I ran, and where
 
@@ -173,11 +175,220 @@ On the unedited export, the guard file gives `5 passed, 1 skipped`. The skip is 
 
 What the Writer can clear: the PENDING (check, M4.10) mark in "The two copies of a data file differ", with the message above.
 
+## 2a. Results at the end of M4.4 (version 2)
+
+| Test | Pass/Fail | Evidence | Finding |
+|---|---|---|---|
+| DC-5b (M4.10-package 2.4 rebinding example, rerun at `500046e`) | **Fail**: the example names a name the model no longer calls | 3a.1 | not raised: no free id (see 3a.1; in my D-0020 hand-back) |
+| DC-7 (F-0276 check 7: `data_is_released`, `.version`, `model_version`, `core_data_path`, `--reference`, `--version`, the `model:` line) | Pass | 3a.2, 3a.3 | none |
+| DC-8 (F-0282 item 1: every PENDING (check, M4.4) of M4.4-version) | Pass, with two notes for the Writer | 3a.2 to 3a.5 | none |
+| DC-9 (F-0282 item 2: every PENDING (check, M4.3) of M4.3-errors, and the two `--reference` lines) | Pass for every rule; four examples in the fragment need the text changed to the built form | 3a.6 | none (the fragment predates v7.5) |
+| DC-10 (F-0282 item 3: message texts not in the Writer's inputs) | Recorded | 3a.6 | none |
+| DC-11 (no B0 command-line text is an error text) | Pass | 3a.7 | none |
+
+## 3a. Exact outputs at the end of M4.4
+
+Every command ran from the repository root of a `git archive 500046e` export. Python 3.13.18, numpy 2.5.3. The scripts are in my run folder (`_runs/D-0020-te/`): `dc_version.py` (3a.2 to 3a.5) and `dc_errors.py` (3a.6).
+
+### 3a.1 DC-5b: the rebinding example of M4.10-package 2.4 is stale after M4.3
+
+One fresh session; `my_wrapper` counts its calls and calls the name it replaced; one evaluation of one random loading on the 240 core (a new model built after the patch):
+
+```
+ssga.bwr_toy.ToyBWR is toybwr.ToyBWR: True
+after ssga.bwr_toy.power_iteration = my_wrapper: wrapper calls during one evaluation = 0; same numbers: True
+after toybwr.model.power_iteration = my_wrapper: wrapper calls during one evaluation = 0; same numbers: True
+after toybwr.model._power_iteration = my_wrapper: wrapper calls during one evaluation = 1; same numbers: True
+after toybwr.model._SOLVERS["cheb-v0"] = my_wrapper: wrapper calls during one evaluation = 112; same numbers: True
+```
+
+(The one call of `_power_iteration` is the importance solve in `__init__`.)
+
+At `785b7af` (version 1) `toybwr.model.power_iteration = my_wrapper` reached the model (112 calls). At `c71a8e9` (M4.3) the model calls the unchecked `_power_iteration`, and at M4.4 it calls the seam, which looks up `_SOLVERS[self._solver]`. So M4.10-package 2.4 step 2 (`toybwr.model.power_iteration = my_wrapper`), its claim "patching `toybwr.model.power_iteration` does" reach the model, and the glossary example are now wrong. SPEC-TECH-001 v7.5 9.5 already names the right name per stage. **The Writer should withdraw what DC-5 cleared for 2.4** and rewrite the example for the seam (for example, a wrapper on `ToyBWR._solve`, or a note that the solve is internal and not a patch point). DC-5's first line (2.1, the identity) still holds. I had no free finding id; I name this in my D-0020 hand-back for the Team Lead to file.
+
+### 3a.2 DC-7 and DC-8: names in Python (M4.4-version 1.2)
+
+```
+1.2 | toybwr.MODEL_VERSION = '1.0.0' | __version__ is MODEL_VERSION: True
+1.2 | m.version = bwr-toy-1.0.0+data.45cbb63666ac
+1.2 | result['model_version'] = 'bwr-toy-1.0.0+data.45cbb63666ac' str
+1.2 | m.data_is_released = True | m.data_sha256 = 45cbb63666ac2dfa8dfaa213f3720783686c09723f1056d770aa7106314cc8b1 64
+1.2 | m.data_path = toybwr/data/bwr_toy_data.json | absolute: True
+1.2 | RELEASED_DATA_SHA256 = {"bwr_toy_data.json": "45cbb63666ac2dfa8dfaa213f3720783686c09723f1056d770aa7106314cc8b1", "bwr_toy_data_560.json": "fc2c1902f102b3c06c391e7c22d27df68888094b851a74d5061b5bf921f139b4", "bwr_toy_data_764.json": "4aca1f6e37756e1b3192c86b124504c732fdbb8af2e9223db6c219c99ab2dfc7"}
+1.2 | data_sha256(loaded 240 dict) == m.data_sha256: True
+1.2 | ToyBWR(core_data_path(560)).version = bwr-toy-1.0.0+data.fc2c1902f102 | released True
+1.2 | ToyBWR(core_data_path(764)).version = bwr-toy-1.0.0+data.4aca1f6e3775 | released True
+```
+
+(`m.data_path` is printed relative to the root for this record; it is absolute.) `result["model_version"]` is one `str` for a call of three loadings. `ToyBWR.data_is_released` is an attribute (not a method), as F-0276 check 7 expected.
+
+The 1.0.0 identifiers, for the record: 240 `bwr-toy-1.0.0+data.45cbb63666ac`, 560 `bwr-toy-1.0.0+data.fc2c1902f102`, 764 `bwr-toy-1.0.0+data.4aca1f6e3775`. The fragment describes 2.0.0; its `PENDING (value, M4.5)` marks stay.
+
+### 3a.3 DC-7 and DC-8: the command line (M4.4-version 1.3; M4.10-package 1.4)
+
+```
+python -m toybwr --version | exit 0 | stdout ['bwr-toy-1.0.0+data.45cbb63666ac'] | stderr []
+python -m toybwr --version --data toybwr/data/bwr_toy_data_560.json | exit 0 | stdout ['bwr-toy-1.0.0+data.fc2c1902f102'] | stderr []
+python -m toybwr --version --random 5 --seed 0 | exit 0 | stdout ['bwr-toy-1.0.0+data.45cbb63666ac'] | stderr []
+python -m toybwr --version --data <tmp>/missing.json | exit 2 | stdout [] | stderr ["error: FileNotFoundError: [Errno 2] No such file or directory: '<tmp>/missing.json'"]
+python -m toybwr --random 5 --seed 0 | exit 0 | stdout: header + 5 rows (6 lines) | stderr ['model: bwr-toy-1.0.0+data.45cbb63666ac']
+python -m toybwr --reference | exit 0 | stdout (2 lines):
+  pattern  L_EFPD  shortfall  n_fresh  cost_M$  PBPR    RPFmax   SDM     cv
+        0   700.7       0.0       24    28.80   1.260   2.465 -0.0093  2.193
+  stderr ['model: bwr-toy-1.0.0+data.45cbb63666ac']
+```
+
+Standard output of every table run is byte-identical to B0 (3a.7). The `model:` line is the only line on standard error. `--reference` gives one row, labelled `0`.
+
+### 3a.4 DC-8: when the identifier changes (M4.4-version 1.4)
+
+```
+1.4 | ctl changed: result model_version = bwr-toy-1.0.0+data.45cbb63666ac.modified | m.version = bwr-toy-1.0.0+data.45cbb63666ac
+1.4 | lim['SDM_min'] changed: result model_version = bwr-toy-1.0.0+data.45cbb63666ac.modified
+1.4 | copy under another name/folder: version = bwr-toy-1.0.0+data.45cbb63666ac | released True
+1.4 | changed copy: version = bwr-toy-1.0.0+data.1811e82b9bef.local | released False
+1.4 | about text only changed: version = bwr-toy-1.0.0+data.45cbb63666ac | released True
+```
+
+(`ctl` change: `max_iter` + 1; `lim` change: `SDM_min` x 1.01; changed copy: `cycle.k_target` + 0.001.)
+
+### 3a.5 DC-8: diagnostic keys (Part 2, Part 3) and GA code (Part 4)
+
+```
+2 | 240: n_solve_unconverged int64 (2,) [0, 0] | search_converged bool (2, 8) all True True | rpf_states (2, 8, 60)
+2 | 560: n_solve_unconverged int64 (2,) [0, 0] | search_converged bool (2, 8) all True True | rpf_states (2, 8, 140)
+2 | 764: n_solve_unconverged int64 (2,) [0, 0] | search_converged bool (2, 8) all True True | rpf_states (2, 8, 191)
+2 | rod control off: search_converged all True True (1, 8)
+4.1 | identities: {'MODEL_VERSION': True, '__version__': True, 'RELEASED_DATA_SHA256': True, 'data_sha256': True, 'ToyBWR': True, 'ToyBWRInputError': True}
+4.1 | toybwr.ToyBWR(): version bwr-toy-1.0.0+data.45cbb63666ac | released True | data_path toybwr/data/bwr_toy_data.json
+4.1 | ssga.bwr_toy.ToyBWR(): version bwr-toy-1.0.0+data.45cbb63666ac | released True | data_path toybwr/data/bwr_toy_data.json
+4.1 | ssga.bwr_toy.model(): version bwr-toy-1.0.0+data.45cbb63666ac | released True | data_path ssga/data/bwr_toy_data.json
+python -m ssga.bwr_toy --version | exit 0 | stdout ['bwr-toy-1.0.0+data.45cbb63666ac'] | stderr []
+python -m ssga.bwr_toy --random 2 --seed 0 | exit 0 | stdout: header + 2 rows | stderr ['model: bwr-toy-1.0.0+data.45cbb63666ac']
+4.1 | BWR-cost.model_version = bwr-toy-1.0.0+data.45cbb63666ac | in vars: True
+4.1 | BWR-margin.model_version = bwr-toy-1.0.0+data.45cbb63666ac | in vars: True
+4.1 | T1 has model_version: False
+```
+
+The 1.0.0 reference loadings give S + 1 = 8 states on each core. **Part 4.2 and 4.3** (the keys and lines the GA scripts add, the mixed-version message, exit code 2 and `--allow-mixed-models`) are checked word for word by `tests/test_saved_results_stamp.py` (8 passed at `500046e`), which runs each script. The built texts, from that test and build note K5 5:
+
+```
+error: results for <problem> come from more than one model version: <id1> (<n1> runs), <id2> (<n2> runs); analyse them separately, or pass --allow-mixed-models to combine them
+Warning: results combine more than one model version (--allow-mixed-models): T1: <id1> (<n1> runs), <id2> (<n2> runs)
+Model version: <id> (<n> runs)
+```
+
+The error line matches 4.3 exactly. Notes for the Writer: (a) the warning line is the first line of `results.md`, followed by one blank line and `# Benchmark results`; several mixed problems share that one line, separated by `; `, so "one line for each mixed problem" in 4.3 should read "one line that names each mixed problem and its identifiers"; (b) `Model version:` goes between `## <problem>` and the table, as 4.2 says.
+
+### 3a.6 DC-9 and DC-10: every input-check message (M4.3-errors 1.3 to 1.5, Part 2, Part 3)
+
+One run per rule (`dc_errors.py`; the edited file is always named `bwr_toy_data.json`; `<tmp>` is a temporary folder):
+
+```
+E-L01 | missing file | FileNotFoundError: [Errno 2] No such file or directory: '<tmp>/nosuch.json'
+E-L02 | invalid JSON | ToyBWRInputError: bwr_toy_data.json: not valid JSON at line 2 column 6 (Expecting ':' delimiter)
+E-L03 | missing section cycle | ToyBWRInputError: bwr_toy_data.json: missing section 'cycle'
+E-L04 | missing key cycle.k_target | ToyBWRInputError: bwr_toy_data.json: missing key 'cycle.k_target'
+E-L05 | cycle.n_steps = 0 | ToyBWRInputError: bwr_toy_data.json: cycle.n_steps must be an integer >= 1; got 0
+E-L05 | cycle.n_steps = 2.5 | ToyBWRInputError: bwr_toy_data.json: cycle.n_steps must be an integer >= 1; got 2.5
+E-L05 | cycle.k_target = true | ToyBWRInputError: bwr_toy_data.json: cycle.k_target must be a finite number > 0; got True
+E-L05 | cycle.k_target = NaN | ToyBWRInputError: bwr_toy_data.json: cycle.k_target must be a finite number > 0; got nan
+E-L06 | asymmetric outline | ToyBWRInputError: bwr_toy_data.json: geometry.quarter_row_lengths must give an outline symmetric about the diagonal (octant symmetry)
+E-L06 | node_width_cm = 0 | ToyBWRInputError: bwr_toy_data.json: geometry.node_width_cm must be > 0; got 0
+E-L07 | diffusion.hot.albedo = 1.2 | ToyBWRInputError: bwr_toy_data.json: diffusion.hot.albedo must be in [0, 1]; got 1.2
+E-L08 | fuel_types.B.b = -0.01 | ToyBWRInputError: bwr_toy_data.json: fuel_types.B.b must be a finite number >= 0; got -0.01
+E-L08 | fuel_types.A.k0 = NaN | ToyBWRInputError: fuel-type field 'k0' must be finite numbers
+E-L08 | fuel_types.A.k0 = 0 | ToyBWRInputError: fuel types need k0 > 0, k_peak > 0 and E_bo >= 0
+E-L08 | fuel_types.A.k_peak = -1 | ToyBWRInputError: fuel types need k0 > 0, k_peak > 0 and E_bo >= 0
+E-L09 | cycle.dE_step_GWd_t = 0 | ToyBWRInputError: bwr_toy_data.json: cycle.dE_step_GWd_t must be > 0; got 0
+E-L10 | limits.SDM_min = 0 | ToyBWRInputError: bwr_toy_data.json: limits.SDM_min must be > 0; got 0
+E-L10 | limits.SDM_min = NaN | ToyBWRInputError: limit 'SDM_min' must be a finite number, got nan
+E-L10 | limits.bundle_power_limit_MWt = NaN | ToyBWRInputError: limit 'bundle_power_limit_MWt' must be a finite number, got nan
+E-L11 | control.ceiling_width = 0 (ceiling mode) | ToyBWRInputError: bwr_toy_data.json: control.ceiling_width must be > 0 in ceiling mode; got 0
+E-L11 | control.mode = 'bogus' | ToyBWRInputError: control mode must be 'sequence' or 'ceiling'
+E-L11 | control.rank_by = 'bogus' | ToyBWRInputError: control rank_by must be 'haling', 'kinf' or 'power'
+E-L11 | control.max_iter = 0 | ToyBWRInputError: control needs an integer max_iter >= 1 and booleans enabled and pc
+E-L11 | control.enabled = 'yes' | ToyBWRInputError: control needs an integer max_iter >= 1 and booleans enabled and pc
+E-L11 | control.pc = 'yes' | ToyBWRInputError: control needs an integer max_iter >= 1 and booleans enabled and pc
+E-L11 | control.k_crit = -1 | ToyBWRInputError: control field 'k_crit' must be a finite number >= 0
+E-L11 | control.search_tol_dk = -1 | ToyBWRInputError: control field 'search_tol_dk' must be a finite number >= 0
+E-L11 | control.x_guess = nan | ToyBWRInputError: control field 'x_guess' must be a finite number >= 0
+E-L12 | inventory[17].type = 'C' | ToyBWRInputError: bwr_toy_data.json: inventory[17].type 'C' is not a defined fuel type (defined: A, B)
+E-L12 | inventory[3].exposure = 71 (or -1) | ToyBWRInputError: candidate exposures must lie in 0-70 GWd/t
+E-L13 | fewer candidates than positions | ToyBWRInputError: inventory has 59 candidates, fewer than the 60 core positions
+E-L14 | reference_pattern with a duplicate (or too short) | ToyBWRInputError: reference_pattern must list n_pos distinct candidate ids, one per position
+E-L15 | k-inf not positive over a cycle | ToyBWRInputError: k-inf curves go non-positive within the exposure range of a cycle
+E-E01 | decode (5, 247) | ToyBWRInputError: ToyBWR.decode(keys) [bwr_toy_data.json]: keys must have shape (P, 78); got (5, 247)
+E-E01 | decode NaN | ToyBWRInputError: ToyBWR.decode(keys) [bwr_toy_data.json]: keys must be finite; got nan at loading 0, candidate 3
+E-E01 | decode empty (0, 78) | ToyBWRInputError: ToyBWR.decode(keys) [bwr_toy_data.json]: at least one loading is needed; got shape (0, 78)
+E-E01 | decode 1D length 77 | ToyBWRInputError: ToyBWR.decode(keys) [bwr_toy_data.json]: keys must have shape (P, 78) or (78,); got (77,)
+E-E02 | decode keys -0.01 and 1.01 | no error
+E-E03 | encode candidate 12 twice | ToyBWRInputError: ToyBWR.encode(pattern) [bwr_toy_data.json]: candidate 12 appears twice
+E-E03 | encode id 78 | ToyBWRInputError: ToyBWR.encode(pattern) [bwr_toy_data.json]: candidate ids must be 0..77; got 78 at position 4
+E-E04 | loading 3 candidate 12 at 7 and 22 | ToyBWRInputError: ToyBWR.evaluate_patterns(pat) [bwr_toy_data.json]: loading 3 loads candidate 12 at positions 7 and 22
+E-E04 | float pattern | ToyBWRInputError: ToyBWR.evaluate_patterns(pat) [bwr_toy_data.json]: pat must be integer candidate ids; got dtype float64
+E-E04 | empty batch | ToyBWRInputError: ToyBWR.evaluate_patterns(pat) [bwr_toy_data.json]: at least one loading is needed; got shape (0, 60)
+E-E05 | type -1 at loading 0, position 5 | ToyBWRInputError: ToyBWR.evaluate_loading(t) [bwr_toy_data.json]: fuel-type index must be 0..1 (A, B); got -1 at loading 0, position 5
+E-E05 | empty batch | ToyBWRInputError: ToyBWR.evaluate_loading(t) [bwr_toy_data.json]: at least one loading is needed; got shape (0, 60)
+E-E06 | exposure 15000 at loading 2, position 0, type A | ToyBWRInputError: ToyBWR.evaluate_loading(E0) [bwr_toy_data.json]: exposure 15000 GWd/t at loading 2, position 0 gives non-positive k-inf for type A; exposures are in GWd/t (was MWd/t passed?)
+E-E06 | negative exposure | ToyBWRInputError: ToyBWR.evaluate_loading(E0) [bwr_toy_data.json]: exposures must be >= 0 GWd/t; got -1 at loading 1, position 3
+E-E07 | fresh (60,) with t (4, 60) | ToyBWRInputError: ToyBWR.evaluate_loading(fresh) [bwr_toy_data.json]: fresh must have shape (4, 60); got (60,)
+E-E07 | cost shape (3,) with P = 4 | ToyBWRInputError: ToyBWR.evaluate_loading(cost) [bwr_toy_data.json]: cost must have shape (4,); got (3,)
+reference_keys() | no reference_pattern | ToyBWRInputError: the data file has no reference_pattern
+E-E08 | map 2 NaN at a fuel position of map 0 | ToyBWRInputError: solve_core(kinf_map): map 2 has NaN at fuel position (0, 5) of map 0
+E-E09 | kinf of 140 against a 60-node Ainv | ToyBWRInputError: power_iteration(kinf): last dimension must be 60 to match Ainv; got 140
+E-E09 | tol = 0 | ToyBWRInputError: power_iteration(tol): tol must be a finite number > 0; got 0
+E-E10 | symmetry 'half' | ToyBWRInputError: build_operator(params): symmetry must be 'quarter' or 'none'; got 'half'
+3.1 | core_data_path(560) | returns toybwr/data/bwr_toy_data_560.json (absolute)
+3.1 | core_data_path(300) | ToyBWRInputError: core_data_path(n_assemblies): n_assemblies must be 240, 560 or 764; got 300
+3.1 | core_data_path(560.0) | ToyBWRInputError: core_data_path(n_assemblies): n_assemblies must be 240, 560 or 764; got 560.0
+3.1 | core_data_path(True) | ToyBWRInputError: core_data_path(n_assemblies): n_assemblies must be 240, 560 or 764; got True
+Part 2 | decode 1D (78,) -> shape (1, 60)
+Part 2 | evaluate_patterns 1D -> per-loading key shapes: {'keff': (1, 8), 'L_efpd': (1,), 'cost': (1,), 'n_fresh': (1,), 'rpf_states': (1, 8, 60)}
+adapter | ssga.bwr_toy.ToyBWRInputError is toybwr.ToyBWRInputError: True | subclass of ValueError: True | __module__: toybwr.checks
+CLI | python -m toybwr --keys <tmp>/k_shape.csv | exit 2 | stderr: 'error: ToyBWRInputError: each key row needs 78 values; got shape (2, 77)'
+CLI | python -m toybwr --keys <tmp>/k_nan.csv | exit 2 | stderr: 'error: ToyBWRInputError: keys must be finite numbers in [0, 1]'
+CLI | python -m toybwr --keys <tmp>/k_range.csv | exit 2 | stderr: 'error: ToyBWRInputError: keys must be finite numbers in [0, 1]'
+CLI | python -m toybwr --random -1 | exit 2 | stderr: 'error: ToyBWRInputError: --random must not be negative'
+CLI | python -m toybwr --data <tmp>/nosuch.json | exit 2 | stderr: "error: FileNotFoundError: [Errno 2] No such file or directory: '<tmp>/nosuch.json'"
+CLI | python -m toybwr --keys <tmp>/nosuch.csv | exit 2 | stderr: 'error: FileNotFoundError: <tmp>/nosuch.csv not found.'
+CLI | python -m toybwr --data <tmp>/noref.json --reference | exit 2 | stderr: 'error: ToyBWRInputError: noref.json has no reference_pattern'
+CLI | python -m toybwr --reference --random 3 | exit 2 | stderr: usage: python -m toybwr [-h] [--data DATA] [--keys KEYS | --random RANDOM | --reference] [--seed SEED] [--version]
+                                                     python -m toybwr: error: argument --random: not allowed with argument --reference
+```
+
+Every command-line error writes nothing to standard output. `from toybwr import ToyBWRInputError` works.
+
+**What the Writer must change in M4.3-errors** (the fragment predates SPEC-TECH-001 v7.5, which chose the form with brackets for E-E03 to E-E07, F-0281 item 2):
+
+1. 1.4 table, rows `encode`, `evaluate_patterns`, `evaluate_loading(t)`, `evaluate_loading(E0)`: add ` [bwr_toy_data.json]` after the context, as in the outputs above. The `fresh` row's example has no brackets either; the built text is `ToyBWR.evaluate_loading(fresh) [bwr_toy_data.json]: fresh must have shape (4, 60); got (60,)`.
+2. The empty-batch row: the built line ends `at least one loading is needed; got shape (0, <n_pos>)` (or `(0, <n_cand>)` for `decode`).
+3. 1.3, the "earlier wording" list: every quoted text matches the run. The control texts the fragment marks PENDING are the six E-L11 lines above (no file name in front). The three post-layout texts are the E-L13, E-L14 and E-L15 lines above.
+4. 1.5: the key-file texts are `each key row needs <n_cand> values; got shape (<rows>, <cols>)` and `keys must be finite numbers in [0, 1]` (the same text for NaN and for a value outside [0, 1]). The `--random` and both `--reference` lines match the fragment. The illustrative values (E-L02 line and column, the E-E04 candidate 41, the E-E08 position (3, 4)) are examples of the form; the form matches.
+
+Every other example in 1.3 and 1.4 matches the run word for word, apart from the illustrative values. The `ToyBWRInputError` identity of Part 4 and the call form of Part 3 hold.
+
+### 3a.7 DC-11: no B0 command-line text is an error text
+
+The B0 baseline (`toybwr/tests/data/bwr_toy_regression_baseline_v0.json`, key `cli`) stores three command-line runs, `python -m ssga.bwr_toy --random 5 --seed 0 --data <file>` for the 240, 560 and 764 data files. In each, the return code is 0, standard error is empty, and standard output is the table (a header that starts `pattern  L_EFPD` and 5 rows); none has an `error` line.
+
+At `500046e` I ran the same three commands through both `python -m ssga.bwr_toy` and `python -m toybwr` (data from `ssga/data/` and `toybwr/data/`):
+
+```
+c240 ssga.bwr_toy rc 0 | stdout == B0: True | error lines: [] | stderr: model: bwr-toy-1.0.0+data.45cbb63666ac
+c240 toybwr       rc 0 | stdout == B0: True | error lines: [] | stderr: model: bwr-toy-1.0.0+data.45cbb63666ac
+c560 ssga.bwr_toy rc 0 | stdout == B0: True | error lines: [] | stderr: model: bwr-toy-1.0.0+data.fc2c1902f102
+c560 toybwr       rc 0 | stdout == B0: True | error lines: [] | stderr: model: bwr-toy-1.0.0+data.fc2c1902f102
+c764 ssga.bwr_toy rc 0 | stdout == B0: True | error lines: [] | stderr: model: bwr-toy-1.0.0+data.4aca1f6e3775
+c764 toybwr       rc 0 | stdout == B0: True | error lines: [] | stderr: model: bwr-toy-1.0.0+data.4aca1f6e3775
+```
+
+So the lock's CLI comparison compares tables, not error texts, and the only change at 1.0.0 is the new `model:` line on standard error.
+
 ## 4. Checks still open
 
 | Check | When | What I will record |
 |---|---|---|
-| 7 | end of M4.4 | the names `ToyBWR.data_is_released`, `.version` and `model_version`; and, from M4.3 and M4.4, the `core_data_path` call form and unknown-size message, `--reference`, `--version`, the `model:` line on standard error, and the README Quick Start command |
 | 8 | M4.12 | for 2.0.0: test count and run time of `python -m pytest tests`, the file name of the final regression baseline, and its numpy version |
 
 ## 5. How to repeat

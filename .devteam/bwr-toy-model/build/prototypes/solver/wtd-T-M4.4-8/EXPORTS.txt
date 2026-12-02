@@ -1,0 +1,2 @@
+v0 2de313f9fd1ecc6d00c83d6e9f746afc47066b52 (git -C /home/user/ga archive 2de313f9 ssga)
+hd 9f310958f4d8979da408bea85e50cc136b49c0d4 (git -C /home/user/ga-team archive 9f310958f4d8979da408bea85e50cc136b49c0d4 ssga toybwr)
