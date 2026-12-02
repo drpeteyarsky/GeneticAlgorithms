@@ -72,7 +72,7 @@
   "mode": "ceiling",
   "ceiling_width": 0.4,
   "k_crit": 1.0,
-  "rod_worth_hot_dk_inf": 0.16,
+  "rod_worth_hot_dk_inf": 0.22,
   "search_tol_dk": 0.0005,
   "max_iter": 16,
   "x_guess": 4.0,

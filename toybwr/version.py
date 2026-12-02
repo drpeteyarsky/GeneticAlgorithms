@@ -15,15 +15,16 @@ import hashlib
 import json
 
 #: The code-and-physics version (SPEC-TECH-001 5.1, 5.6).
-MODEL_VERSION = "1.0.0"
+MODEL_VERSION = "2.0.0-dev.1"
 __version__ = MODEL_VERSION
 
-#: Data hashes (5.3) of the released data files of 1.0.0: the three files as they are at the B0
-#: commit 2de313f9 (SPEC-COMP-M4.4-STAMP 3.1), keyed by base name so they cover both data folders.
+#: Data hashes (5.3) of the data files of 2.0.0-dev.1: the three files with the hot blade worth
+#: ``control.rod_worth_hot_dk_inf`` 0.22 (SPEC-TECH-001 5.6 step 2), keyed by base name so they cover
+#: both data folders. 1.0.0's hashes (the B0 files, SPEC-COMP-M4.4-STAMP 3.1) are replaced, not kept (7.6).
 RELEASED_DATA_SHA256 = {
-    "bwr_toy_data.json": "45cbb63666ac2dfa8dfaa213f3720783686c09723f1056d770aa7106314cc8b1",
-    "bwr_toy_data_560.json": "fc2c1902f102b3c06c391e7c22d27df68888094b851a74d5061b5bf921f139b4",
-    "bwr_toy_data_764.json": "4aca1f6e37756e1b3192c86b124504c732fdbb8af2e9223db6c219c99ab2dfc7",
+    "bwr_toy_data.json": "4b40e548443b20a02fc84f534c582cc62347b86913117f5581af29a10bedfd74",
+    "bwr_toy_data_560.json": "563ac062b072ae4e170543dda6ef6be8d4c64dca175705f82a683f297943c1ed",
+    "bwr_toy_data_764.json": "7aee4f6596df19ee1700d248365670b9eec35d869073ca36e0105dea2885fe16",
 }
 
 
