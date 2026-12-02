@@ -33,8 +33,8 @@ Two groups of tests live here.
                                            warm; with the seam identity test (STAMP 9 item 3);
                                            from M4.4 (skips until then). Maps with their own
                                            bounds (``V13_MAP_RECORD``: 1.x the known exception, 2.x
-                                           the eight 764 maps of SPEC-TECH-001 v7.8 6.6.1) are
-                                           PROVISIONAL on decision #17
+                                           the eight 764 maps of SPEC-TECH-001 v7.15 6.6.1) are
+                                           final under decision #17, option (0)
    V-14 (a)   --                           ``solve_core`` 3D vs 2D, 20 maps per core
    =========  ===========================  ===========================================================
 
@@ -292,14 +292,15 @@ V13_DK, V13_DPHI, GA_TOL, GA_CAP, REF_CAP = 1e-6, 1e-4, 1e-6, 5000, 10 ** 6
 V13_KNOWN_MISS = ("c764", 330, "hot_rod")
 #: Maps judged against their own recorded max |dphi| instead of 1e-4, per MAJOR model version (v0
 #: counts as 1), core and set index: the state-0 hot rodded map of that loading, flat started and warm
-#: started (SPEC-TECH-001 v7.8 6.4 V-13 and 6.6.1; SPEC-COMP-M4.2-VERIF 5 assertion 2). Only under
+#: started (SPEC-TECH-001 v7.15 6.4 V-13 and 6.6.1; SPEC-COMP-M4.2-VERIF 5 assertion 2). Only under
 #: v0's method ``cheb-v0``; a new method gets no exception (decision #14).
 #: - MAJOR 1: the known exception, 1.008e-4 flat (CALC-006 v1, F-0143) and 1.0296e-4 warm (CALC-006
-#:   v4, F-0287 option 1; PROVISIONAL on decision #17).
+#:   v4, F-0287 option 1; final, kept for 1.x by decision #17: SPEC-TECH-001 v7.15 6.6.1 rule 6).
 #: - MAJOR 2 (``2.0.0-dev.1`` and ``2.0.0``): the eight 764 maps that miss 1e-4 at hot worth 0.22,
 #:   with the values CALC-006 v4.3 records at 5 significant figures on ``2.0.0-dev.1`` (F-0299 item 1,
-#:   F-0300; decision #17 option (0), PROVISIONAL). Where a start type measured within 1e-4 its bound
-#:   stays 1e-4 (``_v13_bound``).
+#:   F-0300; decision #17 option (0), final: accept the measured values and document them). The worst
+#:   are 2.2234e-4 warm (set 330) and 1.9026e-4 flat (set 333). Where a start type measured within
+#:   1e-4 its bound stays 1e-4 (``_v13_bound``).
 #: The bound is the recorded value plus half a unit of its last recorded digit (6.6.1 rule 2).
 #: Every other map and solve keeps 1e-4; |dk| <= 1e-6 everywhere.
 V13_MAP_RECORD = {
@@ -929,7 +930,7 @@ def test_v13_fast_set_record(core, name, size):
 
 
 def test_v13_map_record_rule():
-    """SPEC-TECH-001 v7.8 6.4 V-13 and 6.6.1 (decision #17 option (0), PROVISIONAL; regression test of
+    """SPEC-TECH-001 v7.15 6.4 V-13 and 6.6.1 (decision #17 option (0), final; regression test of
     the per-map form that replaced the warm bound by major version of ``c0402b6``):
     - 1.x lists only the known exception (764, set 330) at 1.008e-4 flat and 1.0296e-4 warm;
     - 2.x lists exactly the eight 764 maps 330 to 335, 339 and 340;
@@ -963,7 +964,7 @@ def test_v13a_fast_subset_of_adversarial_set(models, core, name, size):
       iterations; a plain reference at its cap makes the check invalid (a failure here);
     - the maps of ``V13_MAP_RECORD`` (hot rodded) may exceed 1e-4 but not their own flat bound
       (``_v13_bound``): on 1.x the known exception of decision #14 (764 core, set index 330, 1.008e-4);
-      on 2.x the eight 764 maps of SPEC-TECH-001 v7.8 6.6.1 (PROVISIONAL, decision #17 option (0)).
+      on 2.x the eight 764 maps of SPEC-TECH-001 v7.15 6.6.1 (decision #17 option (0), final).
     Every case's DR against beta is printed."""
     m = models[core]
     with np.load(ADVERSARIAL) as z:
@@ -1087,8 +1088,9 @@ def test_seam_carries_every_call_site(monkeypatch):
             assert np.asarray(r[k]).tobytes() == np.asarray(r0[k]).tobytes(), k
 
 
-#: The 1.x known exception's warm-start bound, by the name SPEC-COMP-M4.2-VERIF 5 uses (PROVISIONAL,
-#: F-0287 option 1, decision #17 pending): 1.0296e-4 plus half a unit. ``_v13_bound`` applies it.
+#: The 1.x known exception's warm-start bound, by the name SPEC-COMP-M4.2-VERIF 5 uses (F-0287 option
+#: 1, final; decision #17 keeps it for 1.x, SPEC-TECH-001 v7.15 6.6.1 rule 6): 1.0296e-4 plus half a
+#: unit. ``_v13_bound`` applies it.
 V13B_KNOWN_WARM_BOUND = _half_unit_up(V13_MAP_RECORD[1][("c764", 330)]["warm"])
 
 
@@ -1116,9 +1118,9 @@ def test_v13b_seam_fast_subset(models, core, name, size):
       <= 1e-4, except, under ``cheb-v0``, the state-0 hot rodded solves of the maps in
       ``V13_MAP_RECORD``, judged against their own bound for the start type (``_v13_bound``): on 1.x
       the 764 known exception (set 330), 1.008e-4 flat (decision #14) and 1.0296e-4 warm (F-0287
-      option 1); on 2.x the eight 764 maps of SPEC-TECH-001 v7.8 6.6.1 (sets 330 to 335, 339, 340),
-      flat and warm (decision #17 option (0)). Both are PROVISIONAL on decision #17. A new method
-      gets no exception.
+      option 1); on 2.x the eight 764 maps of SPEC-TECH-001 v7.15 6.6.1 (sets 330 to 335, 339, 340),
+      flat and warm (decision #17 option (0)). Both are final under decision #17. A new method gets
+      no exception.
     - ``n_solve_unconverged`` of each evaluation is 0; the DRs equal the stored ``v0_dr`` (hot rodded
       only at v0 and 1.x).
     """
