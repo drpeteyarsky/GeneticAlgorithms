@@ -7,6 +7,7 @@ arguments (SPEC-TECH-001 9.7).
 """
 import numpy as np
 
+from .checks import ToyBWRInputError
 from .model import DATA_PATH, ToyBWR
 
 
@@ -24,7 +25,8 @@ def main(argv=None, *, default_data=None):
 
     Returns:
         The process exit code: 0 on success, 2 when the data file or the keys cannot be used
-        (the message goes to standard error as ``error: <ExceptionType>: <message>``).
+        (the message goes to standard error as ``error: <ExceptionType>: <message>``; the checks of
+        SPEC-TECH-001 4.4 raise ``ToyBWRInputError``, so the type reads ``ToyBWRInputError``).
 
     Raises:
         SystemExit: from argparse, for unknown options or ``--help`` (as before the split).
@@ -46,11 +48,15 @@ def main(argv=None, *, default_data=None):
         m = ToyBWR(a.data)
         if a.keys:
             X = np.loadtxt(a.keys, delimiter=",", ndmin=2)
+            # command-line checks (SPEC-TECH-001 4.4): v0 wording, type ToyBWRInputError
             if X.size == 0 or X.shape[1] != m.n_cand:
-                raise ValueError(f"each key row needs {m.n_cand} values; got shape {X.shape}")
+                raise ToyBWRInputError(f"each key row needs {m.n_cand} values; got shape {X.shape}")
             if not np.all(np.isfinite(X)) or X.min() < 0 or X.max() > 1:
-                raise ValueError("keys must be finite numbers in [0, 1]")
+                raise ToyBWRInputError("keys must be finite numbers in [0, 1]")
         else:
+            if a.random is not None and a.random < 0:
+                raise ToyBWRInputError("--random must not be negative")
+            # --random absent or 0 gives 5 vectors (frozen quirk, SPEC-TECH-001 3.8)
             X = np.random.default_rng(a.seed).random((a.random or 5, m.n_cand))
     except (OSError, ValueError, KeyError, TypeError) as e:
         print(f"error: {type(e).__name__}: {e}", file=sys.stderr)

@@ -27,8 +27,9 @@ import os
 import numpy as np
 
 import toybwr.cli
-from toybwr.model import (ToyBWR, _albedo_coeff, build_operator, dominance_estimate,  # noqa: F401
-                          kinf_two_mode, power_iteration, solve_core)
+from toybwr.checks import ToyBWRInputError  # noqa: F401
+from toybwr.model import (ToyBWR, _albedo_coeff, build_operator, core_data_path,  # noqa: F401
+                          dominance_estimate, kinf_two_mode, power_iteration, solve_core)
 
 from .problems import Problem
 

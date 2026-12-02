@@ -18,19 +18,51 @@ P = 1 or more):
 Nothing here builds a model or reads a data file at import time, and the module keeps no state
 between calls. ``DATA_PATH`` names the model's own 240-assembly data file.
 
-The code from ``DATA_PATH`` to the end of ``ToyBWR`` is the code of the former ``bwr_toy``
-module, moved without change (SPEC-TECH-001 2.1, 9.1); only this docstring and the import block are
-new.
+The physics is the code of the former ``bwr_toy`` module, moved without change (SPEC-TECH-001 2.1,
+9.1). From 1.0.0 the public entry points check their inputs first (SPEC-TECH-001 4;
+``toybwr/checks.py``) and then call an unchecked core that holds the unchanged arithmetic:
+``power_iteration`` calls ``_power_iteration``, and ``evaluate_loading`` and ``evaluate_patterns``
+call ``ToyBWR._evaluate_loading`` (SPEC-COMP-M4.3-CHECKS 4). Internal callers call the cores
+directly, so valid internal data is not checked twice.
 
-Errors: the constructor raises ``OSError`` for a missing file and ``ValueError`` or ``KeyError`` for
-a malformed data file; see ``ToyBWR._validate``.
+Errors: the constructor raises ``OSError`` for a missing file and ``ToyBWRInputError`` (a
+``ValueError``) for a malformed data file; the checked entry points raise ``ToyBWRInputError`` for a
+bad argument. The functions of SPEC-TECH-001 4.5 are not checked.
 """
 import json
+import numbers
 import os
 
 import numpy as np
 
+from . import checks
+from .checks import ToyBWRInputError
+
 DATA_PATH = os.path.join(os.path.dirname(os.path.abspath(__file__)), "data", "bwr_toy_data.json")
+
+#: Base names of the shipped data files by core size (B-4.2).
+_CORE_FILES = {240: "bwr_toy_data.json", 560: "bwr_toy_data_560.json", 764: "bwr_toy_data_764.json"}
+
+
+def core_data_path(n_assemblies):
+    """Return the absolute path of the shipped data file of a core size, in ``toybwr/data/`` (B-4.2).
+
+    Args:
+        n_assemblies: the number of fuel assemblies in the full core: the int 240, 560 or 764.
+
+    Returns:
+        The absolute path of ``bwr_toy_data.json``, ``bwr_toy_data_560.json`` or
+        ``bwr_toy_data_764.json`` next to ``DATA_PATH``.
+
+    Raises:
+        ToyBWRInputError: for any other value, a bool or a float included; the message lists 240, 560
+            and 764.
+    """
+    if (not isinstance(n_assemblies, numbers.Integral) or isinstance(n_assemblies, (bool, np.bool_))
+            or int(n_assemblies) not in _CORE_FILES):
+        raise ToyBWRInputError(f"core_data_path(n_assemblies): n_assemblies must be 240, 560 or 764; "
+                               f"got {n_assemblies!r}")
+    return os.path.join(os.path.dirname(DATA_PATH), _CORE_FILES[int(n_assemblies)])
 
 
 # ----------------------------------------------------------------------------
@@ -44,6 +76,8 @@ def kinf_two_mode(E, k0, E_bo, k_peak, b):
     present) k-inf rises linearly from k0 to k_peak; after E_bo it declines
     linearly with slope b.  With E_bo = 0 (no poison) it is k0 - b*E.
     Returns an array shaped like E.
+
+    No input checks; called on the hot path (SPEC-TECH-001 4.5).
     """
     E = np.asarray(E, float)
     E_bo = np.asarray(E_bo, float)
@@ -77,7 +111,11 @@ def build_operator(mask, params):
     The node balance, divided by sigma_a*h^2, is
         phi_i + (M^2/h^2) * sum_j (phi_i - phi_j) + b * n_out_i * phi_i = (kinf_i / k) phi_i
     with M^2 = D/sigma_a.  Returns (A, node index array (n, 2)).
+
+    Raises ToyBWRInputError for a mask that is not 2D bool with at least one True, or bad params
+    (E-E10, SPEC-TECH-001 4.3).
     """
+    checks.check_operator(mask, params)
     D, sa, h = params["D"], params["sigma_a"], params["h"]
     sym = params.get("symmetry", "quarter")
     nodes = np.argwhere(mask)
@@ -101,7 +139,10 @@ def build_operator(mask, params):
 
 
 def dominance_estimate(Ainv):
-    """Dominance ratio (second / first eigenvalue) of Ainv, i.e. of a uniform-k-inf core."""
+    """Dominance ratio (second / first eigenvalue) of Ainv, i.e. of a uniform-k-inf core.
+
+    No input checks; called on the hot path (SPEC-TECH-001 4.5).
+    """
     w = np.sort(np.linalg.eigvalsh(Ainv))[::-1]
     return float(w[1] / w[0]) if len(w) > 1 else 0.0
 
@@ -116,6 +157,20 @@ def power_iteration(Ainv, kinf, phi0=None, tol=1e-7, max_iter=5000, beta=None):
     Iterates until the largest change of the mean-1 flux between two
     iterations is below tol.  Returns (keff (P,), phi (P, n)) with phi
     normalized to mean 1 over the nodes.
+
+    Checks its inputs first (E-E09, SPEC-TECH-001 4.3) and raises ToyBWRInputError for a bad one;
+    then runs ``_power_iteration``, whose arithmetic is frozen (SPEC-TECH-001 2.4), so the results
+    are bit-identical to it.
+    """
+    checks.check_power_iteration(Ainv, kinf, phi0, tol, max_iter, beta)
+    return _power_iteration(Ainv, kinf, phi0=phi0, tol=tol, max_iter=max_iter, beta=beta)
+
+
+def _power_iteration(Ainv, kinf, phi0=None, tol=1e-7, max_iter=5000, beta=None):
+    """The unchecked core of ``power_iteration``: the same arguments and results, no input checks.
+
+    Internal callers (``solve_core`` and the importance solve in ``ToyBWR.__init__``) call it
+    directly, because their inputs are valid by construction (SPEC-COMP-M4.3-CHECKS 4).
     """
     kinf = np.atleast_2d(np.asarray(kinf, float))
     n = kinf.shape[1]
@@ -163,7 +218,10 @@ def solve_core(kinf_map, params, tol=1e-10):
     over fuel nodes and are NaN outside the fuel.  keff is a float for a 2D
     input and a (P,) array for a 3D input.  Power is kinf*flux (sigma_a is the
     same in every node, so nu*Sigma_f is proportional to kinf).
+
+    Checks its inputs first (E-E08, SPEC-TECH-001 4.3) and raises ToyBWRInputError for a bad one.
     """
+    checks.check_solve_core(kinf_map, params, tol)
     K = np.asarray(kinf_map, float)
     single = K.ndim == 2
     K = K[None] if single else K
@@ -171,7 +229,7 @@ def solve_core(kinf_map, params, tol=1e-10):
     A, nodes = build_operator(mask, params)
     Ainv = np.linalg.inv(A)
     kin = K[:, mask]
-    keff, phi = power_iteration(Ainv, kin, tol=tol, max_iter=20000)
+    keff, phi = _power_iteration(Ainv, kin, tol=tol, max_iter=20000)
     pw = phi * kin
     pw /= pw.mean(axis=1, keepdims=True)
     fl = np.full(K.shape, np.nan)
@@ -188,20 +246,36 @@ def solve_core(kinf_map, params, tol=1e-10):
 # ----------------------------------------------------------------------------
 
 class ToyBWR:
-    """Holds the geometry, operators and inventory, and evaluates loading patterns."""
+    """Holds the geometry, operators and inventory, and evaluates loading patterns.
+
+    Not thread-safe: one instance must not evaluate in two threads at once (the GA harness uses
+    processes, SPEC-TECH-001 3.11).
+    """
 
     def __init__(self, path=DATA_PATH):
-        """Load the data file at ``path`` and precompute operators and tables."""
+        """Load the data file at ``path``, check it and precompute operators and tables.
+
+        Args:
+            path: the data file (JSON, SPEC-TECH-001 3.5); default ``DATA_PATH``.
+
+        Raises:
+            OSError: the file cannot be opened (E-L01).
+            ToyBWRInputError: the file is not valid JSON (E-L02) or breaks a load-time rule
+                (E-L03 to E-L15, SPEC-TECH-001 4.2), in that order.
+        """
+        self._data_name = os.path.basename(path)          # message context (4.1)
         with open(path) as f:
-            d = json.load(f)
+            try:
+                d = json.load(f)
+            except json.JSONDecodeError as e:
+                raise checks.json_error(self._data_name, e) from None
+        checks.check_data(d, self._data_name)              # E-L03 to E-L12, before any derived value
         self.data = d
         g = d["geometry"]
         if "quarter_row_lengths" in g:
             # explicit staircase outline: number of fuel nodes in each quarter-core row, from the
-            # symmetry plane outward (used by the larger core variants)
+            # symmetry plane outward (used by the larger core variants); checked by E-L06
             rows = [int(r) for r in g["quarter_row_lengths"]]
-            if not rows or min(rows) < 1 or any(a < b for a, b in zip(rows, rows[1:])):
-                raise ValueError("quarter_row_lengths must be positive and non-increasing")
             n = max(len(rows), rows[0])
             self.mask = np.zeros((n, n), bool)
             for i, r in enumerate(rows):
@@ -241,7 +315,7 @@ class ToyBWR:
         self.n_groups = self.cell_group.max() + 1
         self.group_onehot = np.eye(self.n_groups)[self.cell_group]     # (n_cells, n_groups)
         # first-order importance (flux^2 of a uniform cold core) for picking the stuck rod
-        _, phi0 = power_iteration(self.Ainv_cold, np.ones((1, self.n_pos)), tol=1e-12, max_iter=20000)
+        _, phi0 = _power_iteration(self.Ainv_cold, np.ones((1, self.n_pos)), tol=1e-12, max_iter=20000)
         self.importance = phi0[0] ** 2
         # fuel tables
         self.types = sorted(d["fuel_types"])
@@ -269,36 +343,28 @@ class ToyBWR:
         self._validate()
 
     def _validate(self):
-        """Raise ValueError when the data file is inconsistent or out of range."""
+        """Load-time rules that need derived values: E-L13 to E-L15 (SPEC-TECH-001 4.2).
+
+        Every other load-time rule runs earlier, in ``checks.check_data``, so no condition is tested
+        twice (SPEC-COMP-M4.3-CHECKS 3). The messages keep their v0 wording.
+
+        Raises:
+            ToyBWRInputError: fewer candidates than positions (E-L13), a bad reference pattern
+                (E-L14), or k-inf that goes non-positive within a cycle (E-L15).
+        """
         if self.n_cand < self.n_pos:
-            raise ValueError(f"inventory has {self.n_cand} candidates, fewer than the {self.n_pos} core positions")
-        for k, v in self.lim.items():
-            if not isinstance(v, (int, float)) or not np.isfinite(v):
-                raise ValueError(f"limit {k!r} must be a finite number, got {v!r}")
-        for k, v in self.tp.items():
-            if not np.all(np.isfinite(v)):
-                raise ValueError(f"fuel-type field {k!r} must be finite numbers")
-        if np.any(self.tp["k0"] <= 0) or np.any(self.tp["k_peak"] <= 0) or np.any(self.tp["E_bo"] < 0):
-            raise ValueError("fuel types need k0 > 0, k_peak > 0 and E_bo >= 0")
-        if np.any(self.cand_E0 < 0) or np.any(self.cand_E0 > 70):
-            raise ValueError("candidate exposures must lie in 0-70 GWd/t")
-        c = self.ctl
-        if c.get("mode") not in ("sequence", "ceiling"):
-            raise ValueError("control mode must be 'sequence' or 'ceiling'")
-        if c.get("rank_by", "haling") not in ("haling", "kinf", "power"):
-            raise ValueError("control rank_by must be 'haling', 'kinf' or 'power'")
-        for k in ("k_crit", "rod_worth_hot_dk_inf", "search_tol_dk", "x_guess", "ceiling_width"):
-            if not isinstance(c.get(k), (int, float)) or not np.isfinite(c[k]) or c[k] < 0:
-                raise ValueError(f"control field {k!r} must be a finite number >= 0")
-        if not isinstance(c.get("max_iter"), int) or c["max_iter"] < 1 or not all(isinstance(c.get(k), bool) for k in ("enabled", "pc")):
-            raise ValueError("control needs an integer max_iter >= 1 and booleans enabled and pc")
+            raise ToyBWRInputError(f"inventory has {self.n_cand} candidates, fewer than the {self.n_pos} core positions")
         rp = self.reference_pattern
         if rp is not None and (rp.shape != (self.n_pos,) or rp.min() < 0 or rp.max() >= self.n_cand
                                or len(np.unique(rp)) != self.n_pos):
-            raise ValueError("reference_pattern must list n_pos distinct candidate ids, one per position")
+            raise ToyBWRInputError("reference_pattern must list n_pos distinct candidate ids, one per position")
         kmin = self.kinf_hot(self.cand_type, self.cand_E0 + self.n_steps * self.dE * 3).min()
         if kmin <= 0:
-            raise ValueError("k-inf curves go non-positive within the exposure range of a cycle")
+            raise ToyBWRInputError("k-inf curves go non-positive within the exposure range of a cycle")
+
+    def _ctx(self, call):
+        """The message context of a method call, e.g. ``ToyBWR.decode(keys) [bwr_toy_data.json]`` (4.1)."""
+        return f"ToyBWR.{call} [{self._data_name}]"
 
     # -- encoding -----------------------------------------------------------
     def decode(self, keys):
@@ -310,7 +376,12 @@ class ToyBWR:
 
         The candidate with the smallest value goes to the first position of the
         fixed centre-outward order, and so on; the remaining candidates are not loaded.
+
+        A 1D ``keys`` of length n_cand is a batch of one and gives (1, n_pos) (F-0022 A).
+        Raises ToyBWRInputError for keys that are not numbers, of the wrong shape, empty or not
+        finite (E-E01); values outside [0, 1] are allowed (E-E02).
         """
+        keys = checks.as_keys(keys, self.n_cand, self._ctx("decode(keys)"))
         ranked = np.argsort(keys, axis=1, kind="stable")[:, : self.n_pos]
         pat = np.empty_like(ranked)
         pat[:, self.order] = ranked
@@ -321,7 +392,10 @@ class ToyBWR:
 
         The result is an encoding of a loading as a real vector, for optimizers that search a
         continuous space; ``decode`` maps it back to the same pattern.
+
+        Raises ToyBWRInputError for a pattern that is not n_pos distinct integer candidate ids (E-E03).
         """
+        pattern = checks.as_pattern(pattern, self.n_pos, self.n_cand, self._ctx("encode(pattern)"))
         keys = np.full(self.n_cand, 0.99)
         unused = np.setdiff1d(np.arange(self.n_cand), pattern)
         keys[unused] = np.linspace(0.6, 0.99, len(unused))
@@ -333,19 +407,25 @@ class ToyBWR:
 
         The result is an encoding of a loading as a real vector, for optimizers that search a
         continuous space (see ``encode``); ``decode`` maps it back to the reference pattern.
-        Raises ValueError if the data file has no reference_pattern.
+        Raises ToyBWRInputError (a ValueError) if the data file has no reference_pattern.
         """
         if self.reference_pattern is None:
-            raise ValueError("the data file has no reference_pattern")
+            raise ToyBWRInputError("the data file has no reference_pattern")
         return self.encode(self.reference_pattern)
 
     # -- physics ------------------------------------------------------------
     def kinf_hot(self, t, E):
-        """Hot k-inf of fuel type index t at exposure E (arrays of the same shape)."""
+        """Hot k-inf of fuel type index t at exposure E (arrays of the same shape).
+
+        No input checks; called on the hot path (SPEC-TECH-001 4.5).
+        """
         return kinf_two_mode(E, self.tp["k0"][t], self.tp["E_bo"][t], self.tp["k_peak"][t], self.tp["b"][t])
 
     def kinf_cold(self, t, E):
-        """Cold (unrodded) k-inf of fuel type t at exposure E."""
+        """Cold (unrodded) k-inf of fuel type t at exposure E.
+
+        No input checks; called on the hot path (SPEC-TECH-001 4.5).
+        """
         return self.kinf_hot(t, E) + self.tp["cold_swing0"][t] - self.tp["cold_swing_slope"][t] * E
 
     def rod_fraction(self, x, rank):
@@ -361,6 +441,8 @@ class ToyBWR:
         x sets a power ceiling, and every cell above it is rodded in proportion to its excess, so the
         hottest cells are rodded first and deepest.  Returns (P, n_pos).
         P is the number of loadings in the batch, 1 or more.
+
+        No input checks; called on the hot path (SPEC-TECH-001 4.5).
         """
         if self.ctl["mode"] == "sequence":
             f = np.clip(x[:, None] - rank, 0.0, 1.0)
@@ -375,12 +457,14 @@ class ToyBWR:
         itself as the all-rods-out shape at the end of the cycle (target exposure): p = shape of
         k-inf(E0 + p * E_target).  Found by damped fixed-point iteration from a flat shape.
         P is the number of loadings in the batch, 1 or more.
+
+        No input checks; called on the hot path (SPEC-TECH-001 4.5).
         """
         p = np.ones_like(E0, dtype=float)
         phi = None
         for _ in range(n_iter):
             kin = self.kinf_hot(t, E0 + p * self.target_E)
-            _, phi = power_iteration(self.Ainv_hot, kin, phi0=phi, tol=1e-6, beta=self.beta_hot)
+            _, phi = _power_iteration(self.Ainv_hot, kin, phi0=phi, tol=1e-6, beta=self.beta_hot)
             pn = phi * kin
             p = (1.0 - damp) * p + damp * pn / pn.mean(axis=1, keepdims=True)
         return p
@@ -402,6 +486,8 @@ class ToyBWR:
         Returns (x (P,), keff (P,), phi (P, n_pos), f_node (P, n_pos)); patterns that need no
         rods get x = 0 and the all-rods-out solution.
         P is the number of loadings in the batch, 1 or more.
+
+        No input checks; called on the hot path (SPEC-TECH-001 4.5).
         """
         ctl = self.ctl
         kc, W, tol = ctl["k_crit"], ctl["rod_worth_hot_dk_inf"], ctl["search_tol_dk"]
@@ -439,8 +525,8 @@ class ToyBWR:
         todo = np.arange(n)                      # patterns (indices into act) still searching
         for it in range(ctl["max_iter"]):
             rows = act[todo]
-            kt, pt = power_iteration(self.Ainv_hot, kin[rows] - W * self.rod_fraction(xa[todo], rank[rows]),
-                                     phi0=ph[todo], tol=1e-6, beta=self.beta_hot)
+            kt, pt = _power_iteration(self.Ainv_hot, kin[rows] - W * self.rod_fraction(xa[todo], rank[rows]),
+                                      phi0=ph[todo], tol=1e-6, beta=self.beta_hot)
             ka[todo], ph[todo] = kt, pt
             above = kt > kc
             # bracket update (Illinois variant: halve the kept end's offset when one end is kept twice)
@@ -473,8 +559,10 @@ class ToyBWR:
         Returns (keff_aro, phi_aro, x, keff_rod, phi_rod, rpf) with rpf the rodded power shape
         (mean 1), the shape used for depletion and the bundle power limit.
         P is the number of loadings in the batch, 1 or more.
+
+        No input checks; called on the hot path (SPEC-TECH-001 4.5).
         """
-        k_aro, phi = power_iteration(self.Ainv_hot, kin, phi0=phi0, tol=1e-6, beta=self.beta_hot)
+        k_aro, phi = _power_iteration(self.Ainv_hot, kin, phi0=phi0, tol=1e-6, beta=self.beta_hot)
         if not self.ctl["enabled"]:
             rpf = phi * kin
             return k_aro, phi, np.zeros(len(kin)), k_aro, phi, rpf / rpf.mean(axis=1, keepdims=True)
@@ -488,14 +576,24 @@ class ToyBWR:
 
         Looks up each candidate's fuel type, BOC exposure and fresh-fuel cost and calls
         ``evaluate_loading``; see there for the keys.  P is the number of loadings in the batch,
-        1 or more.
+        1 or more; a 1D ``pat`` of length n_pos is a batch of one (F-0022 A).
+
+        Raises ToyBWRInputError for ids that are not integers, of the wrong shape, an empty batch,
+        an id outside the inventory, or a candidate loaded twice in one loading (E-E04).
         """
-        pat = np.atleast_2d(pat)
-        return self.evaluate_loading(self.cand_type[pat], self.cand_E0[pat],
-                                     cost=self.cand_cost[pat].sum(axis=1), n_fresh=self.cand_fresh[pat].sum(axis=1))
+        pat = checks.as_patterns(pat, self.n_pos, self.n_cand, self._ctx("evaluate_patterns(pat)"))
+        # the fuel types and exposures built from valid candidate ids are valid by construction, so
+        # the unchecked core is called directly (SPEC-COMP-M4.3-CHECKS 4)
+        return self._evaluate_loading(self.cand_type[pat], self.cand_E0[pat], None,
+                                      self.cand_cost[pat].sum(axis=1), self.cand_fresh[pat].sum(axis=1))
 
     def evaluate_loading(self, t, E0, fresh=None, cost=None, n_fresh=None):
         """Run the cycle model for loadings given per position.  Returns a dict of results.
+
+        Checks the inputs first (E-E05 to E-E07, SPEC-TECH-001 4.3) and raises ToyBWRInputError for
+        a bad one; then runs ``_evaluate_loading``. A single loading may be given as 1D arrays
+        (``t``, ``E0``, ``fresh`` of shape (n_pos,), ``cost`` and ``n_fresh`` scalars or (1,)); it is
+        a batch of one, and every result keeps its batch axis (F-0022 A).
 
         P is the number of loadings in the batch, 1 or more.
         t:  (P, n_pos) fuel-type index per position (index into ``self.types``).
@@ -519,11 +617,27 @@ class ToyBWR:
         n_lim (number of states up to the first one at or past the target), E_states (P, steps+1, n_pos)
         nodal exposures at each state, E_target (P, n_pos) nodal exposures at the target (EOC).
         """
-        t = np.atleast_2d(np.asarray(t))
-        E0 = np.atleast_2d(np.asarray(E0, float))
+        t, E0, fresh, cost, n_fresh = checks.as_loading(
+            t, E0, fresh, cost, n_fresh, n_pos=self.n_pos, types=self.types, kinf_hot=self.kinf_hot,
+            kinf_cold=self.kinf_cold, ctx=lambda arg: self._ctx(f"evaluate_loading({arg})"))
+        return self._evaluate_loading(t, E0, fresh, cost, n_fresh)
+
+    def _evaluate_loading(self, t, E0, fresh, cost, n_fresh):
+        """The unchecked core of ``evaluate_loading`` (SPEC-COMP-M4.3-CHECKS 4).
+
+        Args:
+            t: int (P, n_pos) fuel-type indexes.  E0: float (P, n_pos) BOC exposures, GWd/t.
+            fresh: None or bool (P, n_pos).  cost, n_fresh: None or (P,) arrays.
+
+        Returns:
+            The result dict of ``evaluate_loading``.
+
+        No input checks: the callers (``evaluate_loading`` after its checks, ``evaluate_patterns``)
+        pass valid batch arrays.
+        """
         P = len(t)
         if cost is None or n_fresh is None:
-            fr = np.zeros(t.shape, bool) if fresh is None else np.atleast_2d(np.asarray(fresh, bool))
+            fr = np.zeros(t.shape, bool) if fresh is None else fresh
             cost = np.where(fr, self.tp["cost_Musd"][t], 0.0).sum(axis=1) if cost is None else cost
             n_fresh = fr.sum(axis=1) if n_fresh is None else n_fresh
         lim = self.lim
@@ -567,7 +681,7 @@ class ToyBWR:
         k_stuck = np.zeros(P)
         for m in range(top.shape[1]):
             stuck = self.cell[None, :] == top[:, m:m + 1]
-            kk, _ = power_iteration(self.Ainv_cold, np.where(stuck, kc, rodded), tol=1e-6, beta=self.beta_cold)
+            kk, _ = _power_iteration(self.Ainv_cold, np.where(stuck, kc, rodded), tol=1e-6, beta=self.beta_cold)
             k_stuck = np.maximum(k_stuck, kk)
         n_lim = n_lim_steps
         R = np.maximum(0.0, keff[:, :n_lim].max(axis=1) - keff[:, 0])
@@ -591,6 +705,8 @@ class ToyBWR:
         target lies a fixed fraction of the way between two states; the nodal exposures are
         interpolated linearly between those states (or extrapolated with the last step if the
         target lies past the last state).  P is the number of loadings in the batch, 1 or more.
+
+        No input checks; called on the hot path (SPEC-TECH-001 4.5).
         """
         S = E_states.shape[1] - 1
         j = min(int(np.floor(self.target_E / self.dE + 1e-12)), S - 1)
@@ -605,6 +721,8 @@ class ToyBWR:
         (at most two extra steps).  If k-eff never reaches k_target, the length
         is extrapolated back from the peak with the linear-reactivity slope
         (it can be negative, so the shortfall keeps a gradient).
+
+        No input checks; called on the hot path (SPEC-TECH-001 4.5).
         """
         P, n = keff.shape
         Ex = np.arange(n) * self.dE
