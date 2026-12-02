@@ -1,0 +1,9 @@
+....                                                                     [100%]
+============================== slowest durations ===============================
+8.04s call     tests/test_integration_workers.py::test_i6_benchmark_harness_pool_workers[default]
+7.81s call     tests/test_integration_workers.py::test_i6_benchmark_harness_pool_workers[spawn]
+0.82s call     tests/test_integration_workers.py::test_i7_reference_ga_two_workers[spawn]
+0.50s call     tests/test_integration_workers.py::test_i7_reference_ga_two_workers[default]
+
+(8 durations < 0.005s hidden.  Use -vv to show these durations.)
+4 passed in 17.28s

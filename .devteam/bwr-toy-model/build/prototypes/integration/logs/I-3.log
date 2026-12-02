@@ -1,0 +1,4 @@
+$ python -m pytest -q -p no:cacheprovider tests/test_cpga.py tests/test_reference_ga.py
+..............................                                           [100%]
+30 passed in 9.16s
+exit 0, wall 9.4 s

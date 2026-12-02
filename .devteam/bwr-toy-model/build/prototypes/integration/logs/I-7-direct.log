@@ -1,0 +1,20 @@
+$ python benchmarks/run_reference_ga.py --seeds 0 1 --workers 2 --pop 4 --gen 2 --cycles 2 --out <scratch>/rrg
+Multi-seed summary: seeds [0, 1], population 4, generations 2, cycles 2, under-relaxation off; wall time 0.4 s on 2 workers
+seed      F    PBPR      SDM    EFPD  cost  fresh once twice  resid_max  time_s
+   0  724.526  1.3664 +0.00593   555.5  24.6    20   20    20     9.1163     0.2
+   1  784.032  1.3584 +0.00978   557.9  24.4    20   20    20    10.3357     0.2
+F       mean  754.2792  std  42.0775  min  724.5259  max  784.0325
+pbpr    mean    1.3624  std   0.0057  min    1.3584  max    1.3664
+sdm     mean    0.0079  std   0.0027  min    0.0059  max    0.0098
+L_efpd  mean  556.7457  std   1.7011  min  555.5429  max  557.9485
+cost    mean   24.5000  std   0.1414  min   24.4000  max   24.6000
+n_fresh mean   20.0000  std   0.0000  min   20.0000  max   20.0000
+model: bwr-toy-2.0.0+data.4b40e548443b
+
+exit 0
+multiseed_summary.json: ['bwr-toy-2.0.0+data.4b40e548443b', 'bwr-toy-2.0.0+data.4b40e548443b']
+run_seed0.json: bwr-toy-2.0.0+data.4b40e548443b
+run_seed1.json: bwr-toy-2.0.0+data.4b40e548443b
+multiseed_summary.txt last line: model: bwr-toy-2.0.0+data.4b40e548443b
+run_seed0.txt last line: model: bwr-toy-2.0.0+data.4b40e548443b
+run_seed1.txt last line: model: bwr-toy-2.0.0+data.4b40e548443b

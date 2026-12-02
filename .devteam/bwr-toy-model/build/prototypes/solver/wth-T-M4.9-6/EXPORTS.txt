@@ -1,0 +1,4 @@
+Exports (T-M4.9-12, WT-h, WT-h2; D-0025), made 2026-12-02T05:43:21Z:
+v0 (R, main before hardening): git -C /home/user/ga archive 2de313f9fd1ecc6d00c83d6e9f746afc47066b52 ssga
+v2 (C, the 2.0.0 build; Team Lead ruling 05:45Z: test = c477d3b, before the tag): git -C /home/user/ga-team archive c477d3b769c110826707e58f1c3e891a25f1bb75 ssga toybwr
+into slot-a/<v> and slot-b/<v>

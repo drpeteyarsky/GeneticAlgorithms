@@ -1,0 +1,13 @@
+I-5 control (v0, CPGA export alone): values in recorded results/cpga/run_seed0.json: 3282
+  equal in the rerun: 3281 | different: 1 ['/time_s'] | missing: []
+  keys only in the rerun: ['/history']
+
+I-4 best design per seed (information, no bar; 2.0.0 build c477d3b + CPGA 8f657667 overlay)
+  i4a run_seed0.json: F 796.4, pbpr 1.185, sdm 0.01227, L_efpd 563, cost 33, n_fresh 28 | model_version key present: False
+  i4b run_seed0.json: F 799.7, pbpr 0.9841, sdm 0.03175, L_efpd 511.2, cost 31, n_fresh 26 | model_version key present: False
+  i4c run_seed0.json: F 799.7, pbpr 0.9841, sdm 0.03175, L_efpd 511.2, cost 31, n_fresh 26 | model_version key present: False
+  i4c run_seed1.json: F 801, pbpr 0.9475, sdm 0.01015, L_efpd 751.6, cost 36.3, n_fresh 31 | model_version key present: False
+  i4c run_seed2.json: F 801, pbpr 1, sdm 0.01043, L_efpd 790.7, cost 35.4, n_fresh 30 | model_version key present: False
+  i4c run_seed3.json: F 801, pbpr 0.8741, sdm 0.011, L_efpd 780.8, cost 36, n_fresh 30 | model_version key present: False
+  i4c run_seed4.json: F 799.7, pbpr 0.9755, sdm 0.03812, L_efpd 501.2, cost 32.3, n_fresh 27 | model_version key present: False
+  note: the extra rerun key is best_dmax in each history entry; the one differing value is time_s, the run's wall time (62.5 s recorded, 67.8 s rerun), which is not a model output.

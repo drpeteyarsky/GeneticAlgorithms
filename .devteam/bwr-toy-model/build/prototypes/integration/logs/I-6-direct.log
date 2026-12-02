@@ -1,0 +1,161 @@
+$ PYTHON_CPU_COUNT=2 python benchmarks/run_bwr_benchmark.py run --seeds 2 --pop 10 --gens 5 --problems BWR-cost BWR-margin T1 --out <scratch>/raw.json.gz
+wrote 60 runs to /tmp/claude-0/-home-user/4f352537-14f4-51d6-b396-e27e43b22c3a/scratchpad/i67/raw.json.gz
+exit 0
+$ python benchmarks/run_bwr_benchmark.py analyze --raw <scratch>/raw.json.gz --out <scratch>/res
+# Benchmark results
+
+Runs per configuration: 2 (seeds 0 to 1).  Values are medians over runs.  "Acceptable" is the share of runs whose final population holds at least one solution with c <= c_star + tol.  A dash means fewer than half of the runs found an acceptable solution.
+
+## BWR-cost
+
+Model version: bwr-toy-2.0.0+data.4b40e548443b (20 runs)
+
+| Algorithm | best c | acceptable runs | best s (acceptable) | best s (within tol of own best c) | hypervolume | diversity |
+|---|---|---|---|---|---|---|
+| GA-plain | 101 | 0% | — | 28.700 | 0.1397 | 2.118 |
+| GA | — | 0% | — | — | 0.1053 | 2.038 |
+| Lex | — | 0% | — | — | 0.1053 | 2.038 |
+| EpsLex | — | 0% | — | — | 0.1053 | 2.040 |
+| FeasFirst | — | 0% | — | — | 0.1053 | 2.038 |
+| Weighted | — | 0% | — | — | 0.1053 | 2.038 |
+| NSGA-II | 92.430 | 0% | — | 29.350 | 0.1635 | 1.416 |
+| SSGA | 110 | 0% | — | 28.800 | 0.1136 | 1.178 |
+| SSGA-anneal | — | 0% | — | — | 0.1074 | 0.0682 |
+| SSGA-2sex | 109 | 0% | — | 27.500 | 0.1179 | 1.061 |
+
+## BWR-margin
+
+Model version: bwr-toy-2.0.0+data.4b40e548443b (20 runs)
+
+| Algorithm | best c | acceptable runs | best s (acceptable) | best s (within tol of own best c) | hypervolume | diversity |
+|---|---|---|---|---|---|---|
+| GA-plain | 101 | 0% | — | 0.9828 | 0.0179 | 2.118 |
+| GA | — | 0% | — | — | 0.0567 | 2.038 |
+| Lex | — | 0% | — | — | 0.0567 | 2.038 |
+| EpsLex | — | 0% | — | — | 0.0167 | 1.055 |
+| FeasFirst | — | 0% | — | — | 0.0567 | 2.038 |
+| Weighted | — | 0% | — | — | 0.0567 | 2.038 |
+| NSGA-II | 92.493 | 0% | — | 0.9829 | 0.0676 | 1.642 |
+| SSGA | 110 | 0% | — | 0.9934 | 0.0078 | 1.187 |
+| SSGA-anneal | — | 0% | — | — | 0.000649 | 0.0608 |
+| SSGA-2sex | 109 | 0% | — | 0.9449 | 0.0221 | 1.942 |
+
+## T1
+
+| Algorithm | best c | acceptable runs | best s (acceptable) | best s (within tol of own best c) | hypervolume | diversity |
+|---|---|---|---|---|---|---|
+| GA-plain | 130 | 0% | — | 90.834 | 0 | 0.9953 |
+| GA | 130 | 0% | — | 79.288 | 0 | 0.2402 |
+| Lex | 130 | 0% | — | 79.288 | 0 | 0.2402 |
+| EpsLex | 130 | 0% | — | 79.288 | 0 | 0.2362 |
+| FeasFirst | 130 | 0% | — | 79.288 | 0 | 0.2402 |
+| Weighted | 130 | 0% | — | 79.288 | 0 | 0.2402 |
+| NSGA-II | 118 | 0% | — | 97.384 | 0 | 1.201 |
+| SSGA | 127 | 0% | — | 101 | 0 | 1.247 |
+| SSGA-anneal | 129 | 0% | — | 89.195 | 0 | 0.8713 |
+| SSGA-2sex | 124 | 0% | — | 91.291 | 0 | 0.2063 |
+
+# Significance tests
+
+Two-sided Mann-Whitney U tests of each SSGA variant against each baseline, Holm-corrected within each problem and measure.  A is the Vargha-Delaney effect size (probability the SSGA run is better; 0.5 = no difference, above 0.71 or below 0.29 is a large effect).  Runs with no acceptable solution count as the worst value for the acceptable-set measure.  Cells show A, with ▲ (SSGA significantly better), ▼ (significantly worse) or a blank (not significant at 0.05).
+
+## best critical value (`best_c`)
+
+| Problem | SSGA variant | GA-plain | GA | Lex | EpsLex | FeasFirst | Weighted | NSGA-II |
+|---|---|---|---|---|---|---|---|---|
+| BWR-cost | SSGA | 0.50 | 0.75 | 0.75 | 0.75 | 0.75 | 0.75 | 0.50 |
+| BWR-cost | SSGA-anneal | 0.25 | 0.62 | 0.62 | 0.62 | 0.62 | 0.62 | 0.50 |
+| BWR-cost | SSGA-2sex | 0.25 | 0.50 | 0.50 | 0.50 | 0.50 | 0.50 | 0.25 |
+| BWR-margin | SSGA | 0.50 | 0.75 | 0.75 | 0.75 | 0.75 | 0.75 | 0.50 |
+| BWR-margin | SSGA-anneal | 0.25 | 0.38 | 0.38 | 0.38 | 0.38 | 0.38 | 0.50 |
+| BWR-margin | SSGA-2sex | 0.25 | 0.50 | 0.50 | 0.50 | 0.50 | 0.50 | 0.50 |
+| T1 | SSGA | 0.50 | 0.50 | 0.50 | 0.50 | 0.50 | 0.50 | 0.50 |
+| T1 | SSGA-anneal | 0.50 | 0.50 | 0.50 | 0.50 | 0.50 | 0.50 | 0.25 |
+| T1 | SSGA-2sex | 0.75 | 0.75 | 0.75 | 0.75 | 0.75 | 0.75 | 0.25 |
+
+## best nice-to-have among acceptable (`s_acc`)
+
+| Problem | SSGA variant | GA-plain | GA | Lex | EpsLex | FeasFirst | Weighted | NSGA-II |
+|---|---|---|---|---|---|---|---|---|
+| BWR-cost | SSGA | 0.50 | 0.50 | 0.50 | 0.50 | 0.50 | 0.50 | 0.50 |
+| BWR-cost | SSGA-anneal | 0.50 | 0.50 | 0.50 | 0.50 | 0.50 | 0.50 | 0.50 |
+| BWR-cost | SSGA-2sex | 0.50 | 0.50 | 0.50 | 0.50 | 0.50 | 0.50 | 0.50 |
+| BWR-margin | SSGA | 0.50 | 0.50 | 0.50 | 0.50 | 0.50 | 0.50 | 0.50 |
+| BWR-margin | SSGA-anneal | 0.50 | 0.50 | 0.50 | 0.50 | 0.50 | 0.50 | 0.50 |
+| BWR-margin | SSGA-2sex | 0.50 | 0.50 | 0.50 | 0.50 | 0.50 | 0.50 | 0.50 |
+| T1 | SSGA | 0.50 | 0.50 | 0.50 | 0.50 | 0.50 | 0.50 | 0.50 |
+| T1 | SSGA-anneal | 0.50 | 0.50 | 0.50 | 0.50 | 0.50 | 0.50 | 0.50 |
+| T1 | SSGA-2sex | 0.50 | 0.50 | 0.50 | 0.50 | 0.50 | 0.50 | 0.50 |
+
+## best nice-to-have within tol of run's best (`s_rel`)
+
+| Problem | SSGA variant | GA-plain | GA | Lex | EpsLex | FeasFirst | Weighted | NSGA-II |
+|---|---|---|---|---|---|---|---|---|
+| BWR-cost | SSGA | 0.50 | 0.88 | 0.88 | 0.88 | 0.88 | 0.88 | 0.88 |
+| BWR-cost | SSGA-anneal | 0.25 | 0.50 | 0.50 | 0.50 | 0.50 | 0.50 | 0.38 |
+| BWR-cost | SSGA-2sex | 0.75 | 0.88 | 0.88 | 0.88 | 0.88 | 0.88 | 0.88 |
+| BWR-margin | SSGA | 0.00 | 0.50 | 0.50 | 0.50 | 0.50 | 0.50 | 0.00 |
+| BWR-margin | SSGA-anneal | 0.00 | 0.38 | 0.38 | 0.38 | 0.38 | 0.38 | 0.00 |
+| BWR-margin | SSGA-2sex | 0.75 | 0.75 | 0.75 | 0.75 | 0.75 | 0.75 | 0.62 |
+| T1 | SSGA | 0.50 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.50 |
+| T1 | SSGA-anneal | 0.75 | 0.50 | 0.50 | 0.50 | 0.50 | 0.50 | 0.75 |
+| T1 | SSGA-2sex | 0.50 | 0.50 | 0.50 | 0.50 | 0.50 | 0.50 | 0.50 |
+
+## hypervolume (`hv`)
+
+| Problem | SSGA variant | GA-plain | GA | Lex | EpsLex | FeasFirst | Weighted | NSGA-II |
+|---|---|---|---|---|---|---|---|---|
+| BWR-cost | SSGA | 0.50 | 0.62 | 0.62 | 0.62 | 0.62 | 0.62 | 0.50 |
+| BWR-cost | SSGA-anneal | 0.25 | 0.62 | 0.62 | 0.62 | 0.62 | 0.62 | 0.50 |
+| BWR-cost | SSGA-2sex | 0.25 | 0.50 | 0.50 | 0.50 | 0.50 | 0.50 | 0.25 |
+| BWR-margin | SSGA | 0.25 | 0.38 | 0.38 | 0.38 | 0.38 | 0.38 | 0.00 |
+| BWR-margin | SSGA-anneal | 0.00 | 0.38 | 0.38 | 0.38 | 0.38 | 0.38 | 0.00 |
+| BWR-margin | SSGA-2sex | 0.50 | 0.50 | 0.50 | 0.50 | 0.50 | 0.50 | 0.00 |
+| T1 | SSGA | 0.50 | 0.50 | 0.50 | 0.50 | 0.50 | 0.50 | 0.50 |
+| T1 | SSGA-anneal | 0.50 | 0.50 | 0.50 | 0.50 | 0.50 | 0.50 | 0.50 |
+| T1 | SSGA-2sex | 0.50 | 0.50 | 0.50 | 0.50 | 0.50 | 0.50 | 0.50 |
+
+exit 0
+--- model_versions.json
+{
+ "BWR-cost": {
+  "bwr-toy-2.0.0+data.4b40e548443b": 20
+ },
+ "BWR-margin": {
+  "bwr-toy-2.0.0+data.4b40e548443b": 20
+ },
+ "T1": {
+  "not recorded": 20
+ }
+}
+--- results.md headings and model lines
+## BWR-cost
+
+Model version: bwr-toy-2.0.0+data.4b40e548443b (20 runs)
+--
+## BWR-margin
+
+Model version: bwr-toy-2.0.0+data.4b40e548443b (20 runs)
+--
+## T1
+
+| Algorithm | best c | acceptable runs | best s (acceptable) | best s (within tol of own best c) | hypervolume | diversity |
+--
+## best critical value (`best_c`)
+
+| Problem | SSGA variant | GA-plain | GA | Lex | EpsLex | FeasFirst | Weighted | NSGA-II |
+--
+## best nice-to-have among acceptable (`s_acc`)
+
+| Problem | SSGA variant | GA-plain | GA | Lex | EpsLex | FeasFirst | Weighted | NSGA-II |
+--
+## best nice-to-have within tol of run's best (`s_rel`)
+
+| Problem | SSGA variant | GA-plain | GA | Lex | EpsLex | FeasFirst | Weighted | NSGA-II |
+--
+## hypervolume (`hv`)
+
+| Problem | SSGA variant | GA-plain | GA | Lex | EpsLex | FeasFirst | Weighted | NSGA-II |
+--- raw top-level model_versions
+{'BWR-cost': 'bwr-toy-2.0.0+data.4b40e548443b', 'BWR-margin': 'bwr-toy-2.0.0+data.4b40e548443b'}
+Counter({('BWR-cost', 'bwr-toy-2.0.0+data.4b40e548443b'): 20, ('BWR-margin', 'bwr-toy-2.0.0+data.4b40e548443b'): 20, ('T1', None): 20})
