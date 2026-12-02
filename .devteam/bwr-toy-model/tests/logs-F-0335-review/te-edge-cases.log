@@ -1,0 +1,11 @@
+============================= test session starts ==============================
+platform linux -- Python 3.13.18, pytest-9.1.1, pluggy-1.6.0
+rootdir: /home/user/ga/.devteam/bwr-toy-model/tests/F-0335
+plugins: anyio-4.15.1, platformdirs-4.14.9
+collected 15 items
+
+../../../../../../home/user/ga/.devteam/bwr-toy-model/tests/F-0335/test_f0335_explain_difference.py . [  6%]
+..............                                                           [100%]
+
+============================== 15 passed in 0.08s ==============================
+exit 0

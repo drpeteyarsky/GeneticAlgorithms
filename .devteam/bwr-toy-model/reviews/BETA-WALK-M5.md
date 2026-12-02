@@ -3,10 +3,10 @@ id: BETA-WALK-M5
 type: review
 author_role: beta-tester
 milestone: M5
-version: 2
+version: 3
 status: draft
 owner: team
-inputs: ["D-0026 (T-M5-1)", "docs/bwr-toy/user-guide/bwr-toy-user-guide.md (DOCS-USER-GUIDE v2)", "docs/bwr-toy/manual/bwr-toy-manual.md (staged copy)", "docs/bwr-toy/readme-rows.md (DOCS-README-ROWS v1)", "docs/glossary.md (DOCS-GLOSSARY v2)", "01-spec/behaviour.md (SPEC-BEH-001 v5 draft: UC-001 to UC-006)", "clean export of c477d3b (sandbox)"]
+inputs: ["D-0026 (T-M5-1)", "docs/bwr-toy/user-guide/bwr-toy-user-guide.md (DOCS-USER-GUIDE v2)", "docs/bwr-toy/manual/bwr-toy-manual.md (staged copy)", "docs/bwr-toy/readme-rows.md (DOCS-README-ROWS v1)", "docs/glossary.md (DOCS-GLOSSARY v2)", "01-spec/behaviour.md (SPEC-BEH-001 v5 draft: UC-001 to UC-006)", "clean export of c477d3b (sandbox)", "D-0028 (T-M5-6)", "docs/glossary.md (DOCS-GLOSSARY v3)", "docs/bwr-toy/user-guide/bwr-toy-user-guide.md (DOCS-USER-GUIDE v4)", "docs/bwr-toy/manual/bwr-toy-manual.md (workspace copy, Appendix H)", "docs/bwr-toy/report.md (workspace copy)", "findings/F-0339", "findings/F-0341"]
 visible_to: [team-lead, liaison, writer, engineer, test-engineer, qa-reviewer, beta-tester]
 ---
 
@@ -188,3 +188,19 @@ I re-walked only the sections that changed in D-0027. I used user guide v3, `rea
 - **`report.md` mixes its terms.** It calls the solve "coarse-mesh nodal diffusion" in its summary and "Nodal Solution" in its 2.4 heading. Its 2.4 body says "coarse-mesh finite-difference diffusion". The new README row uses the body's term, so a reader who follows the link lands on a heading that says "nodal". `report.md` is outside the docs I was given to check.
 - **A draft note is out of date.** The guide's draft-notes box still says "In v2, section 15.2 quotes no number", but 15.2 now quotes the 764 exposure values. The box is to be removed before release.
 - **The tests report "passed" plus "skipped".** Section 9's "199 tests" and "405" are counts of tests collected. pytest's last line shows them split, as `198 passed, 1 skipped` and `397 passed, 8 skipped`. That is clear enough once you add them, so I raise nothing.
+
+## Addendum (D-0028, T-M5-6): confirmations of F-0339 and F-0341
+
+I read the changed docs in place in the workspace: `docs/glossary.md` v3, user guide v4 (Appendix G, section 15 and the draft-notes box), the manual's Appendix H and G.5, and `docs/bwr-toy/report.md`. These are docs-only changes, so I ran no product code. As asked, I did not test the F-0335 messages of section 9 and Appendix D; I confirm those later on the commit. I skipped the decision #17 passages.
+
+| Finding | Use case | Result | Notes |
+|---|---|---|---|
+| F-0339 | UC-004, UC-006 | closed | The glossary has no `build/calcs/` or CALC-005; it has "Baseline (`_2.0.0`)", "Bit-identical" and "BLAS thread", and no "B0". The guide's Appendix G equals the glossary row for row (106 rows); the manual's Appendix H equals it without the four (GA code) rows (102 rows). |
+| F-0341 | UC-002, UC-004 (report link; guide 15.2) | closed | `report.md` summary and 2.4 heading say "coarse-mesh finite-difference diffusion"; only "nodal k-inf" remains, in its per-node sense. The draft box no longer says 15.2 quotes no number. |
+
+**Still to check later.**
+- **F-0335 commit.** The glossary's "Baseline" example quotes the new F-0335 lock message, which is not in `c477d3b`. On the commit I will check that the shipped messages name `_2.0.0` and that none still says "B0".
+- **Manual PDF.** `bwr-toy-manual.pdf` is not rebuilt (CHANGES.md says so). Its glossary still has the old "Calculation notebook" row with `build/calcs/` and CALC-005. The rebuilt PDF needs a check before release.
+
+**Friction (no finding raised).**
+- **"Nodal k-inf" in `report.md`.** It is correct, since it means the k-inf of each node. But a reader who has just read the glossary's "Nodal method" may stumble on it. "The k-inf of each node" would avoid that. Polish.
