@@ -23,8 +23,9 @@ Two groups of tests live here.
    V-09       --                           ``build_operator`` vs an independent assembly from 8.2
    V-11       BM-09                        plain iteration step by step; fitted ratio vs
                                            ``dominance_estimate`` vs analytic
-   V-13 (a)   adversarial set (6.6)        fast subset: per core, the loadings with the largest v0 DR
-                                           of each solve type; v0's one documented miss (764 core,
+   V-13 (a)   adversarial set (6.6)        fast subset: per core, the first loading of each search and
+                                           the largest DR of each solve type on the version under
+                                           test (F-0304 (c)); v0's one documented miss (764 core,
                                            set index 330, hot rodded) is the known exception
                                            (decision #14)
    V-13 (b)   adversarial set (6.6)        the seam ``ToyBWR._solve`` on the (a) subset, flat and
@@ -792,21 +793,8 @@ def _state0_maps(m, pat):
 
 
 #: Labels of the fast V-13 loadings in the stored set (SPEC-COMP-M4.2-VERIF 5): the first loading of
-#: each DR search, that is the largest DR of each solve type. On the 764 core ``search:hot_rod[0]`` is
-#: set index 330, the known exception.
+#: each DR search. On the 764 core ``search:hot_rod[0]`` is set index 330, the known exception.
 V13_LABELS = ("search:hot_aro[0]", "search:hot_rod[0]", "search:cold[0]")
-
-
-def _v13_picks(core):
-    """Set indexes of the ``V13_LABELS`` loadings of one core, in label order, then any loading with the
-    largest stored ``v0_dr`` of a solve type that the labels miss. On the 560 and 764 cores the largest
-    cold DR belongs to ``search:hot_aro[6]`` and ``search:hot_aro[3]``, not to ``search:cold[0]``
-    (F-0281 item 5), so those cores get a fourth loading."""
-    with np.load(ADVERSARIAL) as z:
-        labels = [str(x) for x in z[f"{core}/label"]]
-        top = [int(i) for i in np.argmax(z[f"{core}/v0_dr"], axis=0)]
-    picks = [labels.index(lab) for lab in V13_LABELS]
-    return picks + [i for i in dict.fromkeys(top) if i not in picks]
 
 
 def _hot_worth_is_v0():
@@ -816,11 +804,109 @@ def _hot_worth_is_v0():
     return v is None or v.split(".")[0] == "1"
 
 
+class _StopAfterFirstSearch(Exception):
+    """Raised by the recorder of ``_state0_rod_maps`` to end an evaluation after the state-0 search."""
+
+
+def _state0_rod_maps(m, pats):
+    """The state-0 hot rodded maps of a batch of loadings, from one batch evaluation that is stopped
+    right after its first critical search (the state-0 search; the rest of the cycle is not needed).
+
+    Args:
+        m: a ``ToyBWR``. pats: (P, n_pos) candidate ids.
+
+    Returns:
+        (P, n_pos) array: the input map of the first search minus W_hot times its insertion fractions,
+        as ``_state0_maps`` builds the map for one loading.
+
+    Assumption: the batch search can differ slightly from a search of one loading alone (6.9). That
+    is enough to rank DRs; the V-13 tests then solve each picked loading alone, and
+    ``test_v13_picks_dr_matches_loading_alone`` checks the two DRs agree for the picks.
+    """
+    seen = []
+    search = type(m).critical_search
+
+    def first_search(kin, *a, **kw):
+        """Run the first search, keep its input map and insertion fractions, and stop the evaluation."""
+        out = search(m, kin, *a, **kw)
+        seen.append((np.array(kin), np.array(out[3])))
+        raise _StopAfterFirstSearch
+
+    m.critical_search = first_search
+    try:
+        m.evaluate_patterns(pats)
+    except _StopAfterFirstSearch:
+        pass
+    finally:
+        del m.critical_search
+    kin, x = seen[0]
+    return kin - m.ctl["rod_worth_hot_dk_inf"] * x
+
+
+#: Cache of ``_version_drs`` per core label (the batch search takes a few seconds on the 764 core).
+_DR_CACHE = {}
+
+
+def _version_drs(core, m):
+    """DRs of every loading of the stored set on the version under test, per solve type (F-0304 (c);
+    SPEC-TECH-001 v7.8 6.6.1; SPEC-COMP-M4.2-VERIF 5).
+
+    Columns as ``{core}/v0_dr``: hot all-rods-out, hot rodded and cold (the larger of the two
+    stuck-rod maps), all at state 0. The hot worth step changes only the hot rodded maps, so on v0
+    and 1.x the stored ``v0_dr`` are the version's own DRs, and on 2.x the hot rodded column is
+    computed here from ``_state0_rod_maps``. The ARO and cold columns stay the stored ones; the V-13
+    tests check them against a fresh solve for every picked loading (assertion 4), and CALC-006 checks
+    all 370.
+
+    Returns:
+        (370, 3) float array.
+    """
+    if core not in _DR_CACHE:
+        with np.load(ADVERSARIAL) as z:
+            dr, pats = np.array(z[f"{core}/v0_dr"], dtype=float), z[f"{core}/patterns"]
+        if not _hot_worth_is_v0():
+            dr[:, 1] = [_dominance_ratio(m.Ainv_hot, k) for k in _state0_rod_maps(m, pats)]
+        _DR_CACHE[core] = dr
+    return _DR_CACHE[core]
+
+
+def _v13_picks(core, m):
+    """Set indexes of the fast V-13 loadings of one core on the version under test (F-0304 (c), the
+    Team Lead's D-0023 ruling; SPEC-TECH-001 v7.8 6.6.1; SPEC-COMP-M4.2-VERIF 5): the ``V13_LABELS``
+    loadings in label order, then the loading with the largest DR of each solve type on this version
+    (``_version_drs``) if the labels miss it. Before F-0304 the DRs were v0's stored ones, which miss
+    the hardest hot rodded maps at hot worth 0.22."""
+    with np.load(ADVERSARIAL) as z:
+        labels = [str(x) for x in z[f"{core}/label"]]
+    top = [int(i) for i in np.argmax(_version_drs(core, m), axis=0)]
+    picks = [labels.index(lab) for lab in V13_LABELS]
+    return picks + [i for i in dict.fromkeys(top) if i not in picks]
+
+
+@pytest.mark.parametrize("core, name, size", CORES)
+def test_v13_picks_dr_matches_loading_alone(models, core, name, size):
+    """F-0304 (c) regression test (SPEC-TECH-001 v7.8 6.6.1; SPEC-COMP-M4.2-VERIF 5): the fast V-13
+    set holds the top-DR loading of each solve type on the version under test, and the hot rodded DR
+    used to rank it agrees with the DR of the same loading evaluated alone (1e-8; the batch and the
+    single search differ by about 1e-9). On v0 and 1.x the ranking DRs are the stored ``v0_dr``."""
+    m = models[core]
+    dr = _version_drs(core, m)
+    picks = _v13_picks(core, m)
+    for col in range(3):
+        assert int(np.argmax(dr[:, col])) in picks, (core, col)
+    with np.load(ADVERSARIAL) as z:
+        pats = z[f"{core}/patterns"]
+    i = int(np.argmax(dr[:, 1]))
+    alone = _dominance_ratio(m.Ainv_hot, _state0_maps(m, pats[i])["hot_rod"])
+    assert abs(alone - dr[i, 1]) <= 1e-8, (core, i, alone, dr[i, 1])
+
+
 @pytest.mark.parametrize("core, name, size", CORES)
 def test_v13a_fast_subset_of_adversarial_set(models, core, name, size):
     """V-13 (a), fast subset (6.4, 6.6; TP-36; SPEC-COMP-M4.2-VERIF 5): on each core, the loadings
-    ``search:hot_aro[0]``, ``search:hot_rod[0]`` and ``search:cold[0]`` of the stored adversarial set
-    (the largest v0 DR of each solve type).
+    ``search:hot_aro[0]``, ``search:hot_rod[0]`` and ``search:cold[0]`` of the stored adversarial set,
+    plus the loading with the largest DR of each solve type on the version under test where those
+    miss it (``_v13_picks``; F-0304 (c)).
 
     For each loading's state-0 maps (hot ARO, hot rodded, both cold stuck-rod maps):
     - the DR computed here equals the stored ``v0_dr`` / ``v0_dr_cold_maps`` (1e-12), so the maps are
@@ -834,7 +920,7 @@ def test_v13a_fast_subset_of_adversarial_set(models, core, name, size):
     m = models[core]
     with np.load(ADVERSARIAL) as z:
         pats, v0_dr, v0_cold = z[f"{core}/patterns"], z[f"{core}/v0_dr"], z[f"{core}/v0_dr_cold_maps"]
-    picks = _v13_picks(core)
+    picks = _v13_picks(core, m)
     failures = []
     for i in picks:
         maps = _state0_maps(m, pats[i])
@@ -982,7 +1068,7 @@ def _exact(Ainv, kin):
 @pytest.mark.parametrize("core, name, size", CORES)
 def test_v13b_seam_fast_subset(models, core, name, size):
     """V-13 (b) (6.4, 10.1; SPEC-COMP-M4.2-VERIF 5): the seam ``ToyBWR._solve`` on the fast V-13
-    loadings of each core (``V13_LABELS``) and the core's reference loading, each evaluated alone with a
+    loadings of each core (``_v13_picks``) and the core's reference loading, each evaluated alone with a
     recorder on the instance's ``_solve`` (SPEC-COMP-M4.4-STAMP 4.5).
 
     - (b) warm: the recorded GA-path calls, with their warm starts: every call made during the state-0
@@ -1022,7 +1108,7 @@ def test_v13b_seam_fast_subset(models, core, name, size):
             failures.append((tag, which, dk, dphi))
         return dk, dphi
 
-    for i in _v13_picks(core) + [None]:
+    for i in _v13_picks(core, m) + [None]:
         pat = m.reference_pattern if i is None else pats[i]
         known = (core, i) == V13_KNOWN_MISS[:2]
         calls, in_search = [], [0]
