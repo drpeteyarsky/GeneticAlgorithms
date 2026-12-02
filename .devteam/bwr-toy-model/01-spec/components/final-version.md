@@ -3,16 +3,27 @@ id: SPEC-COMP-M4.12-FINAL
 type: component
 author_role: architect
 milestone: M4.12
-version: 1.2
+version: 1.3
 status: in-review
 owner: team
-inputs: ["D-0025 (FINAL v1.2: F-0311 and F-0314 item 1, F-0314 item 4, F-0309, F-0310 item 4; decision #17 still unanswered)", "findings/F-0309 (with the D-0025 triage note)", "findings/F-0310 (item 4, with the D-0025 triage note)", "findings/F-0311 (with the D-0025 triage note)", "findings/F-0314 (with the D-0025 triage note)", "SPEC-TECH-001 (v7.9: 6.6.1, 6.10)", "SPEC-COMP-M4.2-VERIF (v1.3: 5)", "log/decisions.md (rows 1 to 16; no row 17)", "D-0023 (F-0304 ruling applied to M4.12, F-0305 item 1, decision #17 option (0) provisional)", "findings/F-0304 (with the Team Lead's D-0023 ruling)", "findings/F-0305", "findings/F-0299 (item 3)", "SPEC-TECH-001 (v7.8: 6.6.1, 7.3, 7.4, 7.6)", "SPEC-COMP-M4.5-HOTWORTH (v1.1)", "D-0022 (T-M4.12-2)", "SPEC-TECH-001 (v7.6: 5.5, 5.6, 7.6, 7.7, 9.2, 12)", "SPEC-COMP-M4.5-HOTWORTH (v1)", "SPEC-COMP-M4.4-STAMP (v1.1)", "findings/F-0255", "log/decisions.md (rows 3, 12, 14, 16)"]
+inputs: ["D-0025 follow-up (the Team Lead's ruling on F-0315: option (A), relayed by the Liaison)", "findings/F-0315", "D-0025 (FINAL v1.2: F-0311 and F-0314 item 1, F-0314 item 4, F-0309, F-0310 item 4; decision #17 still unanswered)", "findings/F-0309 (with the D-0025 triage note)", "findings/F-0310 (item 4, with the D-0025 triage note)", "findings/F-0311 (with the D-0025 triage note)", "findings/F-0314 (with the D-0025 triage note)", "SPEC-TECH-001 (v7.9: 6.6.1, 6.10)", "SPEC-COMP-M4.2-VERIF (v1.3: 5)", "log/decisions.md (rows 1 to 16; no row 17)", "D-0023 (F-0304 ruling applied to M4.12, F-0305 item 1, decision #17 option (0) provisional)", "findings/F-0304 (with the Team Lead's D-0023 ruling)", "findings/F-0305", "findings/F-0299 (item 3)", "SPEC-TECH-001 (v7.8: 6.6.1, 7.3, 7.4, 7.6)", "SPEC-COMP-M4.5-HOTWORTH (v1.1)", "D-0022 (T-M4.12-2)", "SPEC-TECH-001 (v7.6: 5.5, 5.6, 7.6, 7.7, 9.2, 12)", "SPEC-COMP-M4.5-HOTWORTH (v1)", "SPEC-COMP-M4.4-STAMP (v1.1)", "findings/F-0255", "log/decisions.md (rows 3, 12, 14, 16)"]
 visible_to: [team-lead, architect, engineer, test-engineer, qa-reviewer, writer, release-manager, liaison]
 ---
 
 # Component note: the final version 2.0.0 (T-M4.12-2)
 
 ## 0. Change note
+
+**v1.3 (D-0025 follow-up, 2026-12-02).** I wrote in the Team Lead's ruling on F-0315: option (A). 2.0.0 is no longer tagged on B. It is tagged on a later commit, T, after the Test Engineer's phase-1 commits. Text only. No change, number, design or verdict of 2.0.0 changes, and the lock switch is still commit B.
+
+| Section | Change | Basis |
+|---|---|---|
+| 4 | 2.0.0 is tagged on T, not on B. The "Open" paragraph of v1.2 is replaced by the ruling | F-0315 (A) |
+| 5 | CALC-014's 2.0.0 side is the 2.0.0 tag (T). Its arrays and data are B's | F-0315 (A) |
+| 6, 6.3 (new) | The only files that may change between B and T | F-0315 (A) |
+| 7 items 1 and 3; 7 item 6 (new) | Item 1 adds the diff from B to T. Item 3 runs the suite at T. Item 6 is the Release Manager's tag-record check | F-0315 (A) |
+
+**Two names I was not given.** The ruling names the pin test only as "the `_2.0.0` metadata pin test", and the scripts only as "the figure scripts, docs/bwr-toy/manual only" (`5bba80a`). So 6.3 allows that one test file and files under `docs/bwr-toy/manual/` only. The tag record names each file. If the Team Lead wants the exact paths written here, he tells me and I add them.
 
 **v1.2 (dispatch D-0025, 2026-12-02).** I wrote in the Team Lead's D-0025 triage of F-0309, F-0310 item 4, F-0311 item 1 and F-0314 items 1 and 4. These are text changes only. No change, number, design or verdict of 2.0.0 changes.
 
@@ -80,22 +91,26 @@ The readers choose the baseline by `MODEL_VERSION` (SPEC-COMP-M4.4-STAMP 7.1), s
 Two commits on `toybwr-hardening`, as for the hot worth step (SPEC-COMP-M4.5-HOTWORTH 4):
 
 1. **Commit A:** change 1. The lock stops with the rule-5 message for `2.0.0`, by design. A is not tagged.
-2. **Commit B:** change 2, generated from a clean checkout of A, after the check of section 3 passes. The lock passes 19 of 19 through both readers against `_2.0.0`. `2.0.0` is tagged on B. This is the lock switch.
+2. **Commit B:** change 2, generated from a clean checkout of A, after the check of section 3 passes. The lock passes 19 of 19 through both readers against `_2.0.0`. This is the lock switch. *(v1.3: `2.0.0` is no longer tagged on B. It is tagged on T, below.)*
 
-CALC-014 (change 3) lands in B or later and runs on the B tag.
+CALC-014 (change 3) is a workspace notebook. It runs on the `2.0.0` tag (T), whose arrays and data are B's (v1.3).
 
-**The Team Lead accepted this design (D-0023):** commit A fails the lock on purpose, and commit B is tagged.
+**The Team Lead accepted this design (D-0023):** commit A fails the lock on purpose, and commit B is the lock switch. (v1.3: the tag moved from B to T under the Team Lead's ruling on F-0315.)
 
 **As built (v1.2; F-0311, F-0314).** The tag `2.0.0-dev.1` is on `94cc5e7`. After it come three commits, in this order:
 1. `d9dfba5`: the Test Engineer's D-0024 test commit (6.2);
 2. `7975a4e`: commit A, `toybwr/version.py` only;
 3. `4871a68`: commit B, the two `_2.0.0` baseline files only.
 
-**Open (v1.2; F-0315).** The Team Lead's D-0025 triage of F-0311 item 2 has the Test Engineer add a test that pins `_2.0.0`'s own metadata "before the tag". B already exists, so that test can only land in a commit after B. This note still says that 2.0.0 is tagged on B and that no test changes between A and B except under 6.1. F-0315 asks the Team Lead where the tag goes. Until he rules, this section, 6 and 7 stand as written.
+**The tag (v1.3; the Team Lead's ruling on F-0315, option (A)).** `2.0.0` is tagged on **T**, the commit that follows the Test Engineer's phase-1 commits. Between B and T there are only these:
+- `5bba80a`: the figure scripts of the manual, under `docs/bwr-toy/manual/` only;
+- the `_2.0.0` metadata pin test (F-0311 item 2): one new test file that checks that `_2.0.0.json` gives version 2.0.0, its identifier, a 40-hex commit and decision #16 (3).
+
+Neither moves a number. B stays the lock switch: from B on, the lock passes against `_2.0.0`. T is not a new model version; `MODEL_VERSION` stays `2.0.0`. *(v1.2 left the tag open under F-0315.)*
 
 ## 5. CALC-014 contents
 
-Template C13. v0 against `2.0.0`, on one machine. The v0 side is the v0 export of 7.3; the 2.0.0 side is the B tag. In this order:
+Template C13. v0 against `2.0.0`, on one machine. The v0 side is the v0 export of 7.3; the 2.0.0 side is the `2.0.0` tag (T, v1.3), whose arrays and data are those of B (7 item 6). In this order:
 
 1. **Change and versions:** decisions #3 (the hot worth), #12 (one final version, one pull request) and #16 (the build as authorised: v0's solver, hot worth 0.22, no per-loading convergence); what changed from v0 (the hardening of 1.0.0, which moves no number, and the hot worth); both identifiers (v0 has none: its commit `2de313f9`) and both commits.
 2. **Reference loading, each core:** as 7.7 item 2, v0 / 2.0.0 / difference.
@@ -116,7 +131,7 @@ Engineer, checked by the Test Engineer (7.7).
 
 ## 6. What does not change
 
-- Every data file, `RELEASED_DATA_SHA256`, every code path, test, message, generator and reader, except as 6.1 and 6.2 allow.
+- Every data file, `RELEASED_DATA_SHA256`, every code path, test, message, generator and reader, except as 6.1, 6.2 and 6.3 allow.
 - `_v0` and `_2.0.0-dev.1` stay in the repository, unchanged.
 
 ### 6.1 The exception rule applied to M4.12 (v1.1; F-0304, D-0023)
@@ -138,6 +153,14 @@ The Test Engineer's commit `d9dfba5` lies between the tag `2.0.0-dev.1` and comm
 
 The Team Lead dispatched these changes in D-0024. They are not 6.1 changes, and they move no number: they change tests only, and the arrays of `_2.0.0` must still equal those of `_2.0.0-dev.1` byte for byte (3). No other commit may lie between the tag and A.
 
+### 6.3 Changes between commit B and the tag (v1.3; the Team Lead's ruling on F-0315, option (A))
+
+Between B (`4871a68`) and T, the tagged commit, only these files may change:
+- the `_2.0.0` metadata pin test: one new test file, added by the Test Engineer (F-0311 item 2);
+- the manual's figure scripts, under `docs/bwr-toy/manual/` only (`5bba80a`).
+
+Nothing else changes: no file under `toybwr/` or `ssga/` other than that one test file, no data file, no baseline, no reader, no generator and no other test. The Release Manager checks this in the tag record (7 item 6).
+
 ## 7. What the build must show (done when)
 
 The assignment points to the done-when of PLAN-TASKS-001 v6.2. I was not given the task plan, so I state what the spec and this note require. If v6.2 says more, v6.2 wins.
@@ -147,11 +170,14 @@ The assignment points to the done-when of PLAN-TASKS-001 v6.2. I was not given t
    - from `d9dfba5` (6.2): `toybwr/tests/test_cli.py`, `toybwr/tests/test_physics.py` and `tests/test_bwr_toy_adapter.py`.
 
    A test file changed under 6.1 would also be allowed, in its own commit between A and B. None was needed (F-0311). As a cross-check, `git diff --name-only A^ B` lists only the three repository files of section 2 (and any 6.1 file). *(v1.1 allowed "only the files of section 2, and any test file changed under 6.1". That did not cover `d9dfba5`.)*
+
+   **From B to the tag (v1.3; F-0315 (A)).** `git diff --name-only 4871a68 2.0.0` lists exactly the files that 6.3 allows: the one `_2.0.0` metadata pin test file and the figure scripts under `docs/bwr-toy/manual/` (`5bba80a`). Nothing else.
 2. The check of section 3 passes and its output is recorded.
-3. At B, `python -m pytest tests` and `python -m pytest toybwr/tests` pass, and the lock passes 19 of 19 through both readers against `_2.0.0` (5.6, "Risks to check at each step"). V-13 is judged as SPEC-TECH-001 6.4 V-13 and 6.6.1 say for 2.x: **provisional on decision #17, option (0)** (v1.1). The fast V-13 test reads the list stored for 2.x (6.1 (c)); it does not rank the 370 loadings at run time (v1.2, F-0309).
-   - **Skips (v1.2; F-0314 item 4).** At B, `python -m pytest toybwr/tests` skips the version-gated tests that REL-BRANCH-001 records at `94cc5e7` (7 skips) and **one more**: `toybwr/tests/test_step_baseline_metadata.py::test_step_baseline_matches_running_version`. That test is keyed to `MODEL_VERSION == "2.0.0-dev.1"`, so at 2.0.0 it skips by design, with the reason "checked only while the running version is 2.0.0-dev.1". The step baseline's other metadata tests still run, and the lock readers check the identifier against `_2.0.0`. F-0314 measured 390 passed and 8 skipped on a clean export of B. The 2.0.0 tag record lists this skip and its reason with the other version-gated skips. Any other new skip is a finding.
+3. At B and again at the `2.0.0` tag (T, v1.3), `python -m pytest tests` and `python -m pytest toybwr/tests` pass, and the lock passes 19 of 19 through both readers against `_2.0.0` (5.6, "Risks to check at each step"). V-13 is judged as SPEC-TECH-001 6.4 V-13 and 6.6.1 say for 2.x: **provisional on decision #17, option (0)** (v1.1). The fast V-13 test reads the list stored for 2.x (6.1 (c)); it does not rank the 370 loadings at run time (v1.2, F-0309).
+   - **Skips (v1.2; F-0314 item 4).** At B, `python -m pytest toybwr/tests` skips the version-gated tests that REL-BRANCH-001 records at `94cc5e7` (7 skips) and **one more**: `toybwr/tests/test_step_baseline_metadata.py::test_step_baseline_matches_running_version`. That test is keyed to `MODEL_VERSION == "2.0.0-dev.1"`, so at 2.0.0 it skips by design, with the reason "checked only while the running version is 2.0.0-dev.1". The step baseline's other metadata tests still run, and the lock readers check the identifier against `_2.0.0`. F-0314 measured 390 passed and 8 skipped on a clean export of B. At T the skips are the same 8. The pin test adds passing tests only (v1.3). The 2.0.0 tag record lists this skip and its reason with the other version-gated skips. Any other new skip is a finding.
 4. The identifier table of 5.2 gives `bwr-toy-2.0.0+data.<h1>` through both names and both `--version` commands.
 5. CALC-014 holds section 5 and has been run end to end.
+6. **The tag record (v1.3; F-0315 (A)).** The Release Manager confirms in the 2.0.0 tag record that the arrays and data are unchanged from B. The check is `git diff 4871a68..2.0.0 -- toybwr ssga`. It must touch only test files, which by 6.3 means only the one pin test file. The record names that file and the `docs/bwr-toy/manual/` files of `5bba80a`, and lists the version-gated skips (item 3).
 
 ## 8. Riskiest assumption
 
