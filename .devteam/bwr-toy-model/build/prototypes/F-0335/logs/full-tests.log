@@ -2,6 +2,6 @@
 ..............................s......................................... [ 72%]
 .......................................................                  [100%]
 =========================== short test summary info ============================
-SKIPPED [1] tests/test_bwr_toy_adapter.py:691: at 2.x the tag is the version's own baseline
-198 passed, 1 skipped in 55.81s
+SKIPPED [1] tests/test_bwr_toy_adapter.py:694: at 2.x the tag is the version's own baseline
+198 passed, 1 skipped in 60.20s (0:01:00)
 exit 0

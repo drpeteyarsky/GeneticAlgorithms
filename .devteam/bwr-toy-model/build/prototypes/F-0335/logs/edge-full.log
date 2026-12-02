@@ -10,5 +10,7 @@
 [missing baseline (GA side)] no regression baseline for model version 3.0.0: toybwr/tests/data/ has no bwr_toy_regression_baseline_3.0.0.npz and .json; the full repository, with the GA code, makes them with its baseline generator
 [_v0 with another commit (GA side)] baseline _v0 names commit 0000000000000000000000000000000000000000, not 2de313f9fd1ecc6d00c83d6e9f746afc47066b52, the commit of the original model that _v0 was made from
 [blocked import (conftest)] E           ModuleNotFoundError: No module named 'ssga' (blocked: the model's own tests run without the GA code)
+[no stored fast set (test_physics.py)] no stored fast set of check loadings for model version 9.0.0 (major version 9); the developers record one set for each major version, and this one has none
+[model without _solve (test_physics.py skip)] needs the solver interface ToyBWR._solve, which this model version does not have
 internal terms found: none
 exit 0

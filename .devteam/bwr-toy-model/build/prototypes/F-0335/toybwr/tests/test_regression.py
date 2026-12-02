@@ -47,7 +47,7 @@ B0_COMMIT = "2de313f9fd1ecc6d00c83d6e9f746afc47066b52"
 
 def _baseline_tag(model_version, data_dir):
     """Return the tag of the baseline a reader uses for ``model_version`` (SPEC-TECH-001 7.6;
-    SPEC-COMP-M4.4-STAMP 7.1). The GA-side lock has its own copy of this rule (7.2).
+    SPEC-COMP-M4.4-STAMP 7.1). The GA-side lock has its own copy of this rule (7.6).
 
     Args:
         model_version: the running ``MODEL_VERSION``, or None on main (v0).
@@ -68,7 +68,7 @@ def _baseline_tag(model_version, data_dir):
         return str(model_version)
     if str(model_version).split(".")[0] == "1":
         return "v0"
-    # User terms (F-0344); the GA-side copy has the same text (7.2)
+    # User terms (F-0344); the GA-side copy has the same text (7.6)
     raise LookupError(f"no regression baseline for model version {model_version}: toybwr/tests/data/ has no "
                       f"bwr_toy_regression_baseline_{model_version}.npz and .json; the full repository, "
                       f"with the GA code, makes them with its baseline generator")

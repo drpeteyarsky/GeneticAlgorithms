@@ -131,6 +131,15 @@
  
  HERE = os.path.dirname(os.path.abspath(__file__))
  #: The commit of B0, recorded in the ``_v0`` metadata (7.3).
+@@ -39,7 +47,7 @@
+ 
+ def _baseline_tag(model_version, data_dir):
+     """Return the tag of the baseline a reader uses for ``model_version`` (SPEC-TECH-001 7.6;
+-    SPEC-COMP-M4.4-STAMP 7.1). The GA-side lock has its own copy of this rule (7.2).
++    SPEC-COMP-M4.4-STAMP 7.1). The GA-side lock has its own copy of this rule (7.6).
+ 
+     Args:
+         model_version: the running ``MODEL_VERSION``, or None on main (v0).
 @@ -60,9 +68,10 @@
          return str(model_version)
      if str(model_version).split(".")[0] == "1":
@@ -138,7 +147,7 @@
 -    raise LookupError(f"no regression baseline for model version {model_version}: generate toybwr/tests/data/"
 -                      f"bwr_toy_regression_baseline_{model_version}.npz and .json with "
 -                      f"tests/make_bwr_regression_baseline.py (SPEC-TECH-001 7.6)")
-+    # User terms (F-0344); the GA-side copy has the same text (7.2)
++    # User terms (F-0344); the GA-side copy has the same text (7.6)
 +    raise LookupError(f"no regression baseline for model version {model_version}: toybwr/tests/data/ has no "
 +                      f"bwr_toy_regression_baseline_{model_version}.npz and .json; the full repository, "
 +                      f"with the GA code, makes them with its baseline generator")
@@ -376,6 +385,47 @@
          return None
  
  
+--- a/toybwr/tests/test_cli.py
++++ b/toybwr/tests/test_cli.py
+@@ -110,7 +110,10 @@
+     assert set(want) == set(FILES)
+     if tag != "v0":
+         b0 = _cli_text("v0")
+-        assert all(want[name] != b0[name] for name in FILES), f"_{tag} holds B0's command-line text"
++        # User terms (F-0351): the message names both baselines by their tags
++        assert all(want[name] != b0[name] for name in FILES), (
++            f"_{tag}, the baseline of this model version, holds the same command-line text as _v0, "
++            f"the baseline of the original model")
+ 
+ 
+ def test_baseline_lookup_is_lazy(monkeypatch):
+--- a/toybwr/tests/test_physics.py
++++ b/toybwr/tests/test_physics.py
+@@ -898,9 +898,11 @@
+     """
+     rec = V13_FAST_SET.get(_major())
+     if rec is None:
+-        raise LookupError(f"no stored fast V-13 set for MAJOR {_major()} (toybwr.MODEL_VERSION "
+-                          f"{getattr(toybwr, 'MODEL_VERSION', None)}): CALC-006 picks and records it "
+-                          f"(FAST_SET there, V13_FAST_SET here; SPEC-TECH-001 6.6.1, F-0306)")
++        # User terms (F-0351). For developers: CALC-006 picks the set (FAST_SET there, V13_FAST_SET
++        # here; SPEC-TECH-001 6.6.1, F-0306)
++        raise LookupError(f"no stored fast set of check loadings for model version "
++                          f"{getattr(toybwr, 'MODEL_VERSION', None)} (major version {_major()}); the "
++                          f"developers record one set for each major version, and this one has none")
+     return list(rec[core])
+ 
+ 
+@@ -1122,7 +1124,8 @@
+     """
+     m = models[core]
+     if not hasattr(type(m), "_solve"):
+-        pytest.skip("needs the M4.4 seam ToyBWR._solve (SPEC-TECH-001 2.4; SPEC-COMP-M4.2-VERIF 5)")
++        # User terms (F-0351); the seam is the M4.4 one (SPEC-TECH-001 2.4; SPEC-COMP-M4.2-VERIF 5)
++        pytest.skip("needs the solver interface ToyBWR._solve, which this model version does not have")
+     with np.load(ADVERSARIAL) as z:
+         pats, v0_dr = z[f"{core}/patterns"], z[f"{core}/v0_dr"]
+     old_style = m._solver == "cheb-v0"
 --- a/tests/test_bwr_toy_regression.py
 +++ b/tests/test_bwr_toy_regression.py
 @@ -31,6 +31,7 @@
@@ -386,6 +436,15 @@
  import json
  import os
  import sys
+@@ -50,7 +51,7 @@
+ 
+ def _baseline_tag(model_version, data_dir):
+     """Return the tag of the baseline the lock uses for ``model_version`` (SPEC-TECH-001 7.6;
+-    SPEC-COMP-M4.4-STAMP 7.1). ``toybwr/tests/test_regression.py`` has its own copy (7.2).
++    SPEC-COMP-M4.4-STAMP 7.1). ``toybwr/tests/test_regression.py`` has its own copy (7.6).
+ 
+     Args:
+         model_version: ``ssga.bwr_toy.MODEL_VERSION``, or None on main (v0).
 @@ -71,9 +72,10 @@
          return str(model_version)
      if str(model_version).split(".")[0] == "1":
@@ -393,7 +452,7 @@
 -    raise LookupError(f"no regression baseline for model version {model_version}: generate toybwr/tests/data/"
 -                      f"bwr_toy_regression_baseline_{model_version}.npz and .json with "
 -                      f"tests/make_bwr_regression_baseline.py (SPEC-TECH-001 7.6)")
-+    # User terms (F-0344); the model-side copy has the same text (7.2)
++    # User terms (F-0344); the model-side copy has the same text (7.6)
 +    raise LookupError(f"no regression baseline for model version {model_version}: toybwr/tests/data/ has no "
 +                      f"bwr_toy_regression_baseline_{model_version}.npz and .json; the full repository, "
 +                      f"with the GA code, makes them with its baseline generator")
@@ -497,7 +556,19 @@
  def compare_case(meta, base, current, case):
 --- a/tests/test_bwr_toy_adapter.py
 +++ b/tests/test_bwr_toy_adapter.py
-@@ -677,9 +677,9 @@
+@@ -456,7 +456,10 @@
+     assert set(want) == set(DATA_NAMES)
+     if tag != "v0":
+         b0 = _b0_cli()
+-        assert all(want[name] != b0[name] for name in DATA_NAMES), f"_{tag} holds B0's command-line text"
++        # Same text as the model-side test of this name (F-0351)
++        assert all(want[name] != b0[name] for name in DATA_NAMES), (
++            f"_{tag}, the baseline of this model version, holds the same command-line text as _v0, "
++            f"the baseline of the original model")
+ 
+ 
+ def _error_lines(err):
+@@ -677,9 +680,9 @@
      lock = _lock()
      with pytest.raises(LookupError) as e:   # the built reader raises LookupError (d1c39b0)
          lock._baseline_tag(v, str(tmp_path))

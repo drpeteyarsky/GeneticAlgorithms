@@ -456,7 +456,10 @@ def test_cli_baseline_follows_running_version():
     assert set(want) == set(DATA_NAMES)
     if tag != "v0":
         b0 = _b0_cli()
-        assert all(want[name] != b0[name] for name in DATA_NAMES), f"_{tag} holds B0's command-line text"
+        # Same text as the model-side test of this name (F-0351)
+        assert all(want[name] != b0[name] for name in DATA_NAMES), (
+            f"_{tag}, the baseline of this model version, holds the same command-line text as _v0, "
+            f"the baseline of the original model")
 
 
 def _error_lines(err):

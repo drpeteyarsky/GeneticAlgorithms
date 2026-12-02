@@ -4,7 +4,8 @@ Usage: python edge_messages.py   (cwd = an export root that holds toybwr/ and, f
 
 Prints each message the change produces in the cases a normal run does not reach: shapes that differ,
 equal values in another data type, -0.0 against 0.0, NaN on one side, a missing baseline, a ``_v0``
-baseline with another commit, and the blocked import of the GA package. Each line is checked for
+baseline with another commit, the blocked import of the GA package, and (v3, F-0351) the two
+``test_physics.py`` messages: no stored fast set, and a model without ``_solve``. Each line is checked for
 internal terms ("B0", "SPEC-", "-dev.", "check 1"). Exits 1 if any is found. Not a committed test.
 """
 import os
@@ -64,6 +65,21 @@ try:
     show("blocked import (conftest)", msg[0].strip() if msg else "NOT FOUND")
 finally:
     os.remove(probe)
+# v3 (F-0351): the two test_physics.py messages a 2.0.0 run cannot reach
+from toybwr.tests import test_physics as ph  # noqa: E402
+_real_major, _real_version = ph._major, getattr(ph.toybwr, "MODEL_VERSION", None)
+ph._major = lambda: 9                         # a MAJOR version with no stored set
+ph.toybwr.MODEL_VERSION = "9.0.0"
+try:
+    ph._v13_picks("c240")
+except LookupError as e:
+    show("no stored fast set (test_physics.py)", str(e))
+finally:
+    ph._major, ph.toybwr.MODEL_VERSION = _real_major, _real_version
+try:
+    ph.test_v13b_seam_fast_subset({"c240": object()}, "c240", None, None)   # a model without _solve
+except BaseException as e:                     # pytest.skip raises Skipped, a BaseException
+    show("model without _solve (test_physics.py skip)", getattr(e, "msg", str(e)))
 bad = [t for t in lines if any(w in t for w in INTERNAL)]
 print("internal terms found:", bad if bad else "none")
 sys.exit(1 if bad else 0)
