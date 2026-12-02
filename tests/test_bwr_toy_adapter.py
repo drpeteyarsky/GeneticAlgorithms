@@ -657,6 +657,8 @@ _OTHER = "0123456789abcdef0123456789abcdef01234567"
     ("2.0.0-dev.1", {"identifier": "bwr-toy-2.0.0-dev.1+data.0123456789ab", "model_version": "2.0.0-dev.1"},
      "2.0.0-dev.1", None),
     ("2.0.0-dev.1", {"model_version": "2.0.0-dev.1"}, "2.0.0-dev.1", None),
+    # identifier only, no model_version (F-0296 item 4; the model-side copy has this case)
+    ("2.0.0-dev.1", {"identifier": "bwr-toy-2.0.0-dev.1+data.0123456789ab"}, "2.0.0-dev.1", None),
     ("2.0.0-dev.1", {"identifier": "bwr-toy-2.0.0-dev.2+data.0123456789ab", "model_version": "2.0.0-dev.2"},
      "2.0.0-dev.1", ("bwr-toy-2.0.0-dev.2+data.0123456789ab", "2.0.0-dev.1")),
     ("2.0.0-dev.1", {"identifier": "bwr-toy-2.0.0-dev.10+data.0123456789ab", "model_version": "2.0.0-dev.10"},
@@ -702,7 +704,9 @@ def test_lock_comparison_f0266(a, c, want):
 
 def test_lock_cites_no_v5():
     """F-0266 item 1 (SPEC-COMP-M4.4-STAMP 7.3): neither lock reader cites "SPEC-TECH-001 v5"; both cite
-    7.3, 7.4 and 7.6."""
+    7.3, 7.4 and 7.6. F-0296 item 4: the generator ``tests/make_bwr_regression_baseline.py``, which the
+    lock imports and which held the "v5" citations F-0289 item 6 found, is read too, for the "v5"
+    string only."""
     _lock()
     for path in (os.path.join(ROOT, "tests", "test_bwr_toy_regression.py"),
                  os.path.join(ROOT, "toybwr", "tests", "test_regression.py")):
@@ -710,3 +714,6 @@ def test_lock_cites_no_v5():
             text = f.read()
         assert "SPEC-TECH-001 v5" not in text, path
         assert "7.6" in text, path
+    gen = os.path.join(ROOT, "tests", "make_bwr_regression_baseline.py")
+    with open(gen, encoding="utf-8") as f:
+        assert "SPEC-TECH-001 v5" not in f.read(), gen
