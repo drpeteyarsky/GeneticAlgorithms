@@ -2,23 +2,24 @@
 id: DOCS-USER-GUIDE
 type: docs
 author_role: writer
-milestone: M4.8
-version: 1
+milestone: M4
+version: 2
 status: draft
 owner: team
-inputs: ["D-0022 (Writer task item 2: T-M4.8-5)", "SPEC-COMP-M4.8-DOCS (v1: sections 2 to 7)", "SPEC-BEH-001 (v5 draft: sections 3 to 17)", "SPEC-TECH-001 (v7.6: 3, 9.5, 9.11, 12, 13)", "DOCS-FRAG-M4.1-health-check (v5)", "DOCS-FRAG-M4.2-coarse-mesh-error (v2)", "DOCS-FRAG-M4.3-errors (v3)", "DOCS-FRAG-M4.4-version (v2)", "DOCS-FRAG-M4.7-provenance-and-rationale (v5: Part 2, Part 5.2)", "DOCS-FRAG-M4.8-batch-dependence (v3)", "DOCS-FRAG-M4.8-UC-001 (v1)", "DOCS-FRAG-M4.10-package (v4)", "DOCS-FRAG-M4.5-hot-worth (v1)", "DOCS-GLOSSARY (v1)", "TEST-RES-DOC-CHECKS (v3)", F-0024, F-0292, F-0294, "docs/bwr-toy/manual/bwr-toy-manual.md (Tables 6 and 7, as of the repository head)"]
+inputs: ["D-0024 (Writer task items 1 and 2: F-0307 items 3 and 4)", "findings/F-0307 (items 3 and 4)", "DOCS-GLOSSARY (v2)", "docs/bwr-toy/manual/bwr-toy-manual.md (workspace copy of D-0023: sections 8.3, 8.4, 12)", "D-0022 (Writer task item 2: T-M4.8-5)", "SPEC-COMP-M4.8-DOCS (v1: sections 2 to 7)", "SPEC-BEH-001 (v5 draft: sections 3 to 17)", "SPEC-TECH-001 (v7.6: 3, 9.5, 9.11, 12, 13)", "DOCS-FRAG-M4.1-health-check (v5)", "DOCS-FRAG-M4.2-coarse-mesh-error (v2)", "DOCS-FRAG-M4.3-errors (v3)", "DOCS-FRAG-M4.4-version (v2)", "DOCS-FRAG-M4.7-provenance-and-rationale (v5: Part 2, Part 5.2)", "DOCS-FRAG-M4.8-batch-dependence (v3)", "DOCS-FRAG-M4.8-UC-001 (v1)", "DOCS-FRAG-M4.10-package (v4)", "DOCS-FRAG-M4.5-hot-worth (v1)", "DOCS-GLOSSARY (v1)", "TEST-RES-DOC-CHECKS (v3)", F-0024, F-0292, F-0294, "docs/bwr-toy/manual/bwr-toy-manual.md (Tables 6 and 7, as of the repository head)"]
 visible_to: [team-lead, liaison, architect, planner, engineer, test-engineer, qa-reviewer, writer, researcher, beta-tester, release-manager]
 ---
 
-> **Draft notes (v1, D-0022, T-M4.8-5). Remove this box before release, together with every PENDING mark once it is cleared.**
+> **Draft notes (v2, D-0024; v1, D-0022, T-M4.8-5). Remove this box before release, together with every PENDING mark once it is cleared.**
 >
-> - **Structure.** I followed SPEC-COMP-M4.8-DOCS: the user guide is its own file, at the Architect's path. Sections 1 to 13 follow the outline of its section 3; the use-case appendices follow (Appendices A to F), then the glossary appendix (Appendix G). Sections 1 to 12 use no GA words; section 13, "From GA code", and Appendix A step 7 may. The assignment also asked for Tables 6 and 7, the flux-error statement and the batch-dependence statement, which the component note places in the manual. They are here as section 14 ("Interface tables") and section 15 ("Known limits"), written without naming the GA code, so that they can move into the manual unchanged. The manual itself (`docs/bwr-toy/manual/bwr-toy-manual.md`) is not revised by this dispatch; see finding F-0301. The README rows are in `docs/bwr-toy/readme-rows.md`.
+> - **v2 (D-0024, F-0307 items 3 and 4).** Sections 14 and 15 are cut down to pointers into the manual (sections 8.3, 8.4 and 12), so that Tables 6 and 7 and the Known limits have one copy. Each subsection keeps its number, so the cross-references of sections 3, 12 and Appendices A, C and E still resolve. Section 15.1 now gives the `2.0.0-dev.1` figures, as the manual does. Appendix G is the glossary v2: "Guarded copy" is marked (GA code), "Batch (P)" no longer uses a GA word, and the nine entries of the manual's glossary are added. No code example changed.
+> - **Structure.** I followed SPEC-COMP-M4.8-DOCS: the user guide is its own file, at the Architect's path. Sections 1 to 13 follow the outline of its section 3; the use-case appendices follow (Appendices A to F), then the glossary appendix (Appendix G). Sections 1 to 12 use no GA words; section 13, "From GA code", and Appendix A step 7 may. The assignment also asked for Tables 6 and 7, the flux-error statement and the batch-dependence statement, which the component note places in the manual. In v1 they were here as section 14 ("Interface tables") and section 15 ("Known limits"). The manual now holds them (D-0023), and in v2 sections 14 and 15 point to it. The README rows are in `docs/bwr-toy/readme-rows.md`.
 > - **Gate.** The assignment says to write this after the T-M4.8-4 proceed. That proceed was not among my inputs. I wrote it now, as a draft, and checked every code example myself (next item). The Test Engineer's run of Appendix A (T-M4.8-3) is still the formal check.
 > - **Checked against the running product.** I ran every `python` block of this file, in order, in one session, from the root of an export of the 1.0.0 candidate `b1f1c6f`, and the command lines of sections 1, 8 and 9. Every block ran, and each "You should see" held at 1.0.0, except the numbers marked PENDING below, which change with the final version.
 > - **PENDING (value, T-M4.8-7)** marks every number that changes with the final version 2.0.0: the reference loading's row, the 12 hash characters of each identifier, the test counts and run times, the baseline's numpy version and file name, the solve count of the rebinding example, and every number of the batch-dependence statement (from the CALC-012 rerun on 2.0.0). For the record, at 1.0.0 (`b1f1c6f`): reference row `0   700.7       0.0       24    28.80   1.260   2.465 -0.0093  2.193`; identifiers 240 `bwr-toy-1.0.0+data.45cbb63666ac`, 560 `bwr-toy-1.0.0+data.fc2c1902f102`, 764 `bwr-toy-1.0.0+data.4aca1f6e3775`; `python -m pytest toybwr/tests` `382 passed, 2 skipped in 19.76s` on a shared machine.
-> - **Pending decision #17.** Section 15.1 gives the 1.0.0 figures of the flux exception. At 0.22 the Liaison relayed flat 1.467 × 10⁻⁴ and warm 2.223 × 10⁻⁴ (F-0300). The section marks both as PENDING (decision #17).
+> - **Pending decision #17.** Section 15.1 gives the `2.0.0-dev.1` figures of the flux exception, as the manual's section 12.1 does: warm started 2.223 × 10⁻⁴, flat started 1.467 × 10⁻⁴ (F-0300). The section marks both as PENDING (decision #17). The 1.0.0 figure, 1.008 × 10⁻⁴, is no longer quoted.
 > - **Not changed by the final version, so not marked.** The coarse-mesh error numbers (CALC-006 v4: all-rods-out solves, which the hot blade worth does not enter), the lock tolerances and reproducibility limits, the error messages and the result-key list.
-> - **Batch-dependence statement.** F-0144 option C text (its option 1, "document"), from `docs/fragments/M4.8-batch-dependence.md` v3, with its numbers left for T-M4.8-7.
+> - **Batch-dependence statement.** In v2, section 15.2 quotes no number; the measured sizes are in the manual's section 12.2, which takes the final numbers at T-M4.8-7.
 
 # Toy BWR core model: user guide
 
@@ -1036,199 +1037,40 @@ Results scored before 2.0.0 carry no identifier, or an identifier of an internal
 
 # 14. Interface tables
 
-These tables list the model's public names, as names of the package `toybwr`. Every name here keeps its signature, shape, unit and meaning from version to version.
+The manual holds the full tables of the model's public names, as names of the package `toybwr`. This guide does not repeat them, so that there is one copy. Every name keeps its signature, shape, unit and meaning from version to version.
 
 ## 14.1 Table 6: functions, constants and the class
 
-| Name | Call or type | Returns, shape, unit |
-|---|---|---|
-| `toybwr.ToyBWR(path=toybwr.DATA_PATH)` | class | A built model for the data file at `path` (section 2). |
-| `toybwr.DATA_PATH` | str | Absolute path of `toybwr/data/bwr_toy_data.json`, the 240-assembly core. |
-| `toybwr.core_data_path(n_assemblies)` | 240, 560 or 764 | Absolute path of that core's data file in `toybwr/data/`. Other values raise `ToyBWRInputError` (section 4.1). |
-| `toybwr.MODEL_VERSION`, `toybwr.__version__` | str | The model version, for example `"2.0.0"` (one object, two names). |
-| `toybwr.RELEASED_DATA_SHA256` | dict {file name: 64 hex characters} | Data hashes of the three released data files. |
-| `toybwr.data_sha256(data)` | a loaded data dictionary | Its data hash, 64 hexadecimal characters. |
-| `toybwr.ToyBWRInputError` | class, a kind of `ValueError` | Raised for every bad input (section 7). |
-| `toybwr.kinf_two_mode(E, k0, E_bo, k_peak, b)` | broadcastable arrays; `E`, `E_bo` in GWd/t, `b` per GWd/t | Hot k-inf, shaped like the broadcast of `E`. No input checks. |
-| `toybwr.build_operator(mask, params)` | `mask` 2D bool; `params` with `D` (cm), `sigma_a` (1/cm), `h` (cm), `albedo` (0 to 1), optional `symmetry` (`"quarter"` or `"none"`) | `(A, nodes)`: the loss matrix divided by Σa·h², (n, n), and the row and column of each fuel node, (n, 2). |
-| `toybwr.dominance_estimate(Ainv)` | (n, n) symmetric | Dominance ratio of a uniform core. No input checks. |
-| `toybwr.power_iteration(Ainv, kinf, phi0=None, tol=1e-7, max_iter=5000, beta=None)` | `kinf` (P, n) or (n,) | `(keff, phi)`: (P,) and (P, n), flux normalised to mean 1. `beta=None` is plain power iteration; otherwise Chebyshev with that bound. A checked solver for your own calls; the model's evaluations do not call it. |
-| `toybwr.solve_core(kinf_map, params, tol=1e-10)` | `kinf_map` (nx, ny) or (P, nx, ny), NaN where there is no fuel | `(keff, flux_map, power_map)`: `keff` a number for a 2D map, (P,) for 3D; maps of the input's shape, mean 1 over the fuel, NaN outside. |
-| `toybwr.main(argv=None)` | command-line arguments | The exit code of `python -m toybwr` (0 or 2; section 8). |
+See the manual, section 8.3, "Public Names (Table 6)".
 
 ## 14.2 Table 6 (continued): methods of a built model `m`
 
-| Method | Arguments | Returns |
-|---|---|---|
-| `m.decode(keys)` | (P, `n_cand`) or (`n_cand`,) float keys | (P, `n_pos`) int candidate ids. |
-| `m.encode(pattern)` | (`n_pos`,) int candidate ids | (`n_cand`,) float keys that decode to `pattern`. |
-| `m.reference_keys()` | — | (`n_cand`,) keys that decode to the reference loading. Raises `ToyBWRInputError` if the data file has none. |
-| `m.evaluate_patterns(pat)` | (P, `n_pos`) or (`n_pos`,) int candidate ids | The result dictionary (Table 7). |
-| `m.evaluate_loading(t, E0, fresh=None, cost=None, n_fresh=None)` | `t` int fuel-type index and `E0` exposure in GWd/t, each (P, `n_pos`) or (`n_pos`,); `fresh` bool, same shape; `cost` (P,) M$; `n_fresh` (P,) | The result dictionary (Table 7). Without `fresh`, `cost` and `n_fresh` are 0. |
-| `m.kinf_hot(t, E)`, `m.kinf_cold(t, E)` | same-shape int and float arrays | Hot k-inf, and cold unrodded k-inf, of the same shape. No input checks. |
-| `m.rod_fraction(x, rank)` | `x` (P,), `rank` (P, number of rod groups) | (P, `n_pos`) rod insertion fractions. No input checks. |
-| `m.haling_shape(t, E0, n_iter=60, damp=0.1)` | (P, `n_pos`) arrays | (P, `n_pos`) Haling target shape, mean 1. No input checks. |
-| `m.critical_search(kin, phi_aro, keff_aro, x0, phi0=None, p_target=None)` | (P, `n_pos`), (P, `n_pos`), (P,), (P,) | `(x, keff, phi, f_node)`. No input checks. |
-| `m.state_solve(kin, phi0=None, x0=None, phi_r0=None, p_target=None)` | as above | `(keff_aro, phi_aro, x, keff_rod, phi_rod, rpf)`. No input checks. |
-
-The attributes of a built model that you are most likely to use are listed in section 2. Their names, types and units do not change.
-
-Table 7, the result keys, is in section 5.1.
+See the manual, section 8.3. The attributes of a built model that you are most likely to use are in section 2 of this guide. Table 7, the result keys, is in section 5.1 of this guide and in section 8.4 of the manual.
 
 # 15. Known limits
 
-The model is a toy. Its numbers are not plant numbers, and it has these known limits. Each one is measured and kept as a standing check.
+The model is a toy. Its numbers are not plant numbers. The manual's section 12, "Known Limits", states each known limit of the model's own calculation with its measured size. This guide gives only what each limit is and what you should do, and points to the manual for the numbers, so that there is one copy.
 
 ## 15.1 Flux error on slow-converging loadings
 
-The model finds k-eff and the flux with power iteration and Chebyshev acceleration (the **solve method**). Chebyshev acceleration needs a bound on the **dominance ratio**, a number between 0 and 1 that measures how quickly the flux iteration settles. The model uses a fixed bound for each core.
+On some loadings, mostly with control rods in, the solve's flux converges less tightly than the model's own check requires. k-eff is not affected beyond its limit. On the worst loading found (764-assembly core, hot, rods in), the flux is 2.223 × 10⁻⁴ from the fully converged flux when the solve is warm started, as an evaluation runs it, and 1.467 × 10⁻⁴ when it starts from a flat flux. The check's limit is 1 × 10⁻⁴. **PENDING (decision #17):** how these figures are judged, and so the final wording, waits for decision #17.
 
-Some loadings, mostly with control rods in, have a dominance ratio above that bound, on all three cores. The largest the developers found are 0.979 to 0.988 on the 240-assembly core, and up to 0.999 on the 764-assembly core. On these loadings the solve converges more slowly than the bound assumes:
-
-- **k-eff is not affected** beyond its limit: it stays within 1 × 10⁻⁶ of the fully converged value (largest difference found 1.1 × 10⁻⁷, over 4,482 solves).
-- **The flux, and so the bundle power, can be about 1 × 10⁻⁴ from the fully converged value.** On the worst loading found (764-assembly core, hot, rods in) it is 1.008 × 10⁻⁴, 0.8% over the check's limit of 1 × 10⁻⁴.
-- The error grows with how far the dominance ratio is above the bound, so a loading your optimizer reaches by chance could be somewhat worse.
-
-The model keeps these numbers. The developers decided to document the error rather than change the solve (decision #14). A stored set of difficult loadings checks it on every change, and a new solve method is adopted only if it passes this check outright, with no exception.
-
-**PENDING (decision #17):** the figures above are those of 1.0.0. At the hot blade worth of 2.0.0 (0.22), the same loading gives 1.467 × 10⁻⁴ for a solve from a flat start and 2.223 × 10⁻⁴ for a warm-started solve (`docs/fragments/M4.5-hot-worth.md`). How these are judged, and so how this section states them, waits for decision #17.
-
-**What you should do.** For comparing loadings and optimizers on this model, nothing: every loading is scored by the same solve, and the same loading always gets the same numbers. Do not read bundle powers of a slow-converging loading as closer than about 1 × 10⁻⁴ to the fully converged solution of the model's own equation.
+For comparing loadings and optimizers on this model, you need do nothing: the same loading always gets the same numbers. Do not read the bundle powers of a slow-converging loading as closer than about 2 × 10⁻⁴ to the fully converged solution of the model's own equation. See the manual, section 12.1.
 
 ## 15.2 Batch dependence: results can shift slightly with the other loadings in a batch
 
-**PENDING (value, T-M4.8-7):** every number in this section is that of CALC-012 v3, measured with the solve method that 2.0.0 keeps. Each is replaced or confirmed from the CALC-012 rerun on 2.0.0. If the rerun changes which results go over a limit, the wording follows the measurement.
+A loading's power-shape results (`rpf_states`, `pbpr`, `rpf_max`, `violations` and `cv`) can differ slightly with the other loadings in the same batch call. On the 560- and 764-assembly cores this goes beyond the model's reproducibility limits. k-eff, cycle length, costs and rankings do not change at the measured level.
 
-You can score loadings one at a time, or many at once in a single batch call. A **loading** is one arrangement of fuel bundles in the core. A **batch call** is one call to `evaluate_patterns` or `evaluate_loading` that scores several loadings together.
+What you should do:
 
-A loading's results can differ slightly depending on which other loadings are in the same batch call. This is the **batch effect** (also called batch dependence). The same loading, scored alone and scored in a batch, can give slightly different numbers.
+1. Compare loadings only with other loadings scored the same way.
+2. If exact power-shape values matter, for example for your final candidates, rescore those loadings one at a time, with one loading per call.
 
-In version 2.0.0, the batch effect stays within the model's reproducibility limits (listed below) for most results. The main exception is the **power-shape outputs** on the 560- and 764-assembly cores. Power-shape outputs are the results that describe how power is spread across the core: `rpf_states`, `pbpr`, `rpf_max`, `violations` and `cv`. On those two cores, the batch effect goes beyond the limits: up to about 1 × 10⁻³ on relative powers, and up to about 5 × 10⁻⁴ on the peak bundle power ratio (`pbpr`) and the violation sum. On the 764-assembly core it also goes beyond the limit on **exposures** (`E_states`) in one measured case: 2.1 × 10⁻³ GWd/t, against the limit of 1 × 10⁻³ GWd/t, when the 20 slowest-converging loadings are evaluated in one batch. It does not change k-eff, cycle length, costs or rankings at the measured level.
-
-The 240-assembly core stays within every limit.
-
-### How large it is
-
-The table shows the largest difference measured between a loading's result in a batch and the same loading scored alone, with the solve method of version 2.0.0.
-
-The reproducibility limits for these results are:
-
-- `rpf_states`, `pbpr`, `rpf_max`, `violations` and `cv`: 1 × 10⁻⁴ each;
-- `E_states` (exposures): 1 × 10⁻³ GWd/t.
-
-Values in **bold** are over the limit.
-
-| Core | How the loadings were batched | `rpf_states` | `pbpr` | `rpf_max` | `violations`, `cv` | `E_states` (GWd/t) |
-|---|---|---|---|---|---|---|
-| 764 | 100 random loadings in one batch | **3.5e-4** | **1.8e-4** | **3.5e-4** | **1.8e-4** | 3.9e-4 |
-| 764 | 20 slowest-converging loadings in one batch | **1.0e-3** | **5.2e-4** | **1.0e-3** | **5.2e-4** | **2.1e-3** |
-| 764 | Each loading in 10 batches of 75 loadings | **1.9e-4** | 9.5e-5 | ≤ 1.9e-4 | 9.5e-5 | 3.5e-4 |
-| 560 | Each loading in 10 batches of 75 loadings | **1.2e-4** | 1.4e-5 | ≤ 2.7e-5 | 1.4e-5 | 1.4e-4 |
-| 560 | 20 slowest-converging loadings in one batch | **3.2e-4** | 1.4e-5 | 2.7e-5 | 1.4e-5 | 2.2e-4 |
-
-For the 764 core in batches of 75 loadings, `rpf_max` was measured only as at most 1.9e-4, so it may or may not be over the limit.
-
-In one test, the 20 slowest-converging loadings on the 764 core, the exposures `E_states` also went over their limit, to 2.1e-3 GWd/t.
-
-### What does not change beyond the limits
-
-On all three cores (240, 560 and 764), these results stay within the limits:
-
-- **k-eff**, rodded k-eff and stuck-rod k-eff change by at most 7.1e-7.
-- **Cycle length** and **shortfall** change by at most 1.1e-3 EFPD.
-- **SDM**, **R** and `rod_x` stay within the limits.
-- **Cost** and **fresh-bundle count** are identical.
-
-No ranking of loadings changed in the batches tested. An objective built from these results, for example from `shortfall`, `cost`, `pbpr` and `cv`, moves only as much as those results do. On the 764 core, `cv` and `pbpr` change by up to 5.2e-4.
-
-### Why it happens
-
-The largest changes come from loadings that converge slowly. These are loadings whose rodded dominance ratio is near 1. The **dominance ratio** measures how quickly the solver's flux iteration settles; the closer it is to 1, the more iterations it needs.
-
-All loadings in a batch share one stopping test. That test converges the rodded flux of these slow loadings only to about 1e-4. So their power-shape results depend on what else is in the batch.
-
-**Per-loading convergence** would remove the effect: each loading's solve would stop on its own test. It was tested and met its rule, but it was not put into version 2.0.0 (decision #16). So version 2.0.0 keeps the batch effect, and this section documents it. The developers repeat the measurement as a standing check.
-
-### What you should do
-
-1. Compare loadings only with other loadings scored the same way. For example, compare results from batches of the same kind with each other, or compare results scored one loading at a time with each other.
-2. If exact power-shape values matter, for example for your final candidates, rescore those loadings one at a time. Call the evaluator with one loading per call, and use those results.
-
-You should then see power-shape values that do not depend on any other loading.
-
-### Sources
-
-- CALC-006 V-14
-- CALC-012 v3 (to be confirmed by the rerun on version 2.0.0)
-- Finding F-0144 (option 1, "document")
-- Decision #16
+You should then see power-shape values that do not depend on any other loading. See the manual, section 12.2, for the measured sizes.
 
 ## 15.3 How close the solve is to an exact diffusion answer
 
-The model solves its diffusion equation with **one node per assembly**: each fuel assembly is one cell of the calculation, with one flux value. A **coarse-mesh error** is the difference between that answer and the exact answer to the same equation. Here, "the same equation" means the model's own one-group diffusion equation, with the same constants and the same boundary. The exact answer is what you would get with an infinitely fine mesh.
-
-The error in k-eff is given in **pcm**. One pcm is one hundred-thousandth (0.00001) of k-eff. For example, 81 pcm is a k-eff difference of 0.00081.
-
-The coarse-mesh error is not the model's error against a real reactor. That error comes mostly from the model's simplified inputs and form, which the manual's table "Where the model inputs come from" describes. The coarse-mesh error only tells you how well the solve handles its own equation.
-
-### How large it is on test cores
-
-The developers measured the error on five small test cores whose exact answer is known. Each is a square core, modelled as one quarter with mirror boundaries on the two inner faces, with the model's boundary albedo of 0.85 and an assembly width of 15.24 cm. "Hot" and "cold" use the model's hot and cold diffusion constants.
-
-| Test core | Layout | Exact k-eff | Model's k-eff (one node per assembly) | Error |
-|---|---|---|---|---|
-| Uniform, hot | 16 × 16 assemblies (8 × 8 in the quarter), every k-inf 1.10 | 1.07726 | 1.07732 | +6.3 pcm |
-| Uniform, cold | same layout, cold constants | 1.08288 | 1.08293 | +4.9 pcm |
-| Uniform, larger, hot | 32 × 32 assemblies (16 × 16 in the quarter), every k-inf 1.10 | 1.09290 | 1.09290 | +0.5 pcm |
-| Uniform, larger, cold | same layout, cold constants | 1.09480 | 1.09481 | +0.4 pcm |
-| Two-zone, hot | 16 × 16 assemblies: a central strip 8 assemblies wide with k-inf 1.15, and a strip 4 assemblies wide with k-inf 1.00 on each side | 1.10415 | 1.10497 | **+81.3 pcm** |
-
-The k-eff values are rounded to five decimals; the errors are computed from the unrounded values.
-
-What the table shows:
-
-- **The error is small on a uniform core,** under 7 pcm, and smaller on the larger core. On a uniform core the flux changes slowly from one assembly to the next, so one value per assembly describes it well.
-- **The error grows where k-inf changes sharply between neighbouring assemblies.** The two-zone core has one such step, from 1.15 to 1.00, and its error is about 81 pcm.
-- **In every case the model's k-eff is slightly higher than the exact value.**
-
-The developers also split each assembly of the two-zone core into 2 × 2, 4 × 4 and 8 × 8 nodes. Each time the node size halves, the error falls to about a quarter. Extrapolating from the two finest meshes gives the exact value to within 0.002 pcm. This shows that the solve is correctly built: the error at one node per assembly is the expected error of the mesh, not a fault in the code.
-
-### How large it is on the model's cores
-
-The developers also measured the error on the three released cores. For each core they took its reference loading at the beginning of the cycle, with all control rods out and hot conditions. There is no exact answer for these cores, so they solved each one again with every assembly split into smaller nodes, and extrapolated to an infinitely fine mesh. This extrapolated value is called the **Richardson value**. They then compared the normal one-node-per-assembly answer with it.
-
-| Core | k-eff error | Largest error in one assembly's power | Largest error relative to that assembly's own power |
-|---|---|---|---|
-| 240 assemblies | +84 pcm | 0.036 | 4.7% |
-| 560 assemblies | +60 pcm | 0.036 | 5.9% |
-| 764 assemblies | +57 pcm | 0.038 | 4.5% |
-
-Assembly powers are relative: 1.0 is the core-average assembly power. So an error of 0.036 means 3.6% of an average assembly's power.
-
-In short, at one node per assembly, on these loadings:
-
-- **k-eff is +57 to +84 pcm too high.**
-- **The assembly-power error is up to 0.036 to 0.038 of the core-average assembly power, or 4.5 to 5.9% of the assembly's own power.**
-
-These values are good to about two significant figures. The extrapolation has some error of its own, because the core's stepped outline does not change as the nodes get smaller in exactly the way the extrapolation assumes.
-
-### What it means for you
-
-- **A real loading has many k-inf steps.** Fresh assemblies sit next to burned ones, so k-inf changes from one assembly to the next across the whole core. That is why the error on the real cores (57 to 84 pcm) is much larger than on the uniform test cores (under 7 pcm).
-- **The real-core figures are for one loading per core,** the reference loading, at the beginning of the cycle with all rods out. Other loadings, other depletion states and rodded states may give somewhat different errors.
-- **The error is built into the model.** It is not random: the same loading always gets the same answer. Every result the model gives uses the same one-node-per-assembly solve, so a comparison between loadings or optimizers scored on this model is a comparison on the model's own numbers, and the error does not blur it. The error matters when you compare the model's numbers with those of a finer-mesh or nodal code.
-
-### How this relates to the estimate in the manual's "Research rationale"
-
-The manual's appendix "Research rationale" quotes a larger figure: about 200 to 400 pcm in k-eff and up to about 8% in node power for one node per assembly. That figure is not a published result. It is the developers' own estimate, with weak evidence, on a small square test core with the model's one-group hot constants. It holds only for strongly mixed loadings: a checkerboard of two k-inf values, and random loadings with some rodded assemblies. On a uniform loading the same estimate gave about 6 pcm.
-
-So the figures agree with each other: the error is small on a uniform core, and it grows as the loading gets more mixed. The model's own measured errors, under 7 pcm on uniform test cores, about 81 pcm on the two-zone core and 57 to 84 pcm on the reference loadings, fall within that span.
-
-### Sources
-
-- CALC-006, "Diffusion solve verification" (version 4; the values of version 3 repeat): V-02 (uniform cores), V-05 (two-zone core and mesh refinement) and V-15 (the three released cores).
-- The exact k-eff values are those of CALC-001, which CALC-006 quotes.
-- The estimate of 200 to 400 pcm: RES-LIT-002 sec. 1.2, as the appendix "Research rationale" cites it, and the Researcher's review RES-REV-M4.7-001 addendum 01.
+The model solves its diffusion equation with one node per assembly. That gives k-eff about 57 to 84 pcm too high on the released cores' reference loadings, against an infinitely fine mesh of the same equation. The error is built in and the same for every loading scored, so it does not blur comparisons on the model. It matters only when you compare with a finer-mesh or nodal code. See the manual, section 12.3.
 
 # Appendix A. UC-001: Score a batch of loadings
 
@@ -1585,10 +1427,12 @@ Terms marked **(GA code)** concern only the GA code's way in to the model. They 
 |---|---|---|
 | Adapter (`ssga.bwr_toy`) (GA code) | The GA-side module through which GA code reaches the model. It holds no model code of its own: it hands GA code the model's objects under their old names, and it holds the GA glue. | `ssga.bwr_toy.ToyBWR is toybwr.ToyBWR` gives `True`. |
 | Albedo (α) | The fraction of neutrons leaving the core at its edge that are sent back in. 1 is a perfect mirror; 0 sends nothing back. | The model uses 0.85. |
-| Batch (P) | The loadings you pass to the model in one call. P is their number, 1 or more. A GA calls its batch a population. | P = 1 for an optimizer that scores one loading at a time. |
+| All-rods-out (ARO) | The state of the core with every control blade withdrawn. | The hot ARO k-eff decides the cycle length. |
 | Batch dependence (batch effect) | A loading's results changing slightly with the other loadings evaluated in the same call. | Up to about 1 × 10⁻³ on relative powers on the 764-assembly core (see "Known limits"). |
 | Batch of one | A single loading passed as a one-dimensional array and treated as a batch with one row. Results keep the batch axis. | `m.decode(keys[0])` gives shape (1, 60). |
+| Batch (P) | The loadings you pass to the model in one call. P is the number of loadings in a batch, 1 or more. | P = 1 for an optimizer that scores one loading at a time. |
 | Before/after report | The comparison of old and new model outputs that the customer receives for each approved change that moves numbers. | |
+| Beginning of cycle (BOC) | The first depletion state of a cycle, before any fuel is burned in that cycle. | State 0 of `rpf_states`. |
 | Blade worth (hot, cold) | How much a fully inserted control blade lowers the k-inf of the assemblies next to it, as a Δk on k-inf. "Hot" is at operating conditions (about 45% void); "cold" is at shutdown. | Hot 0.22; cold 0.16. |
 | Calculation notebook | A rerunnable record of a calculation, kept in `build/calcs/`, that anyone can rerun to get the same numbers. | CALC-005 reproduces the hot blade worth. |
 | Candidate | One bundle of the inventory that the model can load into the core. | The 240-assembly core has 78 candidates for 60 positions. |
@@ -1596,6 +1440,7 @@ Terms marked **(GA code)** concern only the GA code's way in to the model. They 
 | CMFD (in this project) | Short for coarse-mesh finite difference. Here it means only the model's plain coarse-mesh finite-difference diffusion solve. It is not the CMFD acceleration method of Smith (1983). | |
 | Coarse-mesh error | The difference between the model's answer with one node per assembly and the exact answer to the same diffusion equation. | About 81 pcm in k-eff on a two-zone test core; +57 to +84 pcm on the released cores' reference loadings. |
 | Coarse-mesh finite-difference diffusion solve | The model's way of finding k-eff and the power shape: one node per assembly, one energy group, two dimensions, neighbours coupled by a plain finite-difference term, no nodal correction. | |
+| Constraint violation (cv) | The sum of the two normalized violations, of the bundle power limit and of the shutdown margin limit. 0 means both limits are met. | The result key `cv`. |
 | Context (of a message) | The first part of an error message, before the colon: the data file and key, or the function and argument, where the problem is. | `ToyBWR.decode(keys) [bwr_toy_data.json]` |
 | Control cell | The 2 × 2 block of assemblies around one cross-shaped control blade. In the model, each assembly of a rodded control cell takes the full blade worth. | |
 | CPR, MCPR, OLMCPR, SLMCPR | Critical power ratio (critical power over actual power); its minimum over the core; the operating limit on that minimum; the safety limit. | OLMCPR about 1.44 for GE-14-class fuel. |
@@ -1616,20 +1461,21 @@ Terms marked **(GA code)** concern only the GA code's way in to the model. They 
 | Final version | The one model version released to users, on the numbers of the last internal step. | 2.0.0 |
 | Fine-mesh answer | The result of the same diffusion problem solved with each assembly split into many small nodes, used as the accurate reference when measuring the error of one node per assembly. | 8 × 8 sub-nodes per assembly, extrapolated. |
 | GA glue (GA code) | The parts that exist only to serve the GA harness: the shared model `model()`, the ready-made problems BWR-cost and BWR-margin, and `register`. They stay with the GA code. | |
-| Guarded copy | A file kept in two places, with a test that fails if the two ever differ by one byte. | `ssga/data/bwr_toy_data.json` and `toybwr/data/bwr_toy_data.json` |
+| Guarded copy (GA code) | A data file kept in two places, the model's folder `toybwr/data/` and the GA code's folder `ssga/data/`, with a test that fails if the two ever differ by one byte. | `ssga/data/bwr_toy_data.json` and `toybwr/data/bwr_toy_data.json` |
 | Haling target | A power shape that stays constant over the cycle. The model inserts control rods where the power most exceeds it. | The result key `p_haling`. |
 | Import isolation | The rule, checked by a test, that the model package never loads any GA code. | |
 | Integral rod worth | The total reactivity a control rod removes when inserted to a given position. | |
 | Internal version (step) | A model version on the developers' branch that brings in one approved change, with its own identifier, baseline and report. It is not released to users. | `2.0.0-dev.1` |
 | Iteration cap | The largest number of iterations one eigenvalue solve may make. | 5000 |
 | k-eff | The neutron multiplication of the whole core, with leakage. | |
-| k-inf | The neutron multiplication of one assembly type in an infinite lattice, with no leakage. | |
-| Keys (random keys) | An encoding of a loading as a real vector, one number per candidate, for optimizers that search a continuous space. Sorting the keys decides which candidates are loaded and where. | A (P × 78) array for the 240-assembly core. |
 | Kendall tau | A measure of how well two orderings of the same items agree: 1 is the same order, 0 no relation, −1 the reverse order. | 0.94 between the 1.0.0 and 2.0.0 orders of 300 loadings on the 240-assembly core. |
+| Keys (random keys) | An encoding of a loading as a real vector, one number per candidate, for optimizers that search a continuous space. Sorting the keys decides which candidates are loaded and where. | A (P × 78) array for the 240-assembly core. |
+| k-inf | The neutron multiplication of one assembly type in an infinite lattice, with no leakage. | |
 | Krylov solver | An eigenvalue solver that builds its answer from a growing set of repeated operator products. | The batched Lanczos solver the developers timed. |
 | Lattice calculation | A calculation of one fuel assembly with mirror boundaries, standing for an infinite array of identical assemblies. | R8, R9 |
-| Load-time check | A check that runs once, when you build a model from a data file. | The JSON and missing-key checks. |
+| Linear reactivity model | A model of fuel reactivity as a straight line in exposure, used to estimate cycle length. The model uses a two-mode form for fuel with gadolinium. | Equation 1 (Section 4.3). |
 | Loading (loading pattern) | One arrangement of fuel bundles in the core: which candidate sits in each position. | The data file's `reference_pattern`. |
+| Load-time check | A check that runs once, when you build a model from a data file. | The JSON and missing-key checks. |
 | Lock tolerance | The largest difference the regression lock accepts for one output. It is much tighter than the reproducibility limit. | 1 × 10⁻⁷ on k-eff. |
 | Manual | The reference description of the model package `toybwr`, for any optimizer. | `docs/bwr-toy/manual/bwr-toy-manual.md` |
 | Mesh refinement | Splitting each node into smaller ones to see how the answer changes as the mesh gets finer. | Halving the node size cuts the model's error to about a quarter. |
@@ -1647,11 +1493,14 @@ Terms marked **(GA code)** concern only the GA code's way in to the model. They 
 | Peaking allowance | A bundle power limit divided by the core-average bundle power. | 9.0 / 4.6 = 1.96. |
 | Per-loading convergence | Each loading's solves stop on that loading's own convergence test, so its numbers do not depend on the rest of the batch. Not in version 2.0.0. | |
 | Power iteration | A solve that repeats a flux update until the flux stops changing. | |
+| Predictor-corrector depletion | Depleting each step with the mean of the power shapes at the start of the step and at a predicted end of the step. | The data key `control.pc`. |
 | Pre-release identifier | A version such as `2.0.0-dev.1` that sorts before `2.0.0` and is marked as not final. | |
 | Provenance table | The manual's table that gives, for each key model input, its value, its source and how strong the evidence is. | "Where the model inputs come from" |
+| Radial peaking factor (RPF) | The largest relative assembly power in the core. | The result key `rpf_max`. |
 | Rank flip | Two loadings whose order under an objective changes when they are scored in a batch instead of alone. | |
-| Re-export (GA code) | A name in one module that is the very same object as a name defined in another module. | `ssga.bwr_toy.ToyBWR is toybwr.ToyBWR` |
 | Rebinding (monkeypatching) | Assigning a new object to a name in a module, or to an entry of a table in a module, while a program runs. | `toybwr.model._SOLVERS["cheb-v0"] = my_wrapper` |
+| Re-export (GA code) | A name in one module that is the very same object as a name defined in another module. | `ssga.bwr_toy.ToyBWR is toybwr.ToyBWR` |
+| Reference loading | The conventional starting loading stored in each data file: 40% fresh fuel in a checkerboard, burned fuel on the edge. | `python -m toybwr --reference` |
 | Regression baseline | The stored outputs of one model version for a fixed set of loadings. Later runs are compared with it. | |
 | Regression lock | The test that evaluates every stored loading again and compares each output with the regression baseline. It fails if any output differs by more than its tolerance. | |
 | Relative assembly power | An assembly's power divided by the core-average assembly power. | 1.0 is an average assembly; an error of 0.036 is 3.6% of an average assembly's power. |
@@ -1659,18 +1508,20 @@ Terms marked **(GA code)** concern only the GA code's way in to the model. They 
 | Repository root | The top folder of the repository, the one that holds `toybwr/`. Run every command from there. | |
 | Reproducibility limit | The largest difference the model allows between two installations for one output. | 1 × 10⁻⁵ on k-eff. |
 | Richardson value | An estimate of the infinitely-fine-mesh answer, made by extrapolating from the answers on two meshes, one with nodes half the size of the other. | R(4, 8): from 4 × 4 and 8 × 8 nodes per assembly. |
+| Rod group | Two control cells that are mirror images across the core diagonal, which the rod search always inserts together. | 10 rod groups in the 240-assembly core. |
 | Rod search | The search, at each depletion state, for the control-rod insertion that makes k-eff equal the critical value. | The result key `rod_x`. |
 | Round-off level | Differences no larger than the regression lock's tolerance, the size of floating-point rounding. | |
+| Shortfall | How far a loading's cycle length falls short of the 620 EFPD target; 0 if it reaches it. | The result key `shortfall`. |
 | Shutdown margin (SDM) | How far below critical the cold core is with the highest-worth control rod stuck out, in Δk. | The limit is 0.01 Δk. |
 | Single precision | Storing numbers with about 7 significant digits instead of about 16. Faster but less exact. | |
 | Solve method | The numerical procedure that finds k-eff and the flux of the coarse-mesh problem. Changing it does not change the problem being solved. | Power iteration with Chebyshev acceleration. |
 | Speed-up | Old median time divided by new median time for the same batch on the same machine. | 1.5× means the new method takes two thirds of the time. |
 | Test suite | The set of automatic tests that comes with the repository. You run it with `pytest`. | `python -m pytest tests` |
+| Top-10% overlap | The share of the best tenth of the items under one ordering that is also in the best tenth under another. | 26 of 30. |
 | `toybwr` | The Python package that holds the toy BWR model, its data files, its tests and its command line, separate from the GA code. | `python -m toybwr --reference` |
 | `ToyBWRInputError` | The class of every input error the model raises. It is a kind of `ValueError`, so code that catches `ValueError` also catches it. | `except ToyBWRInputError as e:` |
 | Unchecked function | A function that does not check its inputs, because it runs many times in each evaluation. | `haling_shape` |
 | Unconverged solve | A solve that reached the iteration cap while its result was still changing by more than its tolerance. | Counted in `n_solve_unconverged`. |
-| Top-10% overlap | The share of the best tenth of the items under one ordering that is also in the best tenth under another. | 26 of 30. |
 | User guide | The how-to document for the model, with code that runs. It is the one document that shows the GA code's way in. | `docs/bwr-toy/user-guide/bwr-toy-user-guide.md` |
 | Verdict | How well published sources back a model input: Supports, Roughly supports or Does not support. | The hot diffusion coefficient: Roughly supports. |
 | Version identifier (version stamp) | A short text string that names the model version and the content of the data file behind a result, with `.local` for a data file that is not released and `.modified` for settings changed after the model was built. | `bwr-toy-2.0.0+data.<12 hex>` |

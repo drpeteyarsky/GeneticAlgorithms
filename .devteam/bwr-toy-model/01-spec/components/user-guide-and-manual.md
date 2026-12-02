@@ -3,14 +3,23 @@ id: SPEC-COMP-M4.8-DOCS
 type: component
 author_role: architect
 milestone: M4.8
-version: 1
+version: 1.1
 status: in-review
 owner: team
-inputs: ["PLAN-TASKS-001 (v6.1: 6.11, T-M4.8-2 to T-M4.8-8)", "SPEC-BEH-001 (v4: sections 14 and 17; B-0.2, B-1.9, B-5.9, B-6.5, B-8.8)", "SPEC-TECH-001 (v7.1: 3, 5.7, 9.2, 9.5, 9.11, 12, 13)", "log/decisions.md (rows 12, 13, 14, 16)", "findings/F-0144 (option 1 text)", SPEC-COMP-M4.7-PROV]
+inputs: ["D-0024 (the Team Lead's acceptance of F-0307 item 6)", "findings/F-0307 (with the D-0024 triage note)", "PLAN-TASKS-001 (v6.1: 6.11, T-M4.8-2 to T-M4.8-8)", "SPEC-BEH-001 (v4: sections 14 and 17; B-0.2, B-1.9, B-5.9, B-6.5, B-8.8)", "SPEC-TECH-001 (v7.1: 3, 5.7, 9.2, 9.5, 9.11, 12, 13)", "log/decisions.md (rows 12, 13, 14, 16)", "findings/F-0144 (option 1 text)", SPEC-COMP-M4.7-PROV]
 visible_to: [team-lead, liaison, architect, researcher, writer, engineer, test-engineer, qa-reviewer]
 ---
 
 # User guide, manual and README: structure (T-M4.8-2)
+
+## 0. Change note
+
+**v1.1 (dispatch D-0024, 2026-12-02).** I recorded the Team Lead's acceptance of F-0307 item 6: the manual keeps Pete's own section structure instead of the seven-section outline of section 4, with every outline item present. No other outline, rule or check changes.
+
+| Section | Change | Basis |
+|---|---|---|
+| 4 | New subsection 4.1: the accepted structure, and where each outline item sits in it | F-0307 item 6; the Team Lead's D-0024 ruling |
+| 7 | QA checks the outline items against 4.1's map, not against section 4's numbering | as 4 |
 
 ## 1. Scope
 
@@ -79,6 +88,23 @@ Sections 1 to 12 use no GA words. Section 13 may.
 | App. | Research rationale | M4.7 | B-11.7 |
 | App. | Glossary | From `docs/glossary.md`, GA-specific entries left out (section 2) | B-11.4 |
 
+### 4.1 The manual keeps Pete's structure (v1.1; F-0307 item 6, accepted in D-0024)
+
+The Writer revised the manual in place and kept its existing structure: Pete's sections, now 1 to 15, and Appendices A to H. The Team Lead accepted this. The outline of section 4 is a list of what the manual must hold, not a required order or numbering. Every item of it is present, as F-0307 item 6 maps it:
+
+| Outline item (section 4) | Where it is in the manual |
+|---|---|
+| 1 What the model is | sections 1 to 3 |
+| 2 The package | section 8 |
+| 3 Physics | section 4 |
+| 4 Interface tables (Tables 6 and 7) | sections 8.3 and 8.4 |
+| 5 Where the model inputs come from (the provenance table) | section 5 (where the user guide expects it) |
+| 6 Known limits | section 12 |
+| 7 Versions | section 13 |
+| Appendices (560 and 764 cores, diffusion parameters, CPR-equivalent bundle power, research rationale, glossary) | Appendices A to H |
+
+The rules of section 4 still apply to the content wherever it sits: Pete's voice, "the developers" for self-reference, no `ssga` (B-11.3), no GA words in new text. This map is the Writer's, from F-0307. I have not read the manual; QA checks the map at T-M4.8-8 (section 7).
+
 ## 5. Batch-dependence statement (decision #16)
 
 Per-loading convergence is not in 2.0.0 (decision #16). So the manual states the batch effect, in F-0144's option 1 ("document") wording:
@@ -105,7 +131,7 @@ The v2 alias text (an optional `toybwr` that imports `ssga`) is removed everywhe
 
 ## 7. Checks
 
-- QA (T-M4.8-8): every name, key, default and number matches the code of 2.0.0 (B-11.2); Tables 6 and 7 match 3.1 and 3.4; every result key has its unit; the manual does not name `ssga`; no GA words in new text outside the user guide's section 13.
+- QA (T-M4.8-8): every outline item of section 4 is present in the manual where 4.1 maps it (v1.1); every name, key, default and number matches the code of 2.0.0 (B-11.2); Tables 6 and 7 match 3.1 and 3.4; every result key has its unit; the manual does not name `ssga`; no GA words in new text outside the user guide's section 13.
 - T-M4.8-7: numbers from the `2.0.0-dev.1` baseline, which is bit-identical to `_2.0.0` (7.6; P3 under option C).
 
 ## 8. Riskiest assumption

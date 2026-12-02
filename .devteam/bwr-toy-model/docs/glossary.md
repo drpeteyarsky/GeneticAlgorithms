@@ -2,11 +2,11 @@
 id: DOCS-GLOSSARY
 type: glossary
 author_role: writer
-milestone: M4.8
-version: 1
+milestone: M4
+version: 2
 status: draft
 owner: team
-inputs: ["D-0022 (Writer task item 3: glossary curation)", "SPEC-BEH-001 (v5 draft: 1.3)", "SPEC-TECH-001 (v7.6: 9.5, 13)", "SPEC-COMP-M4.8-DOCS (v1: 9)", "DOCS-FRAG-M4.1-health-check (v5)", "DOCS-FRAG-M4.2-coarse-mesh-error (v2)", "DOCS-FRAG-M4.3-errors (v3)", "DOCS-FRAG-M4.4-version (v2)", "DOCS-FRAG-M4.7-provenance-and-rationale (v5)", "DOCS-FRAG-M4.8-batch-dependence (v3)", "DOCS-FRAG-M4.10-package (v4)", "DOCS-FRAG-M4.5-hot-worth (v1)", F-0291]
+inputs: ["D-0024 (Writer task item 1: F-0307 item 3)", "findings/F-0307 (item 3)", "docs/bwr-toy/manual/bwr-toy-manual.md (Appendix H, workspace copy of D-0023)", "D-0022 (Writer task item 3: glossary curation)", "SPEC-BEH-001 (v5 draft: 1.3)", "SPEC-TECH-001 (v7.6: 9.5, 13)", "SPEC-COMP-M4.8-DOCS (v1: 9)", "DOCS-FRAG-M4.1-health-check (v5)", "DOCS-FRAG-M4.2-coarse-mesh-error (v2)", "DOCS-FRAG-M4.3-errors (v3)", "DOCS-FRAG-M4.4-version (v2)", "DOCS-FRAG-M4.7-provenance-and-rationale (v5)", "DOCS-FRAG-M4.8-batch-dependence (v3)", "DOCS-FRAG-M4.10-package (v4)", "DOCS-FRAG-M4.5-hot-worth (v1)", F-0291]
 visible_to: [team-lead, liaison, architect, planner, engineer, test-engineer, qa-reviewer, writer, researcher, beta-tester, release-manager]
 ---
 
@@ -18,10 +18,12 @@ Terms marked **(GA code)** concern only the GA code's way in to the model. They 
 |---|---|---|
 | Adapter (`ssga.bwr_toy`) (GA code) | The GA-side module through which GA code reaches the model. It holds no model code of its own: it hands GA code the model's objects under their old names, and it holds the GA glue. | `ssga.bwr_toy.ToyBWR is toybwr.ToyBWR` gives `True`. |
 | Albedo (α) | The fraction of neutrons leaving the core at its edge that are sent back in. 1 is a perfect mirror; 0 sends nothing back. | The model uses 0.85. |
-| Batch (P) | The loadings you pass to the model in one call. P is their number, 1 or more. A GA calls its batch a population. | P = 1 for an optimizer that scores one loading at a time. |
+| All-rods-out (ARO) | The state of the core with every control blade withdrawn. | The hot ARO k-eff decides the cycle length. |
 | Batch dependence (batch effect) | A loading's results changing slightly with the other loadings evaluated in the same call. | Up to about 1 × 10⁻³ on relative powers on the 764-assembly core (see "Known limits"). |
 | Batch of one | A single loading passed as a one-dimensional array and treated as a batch with one row. Results keep the batch axis. | `m.decode(keys[0])` gives shape (1, 60). |
+| Batch (P) | The loadings you pass to the model in one call. P is the number of loadings in a batch, 1 or more. | P = 1 for an optimizer that scores one loading at a time. |
 | Before/after report | The comparison of old and new model outputs that the customer receives for each approved change that moves numbers. | |
+| Beginning of cycle (BOC) | The first depletion state of a cycle, before any fuel is burned in that cycle. | State 0 of `rpf_states`. |
 | Blade worth (hot, cold) | How much a fully inserted control blade lowers the k-inf of the assemblies next to it, as a Δk on k-inf. "Hot" is at operating conditions (about 45% void); "cold" is at shutdown. | Hot 0.22; cold 0.16. |
 | Calculation notebook | A rerunnable record of a calculation, kept in `build/calcs/`, that anyone can rerun to get the same numbers. | CALC-005 reproduces the hot blade worth. |
 | Candidate | One bundle of the inventory that the model can load into the core. | The 240-assembly core has 78 candidates for 60 positions. |
@@ -29,6 +31,7 @@ Terms marked **(GA code)** concern only the GA code's way in to the model. They 
 | CMFD (in this project) | Short for coarse-mesh finite difference. Here it means only the model's plain coarse-mesh finite-difference diffusion solve. It is not the CMFD acceleration method of Smith (1983). | |
 | Coarse-mesh error | The difference between the model's answer with one node per assembly and the exact answer to the same diffusion equation. | About 81 pcm in k-eff on a two-zone test core; +57 to +84 pcm on the released cores' reference loadings. |
 | Coarse-mesh finite-difference diffusion solve | The model's way of finding k-eff and the power shape: one node per assembly, one energy group, two dimensions, neighbours coupled by a plain finite-difference term, no nodal correction. | |
+| Constraint violation (cv) | The sum of the two normalized violations, of the bundle power limit and of the shutdown margin limit. 0 means both limits are met. | The result key `cv`. |
 | Context (of a message) | The first part of an error message, before the colon: the data file and key, or the function and argument, where the problem is. | `ToyBWR.decode(keys) [bwr_toy_data.json]` |
 | Control cell | The 2 × 2 block of assemblies around one cross-shaped control blade. In the model, each assembly of a rodded control cell takes the full blade worth. | |
 | CPR, MCPR, OLMCPR, SLMCPR | Critical power ratio (critical power over actual power); its minimum over the core; the operating limit on that minimum; the safety limit. | OLMCPR about 1.44 for GE-14-class fuel. |
@@ -49,20 +52,21 @@ Terms marked **(GA code)** concern only the GA code's way in to the model. They 
 | Final version | The one model version released to users, on the numbers of the last internal step. | 2.0.0 |
 | Fine-mesh answer | The result of the same diffusion problem solved with each assembly split into many small nodes, used as the accurate reference when measuring the error of one node per assembly. | 8 × 8 sub-nodes per assembly, extrapolated. |
 | GA glue (GA code) | The parts that exist only to serve the GA harness: the shared model `model()`, the ready-made problems BWR-cost and BWR-margin, and `register`. They stay with the GA code. | |
-| Guarded copy | A file kept in two places, with a test that fails if the two ever differ by one byte. | `ssga/data/bwr_toy_data.json` and `toybwr/data/bwr_toy_data.json` |
+| Guarded copy (GA code) | A data file kept in two places, the model's folder `toybwr/data/` and the GA code's folder `ssga/data/`, with a test that fails if the two ever differ by one byte. | `ssga/data/bwr_toy_data.json` and `toybwr/data/bwr_toy_data.json` |
 | Haling target | A power shape that stays constant over the cycle. The model inserts control rods where the power most exceeds it. | The result key `p_haling`. |
 | Import isolation | The rule, checked by a test, that the model package never loads any GA code. | |
 | Integral rod worth | The total reactivity a control rod removes when inserted to a given position. | |
 | Internal version (step) | A model version on the developers' branch that brings in one approved change, with its own identifier, baseline and report. It is not released to users. | `2.0.0-dev.1` |
 | Iteration cap | The largest number of iterations one eigenvalue solve may make. | 5000 |
 | k-eff | The neutron multiplication of the whole core, with leakage. | |
-| k-inf | The neutron multiplication of one assembly type in an infinite lattice, with no leakage. | |
-| Keys (random keys) | An encoding of a loading as a real vector, one number per candidate, for optimizers that search a continuous space. Sorting the keys decides which candidates are loaded and where. | A (P × 78) array for the 240-assembly core. |
 | Kendall tau | A measure of how well two orderings of the same items agree: 1 is the same order, 0 no relation, −1 the reverse order. | 0.94 between the 1.0.0 and 2.0.0 orders of 300 loadings on the 240-assembly core. |
+| Keys (random keys) | An encoding of a loading as a real vector, one number per candidate, for optimizers that search a continuous space. Sorting the keys decides which candidates are loaded and where. | A (P × 78) array for the 240-assembly core. |
+| k-inf | The neutron multiplication of one assembly type in an infinite lattice, with no leakage. | |
 | Krylov solver | An eigenvalue solver that builds its answer from a growing set of repeated operator products. | The batched Lanczos solver the developers timed. |
 | Lattice calculation | A calculation of one fuel assembly with mirror boundaries, standing for an infinite array of identical assemblies. | R8, R9 |
-| Load-time check | A check that runs once, when you build a model from a data file. | The JSON and missing-key checks. |
+| Linear reactivity model | A model of fuel reactivity as a straight line in exposure, used to estimate cycle length. The model uses a two-mode form for fuel with gadolinium. | Equation 1 (Section 4.3). |
 | Loading (loading pattern) | One arrangement of fuel bundles in the core: which candidate sits in each position. | The data file's `reference_pattern`. |
+| Load-time check | A check that runs once, when you build a model from a data file. | The JSON and missing-key checks. |
 | Lock tolerance | The largest difference the regression lock accepts for one output. It is much tighter than the reproducibility limit. | 1 × 10⁻⁷ on k-eff. |
 | Manual | The reference description of the model package `toybwr`, for any optimizer. | `docs/bwr-toy/manual/bwr-toy-manual.md` |
 | Mesh refinement | Splitting each node into smaller ones to see how the answer changes as the mesh gets finer. | Halving the node size cuts the model's error to about a quarter. |
@@ -80,11 +84,14 @@ Terms marked **(GA code)** concern only the GA code's way in to the model. They 
 | Peaking allowance | A bundle power limit divided by the core-average bundle power. | 9.0 / 4.6 = 1.96. |
 | Per-loading convergence | Each loading's solves stop on that loading's own convergence test, so its numbers do not depend on the rest of the batch. Not in version 2.0.0. | |
 | Power iteration | A solve that repeats a flux update until the flux stops changing. | |
+| Predictor-corrector depletion | Depleting each step with the mean of the power shapes at the start of the step and at a predicted end of the step. | The data key `control.pc`. |
 | Pre-release identifier | A version such as `2.0.0-dev.1` that sorts before `2.0.0` and is marked as not final. | |
 | Provenance table | The manual's table that gives, for each key model input, its value, its source and how strong the evidence is. | "Where the model inputs come from" |
+| Radial peaking factor (RPF) | The largest relative assembly power in the core. | The result key `rpf_max`. |
 | Rank flip | Two loadings whose order under an objective changes when they are scored in a batch instead of alone. | |
-| Re-export (GA code) | A name in one module that is the very same object as a name defined in another module. | `ssga.bwr_toy.ToyBWR is toybwr.ToyBWR` |
 | Rebinding (monkeypatching) | Assigning a new object to a name in a module, or to an entry of a table in a module, while a program runs. | `toybwr.model._SOLVERS["cheb-v0"] = my_wrapper` |
+| Re-export (GA code) | A name in one module that is the very same object as a name defined in another module. | `ssga.bwr_toy.ToyBWR is toybwr.ToyBWR` |
+| Reference loading | The conventional starting loading stored in each data file: 40% fresh fuel in a checkerboard, burned fuel on the edge. | `python -m toybwr --reference` |
 | Regression baseline | The stored outputs of one model version for a fixed set of loadings. Later runs are compared with it. | |
 | Regression lock | The test that evaluates every stored loading again and compares each output with the regression baseline. It fails if any output differs by more than its tolerance. | |
 | Relative assembly power | An assembly's power divided by the core-average assembly power. | 1.0 is an average assembly; an error of 0.036 is 3.6% of an average assembly's power. |
@@ -92,18 +99,20 @@ Terms marked **(GA code)** concern only the GA code's way in to the model. They 
 | Repository root | The top folder of the repository, the one that holds `toybwr/`. Run every command from there. | |
 | Reproducibility limit | The largest difference the model allows between two installations for one output. | 1 × 10⁻⁵ on k-eff. |
 | Richardson value | An estimate of the infinitely-fine-mesh answer, made by extrapolating from the answers on two meshes, one with nodes half the size of the other. | R(4, 8): from 4 × 4 and 8 × 8 nodes per assembly. |
+| Rod group | Two control cells that are mirror images across the core diagonal, which the rod search always inserts together. | 10 rod groups in the 240-assembly core. |
 | Rod search | The search, at each depletion state, for the control-rod insertion that makes k-eff equal the critical value. | The result key `rod_x`. |
 | Round-off level | Differences no larger than the regression lock's tolerance, the size of floating-point rounding. | |
+| Shortfall | How far a loading's cycle length falls short of the 620 EFPD target; 0 if it reaches it. | The result key `shortfall`. |
 | Shutdown margin (SDM) | How far below critical the cold core is with the highest-worth control rod stuck out, in Δk. | The limit is 0.01 Δk. |
 | Single precision | Storing numbers with about 7 significant digits instead of about 16. Faster but less exact. | |
 | Solve method | The numerical procedure that finds k-eff and the flux of the coarse-mesh problem. Changing it does not change the problem being solved. | Power iteration with Chebyshev acceleration. |
 | Speed-up | Old median time divided by new median time for the same batch on the same machine. | 1.5× means the new method takes two thirds of the time. |
 | Test suite | The set of automatic tests that comes with the repository. You run it with `pytest`. | `python -m pytest tests` |
+| Top-10% overlap | The share of the best tenth of the items under one ordering that is also in the best tenth under another. | 26 of 30. |
 | `toybwr` | The Python package that holds the toy BWR model, its data files, its tests and its command line, separate from the GA code. | `python -m toybwr --reference` |
 | `ToyBWRInputError` | The class of every input error the model raises. It is a kind of `ValueError`, so code that catches `ValueError` also catches it. | `except ToyBWRInputError as e:` |
 | Unchecked function | A function that does not check its inputs, because it runs many times in each evaluation. | `haling_shape` |
 | Unconverged solve | A solve that reached the iteration cap while its result was still changing by more than its tolerance. | Counted in `n_solve_unconverged`. |
-| Top-10% overlap | The share of the best tenth of the items under one ordering that is also in the best tenth under another. | 26 of 30. |
 | User guide | The how-to document for the model, with code that runs. It is the one document that shows the GA code's way in. | `docs/bwr-toy/user-guide/bwr-toy-user-guide.md` |
 | Verdict | How well published sources back a model input: Supports, Roughly supports or Does not support. | The hot diffusion coefficient: Roughly supports. |
 | Version identifier (version stamp) | A short text string that names the model version and the content of the data file behind a result, with `.local` for a data file that is not released and `.modified` for settings changed after the model was built. | `bwr-toy-2.0.0+data.<12 hex>` |

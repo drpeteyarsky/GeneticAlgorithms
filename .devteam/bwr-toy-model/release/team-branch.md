@@ -2,15 +2,15 @@
 id: REL-BRANCH-001
 type: manifest
 author_role: release-manager
-milestone: M4.4
-version: 2
-status: approved
+milestone: M4.5
+version: 3
+status: in-review
 owner: team
-inputs: [TASKS-001 v6.2 T-M4.1-5, D-0017, T-M4.4-9, D-0021, release/M7-release-plan.md]
+inputs: [TASKS-001 v6.2 T-M4.1-5, D-0017, T-M4.4-9, D-0021, T-M4.5-12, D-0024, release/M7-release-plan.md]
 visible_to: [team-lead, liaison, release-manager, test-engineer, qa-reviewer, engineer, writer, architect]
 ---
 
-# Team branch record (T-M4.1-5; tags from T-M4.4-9)
+# Team branch record (T-M4.1-5; tags from T-M4.4-9 and T-M4.5-12)
 
 I created the team branch. This is the first write to the repository.
 
@@ -67,6 +67,7 @@ Internal steps are annotated tags on `toybwr-hardening`. They are local only: no
 | Tag | Tag object | Commit | Task | Date |
 |---|---|---|---|---|
 | `1.0.0` | `7e0fab1f64fe18acf159b8994f67e67c9153f5cd` | `b1f1c6fd047d3b11602bd79b6fbed5920bac714e` | T-M4.4-9 (D-0021) | 2026-12-02 |
+| `2.0.0-dev.1` | `eb103bce542e1cda77f1165ee708e62cb12d007f` | `94cc5e7c3b4a660799ec6c70835f0b0027705ba5` | T-M4.5-12 (D-0024) | 2026-12-02 |
 
 ### `1.0.0` (T-M4.4-9)
 
@@ -121,3 +122,71 @@ changes in a later step.
 - I pushed nothing. The repository has a remote configured (`origin`), but I ran no push and the branch still has no upstream.
 
 **Provisional item.** The F-0287 test bound is provisional on decision #17 (option 1 planned). The tag message says so.
+
+### `2.0.0-dev.1` (T-M4.5-12)
+
+The tagged commit is `94cc5e7` ("Decision #17 option (0), provisional: V-13 per-map bounds on 2.x"). It was the branch head when I tagged. This step raises the hot worth from 0.16 to 0.22 and sets `MODEL_VERSION` to `2.0.0-dev.1` (T-M4.5-5, `7ec93ef`), with its own step baseline `_2.0.0-dev.1` (T-M4.5-6, `74505f6`). A *step baseline* is the regression baseline file pair (`bwr_toy_regression_baseline_2.0.0-dev.1.npz` and `.json`) that the lock readers select while the running version is `2.0.0-dev.1`.
+
+I ran exactly this command (the message is the text below, passed with `-F`):
+
+```
+git -C /home/user/ga-team tag -a 2.0.0-dev.1 -F <message file> 94cc5e7c3b4a660799ec6c70835f0b0027705ba5
+```
+
+Tag message:
+
+```
+toybwr 2.0.0-dev.1 (internal step, T-M4.5-12, dispatch D-0024)
+
+Internal tag on the local team branch toybwr-hardening. Not merged to
+main, not pushed (decision #12 (2)); it reaches main only through the
+single M7 pull request.
+
+This step: hot worth 0.16 -> 0.22, MODEL_VERSION 2.0.0-dev.1 (T-M4.5-5),
+with its own step baseline _2.0.0-dev.1 (T-M4.5-6).
+
+Checks at this commit (94cc5e7), on a clean export of the commit;
+both lock readers select the step baseline _2.0.0-dev.1:
+- lock, model-side reader (toybwr/tests/test_regression.py):
+  18 passed, 2 skipped (problem triples are checked by the GA-side reader)
+- lock, GA-side reader (tests/test_bwr_toy_regression.py): 19 passed
+  (run in a separate process; the model-side conftest blocks ssga)
+- full suite: toybwr/tests 390 passed, 7 skipped; tests 198 passed,
+  1 skipped (all skips are version-gated: 1.x-only or GA-glue checks)
+- existing tests on hot worth 0.22: T-M4.5-3 record, TB and TR,
+  33/33 passed.
+
+PROVISIONAL: the V-13 bounds on the eight 764 maps (sets 330 to 335,
+339 and 340, at 2.x) are provisional on decision #17 (option 0). If
+decision #17 settles otherwise, those bounds change in a later step.
+```
+
+**Checks I made before tagging.** The worktree was clean at `94cc5e7` when I started. While my runs finished, another role began uncommitted edits in the worktree (`tests/test_bwr_toy_adapter.py`, `toybwr/tests/test_cli.py`, `toybwr/tests/test_physics.py`, modified 03:57 to 03:59 UTC). They are not part of the tag. So that the results describe exactly the tagged commit, I ran every check again on a clean export of `94cc5e7` (`git archive 94cc5e7 | tar -x` into a scratch folder, no `BWR_*` variables set). Both runs gave the same counts.
+
+| Check | Command | Result |
+|---|---|---|
+| Version | `python -c "import toybwr.version as v; print(v.MODEL_VERSION)"` | `2.0.0-dev.1` |
+| Baseline chosen, model-side reader | `toybwr.tests.test_regression.BASELINE` | `toybwr/tests/data/bwr_toy_regression_baseline_2.0.0-dev.1` |
+| Baseline chosen, GA-side reader | `test_bwr_toy_regression.BASELINE` | `toybwr/tests/data/bwr_toy_regression_baseline_2.0.0-dev.1` |
+| Lock, model-side reader | `python -m pytest -q toybwr/tests/test_regression.py` | 18 passed, 2 skipped |
+| Lock, GA-side reader (separate process) | `python -m pytest -q tests/test_bwr_toy_regression.py` | 19 passed |
+| Full suite, model | `python -m pytest -q toybwr/tests` | 390 passed, 7 skipped |
+| Full suite, GA side | `python -m pytest -q tests` | 198 passed, 1 skipped |
+| Branch rule (F-0264) | `git diff --quiet 2de313f9..94cc5e7 -- .devteam/bwr-toy-model .devteam/sexual-selection-ga` | empty |
+
+The skips are all gated on the version, by design:
+
+- `toybwr/tests/test_regression.py` (2): the problem triples `problem_BWR-cost` and `problem_BWR-margin` are GA glue; the GA-side reader checks them (SPEC-TECH-001 7.3).
+- `toybwr/tests/test_version.py` (5): three cases of the 3.1 table and the `RELEASED_DATA_SHA256` check hold only for 1.x, and one literal is the 1.0.0 identifier.
+- `tests/test_bwr_toy_adapter.py` (1): "at 2.x the tag is the version's own baseline".
+
+**Existing tests on the new hot worth.** I cite T-M4.5-3's record as the dispatch gives it: the existing tests (TB and TR) passed 33 of 33 on hot worth 0.22. I did not rerun T-M4.5-3 or read its record file; that record was not one of my inputs.
+
+**Checks I made after tagging:**
+
+- `git cat-file -t 2.0.0-dev.1` prints `tag`, so the tag is annotated.
+- `git rev-parse 2.0.0-dev.1^{commit}` prints `94cc5e7c3b4a660799ec6c70835f0b0027705ba5`, the commit the checks ran at.
+- The branch head is still `94cc5e7`. I made no commit, and I did not touch the other role's uncommitted edits.
+- I pushed nothing. The branch still has no upstream.
+
+**Provisional item.** The V-13 bounds on the eight 764 maps (sets 330 to 335, 339 and 340, MAJOR 2) are provisional on decision #17 (option 0). The tag message says so. The 1.x bound of tag `1.0.0` was provisional on decision #17 option 1; at `94cc5e7` the plan has moved to option 0, and the 1.x flat bound of set 330 is now 1.0085e-4 (the commit message records this).

@@ -3,16 +3,23 @@ id: SPEC-COMP-M4.5-HOTWORTH
 type: component
 author_role: architect
 milestone: M4.5
-version: 1.1
+version: 1.2
 status: in-review
 owner: team
-inputs: ["D-0023 (F-0304 ruling, F-0305, decision #17 option (0) provisional)", "findings/F-0299", "findings/F-0300", "findings/F-0304 (with the Team Lead's D-0023 ruling)", "findings/F-0305", "SPEC-TECH-001 (v7.8: 6.4 V-13, 6.6.1, 7.4, 7.6, 12.1.1)", "CALC-006 (v4.2)", "D-0022 (T-M4.5-2)", "SPEC-TECH-001 (v7.6: 5.5, 5.6, 7.6, 7.7, 9.2, 12)", "SPEC-COMP-M4.4-STAMP (v1.1)", "SPEC-COMP-M4.2-VERIF (v1.1)", "findings/F-0255 (with the Team Lead's D-0016 ruling)", "log/decisions.md (rows 3, 14, 16)"]
+inputs: ["D-0024 (the Team Lead's B-2.3 check on F-0298, and the fast V-13 set recorded per version, F-0306)", "findings/F-0298 (with the D-0024 triage note)", "findings/F-0306 (with the D-0024 triage note)", "SPEC-TECH-001 (v7.9: 6.6.1)", "D-0023 (F-0304 ruling, F-0305, decision #17 option (0) provisional)", "findings/F-0299", "findings/F-0300", "findings/F-0304 (with the Team Lead's D-0023 ruling)", "findings/F-0305", "SPEC-TECH-001 (v7.8: 6.4 V-13, 6.6.1, 7.4, 7.6, 12.1.1)", "CALC-006 (v4.2)", "D-0022 (T-M4.5-2)", "SPEC-TECH-001 (v7.6: 5.5, 5.6, 7.6, 7.7, 9.2, 12)", "SPEC-COMP-M4.4-STAMP (v1.1)", "SPEC-COMP-M4.2-VERIF (v1.1)", "findings/F-0255 (with the Team Lead's D-0016 ruling)", "log/decisions.md (rows 3, 14, 16)"]
 visible_to: [team-lead, architect, engineer, test-engineer, qa-reviewer, writer, release-manager]
 ---
 
 # Component note: the hot worth step, `2.0.0-dev.1` (T-M4.5-2)
 
 ## 0. Change note
+
+**v1.2 (dispatch D-0024, 2026-12-02).** I recorded the Team Lead's B-2.3 check in 7.1, and change (c) of 7.1 now takes the fast V-13 set as a list recorded per model version (SPEC-TECH-001 v7.9 6.6.1). No data change, number, commit design or done-when item changes.
+
+| Section | Change | Basis |
+|---|---|---|
+| 7.1 | B-2.3 holds: the Team Lead found no change to the four pre-hardening test files from `2de313f9` to `94cc5e7`. Change (c) reads the fast V-13 set from the list CALC-006 records, instead of picking it at run time | F-0298 (the Team Lead's D-0024 check); F-0306 item 3, the Team Lead's D-0024 ruling |
+| 11 | Glossary entry "fast V-13 set" follows | F-0306 |
 
 **v1.1 (dispatch D-0023, 2026-12-02).** I wrote in the Team Lead's D-0023 rulings on F-0304 and F-0305, and pointed the V-13 part of the done-when to decision #17 option (0), provisionally. No data change, number or design of the step changes.
 
@@ -123,11 +130,13 @@ The step was meant to land with no test or reader change. At B it cannot (F-0304
 |---|---|---|---|
 | (a) | **Reader tolerances.** `n_solve_unconverged` and `search_converged` get an exact tolerance (0), like `cost` and `n_fresh`. Before, the GA-side reader raised `KeyError` on them for every baseline made from 1.0.0 or later | `tests/test_bwr_toy_regression.py` (`TOLERANCES`) | SPEC-TECH-001 v7.8 7.4 |
 | (b) | **CLI tests against the running version's baseline.** The CLI text tests read the baseline chosen by `MODEL_VERSION`, as the lock does. B0's text stays pinned by name only in tests that check B0 itself | `toybwr/tests/test_cli.py` (`test_random_table_equals_b0`, `test_module_entry_point`); `tests/test_bwr_toy_adapter.py` (`test_cli_equivalence`) | SPEC-TECH-001 v7.8 7.6 |
-| (c) | **Fast V-13 set picked on the version under test.** The first loading of each search, plus the top-DR loading of each solve type where it differs (SPEC-COMP-M4.2-VERIF 5), with the DRs of the version under test. On 2.x it also holds the eight 764 maps of SPEC-TECH-001 6.6.1. Their bounds follow decision #17, provisionally option (0) | `toybwr/tests/test_physics.py` | SPEC-TECH-001 v7.8 6.6.1 |
+| (c) | **Fast V-13 set for the version under test.** The first loading of each search, plus the top-DR loading of each solve type where it differs (SPEC-COMP-M4.2-VERIF 5), with the DRs of the version under test. On 2.x it also holds the eight 764 maps of SPEC-TECH-001 6.6.1. Their bounds follow decision #17, provisionally option (0). *(v1.2.)* CALC-006 picks the set once per model version and records it; the test stores the same list beside `V13_MAP_RECORD` and reads it, with no run-time pick (the Team Lead's D-0024 ruling, F-0306 item 3) | `toybwr/tests/test_physics.py` | SPEC-TECH-001 v7.9 6.6.1 |
 
 The test files are named as F-0299 and F-0304 name them. The Test Engineer makes the changes; QA reviews the three; the Test Engineer confirms F-0304 as finder.
 
-Nothing else in a test, reader or generator changes under this exception. In particular, no tolerance other than (a) changes, and no V-13 bound changes except as decision #17 sets it. Within my inputs, none of the three changes touches a test that existed before the hardening (TB and TR pass 33 of 33 at B, F-0299). I did not read SPEC-BEH-001, so the Team Lead confirms this against B-2.3.
+Nothing else in a test, reader or generator changes under this exception. In particular, no tolerance other than (a) changes, and no V-13 bound changes except as decision #17 sets it. Within my inputs, none of the three changes touches a test that existed before the hardening (TB and TR pass 33 of 33 at B, F-0299). *(v1.1: I did not read SPEC-BEH-001, so the Team Lead confirms this against B-2.3.)*
+
+**B-2.3 holds (v1.2; the Team Lead's check, D-0024, recorded from F-0298).** B-2.3 requires the existing tests to stay unchanged and passing. The Team Lead checked that from the B0 commit `2de313f9` to the team-branch head `94cc5e7` there is no change to `tests/test_bwr_toy.py`, `tests/test_reference_ga.py`, `tests/test_ssga.py` or `tests/test_cpga.py`, the four existing test files of SPEC-TECH-001 10.2. So this exception touches only files the hardening added, and B-2.3 holds. The stored fast set of (c) changes `toybwr/tests/test_physics.py` again, which is a hardening file, so it stays inside this exception. A later commit that touched one of the four files would need the check again.
 
 ## 8. What the build must show (done when)
 
@@ -157,4 +166,4 @@ That the hot worth step changes the numbers and nothing else: no code or test pi
 - **Hot worth:** the drop in nodal k-inf that a fully inserted control blade gives in the hot state (`control.rod_worth_hot_dk_inf`; 0.22 from 2.0.0).
 - **Step baseline:** the regression baseline generated from one number-moving step, named by its model version.
 - **Call site:** one place in an evaluation that calls the solver seam.
-- **Fast V-13 set:** the few adversarial loadings that the test suite solves for V-13, picked as the hardest maps of the version under test.
+- **Fast V-13 set:** the few adversarial loadings that the test suite solves for V-13: the hardest maps of a model version, picked once for that version by CALC-006 and stored with the tests. *(v1.2.)*
