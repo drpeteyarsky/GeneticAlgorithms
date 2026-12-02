@@ -1,3 +1,67 @@
 $ python benchmarks/run_cpga.py --seed 0
 cwd /tmp/claude-0/-home-user/4f352537-14f4-51d6-b396-e27e43b22c3a/scratchpad/d0026te/cpgarun
 start 2026-12-02T06:53:01Z
+CPGA, seed 0: population 75, generations 75, cycles 8, pc 0.8, pm 0.2, D_max frozen at 2 pitches
+run time 65.6 s, distinct phenotypes evaluated 2432
+initial population: mean fresh count 33.6 (batch fraction 56.0%)
+
+BEST DESIGN (equilibrium, last cycle)
+  F = 799.7480  (F_raw = -0.2520, F0 = 800.0)
+  terms: f_k = 0.00861  f_pbpr = 0.00000  f_sdm = 0.0000  f_eoc = 0.8246  f_cost = 1.0764
+  PBPR (worst state to target) = 0.9841   SDM = +0.03175 dk   cycle length = 511.2 EFPD   fresh cost = 31.00 M$
+  batch sizes (quarter core, last cycle): fresh 26 (A 12, B 14), once 20, twice 14  -> reload fraction 43.3%
+  decoder: forced 12, off-core 1, poor-match 5 discharges; repairs chain 8, loop 0; adjacency fallbacks 12; mean snap distance 0.000 pitch; face-adjacent once-burned interior pairs 5
+  convergence residual (BOC exposure change, cycle 7 -> 8): max 0.5599 GWd/t, mean 0.0681 GWd/t
+  per cycle EFPD: 728 627 642 558 535 519 514 511   (cycle 1 = reference pattern)
+  per cycle PBPR: 1.262 1.269 1.202 1.181 1.088 1.013 0.995 0.984
+  per cycle fresh count: 24 26 29 26 26 26 26 26
+  GA fitness at selection time: 799.748001   D_max 2.000   re-decoding the written-back genome gives the same map: True
+
+  last-cycle core map (quarter core; f/o/t = fresh/once/twice; fresh shows design, burned shows BOC GWd/t; * = Region 0):
+t35.9  f   A* t42.2  f   A* f   B  o22.3  f   B  o21.2  t39.6 
+f   A* o20.6  f   B* f   A  o20.5  o23.3  f   B  o20.1  f   A 
+o18.7  f   B* o20.9  f   B* f   B  f   B  t40.3  o14.4    .   
+f   B* o23.0  f   A* t33.9  f   A  t35.1  f   B  o15.2    .   
+t39.4  f   B  o24.9  t39.0  o21.1  f   B  o15.7    .      .   
+o19.2  t37.4  o19.3  t40.0  f   B  t32.1  t35.7    .      .   
+f   B  o20.1  f   A  f   A  o18.5  o14.4    .      .      .   
+f   A  o17.0  f   A  t34.4    .      .      .      .      .   
+f   A  t41.4    .      .      .      .      .      .      .   
+
+  shuffle chains (row, col), fresh location first:
+    (0,1) -> (1,1) -> (0,8) -> out  [A]
+    (0,3) -> (4,2) -> (8,1) -> out  [A]
+    (0,4) -> out  [B]
+    (0,6) -> (1,7) -> out  [B]
+    (1,0) -> (1,4) -> (0,2) -> out  [A]
+    (1,2) -> (0,5) -> (5,3) -> out  [B]
+    (1,3) -> out  [A]
+    (1,6) -> out  [B]
+    (1,8) -> out  [A]
+    (2,1) -> (2,2) -> (4,0) -> out  [B]
+    (2,3) -> (3,1) -> (4,3) -> out  [B]
+    (2,4) -> (1,5) -> (2,6) -> out  [B]
+    (2,5) -> (6,1) -> (3,5) -> out  [B]
+    (3,0) -> (5,0) -> (7,3) -> out  [B]
+    (3,2) -> (0,7) -> (5,6) -> out  [A]
+    (3,4) -> (4,4) -> (5,1) -> out  [A]
+    (3,6) -> (2,7) -> out  [B]
+    (4,1) -> (2,0) -> (0,0) -> out  [B]
+    (4,5) -> (4,6) -> out  [B]
+    (5,4) -> (3,7) -> out  [B]
+    (6,0) -> (5,2) -> (3,3) -> out  [B]
+    (6,2) -> (7,1) -> (5,5) -> out  [A]
+    (6,3) -> (6,5) -> out  [A]
+    (7,0) -> (6,4) -> out  [A]
+    (7,2) -> out  [A]
+    (8,0) -> out  [A]
+
+best F by generation (every 5th):
+  225.006 797.599 798.123 798.123 798.123 798.123 798.403 798.403 798.403 798.403 798.403 799.015 799.015 799.015 799.102 799.748
+best design's fresh count by generation (every 5th):
+  34 27 26 26 26 26 27 27 27 27 27 28 28 28 29 26
+hall of fame F: 799.7480 799.6948 799.6814 799.3241 799.2523
+
+exit 0
+end 2026-12-02T06:54:07Z
+wall 66.1 s

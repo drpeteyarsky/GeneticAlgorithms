@@ -3,14 +3,16 @@ id: NOTE-T-M4.9-4
 type: build-note
 author_role: engineer
 milestone: M4.9
-version: 1
+version: 2
 status: in-review
 owner: team
-inputs: [D-0025 (T-M4.9-4; Team Lead's ruling of 2026-12-02 ~05:45Z), SPEC-COMP-M4.9-INTEG (v1), REL-BRANCH-001 (v3), build/prototypes/cpga/ (COMMIT.txt), tests/draft-T-M4.9-3/test_cpga_usage_shim.py (SHA-256 dd43802c…99914fb, named in SPEC-COMP-M4.9-INTEG)]
+inputs: [D-0025 (T-M4.9-4; Team Lead's ruling of 2026-12-02 ~05:45Z), D-0026, F-0327 (Q-1, Q-3, Q-4), SPEC-COMP-M4.9-INTEG (v1), REL-BRANCH-001 (v3), build/prototypes/cpga/ (COMMIT.txt), tests/draft-T-M4.9-3/test_cpga_usage_shim.py (SHA-256 dd43802c…99914fb, named in SPEC-COMP-M4.9-INTEG)]
 visible_to: [team-lead, architect, engineer, test-engineer, qa-reviewer, liaison, release-manager]
 ---
 
 # Build note T-M4.9-4: integration tests through `ssga.bwr_toy`
+
+**Change note (v2, D-0026, 2026-12-02).** For F-0327: corrected the run time in the summary (Q-1); in `test_integration_workers.py`, fixed the run-time docstring (Q-3) and made the I-7 test assert the start method it ran under (Q-4). New SHA-256 for that file. I reran I-7 under both start methods on `c477d3b`, then the whole file (I-6 and I-7) and I-2 so the logs match the final file. See "F-0327 rerun (v2)". No other result changed.
 
 ## Summary
 
@@ -23,14 +25,14 @@ I ran the whole integration set of SPEC-COMP-M4.9-INTEG (S-1 to S-6, I-1 to I-7)
 
 The new integration tests are **not committed** (Team Lead's ruling). They are kept as a workspace export under `build/prototypes/integration/tests/`, in repository layout, to be copied to `tests/` of the team branch and committed after the 2.0.0 tag. I made no change in `/home/user/ga-team` or `/home/user/ga`: no file written, nothing staged, no git command that changes state.
 
-**T-M4.9-4 was done at 06:03 UTC**, before the timing window of T-M4.9-12 and WT-h opened.
+**Run times (corrected in v2, F-0327 Q-1).** The main run of S-1 to S-6 and I-1 to I-7 ended at 06:03 UTC. After the comment fix, the I-6 and I-7 tests and I-2 were rerun from about 06:24 to 06:26 UTC (log times 06:24:56 and 06:26:08 UTC). v1 gave 06:03 UTC for the whole task, which was wrong for those reruns. QA found that the timings are unaffected (F-0327 Q-1). The v2 reruns ran from 06:46 to 06:54 UTC (below).
 
 ## The integration tests (workspace export, to be committed after the tag)
 
 | File (repository path) | SHA-256 | What it holds |
 |---|---|---|
 | `tests/test_cpga_usage_shim.py` | `d2ee75d7f8a753872cf0a18fcc4144ba529258f4e4bf4881324ef073796ebd28` | I-1: the T-M4.9-3 draft shim test, adopted with the two changes of SPEC-COMP-M4.9-INTEG 8.2 (below). 26 tests |
-| `tests/test_integration_workers.py` | `e5757a508bb700df0c547a0dbdf03c36350a9f587dff3400e20ac349fa793a9f` | New. I-6 and I-7 as tests: the repository's scripts run unchanged as command lines in fresh processes, with two pool workers, once with the default start method and once under `spawn`. 4 tests, about 17 s |
+| `tests/test_integration_workers.py` | `60d52a02f11332f89c5acb47a487a77a1a8aeb3c2ec978c05929e0f9022ae10b` (v1: `e5757a50…793a9f`) | New. I-6 and I-7 as tests: the repository's scripts run unchanged as command lines in fresh processes, with two pool workers, once with the default start method and once under `spawn`. The I-7 test asserts the start method it ran under. 4 tests, about 17 s on an idle machine (about 35 s in the v2 rerun, on a loaded machine) |
 
 Both files go under `tests/` (GA side). Neither may go under `toybwr/tests/`, because both import `ssga` (SPEC-TECH-001 9.8).
 
@@ -64,14 +66,14 @@ All commands ran from the run folder root. Logs are in `build/prototypes/integra
 | Item | Command | Result | Pass rule met |
 |---|---|---|---|
 | I-1 | `python -m pytest -q -p no:cacheprovider tests/test_cpga_usage_shim.py` (the 8.2 version) | 26 passed (0.5 s) | yes |
-| I-2 | `python -m pytest -q -p no:cacheprovider -rs tests` (with both new files in place) | 228 passed, 1 skipped (71 s) | yes. The skip: `tests/test_bwr_toy_adapter.py:691`, "at 2.x the tag is the version's own baseline", a version-gated 1.x-only check; it waits for no item |
+| I-2 | `python -m pytest -q -p no:cacheprovider -rs tests` (with both new files in place) | 228 passed, 1 skipped (71 s; v2 rerun with the final file: 228 passed, 1 skipped, 153 s on a loaded machine) | yes. The skip: `tests/test_bwr_toy_adapter.py:691`, "at 2.x the tag is the version's own baseline", a version-gated 1.x-only check; it waits for no item |
 | I-3 | `python -m pytest -q -p no:cacheprovider tests/test_cpga.py tests/test_reference_ga.py` | 30 passed (9 s) | yes |
 | I-4 (a) | `python benchmarks/run_cpga.py --seed 0 --pop 10 --gen 3 --out <scratch>` | exit 0, 1.5 s, result files written | yes |
 | I-4 (b) | `python benchmarks/run_cpga.py --seed 0 --out <scratch>` | exit 0, 56.7 s | yes |
 | I-4 (c) | `python benchmarks/run_cpga.py --seeds 0 1 2 3 4 --workers 2 --out <scratch>` | exit 0, 187.6 s (the script reports 187.3 s on 2 workers) | yes |
 | I-5 | `python benchmarks/run_cpga.py --seed 0 --out <scratch>` in the CPGA export alone (v0) | exit 0, 68.3 s. Of the 3282 values in the recorded `results/cpga/run_seed0.json`, 3281 are equal in the rerun. The one that differs is `time_s`, the run's wall time (62.5 s recorded, 67.8 s rerun), which is not a model output. Key only in the rerun: `best_dmax` in each `history` entry | yes (wall time aside, as in T-M4.9-3) |
 | I-6 | `test_integration_workers.py::test_i6_benchmark_harness_pool_workers[default]` and `[spawn]`, and the same commands once by hand: `PYTHON_CPU_COUNT=2 python benchmarks/run_bwr_benchmark.py run --seeds 2 --pop 10 --gens 5 --problems BWR-cost BWR-margin T1 --out <scratch>/raw.json.gz`, then `... analyze --raw <scratch>/raw.json.gz --out <scratch>/res` | both tests passed (about 8 s each). By hand: 60 runs; every BWR row has `model_version` = `bwr-toy-2.0.0+data.4b40e548443b` = `ssga.bwr_toy.model().version`; T1 rows have none; top-level `model_versions` names the two BWR problems; `analyze` exit 0; `model_versions.json` gives 20 runs each for the BWR problems and "not recorded" for T1; `results.md` has `Model version: bwr-toy-2.0.0+data.4b40e548443b (20 runs)` under both BWR headings and no such line under T1 | yes |
-| I-7 | `test_integration_workers.py::test_i7_reference_ga_two_workers[default]` and `[spawn]`, and by hand: `python benchmarks/run_reference_ga.py --seeds 0 1 --workers 2 --pop 4 --gen 2 --cycles 2 --out <scratch>` | both tests passed. By hand: exit 0, "on 2 workers"; `run_seed0.json`, `run_seed1.json` and both rows of `multiseed_summary.json` carry `model_version` = `bwr-toy-2.0.0+data.4b40e548443b`; `run_seed0.txt`, `run_seed1.txt`, `multiseed_summary.txt` and standard output end with `model: bwr-toy-2.0.0+data.4b40e548443b` | yes |
+| I-7 | `test_integration_workers.py::test_i7_reference_ga_two_workers[default]` and `[spawn]`, and by hand: `python benchmarks/run_reference_ga.py --seeds 0 1 --workers 2 --pop 4 --gen 2 --cycles 2 --out <scratch>` | both tests passed (v2 rerun with the start-method assertion: both passed, `fork` and `spawn`; see below). By hand: exit 0, "on 2 workers"; `run_seed0.json`, `run_seed1.json` and both rows of `multiseed_summary.json` carry `model_version` = `bwr-toy-2.0.0+data.4b40e548443b`; `run_seed0.txt`, `run_seed1.txt`, `multiseed_summary.txt` and standard output end with `model: bwr-toy-2.0.0+data.4b40e548443b` | yes |
 
 **I-6 settings.** SPEC-COMP-M4.9-INTEG asks for "the smallest settings RB accepts". `run` exits 0 with population 6 and 1 or 3 generations, but `analyze` then fails: its figure 2 sets a log scale, and every plotted BWR median is `inf` because no run found a feasible loading (`ValueError: Data cannot be log-scaled because all values are <= 0`). The same happens at main before hardening, so it is old behaviour; I raised it as F-0323. Population 10 with 5 generations is the smallest I tried with which both exit 0, so the test uses it.
 
@@ -101,12 +103,47 @@ None of the CPGA's result files carries a model identifier (as F-0317 records).
 |---|---|
 | `build/prototypes/integration/tests/test_cpga_usage_shim.py` | I-1 test, 8.2 version (to commit after the tag) |
 | `build/prototypes/integration/tests/test_integration_workers.py` | I-6 and I-7 tests (to commit after the tag) |
-| `build/prototypes/integration/logs/I-1.log`, `I-2.log`, `I-3.log`, `I-4a.log`, `I-4b.log`, `I-4c.log`, `I-5.log` | standard output of each command, with its exit code and wall time |
+| `build/prototypes/integration/logs/I-1.log`, `I-3.log`, `I-4a.log`, `I-4b.log`, `I-4c.log`, `I-5.log` | standard output of each command, with its exit code and wall time |
 | `build/prototypes/integration/logs/I-4-I-5-summary.log` | the I-5 comparison and the I-4 best-design numbers |
 | `build/prototypes/integration/logs/I-6-direct.log`, `I-7-direct.log` | the I-6 and I-7 commands run by hand |
-| `build/prototypes/integration/logs/I-6-I-7-pytest.log` | the passing run of `test_integration_workers.py` (final file) |
+| `build/prototypes/integration/logs/I-6-I-7-pytest.log` | the passing run of `test_integration_workers.py` (final v2 file) |
+| `build/prototypes/integration/logs/I-7-rerun.log` | v2: the I-7 tests under both start methods, verbose, with the start-method control |
+| `build/prototypes/integration/logs/I-2.log` | v2: I-2 with the final v2 file |
+| `build/prototypes/integration/logs/I-2.before-F-0327.log`, `I-6-I-7-pytest.before-F-0327.log` | the v1 logs of the same two runs (06:24 to 06:26 UTC), with the v1 file |
 | `build/prototypes/integration/logs/I-2.before-comment-fix.log`, `I-6-I-7-pytest.before-comment-fix.log` | the same two runs before I changed one comment line of `test_integration_workers.py` to cite F-0323; same counts (228 passed, 1 skipped; 4 passed). I reran both so the logs match the final file |
 | `build/prototypes/integration/logs/I-6-I-7-pytest.first-attempt.log` | the first run of that file, with an earlier version of the test. Two test faults showed: (1) I-6 at population 6 and 1 generation failed in `analyze` (the log-scale error above); (2) under `spawn` the workers could not read the wrapper's command-line arguments, so the pool kept restarting them, and I stopped the run. The test now uses population 10 with 5 generations, and the wrapper takes the root and script from the environment. Kept as the record; it is not a product result |
+
+## F-0327 rerun (v2)
+
+**What changed in `tests/test_integration_workers.py`.**
+
+- Q-3: the module docstring said the tests take "about a minute". It now says the four tests take about 17 s together on an otherwise idle machine with four logical processors, and longer when other work shares the processors.
+- Q-4: `test_i7_reference_ga_two_workers` now asserts that the wrapper's output contains `wrapper: start method <m>,`. For `spawn`, `<m>` is `spawn`. For the default, `<m>` is the platform's default, read as the first entry of `multiprocessing.get_all_start_methods()` (`fork` here). `run_reference_ga.py` at `c477d3b` builds its pool with `multiprocessing.Pool()`, which uses that global start method, so the line names the method the two workers ran under. A new helper, `_expected_start_method`, holds the rule. The I-7 docstring in the module header says so.
+- No other change. `test_cpga_usage_shim.py` is unchanged (SHA-256 as above).
+
+**Run folder.** Built again by S-1 to S-6 in a scratch folder:
+
+| Rule | Result |
+|---|---|
+| S-1 | `git -C /home/user/ga-team archive c477d3b769c110826707e58f1c3e891a25f1bb75 \| tar -x` |
+| S-2 | `git ls-remote origin` at 06:45:53 UTC: both refs `8f657667efee7e564e8d437bc19a70f54c65aa90`; export from `/home/user/ga` |
+| S-3 | the six overlay files copied; each was byte-identical to the team export's copy |
+| S-4 | not repeated (same pair as v1) |
+| S-5 | `MODEL_VERSION == "2.0.0"`: True; `ToyBWR is toybwr.ToyBWR`: True; `ToyBWR().version` = `model().version` = `bwr-toy-2.0.0+data.4b40e548443b`, no `.local` |
+| S-6 | no `BWR_*` variable; Python 3.13.18, numpy 2.5.3, scipy 1.18.1, `Linux-6.18.44-fc-v1098-x86_64-with-glibc2.39`, 4 logical processors |
+
+Both test files (the v2 `test_integration_workers.py` and the unchanged `test_cpga_usage_shim.py`) were copied into `tests/` of the run folder.
+
+**Results (06:50 to 06:54 UTC).** The load average was 6.2 to 7.2 on four processors during these runs, so the wall times are longer than in v1.
+
+| Run | Command | Result |
+|---|---|---|
+| I-7, both start methods | `python -m pytest -v -p no:cacheprovider tests/test_integration_workers.py -k i7 --durations=0` | `[default]` passed, `[spawn]` passed (3.6 s) |
+| I-7 control | each method run once through the test's own `_run` | default: first line `wrapper: start method fork, process cpu count 2`; spawn: `wrapper: start method spawn, process cpu count 2`. In each run the expected line is present and the other method's line is absent, so the new assertion fails if the method is wrong |
+| I-6 and I-7 | `python -m pytest -q -p no:cacheprovider tests/test_integration_workers.py --durations=0` | 4 passed (35.5 s) |
+| I-2 | `python -m pytest -q -p no:cacheprovider -rs tests` | 228 passed, 1 skipped (153 s); the same skip as v1 |
+
+Earlier in the same session (06:46 to 06:50 UTC) I ran the same commands on an intermediate version of the file, which differed only in the docstring's timing sentence. The results were the same (I-7 2 passed; 4 passed; 228 passed, 1 skipped). Those logs are not kept.
 
 ## Proposed glossary entry
 
