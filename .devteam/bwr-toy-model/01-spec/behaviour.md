@@ -3,16 +3,36 @@ id: SPEC-BEH-001
 type: spec-behaviour
 author_role: architect
 milestone: M5
-version: 5.2
+version: 5.3
 status: in-review
 owner: customer
-inputs: ["D-0028 (the Team Lead's assignment to the Architect, item 2: the F-0337 ruling, option (A))", "findings/F-0337 (with the Team Lead's D-0028 ruling)", "SPEC-BEH-001 (v5.1)", "D-0027 (the Team Lead's assignment to the Architect, item 2: the F-0334 ruling)", findings/F-0334, "CALC-012 (v4, Part C: the final version 2.0.0)", "docs/bwr-toy/manual/bwr-toy-manual.md (section 12.2, Table 12-2)", "D-0018 (the Team Lead's assignment to the Architect, item 3: the F-0271 ruling)", findings/F-0271, "docs/fragments/M4.8-batch-dependence.md (v2)", "D-0017 (the Team Lead's assignment to the Architect, items 3 and 4: the F-0259 ruling and the F-0262 item 1 check)", findings/F-0259, findings/F-0262, "CALC-005 (v2, Part B)", QA-RERUN-CALC-005, "log/decisions.md (rows 3 and 16)", "D-0016 (the Team Lead's assignment to the Architect, item 6)", "log/decisions.md (rows 13 and 16)", "findings/F-0144 (option 1 text)", "log/decisions.md (rows 14 and 15)", "SPEC-BEH-001 (v4)", "SPEC-TECH-001 (v6.3, v7)", F-0240, "CALC-007 (v5 Conclusions)", "D-0014 (Team Lead's assignment, item 7)", BRIEF-001 (v5), UC-001, SPEC-BEH-001 (v3), SPEC-TECH-001 (v3), PLAN-MS-001 (v3), RCR-001, EXT-CPGA-001, CALC-001 (v2), CALC-002 (v2), F-0020, F-0021, F-0022, F-0023, F-0080, F-0125, F-0126, F-0127, F-0128, F-0132, "decision #12", "decision #13", D-0008]
+inputs: ["D-0031 (the Team Lead's assignment to the Architect: decision #17 final text; clear the PENDING (decision #17) marks of B-8.0, B-10.4 and 1.2; quote decision #17 as the log records it)", "log/decisions.md (row 17, decision #17)", "findings/F-0337", "SPEC-TECH-001 (v7.15: 6.6.1, 12, 12.1.2)", "SPEC-BEH-001 (v5.2)", "D-0028 (the Team Lead's assignment to the Architect, item 2: the F-0337 ruling, option (A))", "findings/F-0337 (with the Team Lead's D-0028 ruling)", "SPEC-BEH-001 (v5.1)", "D-0027 (the Team Lead's assignment to the Architect, item 2: the F-0334 ruling)", findings/F-0334, "CALC-012 (v4, Part C: the final version 2.0.0)", "docs/bwr-toy/manual/bwr-toy-manual.md (section 12.2, Table 12-2)", "D-0018 (the Team Lead's assignment to the Architect, item 3: the F-0271 ruling)", findings/F-0271, "docs/fragments/M4.8-batch-dependence.md (v2)", "D-0017 (the Team Lead's assignment to the Architect, items 3 and 4: the F-0259 ruling and the F-0262 item 1 check)", findings/F-0259, findings/F-0262, "CALC-005 (v2, Part B)", QA-RERUN-CALC-005, "log/decisions.md (rows 3 and 16)", "D-0016 (the Team Lead's assignment to the Architect, item 6)", "log/decisions.md (rows 13 and 16)", "findings/F-0144 (option 1 text)", "log/decisions.md (rows 14 and 15)", "SPEC-BEH-001 (v4)", "SPEC-TECH-001 (v6.3, v7)", F-0240, "CALC-007 (v5 Conclusions)", "D-0014 (Team Lead's assignment, item 7)", BRIEF-001 (v5), UC-001, SPEC-BEH-001 (v3), SPEC-TECH-001 (v3), PLAN-MS-001 (v3), RCR-001, EXT-CPGA-001, CALC-001 (v2), CALC-002 (v2), F-0020, F-0021, F-0022, F-0023, F-0080, F-0125, F-0126, F-0127, F-0128, F-0132, "decision #12", "decision #13", D-0008]
 visible_to: [team-lead, liaison, architect, planner, engineer, test-engineer, qa-reviewer, writer, researcher, beta-tester, release-manager]
 ---
 
 # Behaviour specification: toy BWR core model, hardened for GA comparisons
 
 ## 0. Change notes
+
+### 0.00000000 Version 5.3 (dispatch D-0031, milestone M5, 2026-12-02)
+
+This version records decision #17 and removes the three "PENDING (decision #17)" marks of v5.2. It changes the stated exception to the flux check, as Pete decided. It changes no other requirement.
+
+- **Decision #17** (row 17 of `log/decisions.md`). Row 17 holds the question, Pete's answer and the change in one cell. Verbatim: "How should the flux check treat the 764 core's slow maps at hot worth 0.22? Pete chose option (0) "Accept measured, document it" (decision card, 12:32Z): the eight 764 maps (sets 330-335, 339, 340) are held to their measured per-map bounds (V13_MAP_RECORD, worst warm 2.2234e-4, flat 1.4665e-4); every other map stays at 1e-4; the manual and guide state the measured numbers. Provisional option (0) text becomes final. Check-in summary: no objection raised by Pete after two nudges; treated as no objection (Liaison note), tag is local and movable."
+
+| Change | Items | Basis |
+|---|---|---|
+| The exception to the flux check is now stated as measured on the final version 2.0.0: eight strongly uneven, deeply rodded loadings of the 764-assembly core, with flux differences up to 2.2234 × 10⁻⁴ against the limit of 1 × 10⁻⁴; k-eff within the limit; each of the eight held to its own measured difference; every other loading at 1 × 10⁻⁴; the manual and the user guide state the measured numbers. The earlier figure (one loading, 1.008 × 10⁻⁴ from a flat start and up to 1.0296 × 10⁻⁴ warm started) is kept as the figure for the versions before the hot worth change. The PENDING mark goes | B-8.0 (fifth bullet) | #17 (row 17); #14 (row 14) |
+| "which has one exception (B-8.0)" becomes "which has a documented exception on eight loadings of the 764-assembly core (B-8.0)". The PENDING mark goes. The rule for a new method is unchanged | B-10.4 (second paragraph) | #17 (row 17); #14 |
+| No item is pending; the PENDING bullet of v5.2 goes | 1.2 | #17 (row 17) |
+| Decision #17 is added to the decisions table, and its heading names M4 | 16 | #17 (row 17) |
+| Traceability row for decision #17 | 15 | #17 (row 17) |
+
+**Not changed.**
+- Decision #14's requirement: a new solve method passes the flux check outright, on every loading, with no exception.
+- B-8.3 keeps its example (decision #14).
+- The numbers in B-8.0 come from SPEC-TECH-001 v7.15 6.6.1 (CALC-006 v4.3), which gives the same values the decision row quotes. The row's "flat 1.4665e-4" is the flat-start value of the worst loading (set 330). The largest flat-start value of the eight is 1.9026 × 10⁻⁴ (set 333). B-8.0 states only the largest difference.
+- F-0337 is closed with this version.
 
 ### 0.0000000 Version 5.2 (dispatch D-0028, milestone M5, 2026-12-02)
 
@@ -185,7 +205,7 @@ This layer says what a GA developer, or Pete, can do with the hardened toy BWR m
 - "The model" is the toy BWR core model: the Python package `toybwr` (a folder `toybwr/` in this repository; F-0125 A, decision #13), its three data files and its manual. GA code reaches the same model through `ssga.bwr_toy` (section 17).
 - "An optimizer" is any program that searches for good loadings with the model: a GA, simulated annealing or another method (decision #12 (3)).
 - "The GA code" is the package `ssga`: the reference GA, the CPGA, the SSGA, the test problems and the benchmark harness.
-- **PENDING (decision #17).** Two items carry a "PENDING (decision #17)" mark (v5.2): B-8.0 (fifth bullet) and B-10.4 (second paragraph). Their wording on the flux-check exception waits for Pete's decision #17, which is still open, and will be rewritten to match it. No other item in version 4, or in version 5, is pending. Every decision this layer depends on is recorded in section 16, with the questions still open; decision #17 will be added there when Pete decides it.
+- No item in this layer is pending. Every decision this layer depends on, decision #17 included, is recorded in section 16, with the questions still open. *(v5.2 marked B-8.0 and B-10.4 "PENDING (decision #17)"; decision #17 is recorded, and v5.3 removes the marks.)*
 - The technical layer (SPEC-TECH-001) says how each item is met. The traceability table in section 15 links each item to the brief and to that layer.
 
 ### 1.3 Terms
@@ -309,7 +329,7 @@ This layer says what a GA developer, or Pete, can do with the hardened toy BWR m
   - mesh refinement: k-eff converges to the analytic value at second order as each assembly is split into finer nodes;
   - the coarse-mesh error at one node per assembly, for a uniform core and for a two-zone core;
   - that the mirror (symmetry) and albedo boundaries behave as stated;
-  - that k-eff and flux converge, and that the accelerated solve gives the same answer as the plain one, including for unusual, strongly uneven loadings; this holds for the solve method in use in each model version. **PENDING (decision #17).** Today's method has one known exception. On one strongly uneven loading of the 764-assembly core, with control rods in, its flux differs from the fully converged flux by 1.008 × 10⁻⁴, against the check's limit of 1 × 10⁻⁴. Its k-eff is within the limit. Today's numbers are kept, the exception is documented, and the manual states it in plain words. A new solve method has no such exception (B-10.4) (decision #14). Until Pete decides #17, the count and the number in this bullet are provisional: the manual's section 12.1 gives a different measurement on version 2.0.0;
+  - that k-eff and flux converge, and that the accelerated solve gives the same answer as the plain one, including for unusual, strongly uneven loadings; this holds for the solve method in use in each model version. Today's method has a documented exception, which Pete accepted (decisions #14 and #17). In the final version 2.0.0, on eight strongly uneven, deeply rodded loadings of the 764-assembly core, its flux differs from the fully converged flux by more than the check's limit of 1 × 10⁻⁴, by up to 2.2234 × 10⁻⁴ (about 2.2 times the limit). Its k-eff is within the limit on every loading. Each of these eight loadings is held to its own measured flux difference, and every other loading meets 1 × 10⁻⁴. Today's numbers are kept, the exception is documented, and the manual and the user guide state the measured numbers in plain words. (Before the hot worth change of B-7.5, the exception was one of these loadings, at up to 1.0296 × 10⁻⁴.) A new solve method has no such exception (B-10.4) (decision #14);
   - that evaluating a population at once gives the same answer as evaluating each loading alone, within the limits of B-8.2. The final version has one documented exception, the batch effect that B-1.9 states: on the 560-assembly core its relative powers and peak relative power (`rpf_states`, `rpf_max`); on the 764-assembly core its power-shape outputs (`rpf_states`, `rpf_max`, `pbpr`, `violations`, `cv`) and its exposures (`E_states`, `E_target`) (decision #16).
 - **B-8.1** The manual reports the coarse-mesh error at one node per assembly in plain numbers, so a reader knows how close the solve is to an exact diffusion solution.
 
@@ -357,7 +377,7 @@ This layer says what a GA developer, or Pete, can do with the hardened toy BWR m
 - **B-10.3** How the speed-up is reported: as the median of the paired ratios of old time over new time, with its spread, for the headline case first, then as a table for every core and population size. The report also gives the time per eigenvalue solve, the number of iterations, and any one-time setup cost the new method adds when a model is built. It says openly that a method that changes outputs beyond the B-8.2 limits is unlikely to reach 1.3x on the 240-assembly core (decision #13).
 - **B-10.4** Acceptable accuracy (decision #9), in plain words: compared with the current solve method, a faster method may change k-eff by up to about 20 pcm and each bundle's power by up to about 0.5% of its value, on every regression loading and on a set of deliberately difficult loadings, at every depletion state. Accuracy is judged on k-eff and bundle power only (decision #8). A method that changes numbers by more than the B-8.2 limits but stays within this allowance gets its own model version (B-8.5). A method that computes in single precision is treated as changing numbers beyond the B-8.2 limits (bar 2 of B-10.1) unless the checks show that it stays within them (decision #13). A method that changes numbers by more than this allowance (for example a nodal method, a CMFD-accelerated nodal method or a finer mesh, which move k-eff by hundreds of pcm) is not adopted under AC-9 unless Pete makes a new decision.
 
-  A new solve method must also pass the flux check outright (decision #14). On every loading of the stored set of difficult loadings, and in every solve, its answer must match a fully converged answer within the check's limits: k-eff within 1 × 10⁻⁶ and flux within 1 × 10⁻⁴. No solve may stop at its iteration limit, and there is no exception. Being no worse than today's method, which has one exception (B-8.0) **PENDING (decision #17)**, is not enough. Per-loading convergence is not a new solve method. It is judged by its own rule (B-1.9 item 3; decision #15). It is not in the final version (decision #16).
+  A new solve method must also pass the flux check outright (decision #14). On every loading of the stored set of difficult loadings, and in every solve, its answer must match a fully converged answer within the check's limits: k-eff within 1 × 10⁻⁶ and flux within 1 × 10⁻⁴. No solve may stop at its iteration limit, and there is no exception. Being no worse than today's method, which has a documented exception on eight loadings of the 764-assembly core (B-8.0; decision #17), is not enough. Per-loading convergence is not a new solve method. It is judged by its own rule (B-1.9 item 3; decision #15). It is not in the final version (decision #16).
 - **B-10.5** Whatever method is adopted converges on every seeded and difficult loading within its iteration limit, and keeps every existing test passing (B-2.3).
 - **B-10.6** Evaluating the same loadings twice in the same batch on the same machine still gives identical numbers (B-1.8).
 - **B-10.7** No new method may make a loading's results depend on the other loadings in its batch more than today (F-0021). A method may adapt to each loading on its own. The batch-dependence measurement of B-1.9 is repeated for every candidate method and for every solve-method change that comes in.
@@ -410,8 +430,9 @@ This layer says what a GA developer, or Pete, can do with the hardened toy BWR m
 | Decision #14 a new solve method passes the flux check outright; today's exception documented | B-8.0, B-8.3, B-10.4 | SPEC-TECH-001 v7: 2.4, 6.4 V-13, 6.6, 11.3 (d), 11.4, 12 |
 | Decision #15 per-loading convergence judged by its own rule | B-1.9 item 3, B-10.4 | SPEC-TECH-001 v7: 2.4, 2.5, 11.7, 12 |
 | Decision #16 build without per-loading convergence; batch effect documented (option C) | B-0.1, B-1.9, B-8.0, B-8.4, B-8.6, B-10.4 | SPEC-TECH-001 v7.2: 2.5, 5.6, 6.9, 12 |
+| Decision #17 the exception on eight 764 loadings accepted at their measured flux differences; documented | B-8.0, B-10.4 | SPEC-TECH-001 v7.15: 6.4 V-13, 6.6, 6.6.1, 12, 12.1.2 |
 
-## 16. Decisions made at the M2 gate (decision #13), before it, and at M3 (decisions #14 to #16)
+## 16. Decisions made at the M2 gate (decision #13), before it, at M3 (decisions #14 to #16) and at M4 (decision #17)
 
 Every decision that the items above depend on is made. The questions still open with Pete are listed at the end of this section; none of them changes an item until he answers.
 
@@ -431,6 +452,7 @@ Every decision that the items above depend on is made. The questions still open 
 | #14 | What a faster solve method must show on the difficult loadings where today's method misses the flux check (F-0142, F-0143) | "Must pass the flux check outright": today's numbers kept and the miss documented; a new solve method must pass the flux check on every difficult loading, with no exception | B-8.0, B-8.3, B-10.4 |
 | #15 | Whether that rule also applies to per-loading convergence (F-0240) | "No, use its own rule": per-loading convergence is judged by the rule of B-1.9 item 3 (decision #13) | B-1.9, B-10.4 |
 | #16 | Whether to authorise the full build as proposed, with per-loading convergence (M3 gate; answers Decision 2, F-0144) | "Proceed without per-loading conv.": the build goes ahead without per-loading convergence, and the manual documents the batch effect on power shapes (F-0144 option C wording) | B-0.1, B-1.9, B-8.0, B-8.4, B-8.6, B-10.4 |
+| #17 | How the flux check treats the 764-assembly core's slow loadings at the hot worth of B-7.5 (F-0299, F-0300; F-0287) | Option (0) "Accept measured, document it": the eight 764 loadings are held to their measured flux differences, every other loading stays at 1 × 10⁻⁴, and the manual and the user guide state the measured numbers (row 17, quoted in change note 0.00000000) | B-8.0, B-10.4 |
 
 Questions open with Pete. None changes an item above until he answers:
 - **F-0135** Whether a faster solve method must also show no clear slowdown when loadings are scored one at a time (a batch of one), as an annealing-type optimizer would score them. Today the bars of B-10.1 look at the headline case and the larger cores only; B-12.11 only reports the one-at-a-time speed. Recommended: add the no-clear-slowdown test at one loading (option B of the finding).
