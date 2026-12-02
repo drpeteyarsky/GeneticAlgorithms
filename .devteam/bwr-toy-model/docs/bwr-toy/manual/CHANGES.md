@@ -2,6 +2,23 @@
 
 This file records the revisions of `bwr-toy-manual.md` in this folder. It is not part of the manual and is not built into the PDF.
 
+## Decision #17 wording (D-0031)
+
+- **Base:** the D-0029 revision below.
+- **Author:** Technical Writer.
+- **Inputs:** `log/decisions.md` row 17 (option (0), "Accept measured, document it"); SPEC-COMP-M4.12-FINAL v1.4 (the provisional option (0) text).
+- **Status:** the #17 text is final. `bwr-toy-manual.pdf` is not rebuilt. The Architect's wording was not among my inputs. I check against it when it arrives.
+
+| File and where | Change | Item |
+|---|---|---|
+| Manual 12.1 | The PENDING (decision #17) paragraph at the head of the section is removed. A new statement follows the decision #14 sentence: the developers accepted the measured values of the eight maps and documented them (decision #17), so the check holds each of the eight maps to its own measured values in Table 12-1, and every other map on every core to 1 × 10⁻⁴. | #17 |
+| Manual Table 12-1 caption | The PENDING mark becomes "The check holds each of these maps to its own measured values (decision #17)." | #17 |
+| Guide 15.1 | The PENDING mark becomes the same statement, written for the guide. | #17 |
+| Guide, draft-notes box | The box is removed, as it asked to be once the PENDING marks were cleared. Its v1 to v6 items are recorded in the D-0022 to D-0029 sections of this file. | #17 |
+| Guide frontmatter | Guide v7. | - |
+
+**Still marked:** PENDING (figure, T-M4.8-7) on manual Figures 2 and 3. Redrawing them is not a wording change. See F-0357, which also lists the marks in `docs/fragments/`.
+
 ## Docs fixes of D-0029 (findings F-0345 and F-0343; glossary "Reproducibility limit")
 
 - **Base:** the D-0028 revision below.

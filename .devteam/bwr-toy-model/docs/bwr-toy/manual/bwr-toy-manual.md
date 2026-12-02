@@ -854,8 +854,6 @@ The model is a toy, and its numbers are not plant numbers (Section 6).  This sec
 
 ## 12.1 Flux Error on Slow-Converging Loading Patterns
 
-**PENDING (decision #17):** how the flux figures below are judged against the check, and so the final wording of this section, waits for decision #17.
-
 The model finds k-eff and the flux with power iteration and Chebyshev acceleration (Section 4.4).  Chebyshev acceleration needs an upper bound $\beta$ on the dominance ratio, a number between 0 and 1 that measures how quickly the flux iteration settles; the closer it is to 1, the more iterations a solve needs.  The model uses one fixed bound for each core, hot and cold.
 
 Some loading patterns, mostly with control rods in, have a dominance ratio above that bound, on all three cores.  The developers searched for such loading patterns and keep the hardest they found as a stored set of 370 difficult loading patterns per core.  In version 2.0.0 the largest dominance ratios found are 0.979 to 0.988 on the 240-assembly core and up to 0.9996 on the 764-assembly core.  On these loading patterns the solve converges more slowly than the bound assumes:
@@ -865,7 +863,7 @@ Some loading patterns, mostly with control rods in, have a dominance ratio above
 - **On the 764-assembly core, the flux of eight maps is not converged as tightly as the check requires.**  Each is the hot rodded map at the beginning of the cycle of one of the most deeply rodded loading patterns that the search found.  Table 12-1 gives each map's flux error for a solve warm started from the flux of the previous solve, as an evaluation runs it, and for a solve from a flat start.  The worst is 2.2234 × 10⁻⁴, warm started, about 2.2 times the limit.  Every other map and solve of the 764-assembly core meets 1 × 10⁻⁴ (largest 9.39 × 10⁻⁵ from a flat start and 9.47 × 10⁻⁵ warm started).
 - The error grows with how far the dominance ratio is above the bound, so a loading pattern that an optimizer reaches by chance could be somewhat worse.
 
-Table: **Table 12-1.**  The eight maps of the 764-assembly core whose flux error exceeds 1 × 10⁻⁴ in version 2.0.0 (hot, rods in, beginning of cycle).  **PENDING (decision #17):** how these values are judged.
+Table: **Table 12-1.**  The eight maps of the 764-assembly core whose flux error exceeds 1 × 10⁻⁴ in version 2.0.0 (hot, rods in, beginning of cycle).  The check holds each of these maps to its own measured values (decision #17).
 
 | Loading pattern of the stored set | Dominance ratio (flat-started map) | Flux error, flat start | Largest flux error, warm started (dominance ratio of that solve) |
 |---|---|---|---|
@@ -880,7 +878,7 @@ Table: **Table 12-1.**  The eight maps of the 764-assembly core whose flux error
 
 On all eight maps the warm-started solve has the larger error.  On two of them (331 and 339) the flat-started solve meets the limit and only warm-started solves exceed it.
 
-The model keeps these numbers, because the developers decided to document the error rather than change the solve (decision #14).  The stored set of difficult loading patterns checks it on every change, and a new solve method is adopted only if it passes this check outright, with no exception (Appendix G).
+The model keeps these numbers, because the developers decided to document the error rather than change the solve (decision #14).  The developers also accepted the measured values of the eight maps and documented them (decision #17).  The check therefore holds each of the eight maps to its own measured values in Table 12-1, and every other map, on every core, to 1 × 10⁻⁴.  The stored set of difficult loading patterns checks it on every change, and a new solve method is adopted only if it passes this check outright, with no exception (Appendix G).
 
 For comparing loading patterns and optimizers on this model, the error needs no action: every loading pattern is scored by the same solve, and the same loading pattern always gets the same numbers.  However, the bundle powers of a slow-converging loading pattern should not be read as closer than about 2 × 10⁻⁴ to the fully converged solution of the model's own equation.
 
