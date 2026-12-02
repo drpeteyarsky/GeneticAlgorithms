@@ -1,0 +1,3 @@
+# Liaison notes D-0028
+- ~08:45Z TL D-0028 (M5 rework cycle 2). Rulings: Q-5 -> SPEC-TECH v7.13 (9f31095, off-timed-path clause) + CALC-004 v3.1 reason; F-0335 option 1 after tag (test code only; also skip reasons user-facing, '_2.0.0' not 'B0'); F-0337 (A) SPEC-BEH v5.2 PENDING marks; F-0338 approved; F-0339 glossary v3 ships; F-0340 hashes; F-0341 docs friction; Researcher confirms G.2/E.4 citations. After-tag commit order: tag c477d3b, F-0335, integration tests, F-0323, docs. Nudge Pete again ~10:00Z if silent (team idle).
+- Launched Architect (F-0342), Engineer (F-0343), TE (F-0344; item 2 after Engineer), Writer (F-0345; item 2 after Engineer's texts), Researcher (F-0346). QA (F-0347) and Beta (F-0348) later.
