@@ -24,19 +24,19 @@ visible_to: [team-lead, liaison, architect, planner, engineer, test-engineer, qa
 
 # Toy BWR core model: user guide
 
-This guide shows you how to use the toy BWR core model, the Python package `toybwr`: how to build a model, score loadings, read every result with its unit, record the version, handle errors and check that the model is healthy. Every step has code that runs as written.
+The purpose of this guide is to show you how to use the toy BWR core model, the Python package `toybwr`: how to build a model, score loadings, read every result with its unit, record the version, handle errors and check that the model is healthy.  Every step has code that runs as written.
 
-The guide is for anyone who drives the model from an optimizer: a GA, simulated annealing or any other search method. Sections 1 to 12 apply to every optimizer. Section 13, "From GA code", is for code that reaches the model through the GA code's module `ssga.bwr_toy`. For the physics, the sources of every input and the research behind them, see the manual, `docs/bwr-toy/manual/bwr-toy-manual.md`.
+The guide is for anyone who drives the model from an optimizer: a GA, simulated annealing or any other search method.  Sections 1 to 12 apply to every optimizer.  Section 13, "From GA code", is for code that reaches the model through the GA code's module `ssga.bwr_toy`.  For the physics, the sources of every input and the research behind them, see the manual, `docs/bwr-toy/manual/bwr-toy-manual.md`.
 
 This guide describes model version **2.0.0**.
 
-**Terms used in this guide.** The glossary (Appendix G) defines every term. These come up on almost every page:
+**Terms used in this guide.**  The glossary (Appendix G) defines every term.  These come up on almost every page:
 
 - **Loading:** one arrangement of fuel bundles in the core: which bundle sits in each position.
-- **Candidate:** one bundle of the inventory that the model can load. The 240-assembly core has 78 candidates for 60 positions of a quarter core.
-- **Batch:** the loadings you pass to the model in one call. **P** is the number of loadings in the batch, 1 or more. Scoring one loading at a time is a normal way of working.
-- **Keys:** an encoding of a loading as a real vector, one number from 0 to 1 per candidate, for optimizers that search a continuous space. The model's decoder turns keys into loadings.
-- **Repository root:** the top folder of the repository, the one that holds `toybwr/`. Run every command in this guide from there.
+- **Candidate:** one bundle of the inventory that the model can load.  The 240-assembly core has 78 candidates for 60 positions of a quarter core.
+- **Batch:** the loadings you pass to the model in one call.  **P** is the number of loadings in the batch, 1 or more.  Scoring one loading at a time is a normal way of working.
+- **Keys:** an encoding of a loading as a real vector, one number from 0 to 1 per candidate, for optimizers that search a continuous space.  The model's decoder turns keys into loadings.
+- **Repository root:** the top folder of the repository, the one that holds `toybwr/`.  Run every command in this guide from there.
 
 # 1. Quick start
 
@@ -82,7 +82,7 @@ This guide describes model version **2.0.0**.
 
    You should see `[0] True`.
 
-   After each evaluation, check the two diagnostic keys: `n_solve_unconverged` should be 0 and `search_converged` should be all `True` for every loading. If not, that loading's numbers rest on a solve or rod search that did not converge (see "Diagnostic keys", section 5.2).
+   After each evaluation, check the two diagnostic keys: `n_solve_unconverged` should be 0 and `search_converged` should be all `True` for every loading.  If not, that loading's numbers rest on a solve or rod search that did not converge (see "Diagnostic keys", section 5.2).
 
 5. Run the model's own tests:
 
@@ -92,11 +92,11 @@ This guide describes model version **2.0.0**.
 
    You should see a last line with only passed and skipped tests, and no failures or errors.
 
-**If Python says `No module named toybwr`,** you are not in the repository root. Change to it and run again. **If it says `No module named numpy` or `No module named pytest`,** do step 1 first (section 9, "Before you start", shows the full messages).
+**If Python says `No module named toybwr`,** you are not in the repository root.  Change to it and run again.  **If it says `No module named numpy` or `No module named pytest`,** do step 1 first (section 9, "Before you start", shows the full messages).
 
 # 2. Build a model
 
-**What you need.** Python 3, numpy and scipy (step 1 of the quick start installs them). Start Python in the repository root.
+**What you need.**  Python 3, numpy and scipy (step 1 of the quick start installs them).  Start Python in the repository root.
 
 1. Import the package and build a model:
 
@@ -112,7 +112,7 @@ This guide describes model version **2.0.0**.
    m = ToyBWR()
    ```
 
-With no argument, `ToyBWR()` uses the 240-assembly data file, `toybwr/data/bwr_toy_data.json`. Its path is `toybwr.DATA_PATH`. To use another core, pass the path of its data file (section 4):
+With no argument, `ToyBWR()` uses the 240-assembly data file, `toybwr/data/bwr_toy_data.json`.  Its path is `toybwr.DATA_PATH`.  To use another core, pass the path of its data file (section 4):
 
 ```python
 m560 = ToyBWR("toybwr/data/bwr_toy_data_560.json")
@@ -120,9 +120,9 @@ m560 = ToyBWR("toybwr/data/bwr_toy_data_560.json")
 
 What importing and building do:
 
-- `import toybwr` builds no model and opens no data file. A model is built only when you call `ToyBWR(...)`.
-- Building a model reads and checks the data file once. A bad file stops with a message (section 7.3).
-- The model keeps no state between your calls. Two calls with the same loadings give the same numbers.
+- `import toybwr` builds no model and opens no data file.  A model is built only when you call `ToyBWR(...)`.
+- Building a model reads and checks the data file once.  A bad file stops with a message (section 7.3).
+- The model keeps no state between your calls.  Therefore, two calls with the same loadings give the same numbers.
 - Importing `toybwr`, building a model, evaluating loadings and running `python -m toybwr` load no other code from the repository.
 
 **The data folders.**
@@ -147,11 +147,11 @@ Each data file names its own content in the model's version identifier, so a res
 
 # 3. Evaluate loadings
 
-You can give the model loadings in three forms. Each call returns the same set of results (section 5), with one entry per loading, in the order you passed them.
+You can give the model loadings in three forms.  Each call returns the same set of results (section 5), with one entry per loading, in the order you passed them.
 
 ## 3.1 By keys
 
-`m.decode(keys)` turns a (P × number of candidates) array of keys into a (P × number of positions) array of loadings. Each value is a candidate id. Then evaluate them with `evaluate_patterns`:
+`m.decode(keys)` turns a (P × number of candidates) array of keys into a (P × number of positions) array of loadings, in which each value is a candidate id.  Then evaluate them with `evaluate_patterns`:
 
 ```python
 import numpy as np
@@ -165,11 +165,11 @@ print(r["L_efpd"].shape)
 
 You should see `(4,)`.
 
-`decode` sorts the keys: it gives valid loadings for any finite keys, including keys a little outside 0 to 1. `m.encode(pattern)` goes the other way, and `m.reference_keys()` gives keys that decode to the reference loading.
+`decode` sorts the keys: it gives valid loadings for any finite keys, including keys a little outside 0 to 1.  `m.encode(pattern)` goes the other way, and `m.reference_keys()` gives keys that decode to the reference loading.
 
 ## 3.2 By candidate ids
 
-If your optimizer works on loadings directly, skip the keys and pass candidate ids, one per position, to `evaluate_patterns`. Each candidate may appear at most once in a loading:
+If your optimizer works on loadings directly, skip the keys and pass candidate ids, one per position, to `evaluate_patterns`.  Each candidate may appear at most once in a loading:
 
 ```python
 pat = m.decode(keys)            # any (P, n_pos) array of candidate ids
@@ -178,7 +178,7 @@ r = m.evaluate_patterns(pat)
 
 ## 3.3 By fuel type and exposure
 
-`evaluate_loading(t, E0, fresh=None, cost=None, n_fresh=None)` takes, for each position, a fuel-type index `t` and a beginning-of-cycle exposure `E0` in GWd/t, each a (P × number of positions) array. Use it when your loadings are not drawn from the inventory, for example in a study over several cycles.
+`evaluate_loading(t, E0, fresh=None, cost=None, n_fresh=None)` takes, for each position, a fuel-type index `t` and a beginning-of-cycle exposure `E0` in GWd/t, each a (P × number of positions) array.  Use it when your loadings are not drawn from the inventory, for example in a study over several cycles.
 
 ```python
 pat = m.decode(keys)
@@ -191,13 +191,13 @@ print(r["cost"], r["n_fresh"])
 
 You should see the fresh-fuel cost (M$) and the number of fresh bundles of each of the 4 loadings, the same as `evaluate_patterns(pat)` gives.
 
-**Warning.** Without `fresh` (or your own `cost` and `n_fresh`), the model does not know which bundles are fresh, so the fresh-fuel cost and the fresh-bundle count are zero. Pass `fresh` whenever you score on cost.
+**Warning.**  Without `fresh` (or your own `cost` and `n_fresh`), the model does not know which bundles are fresh, which results in a fresh-fuel cost and a fresh-bundle count of zero.  Therefore, pass `fresh` whenever you score on cost.
 
-Exposures above 70 GWd/t, carried from earlier cycles, are allowed as long as k-inf stays above 0. Repeated fuel types and exposures across positions are allowed.
+Exposures above 70 GWd/t, carried from earlier cycles, are allowed as long as k-inf stays above 0.  Repeated fuel types and exposures across positions are allowed.
 
 ## 3.4 One loading at a time
 
-You can pass a single loading as a one-dimensional array where the model expects a batch. The model treats it as a **batch of one**: a batch with P = 1.
+You can pass a single loading as a one-dimensional array where the model expects a batch.  The model treats it as a **batch of one**: a batch with P = 1.
 
 | Function | One loading as | Result |
 |---|---|---|
@@ -205,15 +205,15 @@ You can pass a single loading as a one-dimensional array where the model expects
 | `evaluate_patterns(pat)` | `pat` with one id per position | the full result set with P = 1 |
 | `evaluate_loading(t, E0, fresh, cost, n_fresh)` | `t`, `E0` and `fresh` with one value per position; `cost` and `n_fresh` as single numbers | the full result set with P = 1 |
 
-Results always keep the batch axis. For example, `r["L_efpd"]` has shape (1,), not a single number, and `r["rpf_states"]` has shape (1, S + 1, number of positions). So code written for batches works unchanged.
+Results always keep the batch axis.  For example, `r["L_efpd"]` has shape (1,), not a single number, and `r["rpf_states"]` has shape (1, S + 1, number of positions).  Therefore, code written for batches works unchanged.
 
-Use one form per call: `t` and `E0` must both be one-dimensional or both two-dimensional. A one-dimensional array of the wrong length stops with the shape message of section 7.4, which gives the expected length.
+Use one form per call: `t` and `E0` must both be one-dimensional or both two-dimensional.  A one-dimensional array of the wrong length stops with the shape message of section 7.4, which gives the expected length.
 
-**Batch or one at a time?** Both are normal. Scoring many loadings per call is faster per loading. A loading's power-shape results can differ very slightly between the two ways, and between batches (the batch effect, section 15.2).
+**Batch or one at a time?**  Both are normal, and scoring many loadings per call is faster per loading.  However, a loading's power-shape results can differ slightly between the two ways, and between batches (the batch effect, section 15.2).
 
 # 4. Switch core size
 
-The model comes with three cores: 240 assemblies (the primary core), 560 and 764. Build the model from the data file of the core you want.
+The model comes with three cores: 240 assemblies (the primary core), 560 and 764.  Build the model from the data file of the core you want.
 
 ## 4.1 Get a data file by core size
 
@@ -225,7 +225,7 @@ path = toybwr.core_data_path(560)
 m = toybwr.ToyBWR(path)
 ```
 
-n must be 240, 560 or 764. Any other value, including `560.0` or `True`, raises `ToyBWRInputError` with a message that lists 240, 560 and 764.
+n must be 240, 560 or 764.  Any other value, including `560.0` or `True`, raises `ToyBWRInputError` with a message that lists 240, 560 and 764.
 
 For example, `toybwr.core_data_path(300)` gives:
 
@@ -251,7 +251,7 @@ python -m toybwr --reference --data toybwr/data/bwr_toy_data_560.json
 
 ## 4.3 Size your keys and loadings for the core
 
-After you switch, the model expects keys with one value per candidate of that core, and loadings with one value per position, and it returns results sized for that core. Use `m.n_cand` and `m.n_pos` rather than fixed numbers:
+After you switch, the model expects keys with one value per candidate of that core, and loadings with one value per position, and it returns results sized for that core.  Use `m.n_cand` and `m.n_pos` rather than fixed numbers:
 
 ```python
 m764 = toybwr.ToyBWR(toybwr.core_data_path(764))
@@ -275,7 +275,7 @@ You should see `ToyBWR.decode(keys) [bwr_toy_data_764.json]: keys must have shap
 
 # 5. Read the results
 
-`evaluate_patterns` and `evaluate_loading` return a dictionary. Each key is one result. Table 7 lists every key, with its shape and unit. In the shapes, P is the number of loadings in the call, `n_pos` the number of core positions (60, 140 or 191), and S + 1 the number of depletion states: the beginning of the cycle and each of S depletion steps. S is 7 in every released data file, so S + 1 = 8.
+`evaluate_patterns` and `evaluate_loading` return a dictionary in which each key is one result.  Table 7 lists every key, with its shape and unit.  In the shapes, P is the number of loadings in the call, `n_pos` the number of core positions (60, 140 or 191), and S + 1 the number of depletion states: the beginning of the cycle and each of S depletion steps.  S is 7 in every released data file, so S + 1 = 8.
 
 ## 5.1 Table 7: result keys
 
@@ -305,19 +305,19 @@ You should see `ToyBWR.decode(keys) [bwr_toy_data_764.json]: keys must have shap
 | `search_converged` | bool (P, S+1) | — | Whether the rod search ended within its tolerance at each state (section 5.2). All `True` expected. |
 | `model_version` | str (one value for the call) | — | Version identifier of the model and data that produced the results (section 6). |
 
-"Relative" means divided by the core-average bundle power, so 1.0 is an average bundle. "—" means dimensionless. Per-position arrays are in the order of `m.nodes` (section 10).
+"Relative" means divided by the core-average bundle power, so 1.0 is an average bundle.  "—" means dimensionless.  Per-position arrays are in the order of `m.nodes` (section 10).
 
-**Which states count.** A cycle runs over S + 1 states, but the thermal limit and the reactivity rise count only the states up to and including the first one at or past the target exposure. `r["n_lim"]` gives that number, for the whole call. So `pbpr` and `rpf_max` are the peak over states 0 to `n_lim` − 1 of `rpf_states`, and `R` is the rise over the same states. The cycle length uses every state.
+**Which states count.**  A cycle runs over S + 1 states, but the thermal limit and the reactivity rise count only the states up to and including the first one at or past the target exposure.  `r["n_lim"]` gives that number, for the whole call.  Therefore, `pbpr` and `rpf_max` are the peak over states 0 to `n_lim` − 1 of `rpf_states`, and `R` is the rise over the same states.  The cycle length uses every state.
 
-**Scoring results.** The results you need for scoring are, per loading: `L_efpd` and `shortfall` (EFPD), `pbpr` (the limit is 1), `sdm` (Δk), `cost` (M$), `n_fresh`, the two normalised violations in `violations` (bundle power, then SDM) and their sum `cv`. A loading with `cv` = 0 is feasible: it meets both limits.
+**Scoring results.**  The results you need for scoring are, per loading: `L_efpd` and `shortfall` (EFPD), `pbpr` (the limit is 1), `sdm` (Δk), `cost` (M$), `n_fresh`, the two normalized violations in `violations` (bundle power, then SDM) and their sum `cv`.  A loading with `cv` = 0 is feasible: it meets both limits.
 
 ## 5.2 Diagnostic keys
 
-Each result set has two keys that tell you whether the model's solves converged for each loading. They are additions: no other result changes because of them.
+Each result set has two keys that tell you whether the model's solves converged for each loading.  They are additions: no other result changes because of them.
 
 **Terms used in this section**
 
-- **Eigenvalue solve:** one calculation of k-eff and the flux shape for a loading at one depletion state. One evaluation makes many of them.
+- **Eigenvalue solve:** one calculation of k-eff and the flux shape for a loading at one depletion state.  One evaluation makes many of them.
 - **Iteration cap:** the largest number of iterations one solve may make: 5000.
 - **Unconverged solve:** a solve that reached the iteration cap while its own result was still changing by more than its tolerance.
 - **Rod search:** the search for the control-rod insertion that makes k-eff equal the critical value `k_crit`, at each depletion state.
@@ -329,19 +329,19 @@ Each result set has two keys that tell you whether the model's solves converged 
 
 P is the number of loadings in the call.
 
-**What the values mean.** A loading with `n_solve_unconverged` above 0, or any `False` in its row of `search_converged`, has numbers that rest on a solve or a rod search that did not converge. Treat those numbers with care: they may not be as accurate as the numbers of other loadings.
+**What the values mean.**  A loading with `n_solve_unconverged` above 0, or any `False` in its row of `search_converged`, has numbers that rest on a solve or a rod search that did not converge.  Treat those numbers with care: they may not be as accurate as the numbers of other loadings.
 
-`search_converged` covers the main rod search of each state. The extra search that the model runs to predict the next state is not in it, but the solves of that search are counted in `n_solve_unconverged`.
+`search_converged` covers the main rod search of each state.  However, the extra search that the model runs to predict the next state is not in it, although the solves of that search are counted in `n_solve_unconverged`.
 
 # 6. Record the version
 
-Every result the model gives you carries a version identifier. Use it to make sure you compare only results from the same model and the same data.
+Every result the model gives you carries a version identifier.  Use it to make sure you compare only results from the same model and the same data.
 
 **Terms used in this section**
 
-- **Model version:** the version number of the model's code and physics, for example `2.0.0`. It follows semantic versioning: MAJOR.MINOR.PATCH.
-- **Version identifier:** a short text string that names the model version and the content of the data file that produced a result. If the data file changes, even by one value, the identifier changes.
-- **Data hash:** a fingerprint of a data file's content. The model computes it with SHA-256, a standard hash function, from the numbers and settings in the file. It leaves out the file's `about` text, so editing only that description does not change the hash.
+- **Model version:** the version number of the model's code and physics, for example `2.0.0`.  It follows semantic versioning: MAJOR.MINOR.PATCH.
+- **Version identifier:** a short text string that names the model version and the content of the data file that produced a result.  If the data file changes, even by one value, the identifier changes.
+- **Data hash:** a fingerprint of a data file's content.  The model computes it with SHA-256, a standard hash function, from the numbers and settings in the file.  It leaves out the file's `about` text, so editing only that description does not change the hash.
 - **Released data file:** a data file whose content is exactly that of one of the three data files shipped with this model version, whatever its name or folder.
 
 ## 6.1 How to read an identifier
@@ -352,7 +352,7 @@ An identifier has this form:
 bwr-toy-<model version>+data.<first 12 characters of the data hash>[.local][.modified]
 ```
 
-For example, the 240-assembly data file of version 2.0.0 gives `bwr-toy-2.0.0+data.4b40e548443b`. The 560-assembly file gives `bwr-toy-2.0.0+data.563ac062b072`, and the 764-assembly file gives `bwr-toy-2.0.0+data.7aee4f6596df`.
+For example, the 240-assembly data file of version 2.0.0 gives `bwr-toy-2.0.0+data.4b40e548443b`.  The 560-assembly file gives `bwr-toy-2.0.0+data.563ac062b072`, and the 764-assembly file gives `bwr-toy-2.0.0+data.7aee4f6596df`.
 
 | Part | What it tells you |
 |---|---|
@@ -362,7 +362,7 @@ For example, the 240-assembly data file of version 2.0.0 gives `bwr-toy-2.0.0+da
 | `.local` (optional) | The data file is not a released one: you loaded your own file, or a released file that someone has changed. |
 | `.modified` (optional) | The control or limit settings of the model were changed in Python after it was built. This part appears only in results, not in `model.version` (see 6.4). |
 
-Results with different identifiers come from different models or different data. Do not mix them in one comparison.
+Results with different identifiers come from different models or different data.  Do not mix them in one comparison.
 
 ## 6.2 Where you can read it
 
@@ -390,7 +390,7 @@ The package also gives you `toybwr.RELEASED_DATA_SHA256`, the data hashes of the
    python -m toybwr --version
    ```
 
-2. Check the output. You should see one line, the identifier, for example `bwr-toy-2.0.0+data.4b40e548443b` for the 240-assembly core. The command exits with code 0 and evaluates nothing. Any other option except `--data` is ignored.
+2. Check the output.  You should see one line, the identifier, for example `bwr-toy-2.0.0+data.4b40e548443b` for the 240-assembly core.  The command exits with code 0 and evaluates nothing.  Any other option except `--data` is ignored.
 
 If the data file cannot be loaded, the command prints one line that starts with `error:` and exits with code 2, as for any other run.
 
@@ -400,38 +400,38 @@ Every table run also prints the identifier, on the error stream, in a line that 
 model: bwr-toy-2.0.0+data.4b40e548443b
 ```
 
-The table on standard output is unchanged, so a script that reads the table does not see this line. If you redirect only standard output to a file, the identifier is not in that file. Save it separately, for example with `python -m toybwr --version`.
+The table on standard output is unchanged, so a script that reads the table does not see this line.  However, if you redirect only standard output to a file, the identifier is not in that file.  Therefore, save it separately, for example with `python -m toybwr --version`.
 
 ## 6.4 When the identifier changes
 
-- **A new model version.** `MODEL_VERSION` changes, so every identifier changes.
-- **A changed data file.** If any number or setting in a data file changes, its data hash changes, so the 12 characters change. If the file is no longer a released one, the identifier also ends with `.local`. This holds whether you change a released file or make your own copy. If a released file in the repository is changed, the test suite also fails and names the file (see section 9, "A released data file was changed").
-- **Settings changed in Python.** If you change `m.ctl` (the control settings) or `m.lim` (the limit settings) of a built model, each result from that model gets `.modified` at the end of `result["model_version"]`. `m.version` does not change, because it describes the model as built. Changes to other attributes, such as the fuel tables, are **not** detected. If you change those, do not rely on the identifier to show it.
+- **A new model version.**  `MODEL_VERSION` changes, so every identifier changes.
+- **A changed data file.**  If any number or setting in a data file changes, its data hash changes, so the 12 characters change.  If the file is no longer a released one, the identifier also ends with `.local`.  This holds whether you change a released file or make your own copy.  If a released file in the repository is changed, the test suite also fails and names the file (see section 9, "A released data file was changed").
+- **Settings changed in Python.**  If you change `m.ctl` (the control settings) or `m.lim` (the limit settings) of a built model, each result from that model gets `.modified` at the end of `result["model_version"]`.  `m.version` does not change, because it describes the model as built.  However, changes to other attributes, such as the fuel tables, are **not** detected.  Therefore, if you change those, do not rely on the identifier to show it.
 
-Moving or renaming a data file does not change its identifier. The model recognises a released file by its content, not by its name or folder.
+Moving or renaming a data file does not change its identifier, because the model recognizes a released file by its content, not by its name or folder.
 
 ## 6.5 Save the identifier with every result
 
 When you save results, save the identifier with them:
 
-- Save `result["model_version"]` with each saved result. It is always correct, including when settings were changed.
+- Save `result["model_version"]` with each saved result.  It is always correct, including when settings were changed.
 - Or, if you never change `m.ctl` or `m.lim`, save `m.version` once per run.
 
-Later, before you compare saved results, check that they carry the same identifier. If they do not, compare them only after rerunning them on the same model version and data.
+Later, before you compare saved results, check that they carry the same identifier.  If they do not, compare them only after rerunning them on the same model version and data.
 
 GA scripts in this repository save the identifier for you, and `benchmarks/analyze.py` refuses to mix results from different identifiers unless you tell it to (sections 13.7 and 13.8).
 
 # 7. Handle errors
 
-When you give the model a bad input, it stops the call and raises an error with one message. The message says where the problem is, what is wrong, what it received and what is allowed. The model checks its inputs before it computes anything, so a bad call never returns partial or wrong numbers.
+When you give the model a bad input, it stops the call and raises an error with one message.  The message says where the problem is, what is wrong, what it received and what is allowed.  The model checks its inputs before it computes anything.  Therefore, a bad call never returns partial or wrong numbers.
 
 **Terms used in this section**
 
-- **Exception:** Python's way of stopping a call with an error. Each exception has a class (its kind) and a message.
-- **`ToyBWRInputError`:** the class of every input error the model raises. It is a kind of `ValueError`, so code that catches `ValueError` also catches it.
+- **Exception:** Python's way of stopping a call with an error.  Each exception has a class (its kind) and a message.
+- **`ToyBWRInputError`:** the class of every input error the model raises.  It is a kind of `ValueError`, so code that catches `ValueError` also catches it.
 - **Load-time check:** a check that runs once, when you build a model from a data file.
 - **Evaluation-time check:** a check that runs each time you call a checked function, such as `decode` or `evaluate_patterns`.
-- **Context:** the first part of a message, before the colon. It names the data file and key, or the function and argument, where the problem is.
+- **Context:** the first part of a message, before the colon.  It names the data file and key, or the function and argument, where the problem is.
 
 ## 7.1 The two kinds of error
 
@@ -461,11 +461,11 @@ Most messages have this form:
 <context>: <what> must be <rule>; got <value or shape>
 ```
 
-For a data file, the context is the file's name and the key, for example `bwr_toy_data_560.json: diffusion.hot.albedo`. For a function call, it is the function and argument, followed by the data file's name in brackets, for example `ToyBWR.decode(keys) [bwr_toy_data.json]`. The file name has no folder, so a message reads the same for a file in either data folder.
+For a data file, the context is the file's name and the key, for example `bwr_toy_data_560.json: diffusion.hot.albedo`.  For a function call, it is the function and argument, followed by the data file's name in brackets, for example `ToyBWR.decode(keys) [bwr_toy_data.json]`.  The file name has no folder, so a message reads the same for a file in either data folder.
 
 ## 7.3 Data file errors (when you build a model)
 
-These come from `ToyBWR(path)`. The model checks the file once, in this order: it opens, it is valid JSON, its sections and keys are there, and each value is of the right kind and range. It stops at the first problem.
+These come from `ToyBWR(path)`.  The model checks the file once, in this order: it opens, it is valid JSON, its sections and keys are there, and each value is of the right kind and range.  It stops at the first problem.
 
 | Problem | Example message | What to do |
 |---|---|---|
@@ -484,7 +484,7 @@ These come from `ToyBWR(path)`. The model checks the file once, in this order: i
 
 Some checks keep the wording they had in earlier versions, without the file name in front:
 
-- Fuel types: `fuel-type field 'k0' must be finite numbers` and `fuel types need k0 > 0, k_peak > 0 and E_bo >= 0`. Each fuel type also needs `b` of 0 or more, finite `cold_swing0` and `cold_swing_slope`, `cost_Musd` of 0 or more, and, if present, a text `label`.
+- Fuel types: `fuel-type field 'k0' must be finite numbers` and `fuel types need k0 > 0, k_peak > 0 and E_bo >= 0`.  Each fuel type also needs `b` of 0 or more, finite `cold_swing0` and `cold_swing_slope`, `cost_Musd` of 0 or more, and, if present, a text `label`.
 - Limits: `limit 'SDM_min' must be a finite number, got nan`.
 - Control settings:
   - `control mode must be 'sequence' or 'ceiling'`
@@ -499,7 +499,7 @@ Some checks keep the wording they had in earlier versions, without the file name
 
 ## 7.4 Argument errors (when you call a function)
 
-These come from the model's public functions. The checks run on every call, before any physics.
+These come from the model's public functions.  The checks run on every call, before any physics.
 
 | Function and problem | Example message | What to do |
 |---|---|---|
@@ -515,9 +515,9 @@ These come from the model's public functions. The checks run on every call, befo
 | `power_iteration(...)`: sizes that do not match | `power_iteration(kinf): last dimension must be 60 to match Ainv; got 140` | Give k-inf with one value per node of the operator, finite and above 0. |
 | `build_operator(mask, params)`: a bad setting | `build_operator(params): symmetry must be 'quarter' or 'none'; got 'half'` | `D`, `sigma_a` and `h` must be above 0, `albedo` from 0 to 1, and `mask` must mark at least one node. |
 
-Keys and loadings sized for another core give the same shape message, with the shape the loaded core expects and the shape you passed. The data file's name in the message tells you which core is loaded.
+Keys and loadings sized for another core give the same shape message, with the shape the loaded core expects and the shape you passed.  The data file's name in the message tells you which core is loaded.
 
-**Inputs that are allowed.** These are not errors and keep working:
+**Inputs that are allowed.**  These are not errors and keep working:
 
 - keys a little outside 0 to 1 in Python calls (`decode` only sorts them);
 - exposures above 70 GWd/t carried from earlier cycles, in `evaluate_loading`, as long as k-inf stays above 0;
@@ -525,7 +525,7 @@ Keys and loadings sized for another core give the same shape message, with the s
 
 ## 7.5 Command-line errors
 
-`python -m toybwr` prints errors as one line on the error stream and exits with code 2. On success it exits with code 0. The line has this form:
+`python -m toybwr` prints errors as one line on the error stream and exits with code 2.  On success it exits with code 0.  The line has this form:
 
 ```
 error: <error class>: <message>
@@ -545,20 +545,20 @@ error: <error class>: <message>
 
 ## 7.6 Functions without input checks
 
-These functions do not check their inputs, because the model calls them many times in every evaluation and a check there would slow every evaluation down. Their docstrings say "no input checks; called on the hot path".
+These functions do not check their inputs, because the model calls them many times in every evaluation and a check there would slow every evaluation down.  Their docstrings say "no input checks; called on the hot path".
 
 `kinf_two_mode`, `dominance_estimate`, `ToyBWR.kinf_hot`, `ToyBWR.kinf_cold`, `rod_fraction`, `haling_shape`, `critical_search`, `state_solve`, `_cycle_length` and `_exposure_at_target`.
 
-If you call one of them yourself, give it valid inputs. A bad input there can raise a numpy error, or return numbers without meaning, instead of a clear message.
+If you call one of them yourself, give it valid inputs, because a bad input there can raise a numpy error, or return numbers without meaning, instead of a clear message.
 
 The model also does not check:
 
 - control settings you change in `m.ctl` after the model is built (the version identifier in each result shows the change; see section 6.4);
-- results that become unphysical during depletion. A check there would stop a whole batch because of one extreme loading.
+- results that become unphysical during depletion.  A check there would stop a whole batch because of one extreme loading.
 
 # 8. Run from the command line
 
-`python -m toybwr` is the model's own command line. It prints a table on standard output: pattern number, cycle length (EFPD), shortfall (EFPD), number of fresh bundles, fresh cost (M$), peak bundle power ratio, peak relative power, SDM (Δk) and constraint violation. It prints the version identifier on the error stream, in one line of the form `model: <identifier>`, so the table on standard output stays clean.
+`python -m toybwr` is the model's own command line.  It prints a table on standard output: pattern number, cycle length (EFPD), shortfall (EFPD), number of fresh bundles, fresh cost (M$), peak bundle power ratio, peak relative power, SDM (Δk) and constraint violation.  It prints the version identifier on the error stream, in one line of the form `model: <identifier>`, so the table on standard output stays clean.
 
 | Command | What it does |
 |---|---|
@@ -578,7 +578,7 @@ For example:
    python -m toybwr --random 5 --seed 0
    ```
 
-2. Check the output. You should see a header and five rows, numbered 0 to 4, on standard output, and one line `model: <identifier>` on the error stream. The command exits with code 0.
+2. Check the output.  You should see a header and five rows, numbered 0 to 4, on standard output, and one line `model: <identifier>` on the error stream.  The command exits with code 0.
 
 To make a key file from Python, for example two random loadings of the 240-assembly core:
 
@@ -588,33 +588,33 @@ np.savetxt("keys.csv", np.random.default_rng(1).random((2, 78)), delimiter=",")
 
 Then run `python -m toybwr --keys keys.csv`.
 
-**Exit codes.** 0 on success. 2 for a bad input: the command prints one line on the error stream that starts with `error:`, names the file and says what is wrong, and prints nothing on standard output. Section 7.5 lists each message.
+**Exit codes.** 0 on success. 2 for a bad input: the command prints one line on the error stream that starts with `error:`, names the file and says what is wrong, and prints nothing on standard output.  Section 7.5 lists each message.
 
-**Read the table in a script.** The table on standard output has a fixed form: the header above, then one line per loading. The `model:` line is on the error stream, so redirecting standard output to a file gives the table only. Save the identifier separately (section 6.3).
+**Read the table in a script.**  The table on standard output has a fixed form: the header above, then one line per loading.  The `model:` line is on the error stream, so redirecting standard output to a file gives the table only.  Therefore, save the identifier separately (section 6.3).
 
 # 9. Check the model is healthy
 
-Before you compare optimizers, or compare new results with old ones, check that the model you are running is the released model and gives the released numbers. This section shows you how to run the test suite and how to read the messages of the regression lock.
+Before you compare optimizers, or compare new results with old ones, check that the model you are running is the released model and gives the released numbers.  This section shows you how to run the test suite and how to read the messages of the regression lock.
 
 **Terms used in this section**
 
-- **Test suite:** the set of automatic tests that comes with the repository. You run it with `pytest`.
-- **Regression baseline:** the stored outputs of one model version for a fixed set of loadings. Later runs are compared with it.
-- **Regression lock:** the test that evaluates every stored loading again and compares each output with the regression baseline. It fails if any output differs by more than its tolerance.
-- **Lock tolerance:** the largest difference the lock accepts for one output. It is much tighter than the model's reproducibility limits.
+- **Test suite:** the set of automatic tests that comes with the repository.  You run it with `pytest`.
+- **Regression baseline:** the stored outputs of one model version for a fixed set of loadings.  Later runs are compared with it.
+- **Regression lock:** the test that evaluates every stored loading again and compares each output with the regression baseline.  It fails if any output differs by more than its tolerance.
+- **Lock tolerance:** the largest difference the lock accepts for one output.  It is much tighter than the model's reproducibility limits.
 - **Reproducibility limit:** the largest difference the model allows between two installations for one output (the limits in the table below).
-- **Version identifier:** a short text string that names the model version and the data file that produced a result. If the data file changes, even by one value, the identifier changes.
+- **Version identifier:** a short text string that names the model version and the data file that produced a result.  If the data file changes, even by one value, the identifier changes.
 
 ## Before you start
 
-1. Open a terminal in the repository root (the folder that contains `tests/`, `toybwr/` and `ssga/`). Run every command in this section from there.
+1. Open a terminal in the repository root (the folder that contains `tests/`, `toybwr/` and `ssga/`).  Run every command in this section from there.
 2. Install the required packages:
 
    ```
    python -m pip install -r requirements.txt
    ```
 
-   The file installs numpy, scipy, matplotlib and pytest. The model itself needs only Python 3, numpy and scipy.
+   The file installs numpy, scipy, matplotlib and pytest.  The model itself needs only Python 3, numpy and scipy.
 
 **If you skip step 2**, the suite does not start, and you see Python's or pytest's own messages:
 
@@ -624,7 +624,7 @@ Before you compare optimizers, or compare new results with old ones, check that 
   <python path>: No module named pytest
   ```
 
-- With pytest but without numpy, pytest stops while it collects the tests. For each test file it prints:
+- With pytest but without numpy, pytest stops while it collects the tests.  For each test file it prints:
 
   ```
   ImportError while importing test module '<path>/tests/<file>.py'.
@@ -644,10 +644,10 @@ In either case, do step 2 and run the suite again.
    python -m pytest tests
    ```
 
-2. Wait for it to finish. It runs both the GA code's tests and the model's own tests. It should take no more than five minutes on one processor core of a laptop.
-3. Read the last line. If every test passed, it shows only passed and skipped tests, in the form `N passed, M skipped in T s`, and no failures or errors. The counts and the time depend on the repository and your machine. Your model is healthy and you can start your comparison.
+2. Wait for it to finish.  It runs both the GA code's tests and the model's own tests.  It should take no more than five minutes on one processor core of a laptop.
+3. Read the last line.  If every test passed, it shows only passed and skipped tests, in the form `N passed, M skipped in T s`, and no failures or errors.  The counts and the time depend on the repository and your machine.  Your model is healthy and you can start your comparison.
 
-If any test fails, `pytest` prints the name of each failed test and its message above the last line. See [Read the lock messages](#read-the-lock-messages) below.
+If any test fails, `pytest` prints the name of each failed test and its message above the last line.  See [Read the lock messages](#read-the-lock-messages) below.
 
 The suite covers:
 
@@ -671,33 +671,33 @@ These tests pass even where the GA code cannot be imported.
 
 ## Read the lock messages
 
-The regression lock fails for one of three main reasons. Each message tells you which. In the messages below, `<path>` is the full path of the file on your machine.
+The regression lock fails for one of three main reasons.  Each message tells you which.  In the messages below, `<path>` is the full path of the file on your machine.
 
 ### A released data file was changed
 
-**What you see.** Every lock test fails or stops with an error, and each one gives this message:
+**What you see.**  Every lock test fails or stops with an error, and each one gives this message:
 
 ```
 <path>/ssga/data/bwr_toy_data.json differs from the released data file used for the baseline; regenerate the baseline only with an approved MAJOR version change
 ```
 
-The message names the changed file. It can be any of the three data files, in `ssga/data/` or in `toybwr/data/`.
+The message names the changed file.  It can be any of the three data files, in `ssga/data/` or in `toybwr/data/`.
 
-**What it means.** Someone has edited a released data file. Results from that file are not results of the released model. Its version identifier also differs from the released one.
+**What it means.**  Someone has edited a released data file.  Therefore, results from that file are not results of the released model, and its version identifier also differs from the released one.
 
 **What to do.**
 
-1. Restore the released copy of the named file. In a git checkout, run `git checkout -- <file>`, with the path from the message.
+1. Restore the released copy of the named file.  In a git checkout, run `git checkout -- <file>`, with the path from the message.
 2. Run `python -m pytest tests` again.
 3. Check that the lock now passes.
 
-If you changed the file on purpose, keep the edited copy under another name, outside `ssga/data/` and `toybwr/data/`, and load it by path. Do not mix its results with results from the released files.
+If you changed the file on purpose, keep the edited copy under another name, outside `ssga/data/` and `toybwr/data/`, and load it by path.  Do not mix its results with results from the released files.
 
 ### The two copies of a data file differ
 
 The model keeps each data file in two places, `toybwr/data/` and `ssga/data/`, and the two copies must be byte-for-byte the same.
 
-**What you see.** The lock fails with the message above, naming the changed copy. A separate test also fails and names both files, in this form:
+**What you see.**  The lock fails with the message above, naming the changed copy.  A separate test also fails and names both files, in this form:
 
 ```
 ssga/data/<file> differs from toybwr/data/<file> (the canonical file): copy toybwr/data/<file> over ssga/data/<file>; data values change only with an approved version (SPEC-TECH-001 5.5)
@@ -709,21 +709,21 @@ For example:
 ssga/data/bwr_toy_data_560.json differs from toybwr/data/bwr_toy_data_560.json (the canonical file): copy toybwr/data/bwr_toy_data_560.json over ssga/data/bwr_toy_data_560.json; data values change only with an approved version (SPEC-TECH-001 5.5)
 ```
 
-pytest prints it after `AssertionError: `, followed by its own byte-by-byte comparison of the two files. The paths in this message are relative to the repository root, wherever you run from.
+pytest prints it after `AssertionError: `, followed by its own byte-by-byte comparison of the two files.  The paths in this message are relative to the repository root, wherever you run from.
 
-**What it means.** One of the two copies has been changed. The test treats the copy in `toybwr/data/` as the canonical one. The lock message above tells you which copy was changed.
+**What it means.**  One of the two copies has been changed.  The test treats the copy in `toybwr/data/` as the canonical one, and the lock message above tells you which copy was changed.
 
-The message ends with "(SPEC-TECH-001 5.5)". That is a reference to the developers' internal design document. You do not need it to fix the problem. The message also tells you to copy the file in `toybwr/data/` over the one in `ssga/data/`. That is right only when the copy in `ssga/data/` is the one that changed. Follow the steps below instead. They work whichever copy changed.
+The message ends with "(SPEC-TECH-001 5.5)", a reference to the developers' internal design document, which you do not need to fix the problem.  The message also tells you to copy the file in `toybwr/data/` over the one in `ssga/data/`.  However, that is right only when the copy in `ssga/data/` is the one that changed.  Therefore, follow the steps below instead, because they work whichever copy changed.
 
 **What to do.**
 
-1. Restore the released copy of each named file, as above. Do not simply copy one file over the other: if the lock message names the file in `toybwr/data/`, that is the copy that was changed, and copying it over `ssga/data/` would spread the change.
+1. Restore the released copy of each named file, as above.  Do not simply copy one file over the other: if the lock message names the file in `toybwr/data/`, that is the copy that was changed, and copying it over `ssga/data/` would spread the change.
 2. Run `python -m pytest tests` again.
 3. Check that both tests now pass.
 
 ### Your numbers differ from the released numbers
 
-**What you see.** The lock fails, with one line for each output that is over its tolerance, in this form:
+**What you see.**  The lock fails, with one line for each output that is over its tolerance, in this form:
 
 ```
 case <case> (core <core>), key <key>, loading <i>: largest difference <d> exceeds the lock tolerance <t>; numpy <baseline numpy> for the baseline, numpy <this numpy> for this run
@@ -735,16 +735,16 @@ For example:
 case c240_base (core c240), key keff, loading 8: largest difference 1.958e-07 exceeds the lock tolerance 1e-07; numpy 2.5.3 for the baseline, numpy 2.5.3 for this run
 ```
 
-The lock also compares the command-line table text. If that differs, it shows the first line that differs, the baseline text and your text:
+The lock also compares the command-line table text.  If that differs, it shows the first line that differs, the baseline text and your text:
 
 ```
 CLI text for c560 (python -m ssga.bwr_toy --random 5 --seed 0 --data bwr_toy_data_560.json) differs; numpy 2.5.3 for the baseline, numpy 2.5.3 for this run:
 line 1: baseline '      0   750.8       0.0       59    70.70   2.810   5.499  0.0131  1.810', this run '      0   750.8       0.0       59    70.70   2.810   5.498  0.0131  1.810'
 ```
 
-**What it means.** Your installation computes numbers that differ from the baseline by more than the lock tolerance. The most common cause is a different numpy version, or a change to the model's code.
+**What it means.**  Your installation computes numbers that differ from the baseline by more than the lock tolerance.  The most common cause is a different numpy version, or a change to the model's code.
 
-The lock is much tighter than the model's reproducibility limits. So the lock can fail while every difference is still within those limits. The table gives both. All values are absolute differences.
+The lock is much tighter than the model's reproducibility limits.  Therefore, the lock can fail while every difference is still within those limits.  The table gives both; all values are absolute differences.
 
 | Output | Result keys | Lock tolerance | Reproducibility limit |
 |---|---|---|---|
@@ -760,16 +760,16 @@ The lock is much tighter than the model's reproducibility limits. So the lock ca
 
 **What to do.**
 
-1. Read the two numpy versions in the message. The first is the version used to make the baseline.
-2. If they differ, install the baseline's version, for example `python -m pip install numpy==2.5.3`, using the version from your message. (`requirements.txt` does not pin it.)
+1. Read the two numpy versions in the message.  The first is the version used to make the baseline.
+2. If they differ, install the baseline's version, for example `python -m pip install numpy==2.5.3`, using the version from your message.  (`requirements.txt` does not pin it.)
 3. Run `python -m pytest tests` again, and check that the lock now passes.
-4. If the numpy versions are the same and the lock still fails, check that you have not changed the model's code: in a git checkout, `git status` shows any changed file. Restore it and run the suite again.
+4. If the numpy versions are the same and the lock still fails, check that you have not changed the model's code: in a git checkout, `git status` shows any changed file.  Restore it and run the suite again.
 
-If you cannot use the baseline's numpy version, compare each `<d>` in the messages with the reproducibility limit in the table. If every difference is within its limit, your numbers are within the model's stated limits. Even then, compare only results that you made on the same installation, and do not mix them with results made on the baseline installation.
+If you cannot use the baseline's numpy version, compare each `<d>` in the messages with the reproducibility limit in the table.  If every difference is within its limit, your numbers are within the model's stated limits.  However, even then, compare only results that you made on the same installation, and do not mix them with results made on the baseline installation.
 
 ### Other lock messages
 
-These messages mean that a run's results no longer have the form the baseline expects. They should not appear on an unchanged checkout.
+These messages mean that a run's results no longer have the form the baseline expects.  They should not appear on an unchanged checkout.
 
 - `case <case>: not produced by this run`
 - `case <case>, key <key>: missing from this run`
@@ -777,11 +777,11 @@ These messages mean that a run's results no longer have the form the baseline ex
 - `case <case>, key <key>: baseline value is None, this run gives an array`
 - `inputs differ from the baseline: [<names>]`
 
-**What to do.** Restore any changed file (`git status` shows them), run `python -m pytest tests` again, and check that the lock passes. If it still fails on an unchanged checkout, report the message to the developers.
+**What to do.**  Restore any changed file (`git status` shows them), run `python -m pytest tests` again, and check that the lock passes.  If it still fails on an unchanged checkout, report the message to the developers.
 
 # 10. Inspect one design
 
-For any loading you can see much more than the scoring results: k-eff, the rod position and the power of every bundle at every depletion state, the exposures, and the parts of the shutdown margin. Table 7 (section 5.1) lists them all.
+For any loading you can see much more than the scoring results: k-eff, the rod position and the power of every bundle at every depletion state, the exposures, and the parts of the shutdown margin.  Table 7 (section 5.1) lists them all.
 
 1. Evaluate the loading on its own:
 
@@ -790,7 +790,7 @@ For any loading you can see much more than the scoring results: k-eff, the rod p
    r = m.evaluate_patterns(m.reference_pattern)
    ```
 
-2. Read the cycle history. Each of these has one value per state:
+2. Read the cycle history.  Each of these has one value per state:
 
    ```python
    print(r["keff"][0])       # hot all-rods-out k-eff at each state
@@ -807,7 +807,7 @@ For any loading you can see much more than the scoring results: k-eff, the rod p
    print(r["sdm"], r["k_stuck"], r["R"])   # SDM (Δk), stuck-rod k-eff, reactivity rise (Δk)
    ```
 
-4. Draw a core map. `m.nodes` gives the row and column of each position in the quarter core, in the order of every per-position result. Put a per-position result on a map of the quarter core:
+4. Draw a core map.  `m.nodes` gives the row and column of each position in the quarter core, in the order of every per-position result.  Put a per-position result on a map of the quarter core:
 
    ```python
    import numpy as np
@@ -817,13 +817,13 @@ For any loading you can see much more than the scoring results: k-eff, the rod p
    print(grid.shape)
    ```
 
-   You should see `(9, 9)` for the 240-assembly core. Row 0 and column 0 are on the mirror planes at the core centre. Plot `grid` with any plotting tool, for example `matplotlib.pyplot.imshow(grid)`. Use the same steps for `rpf_boc`, `p_haling`, `E_states[0, s]` or `E_target[0]`.
+   You should see `(9, 9)` for the 240-assembly core.  Row 0 and column 0 are on the mirror planes at the core center.  Plot `grid` with any plotting tool, for example `matplotlib.pyplot.imshow(grid)`.  Use the same steps for `rpf_boc`, `p_haling`, `E_states[0, s]` or `E_target[0]`.
 
-The model computes only the average power of each bundle (node-average power). It does not give pin powers or powers inside a bundle.
+The model computes only the average power of each bundle (node-average power); it does not give pin powers or powers inside a bundle.
 
 # 11. Find where an input comes from
 
-Every key input of the model has a value, a source and a grade of evidence in the manual's table "Where the model inputs come from" (section 5 of the manual). For each input, the table gives:
+Every key input of the model has a value, a source and a grade of evidence in the manual's table "Where the model inputs come from" (section 5 of the manual).  For each input, the table gives:
 
 - the value in version 2.0.0, and its key in the data files;
 - a published source, or the plain words "assumed, no published source found";
@@ -834,22 +834,22 @@ To look up one input:
 
 1. Find its key in a data file, for example `control.rod_worth_hot_dk_inf` for the hot blade worth, or `limits.bundle_power_limit_MWt` for the bundle power limit.
 2. Open the manual at "Where the model inputs come from" and find the row with that data key.
-3. For more detail, follow the row to the manual's appendices "Diffusion parameters", "CPR-equivalent bundle power" or "Research rationale". The reference numbers (R1, R2, ...) are listed at the end of "Research rationale".
+3. For more detail, follow the row to the manual's appendices "Diffusion parameters", "CPR-equivalent bundle power" or "Research rationale".  The reference numbers (R1, R2, ...) are listed at the end of "Research rationale".
 
 Each data file also says so in its `about` text: "Sources for every input: see the manual, 'Where the model inputs come from'."
 
 # 12. Using the results in an optimizer
 
-The model scores loadings. It does not decide how you combine the results into an objective. Any optimizer can build its objective from the result keys of one evaluation.
+The model scores loadings, but it does not decide how you combine the results into an objective.  Therefore, any optimizer can build its objective from the result keys of one evaluation.
 
-**Two ready-made objectives.** The repository's GA code defines two problems on the 240-assembly core. Each is three result keys of `evaluate_patterns(decode(X))`, where `X` is a (P × 78) array of keys:
+**Two ready-made objectives.**  The repository's GA code defines two problems on the 240-assembly core.  Each is three result keys of `evaluate_patterns(decode(X))`, where `X` is a (P × 78) array of keys:
 
 | Objective | First value | Second value | Constraint violation |
 |---|---|---|---|
 | BWR-cost | `shortfall` (EFPD) | `cost` (M$) | `cv` |
 | BWR-margin | `shortfall` (EFPD) | `pbpr` (ratio) | `cv` |
 
-So you can build the same numbers yourself, without the GA code:
+Therefore, you can build the same numbers yourself, without the GA code:
 
 ```python
 X = np.random.default_rng(0).random((10, m.n_cand))
@@ -858,34 +858,34 @@ bwr_cost = (r["shortfall"], r["cost"], r["cv"])
 bwr_margin = (r["shortfall"], r["pbpr"], r["cv"])
 ```
 
-**A single number.** An optimizer that needs one number per loading, such as simulated annealing, needs a scalar. A weighted sum, a penalty on `cv`, or a lexicographic order (first `cv`, then `shortfall`, then the second value) are all reasonable. The choice is the optimizer's own; the model does not prescribe one.
+**A single number.**  An optimizer that needs one number per loading, such as simulated annealing, needs a scalar.  A weighted sum, a penalty on `cv`, or a lexicographic order (first `cv`, then `shortfall`, then the second value) are all reasonable.  The choice is the optimizer's own; the model does not prescribe one.
 
 **Things to keep in mind.**
 
 - Check the diagnostic keys after each evaluation (section 5.2).
 - Save `result["model_version"]` with your results (section 6).
-- A loading's power-shape results, and so `pbpr` and `cv`, can differ very slightly with the other loadings in its batch. On the 560- and 764-assembly cores this goes beyond the model's reproducibility limits. See "Batch dependence" (section 15.2).
+- A loading's power-shape results, and so `pbpr` and `cv`, can differ slightly with the other loadings in its batch.  However, on the 560- and 764-assembly cores this goes beyond the model's reproducibility limits.  See "Batch dependence" (section 15.2).
 
 # 13. From GA code
 
-If your GA code imports `ssga.bwr_toy`, it keeps working with no change and shows no new warning. `ssga.bwr_toy` is the GA code's way in to the model package `toybwr`.
+If your GA code imports `ssga.bwr_toy`, it keeps working with no change and shows no new warning.  `ssga.bwr_toy` is the GA code's way in to the model package `toybwr`.
 
 **Terms used in this section**
 
-- **Re-export:** a name in one module that is the very same object as a name defined in another module.
+- **Re-export:** a name in one module that is the same object as a name defined in another module.
 - **Rebinding (monkeypatching):** assigning a new object to a name in a module, or to an entry of a table in a module, while a program runs, for example `module.name = my_wrapper`.
-- **Wrapper:** a function that you put in place of another one. It does something extra, such as counting its calls, and then calls the original function and returns its result unchanged.
+- **Wrapper:** a function that you put in place of another one.  It does something extra, such as counting its calls, and then calls the original function and returns its result unchanged.
 
 ## 13.1 Same objects, two names
 
-Every model name in `ssga.bwr_toy` is a re-export of the same name in `toybwr`. For example:
+Every model name in `ssga.bwr_toy` is a re-export of the same name in `toybwr`.  For example:
 
 ```python
 import ssga.bwr_toy, toybwr
 ssga.bwr_toy.ToyBWR is toybwr.ToyBWR    # True
 ```
 
-So a model built through either name is the same kind of object and gives the same numbers, bit for bit on the same machine. Results scored through either name that carry the same version identifier can be mixed in one comparison.
+Therefore, a model built through either name is the same kind of object and gives the same numbers, bit for bit on the same machine.  Results scored through either name that carry the same version identifier can be mixed in one comparison.
 
 ## 13.2 What stays in `ssga.bwr_toy`
 
@@ -893,17 +893,17 @@ These parts belong to the GA code and are not in `toybwr`:
 
 - the two ready-made problems, "BWR-cost" and "BWR-margin";
 - `register`, which adds them to the problem registry;
-- `model()`, the shared model the problems use. It is built from `ssga/data/bwr_toy_data.json`, the 240-assembly core.
+- `model()`, the shared model the problems use.  It is built from `ssga/data/bwr_toy_data.json`, the 240-assembly core.
 
 ## 13.3 The old data paths still work
 
-The paths `ssga/data/bwr_toy_data.json`, `ssga/data/bwr_toy_data_560.json` and `ssga/data/bwr_toy_data_764.json` keep working. Each holds a byte-for-byte copy of the file of the same name in `toybwr/data/`. A model built from either copy gives the same numbers and the same version identifier. A test fails and names both files if the two copies ever differ.
+The paths `ssga/data/bwr_toy_data.json`, `ssga/data/bwr_toy_data_560.json` and `ssga/data/bwr_toy_data_764.json` keep working.  Each holds a byte-for-byte copy of the file of the same name in `toybwr/data/`.  A model built from either copy gives the same numbers and the same version identifier.  A test fails and names both files if the two copies ever differ.
 
-`python -m ssga.bwr_toy` takes the same options as `python -m toybwr` and prints the same table. Without `--data` it uses `ssga/data/bwr_toy_data.json`; `python -m toybwr` uses `toybwr/data/bwr_toy_data.json`. The files have the same content, so both commands print the same numbers and the same version identifier.
+`python -m ssga.bwr_toy` takes the same options as `python -m toybwr` and prints the same table.  Without `--data` it uses `ssga/data/bwr_toy_data.json`; `python -m toybwr` uses `toybwr/data/bwr_toy_data.json`.  The files have the same content, so both commands print the same numbers and the same version identifier.
 
 ## 13.4 Rebinding rule: patch `toybwr.model`, not `ssga.bwr_toy`
 
-The model's code lives in `toybwr/model.py`. The model finds the functions it calls through that module, at the moment it calls them. Rebinding a name on `ssga.bwr_toy` does **not** reach the model.
+The model's code lives in `toybwr/model.py`.  The model finds the functions it calls through that module, at the moment it calls them.  Therefore, rebinding a name on `ssga.bwr_toy` does **not** reach the model.
 
 For example, this has no effect on the model's solves:
 
@@ -916,9 +916,9 @@ def my_wrapper(*args, **kwargs):    # any function; this one just calls the solv
 ssga.bwr_toy.power_iteration = my_wrapper    # the model never calls this
 ```
 
-Only later look-ups of `ssga.bwr_toy.power_iteration` see the wrapper. (Before the package split, the same rebinding did reach the model. If your code relies on that, change it.)
+Only later look-ups of `ssga.bwr_toy.power_iteration` see the wrapper.  (Before the package split, the same rebinding did reach the model.  If your code relies on that, change it.)
 
-Rebinding `toybwr.model.power_iteration` does not reach the model's solves either. `power_iteration` is the public, checked eigenvalue solver for your own calls. During an evaluation the model does not call it. Each eigenvalue solve of an evaluation goes through the model's private solver table, `toybwr.model._SOLVERS`, under the name `"cheb-v0"`. The model looks up that entry each time it solves. (The leading `_` marks a private name: it is not part of the frozen interface.)
+Rebinding `toybwr.model.power_iteration` does not reach the model's solves either.  `power_iteration` is the public, checked eigenvalue solver for your own calls, and the model does not call it during an evaluation.  Instead, each eigenvalue solve of an evaluation goes through the model's private solver table, `toybwr.model._SOLVERS`, under the name `"cheb-v0"`.  The model looks up that entry each time it solves.  (The leading `_` marks a private name: it is not part of the frozen interface.)
 
 To instrument the model's solves, for example to count them:
 
@@ -938,15 +938,15 @@ To instrument the model's solves, for example to count them:
    toybwr.model._SOLVERS["cheb-v0"] = my_wrapper
    ```
 
-2. Build a model and evaluate loadings as usual, through `toybwr` or through `ssga.bwr_toy`. There is only one table, so the patch reaches the model whichever name you built it through.
-3. Check the count. For one evaluation of one loading on the 240-assembly core, `calls` is a little over 100. The exact count depends on the loading, because the rod search takes a different number of steps on each loading. The results are the same numbers as without the wrapper.
+2. Build a model and evaluate loadings as usual, through `toybwr` or through `ssga.bwr_toy`.  There is only one table, so the patch reaches the model whichever name you built it through.
+3. Check the count.  For one evaluation of one loading on the 240-assembly core, `calls` is a little over 100.  The exact count depends on the loading, because the rod search takes a different number of steps on each loading.  The results are the same numbers as without the wrapper.
 4. When you have finished, put the original back:
 
    ```python
    toybwr.model._SOLVERS["cheb-v0"] = original
    ```
 
-The table entry covers the solves of `evaluate_patterns` and `evaluate_loading`. It does not cover `solve_core`, or the one solve the model makes when you build it.
+The table entry covers the solves of `evaluate_patterns` and `evaluate_loading`.  It does not cover `solve_core`, or the one solve the model makes when you build it.
 
 In the same session, the three rebindings give these counts for one evaluation of one loading on the 240-assembly core:
 
@@ -960,18 +960,18 @@ The two 0 counts hold for every loading.
 
 Other ways to change the model:
 
-- Patch a class attribute of `ToyBWR`. There is only one class, so a patch there reaches the model through both names.
-- Change an instance attribute of a built model, such as `m.ctl`, `m.lim` or `m.Ainv_hot`. These behave as before, whichever name you built the model through.
+- Patch a class attribute of `ToyBWR`.  There is only one class, so a patch there reaches the model through both names.
+- Change an instance attribute of a built model, such as `m.ctl`, `m.lim` or `m.Ainv_hot`.  These behave as before, whichever name you built the model through.
 
 Do not change shared module-level objects such as `RELEASED_DATA_SHA256` while a program runs.
 
 ## 13.5 Errors through `ssga.bwr_toy`
 
-- `ssga.bwr_toy.ToyBWRInputError` is the same class as `toybwr.ToyBWRInputError`. Catch either name, or `ValueError`.
-- Every message is the same through either name. A message about a data file names only the file name, which is the same in `toybwr/data/` and `ssga/data/`.
+- `ssga.bwr_toy.ToyBWRInputError` is the same class as `toybwr.ToyBWRInputError`.  Catch either name, or `ValueError`.
+- Every message is the same through either name.  A message about a data file names only the file name, which is the same in `toybwr/data/` and `ssga/data/`.
 - The ready-made problems check the keys you pass to `evaluate(X)` through `decode`, so a bad key array gives the `decode` message of section 7.4.
-- `python -m ssga.bwr_toy` prints the same error lines, with the same exit codes, as `python -m toybwr`. The missing-data-file line of section 7.5 was checked through both commands.
-- Where an earlier version raised `ValueError` for a bad data file or key file, it now raises `ToyBWRInputError`, which is a `ValueError`; on the command line, the line now reads `error: ToyBWRInputError: ...` where it read `error: ValueError: ...`. A missing key in a data file used to raise a bare `KeyError`; it now raises `ToyBWRInputError` with the key's name.
+- `python -m ssga.bwr_toy` prints the same error lines, with the same exit codes, as `python -m toybwr`.  The missing-data-file line of section 7.5 was checked through both commands.
+- Where an earlier version raised `ValueError` for a bad data file or key file, it now raises `ToyBWRInputError`, which is a `ValueError`; on the command line, the line now reads `error: ToyBWRInputError: ...` where it read `error: ValueError: ...`.  A missing key in a data file used to raise a bare `KeyError`; it now raises `ToyBWRInputError` with the key's name.
 
 ## 13.6 The same identifier through `ssga.bwr_toy`
 
@@ -982,9 +982,9 @@ import ssga.bwr_toy, toybwr
 ssga.bwr_toy.MODEL_VERSION is toybwr.MODEL_VERSION    # True
 ```
 
-The same holds for `__version__`, `RELEASED_DATA_SHA256` and `data_sha256`. A model built through either name reports the same identifier for the same data content.
+The same holds for `__version__`, `RELEASED_DATA_SHA256` and `data_sha256`.  A model built through either name reports the same identifier for the same data content.
 
-`python -m ssga.bwr_toy --version [--data PATH]` prints the identifier and stops, and every table run of `python -m ssga.bwr_toy` prints the `model:` line on the error stream, as `python -m toybwr` does. Without `--data`, it uses `ssga/data/bwr_toy_data.json`, which has the same content as `toybwr/data/bwr_toy_data.json`, so both commands print the same identifier.
+`python -m ssga.bwr_toy --version [--data PATH]` prints the identifier and stops, and every table run of `python -m ssga.bwr_toy` prints the `model:` line on the error stream, as `python -m toybwr` does.  Without `--data`, it uses `ssga/data/bwr_toy_data.json`, which has the same content as `toybwr/data/bwr_toy_data.json`, so both commands print the same identifier.
 
 For the 240-assembly core, all of these give the same identifier, and `data_is_released` is `True` for each:
 
@@ -1000,7 +1000,7 @@ The ready-made problems "BWR-cost" and "BWR-margin" also carry the identifier, a
 
 ## 13.7 The identifier in saved GA results
 
-The repository's GA scripts save the identifier with the results they write. Nothing they saved before is changed: every existing key, column, file and option stays, and older files load and analyse as before.
+The repository's GA scripts save the identifier with the results they write.  Nothing they saved before is changed: every existing key, column, file and option stays, and older files load and analyze as before.
 
 | Script | What it adds |
 |---|---|
@@ -1021,24 +1021,24 @@ error: results for <problem> come from more than one model version: <id1> (<n1> 
 
 **What to do.**
 
-1. Analyse the runs of each identifier separately, or rerun the older runs on the current model version.
-2. If you really want to combine them, add `--allow-mixed-models`. `results.md` then starts with one warning line that names each mixed problem and its identifiers, and `model_versions.json` lists them. The line has this form:
+1. Analyze the runs of each identifier separately, or rerun the older runs on the current model version.
+2. If you still want to combine them, add `--allow-mixed-models`.  `results.md` then starts with one warning line that names each mixed problem and its identifiers, and `model_versions.json` lists them.  The line has this form:
 
    ```
    Warning: results combine more than one model version (--allow-mixed-models): <problem>: <id1> (<n1> runs), <id2> (<n2> runs)
    ```
 
-   If more than one problem is mixed, the same line names each of them, separated by `; `. A blank line and the heading `# Benchmark results` follow it.
+   If more than one problem is mixed, the same line names each of them, separated by `; `.  A blank line and the heading `# Benchmark results` follow it.
 
-A raw file saved before the identifier existed has the single value "not recorded" for every problem, so it is analysed exactly as before.
+A raw file saved before the identifier existed has the single value "not recorded" for every problem, so it is analyzed exactly as before.
 
 ## 13.9 Results scored before version 2.0.0
 
-Results scored before 2.0.0 carry no identifier, or an identifier of an internal version (1.x or `2.0.0-dev.N`). Rerun them once on 2.0.0 before you compare them with new results.
+Results scored before 2.0.0 carry no identifier, or an identifier of an internal version (1.x or `2.0.0-dev.N`).  Rerun them once on 2.0.0 before you compare them with new results.
 
 # 14. Interface tables
 
-The manual holds the full tables of the model's public names, as names of the package `toybwr`. This guide does not repeat them, so that there is one copy. Every name keeps its signature, shape, unit and meaning from version to version.
+The manual holds the full tables of the model's public names, as names of the package `toybwr`.  This guide does not repeat them, so that there is one copy.  Every name keeps its signature, shape, unit and meaning from version to version.
 
 ## 14.1 Table 6: functions, constants and the class
 
@@ -1046,52 +1046,52 @@ See the manual, section 8.3, "Public Names (Table 6)".
 
 ## 14.2 Table 6 (continued): methods of a built model `m`
 
-See the manual, section 8.3. The attributes of a built model that you are most likely to use are in section 2 of this guide. Table 7, the result keys, is in section 5.1 of this guide and in section 8.4 of the manual.
+See the manual, section 8.3.  The attributes of a built model that you are most likely to use are in section 2 of this guide.  Table 7, the result keys, is in section 5.1 of this guide and in section 8.4 of the manual.
 
 # 15. Known limits
 
-The model is a toy. Its numbers are not plant numbers. The manual's section 12, "Known Limits", states each known limit of the model's own calculation with its measured size. This guide gives only what each limit is and what you should do, and points to the manual for the numbers, so that there is one copy.
+The model is a toy, and its numbers are not plant numbers.  The manual's section 12, "Known Limits", states each known limit of the model's own calculation with its measured size.  This guide gives only what each limit is and what you should do, and points to the manual for the numbers, so that there is one copy.
 
 ## 15.1 Flux error on slow-converging loadings
 
 On some loadings, mostly with control rods in, the solve's flux converges less tightly than the model's own check requires. k-eff is not affected beyond its limit. The check's limit is 1 × 10⁻⁴. In version 2.0.0, the 240- and 560-assembly cores meet it. On the 764-assembly core, eight deeply rodded maps exceed it. On the worst (hot, rods in, beginning of cycle), the flux is 2.2234 × 10⁻⁴ from the fully converged flux when the solve is warm started, as an evaluation runs it, and 1.4665 × 10⁻⁴ when it starts from a flat flux. The manual's Table 12-1 lists all eight. **PENDING (decision #17):** how these figures are judged, and so the final wording, waits for decision #17.
 
-For comparing loadings and optimizers on this model, you need do nothing: the same loading always gets the same numbers. Do not read the bundle powers of a slow-converging loading as closer than about 2 × 10⁻⁴ to the fully converged solution of the model's own equation. See the manual, section 12.1.
+For comparing loadings and optimizers on this model, you need do nothing: the same loading always gets the same numbers.  Do not read the bundle powers of a slow-converging loading as closer than about 2 × 10⁻⁴ to the fully converged solution of the model's own equation.  See the manual, section 12.1.
 
 ## 15.2 Batch dependence: results can shift slightly with the other loadings in a batch
 
-A loading's power-shape results (`rpf_states`, `pbpr`, `rpf_max`, `violations` and `cv`) can differ slightly with the other loadings in the same batch call. On the 560- and 764-assembly cores this goes beyond the model's reproducibility limits. k-eff, cycle length, costs and rankings do not change at the measured level.
+A loading's power-shape results (`rpf_states`, `pbpr`, `rpf_max`, `violations` and `cv`) can differ slightly with the other loadings in the same batch call.  However, on the 560- and 764-assembly cores this goes beyond the model's reproducibility limits.  k-eff, cycle length, costs and rankings do not change at the measured level.
 
 What you should do:
 
 1. Compare loadings only with other loadings scored the same way.
 2. If exact power-shape values matter, for example for your final candidates, rescore those loadings one at a time, with one loading per call.
 
-You should then see power-shape values that do not depend on any other loading. See the manual, section 12.2, for the measured sizes.
+You should then see power-shape values that do not depend on any other loading.  See the manual, section 12.2, for the measured sizes.
 
 ## 15.3 How close the solve is to an exact diffusion answer
 
-The model solves its diffusion equation with one node per assembly. That gives k-eff about 57 to 84 pcm too high on the released cores' reference loadings, against an infinitely fine mesh of the same equation. The error is built in and the same for every loading scored, so it does not blur comparisons on the model. It matters only when you compare with a finer-mesh or nodal code. See the manual, section 12.3.
+The model solves its diffusion equation with one node per assembly, which results in a k-eff about 57 to 84 pcm too high on the released cores' reference loadings, against an infinitely fine mesh of the same equation.  The error is built in and the same for every loading scored, so it does not blur comparisons on the model.  However, it matters only when you compare with a finer-mesh or nodal code.  See the manual, section 12.3.
 
 # Appendix A. UC-001: Score a batch of loadings
 
 ## Goal
 
-You have an optimizer, for example a GA, that proposes loadings and needs a score for each. You want to score a whole batch of loadings in one call and read, for each loading, the numbers you need: cycle-length shortfall, cost or thermal margin, and the constraint violation.
+You have an optimizer, for example a GA, that proposes loadings and needs a score for each.  You want to score a whole batch of loadings in one call and read, for each loading, the numbers you need: cycle-length shortfall, cost or thermal margin, and the constraint violation.
 
 **Terms used in this appendix**
 
 - **Loading:** one arrangement of fuel bundles in the core.
-- **Batch:** the loadings you pass to the model in one call. **P** is the number of loadings in the batch, 1 or more. A GA calls its batch a population.
-- **Keys:** an encoding of a loading as a real vector, one number from 0 to 1 per candidate bundle, for optimizers that search a continuous space. The model's decoder (`decode`) turns keys into loadings.
-- **Candidate:** one bundle of the inventory that the model can load. The 240-assembly core has 78 candidates for 60 positions (a quarter core).
+- **Batch:** the loadings you pass to the model in one call.  **P** is the number of loadings in the batch, 1 or more.  A GA calls its batch a population.
+- **Keys:** an encoding of a loading as a real vector, one number from 0 to 1 per candidate bundle, for optimizers that search a continuous space.  The model's decoder (`decode`) turns keys into loadings.
+- **Candidate:** one bundle of the inventory that the model can load.  The 240-assembly core has 78 candidates for 60 positions (a quarter core).
 - **Feasible:** a loading with a constraint violation (`cv`) of 0: it meets both the bundle power limit and the shutdown margin limit.
 
 ## Prerequisites
 
 - You have installed the required packages: `python -m pip install -r requirements.txt`, from the repository root.
 - You run Python from the repository root, the folder that holds `toybwr/`.
-- You know the core size you want. This appendix uses the 240-assembly core, the default.
+- You know the core size you want.  This appendix uses the 240-assembly core, the default.
 
 ## Steps
 
@@ -1107,7 +1107,7 @@ You have an optimizer, for example a GA, that proposes loadings and needs a scor
 
    You should see `78 60`.
 
-2. Make a batch of keys, one row per loading. Here, 75 random loadings:
+2. Make a batch of keys, one row per loading.  Here, 75 random loadings:
 
    ```python
    rng = np.random.default_rng(0)
@@ -1124,7 +1124,7 @@ You have an optimizer, for example a GA, that proposes loadings and needs a scor
    print(r["L_efpd"].shape, r["rpf_states"].shape)
    ```
 
-   You should see `(75,) (75, 8, 60)`. Every per-loading result has one entry per loading, in the order of the rows of `X`.
+   You should see `(75,) (75, 8, 60)`.  Every per-loading result has one entry per loading, in the order of the rows of `X`.
 
 4. Check the two diagnostic keys:
 
@@ -1132,7 +1132,7 @@ You have an optimizer, for example a GA, that proposes loadings and needs a scor
    print((r["n_solve_unconverged"] == 0).all(), r["search_converged"].all())
    ```
 
-   You should see `True True`. If not, the loadings whose entries differ rest on a solve or rod search that did not converge. Treat their numbers with care (section 5).
+   You should see `True True`.  If not, the loadings whose entries differ rest on a solve or rod search that did not converge.  Treat their numbers with care (section 5).
 
 5. Read the numbers you score with:
 
@@ -1154,7 +1154,7 @@ You have an optimizer, for example a GA, that proposes loadings and needs a scor
    print(version)
    ```
 
-   You should see one text string of the form `bwr-toy-2.0.0+data.<12 hex characters>`. Save it with every result you keep (section 6).
+   You should see one text string of the form `bwr-toy-2.0.0+data.<12 hex characters>`.  Save it with every result you keep (section 6).
 
 7. *Optional, in GA code.* The two ready-made problems of `ssga.bwr_toy` give the same numbers from the same keys:
 
@@ -1172,9 +1172,9 @@ You have an optimizer, for example a GA, that proposes loadings and needs a scor
 
 ## Other ways to pass loadings
 
-**By candidate ids.** If your optimizer works on loadings directly, skip the keys and pass candidate ids, one per position, to `evaluate_patterns`. Each candidate may appear at most once in a loading.
+**By candidate ids.**  If your optimizer works on loadings directly, skip the keys and pass candidate ids, one per position, to `evaluate_patterns`.  Each candidate may appear at most once in a loading.
 
-**By fuel type and exposure.** If your loadings are not drawn from the inventory, for example in a multi-cycle study, give a fuel-type index and a beginning-of-cycle exposure (GWd/t) for each position, and mark the fresh bundles:
+**By fuel type and exposure.**  If your loadings are not drawn from the inventory, for example in a multi-cycle study, give a fuel-type index and a beginning-of-cycle exposure (GWd/t) for each position, and mark the fresh bundles:
 
 ```python
 pat1 = m.reference_pattern              # the data file's reference loading, shape (60,)
@@ -1188,16 +1188,16 @@ print(all(np.array_equal(r_tE[k], r_id[k]) for k in r_id if k not in ("n_lim", "
 
 You should see `True`: both calls describe the same loading and give the same numbers.
 
-**Warning.** If you leave out `fresh`, the model does not know which bundles are fresh, so the fresh-fuel cost and the fresh-bundle count are zero:
+**Warning.**  If you leave out `fresh`, the model does not know which bundles are fresh, so the fresh-fuel cost and the fresh-bundle count are zero:
 
 ```python
 r0 = m.evaluate_loading(t, E0)
 print(r0["cost"], r0["n_fresh"])
 ```
 
-You should see `[0.] [0]`. Pass `fresh`, or your own `cost` and `n_fresh`, whenever you score on cost.
+You should see `[0.] [0]`.  Pass `fresh`, or your own `cost` and `n_fresh`, whenever you score on cost.
 
-**One loading at a time.** You can pass a single loading as a one-dimensional array. The model treats it as a batch of one, and every result keeps the batch axis:
+**One loading at a time.**  You can pass a single loading as a one-dimensional array.  The model treats it as a batch of one, and every result keeps the batch axis:
 
 ```python
 r1 = m.evaluate_patterns(m.decode(X[0]))
@@ -1254,7 +1254,7 @@ You want to see the model's numbers for a data file's reference loading without 
    python -m toybwr --reference
    ```
 
-2. Check the output. You should see:
+2. Check the output.  You should see:
    - on the error stream, one line `model: <identifier>`;
    - on standard output, the header `pattern  L_EFPD  shortfall  n_fresh  cost_M$  PBPR    RPFmax   SDM     cv` and one row, numbered 0:
 
@@ -1274,7 +1274,7 @@ You want to see the model's numbers for a data file's reference loading without 
 
 ## Expected result
 
-One table row for the reference loading, with cycle length (EFPD), shortfall (EFPD), number of fresh bundles, fresh cost (M$), peak bundle power ratio, peak relative power, SDM (Δk) and constraint violation, and the identifier of the model and data that produced it. The numbers match those quoted in the manual for the same model version.
+One table row for the reference loading, with cycle length (EFPD), shortfall (EFPD), number of fresh bundles, fresh cost (M$), peak bundle power ratio, peak relative power, SDM (Δk) and constraint violation, and the identifier of the model and data that produced it.  The numbers match those quoted in the manual for the same model version.
 
 ## Common mistakes and how to recover
 
@@ -1322,7 +1322,7 @@ You want to run the same work on a larger core.
 
 ## Expected result
 
-Results sized for the larger core: 182 candidates and 140 positions for 560 assemblies, 247 and 191 for 764. The identifier names the larger core's data file.
+Results sized for the larger core: 182 candidates and 140 positions for 560 assemblies, 247 and 191 for 764.  The identifier names the larger core's data file.
 
 ## Common mistakes and how to recover
 
@@ -1352,13 +1352,13 @@ Before you compare optimizers, or new results with old ones, you want to know th
    python -m pytest tests
    ```
 
-2. Read the last line. You should see only passed and skipped tests, and no failures or errors.
+2. Read the last line.  You should see only passed and skipped tests, and no failures or errors.
 3. If you use the model without the GA code, run `python -m pytest toybwr/tests` instead.
-4. Read the version identifier of the model you will use: `python -m toybwr --version`. Check that `m.data_is_released` is `True` for each model you build.
+4. Read the version identifier of the model you will use: `python -m toybwr --version`.  Check that `m.data_is_released` is `True` for each model you build.
 
 ## Expected result
 
-Every test passes. Your results will carry the released identifier, without `.local` or `.modified`.
+Every test passes.  Your results will carry the released identifier, without `.local` or `.modified`.
 
 ## Common mistakes and how to recover
 
@@ -1381,7 +1381,7 @@ You have one loading you care about, for example the best one an optimizer found
 
 ## Steps
 
-1. Evaluate the loading on its own, as a batch of one (section 3.4). For the reference loading: `r = m.evaluate_patterns(m.reference_pattern)`.
+1. Evaluate the loading on its own, as a batch of one (section 3.4).  For the reference loading: `r = m.evaluate_patterns(m.reference_pattern)`.
 2. Check the diagnostic keys (section 5.2).
 3. Read the cycle history, the rod positions and the shutdown margin parts, as in section 10, steps 2 and 3.
 4. Draw core maps of the power, exposure or Haling target, as in section 10, step 4.
@@ -1416,7 +1416,7 @@ Follow section 11.
 
 ## Expected result
 
-For the input: its value in version 2.0.0, a published source or "assumed, no published source found", the reasoning, a verdict and a grade of evidence. For the hot blade worth, the bundle power limit and the diffusion parameters, an appendix of the manual gives more detail.
+For the input: its value in version 2.0.0, a published source or "assumed, no published source found", the reasoning, a verdict and a grade of evidence.  For the hot blade worth, the bundle power limit and the diffusion parameters, an appendix of the manual gives more detail.
 
 ## Common mistakes and how to recover
 
@@ -1427,7 +1427,7 @@ For the input: its value in version 2.0.0, a published source or "assumed, no pu
 
 # Appendix G. Glossary
 
-Terms marked **(GA code)** concern only the GA code's way in to the model. They appear in the user guide's glossary appendix and are left out of the manual's, so that the manual stays independent of any one optimizer.
+Terms marked **(GA code)** concern only the GA code's way in to the model.  They appear in the user guide's glossary appendix and are left out of the manual's, so that the manual stays independent of any one optimizer.
 
 | Term | Definition (plain language) | Example |
 |---|---|---|

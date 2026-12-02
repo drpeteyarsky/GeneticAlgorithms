@@ -3,14 +3,32 @@ id: SPEC-COMP-M4.9-INTEG
 type: component
 author_role: architect
 milestone: M4.9
-version: 1
+version: 2
 status: in-review
 owner: team
-inputs: ["D-0025 (T-M4.9-2)", "SPEC-TECH-001 (v7.10; 3.10, 3.11, 3.12, 4.7, 5.5 to 5.8, 9, 10.2)", "EXT-CPGA-001 (log/external/cpga-interface-usage.md)", "SPEC-COMP-M4.10-SPLIT (v1)", "NOTE-T-M4.9-3 (v1, draft; tests/note-T-M4.9-3.md)", "tests/draft-T-M4.9-3/test_cpga_usage_shim.py (SHA-256 dd43802c…99914fb)"]
+inputs: ["D-0026 (the Team Lead's items 1 to 3: the validity rule with named paths; F-0315 closed, tag on c477d3b; I-6 and I-7 run; F-0325)", "findings/F-0325", "QA-REVIEW-M4.9 (v1: 1, 3.1, 3.2, 6, 7)", "SPEC-COMP-M4.12-FINAL (v1.3)", "SPEC-TECH-001 (v7.11: 11.2)", "D-0025 (T-M4.9-2)", "SPEC-TECH-001 (v7.10; 3.10, 3.11, 3.12, 4.7, 5.5 to 5.8, 9, 10.2)", "EXT-CPGA-001 (log/external/cpga-interface-usage.md)", "SPEC-COMP-M4.10-SPLIT (v1)", "NOTE-T-M4.9-3 (v1, draft; tests/note-T-M4.9-3.md)", "tests/draft-T-M4.9-3/test_cpga_usage_shim.py (SHA-256 dd43802c…99914fb)"]
 visible_to: [team-lead, architect, engineer, test-engineer, qa-reviewer, liaison, release-manager]
 ---
 
 # Component note: the M4.9 integration test set (T-M4.9-2)
+
+## 0. Change note
+
+**v2 (dispatch D-0026, 2026-12-02).** I wrote in the Team Lead's D-0026 items 1 to 3. Two rules change: I-5's pass rule leaves out wall-time keys, and 7.2 item 1 becomes the Team Lead's validity rule with named paths. Every other item, command, set-up rule and pass rule stays as v1 wrote it. No customer requirement changes.
+
+| Section | Change | Basis |
+|---|---|---|
+| 1.1, 13 | New terms: *validity rule* and *wall-time key*. *Product paths* is kept, but 7.2 no longer uses it | D-0026 items 1 and 3 |
+| 5, I-5 | The pass rule compares every value except the wall-time keys, and lists them: `time_s`, and any other key the file marks as a wall time | F-0325; D-0026 item 3 |
+| 6 | Now "What has run". Adds the T-M4.9-4 results on the same tested pair. I-6 and I-7 are met. The I-2 skip is named. I-5 is reported "wall time aside" for both runs | D-0026 item 2; QA-REVIEW-M4.9 3.1; F-0325 |
+| 7.1 | I-6 and I-7 have run. Nothing is left to run for a first time | D-0026 item 2 |
+| 7.2 intro, item 1 | Item 1 is the validity rule: `git diff --name-only c477d3b <tag commit> -- toybwr ssga benchmarks tests requirements.txt` lists nothing, with no exclusion. Any other tag commit goes to the Team Lead first. v1's "ignoring `toybwr/tests/`" and its two re-run sub-items are gone | D-0026 item 1; F-0315 closed (A) |
+| 7.3, 8.2 | The shim test is committed after the tag, as the Team Lead ruled | F-0315 closed; QA-REVIEW-M4.9 3.2 |
+| 12 items 1, 3 and 5 | Closed | D-0026 item 2 |
+
+**A reference I read differently.** The assignment says to update "9 item 5". Section 9 has no item 5. Section 12 item 5 is the F-0315 point, so I updated that one.
+
+**What I read for v2.** This note (v1), SPEC-COMP-M4.12-FINAL v1.3, SPEC-TECH-001 v7.11, F-0325, F-0327 and QA-REVIEW-M4.9. I did not read the T-M4.9-4 build note or its logs. Its results in section 6 come from QA-REVIEW-M4.9 and F-0325.
 
 ## 1. What this note is
 
@@ -29,7 +47,9 @@ The design is in SPEC-TECH-001 sections 3.10 to 3.12, 5.7, 5.8, 9 and 10.2. This
 - **Tested pair:** the two commits one integration run uses: the team commit (the model at the version under test) and the CPGA commit (the CPGA thread's code).
 - **Overlay:** copying the CPGA's own files from the CPGA export over the team export, so the run folder holds the team's model and the CPGA's code.
 - **Real calls:** the CPGA's own code (`ssga/cpga.py`, `ssga/pairlog.py`, `ssga/reference_ga.py`, `benchmarks/run_cpga.py`, `tests/test_cpga.py`) calling the model, as opposed to a test that imitates those calls.
-- **Product paths:** `toybwr/` without `toybwr/tests/`, plus `ssga/` and `benchmarks/`. A change outside these paths cannot change what the integration runs exercise, except the test files themselves.
+- **Product paths:** `toybwr/` without `toybwr/tests/`, plus `ssga/` and `benchmarks/`. A change outside these paths cannot change what the integration runs exercise, except the test files themselves. *(v2: 7.2 no longer uses this set. It uses the validity rule.)*
+- **Validity rule (v2):** the Team Lead's rule that results recorded on `c477d3b` stand for 2.0.0 only if `git diff --name-only c477d3b <tag commit> -- toybwr ssga benchmarks tests requirements.txt` lists nothing, with no exclusion (7.2 item 1).
+- **Wall-time key (v2):** a key in a result file that holds a time read from the clock, such as `time_s`. No rerun can reproduce it, so I-5 leaves it out of the comparison.
 
 ## 2. Scope
 
@@ -87,48 +107,57 @@ All commands run from the run folder root. "Pass" is the whole pass rule; anythi
 | I-2 | **Whole GA side** with I-1 in place: the four unchanged files (`test_bwr_toy.py`, `test_reference_ga.py`, `test_ssga.py`, `test_cpga.py`), the lock, the adapter test, the data-copy guard, the saved-results stamp test, and the `toybwr` suite in its own process | `python -m pytest -q -p no:cacheprovider tests` | no failure; every skip is named in the record with the version-gated item it waits for | 3.12, 5.7, 9.2, 9.4 to 9.8, 10.2, B-2.3 |
 | I-3 | **The CPGA's own tests and the reference GA's**, from the CPGA commit | `python -m pytest -q -p no:cacheprovider tests/test_cpga.py tests/test_reference_ga.py` | all pass | 10.2, B-0.5 |
 | I-4 | **Real calls**, three lengths | (a) `python benchmarks/run_cpga.py --seed 0 --pop 10 --gen 3 --out <scratch>`; (b) `python benchmarks/run_cpga.py --seed 0 --out <scratch>`; (c) the README's run, `python benchmarks/run_cpga.py --seeds 0 1 2 3 4 --workers 2 --out <scratch>` | each exits 0 with no traceback and writes its result files. Record the wall time and the best design's F, PBPR, SDM, cycle length, fresh cost and fresh count per seed (information, no bar; 2.3) | 3.10, 9.6, B-0.5 |
-| I-5 | **Control on the CPGA commit** (v0 model, CPGA export alone, no overlay) | `python benchmarks/run_cpga.py --seed 0 --out <scratch>` in the CPGA export | every value in the CPGA branch's recorded `results/cpga/run_seed0.json` is equal in the rerun. Keys present only in the rerun are allowed and listed. This shows the export and commands are the CPGA thread's own, so I-4's differences come from the model version | — (method control for I-4) |
+| I-5 | **Control on the CPGA commit** (v0 model, CPGA export alone, no overlay) | `python benchmarks/run_cpga.py --seed 0 --out <scratch>` in the CPGA export | every value in the CPGA branch's recorded `results/cpga/run_seed0.json` is equal in the rerun, **except the wall-time keys** (v2, F-0325). The wall-time keys are: `time_s` (top level; the run's wall time in seconds, which `benchmarks/run_cpga.py` writes from the clock), and any other key the file marks as a wall time. At `8f657667` `time_s` is the only one. They are left out of the comparison, and the record lists each one with its recorded and rerun values. Keys present only in the rerun are allowed and listed. This shows the export and commands are the CPGA thread's own, so I-4's differences come from the model version | — (method control for I-4) |
 | I-6 | **Benchmark harness with pool workers** | `python benchmarks/run_bwr_benchmark.py run` with the smallest settings RB accepts, BWR-cost and BWR-margin plus one T problem, two workers; once with the default start method and once under `spawn` (set by a small wrapper, as the M3.5 callers check did); then `python benchmarks/run_bwr_benchmark.py analyze` on the raw file | both runs exit 0. Every BWR row has `model_version` equal to `ssga.bwr_toy.model().version`; T rows have none; the raw file has top-level `model_versions`. `analyze` exits 0, writes `model_versions.json`, and `results.md` has the line `Model version: <identifier> (<n> runs)` under each BWR problem | 3.11, 5.7, 9.6 |
 | I-7 | **Reference GA script with workers** | `python benchmarks/run_reference_ga.py --seeds 0 1 --workers 2 --pop <small> --gen <small> --cycles 2 --out <scratch>` | exits 0. Each run JSON has top-level `model_version` equal to the identifier of S-5; each summary row has it; each text report, and standard output, ends with `model: <identifier>` | 3.6, 5.7, 9.6 |
 
 I-1 to I-5 cover the CPGA. I-2, I-6 and I-7 cover the reference GA and the benchmark scripts. Together they are the 10.2 integration line.
 
-## 6. What the T-M4.9-3 prototype already covers
+## 6. What has run: T-M4.9-3 and T-M4.9-4
 
-NOTE-T-M4.9-3 records one run on the tested pair **team `c477d3b`, CPGA `8f657667efee7e564e8d437bc19a70f54c65aa90`**. Its run folder follows S-1 to S-6. The team side is `c477d3b`, not commit B (`4871a68`) itself: `c477d3b` is B plus `5bba80a` (the manual's figure scripts) and `c477d3b` (the metadata test). NOTE-T-M4.9-3 states that neither changes model code or data. The record should say "on `c477d3b`", with B's model, rather than "on commit B".
+NOTE-T-M4.9-3 records one run on the tested pair **team `c477d3b`, CPGA `8f657667efee7e564e8d437bc19a70f54c65aa90`**. Its run folder follows S-1 to S-6. The team side is `c477d3b`, not commit B (`4871a68`) itself: `c477d3b` is B plus `5bba80a` (the manual's figure scripts) and `c477d3b` (the metadata test). NOTE-T-M4.9-3 states that neither changes model code or data. The record should say "on `c477d3b`", with B's model, rather than "on commit B". *(v2: `c477d3b` is now also T, the 2.0.0 tag commit; F-0315 is closed, option (A).)*
 
-| Item | T-M4.9-3 result | Status |
-|---|---|---|
-| S-1 to S-6 | done; S-4 found only `benchmarks/run_reference_ga.py` and the three `ssga/data` files different (and `ssga/bwr_toy.py`, which S-3 never copies) | met |
-| I-1 | 26 passed. Control on a `2.0.0-dev.1` export: 25 passed, only the version check failed | met |
-| I-2 | 224 passed, 1 skipped | met, except that the record must name the skipped test and the item it waits for (from the existing log; no re-run) |
-| I-3 | 30 passed | met |
-| I-4 | (a) 1.8 s, (b) 52 s, (c) 212 s on 2 workers; all ran to the end. Best-design numbers recorded | met |
-| I-5 | every value equal; the rerun has one extra key, `best_dmax` | met |
-| I-6 | not run | **open** |
-| I-7 | not run | **open** |
+**T-M4.9-4 (v2).** The Engineer ran the set again on the same tested pair (team `c477d3b`, CPGA `8f657667…`), with the 8.2 version of the shim test, and ran I-6 and I-7 for the first time. QA-REVIEW-M4.9 (3.1) found every item met. I take the T-M4.9-4 column from that review and from F-0325. I did not read the build note.
+
+| Item | T-M4.9-3 result | T-M4.9-4 result (v2) | Status |
+|---|---|---|---|
+| S-1 to S-6 | done; S-4 found only `benchmarks/run_reference_ga.py` and the three `ssga/data` files different (and `ssga/bwr_toy.py`, which S-3 never copies) | done. QA repeated S-2 and S-4: the CPGA refs still at `8f657667…`, and the six overlay files byte-identical on both sides. S-5 identifier `bwr-toy-2.0.0+data.4b40e548443b` | met |
+| I-1 | 26 passed. Control on a `2.0.0-dev.1` export: 25 passed, only the version check failed | 26 passed | met |
+| I-2 | 224 passed, 1 skipped | 228 passed, 1 skipped. The skip is named: `tests/test_bwr_toy_adapter.py:691`, version-gated | met |
+| I-3 | 30 passed | 30 passed | met |
+| I-4 | (a) 1.8 s, (b) 52 s, (c) 212 s on 2 workers; all ran to the end. Best-design numbers recorded | ran to the end; best-design table recorded | met |
+| I-5 | every value equal except `time_s`, the wall time, which the run set aside; the rerun has one extra key, `best_dmax` *(v1 said "every value equal"; v2 states it under the v2 rule, F-0325)* | 3281 of 3282 values equal. The one that differs is `time_s` (62.5 s recorded, 67.8 s rerun) | met under the v2 rule |
+| I-6 | not run | both start methods exit 0; stamps, `model_versions.json` and the `results.md` line as the rule asks. Settings pop 10, gens 5, not "the smallest RB accepts", because of F-0323 (an old `analyze` fault); QA accepted the departure | **met** (v2) |
+| I-7 | not run | exits 0; `model_version` in each JSON and row; `model: <identifier>` at the end of each text and of standard output | **met** (v2) |
 
 ## 7. What must be re-run, and when
 
-### 7.1 What still has to run
+### 7.1 What still has to run (v2: nothing)
 
-**I-6 and I-7.** They are first runs, not re-runs. They go on the same run folder (team `c477d3b`, CPGA `8f657667…`), or on the tag commit under 7.2. Exception: if the Engineer's T-M4.9-11 record (I was not given it) already ran the same commands on a commit that passes the 7.2 check, the Team Lead may accept that record for them.
+I-6 and I-7 ran in T-M4.9-4 on the tested pair team `c477d3b`, CPGA `8f657667…`, and met their pass rules (section 6). No item of section 5 is left to run for a first time. *(v1: I-6 and I-7 were still to run.)*
 
-### 7.2 When I-1 to I-5 must run again
+### 7.2 When the items must run again
 
-The T-M4.9-3 results for I-1 to I-5 stand for the 2.0.0 release only while both of these hold. Check both when 2.0.0 is tagged, and again just before the Liaison's notice to the CPGA thread (5.6, B-8.9):
+The section 6 results for I-1 to I-7 stand for the 2.0.0 release only while both of these hold. Check both when 2.0.0 is tagged, and again just before the Liaison's notice to the CPGA thread (5.6, B-8.9):
 
-1. **Same team content.** `git diff --name-only c477d3b <tag commit> -- toybwr ssga benchmarks`, ignoring `toybwr/tests/`, lists nothing. Where the tag goes is still open (F-0315: commit B or a later commit). If the tag stays on B, the check runs between `4871a68` and `c477d3b` and confirms NOTE-T-M4.9-3's statement that `5bba80a` and `c477d3b` touch no product path.
-   - If it lists a file, re-run I-1 to I-4 and I-6 to I-7 on the tag commit.
-   - If only files in `tests/` or `toybwr/tests/` differ, re-run I-2 only.
+1. **Same team content: the validity rule (v2; D-0026, the Team Lead's rule).** F-0315 is closed: option (A), and the 2.0.0 tag goes on `c477d3b`, T, the Test Engineer's last phase-1 commit (SPEC-COMP-M4.12-FINAL v1.4 4). The check is:
+
+   `git diff --name-only c477d3b <tag commit> -- toybwr ssga benchmarks tests requirements.txt`
+
+   It must list nothing. There is **no exclusion**: `toybwr/tests/` and `tests/` count like every other path. These paths hold "the scripts" of the Team Lead's D-0025 ruling: `benchmarks/`, the generators in `tests/` and the reference GA script (`benchmarks/run_reference_ga.py`).
+   - With the tag on `c477d3b`, the list is empty by construction.
+   - Any other tag commit goes to the Team Lead first, before it is tagged. He decides what, if anything, runs again.
+   - The Release Manager records the check in the 2.0.0 tag record (FINAL v1.4 7 item 6). The same rule decides whether the WT-h and pre-check timings count for 2.0.0 (SPEC-TECH-001 v7.12 11.2).
+
+   *(v1 ignored `toybwr/tests/`, re-ran I-1 to I-4 and I-6 to I-7 when a product path changed, and re-ran I-2 alone when only tests changed. v2 drops all three.)*
 2. **Same CPGA commit.** `git ls-remote origin` still gives `8f657667efee7e564e8d437bc19a70f54c65aa90` for both refs of S-2. If T-M4.9-11 records another CPGA commit, this check decides which one is current.
    - If the tip has moved, re-run I-1 to I-5 at the new tip. The Liaison also asks the CPGA thread whether EXT-CPGA-001 still lists every use, because I-1 checks only what EXT-CPGA-001 lists.
 
-If both hold, nothing of I-1 to I-5 needs to run again.
+If both hold, nothing of I-1 to I-7 needs to run again.
 
 ### 7.3 If the shim test is adopted
 
-Section 8.2 changes the shim test before it goes into the repository. The changed file is run once as I-1 and I-2 on the commit that adds it. Nothing else re-runs, because the change is to a test file only.
+Section 8.2 changes the shim test before it goes into the repository. The changed file is run once as I-1 and I-2 on the commit that adds it. Nothing else re-runs, because the change is to a test file only. *(v2)* By the Team Lead's ruling, as QA-REVIEW-M4.9 3.2 records it, that commit comes after the tag. So it does not enter the 7.2 item 1 check, which compares `c477d3b` with the tag commit.
 
 ## 8. The shim test
 
@@ -156,7 +185,7 @@ The shim's identity rule (9.4) is `test_shim_names_are_the_model_objects`. The d
 1. **No hard-coded version.** The draft asserts `MODEL_VERSION == "2.0.0"`. A GA-side test must pass in every later version (10.2), so a PATCH release would fail it. Replace the check with rules that hold in every version: `ssga.bwr_toy.MODEL_VERSION is toybwr.MODEL_VERSION`, and the identifier is released (no `.local`). The "2.0.0" check stays in the run record, as S-5.
 2. **Assertion order** in `test_cpga_attribute_values`: assert `reference_pattern is not None` before taking its shape, so a missing pattern fails with the clear message.
 
-The commit that adds the file depends on where the 2.0.0 tag goes (F-0315). That is the Team Lead's call.
+*(v2)* F-0315 is closed and the tag goes on `c477d3b`. By the Team Lead's ruling, as QA-REVIEW-M4.9 3.2 records it, the file is committed after the tag, and 7.3's run follows on that commit. QA found both changes above already made in the workspace copy (QA-REVIEW-M4.9 3.1). *(v1: the commit depended on where the tag went.)*
 
 ## 9. The CPGA's result files (F-0317)
 
@@ -178,11 +207,11 @@ NOTE-T-M4.9-3 found that the CPGA's result files carry no model identifier, so v
 
 ## 12. Open points for the Team Lead
 
-1. **I-6 and I-7 have not run** (7.1), unless T-M4.9-11 covers them.
+1. **I-6 and I-7.** *(v2: closed. They ran in T-M4.9-4 and met their rules; section 6.)*
 2. **EXT-CPGA-001 names no CPGA commit.** I-1 checks the uses as listed on 2026-12-01. The 7.2 item 2 check is how I close that gap for the run.
-3. **The I-2 record does not name its one skip** (section 6).
+3. **The I-2 skip.** *(v2: closed. The T-M4.9-4 record names it; section 6.)*
 4. **F-0317 routing** (section 9).
-5. **F-0315** decides the tag commit, and so the 7.2 item 1 diff and the commit that adopts the shim test.
+5. **F-0315.** *(v2: closed, option (A). The tag goes on `c477d3b`. 7.2 item 1 holds the validity rule; the shim test is committed after the tag, 8.2.)*
 
 ## 13. Proposed glossary entries
 
@@ -190,4 +219,6 @@ NOTE-T-M4.9-3 found that the CPGA's result files carry no model identifier, so v
 - **Overlay:** copying the CPGA's own files from its export over the team export, never the model files, so one folder holds the team's model and the CPGA's code.
 - **Real calls:** the CPGA's own code calling the model, as opposed to a test that imitates those calls.
 - **Product paths:** `toybwr/` without `toybwr/tests/`, plus `ssga/` and `benchmarks/`. A change outside them cannot change an integration result, except through the test files themselves.
+- **Validity rule (2.0.0) (v2):** the Team Lead's rule that results recorded on `c477d3b` count for 2.0.0 only if `git diff --name-only c477d3b <tag commit> -- toybwr ssga benchmarks tests requirements.txt` lists nothing, with no path left out.
+- **Wall-time key (v2):** a key in a result file that holds a time read from the clock, such as `time_s`. A rerun cannot reproduce it, so value-by-value comparisons leave it out and list it.
 - **Shim (`ssga.bwr_toy`):** the GA-side module that re-exports the model's names from `toybwr`, so code written for the old single module keeps working. The same module the spec calls the adapter.

@@ -15,7 +15,9 @@ What it checks
     * I-7: ``benchmarks/run_reference_ga.py --seeds 0 1 --workers 2`` with population 4, two
       generations and two cycles, with the default start method and under ``spawn``. Each run JSON has
       top-level ``model_version`` equal to the identifier, each summary row has it, and each text
-      report, the summary text and standard output end with ``model: <identifier>``.
+      report, the summary text and standard output end with ``model: <identifier>``. The test also
+      asserts that the script ran under the start method it asked for: ``spawn``, or the platform's
+      default (the first of ``multiprocessing.get_all_start_methods()``).
 
 How the start method and the worker count are set
     The scripts are not changed. Each run goes through a small wrapper written to the test's temporary
@@ -29,10 +31,11 @@ Assumptions
     Python 3.13 or later (``PYTHON_CPU_COUNT``); on an older Python the harness pool takes every CPU,
     which still exercises the workers. Run from the repository root with ``python -m pytest tests``, with
     no ``BWR_*`` variable set. The I-6 settings are the smallest tried with which both ``run`` and
-    ``analyze`` exit 0 (see ``RB_ARGS``). The tests take about a minute.
+    ``analyze`` exit 0 (see ``RB_ARGS``). The four tests take about 17 s together.
 """
 import gzip
 import json
+import multiprocessing
 import os
 import subprocess
 import sys
@@ -104,6 +107,20 @@ def _run(tmp_path, script, method, args):
                           capture_output=True, text=True, timeout=600)
 
 
+def _expected_start_method(method):
+    """The start method a wrapper run must report.
+
+    Args:
+        method: ``default`` or a start method name, as passed to ``_run``.
+
+    Returns:
+        ``method`` itself, or for ``default`` the platform's default start method. The multiprocessing
+        documentation states that the first entry of ``get_all_start_methods()`` is the default; it is
+        read here, not hard-coded, because the default differs by platform and Python version.
+    """
+    return multiprocessing.get_all_start_methods()[0] if method == "default" else method
+
+
 def _ok(p):
     """Assert a finished process exited 0 with no traceback; return its standard output."""
     assert p.returncode == 0, p.stdout[-2000:] + p.stderr[-4000:]
@@ -155,6 +172,10 @@ def test_i7_reference_ga_two_workers(tmp_path, method):
     want = _identifier()
     out_dir = tmp_path / "rrg"
     stdout = _ok(_run(tmp_path, "run_reference_ga", method, [*RRG_ARGS, "--out", str(out_dir)]))
+    # The wrapper prints the start method in force when the script's main() runs. run_reference_ga.py
+    # builds its pool with multiprocessing.Pool(), which uses that global method, so this line is the
+    # start method the two workers ran under (F-0327 Q-4).
+    assert f"wrapper: start method {_expected_start_method(method)}," in stdout, stdout[:500]
     last = f"model: {want}"
     for seed in (0, 1):
         with open(out_dir / f"run_seed{seed}.json") as f:

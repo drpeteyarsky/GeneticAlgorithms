@@ -3,14 +3,16 @@ id: TEST-RESULTS-WT-g
 type: test-results
 author_role: test-engineer
 milestone: M4
-version: 1
+version: 2
 status: in-review
 owner: team
-inputs: [D-0025 (T-M4.9-5, WT-g; Team Lead's ruling via the Liaison), REL-BRANCH-001 v3]
+inputs: [D-0025 (T-M4.9-5, WT-g; Team Lead's ruling via the Liaison), REL-BRANCH-001 v3, "D-0026 (F-0327 item Q-2)", QA-REVIEW-M4.9]
 visible_to: [team-lead, liaison, architect, engineer, test-engineer, qa-reviewer, release-manager]
 ---
 
 # Results WT-g (T-M4.9-5): full suite on the "2.0.0" build
+
+**Change note.** v2 (D-0026, F-0327 item Q-2): I corrected one sentence in "Information only: the uncommitted integration tests". v1 said the shim test cannot import the CPGA module without the overlay. That was wrong: `c477d3b` already holds all six overlay files, byte-identical to the CPGA's, so the overlay changes nothing. No result, count or time changes. v1: first version.
 
 ## Verdict
 
@@ -58,7 +60,7 @@ At `2.0.0-dev.1` the record gives 390 passed, 7 skipped (model) and 198 passed, 
 
 ## Information only: the uncommitted integration tests
 
-These are not part of WT-g's pass/fail or time. I copied the two workspace files from `build/prototypes/integration/tests/` into a third export of `c477d3b`, with the six CPGA overlay files from `8f657667efee7e564e8d437bc19a70f54c65aa90` (`ssga/cpga.py`, `ssga/pairlog.py`, `ssga/reference_ga.py`, `tests/test_cpga.py`, `tests/test_reference_ga.py`, `benchmarks/run_cpga.py`). Without the overlay, the shim test cannot import the CPGA module.
+These are not part of WT-g's pass/fail or time. I copied the two workspace files from `build/prototypes/integration/tests/` into a third export of `c477d3b`, with the six CPGA overlay files from `8f657667efee7e564e8d437bc19a70f54c65aa90` (`ssga/cpga.py`, `ssga/pairlog.py`, `ssga/reference_ga.py`, `tests/test_cpga.py`, `tests/test_reference_ga.py`, `benchmarks/run_cpga.py`). The overlay is a no-op at `c477d3b`: all six files are already in that commit, byte-identical to the CPGA's (`tests/logs-T-M5-2/12-overlay-identity.log`; QA-REVIEW-M4.9 section 2 found the same). So the two files also pass without the overlay: QA's rerun of `pytest tests` with them in a plain export of `c477d3b` gave 228 passed, 1 skipped (QA-REVIEW-M4.9 section 2), and the shim draft alone passes in a plain export too (`tests/logs-T-M5-2/17a-shim-draft.log`). Committing the two files to `tests/` will therefore not break `pytest tests` on the team branch.
 
 | Run | Result |
 |---|---|
