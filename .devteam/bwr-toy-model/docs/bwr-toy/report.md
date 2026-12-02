@@ -1,5 +1,7 @@
 # Toy Boiling Water Reactor Core-Loading Problem for the Sexual-Selection Genetic Algorithm
 
+> **Note.**  This report describes the model as the developers built it for the proof of concept, before version 2.0.0, and its parameters and results are those of that model.  The manual (`docs/bwr-toy/manual/bwr-toy-manual.md`) and the user guide (`docs/bwr-toy/user-guide/bwr-toy-user-guide.md`) describe version 2.0.0.
+
 ## 1. Summary
 
 The purpose of the current work is to build a computationally cheap toy model of boiling water reactor (BWR) fuel-loading optimization, with simple surrogate models that give the flavor of the real problem, so that the developers can test the sexual-selection genetic algorithm (SSGA) on a problem with realistic conflicting objectives.  In the SSGA, fitness scores the critical requirements and alone decides survival and elitism, while "attractiveness" scores a nice-to-have indicator and decides which mates the fittest individuals preferentially breed with.  In the toy problem, fitness is the cycle-length shortfall below a target, with the thermal limits and the cold shutdown margin as hard constraints, and attractiveness is either the fresh-fuel cost or the thermal margin.

@@ -1,0 +1,80 @@
+$ python -m pytest tests   (cwd: fullv0)
+============================= test session starts ==============================
+platform linux -- Python 3.13.18, pytest-9.1.1, pluggy-1.6.0
+rootdir: /tmp/claude-0/-home-user/4f352537-14f4-51d6-b396-e27e43b22c3a/scratchpad/d0032/fullv0
+plugins: anyio-4.15.1, platformdirs-4.14.9
+collected 229 items
+
+tests/test_bwr_toy.py ...............                                    [  6%]
+tests/test_bwr_toy_adapter.py .......................................... [ 24%]
+.............................................s....................       [ 53%]
+tests/test_bwr_toy_data_copies.py ......                                 [ 56%]
+tests/test_bwr_toy_regression.py ...................                     [ 64%]
+tests/test_cpga.py ............                                          [ 69%]
+tests/test_cpga_usage_shim.py ..........................                 [ 81%]
+tests/test_integration_workers.py ....                                   [ 82%]
+tests/test_reference_ga.py ..................                            [ 90%]
+tests/test_saved_results_stamp.py ........                               [ 94%]
+tests/test_ssga.py ............                                          [ 99%]
+tests/test_toybwr_suite.py F                                             [100%]
+
+=================================== FAILURES ===================================
+___________________ test_toybwr_suite_passes_in_own_process ____________________
+
+    def test_toybwr_suite_passes_in_own_process():
+        """SPEC-TECH-001 10.2 ``test_toybwr_suite.py``: the model suite passes in its own process."""
+        env = dict(os.environ)
+        for v in ("OMP_NUM_THREADS", "OPENBLAS_NUM_THREADS", "MKL_NUM_THREADS"):
+            env.setdefault(v, "1")   # one BLAS thread, as for the B0 baseline
+        p = subprocess.run([sys.executable, "-m", "pytest", "-q", "-p", "no:cacheprovider", "toybwr/tests"],
+                           cwd=ROOT, env=env, capture_output=True, text=True, timeout=1200)
+        tail = "\n".join((p.stdout + p.stderr).splitlines()[-40:])
+>       assert p.returncode == 0, f"python -m pytest toybwr/tests exited {p.returncode}:\n{tail}"
+E       AssertionError: python -m pytest toybwr/tests exited 1:
+E         ........................................................................ [ 17%]
+E         ........................................................................ [ 35%]
+E         ........................................................................ [ 53%]
+E         ........................................................................ [ 71%]
+E         ............................ss.......sF.F......................sss.s.... [ 88%]
+E         ..s..........................................                            [100%]
+E         =================================== FAILURES ===================================
+E         _________ test_b0_kept_unchanged[bwr_toy_regression_baseline_v0.json] __________
+E         
+E         name = 'bwr_toy_regression_baseline_v0.json'
+E         
+E             @pytest.mark.parametrize("name", sorted(B0_BYTES_SHA256))
+E             def test_b0_kept_unchanged(name):
+E                 """7.6 ("All baseline files stay"), HOTWORTH 2: B0 is kept, byte for byte as at the 1.0.0 tag."""
+E                 with open(os.path.join(DATA, name), "rb") as f:
+E         >           assert hashlib.sha256(f.read()).hexdigest() == B0_BYTES_SHA256[name]
+E         E           AssertionError: assert '82491575dc23...c3c1313922fdc' == '1526c53446ae...c771e5e115a9e'
+E         E             
+E         E             - 1526c53446ae3ff01557b9e6a380d3610e53154b4a7884b73acc771e5e115a9e
+E         E             + 82491575dc23f9dc18024a91886d3195fa0654cfe13890b14f6c3c1313922fdc
+E         
+E         toybwr/tests/test_step_baseline_metadata.py:111: AssertionError
+E         _____________________ test_b0_metadata_has_no_step_fields ______________________
+E         
+E             def test_b0_metadata_has_no_step_fields():
+E                 """7.3: B0's metadata records the B0 commit and has neither ``identifier`` nor ``decision``."""
+E                 with open(os.path.join(DATA, "bwr_toy_regression_baseline_v0.json"), encoding="utf-8") as f:
+E                     m = json.load(f)
+E         >       assert m["commit"] == B0_COMMIT
+E         E       AssertionError: assert '111111111111...1111111111111' == '2de313f9fd1e...46afc47066b52'
+E         E         
+E         E         - 2de313f9fd1ecc6d00c83d6e9f746afc47066b52
+E         E         + 1111111111111111111111111111111111111111
+E         
+E         toybwr/tests/test_step_baseline_metadata.py:118: AssertionError
+E         =========================== short test summary info ============================
+E         FAILED toybwr/tests/test_step_baseline_metadata.py::test_b0_kept_unchanged[bwr_toy_regression_baseline_v0.json]
+E         FAILED toybwr/tests/test_step_baseline_metadata.py::test_b0_metadata_has_no_step_fields
+E         2 failed, 395 passed, 8 skipped in 28.63s
+E       assert 1 == 0
+E        +  where 1 = CompletedProcess(args=['/usr/local/bin/python', '-m', 'pytest', '-q', '-p', 'no:cacheprovider', 'toybwr/tests'], retur...tep_baseline_metadata.py::test_b0_metadata_has_no_step_fields\n2 failed, 395 passed, 8 skipped in 28.63s\n', stderr='').returncode
+
+tests/test_toybwr_suite.py:23: AssertionError
+=========================== short test summary info ============================
+FAILED tests/test_toybwr_suite.py::test_toybwr_suite_passes_in_own_process - ...
+============= 1 failed, 227 passed, 1 skipped in 83.88s (0:01:23) ==============
+exit 1

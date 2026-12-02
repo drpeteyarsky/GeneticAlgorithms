@@ -791,7 +791,7 @@ To start from the reference pattern, an optimizer can include `m.reference_keys(
 The repository's test suite, which also runs the model's own tests (Section 8.9), holds unit tests of the model's physics, and all of them pass (`python -m pytest tests`).  The tests confirm the following:
 
 1. Poisoned fuel follows two linear segments, rising and then falling, with the peak exactly at $E_{bo}$, and unpoisoned fuel follows one falling line.
-2. A uniform core with reflective boundaries gives k-eff equal to k-inf within 10⁻⁶ and a flat flux, for both the quarter core and a full square with no symmetry.
+2. A uniform core with reflective boundaries gives k-eff equal to k-inf within 10⁻⁶ and a flat flux, for both the quarter core and the same outline with no symmetry (reflective on every side).
 3. An albedo or vacuum boundary gives k-eff below k-inf and a flux that peaks at the core center.
 4. A batch of maps gives the same answers as solving each map alone.
 5. The Chebyshev-accelerated solver agrees with the plain power method within 10⁻⁶ in k-eff.
@@ -842,9 +842,9 @@ To show the model at work, the developers evaluated the reference loading patter
 
 ![](figures/fig-cycle-history.png){width=92%}
 
-**Figure 3.**  Cycle history of the reference loading pattern of the base core: hot ARO k-eff (left), with the cycle end where it crosses 1.000, and the peak rodded relative power at each state with the peak of the Haling target and the bundle power limit (right), in version 2.0.0.
+**Figure 3.**  Cycle history of the reference loading pattern of the base core, in version 2.0.0.  Left: hot ARO k-eff at the eight computed depletion states.  The cycle ends past the last state, where the last step's slope, extended in a straight line, reaches 1.000 (solid grey line); the dashed line marks that end, at 728 EFPD.  Right: the peak rodded relative power at each computed state, with the peak of the Haling target and the bundle power limit.
 
-The results show the expected behavior of a core in which every assembly carries gadolinium.  The ARO k-eff rises from 1.062 at BOC as the gadolinium burns out in the fresh fuel, because the burnout more than offsets the depletion of the burned fuel; that rise of 0.0095 is the $R$ in the SDM.  Once the poison is gone, k-eff falls and crosses 1.000 at approximately 18.6 GWd/t.
+The results show the expected behavior of a core in which every assembly carries gadolinium.  The ARO k-eff rises from 1.062 at BOC as the gadolinium burns out in the fresh fuel, because the burnout more than offsets the depletion of the burned fuel; that rise of 0.0095 is the $R$ in the SDM.  Once the poison is gone, k-eff falls.  It is still above 1.000 at the last computed state, and the model extends the last step in a straight line to find where it reaches 1.000, at approximately 18.6 GWd/t.
 
 The Haling rod rule works as intended up to the target exposure.  The Haling target of the reference pattern has a peak relative power of 1.52.  The rodded peak stays between about 1.5 and 1.8 from BOC to 15 GWd/t, inside the bundle power limit (a relative power of 1.96; Figure 3).  With the hot worth of 0.22 of version 2.0.0, the rods sit less deep than with the earlier worth of 0.16, so the BOC power moves out of the rodded center and its peak is 1.64 (Figure 2; Section 13).  The limit is evaluated up to and including the first state at or past the target exposure, which is the state at 17.5 GWd/t.  By then the core has passed the end of the Haling cycle (15.84 GWd/t), the rods are nearly all out, and the power shape has drifted from the target, so the peak rises to 2.47 and the bundle power limit fails.  This is the excess reactivity of the reference pattern at work: a pattern that reaches the target with less excess would end its cycle closer to the Haling shape.  The SDM fails because the once-burned assemblies sit near their gadolinium burnout peak, with high cold k-inf, throughout the interior.  Therefore, the reference pattern is a conventional starting point that a designer or a search must improve, for example by trading the excess cycle length for margin.
 
@@ -860,27 +860,27 @@ Some loading patterns, mostly with control rods in, have a dominance ratio above
 
 - **k-eff is not affected** beyond its limit: it stays within 1 × 10⁻⁶ of the converged value on every map (largest difference 8.6 × 10⁻⁸).
 - **On the 240- and 560-assembly cores, the flux meets the check's limit of 1 × 10⁻⁴** on every loading pattern of the stored set (largest error 1.11 × 10⁻⁵ and 3.47 × 10⁻⁵).
-- **On the 764-assembly core, the flux of eight maps is not converged as tightly as the check requires.**  The solve stops at a tolerance of 1 × 10⁻⁶, and on these maps it stops before the flux has fully settled.  Each is the hot rodded map at the beginning of the cycle of one of the most deeply rodded loading patterns that the deliberate search for difficult loading patterns found (stored-set indexes 330 to 335, 339 and 340).  On these maps the flux differs from the fully converged flux by more than the verification limit of 1 × 10⁻⁴.  Table 12-1 gives each map's flux difference for a solve that starts from the previous step's flux, as the rod search does (a warm start), and for a solve from a flat start.  The largest difference is 2.2234 × 10⁻⁴, about 2.2 times the limit, on set 330 with a warm start.  From a flat start the largest is 1.9026 × 10⁻⁴, on set 333.  Every other map and solve of the 764-assembly core meets 1 × 10⁻⁴ (largest 9.39 × 10⁻⁵ from a flat start and 9.47 × 10⁻⁵ warm started).
+- **On the 764-assembly core, the flux of eight maps is not converged as tightly as the check requires.**  A map is one loading pattern at one depletion state and rod position, as one solve sees it.  The solve stops at a tolerance of 1 × 10⁻⁶, and on these maps it stops before the flux has fully settled.  Each is the hot rodded map at the beginning of the cycle of one of the most deeply rodded loading patterns that the deliberate search for difficult loading patterns found (stored-set indexes 330 to 335, 339 and 340).  On these maps the flux differs from the fully converged flux by more than the verification limit of 1 × 10⁻⁴.  Table 12-1 gives each map's flux difference for a solve that starts from the previous step's flux, as the rod search does (a warm start), and for a solve from a flat start.  The largest difference is 2.2234 × 10⁻⁴, about 2.2 times the limit, on set 330 with a warm start.  From a flat start the largest is 1.9026 × 10⁻⁴, on set 333.  Every other map and solve of the 764-assembly core in the stored difficult-loading and regression sets meets 1 × 10⁻⁴ (largest 9.39 × 10⁻⁵ from a flat start and 9.47 × 10⁻⁵ warm started).
 - The error grows with how far the dominance ratio is above the bound, so a loading pattern that an optimizer reaches by chance could be somewhat worse.
 
-Table: **Table 12-1.**  The eight maps of the 764-assembly core whose flux error exceeds 1 × 10⁻⁴ in version 2.0.0 (hot, rods in, beginning of cycle).  The project lead accepted these measured values (decision #17), and the verification holds each of these maps to its own measured flux error.
+Table: **Table 12-1.**  The eight maps of the 764-assembly core whose flux error exceeds 1 × 10⁻⁴ in version 2.0.0 (hot, rods in, beginning of cycle).  The project lead, who owns the model's goals and decides its open questions, accepted these measured values, and the verification holds each of these maps to its own measured flux error.
 
 | Loading pattern of the stored set | Dominance ratio (flat-started map) | Flux error, flat start | Largest flux error, warm started (dominance ratio of that solve) |
 |---|---|---|---|
-| 330 | 0.99954 | 1.4665 × 10⁻⁴ | 2.2234 × 10⁻⁴ (0.99969) |
-| 331 | 0.99875 | 4.8611 × 10⁻⁵ | 1.2376 × 10⁻⁴ (0.99946) |
-| 332 | 0.99957 | 1.5745 × 10⁻⁴ | 1.5823 × 10⁻⁴ (0.99957) |
-| 333 | 0.99964 | 1.9026 × 10⁻⁴ | 1.9158 × 10⁻⁴ (0.99964) |
-| 334 | 0.99953 | 1.4542 × 10⁻⁴ | 1.4627 × 10⁻⁴ (0.99953) |
-| 335 | 0.99936 | 1.0353 × 10⁻⁴ | 1.0477 × 10⁻⁴ (0.99936) |
-| 339 | 0.99913 | 7.4047 × 10⁻⁵ | 1.2336 × 10⁻⁴ (0.99946) |
-| 340 | 0.99940 | 1.1289 × 10⁻⁴ | 1.1717 × 10⁻⁴ (0.99943) |
+| 330 | 0.99954 | 1.4665 × 10⁻⁴ | 2.2234 × 10⁻⁴ (0.99969) |
+| 331 | 0.99875 | 4.8611 × 10⁻⁵ | 1.2376 × 10⁻⁴ (0.99946) |
+| 332 | 0.99957 | 1.5745 × 10⁻⁴ | 1.5823 × 10⁻⁴ (0.99957) |
+| 333 | 0.99964 | 1.9026 × 10⁻⁴ | 1.9158 × 10⁻⁴ (0.99964) |
+| 334 | 0.99953 | 1.4542 × 10⁻⁴ | 1.4627 × 10⁻⁴ (0.99953) |
+| 335 | 0.99936 | 1.0353 × 10⁻⁴ | 1.0477 × 10⁻⁴ (0.99936) |
+| 339 | 0.99913 | 7.4047 × 10⁻⁵ | 1.2336 × 10⁻⁴ (0.99946) |
+| 340 | 0.99940 | 1.1289 × 10⁻⁴ | 1.1717 × 10⁻⁴ (0.99943) |
 
 On all eight maps the warm-started solve has the larger error.  On two of them (331 and 339) the flat-started solve meets the limit and only warm-started solves exceed it.
 
-The model keeps these numbers, because the developers decided to document the error rather than change the solve (decision #14).  The project lead accepted the measured values of the eight maps (decision #17), and the verification holds each of them to its own measured flux error (Table 12-1).  The stored set of difficult loading patterns checks it on every change, and any new solve method must still pass the flux check on every map, with no exception (decision #14; Appendix G).
+The model keeps these numbers, because the project lead decided to document the error rather than change the solve.  The project lead accepted the measured values of the eight maps, and the verification holds each of them to its own measured flux error (Table 12-1).  The stored set of difficult loading patterns checks it on every change, and any new solve method must still pass the flux check on every map, with no exception (Appendix G.2).
 
-For comparing loading patterns and optimizers on this model, the error needs no action: every loading pattern is scored by the same solve, and the same loading pattern always gets the same numbers.  However, the bundle powers of a slow-converging loading pattern should not be read as closer than about 2 × 10⁻⁴ to the fully converged solution of the model's own equation.
+For comparing loading patterns and optimizers on this model, the error needs no action: every loading pattern is scored by the same solve, and the same loading pattern always gets the same numbers.  However, the bundle powers of a slow-converging loading pattern should not be read as closer than about 2 × 10⁻⁴ to the fully converged solution of the model's own equation.  The measured cases are deeply rodded hot maps at the beginning of the cycle, with a dominance ratio above the Chebyshev bound, and the eight that miss 1 × 10⁻⁴ are on the 764-assembly core.  The model gives no per-loading signal of this error: each of these solves meets its own stopping test, so the diagnostic keys do not flag it.
 
 ## 12.2 Batch Dependence: Results Can Shift Slightly with the Other Loading Patterns in a Batch
 
@@ -915,7 +915,7 @@ The typical effect is much smaller: the median difference is at most 9.3 × 10�
 
 No ranking of loading patterns changed in any of the 30 batch evaluations of any core.  The order of the loading patterns inside a batch makes no difference: only which loading patterns share the batch matters.  An objective built from these results, for example from `shortfall`, `cost`, `pbpr` and `cv`, moves only as much as those results do.
 
-**Why it happens.**  The largest changes come from loading patterns that converge slowly, whose rodded dominance ratio is near 1 (Section 12.1).  All loading patterns in a batch share one stopping test.  That test converges the rodded flux of these slow loading patterns only to about 1 × 10⁻⁴, so their power-shape results depend on what else is in the batch.  **Per-loading convergence**, in which each loading pattern's solve stops on its own test, would remove the effect.  It was tested and met its rule, but it was not put into version 2.0.0 (decision #16).  Therefore, version 2.0.0 keeps the batch effect, and this section documents it.  The developers repeat the measurement as a standing check.
+**Why it happens.**  The largest changes come from loading patterns that converge slowly, whose rodded dominance ratio is near 1 (Section 12.1).  All loading patterns in a batch share one stopping test.  That test converges the rodded flux of these slow loading patterns only to about 1 × 10⁻⁴, so their power-shape results depend on what else is in the batch.  **Per-loading convergence**, in which each loading pattern's solve stops on its own test, would remove the effect.  It was tested and met its rule, but the project lead chose not to put it into version 2.0.0.  Therefore, version 2.0.0 keeps the batch effect, and this section documents it.  The developers repeat the measurement as a standing check.
 
 **What to do.**
 
@@ -985,7 +985,7 @@ Version 2.0.0 changes one input, the **hot blade worth**, which is the drop in k
 - Every other data value stays the same.
 - The solve method stays the same: power iteration with Chebyshev acceleration.
 
-**Why.**  Earlier versions used the cold worth, 0.16, at hot conditions too, but published hot lattice worths are higher.  The developers brought six published lattice worths to 45% void; their median is 0.2239, which is 0.22 at two figures, and they range from 0.188 to 0.277 (decision #3).  Section 5 (row 5) and Appendix G give the sources.
+**Why.**  Earlier versions used the cold worth, 0.16, at hot conditions too, but published hot lattice worths are higher.  The developers brought six published lattice worths to 45% void; their median is 0.2239, which is 0.22 at two figures, and they range from 0.188 to 0.277.  Section 5 (row 5) and Appendix G give the sources.
 
 **How to tell the versions apart.**  The data hash of each data file changes, so the version identifier of every result changes.  The model version also changes, to `2.0.0`.  Therefore, results scored on the two versions must not be mixed in one comparison.  The 2.0.0 identifiers are `bwr-toy-2.0.0+data.4b40e548443b` (240 assemblies), `bwr-toy-2.0.0+data.563ac062b072` (560) and `bwr-toy-2.0.0+data.7aee4f6596df` (764).
 
@@ -1036,7 +1036,7 @@ No loading pattern became feasible, and none crossed the target downward.  On th
 
 ## 13.5 How the Order of Loading Patterns Changes
 
-The developers ordered the 300 random loading patterns of each core by constraint violation (`cv`), then by `shortfall`, then by fresh-fuel cost or by peak bundle power ratio.  The two orderings came out the same: they differ only in the third key, and no two loading patterns tie on both `cv` and `shortfall`, so the third key never decides.  On the 560- and 764-assembly cores no random loading pattern is feasible, so `cv` decides every pair.  On the 240-assembly core the feasible loading patterns tie at `cv` = 0, and `shortfall` decides among them, because none of them reaches the target.  They then compared the order before 2.0.0 with the order on 2.0.0:
+The developers ordered the 300 random loading patterns of each core by constraint violation (`cv`), then by `shortfall`, then by fresh-fuel cost or by peak bundle power ratio.  The two orderings came out the same: they differ only in the third key, and no two loading patterns tie on both `cv` and `shortfall`, so the third key never decides.  On the 560- and 764-assembly cores no random loading pattern is feasible, and all 300 `cv` values differ, so `cv` decides every pair.  On the 240-assembly core the feasible loading patterns tie at `cv` = 0, and `shortfall` decides among them, because none of them reaches the target.  They then compared the order before 2.0.0 with the order on 2.0.0:
 
 | Core | Kendall tau | Best 30 loading patterns that stay in the best 30 |
 |---|---|---|
@@ -1075,7 +1075,7 @@ The first four commands install the packages, run the model's own tests and eval
 
 # 15. Future Work
 
-Future work will build on the current model in five directions.  First, a power (void) feedback on the nodal k-inf would limit the flux tilt in the larger cores (Appendix B) and would allow a move toward a realistic operating point.  Second, a rod pattern designed by search toward the Haling target (sequence exchanges and rod depths, Reference 11), in place of the one-pass rule of Section 4.5, would follow the target more closely, including where the power falls below it.  Third, the developers plan to rerun the independent check on the current data and on the larger cores.  Fourth, a pin-power reconstruction or a two-group solution would allow local peaking to be represented directly rather than through a correlation.  Fifth, per-loading convergence, which was tested but not adopted in 2.0.0 (decision #16), would remove the batch effect of Section 12.2.
+Future work will build on the current model in five directions.  First, a power (void) feedback on the nodal k-inf would limit the flux tilt in the larger cores (Appendix B) and would allow a move toward a realistic operating point.  Second, a rod pattern designed by search toward the Haling target (sequence exchanges and rod depths, Reference 11), in place of the one-pass rule of Section 4.5, would follow the target more closely, including where the power falls below it.  Third, the developers plan to rerun the independent check on the current data and on the larger cores.  Fourth, a pin-power reconstruction or a two-group solution would allow local peaking to be represented directly rather than through a correlation.  Fifth, per-loading convergence, which was tested but not adopted in 2.0.0, would remove the batch effect of Section 12.2.
 
 # References
 
@@ -1267,7 +1267,7 @@ These one-group values are estimates.  The developers' intention is to study the
 
 ## F.1 What this appendix covers
 
-The model limits the peak bundle power to 9.0 MWt.  However, real BWRs have no bundle power limit; their licensed thermal limits are MCPR, LHGR and MAPLHGR (R30).  The purpose of this appendix is to work out, from published typical values, what peak bundle power a typical critical-power limit would allow.  The model keeps 9.0 MWt (decision #5).
+The model limits the peak bundle power to 9.0 MWt.  However, real BWRs have no bundle power limit; their licensed thermal limits are MCPR, LHGR and MAPLHGR (R30).  The purpose of this appendix is to work out, from published typical values, what peak bundle power a typical critical-power limit would allow.  The model keeps 9.0 MWt, as the project lead decided.
 
 ## F.2 Terms
 
@@ -1326,17 +1326,17 @@ Sources: R30, R47, R48 and R49, as Sections F.3 and F.4 use them.  A calculation
 
 ## F.6 What the model uses
 
-The model keeps its limit of **9.0 MWt** (decision #5), and it treats 9.0 MWt as a surrogate for the licensed thermal limits, not as a real limit.
+The model keeps its limit of **9.0 MWt**, as the project lead decided, and it treats 9.0 MWt as a surrogate for the licensed thermal limits, not as a real limit.
 
 With an average of 4.6 MWt per assembly, 9.0 MWt allows a peak bundle of 9.0 / 4.6 = 1.96 times the average.  This holds on all three core sizes.  1.96 is near the top of the back-calculated range of 1.59 to 2.04 (over the three MFLCPR values).  At the model's 4.6 MWt average, the median allowance of 1.83 would give about 8.4 MWt.  Therefore, the model's limit is somewhat looser than a typical CPR limit, but within the published range.
 
 # Appendix G. Research Rationale
 
-The purpose of this appendix is to record why the developers chose the hot blade worth and the solve method of version 2.0.0, and to point to the bundle power note of Appendix F.  The R-numbered references cited in Section 5 and in Appendices E to G are listed at the end, in G.4.
+The purpose of this appendix is to record why the developers chose the hot blade worth and the solve method of version 2.0.0, and to point to the bundle power note of Appendix F.  The R-numbered references cited in Section 5 and in Appendices E to G are listed at the end, in G.4.  The project lead's decisions that this manual cites are recorded in the project's decision log, a team record.
 
 ## G.1 Hot blade worth
 
-**Value.**  The hot blade worth is **0.22 Δk on k-inf per fully inserted blade, at about 45% void, hot operating conditions** (`control.rod_worth_hot_dk_inf`).  The published range is about 0.19 to 0.28.  The cold worth, used only for the shutdown margin, stays at 0.16 (decision #3).
+**Value.**  The hot blade worth is **0.22 Δk on k-inf per fully inserted blade, at about 45% void, hot operating conditions** (`control.rod_worth_hot_dk_inf`).  The published range is about 0.19 to 0.28.  The cold worth, used only for the shutdown margin, stays at 0.16.
 
 **Terms.**
 - **Blade worth:** how much a fully inserted control blade lowers the k-inf of the assemblies next to it, as a Δk on k-inf.
@@ -1385,33 +1385,33 @@ Sources: R8 and R9, as the table gives them.  A calculation notebook of the deve
 
 **Result.**  Version 2.0.0 keeps the solve method of earlier versions: power iteration with Chebyshev acceleration, on the coarse-mesh finite-difference problem (Section 4.4).  No faster method was adopted, and per-loading convergence was not adopted either (see below).
 
-**The goal.**  The developers looked for a faster way to evaluate a batch of loadings, at acceptable accuracy (decision #4).  A **batch** is several loadings evaluated in one call.
+**The goal.**  The developers looked for a faster way to evaluate a batch of loadings, at acceptable accuracy, at the project lead's request.  A **batch** is several loadings evaluated in one call.
 
-**The accuracy allowance (decision #9).**  Compared with the current method, a faster method may change k-eff by up to about 20 pcm and each bundle's power by up to about 0.5% of its value, on every regression loading and on a set of deliberately difficult loadings, at every depletion state.  **pcm** is one hundred-thousandth (0.00001) of k-eff.  A method that changes the numbers by more than this is not adopted unless the project lead decides otherwise.
+**The accuracy allowance (the project lead's decision).**  Compared with the current method, a faster method may change k-eff by up to about 20 pcm and each bundle's power by up to about 0.5% of its value, on every regression loading and on a set of deliberately difficult loadings, at every depletion state.  **pcm** is one hundred-thousandth (0.00001) of k-eff.  A method that changes the numbers by more than this is not adopted unless the project lead decides otherwise.
 
 **Why nodal and CMFD methods were not adopted.**
 - A **nodal method** represents the flux shape inside each assembly-size node with polynomials or analytic functions.  It is much more accurate than finite differences at the same node size (R20, R40, R41, R42).  A **CMFD-accelerated nodal method** uses a corrected coarse-mesh problem to reach the same nodal answer faster (R18, R19, R36).
-- Both change the discretization, so they change the answers.  Published studies agree that finite differences with one node per assembly are much less accurate than nodal methods (R20, R40, R41), but the developers found no published table of the error's size.  They estimated it themselves on a small square test core with the model's one-group hot constants and edge albedo (an estimate, with weak evidence, not a published result).  On strongly mixed loadings (a checkerboard, and random loadings with some rodded assemblies), one node per assembly gave a k-eff about 200 to 400 pcm higher than a fine-mesh answer, and node powers up to about 8% off.  On a uniform loading the difference was only about 6 pcm.  A nodal method comes much closer to the fine-mesh answer, so on mixed loadings it would move the model's numbers by about that much: far beyond the decision #9 allowance, which every loading must meet.  The model's own coarse-mesh error on its test cores and its reference loading patterns is stated in Section 12.3.
+- Both change the discretization, so they change the answers.  Published studies agree that finite differences with one node per assembly are much less accurate than nodal methods (R20, R40, R41), but the developers found no published table of the error's size.  They estimated it themselves on a small square test core with the model's one-group hot constants and edge albedo (an estimate, with weak evidence, not a published result).  On strongly mixed loadings (a checkerboard, and random loadings with some rodded assemblies), one node per assembly gave a k-eff about 200 to 400 pcm higher than a fine-mesh answer, and node powers up to about 8% off.  On a uniform loading the difference was only about 6 pcm.  A nodal method comes much closer to the fine-mesh answer, so on mixed loadings it would move the model's numbers by about that much: far beyond the accuracy allowance, which every loading must meet.  The model's own coarse-mesh error on its test cores and its reference loading patterns is stated in Section 12.3.
 - They are not faster at the same mesh.  As the developers read them, the published speed-ups of nodal methods compare them with fine-mesh finite differences of similar accuracy, not with a one-node-per-assembly solve (R20, R40).  At the same mesh, a nodal method does more work per step.
 - They lose a shortcut the model relies on.  In the model, the coupling between nodes is the same for every loading, so one inverted matrix serves the whole batch.  Nodal and CMFD coupling depend on each loading's flux, so each loading would need its own matrix (the developers' reading of R19 and R36).
 
 **Which methods were timed, and how.**
 - The shortlist kept the current discretization, so that the numbers would change only within the solve's own tolerance.  It came from the developers' review of faster solve methods: Chebyshev acceleration with a bound adapted to each loading, single-precision arithmetic, a batched Krylov (Lanczos) solver, and warm starts.  A **Krylov solver** builds its answer from a growing set of repeated operator products.  A **warm start** begins a solve from an earlier flux instead of a flat guess.  Methods that were slower in every early test (dense eigensolvers, Wielandt and Rayleigh-quotient iteration, sparse solves) were dropped before timing.
 - The candidates were timed in the model's own code, against the current method, as **paired timings**: the old and new methods are timed one right after the other, many times, alternating which goes first.  Each pair gives one ratio, and the median ratio is reported, with its spread.  The headline case is the 240-assembly core with 75 loadings per batch.
-- To be adopted, a method had to pass a speed bar.  A method that changes no output beyond the model's reproducibility limits must be at least 1.1 times faster on the headline case.  A method that changes outputs beyond those limits, but within the decision #9 allowance, must be at least 1.3 times faster.  Neither may be slower on the 560- and 764-assembly cores.
+- To be adopted, a method had to pass a speed bar.  A method that changes no output beyond the model's reproducibility limits must be at least 1.1 times faster on the headline case.  A method that changes outputs beyond those limits, but within the accuracy allowance, must be at least 1.3 times faster.  Neither may be slower on the 560- and 764-assembly cores.
 
-**The flux check (decision #14).**  A new solve method must also pass the flux check outright.  On every loading of a stored set of difficult loadings, and in every solve, its answer must match a fully converged answer within 1 × 10⁻⁶ in k-eff and 1 × 10⁻⁴ in flux, and no solve may stop at its iteration limit.  Being no worse than the current method is not enough.  (The current method has one known exception, stated in Section 12.1.)
+**The flux check (the project lead's decision).**  A new solve method must also pass the flux check outright.  On every loading of a stored set of difficult loadings, and in every solve, its answer must match a fully converged answer within 1 × 10⁻⁶ in k-eff and 1 × 10⁻⁴ in flux, and no solve may stop at its iteration limit.  Being no worse than the current method is not enough.  (The current method has one known exception, stated in Section 12.1.)
 
 **The speed-up measured** (the developers' timing calculation, checked by an independent rerun; G.5):
 - The two fast candidates did not pass the flux check: the current Chebyshev power iteration with added warm starts, and batched operator products in single precision (float32) with a final step in double precision (float64).  They could not be adopted, whatever their speed.  **Single precision** stores numbers with about 7 significant digits instead of about 16, which is faster but less exact.
 - The candidate that passed the flux check, a batched Lanczos (Krylov) solver on the symmetrized operator, was about 6 to 7 times **slower** than the current method.  (The **symmetrized operator** is the model's diffusion matrix rewritten in an equivalent symmetric form, which the Lanczos method needs.)  Its measured speed ratio was 0.15 (interval 0.11 to 0.20), against a bar of 1.3 times faster.
 - Therefore, no candidate met both the flux check and its speed bar, and the current method stays; no speed-up was gained.
 
-**Per-loading convergence.**  In the current method, all loadings in a batch share one stopping test.  **Per-loading convergence** would stop each loading's solve on its own test, so that its results would not depend on the other loadings in the batch.  It was tested and met its own rule (decision #13), which includes a cost of at most 5% on the headline case.  The project lead chose not to put it into version 2.0.0 (decision #16).  Therefore, version 2.0.0 keeps a small batch effect on power-shape results, and, in one measured case on the 764-assembly core, on exposures.  Section 12.2 states its size.
+**Per-loading convergence.**  In the current method, all loadings in a batch share one stopping test.  **Per-loading convergence** would stop each loading's solve on its own test, so that its results would not depend on the other loadings in the batch.  It was tested and met its own rule, which includes a cost of at most 5% on the headline case.  The project lead chose not to put it into version 2.0.0.  Therefore, version 2.0.0 keeps a small batch effect on power-shape results, and, in one measured case on the 764-assembly core, on exposures.  Section 12.2 states its size.
 
 ## G.3 CPR-equivalent bundle power
 
-The bundle power limit of 9.0 MWt is a surrogate for the licensed thermal limits.  A back-calculation from typical published CPR limits and bundle powers gives about 8.5 MWt at MFLCPR 0.90, with a range of 7.42 to 9.84 MWt over the three MFLCPR values assumed.  The model keeps 9.0 MWt: the project lead decided that the limit stays unless the project lead changes it (decision #5), and 9.0 MWt lies inside the back-calculated range, with an allowance of 1.96 near the top of the back-calculated range of 1.59 to 2.04.  Appendix F gives the sources, the method, the assumptions and every number.
+The bundle power limit of 9.0 MWt is a surrogate for the licensed thermal limits.  A back-calculation from typical published CPR limits and bundle powers gives about 8.5 MWt at MFLCPR 0.90, with a range of 7.42 to 9.84 MWt over the three MFLCPR values assumed.  The model keeps 9.0 MWt: the project lead decided that the limit stays unless the project lead changes it, and 9.0 MWt lies inside the back-calculated range, with an allowance of 1.96 near the top of the back-calculated range of 1.59 to 2.04.  Appendix F gives the sources, the method, the assumptions and every number.
 
 ## G.4 References
 
@@ -1478,6 +1478,7 @@ This glossary defines the terms of art used in this document and in the user gui
 |---|---|---|
 | Albedo (α) | The fraction of neutrons leaving the core at its edge that are sent back in. 1 is a perfect mirror; 0 sends nothing back. | The model uses 0.85. |
 | All-rods-out (ARO) | The state of the core with every control blade withdrawn. | The hot ARO k-eff decides the cycle length. |
+| B0 | The baseline of the original model, before version 2.0.0, stored as the `_v0` baseline files. Version 2.0.0 does not compare its results with it, but its tests check that the files stay as released; their names and descriptions still say B0. | `test_b0_kept_unchanged` |
 | Baseline (`_2.0.0`) | The regression baseline of model version 2.0.0: the stored outputs that the model's own lock tests compare with. Their messages name it `_2.0.0`. | `c240_base/keff: not bit-identical to the baseline _2.0.0` |
 | Batch dependence (batch effect) | A loading's results changing slightly with the other loadings evaluated in the same call. It is judged against the same limits as the reproducibility limits, but it is a different check: it compares a loading's results in different batches, not a result with the released baseline. | Up to about 3 × 10⁻³ on relative powers on the 764-assembly core (see "Known limits"). |
 | Batch of one | A single loading passed as a one-dimensional array and treated as a batch with one row. Results keep the batch axis. | `m.decode(keys[0])` gives shape (1, 60). |
@@ -1529,6 +1530,7 @@ This glossary defines the terms of art used in this document and in the user gui
 | Load-time check | A check that runs once, when you build a model from a data file. | The JSON and missing-key checks. |
 | Lock tolerance | The largest difference the regression lock accepts for one output. It is much tighter than the reproducibility limit. | 1 × 10⁻⁷ on k-eff. |
 | Manual | The reference description of the model package `toybwr`, for any optimizer. | `docs/bwr-toy/manual/bwr-toy-manual.md` |
+| Map | One loading at one depletion state and rod position, as one solve sees it. Also the two-dimensional array of node values, such as flux or power, that the solve gives for it. | The eight maps of the 764-assembly core in the manual's Table 12-1. |
 | Mesh refinement | Splitting each node into smaller ones to see how the answer changes as the mesh gets finer. | Halving the node size cuts the model's error to about a quarter. |
 | MFLCPR | Maximum fraction of limiting CPR: the operating limit divided by the bundle's CPR, at the most limiting bundle. 1.0 means at the limit. | 0.874 in a sample core edit. |
 | Migration area (M²) | The two-group counterpart of the diffusion area. It also counts the distance a neutron travels while slowing down. | 55 cm² for the IAEA benchmark fuel. |
@@ -1546,6 +1548,7 @@ This glossary defines the terms of art used in this document and in the user gui
 | Power iteration | A solve that repeats a flux update until the flux stops changing. | |
 | Predictor-corrector depletion | Depleting each step with the mean of the power shapes at the start of the step and at a predicted end of the step. | The data key `control.pc`. |
 | Pre-release identifier | A version such as `2.0.0-dev.1` that sorts before `2.0.0` and is marked as not final. | |
+| Project lead | The person who owns the model's goals and decides its open questions, for example how the flux error of the eight maps is treated. The project's decision log records each decision. | The project lead accepted the measured flux errors of the eight maps. |
 | Provenance table | The manual's table that gives, for each key model input, its value, its source and how strong the evidence is. | "Where the model inputs come from" |
 | Radial peaking factor (RPF) | The largest relative assembly power in the core. | The result key `rpf_max`. |
 | Rank flip | Two loadings whose order under an objective changes when they are scored in a batch instead of alone. | |

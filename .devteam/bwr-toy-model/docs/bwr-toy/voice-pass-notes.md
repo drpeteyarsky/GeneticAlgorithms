@@ -28,3 +28,5 @@ Open points: Kendall tau and Richardson value are defined after first use; "the 
 Open points: "Haling target", k-inf, pcm and Δk are used in the body before the glossary defines them.
 18. Appendix G: 'Pete' -> 'the project lead' (TL ruling D-0027; Writer makes the change).
 19. 'The customer accepted' -> 'The project lead accepted' (manual 12.1, Table 12-1, guide 15.1; Liaison, consistent with point 18).
+20. D-0032 (Writer): every "decision #N" in the manual and the guide is replaced with plain words (F-0362 a4). In manual 12.1, "because the developers decided to document the error" becomes "because the project lead decided …", as the decision log records it. For Pete: this changes who is named as deciding.
+21. D-0032 (Writer): new prose in manual 10.1, 12.1, 13.5, Appendix G's introduction, the Figure 3 caption and section 11; guide 9 and 15.1; the note at the top of `report.md`. Written in the same register, with two spaces after each sentence. Ready for the Liaison's two-space check.

@@ -2,6 +2,30 @@
 
 This file records the revisions of `bwr-toy-manual.md` in this folder. It is not part of the manual and is not built into the PDF.
 
+## Docs fix pass (D-0032; F-0360, F-0361, F-0362)
+
+- **Base:** the workspace manual after the Liaison's two-space pass; guide v7; glossary v4; `report.md` as after D-0029.
+- **Author:** Technical Writer.
+- **Inputs:** F-0360 (QA, items 1 to 5), F-0361, F-0362 (Team Lead rulings a1 to a4, b, c, fig3), `tests/D-0032-te-notes.md`, `build/notes/D-0032-fig3.md`, SPEC-TECH-001 v7.16 12.1.2.
+- **Status:** ready for the Liaison's two-space check and then the Engineer. The PDF is not rebuilt. No model number changed. The only count that changed is the guide's whole-suite test count (F-0361), and the only numbers removed from the text are the decision ids (a4).
+
+| File and where | Change | Item |
+|---|---|---|
+| `report.md`, top | New note: the report describes the proof-of-concept model, before version 2.0.0; the manual and the guide describe 2.0.0. | F-0360 item 1 |
+| Manual 10.1, statement 2 | "a full square with no symmetry" becomes "the same outline with no symmetry (reflective on every side)". | F-0360 item 2 |
+| Guide 15.1; manual Table 12-1 caption; glossary | "The project lead" is introduced at first use ("who owns the model's goals and decides its open questions"), and the guide points to the manual's 12.1. New glossary entry "Project lead". | F-0360 item 3 |
+| Manual Table 12-1 | No-break spaces around "×" in every value, so that no value breaks over two lines. The digits are unchanged. Not checked in a rebuilt PDF. If a value still wraps, the column needs a CSS change. | F-0360 item 4 |
+| Manual 13.5 | "…no random loading pattern is feasible, and all 300 `cv` values differ, so `cv` decides every pair." | F-0360 item 5 |
+| Guide 9, "Run the whole test suite", step 2 | `python -m pytest tests` reports 229 tests (228 passed and 1 skipped); `python -m pytest toybwr/tests` 405 (397 passed and 8 skipped), with or without the GA code. Counts at `cdbb624` from the Test Engineer's note. | F-0361 |
+| Guide 15.1; manual 12.1; glossary | "Map" is defined at first use (one loading at one depletion state and rod position, as one solve sees it). New glossary entry "Map". | F-0362 a1 |
+| Guide 15.1; manual 12.1 | "Every other map in the stored difficult-loading and regression sets" (guide) and "…of the 764-assembly core in the stored difficult-loading and regression sets" (manual). No claim about all loadings. | F-0362 a2 |
+| Guide 15.1; manual 12.1, last paragraph | The "about 2 × 10⁻⁴" advice says where the measured cases lie (deeply rodded hot states at the beginning of the cycle, with a dominance ratio above the Chebyshev bound; the eight misses on the 764-assembly core). It says plainly that the model gives no per-loading signal: each solve meets its own stopping test, so the diagnostic keys do not flag it. | F-0362 a3 |
+| Manual 12.1, Table 12-1, 12.2, 13.1, 15, F intro, F.6, G.1, G.2 (five places), G.3; guide 15.1 | Every "decision #N" is replaced with plain words ("the project lead decided", "the accuracy allowance", "the project lead's decision", or the content alone). Appendix G's introduction now says that the project lead's decisions cited in the manual are recorded in the project's decision log. 12.1 now says the project lead (not the developers) decided to document the error, as the decision log records. | F-0362 a4 |
+| Glossary; guide Appendix G; manual Appendix H | New entry "B0": the baseline of the original model, stored as the `_v0` files; the test names and descriptions still say B0. | F-0362 b |
+| Guide 9, "Messages that stop the model-only run" | The `baseline _v0 names commit …` item, which a 2.0.0 run never prints, is replaced by what the user sees: the two `test_b0_*` failures with their hash or commit asserts, how to read the `-` and `+` lines, what `_v0` (B0) is, and the fix (restore `toybwr/tests/data/`). It also gives the one failing test this produces in `python -m pytest tests`. | F-0362 c |
+| Manual Figure 3 caption; section 11 | The caption says that the left panel plots the eight computed states and that the cycle end, past the last state, comes from extending the last step in a straight line to 1.000, which the dashed line marks at 728 EFPD. Section 11's "crosses 1.000 at approximately 18.6 GWd/t" now says the same. | F-0362 fig3 |
+| Glossary v5; guide v8; both glossary appendices rebuilt from it | — | — |
+
 ## Decision #17 wording (D-0031)
 
 - **Base:** the D-0029 revision below.

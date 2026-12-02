@@ -1,0 +1,26 @@
+$ python -m pytest toybwr/tests   (cwd: mo)
+============================= test session starts ==============================
+platform linux -- Python 3.13.18, pytest-9.1.1, pluggy-1.6.0
+toybwr tests: one BLAS thread (thread variables set to 1; libscipy_openblas64_-f48b354e.so:scipy_openblas_set_num_threads64_(1))
+rootdir: /tmp/claude-0/-home-user/4f352537-14f4-51d6-b396-e27e43b22c3a/scratchpad/d0032/mo
+plugins: anyio-4.15.1, platformdirs-4.14.9
+collected 405 items
+
+toybwr/tests/test_batch_dependence.py ...                                [  0%]
+toybwr/tests/test_cli.py ...................                             [  5%]
+toybwr/tests/test_cycle.py ............................................  [ 16%]
+toybwr/tests/test_data_files.py ..................                       [ 20%]
+toybwr/tests/test_errors.py ............................................ [ 31%]
+........................................................................ [ 49%]
+..............................                                           [ 56%]
+toybwr/tests/test_final_baseline_metadata.py .......                     [ 58%]
+toybwr/tests/test_isolation.py ........                                  [ 60%]
+toybwr/tests/test_physics.py ........................................... [ 71%]
+.............                                                            [ 74%]
+toybwr/tests/test_regression.py ...............ss...                     [ 79%]
+toybwr/tests/test_step_baseline_metadata.py ....s...                     [ 81%]
+toybwr/tests/test_version.py ......................sss.s......s......... [ 91%]
+.................................                                        [100%]
+
+======================= 397 passed, 8 skipped in 43.89s ========================
+exit 0

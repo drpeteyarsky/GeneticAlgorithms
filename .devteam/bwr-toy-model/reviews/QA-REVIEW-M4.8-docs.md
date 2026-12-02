@@ -3,7 +3,7 @@ id: QA-REVIEW-M4.8-docs
 type: review
 author_role: qa-reviewer
 milestone: M4.8
-version: 1
+version: 1.1
 status: in-review
 owner: team
 inputs: ["D-0031 (QA task, B3; addendum v1.1)", "toybwr-hardening at dd78c52 (docs commit) and cdbb624 (B2a), read by git archive", "01-spec/technical.md (v7.15: 6.6.1, 12, 12.1.2)", "01-spec/components/diffusion-verification.md (v1.4, for F-0296 item 2)", "findings/F-0296.md", "findings/F-0307.md (item 5)", "findings/F-0323.md", "findings/F-0340.md", "findings/F-0356.md", "findings/F-0357.md"]
@@ -13,7 +13,7 @@ visible_to: [team-lead, writer, engineer, test-engineer, architect, qa-reviewer,
 # QA review QA-REVIEW-M4.8-docs of the 2.0.0 docs (T-M4.8-8)
 Verdict: pass with fixes
 
-The shipped docs match the code at the docs commit, and their #17 text matches SPEC-TECH-001 v7.15 12.1.2. No PENDING mark and no team header shipped. Every example I ran works. I found four small fixes, all in F-0360: one minor and three polish. None changes a number or blocks M4.8.
+The shipped docs match the code at the docs commit, and their #17 text matches SPEC-TECH-001 v7.15 12.1.2. No PENDING mark and no team header shipped. Every example I ran works. I found five small fixes, all in F-0360: one minor and four polish (item 5 was added in v1.1). None changes a number or blocks M4.8.
 
 ## 1. What I reviewed, and on what
 
@@ -75,18 +75,21 @@ The shipped docs match the code at the docs commit, and their #17 text matches S
 
 - **The CALC-006 flux errors** the manual quotes beyond 12.1.2 (the largest values outside the eight maps, and the 240 and 560 figures) are not recomputed. CALC-006 was not among my inputs. The values agree with the 12 guidance in SPEC-TECH-001 where that gives them.
 - **Every number in the manual's appendices B to G.** I spot-checked the numbers named in section 2; the rest I did not recompute.
-- **F-0310, F-0311 and F-0314.** These D-0031 confirmations were not in the coordinator's list for this pass, so I have not confirmed them. They are still open for me.
+- *(v1.1)* F-0310, F-0311 and F-0314 were left out of the first pass and are now confirmed on head `cdbb624` (section 5).
 
 ## 5. Findings and confirmations
 
 | Finding | Result |
 |---|---|
-| F-0360 (new) | T-M4.8-8: four small fixes for the Writer (one minor, three polish). Open. |
+| F-0360 (new) | T-M4.8-8: five small fixes for the Writer (one minor, four polish; item 5 added in v1.1). Open. |
 | F-0357 | Confirmed, closed. Figures 2 and 3 are redrawn on 2.0.0 and reproduce byte for byte. Both caption marks are gone, and section 11's sentence now gives the 2.0.0 peak (1.64), which I recomputed. No PENDING mark shipped. `docs/fragments/` and the two record files are not in the commit, by intent. |
 | F-0323 | Confirmed, closed. Section 6 gives the details. |
 | F-0296 item 2 | Confirmed. SPEC-COMP-M4.2-VERIF v1.4, 5 assertion 2 and 6.3, points to SPEC-TECH-001 6.4 V-13 and 6.6.1 as final. Its 1.x bounds (1.008e-4 flat at 1.0085e-4, 1.0296e-4 warm at 1.02965e-4) agree with 6.6.1 rule 6. With items 1, 3 and 4 confirmed in D-0023, I close F-0296. |
 | F-0356 item 3 | Confirmed for the Architect: the manual and the guide match 12.1.2, and no PENDING (decision #17) mark remains. The Architect closes F-0356. |
 | F-0340 | Confirmed, closed. Both records now name `f729ca8`. At `f729ca8` and at the head `cdbb624`, `tests/test_integration_workers.py` hashes to `b2d43810…bd31697`. |
+| F-0310 | Confirmed, closed (v1.1). Table 12-2 agrees with CALC-014 Step 9. 13.5 gives the corrected reason. The CALC-014 name is the same in FINAL and SPEC-TECH 6.10. The PDF rebuilt from `cdbb624` has 88 pages and the same text as the shipped PDF. One wording point in 13.5 went to F-0360 as item 5. |
+| F-0311 | Confirmed, closed (v1.1). The tag-to-B diff holds exactly FINAL 7 item 1's six files. The `_2.0.0` pin test passes 7 of 7 and fails when the decision or commit is changed. |
+| F-0314 | Confirmed, closed (v1.1). Item 1 as F-0311. CALC-006 removes its export. CALC-009 v1.2 counts 300 distinct cv values. The tag record lists the extra skip. |
 | F-0307 item 5 | The 10.1 check is done (section 2). The examples are run. |
 
 ## 6. F-0323 in detail

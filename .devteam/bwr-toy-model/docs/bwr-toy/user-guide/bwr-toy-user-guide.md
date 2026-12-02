@@ -3,10 +3,10 @@ id: DOCS-USER-GUIDE
 type: docs
 author_role: writer
 milestone: M5
-version: 7
+version: 8
 status: draft
 owner: team
-inputs: ["D-0031 (decision #17, option (0): 15.1; draft box removed)", "log/decisions.md (row 17)", "D-0029 (Writer task items 2 and 3; NOTE-F-0335 v2 relay)", "build/notes/F-0335.md (NOTE-F-0335 v2)", "build/prototypes/F-0335/logs (v2)", "findings/F-0343 (Team Lead ruling)", "SPEC-TECH-001 (v7.13: 7.4)", "DOCS-GLOSSARY (v4)", "D-0028 (Writer task items 1 to 3: F-0339, F-0335, F-0341)", "DOCS-GLOSSARY (v3)", "build/notes/F-0335.md (NOTE-F-0335 v1: message texts)", "build/prototypes/F-0335/logs", "D-0027 (T-M5-5: F-0332; F-0333 items B-2 to B-4, B-6 to B-8)", "build/notes/F-0332-lock-messages.md (NOTE-F-0332-LOCK-MESSAGES v1)", "reviews/BETA-WALK-M5 (test counts)", "D-0024 (Writer task items 1 to 3: F-0307 items 3 and 4; T-M4.8-7)", "CALC-014 (v1)", "CALC-009 (v1.1, Step 8)", "CALC-006 (v4.4)", "SPEC-TECH-001 (v7.9: 6.6.1)", "findings/F-0307 (items 3 and 4)", "DOCS-GLOSSARY (v2)", "docs/bwr-toy/manual/bwr-toy-manual.md (workspace copy of D-0023: sections 8.3, 8.4, 12)", "D-0022 (Writer task item 2: T-M4.8-5)", "SPEC-COMP-M4.8-DOCS (v1: sections 2 to 7)", "SPEC-BEH-001 (v5 draft: sections 3 to 17)", "SPEC-TECH-001 (v7.6: 3, 9.5, 9.11, 12, 13)", "DOCS-FRAG-M4.1-health-check (v5)", "DOCS-FRAG-M4.2-coarse-mesh-error (v2)", "DOCS-FRAG-M4.3-errors (v3)", "DOCS-FRAG-M4.4-version (v2)", "DOCS-FRAG-M4.7-provenance-and-rationale (v5: Part 2, Part 5.2)", "DOCS-FRAG-M4.8-batch-dependence (v3)", "DOCS-FRAG-M4.8-UC-001 (v1)", "DOCS-FRAG-M4.10-package (v4)", "DOCS-FRAG-M4.5-hot-worth (v1)", "DOCS-GLOSSARY (v1)", "TEST-RES-DOC-CHECKS (v3)", F-0024, F-0292, F-0294, "docs/bwr-toy/manual/bwr-toy-manual.md (Tables 6 and 7, as of the repository head)"]
+inputs: ["D-0032 (F-0360 item 3, F-0361, F-0362 items a1 to a4 and c)", "tests/D-0032-te-notes.md", "SPEC-TECH-001 (v7.16: 12.1.2)", "D-0031 (decision #17, option (0): 15.1; draft box removed)", "log/decisions.md (row 17)", "D-0029 (Writer task items 2 and 3; NOTE-F-0335 v2 relay)", "build/notes/F-0335.md (NOTE-F-0335 v2)", "build/prototypes/F-0335/logs (v2)", "findings/F-0343 (Team Lead ruling)", "SPEC-TECH-001 (v7.13: 7.4)", "DOCS-GLOSSARY (v4)", "D-0028 (Writer task items 1 to 3: F-0339, F-0335, F-0341)", "DOCS-GLOSSARY (v3)", "build/notes/F-0335.md (NOTE-F-0335 v1: message texts)", "build/prototypes/F-0335/logs", "D-0027 (T-M5-5: F-0332; F-0333 items B-2 to B-4, B-6 to B-8)", "build/notes/F-0332-lock-messages.md (NOTE-F-0332-LOCK-MESSAGES v1)", "reviews/BETA-WALK-M5 (test counts)", "D-0024 (Writer task items 1 to 3: F-0307 items 3 and 4; T-M4.8-7)", "CALC-014 (v1)", "CALC-009 (v1.1, Step 8)", "CALC-006 (v4.4)", "SPEC-TECH-001 (v7.9: 6.6.1)", "findings/F-0307 (items 3 and 4)", "DOCS-GLOSSARY (v2)", "docs/bwr-toy/manual/bwr-toy-manual.md (workspace copy of D-0023: sections 8.3, 8.4, 12)", "D-0022 (Writer task item 2: T-M4.8-5)", "SPEC-COMP-M4.8-DOCS (v1: sections 2 to 7)", "SPEC-BEH-001 (v5 draft: sections 3 to 17)", "SPEC-TECH-001 (v7.6: 3, 9.5, 9.11, 12, 13)", "DOCS-FRAG-M4.1-health-check (v5)", "DOCS-FRAG-M4.2-coarse-mesh-error (v2)", "DOCS-FRAG-M4.3-errors (v3)", "DOCS-FRAG-M4.4-version (v2)", "DOCS-FRAG-M4.7-provenance-and-rationale (v5: Part 2, Part 5.2)", "DOCS-FRAG-M4.8-batch-dependence (v3)", "DOCS-FRAG-M4.8-UC-001 (v1)", "DOCS-FRAG-M4.10-package (v4)", "DOCS-FRAG-M4.5-hot-worth (v1)", "DOCS-GLOSSARY (v1)", "TEST-RES-DOC-CHECKS (v3)", F-0024, F-0292, F-0294, "docs/bwr-toy/manual/bwr-toy-manual.md (Tables 6 and 7, as of the repository head)"]
 visible_to: [team-lead, liaison, architect, planner, engineer, test-engineer, qa-reviewer, writer, researcher, beta-tester, release-manager]
 ---
 
@@ -634,7 +634,7 @@ In either case, do step 2 and run the suite again.
    python -m pytest tests
    ```
 
-2. Wait for it to finish.  It runs both the GA code's tests and the model's own tests.  The model's own tests run inside one test of this suite, `tests/test_toybwr_suite.py`, so the counts differ: on version 2.0.0, `python -m pytest tests` reports 199 tests, and `python -m pytest toybwr/tests` alone reports 405 (397 passed and 8 skipped), with or without the GA code.  It should take no more than five minutes on one processor core of a laptop.
+2. Wait for it to finish.  It runs both the GA code's tests and the model's own tests.  The model's own tests run inside one test of this suite, `tests/test_toybwr_suite.py`, so the counts differ: on version 2.0.0, `python -m pytest tests` reports 229 tests (228 passed and 1 skipped), and `python -m pytest toybwr/tests` alone reports 405 (397 passed and 8 skipped), with or without the GA code.  It should take no more than five minutes on one processor core of a laptop.
 3. Read the last line.  If every test passed, it shows only passed and skipped tests, in the form `N passed, M skipped in T s`, and no failures or errors.  The counts and the time depend on the repository and your machine.  Your model is healthy and you can start your comparison.
 
 If any test fails, `pytest` prints the name of each failed test and its message above the last line.  See [Read the lock messages](#read-the-lock-messages) below.
@@ -797,7 +797,13 @@ The line can differ from the form above in three ways:
 **Messages that stop the model-only run.**  These should not appear on an unchanged installation of version 2.0.0:
 
 - `no regression baseline for model version <v>: toybwr/tests/data/ has no bwr_toy_regression_baseline_<v>.npz and .json; the full repository, with the GA code, makes them with its baseline generator`.  The running model version has no stored baseline in `toybwr/tests/data/`.  Either the model's version or its baseline files were changed.  Restore them (`git status` shows any changed or missing file).  Only the developers make the baseline of a new version.
-- `baseline _v0 names commit <c>, not 2de313f9fd1ecc6d00c83d6e9f746afc47066b52, the commit of the original model that _v0 was made from`.  The `_v0` baseline is that of the original model, before version 2.0.0, and its files were changed.  Restore the files in `toybwr/tests/data/`.
+- Two failed tests named `test_b0_kept_unchanged[bwr_toy_regression_baseline_v0.json]` and `test_b0_metadata_has_no_step_fields`, in `toybwr/tests/test_step_baseline_metadata.py`.  Each prints an `AssertionError` that compares two values: two 64-character file hashes for the first, two commit ids for the second.  The `-` line is the expected value, and the `+` line is the value in your file.  For example:
+
+  ```
+  E       AssertionError: assert '111111111111...1111111111111' == '2de313f9fd1e...46afc47066b52'
+  ```
+
+  The files of the `_v0` baseline were changed.  `_v0` is the baseline of the original model, before version 2.0.0; the test descriptions that pytest prints call it B0.  Version 2.0.0 does not compare its results with `_v0`, but these tests check that its files stay exactly as released.  Restore the files in `toybwr/tests/data/` (`git status` shows any changed file).  In `python -m pytest tests`, the same change shows as one failed test, `tests/test_toybwr_suite.py::test_toybwr_suite_passes_in_own_process`, followed by the same two failures.
 - `ModuleNotFoundError: No module named '<name>' (blocked: the model's own tests run without the GA code)`.  A model test tried to import the GA code, and the model's tests block that on purpose.  If you added or changed a test in `toybwr/tests/`, remove its import of the GA code.  If you see it on an unchanged installation, report the message to the developers.
 
 **The run still passes on an unchanged installation.**  The model's tests pin one BLAS thread; the report header shows `toybwr tests: one BLAS thread`.  Therefore, with the baseline's numpy version, the model repeats its numbers bit for bit, and these checks pass.  Some tests are skipped.  The skips are expected and are not failures.  To see their reasons, run `python -m pytest -rs toybwr/tests`.  You should see these:
@@ -1114,9 +1120,9 @@ The model is a toy, and its numbers are not plant numbers.  The manual's section
 
 ## 15.1 Flux error on slow-converging loadings
 
-On some loadings, mostly with control rods in, the solve's flux converges less tightly than the model's own check requires.  In version 2.0.0, eight difficult, deeply rodded maps of the 764-assembly core converge with a flux error above 1 × 10⁻⁴, up to 2.2234 × 10⁻⁴, while k-eff stays within 1 × 10⁻⁶; the project lead accepted these measured values (decision #17), and the manual lists them in Table 12-1.  Every other map, on every core, meets 1 × 10⁻⁴.
+On some loadings, mostly with control rods in, the solve's flux converges less tightly than the model's own check requires.  In version 2.0.0, eight difficult, deeply rodded maps of the 764-assembly core (a map is one loading at one depletion state and rod position, as one solve sees it) converge with a flux error above 1 × 10⁻⁴, up to 2.2234 × 10⁻⁴, while k-eff stays within 1 × 10⁻⁶.  The project lead, who owns the model's goals and decides its open questions, accepted these measured values, and the manual lists them in Table 12-1 (see the manual, section 12.1).  Every other map in the stored difficult-loading and regression sets, on every core, meets 1 × 10⁻⁴.
 
-For comparing loadings and optimizers on this model, you need do nothing: the same loading always gets the same numbers.  Do not read the bundle powers of a slow-converging loading as closer than about 2 × 10⁻⁴ to the fully converged solution of the model's own equation.  See the manual, section 12.1.
+For comparing loadings and optimizers on this model, you need do nothing: the same loading always gets the same numbers.  Do not read the bundle powers of a slow-converging loading as closer than about 2 × 10⁻⁴ to the fully converged solution of the model's own equation.  This applies to deeply rodded hot states at the beginning of the cycle, where the measured cases lie, and the eight that miss 1 × 10⁻⁴ are on the 764-assembly core.  The model gives no per-loading signal of this error: each of these solves meets its own stopping test, so the diagnostic keys (section 5.2) do not flag it.  See the manual, section 12.1.
 
 ## 15.2 Batch dependence: results can shift slightly with the other loadings in a batch
 
@@ -1496,6 +1502,7 @@ Terms marked **(GA code)** concern only the GA code's way in to the model.  They
 | Adapter (`ssga.bwr_toy`) (GA code) | The GA-side module through which GA code reaches the model. It holds no model code of its own: it hands GA code the model's objects under their old names, and it holds the GA glue. | `ssga.bwr_toy.ToyBWR is toybwr.ToyBWR` gives `True`. |
 | Albedo (α) | The fraction of neutrons leaving the core at its edge that are sent back in. 1 is a perfect mirror; 0 sends nothing back. | The model uses 0.85. |
 | All-rods-out (ARO) | The state of the core with every control blade withdrawn. | The hot ARO k-eff decides the cycle length. |
+| B0 | The baseline of the original model, before version 2.0.0, stored as the `_v0` baseline files. Version 2.0.0 does not compare its results with it, but its tests check that the files stay as released; their names and descriptions still say B0. | `test_b0_kept_unchanged` |
 | Baseline (`_2.0.0`) | The regression baseline of model version 2.0.0: the stored outputs that the model's own lock tests compare with. Their messages name it `_2.0.0`. | `c240_base/keff: not bit-identical to the baseline _2.0.0` |
 | Batch dependence (batch effect) | A loading's results changing slightly with the other loadings evaluated in the same call. It is judged against the same limits as the reproducibility limits, but it is a different check: it compares a loading's results in different batches, not a result with the released baseline. | Up to about 3 × 10⁻³ on relative powers on the 764-assembly core (see "Known limits"). |
 | Batch of one | A single loading passed as a one-dimensional array and treated as a batch with one row. Results keep the batch axis. | `m.decode(keys[0])` gives shape (1, 60). |
@@ -1549,6 +1556,7 @@ Terms marked **(GA code)** concern only the GA code's way in to the model.  They
 | Load-time check | A check that runs once, when you build a model from a data file. | The JSON and missing-key checks. |
 | Lock tolerance | The largest difference the regression lock accepts for one output. It is much tighter than the reproducibility limit. | 1 × 10⁻⁷ on k-eff. |
 | Manual | The reference description of the model package `toybwr`, for any optimizer. | `docs/bwr-toy/manual/bwr-toy-manual.md` |
+| Map | One loading at one depletion state and rod position, as one solve sees it. Also the two-dimensional array of node values, such as flux or power, that the solve gives for it. | The eight maps of the 764-assembly core in the manual's Table 12-1. |
 | Mesh refinement | Splitting each node into smaller ones to see how the answer changes as the mesh gets finer. | Halving the node size cuts the model's error to about a quarter. |
 | MFLCPR | Maximum fraction of limiting CPR: the operating limit divided by the bundle's CPR, at the most limiting bundle. 1.0 means at the limit. | 0.874 in a sample core edit. |
 | Migration area (M²) | The two-group counterpart of the diffusion area. It also counts the distance a neutron travels while slowing down. | 55 cm² for the IAEA benchmark fuel. |
@@ -1566,6 +1574,7 @@ Terms marked **(GA code)** concern only the GA code's way in to the model.  They
 | Power iteration | A solve that repeats a flux update until the flux stops changing. | |
 | Predictor-corrector depletion | Depleting each step with the mean of the power shapes at the start of the step and at a predicted end of the step. | The data key `control.pc`. |
 | Pre-release identifier | A version such as `2.0.0-dev.1` that sorts before `2.0.0` and is marked as not final. | |
+| Project lead | The person who owns the model's goals and decides its open questions, for example how the flux error of the eight maps is treated. The project's decision log records each decision. | The project lead accepted the measured flux errors of the eight maps. |
 | Provenance table | The manual's table that gives, for each key model input, its value, its source and how strong the evidence is. | "Where the model inputs come from" |
 | Radial peaking factor (RPF) | The largest relative assembly power in the core. | The result key `rpf_max`. |
 | Rank flip | Two loadings whose order under an objective changes when they are scored in a batch instead of alone. | |

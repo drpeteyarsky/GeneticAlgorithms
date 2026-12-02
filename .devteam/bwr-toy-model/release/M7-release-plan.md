@@ -29,7 +29,7 @@ The Release Manager details this plan at T-M6-2 (release notes and manifest) and
 
 ## 3. Steps at T-M7-2 (after Pete's sign-off, T-M7-1)
 
-1. **Check `toybwr-hardening`.** (v1.3, D-0031; v1.4) Its head is the last commit after the docs commit `dd78c52`: the F-0356 item 2 comment commit, if one is made. The `2.0.0` tag is on `c477d3b`, and the commits after it touch only `toybwr/tests/`, `tests/`, `benchmarks/analyze.py` and `docs/` (plus `README.md` rows and `docs/glossary.md`), as T-M4.9-8 records. The full suite passes on the head (D-0031 B4), and `git diff 2de313f9..toybwr-hardening -- .devteam` is empty.
+1. **Check `toybwr-hardening`.** (v1.3, D-0031; v1.4) Its head is the last commit T-M4.9-8 records: docs commit 2 (D-0032), after `dd78c52` and the comment commit `cdbb624`. The `2.0.0` tag is on `c477d3b`, and the commits after it touch only `toybwr/tests/`, `tests/`, `benchmarks/analyze.py` and `docs/` (plus `README.md` rows and `docs/glossary.md`), as T-M4.9-8 records. The full suite passes on the head (D-0031 B4), and `git diff 2de313f9..toybwr-hardening -- .devteam` is empty.
 2. **Bring the product onto the PR branch.** In the main checkout, on `claude/project-thread-grcbyg`, run `git merge --no-ff toybwr-hardening`. The message cites decision #12 (2) and lists the internal tags (1.0.0, `2.0.0-dev.1`, 2.0.0).
    - Use a merge, not a cherry-pick, so that each internal step's commit and tag stay reachable from the pull request.
    - The two branches share base `2de313f9`. The PR branch's own commits touch only `.devteam/bwr-toy-model/`, so no conflict is expected. If one appears, stop and raise a finding.

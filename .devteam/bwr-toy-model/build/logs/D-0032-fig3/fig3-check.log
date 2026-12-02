@@ -1,0 +1,9 @@
+version bwr-toy-2.0.0+data.4b40e548443b k_target 1.0 dE 2.5 n_steps 7 efpd_per_gwdt 39.130434782608695 target_E 15.844444444444445
+Ex [ 0.   2.5  5.   7.5 10.  12.5 15.  17.5]
+keff [1.06216251 1.06433945 1.06802331 1.07165908 1.06740839 1.05602071
+ 1.03963029 1.01216462]
+all states >= k_target: True
+last slope -0.010986 per GWd/t; extrapolation 1.1073 GWd/t (cap 5.0)
+L GWd/t 18.6073  L_efpd 728.11  model L_efpd 728.11
+last state EFPD 684.8, extrapolated part 43.3 EFPD
+target EFPD 620.0

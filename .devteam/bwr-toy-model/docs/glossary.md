@@ -3,22 +3,23 @@ id: DOCS-GLOSSARY
 type: glossary
 author_role: writer
 milestone: M5
-version: 4
+version: 5
 status: draft
 owner: team
-inputs: ["D-0029 (Writer task item 2: Reproducibility limit, Batch dependence)", "D-0028 (Writer task item 1: F-0339)", "findings/F-0339 (Team Lead ruling)", "findings/F-0335 (Team Lead ruling: lock messages name the `_2.0.0` baseline, not B0)", "build/notes/F-0335.md (NOTE-F-0335 v1: message texts)", "SPEC-COMP-M4.8-DOCS (v1.1: section 2)", "docs/bwr-toy/user-guide/bwr-toy-user-guide.md (v3: section 9, Appendix G)", "D-0024 (Writer task items 1 and 3: F-0307 item 3; T-M4.8-7)", "CALC-014 (v1, Step 9)", "findings/F-0307 (item 3)", "docs/bwr-toy/manual/bwr-toy-manual.md (Appendix H, workspace copy of D-0023)", "D-0022 (Writer task item 3: glossary curation)", "SPEC-BEH-001 (v5 draft: 1.3)", "SPEC-TECH-001 (v7.6: 9.5, 13)", "SPEC-COMP-M4.8-DOCS (v1: 9)", "DOCS-FRAG-M4.1-health-check (v5)", "DOCS-FRAG-M4.2-coarse-mesh-error (v2)", "DOCS-FRAG-M4.3-errors (v3)", "DOCS-FRAG-M4.4-version (v2)", "DOCS-FRAG-M4.7-provenance-and-rationale (v5)", "DOCS-FRAG-M4.8-batch-dependence (v3)", "DOCS-FRAG-M4.10-package (v4)", "DOCS-FRAG-M4.5-hot-worth (v1)", F-0291]
+inputs: ["D-0032 (F-0362 items a1 and b; F-0360 item 3)", "D-0029 (Writer task item 2: Reproducibility limit, Batch dependence)", "D-0028 (Writer task item 1: F-0339)", "findings/F-0339 (Team Lead ruling)", "findings/F-0335 (Team Lead ruling: lock messages name the `_2.0.0` baseline, not B0)", "build/notes/F-0335.md (NOTE-F-0335 v1: message texts)", "SPEC-COMP-M4.8-DOCS (v1.1: section 2)", "docs/bwr-toy/user-guide/bwr-toy-user-guide.md (v3: section 9, Appendix G)", "D-0024 (Writer task items 1 and 3: F-0307 item 3; T-M4.8-7)", "CALC-014 (v1, Step 9)", "findings/F-0307 (item 3)", "docs/bwr-toy/manual/bwr-toy-manual.md (Appendix H, workspace copy of D-0023)", "D-0022 (Writer task item 3: glossary curation)", "SPEC-BEH-001 (v5 draft: 1.3)", "SPEC-TECH-001 (v7.6: 9.5, 13)", "SPEC-COMP-M4.8-DOCS (v1: 9)", "DOCS-FRAG-M4.1-health-check (v5)", "DOCS-FRAG-M4.2-coarse-mesh-error (v2)", "DOCS-FRAG-M4.3-errors (v3)", "DOCS-FRAG-M4.4-version (v2)", "DOCS-FRAG-M4.7-provenance-and-rationale (v5)", "DOCS-FRAG-M4.8-batch-dependence (v3)", "DOCS-FRAG-M4.10-package (v4)", "DOCS-FRAG-M4.5-hot-worth (v1)", F-0291]
 visible_to: [team-lead, liaison, architect, planner, engineer, test-engineer, qa-reviewer, writer, researcher, beta-tester, release-manager]
 ---
 
 # Glossary
 
-Terms marked **(GA code)** concern only the GA code's way in to the model. They appear in the user guide's glossary appendix and are left out of the manual's, so that the manual stays independent of any one optimizer.
+Terms marked **(GA code)** concern only the GA code's way in to the model.  They appear in the user guide's glossary appendix and are left out of the manual's, so that the manual stays independent of any one optimizer.
 
 | Term | Definition (plain language) | Example |
 |---|---|---|
 | Adapter (`ssga.bwr_toy`) (GA code) | The GA-side module through which GA code reaches the model. It holds no model code of its own: it hands GA code the model's objects under their old names, and it holds the GA glue. | `ssga.bwr_toy.ToyBWR is toybwr.ToyBWR` gives `True`. |
 | Albedo (α) | The fraction of neutrons leaving the core at its edge that are sent back in. 1 is a perfect mirror; 0 sends nothing back. | The model uses 0.85. |
 | All-rods-out (ARO) | The state of the core with every control blade withdrawn. | The hot ARO k-eff decides the cycle length. |
+| B0 | The baseline of the original model, before version 2.0.0, stored as the `_v0` baseline files. Version 2.0.0 does not compare its results with it, but its tests check that the files stay as released; their names and descriptions still say B0. | `test_b0_kept_unchanged` |
 | Baseline (`_2.0.0`) | The regression baseline of model version 2.0.0: the stored outputs that the model's own lock tests compare with. Their messages name it `_2.0.0`. | `c240_base/keff: not bit-identical to the baseline _2.0.0` |
 | Batch dependence (batch effect) | A loading's results changing slightly with the other loadings evaluated in the same call. It is judged against the same limits as the reproducibility limits, but it is a different check: it compares a loading's results in different batches, not a result with the released baseline. | Up to about 3 × 10⁻³ on relative powers on the 764-assembly core (see "Known limits"). |
 | Batch of one | A single loading passed as a one-dimensional array and treated as a batch with one row. Results keep the batch axis. | `m.decode(keys[0])` gives shape (1, 60). |
@@ -72,6 +73,7 @@ Terms marked **(GA code)** concern only the GA code's way in to the model. They 
 | Load-time check | A check that runs once, when you build a model from a data file. | The JSON and missing-key checks. |
 | Lock tolerance | The largest difference the regression lock accepts for one output. It is much tighter than the reproducibility limit. | 1 × 10⁻⁷ on k-eff. |
 | Manual | The reference description of the model package `toybwr`, for any optimizer. | `docs/bwr-toy/manual/bwr-toy-manual.md` |
+| Map | One loading at one depletion state and rod position, as one solve sees it. Also the two-dimensional array of node values, such as flux or power, that the solve gives for it. | The eight maps of the 764-assembly core in the manual's Table 12-1. |
 | Mesh refinement | Splitting each node into smaller ones to see how the answer changes as the mesh gets finer. | Halving the node size cuts the model's error to about a quarter. |
 | MFLCPR | Maximum fraction of limiting CPR: the operating limit divided by the bundle's CPR, at the most limiting bundle. 1.0 means at the limit. | 0.874 in a sample core edit. |
 | Migration area (M²) | The two-group counterpart of the diffusion area. It also counts the distance a neutron travels while slowing down. | 55 cm² for the IAEA benchmark fuel. |
@@ -89,6 +91,7 @@ Terms marked **(GA code)** concern only the GA code's way in to the model. They 
 | Power iteration | A solve that repeats a flux update until the flux stops changing. | |
 | Predictor-corrector depletion | Depleting each step with the mean of the power shapes at the start of the step and at a predicted end of the step. | The data key `control.pc`. |
 | Pre-release identifier | A version such as `2.0.0-dev.1` that sorts before `2.0.0` and is marked as not final. | |
+| Project lead | The person who owns the model's goals and decides its open questions, for example how the flux error of the eight maps is treated. The project's decision log records each decision. | The project lead accepted the measured flux errors of the eight maps. |
 | Provenance table | The manual's table that gives, for each key model input, its value, its source and how strong the evidence is. | "Where the model inputs come from" |
 | Radial peaking factor (RPF) | The largest relative assembly power in the core. | The result key `rpf_max`. |
 | Rank flip | Two loadings whose order under an objective changes when they are scored in a batch instead of alone. | |

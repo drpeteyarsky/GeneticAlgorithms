@@ -1,0 +1,409 @@
+$ python -m pytest toybwr/tests --collect-only -q   (cwd: full)
+toybwr/tests/test_batch_dependence.py::test_batch_set_is_consistent
+toybwr/tests/test_batch_dependence.py::test_in_batch_within_b82_ceiling[built]
+toybwr/tests/test_batch_dependence.py::test_in_batch_within_b82_ceiling[reversed]
+toybwr/tests/test_cli.py::test_random_table_equals_version_baseline[bwr_toy_data.json]
+toybwr/tests/test_cli.py::test_random_table_equals_version_baseline[bwr_toy_data_560.json]
+toybwr/tests/test_cli.py::test_random_table_equals_version_baseline[bwr_toy_data_764.json]
+toybwr/tests/test_cli.py::test_cli_baseline_follows_running_version
+toybwr/tests/test_cli.py::test_baseline_lookup_is_lazy
+toybwr/tests/test_cli.py::test_no_data_uses_model_file
+toybwr/tests/test_cli.py::test_keys_file_equals_random
+toybwr/tests/test_cli.py::test_errors_give_one_error_line_and_exit_2[missing_data]
+toybwr/tests/test_cli.py::test_errors_give_one_error_line_and_exit_2[invalid_json]
+toybwr/tests/test_cli.py::test_errors_give_one_error_line_and_exit_2[missing_keys]
+toybwr/tests/test_cli.py::test_errors_give_one_error_line_and_exit_2[wrong_columns]
+toybwr/tests/test_cli.py::test_errors_give_one_error_line_and_exit_2[above_one]
+toybwr/tests/test_cli.py::test_errors_give_one_error_line_and_exit_2[below_zero]
+toybwr/tests/test_cli.py::test_errors_give_one_error_line_and_exit_2[not_finite]
+toybwr/tests/test_cli.py::test_errors_give_one_error_line_and_exit_2[empty_keys]
+toybwr/tests/test_cli.py::test_unknown_option_exits_2
+toybwr/tests/test_cli.py::test_module_entry_point
+toybwr/tests/test_cli.py::test_new_options[--version]
+toybwr/tests/test_cli.py::test_new_options[--reference]
+toybwr/tests/test_cycle.py::test_default_model_is_240_core
+toybwr/tests/test_cycle.py::test_decode_shapes_and_distinct_candidates[1-240]
+toybwr/tests/test_cycle.py::test_decode_shapes_and_distinct_candidates[1-560]
+toybwr/tests/test_cycle.py::test_decode_shapes_and_distinct_candidates[1-764]
+toybwr/tests/test_cycle.py::test_decode_shapes_and_distinct_candidates[21-240]
+toybwr/tests/test_cycle.py::test_decode_shapes_and_distinct_candidates[21-560]
+toybwr/tests/test_cycle.py::test_decode_shapes_and_distinct_candidates[21-764]
+toybwr/tests/test_cycle.py::test_decode_shapes_and_distinct_candidates[75-240]
+toybwr/tests/test_cycle.py::test_decode_shapes_and_distinct_candidates[75-560]
+toybwr/tests/test_cycle.py::test_decode_shapes_and_distinct_candidates[75-764]
+toybwr/tests/test_cycle.py::test_encode_decode_round_trip
+toybwr/tests/test_cycle.py::test_keys_outside_unit_interval_accepted_in_python
+toybwr/tests/test_cycle.py::test_result_keys_and_shapes
+toybwr/tests/test_cycle.py::test_cycle_relations
+toybwr/tests/test_cycle.py::test_critical_search_holds_k_crit_for_reference
+toybwr/tests/test_cycle.py::test_rods_off_gives_no_rods
+toybwr/tests/test_cycle.py::test_rod_insertion_is_octant_symmetric
+toybwr/tests/test_cycle.py::test_evaluate_loading_equals_evaluate_patterns
+toybwr/tests/test_cycle.py::test_no_fresh_mask_means_no_cost
+toybwr/tests/test_cycle.py::test_one_dimensional_input_is_a_batch_of_one
+toybwr/tests/test_cycle.py::test_diagnostic_keys_when_present
+toybwr/tests/test_cycle.py::test_diagnostic_dtypes_and_shapes
+toybwr/tests/test_cycle.py::test_diagnostics_on_lock_loadings[240-1240-20]
+toybwr/tests/test_cycle.py::test_diagnostics_on_lock_loadings[560-1560-10]
+toybwr/tests/test_cycle.py::test_diagnostics_on_lock_loadings[764-1764-10]
+toybwr/tests/test_cycle.py::test_n_solve_unconverged_counts_solves_at_the_cap[240-1240-20]
+toybwr/tests/test_cycle.py::test_n_solve_unconverged_counts_solves_at_the_cap[560-1560-10]
+toybwr/tests/test_cycle.py::test_n_solve_unconverged_counts_solves_at_the_cap[764-1764-10]
+toybwr/tests/test_cycle.py::test_cap_rule_is_per_row
+toybwr/tests/test_cycle.py::test_cap_count_uses_rows_mapping
+toybwr/tests/test_cycle.py::test_cap_count_of_a_search_solve_goes_to_its_loading
+toybwr/tests/test_cycle.py::test_diagnostics_on_lock_control_variants[mode-sequence]
+toybwr/tests/test_cycle.py::test_diagnostics_on_lock_control_variants[rank_by-power]
+toybwr/tests/test_cycle.py::test_diagnostics_on_lock_control_variants[rank_by-kinf]
+toybwr/tests/test_cycle.py::test_diagnostics_on_lock_control_variants[enabled-False]
+toybwr/tests/test_cycle.py::test_diagnostics_on_lock_control_variants[pc-False]
+toybwr/tests/test_cycle.py::test_search_converged_false_when_search_is_cut_short
+toybwr/tests/test_cycle.py::test_search_converged_all_true_when_control_disabled
+toybwr/tests/test_cycle.py::test_diagnostics_cost_nothing_else
+toybwr/tests/test_cycle.py::test_permuted_batch_permutes_results
+toybwr/tests/test_cycle.py::test_deterministic_repeat
+toybwr/tests/test_cycle.py::test_no_state_between_calls
+toybwr/tests/test_cycle.py::test_larger_cores_evaluate[560]
+toybwr/tests/test_cycle.py::test_larger_cores_evaluate[764]
+toybwr/tests/test_data_files.py::test_data_folder_holds_the_shipped_files
+toybwr/tests/test_data_files.py::test_every_fuel_type_has_a_label[bwr_toy_data.json]
+toybwr/tests/test_data_files.py::test_every_fuel_type_has_a_label[bwr_toy_data_560.json]
+toybwr/tests/test_data_files.py::test_every_fuel_type_has_a_label[bwr_toy_data_764.json]
+toybwr/tests/test_data_files.py::test_labels_agree_between_files
+toybwr/tests/test_data_files.py::test_every_shipped_file_loads[240-bwr_toy_data.json]
+toybwr/tests/test_data_files.py::test_every_shipped_file_loads[560-bwr_toy_data_560.json]
+toybwr/tests/test_data_files.py::test_every_shipped_file_loads[764-bwr_toy_data_764.json]
+toybwr/tests/test_data_files.py::test_core_data_path[240]
+toybwr/tests/test_data_files.py::test_core_data_path[560]
+toybwr/tests/test_data_files.py::test_core_data_path[764]
+toybwr/tests/test_data_files.py::test_shipped_file_meets_every_load_rule[bwr_toy_data.json]
+toybwr/tests/test_data_files.py::test_shipped_file_meets_every_load_rule[bwr_toy_data_560.json]
+toybwr/tests/test_data_files.py::test_shipped_file_meets_every_load_rule[bwr_toy_data_764.json]
+toybwr/tests/test_data_files.py::test_independent_rule_check_finds_a_fault
+toybwr/tests/test_data_files.py::test_check_data_accepts_shipped_file[bwr_toy_data.json]
+toybwr/tests/test_data_files.py::test_check_data_accepts_shipped_file[bwr_toy_data_560.json]
+toybwr/tests/test_data_files.py::test_check_data_accepts_shipped_file[bwr_toy_data_764.json]
+toybwr/tests/test_errors.py::test_exception_class
+toybwr/tests/test_errors.py::test_el01_missing_file_keeps_os_error
+toybwr/tests/test_errors.py::test_el02_invalid_json
+toybwr/tests/test_errors.py::test_load_time_rule[E-L03 missing section]
+toybwr/tests/test_errors.py::test_load_time_rule[E-L03 section not an object]
+toybwr/tests/test_errors.py::test_load_time_rule[E-L03 inventory not a list]
+toybwr/tests/test_errors.py::test_load_time_rule[E-L04 missing cycle.k_target]
+toybwr/tests/test_errors.py::test_load_time_rule[E-L04 missing diffusion.hot.albedo]
+toybwr/tests/test_errors.py::test_load_time_rule[E-L04 missing fuel_types.A.b]
+toybwr/tests/test_errors.py::test_load_time_rule[E-L04 missing control.search_tol_dk]
+toybwr/tests/test_errors.py::test_load_time_rule[E-L04 missing limits.SDM_min]
+toybwr/tests/test_errors.py::test_load_time_rule[E-L04 missing geometry.node_width_cm]
+toybwr/tests/test_errors.py::test_load_time_rule[E-L05 n_steps 0]
+toybwr/tests/test_errors.py::test_load_time_rule[E-L05 n_steps not whole]
+toybwr/tests/test_errors.py::test_load_time_rule[E-L05 bool for a number]
+toybwr/tests/test_errors.py::test_load_time_rule[E-L05 string for a number]
+toybwr/tests/test_errors.py::test_load_time_rule[E-L05 NaN]
+toybwr/tests/test_errors.py::test_load_time_rule[E-L05 infinity]
+toybwr/tests/test_errors.py::test_load_time_rule[E-L06 outline not symmetric]
+toybwr/tests/test_errors.py::test_load_time_rule[E-L06 rows increasing (v0 wording)]
+toybwr/tests/test_errors.py::test_load_time_rule[E-L06 row of zero (v0 wording)]
+toybwr/tests/test_errors.py::test_load_time_rule[E-L06 node width 0]
+toybwr/tests/test_errors.py::test_load_time_rule[E-L06 control cell 0]
+toybwr/tests/test_errors.py::test_load_time_rule[E-L07 albedo above 1]
+toybwr/tests/test_errors.py::test_load_time_rule[E-L07 albedo below 0]
+toybwr/tests/test_errors.py::test_load_time_rule[E-L07 negative D]
+toybwr/tests/test_errors.py::test_load_time_rule[E-L07 zero sigma_a]
+toybwr/tests/test_errors.py::test_load_time_rule[E-L08 negative b]
+toybwr/tests/test_errors.py::test_load_time_rule[E-L08 negative k0 (v0 wording)]
+toybwr/tests/test_errors.py::test_load_time_rule[E-L08 negative E_bo (v0 wording)]
+toybwr/tests/test_errors.py::test_load_time_rule[E-L08 NaN k0 (v0 wording)]
+toybwr/tests/test_errors.py::test_load_time_rule[E-L08 negative cost]
+toybwr/tests/test_errors.py::test_load_time_rule[E-L08 label not a string]
+toybwr/tests/test_errors.py::test_load_time_rule[E-L08 no fuel types]
+toybwr/tests/test_errors.py::test_load_time_rule[E-L09 dE 0]
+toybwr/tests/test_errors.py::test_load_time_rule[E-L09 mass 0]
+toybwr/tests/test_errors.py::test_load_time_rule[E-L09 k_target 0]
+toybwr/tests/test_errors.py::test_load_time_rule[E-L09 target EFPD negative]
+toybwr/tests/test_errors.py::test_load_time_rule[E-L09 slope 0]
+toybwr/tests/test_errors.py::test_load_time_rule[E-L10 SDM_min 0]
+toybwr/tests/test_errors.py::test_load_time_rule[E-L10 power limit 0]
+toybwr/tests/test_errors.py::test_load_time_rule[E-L10 cold worth negative]
+toybwr/tests/test_errors.py::test_load_time_rule[E-L10 NaN limit (v0 wording)]
+toybwr/tests/test_errors.py::test_load_time_rule[E-L11 ceiling width 0 in ceiling mode]
+toybwr/tests/test_errors.py::test_load_time_rule[E-L11 mode (v0 wording)]
+toybwr/tests/test_errors.py::test_load_time_rule[E-L11 rank_by (v0 wording)]
+toybwr/tests/test_errors.py::test_load_time_rule[E-L11 NaN k_crit (v0 wording)]
+toybwr/tests/test_errors.py::test_load_time_rule[E-L11 negative hot worth (v0 wording)]
+toybwr/tests/test_errors.py::test_load_time_rule[E-L11 max_iter 0 (v0 wording)]
+toybwr/tests/test_errors.py::test_load_time_rule[E-L11 enabled not bool (v0 wording)]
+toybwr/tests/test_errors.py::test_load_time_rule[E-L12 undefined type]
+toybwr/tests/test_errors.py::test_load_time_rule[E-L12 exposure above 70 (v0 wording)]
+toybwr/tests/test_errors.py::test_load_time_rule[E-L12 negative exposure (v0 wording)]
+toybwr/tests/test_errors.py::test_load_time_rule[E-L12 id not its index]
+toybwr/tests/test_errors.py::test_load_time_rule[E-L12 empty batch name]
+toybwr/tests/test_errors.py::test_load_time_rule[E-L12 empty inventory]
+toybwr/tests/test_errors.py::test_load_time_rule[E-L13 fewer candidates than positions]
+toybwr/tests/test_errors.py::test_load_time_rule[E-L14 reference pattern repeats an id]
+toybwr/tests/test_errors.py::test_load_time_rule[E-L15 k-inf non-positive in a cycle]
+toybwr/tests/test_errors.py::test_load_context_names_the_file_base_name
+toybwr/tests/test_errors.py::test_ceiling_width_0_allowed_in_sequence_mode
+toybwr/tests/test_errors.py::test_optional_keys_may_be_absent
+toybwr/tests/test_errors.py::test_reference_keys_without_pattern
+toybwr/tests/test_errors.py::test_ee01_decode_wrong_width
+toybwr/tests/test_errors.py::test_ee01_decode_bad_keys[nan]
+toybwr/tests/test_errors.py::test_ee01_decode_bad_keys[inf]
+toybwr/tests/test_errors.py::test_ee01_decode_bad_keys[3d]
+toybwr/tests/test_errors.py::test_ee01_decode_bad_keys[text]
+toybwr/tests/test_errors.py::test_ee01_decode_bad_keys[empty]
+toybwr/tests/test_errors.py::test_ee01_decode_1d_wrong_length_states_length
+toybwr/tests/test_errors.py::test_ee02_keys_outside_unit_interval_are_allowed
+toybwr/tests/test_errors.py::test_ee03_encode_duplicate
+toybwr/tests/test_errors.py::test_ee03_encode_bad_pattern[short]
+toybwr/tests/test_errors.py::test_ee03_encode_bad_pattern[out_of_range]
+toybwr/tests/test_errors.py::test_ee03_encode_bad_pattern[negative]
+toybwr/tests/test_errors.py::test_ee03_encode_bad_pattern[float]
+toybwr/tests/test_errors.py::test_ee04_duplicate_candidate_in_a_loading
+toybwr/tests/test_errors.py::test_ee04_bad_patterns[float]
+toybwr/tests/test_errors.py::test_ee04_bad_patterns[short]
+toybwr/tests/test_errors.py::test_ee04_bad_patterns[out_of_range]
+toybwr/tests/test_errors.py::test_ee04_bad_patterns[negative]
+toybwr/tests/test_errors.py::test_ee04_bad_patterns[empty]
+toybwr/tests/test_errors.py::test_ee04_bad_patterns[3d]
+toybwr/tests/test_errors.py::test_ee05_negative_fuel_type
+toybwr/tests/test_errors.py::test_ee05_float_type_not_whole_names_value_and_place[0.5-0.5]
+toybwr/tests/test_errors.py::test_ee05_float_type_not_whole_names_value_and_place[nan-nan]
+toybwr/tests/test_errors.py::test_ee05_bad_fuel_types[too_large]
+toybwr/tests/test_errors.py::test_ee05_bad_fuel_types[not_whole]
+toybwr/tests/test_errors.py::test_ee05_bad_fuel_types[shape]
+toybwr/tests/test_errors.py::test_ee05_bad_fuel_types[empty]
+toybwr/tests/test_errors.py::test_ee05_whole_float_types_are_accepted
+toybwr/tests/test_errors.py::test_ee06_mwd_hint
+toybwr/tests/test_errors.py::test_ee06_no_hint_below_1000
+toybwr/tests/test_errors.py::test_ee06_bad_exposures[negative]
+toybwr/tests/test_errors.py::test_ee06_bad_exposures[nan]
+toybwr/tests/test_errors.py::test_ee06_bad_exposures[inf]
+toybwr/tests/test_errors.py::test_ee06_bad_exposures[shape]
+toybwr/tests/test_errors.py::test_ee07_fresh_shape
+toybwr/tests/test_errors.py::test_ee07_bad_cost_and_count[cost_shape]
+toybwr/tests/test_errors.py::test_ee07_bad_cost_and_count[cost_nan]
+toybwr/tests/test_errors.py::test_ee07_bad_cost_and_count[n_fresh_shape]
+toybwr/tests/test_errors.py::test_ee07_bad_cost_and_count[n_fresh_inf]
+toybwr/tests/test_errors.py::test_ee08_nan_layout_differs
+toybwr/tests/test_errors.py::test_ee08_bad_solve_core_input[1d]
+toybwr/tests/test_errors.py::test_ee08_bad_solve_core_input[4d]
+toybwr/tests/test_errors.py::test_ee08_bad_solve_core_input[all_nan]
+toybwr/tests/test_errors.py::test_ee08_bad_solve_core_input[inf]
+toybwr/tests/test_errors.py::test_ee08_bad_solve_core_input[zero_kinf]
+toybwr/tests/test_errors.py::test_ee08_bad_solve_core_input[tol]
+toybwr/tests/test_errors.py::test_ee08_bad_solve_core_input[params]
+toybwr/tests/test_errors.py::test_ee09_dimension_mismatch
+toybwr/tests/test_errors.py::test_ee09_bad_power_iteration_input[ainv_not_square]
+toybwr/tests/test_errors.py::test_ee09_bad_power_iteration_input[kinf_negative]
+toybwr/tests/test_errors.py::test_ee09_bad_power_iteration_input[kinf_nan]
+toybwr/tests/test_errors.py::test_ee09_bad_power_iteration_input[phi0_shape]
+toybwr/tests/test_errors.py::test_ee09_bad_power_iteration_input[phi0_zero_row]
+toybwr/tests/test_errors.py::test_ee09_bad_power_iteration_input[tol_zero]
+toybwr/tests/test_errors.py::test_ee09_bad_power_iteration_input[max_iter_zero]
+toybwr/tests/test_errors.py::test_ee09_bad_power_iteration_input[max_iter_float]
+toybwr/tests/test_errors.py::test_ee09_bad_power_iteration_input[beta_one]
+toybwr/tests/test_errors.py::test_ee09_bad_power_iteration_input[beta_negative]
+toybwr/tests/test_errors.py::test_ee09_accepts_1d_kinf
+toybwr/tests/test_errors.py::test_ee10_symmetry
+toybwr/tests/test_errors.py::test_ee10_bad_operator_input[mask_1d]
+toybwr/tests/test_errors.py::test_ee10_bad_operator_input[mask_empty]
+toybwr/tests/test_errors.py::test_ee10_bad_operator_input[D]
+toybwr/tests/test_errors.py::test_ee10_bad_operator_input[sigma_a]
+toybwr/tests/test_errors.py::test_ee10_bad_operator_input[h]
+toybwr/tests/test_errors.py::test_ee10_bad_operator_input[albedo]
+toybwr/tests/test_errors.py::test_bad_calls_run_no_physics
+toybwr/tests/test_errors.py::test_b911_inputs_that_stay_valid
+toybwr/tests/test_errors.py::test_batch_of_one_equals_batch
+toybwr/tests/test_errors.py::test_cli_key_checks_keep_wording[above_one-error: ToyBWRInputError: keys must be finite numbers in [0, 1]]
+toybwr/tests/test_errors.py::test_cli_key_checks_keep_wording[below_zero-error: ToyBWRInputError: keys must be finite numbers in [0, 1]]
+toybwr/tests/test_errors.py::test_cli_key_checks_keep_wording[not_finite-error: ToyBWRInputError: keys must be finite numbers in [0, 1]]
+toybwr/tests/test_errors.py::test_cli_key_checks_keep_wording[wrong_columns-error: ToyBWRInputError: each key row needs 78 values; got shape (1, 2)]
+toybwr/tests/test_errors.py::test_cli_negative_random
+toybwr/tests/test_errors.py::test_cli_random_zero_gives_five
+toybwr/tests/test_errors.py::test_cli_invalid_json_data
+toybwr/tests/test_errors.py::test_cli_missing_data_file_keeps_os_error
+toybwr/tests/test_errors.py::test_core_data_path_unknown_size[300]
+toybwr/tests/test_errors.py::test_core_data_path_unknown_size[0]
+toybwr/tests/test_errors.py::test_core_data_path_unknown_size[-240]
+toybwr/tests/test_errors.py::test_core_data_path_unknown_size[240.0]
+toybwr/tests/test_errors.py::test_core_data_path_unknown_size[True]
+toybwr/tests/test_errors.py::test_core_data_path_unknown_size[240]
+toybwr/tests/test_final_baseline_metadata.py::test_final_baseline_pair_present
+toybwr/tests/test_final_baseline_metadata.py::test_final_baseline_version_and_identifier
+toybwr/tests/test_final_baseline_metadata.py::test_final_baseline_commit_is_commit_a
+toybwr/tests/test_final_baseline_metadata.py::test_final_baseline_cites_decision_16
+toybwr/tests/test_final_baseline_metadata.py::test_final_baseline_data_hashes
+toybwr/tests/test_final_baseline_metadata.py::test_final_baseline_only_allowed_fields_differ
+toybwr/tests/test_final_baseline_metadata.py::test_final_baseline_matches_running_version
+toybwr/tests/test_isolation.py::test_ga_package_is_importable_from_parent
+toybwr/tests/test_isolation.py::test_fresh_process_imports_no_ga_module
+toybwr/tests/test_isolation.py::test_command_line_imports_no_ga_module[random1]
+toybwr/tests/test_isolation.py::test_command_line_version_imports_no_ga_module
+toybwr/tests/test_isolation.py::test_static_scan_finds_no_ga_reference
+toybwr/tests/test_isolation.py::test_static_scan_catches_planted_violations
+toybwr/tests/test_isolation.py::test_imports_only_standard_library_numpy_scipy
+toybwr/tests/test_isolation.py::test_model_text_has_no_ga_words
+toybwr/tests/test_physics.py::test_kinf_two_mode_closed_form
+toybwr/tests/test_physics.py::test_albedo_coefficient_limits
+toybwr/tests/test_physics.py::test_reflective_uniform_core_gives_kinf[quarter]
+toybwr/tests/test_physics.py::test_reflective_uniform_core_gives_kinf[none]
+toybwr/tests/test_physics.py::test_uniform_core_matches_dense_eigenvalue
+toybwr/tests/test_physics.py::test_heterogeneous_core_matches_dense_eigen_solve
+toybwr/tests/test_physics.py::test_leakage_rises_as_albedo_falls_and_core_shrinks
+toybwr/tests/test_physics.py::test_quarter_core_equals_mirrored_full_core
+toybwr/tests/test_physics.py::test_solve_core_normalization_and_batch
+toybwr/tests/test_physics.py::test_power_iteration_chebyshev_equals_plain
+toybwr/tests/test_physics.py::test_dominance_estimate_matches_eigenvalues
+toybwr/tests/test_physics.py::test_adversarial_subset_gives_physical_results[c240-bwr_toy_data.json]
+toybwr/tests/test_physics.py::test_adversarial_subset_gives_physical_results[c560-bwr_toy_data_560.json]
+toybwr/tests/test_physics.py::test_adversarial_subset_gives_physical_results[c764-bwr_toy_data_764.json]
+toybwr/tests/test_physics.py::test_v01_infinite_medium[quarter-hot]
+toybwr/tests/test_physics.py::test_v01_infinite_medium[quarter-cold]
+toybwr/tests/test_physics.py::test_v01_infinite_medium[none-hot]
+toybwr/tests/test_physics.py::test_v01_infinite_medium[none-cold]
+toybwr/tests/test_physics.py::test_v02_fd_reference_scheme_rebuilt_reproduces_calc001
+toybwr/tests/test_physics.py::test_v02_code_equals_fd_reference_at_one_node_per_assembly[BM-02-hot-8]
+toybwr/tests/test_physics.py::test_v02_code_equals_fd_reference_at_one_node_per_assembly[BM-03-cold-8]
+toybwr/tests/test_physics.py::test_v02_code_equals_fd_reference_at_one_node_per_assembly[BM-04 hot-hot-16]
+toybwr/tests/test_physics.py::test_v02_code_equals_fd_reference_at_one_node_per_assembly[BM-04 cold-cold-16]
+toybwr/tests/test_physics.py::test_v03_analytic_values_reproduce_calc001
+toybwr/tests/test_physics.py::test_v03_albedo_over_its_full_range[hot]
+toybwr/tests/test_physics.py::test_v03_albedo_over_its_full_range[cold]
+toybwr/tests/test_physics.py::test_v04_mesh_refinement_uniform_core
+toybwr/tests/test_physics.py::test_v05_heterogeneous_core_two_zones
+toybwr/tests/test_physics.py::test_v06_power_shape_and_normalisation[hot]
+toybwr/tests/test_physics.py::test_v06_power_shape_and_normalisation[cold]
+toybwr/tests/test_physics.py::test_v07_quarter_core_equals_unfolded_full_core[c240]
+toybwr/tests/test_physics.py::test_v07_quarter_core_equals_unfolded_full_core[c560]
+toybwr/tests/test_physics.py::test_v07_quarter_core_equals_unfolded_full_core[c764]
+toybwr/tests/test_physics.py::test_v08_diagonal_symmetric_map_gives_symmetric_flux[c240]
+toybwr/tests/test_physics.py::test_v08_diagonal_symmetric_map_gives_symmetric_flux[c560]
+toybwr/tests/test_physics.py::test_v08_diagonal_symmetric_map_gives_symmetric_flux[c764]
+toybwr/tests/test_physics.py::test_v09_operator_assembly
+toybwr/tests/test_physics.py::test_v11_plain_power_iteration_rate[hot]
+toybwr/tests/test_physics.py::test_v11_plain_power_iteration_rate[cold]
+toybwr/tests/test_physics.py::test_v13_fast_set_record[c240-bwr_toy_data.json-240]
+toybwr/tests/test_physics.py::test_v13_fast_set_record[c560-bwr_toy_data_560.json-560]
+toybwr/tests/test_physics.py::test_v13_fast_set_record[c764-bwr_toy_data_764.json-764]
+toybwr/tests/test_physics.py::test_v13_map_record_rule
+toybwr/tests/test_physics.py::test_v13a_fast_subset_of_adversarial_set[c240-bwr_toy_data.json-240]
+toybwr/tests/test_physics.py::test_v13a_fast_subset_of_adversarial_set[c560-bwr_toy_data_560.json-560]
+toybwr/tests/test_physics.py::test_v13a_fast_subset_of_adversarial_set[c764-bwr_toy_data_764.json-764]
+toybwr/tests/test_physics.py::test_seam_identity[c240-bwr_toy_data.json-240]
+toybwr/tests/test_physics.py::test_seam_identity[c560-bwr_toy_data_560.json-560]
+toybwr/tests/test_physics.py::test_seam_identity[c764-bwr_toy_data_764.json-764]
+toybwr/tests/test_physics.py::test_seam_carries_every_call_site
+toybwr/tests/test_physics.py::test_v13b_seam_fast_subset[c240-bwr_toy_data.json-240]
+toybwr/tests/test_physics.py::test_v13b_seam_fast_subset[c560-bwr_toy_data_560.json-560]
+toybwr/tests/test_physics.py::test_v13b_seam_fast_subset[c764-bwr_toy_data_764.json-764]
+toybwr/tests/test_physics.py::test_v14a_solve_core_batch_equals_single[c240-bwr_toy_data.json-240]
+toybwr/tests/test_physics.py::test_v14a_solve_core_batch_equals_single[c560-bwr_toy_data_560.json-560]
+toybwr/tests/test_physics.py::test_v14a_solve_core_batch_equals_single[c764-bwr_toy_data_764.json-764]
+toybwr/tests/test_regression.py::test_baseline_metadata_matches_version
+toybwr/tests/test_regression.py::test_data_files_match_baseline
+toybwr/tests/test_regression.py::test_inputs_bit_identical
+toybwr/tests/test_regression.py::test_case_bit_identical[c240_base]
+toybwr/tests/test_regression.py::test_case_bit_identical[c240_fresh_given]
+toybwr/tests/test_regression.py::test_case_bit_identical[c240_mode_sequence]
+toybwr/tests/test_regression.py::test_case_bit_identical[c240_pc_off]
+toybwr/tests/test_regression.py::test_case_bit_identical[c240_rank_kinf]
+toybwr/tests/test_regression.py::test_case_bit_identical[c240_rank_power]
+toybwr/tests/test_regression.py::test_case_bit_identical[c240_rods_off]
+toybwr/tests/test_regression.py::test_case_bit_identical[c240_solve_core]
+toybwr/tests/test_regression.py::test_case_bit_identical[c560_base]
+toybwr/tests/test_regression.py::test_case_bit_identical[c560_solve_core]
+toybwr/tests/test_regression.py::test_case_bit_identical[c764_base]
+toybwr/tests/test_regression.py::test_case_bit_identical[c764_solve_core]
+toybwr/tests/test_regression.py::test_case_bit_identical[problem_BWR-cost]
+toybwr/tests/test_regression.py::test_case_bit_identical[problem_BWR-margin]
+toybwr/tests/test_regression.py::test_cli_text_bit_identical[c240]
+toybwr/tests/test_regression.py::test_cli_text_bit_identical[c560]
+toybwr/tests/test_regression.py::test_cli_text_bit_identical[c764]
+toybwr/tests/test_step_baseline_metadata.py::test_step_baseline_pair_present
+toybwr/tests/test_step_baseline_metadata.py::test_step_baseline_version_identifier_commit
+toybwr/tests/test_step_baseline_metadata.py::test_step_baseline_cites_decision_3
+toybwr/tests/test_step_baseline_metadata.py::test_step_baseline_data_hashes
+toybwr/tests/test_step_baseline_metadata.py::test_step_baseline_matches_running_version
+toybwr/tests/test_step_baseline_metadata.py::test_b0_kept_unchanged[bwr_toy_regression_baseline_v0.json]
+toybwr/tests/test_step_baseline_metadata.py::test_b0_kept_unchanged[bwr_toy_regression_baseline_v0.npz]
+toybwr/tests/test_step_baseline_metadata.py::test_b0_metadata_has_no_step_fields
+toybwr/tests/test_version.py::test_grammar_accepts_spec_examples[bwr-toy-1.0.0+data.0123456789ab]
+toybwr/tests/test_version.py::test_grammar_accepts_spec_examples[bwr-toy-1.0.0+data.89abcdef0123.local]
+toybwr/tests/test_version.py::test_grammar_accepts_spec_examples[bwr-toy-2.0.0-dev.1+data.0123456789ab]
+toybwr/tests/test_version.py::test_grammar_accepts_spec_examples[bwr-toy-2.0.0-dev.1+data.0123456789ab.local.modified]
+toybwr/tests/test_version.py::test_grammar_accepts_spec_examples[bwr-toy-2.0.0+data.0123456789ab]
+toybwr/tests/test_version.py::test_grammar_accepts_spec_examples[bwr-toy-1.0.0+data.0123456789ab.modified]
+toybwr/tests/test_version.py::test_grammar_refuses_invalid_forms[bwr-toy-1.0.0+data.0123456789ab+modified]
+toybwr/tests/test_version.py::test_grammar_refuses_invalid_forms[bwr-toy-1.0.0+data.0123456789AB]
+toybwr/tests/test_version.py::test_grammar_refuses_invalid_forms[bwr-toy-1.0.0+data.0123456789a]
+toybwr/tests/test_version.py::test_grammar_refuses_invalid_forms[bwr-toy-1.0.0+data.0123456789ab.modified.local]
+toybwr/tests/test_version.py::test_grammar_refuses_invalid_forms[bwr-toy-01.0.0+data.0123456789ab]
+toybwr/tests/test_version.py::test_grammar_refuses_invalid_forms[bwr-toy-2.0.0-dev.0+data.0123456789ab]
+toybwr/tests/test_version.py::test_grammar_refuses_invalid_forms[toybwr-1.0.0+data.0123456789ab]
+toybwr/tests/test_version.py::test_grammar_refuses_invalid_forms[bwr-toy-1.0+data.0123456789ab]
+toybwr/tests/test_version.py::test_version_grammar_self_check[1.0.0-True]
+toybwr/tests/test_version.py::test_version_grammar_self_check[2.0.0-dev.1-True]
+toybwr/tests/test_version.py::test_version_grammar_self_check[10.20.30-True]
+toybwr/tests/test_version.py::test_version_grammar_self_check[1.0-False]
+toybwr/tests/test_version.py::test_version_grammar_self_check[1.0.0-dev.0-False]
+toybwr/tests/test_version.py::test_version_grammar_self_check[1.0.0-rc.1-False]
+toybwr/tests/test_version.py::test_version_grammar_self_check[v1.0.0-False]
+toybwr/tests/test_version.py::test_version_grammar_self_check[1.0.0+x-False]
+toybwr/tests/test_version.py::test_shipped_file_hashes_equal_table[bwr_toy_data.json]
+toybwr/tests/test_version.py::test_shipped_file_hashes_equal_table[bwr_toy_data_560.json]
+toybwr/tests/test_version.py::test_shipped_file_hashes_equal_table[bwr_toy_data_764.json]
+toybwr/tests/test_version.py::test_model_version_and_dunder_version
+toybwr/tests/test_version.py::test_released_table
+toybwr/tests/test_version.py::test_released_table_matches_running_files
+toybwr/tests/test_version.py::test_import_reads_no_data_file
+toybwr/tests/test_version.py::test_data_sha256_rule
+toybwr/tests/test_version.py::test_model_attributes_for_shipped_files[240]
+toybwr/tests/test_version.py::test_model_attributes_for_shipped_files[560]
+toybwr/tests/test_version.py::test_model_attributes_for_shipped_files[764]
+toybwr/tests/test_version.py::test_default_model_identifier_at_1_0_0
+toybwr/tests/test_version.py::test_copy_in_another_folder_is_released
+toybwr/tests/test_version.py::test_about_edit_stays_released
+toybwr/tests/test_version.py::test_edited_copy_gives_local
+toybwr/tests/test_version.py::test_data_sha256_attribute_is_the_hash_at_load
+toybwr/tests/test_version.py::test_result_key_model_version
+toybwr/tests/test_version.py::test_modified_suffix[ctl-k_crit-1.001]
+toybwr/tests/test_version.py::test_modified_suffix[ctl-mode-sequence]
+toybwr/tests/test_version.py::test_modified_suffix[ctl-enabled-False]
+toybwr/tests/test_version.py::test_modified_suffix[lim-SDM_min-0.02]
+toybwr/tests/test_version.py::test_modified_suffix[lim-bundle_power_limit_MWt-8.5]
+toybwr/tests/test_version.py::test_local_and_modified_together
+toybwr/tests/test_version.py::test_stamp_changes_no_number
+toybwr/tests/test_version.py::test_cli_version[240]
+toybwr/tests/test_version.py::test_cli_version[560]
+toybwr/tests/test_version.py::test_cli_version[764]
+toybwr/tests/test_version.py::test_cli_version_local
+toybwr/tests/test_version.py::test_cli_version_bad_file
+toybwr/tests/test_version.py::test_cli_model_line_on_standard_error
+toybwr/tests/test_version.py::test_cli_reference
+toybwr/tests/test_version.py::test_cli_reference_is_exclusive[other0]
+toybwr/tests/test_version.py::test_cli_reference_is_exclusive[other1]
+toybwr/tests/test_version.py::test_cli_reference_without_pattern
+toybwr/tests/test_version.py::test_baseline_tag[None-files0-v0]
+toybwr/tests/test_version.py::test_baseline_tag[1.0.0-files1-v0]
+toybwr/tests/test_version.py::test_baseline_tag[1.3.0-files2-v0]
+toybwr/tests/test_version.py::test_baseline_tag[1.0.0-files3-1.0.0]
+toybwr/tests/test_version.py::test_baseline_tag[2.0.0-dev.1-files4-2.0.0-dev.1]
+toybwr/tests/test_version.py::test_baseline_tag[2.0.0-files5-2.0.0]
+toybwr/tests/test_version.py::test_baseline_tag_fails_without_file[2.5.0-files0]
+toybwr/tests/test_version.py::test_baseline_tag_fails_without_file[2.0.0-files1]
+toybwr/tests/test_version.py::test_baseline_tag_fails_without_file[3.0.0-files2]
+toybwr/tests/test_version.py::test_baseline_tag_one_file_of_the_pair_is_not_enough
+toybwr/tests/test_version.py::test_metadata_check_names_both[v0-meta0-1.0.0-None]
+toybwr/tests/test_version.py::test_metadata_check_names_both[v0-meta1-1.0.0-names1]
+toybwr/tests/test_version.py::test_metadata_check_names_both[v0-meta2-1.0.0-names2]
+toybwr/tests/test_version.py::test_metadata_check_names_both[2.0.0-dev.1-meta3-2.0.0-dev.1-None]
+toybwr/tests/test_version.py::test_metadata_check_names_both[2.0.0-dev.1-meta4-2.0.0-dev.1-None]
+toybwr/tests/test_version.py::test_metadata_check_names_both[2.0.0-dev.1-meta5-2.0.0-dev.1-None]
+toybwr/tests/test_version.py::test_metadata_check_names_both[2.0.0-dev.1-meta6-2.0.0-dev.1-names6]
+toybwr/tests/test_version.py::test_metadata_check_names_both[2.0.0-dev.1-meta7-2.0.0-dev.1-names7]
+toybwr/tests/test_version.py::test_metadata_check_names_both[2.0.0-meta8-2.0.0-names8]
+toybwr/tests/test_version.py::test_running_version_selects_a_baseline_with_matching_metadata
+
+405 tests collected in 0.40s
+exit 0
