@@ -3,14 +3,31 @@ id: RES-LIT-002
 type: literature-review
 author_role: researcher
 milestone: M3
-version: 4.1
+version: 4.2
 status: draft
 owner: team
-inputs: [BRIEF-001 (v3), RES-LIT-001 (v3), RES-BEN-001, CALC-001, CALC-002, D-0004, D-0005, QA-CIT-002, F-0001, F-0004, F-0005, F-0006, F-0007, F-0008, F-0009, F-0010, F-0011, F-0012, F-0050, F-0051, F-0052, F-0053, F-0054, CALC-005, F-0100, F-0101, F-0102, QA-RERUN-CALC-005, F-0145, RES-PROV-SRC-001, F-0262]
+inputs: [BRIEF-001 (v3), RES-LIT-001 (v3), RES-BEN-001, CALC-001, CALC-002, D-0004, D-0005, QA-CIT-002, F-0001, F-0004, F-0005, F-0006, F-0007, F-0008, F-0009, F-0010, F-0011, F-0012, F-0050, F-0051, F-0052, F-0053, F-0054, CALC-005, F-0100, F-0101, F-0102, QA-RERUN-CALC-005, F-0145, RES-PROV-SRC-001, F-0262, F-0268, F-0269, F-0270, QA-CIT-004]
 visible_to: [team-lead, liaison, architect, researcher, writer, test-engineer, qa-reviewer]
 ---
 
 # Literature addendum 01: solve method, hot blade worth, CPR-equivalent bundle power
+
+## Change note (version 4.2, minor, dispatch D-0018, 2026-12-01)
+
+I fixed my items in F-0269 (mine), F-0270 (QA-CIT-004) and F-0268 (the Writer's). No proposed value, no headline result, no grade of an existing claim and no shortlist rank changed. The proposed hot worth stays 0.22 (range 0.19 to 0.28), and the CPR-equivalent bundle power stays about 8.5 MWt (range 7.4 to 9.8).
+
+| Item | Where | Change |
+|---|---|---|
+| F-0269 item 1 | Sec. 2.2 table and spread line; Appendix B (script and output) | The R9 worths are now entered at four decimals, taken from R9's six-figure Serpent eigenvalues (Tables 22 to 25; I re-read the tables on 2026-12-01): 40% / 80% void are 0.2661 / 0.3213 (Peach Bottom Type 6), 0.2725 / 0.3062 (GE-9), 0.1864 / 0.1990 (GE-14) and 0.2148 / 0.2286 (GE-14 with vanished rods). At 45% void two values change at the third decimal: GE-9 0.276 to 0.277 and GE-14 with vanished rods 0.217 to 0.216. The six-lattice range is now 0.188 to 0.277. The median (0.2239) is unchanged; the mean moves from 0.2335 to 0.2337 (0.234 at three figures, unchanged). Every value and range at two figures is unchanged. |
+| F-0269 item 1 (CALC-005) | Appendix B, introduction | CALC-005 Part B keeps its three-decimal R9 inputs until the M5 calculation rerun. The median it reports (0.2239) is the same either way. I say this next to the script, and I added a backlog line for the Test Engineer (T-M5) to F-0269. |
+| F-0268 | Sec. 3, below the result; Appendix B, introduction | New sentence: 7.42 to 9.84 MWt is the span of P_lim over all three MFLCPR values (6.9 / 0.93 and 8.6 / 0.874), not the range at MFLCPR 0.90, which is 7.67 to 9.56 MWt. The allowance span 1.59 to 2.04 is of the same kind. This is the "CALC-005 entry" the dispatch names: this addendum has no section headed CALC-005, so I put the line where CALC-005 Part B reproduces my numbers (sec. 3 and Appendix B). |
+| F-0270 item 1 | New sec. 3.1; sec. 6 (R47, R48 access notes) | The 1.0% cold shutdown margin is now sourced: R47 Table 5.1 (p. 64; the caption printed above the table misreads "Table 6.1") and R48 sec. 2.2 (text, not Table 2-2, whose row is redacted). Verdict Supports (as a vendor design limit, not a technical-specification limit); grade Moderate (one vendor family). |
+| F-0270 item 5 | Sec. 6 (R50) | Locator is now pp. 51 to 53, with a note on where the summation sentence falls in the two copies; cover date January 1993 added. |
+| F-0270 item 8 | Sec. 3 ("What the sources say" and the back-calculation) | I now say what R48 contributes: its 10% MCPR design margin corresponds to an MFLCPR of about 1 / 1.1 = 0.91, so it supports the middle value 0.90. The record shows 0.90 was chosen as the midpoint of 0.874 and 0.93 (0.902); R48 is consistent with it but was not its stated basis. |
+| F-0270 item 7 | Sec. 6 heading note | Sec. 6 now says that it holds R35 to R50, and that R50 was added in version 4.1 after it was first cited in RES-PROV-SRC-001. |
+| Companion file | Introduction | RES-LIT-001 is now version 3.1 (F-0269 item 2 and F-0270 items 2, 3 and 6). |
+
+Not changed here: RES-PROV-SRC-001 (the provenance source entries) also carries several of these items (rows 4, 5, 9, 12, 13 and the R50 entry). It was not among my outputs for D-0018, so I raised F-0277 for the Team Lead. The Writer can take each fix from this file and RES-LIT-001 v3.1.
 
 ## Change note (version 4.1, minor, dispatch D-0017, 2026-12-01)
 
@@ -57,7 +74,7 @@ I applied the QA citation fixes from QA-CIT-002 and used the code facts the Team
 | F-0053 | Sec. 3; Sec. 6 (R49); Appendix B | R49 is now described as 17 plants in AREVA's operating-experience database (seven European, fuel licensing only) plus Monticello, added for comparison. **Monticello stays in the statistics** (18 plants), and Appendix B now also prints the 17-plant sensitivity. The OLMCPR grade now rests on R30 alone; R47 is consistent through its SLMCPR only. |
 | Code facts (D-0005) | Secs. 1.5 (note), 2.3, 2.4, 5 | How the model applies blade worth, the model's dominance ratios and Chebyshev scheme, and the fuel the data represent, as read from `ssga/bwr_toy.py` and the data files by the Team Lead. Section 5 no longer lists them as missing. |
 
-This addendum answers the three targeted questions of dispatch D-0004 for brief v2: the fastest coarse-mesh solve for population evaluation (Part 1, AC-9, decisions #4 and #8), a literature-consistent hot blade worth at about 45% void (Part 2, AC-11, decision #3), and a CPR-limited equivalent bundle power (Part 3, AC-13, decision #5). References R1 to R34 are in `research/literature-review.md` (RES-LIT-001, now version 3). New references start at R35 (section 6). I did not see the code. In version 1 the facts about the solver came from the Team Lead's D-0004 assignment text; in version 2, the facts in sections 1.5 (note), 2.4 and 5 come from the Team Lead's reading of `ssga/bwr_toy.py` and the data files (D-0005).
+This addendum answers the three targeted questions of dispatch D-0004 for brief v2: the fastest coarse-mesh solve for population evaluation (Part 1, AC-9, decisions #4 and #8), a literature-consistent hot blade worth at about 45% void (Part 2, AC-11, decision #3), and a CPR-limited equivalent bundle power (Part 3, AC-13, decision #5). References R1 to R34 are in `research/literature-review.md` (RES-LIT-001, now version 3.1). New references start at R35 (section 6). I did not see the code. In version 1 the facts about the solver came from the Team Lead's D-0004 assignment text; in version 2, the facts in sections 1.5 (note), 2.4 and 5 come from the Team Lead's reading of `ssga/bwr_toy.py` and the data files (D-0005).
 
 Evidence grades follow RES-LIT-001: **strong** (several independent sources), **moderate** (one good source), **weak** (indirect or dated). Where a number is my own calculation, I say "my estimate" and the script is in Appendix A or B. Finding F-0040 asks for those scripts to go into a calculation notebook, as F-0004 did for the benchmarks.
 
@@ -271,7 +288,7 @@ Ruled out for speed by the evidence above: dense eigensolvers (3 to 24x slower),
 
 I used only delta-k values (uncontrolled minus controlled k-inf), hot conditions:
 - **R8** (Pallotta and Blomquist, Table 3): GE11 and SPC 9x9 BOL lattices with gadolinia; CASMO-3G and VIM Monte Carlo; fuel 1000 K, coolant 560 K; 0, 40 and 70% void.
-- **R9** (Lawing, Palmtag and Asgari, Tables 22 to 25, worths computed by me as uncontrolled minus controlled): Peach Bottom Type 6 (8x8), GE-9, GE-14, GE-14 with vanished rods; Serpent 2; moderator 600 K, fuel 900 K; 0, 40 and 80% void.
+- **R9** (Lawing, Palmtag and Asgari, Tables 22 to 25, worths computed by me as uncontrolled minus controlled from the six-figure eigenvalues, kept to four decimals since version 4.2): Peach Bottom Type 6 (8x8), GE-9, GE-14, GE-14 with vanished rods; Serpent 2; moderator 600 K, fuel 900 K; 0, 40 and 80% void.
 - **R10** is not used: its worth is a reactivity from a 1977 PDQ equivalent-slab model (F-0006).
 - **New source R46** (Cumberland et al., ORNL/TM-2020/1835, Sec. 3.2, Figure 9): control blade worth versus burnup for a GNF2-type 10x10 lattice with gadolinia, at 40% void, from Polaris. It gives worth in "pcm" with no formula and only as a figure, plotted as negative values (my reading: pcm of reactivity). I use it for the trend with burnup, not for a value.
 
@@ -283,12 +300,12 @@ I interpolated linearly in void between 40% and the next published void (70% for
 |---|---|---|---|---|
 | GE11 9x9 (mean of CASMO 0.2195 and VIM 0.2223) | R8 | 0.2153 / 0.2183 | 0.2408 / 0.2426 (70%) | 0.221 |
 | SPC 9x9 (CASMO = VIM) | R8 | 0.2221 | 0.2505 (70%) | 0.227 |
-| Peach Bottom Type 6 (8x8) | R9 | 0.266 | 0.321 (80%) | 0.273 |
-| GE-9 | R9 | 0.272 | 0.306 (80%) | 0.276 |
-| GE-14 (10x10) | R9 | 0.186 | 0.199 (80%) | 0.188 |
-| GE-14 with vanished rods (10x10) | R9 | 0.215 | 0.229 (80%) | 0.217 |
+| Peach Bottom Type 6 (8x8) | R9 | 0.2661 | 0.3213 (80%) | 0.273 |
+| GE-9 | R9 | 0.2725 | 0.3062 (80%) | 0.277 |
+| GE-14 (10x10) | R9 | 0.1864 | 0.1990 (80%) | 0.188 |
+| GE-14 with vanished rods (10x10) | R9 | 0.2148 | 0.2286 (80%) | 0.216 |
 
-Spread across the six lattices: **0.188 to 0.276 delta-k**; median 0.224; mean 0.234. Modern 9x9 and 10x10 designs (GE11, SPC 9x9, GE-14) give 0.188 to 0.227; older 8x8-era designs (Peach Bottom Type 6, GE-9) give 0.27 to 0.28.
+Spread across the six lattices: **0.188 to 0.277 delta-k**; median 0.224; mean 0.234. (Version 4.2: the R9 inputs are now at four decimals. In versions 1 to 4.1 they were rounded to three decimals first, which gave 0.276 for GE-9 and 0.217 for GE-14 with vanished rods, and a range of 0.188 to 0.276. The median, the mean and every value at two figures are unchanged.) Modern 9x9 and 10x10 designs (GE11, SPC 9x9, GE-14) give 0.188 to 0.227; older 8x8-era designs (Peach Bottom Type 6, GE-9) give 0.27 to 0.28.
 
 ### 2.3 Value I propose
 
@@ -318,7 +335,7 @@ Spread across the six lattices: **0.188 to 0.276 delta-k**; median 0.224; mean 0
 
 **What the sources say.**
 - OLMCPR is typically 1.2 to 1.5, "around 1.44" for GE-14-class fuel; SLMCPR about 1.07 [R30, Sec. 1.8.5.2 to 1.8.5.3]. A GNF mixed-core report gives SLMCPR 1.06 (two-loop) and 1.08 (single-loop) [R47, Sec. 1.0]; it gives no OLMCPR value.
-- MFLCPR at full power: R30's sample core edit (99.6% power) shows a highest MFLCPR of 0.874, with the top ten from 0.833 to 0.874 [R30, Figure 1.8-18]. GNF's design margin target is MFLCPR 0.93 [R47, Table 5.2]. GE's hypothetical ESBWR design uses a 10% MCPR design margin [R48, Table 2-2].
+- MFLCPR at full power: R30's sample core edit (99.6% power) shows a highest MFLCPR of 0.874, with the top ten from 0.833 to 0.874 [R30, Figure 1.8-18]. GNF's design margin target is MFLCPR 0.93 [R47, Table 5.2]. GE's hypothetical ESBWR design uses a 10% MCPR design margin [R48, Table 2-2, p. 10]. My reading: a 10% margin means the limiting bundle's CPR is at least 1.1 times the operating limit, so MFLCPR is at most about 1 / 1.1 = 0.91 (added in version 4.2, F-0270 item 8).
 - Peak and average bundle powers: an AREVA table lists 17 BWRs from AREVA's operating-experience database (plants A to Q; seven of them, marked "(X)", are European plants for which AREVA currently does fuel licensing only), plus Monticello, "added for comparison purposes only, i.e., not in the Operating Experience database" [R49, Table 2-1, p. 2-2]. The 18 plants have 444 to 840 assemblies, several are uprated, average bundle power is 3.9 to 5.6 MWt and approximate peak bundle power 6.9 to 8.6 MWt. **I include Monticello in the statistics** (my choice: it is a US BWR reported in the same table on the same basis; its status concerns AREVA's database, not the data). With it: median peak 7.65 MWt, peak/average 1.48 to 1.78 (median 1.64). Without it (17 database plants): range unchanged, median peak 7.7 MWt, median peak/average 1.64 (Appendix B). R30 gives 4.31 MWt average for a BWR/4 (Table 1.8-1).
 - R47, R48 and R49 are vendor licensing documents on the NRC docket (non-proprietary versions). I treat them as technical reports from recognised institutions, not as marketing. QA accepted this for these numbers at the Moderate grade (QA-CIT-002 section 4): they are primary sources for design data but not peer reviewed, docketing is not NRC endorsement of each value, and R47 and R48 come from the same vendor family.
 
@@ -331,10 +348,14 @@ With P_peak = 6.9 to 8.6 MWt and MFLCPR = 0.874 to 0.93:
 | MFLCPR assumed | P_lim range (MWt) | P_lim at median peak 7.65 MWt | Peaking allowance P_lim / P_avg (median) |
 |---|---|---|---|
 | 0.874 (R30 sample) | 7.9 to 9.8 | 8.75 | 1.88 |
-| 0.90 (mid) | 7.7 to 9.6 | 8.50 | 1.83 |
+| 0.90 (mid; near R48's 10% margin) | 7.7 to 9.6 | 8.50 | 1.83 |
 | 0.93 (R47 design target) | 7.4 to 9.2 | 8.23 | 1.77 |
 
+*Basis of the 0.90 row (stated in version 4.2).* I chose 0.90 as a middle value between R30's sample (0.874) and R47's design target (0.93); their midpoint is 0.902. R48's 10% MCPR design margin, about MFLCPR 0.91, is consistent with it and is the third source behind the MFLCPR span, but it was not the stated basis of 0.90.
+
 **Result.** A typical CPR-limited equivalent peak bundle power is **about 8.5 MWt (range about 7.4 to 9.8 MWt)**, or a peaking allowance over the average bundle of **about 1.8 (range about 1.6 to 2.0)**. Without Monticello the MFLCPR 0.90 median is 8.56 MWt instead of 8.50 MWt (8.6 rather than 8.5 at two figures); the range, the allowance (1.82 against 1.83) and the comparison with the model below do not change. The model's 9.0 MWt on a 4.6 MWt average is an allowance of 1.96: at the top of the range. At the model's 4.6 MWt average, the median allowance 1.83 would give about 8.4 MWt. I recommend nothing; 9.0 MWt stays unless Pete decides otherwise (decision #5).
+
+*Which range is which (added in version 4.2, F-0268).* The headline range **7.4 to 9.8 MWt (7.42 to 9.84 in Appendix B) spans all three MFLCPR values**: its low end is the lowest peak at the highest MFLCPR (6.9 / 0.93 = 7.42) and its high end the highest peak at the lowest MFLCPR (8.6 / 0.874 = 9.84). At MFLCPR 0.90 alone the range is 7.67 to 9.56 MWt (7.7 to 9.6). The allowance range 1.6 to 2.0 (1.59 to 2.04) is the same kind of span (1.48 / 0.93 and 1.78 / 0.874); at MFLCPR 0.90 alone it is 1.65 to 1.98. CALC-005 Part B reproduces the Appendix B output, so the same reading applies to its numbers: a document that quotes 7.42 to 9.84 MWt next to the 0.90 median of 8.5 MWt should call it the range over MFLCPR 0.874 to 0.93.
 
 **Assumptions and limits (my interpretation).**
 - The peak-power bundle is assumed to be the CPR-limiting one. In practice the limiting bundle also depends on axial shape, local (R-factor) peaking and flow, so it is often near, not at, the peak-power bundle.
@@ -343,6 +364,21 @@ With P_peak = 6.9 to 8.6 MWt and MFLCPR = 0.874 to 0.93:
 - I could not find a published critical power for a GE14 or GNF2 bundle at rated conditions, so I could not use the P_critical / OLMCPR form independently.
 
 **Grade.** Moderate for OLMCPR (R30 alone; R47 gives no OLMCPR and is consistent with R30 through its SLMCPR only). Moderate for MFLCPR at full power (two sources: one sample edit and one design target). Moderate for peak and average bundle powers (one table: 17 database plants plus Monticello). Weak for the back-calculated 8.5 MWt (my calculation on paired typical values).
+
+### 3.1 Cold shutdown margin value (added in version 4.2, F-0270 item 1)
+
+RES-LIT-001 sec. 8 found the definition of shutdown margin (cold, xenon-free, highest-worth rod stuck out) in the technical specifications [R31, R32], but no source for a criterion of 0.01 delta-k. QA found two sources already in this reference list that give 1.0%. I re-read both on 2026-12-01 through a text-extraction fetch.
+
+**What the sources say.**
+- R47, sec. 5.2.2 (p. 62), says "Core design limits are provided in Table 5.1". Table 5.1 "Core Design Limits" (p. 64) lists "Cold Shutdown Margin - One Stuck Control Rod 1.0% Δk" and "Boron Injection Shutdown Margin 1.0% Δk". Table 5.2 "Core Design Margin Targets" (p. 64) gives a target of 1.3% Δk for the stuck-rod case. The List of Tables and the body text call the limits table Table 5.1. The caption printed above the table itself reads "Table 6.1", which is a misprint: Table 6.1 is the SLMCPR comparison in sec. 6 (p. 86 in the List of Tables). A reader who sees "Table 6.1" on p. 64 has found the right table.
+- R48, sec. 2.2 "Cold Shutdown Margin" (p. 6, text only), says "it is typical to target a 1.0% CSDM for any time in the cycle". R48's own target value is redacted, and so is the "Cold Shutdown Margin" row of its Table 2-2 (p. 10). So the citation is to sec. 2.2, not to Table 2-2. R48 gives the 1.0% with no unit beyond the per cent.
+
+**What I conclude (my interpretation).**
+- A cold shutdown margin of 1.0% Δk, that is 0.01 delta-k, is a vendor core-design limit (R47) and a typical design target (R48). The model's 0.01 delta-k matches it. R47's unit, "% Δk", is the same kind of quantity as the model's delta-k; R48 gives no unit.
+- It is not a technical-specification limit. The licensed values are lower: at least 0.38% delta-k/k by analysis or 0.28% by test [R32], or a plant value in the COLR [R31]. So 0.01 delta-k is a design value with margin above the licensed limit, not the licensed limit itself.
+- R47 and R48 come from the same vendor family (GE / GNF). By the key in RES-LIT-001 sec. 1 they count as one source, not two independent ones.
+
+**Verdict and grade.** Supports, for 0.01 delta-k as a vendor cold-shutdown-margin design limit. A document that wants to stress that it is not a licensed limit may write "Roughly supports"; the evidence is the same. Grade: **Moderate** (one vendor family; docketed vendor licensing documents, not peer reviewed). The earlier statement "no source gives 0.01 delta-k" no longer holds.
 
 ## 4. Negative results and disagreements
 
@@ -363,6 +399,8 @@ Nothing remains open from version 1.
 
 ## 6. New references (R35 onward)
 
+This section holds R35 to R50. R1 to R34 are in RES-LIT-001 sec. 12. R50 was added in version 4.1; it was first cited in RES-PROV-SRC-001 section 4.
+
 Access notes as in RES-LIT-001: [full], [partial], [abstract], [record].
 
 - **[R35]** S. Børresen, "A simplified, coarse-mesh, three-dimensional diffusion scheme for calculating the gross power distribution in a boiling water reactor," *Nuclear Science and Engineering* 44(1), 37-43 (1971). doi:10.13182/NSE71-A18903. https://www.ans.org/pubs/journals/nse/article-18903/ [abstract] Foundational.
@@ -377,10 +415,10 @@ Access notes as in RES-LIT-001: [full], [partial], [abstract], [record].
 - **[R44]** A. V. Knyazev, "Toward the optimal preconditioned eigensolver: locally optimal block preconditioned conjugate gradient method," *SIAM Journal on Scientific Computing* 23(2), 517-541 (2001). doi:10.1137/S1064827500366124 [record]
 - **[R45]** E. Di Napoli, M. Berljafa, "Block iterative eigensolvers for sequences of correlated eigenvalue problems," *Computer Physics Communications* (2013), doi:10.1016/j.cpc.2013.06.017 (peer-reviewed journal version; DOI as given on the arXiv abstract page; I did not confirm volume and pages). Version read: arXiv:1206.3768 (AICES-2012/12-1), 2012, https://arxiv.org/pdf/1206.3768 [partial; I read the arXiv preprint, not the journal text; electronic-structure field, used only for the warm-start mechanism]
 - **[R46]** R. Cumberland, R. Sweet, U. Mertyurek, R. Hall, W. A. Wieselquist, *Isotopic and Fuel Lattice Parameter Trends in Extended Enrichment and Higher Burnup LWR Fuel, Volume II: BWR Fuel*, ORNL/TM-2020/1835, Oak Ridge National Laboratory, March 2021. https://info.ornl.gov/sites/publications/Files/Pub149874.pdf [partial; Sec. 3.2 and Figure 9 caption and text; values not read from the figure]
-- **[R47]** Global Nuclear Fuel - Americas, *Mixed Core Analysis Report (MCAR) for Hope Creek Reload 12 Cycle 13*, 0000-0029-7705-MCAR Rev. 0, April 2005 (attachment to PSEG letter LR-N05-0330). ADAMS ML053190242. https://www.nrc.gov/docs/ML0531/ML053190242.pdf [partial; Sec. 1.0, Table 5.2; vendor licensing document, non-proprietary version]
-- **[R48]** GE Nuclear Energy, *Hypothetical ESBWR Core Design*, Rev. 1, Enclosure 2 to MFN 04-063, June 6, 2004. ADAMS ML041740135. https://www.nrc.gov/docs/ML0417/ML041740135.pdf [partial; Tables 2-2 and 4-1; vendor licensing document]
+- **[R47]** Global Nuclear Fuel - Americas, *Mixed Core Analysis Report (MCAR) for Hope Creek Reload 12 Cycle 13*, 0000-0029-7705-MCAR Rev. 0, April 2005 (attachment to PSEG letter LR-N05-0330). ADAMS ML053190242. https://www.nrc.gov/docs/ML0531/ML053190242.pdf [partial; Sec. 1.0; Sec. 5.2.2 with Table 5.1 "Core Design Limits" and Table 5.2 "Core Design Margin Targets", both p. 64 (the caption printed above Table 5.1 misreads "Table 6.1"; the List of Tables and the body text say 5.1); re-read 2026-12-01; vendor licensing document, non-proprietary version]
+- **[R48]** GE Nuclear Energy, *Hypothetical ESBWR Core Design*, Rev. 1, Enclosure 2 to MFN 04-063, June 6, 2004. ADAMS ML041740135. https://www.nrc.gov/docs/ML0417/ML041740135.pdf [partial; Sec. 2.2 "Cold Shutdown Margin" (p. 6), Tables 2-2 (p. 10) and 4-1; re-read 2026-12-01; the cold-shutdown-margin values in sec. 2.2 and Table 2-2 are redacted; vendor licensing document]
 - **[R49]** AREVA NP Inc., *Applicability of AREVA NP BWR Methods to Monticello*, ANP-3224NP Rev. 2, June 2013. ADAMS ML13200A190. https://www.nrc.gov/docs/ML1320/ML13200A190.pdf [partial; Table 2-1, p. 2-2: 17 operating-experience plants A to Q, seven marked "(X)" (fuel licensing only, Europe), plus Monticello for comparison only; re-read 2026-12-01; text extraction garbled the table layout, so column assignments are inferred from the headers; vendor licensing document]
-- **[R50]** U.S. Department of Energy, *DOE Fundamentals Handbook: Nuclear Physics and Reactor Theory, Volume 2*, DOE-HDBK-1019/2-93, Module 3 "Reactor Theory (Nuclear Parameters)", "Integral and Differential Control Rod Worth", pp. 51 to 52. OSTI ID 10144945. https://www.osti.gov/biblio/10144945 [partial; pp. 51 to 52 read through a text mirror of the handbook (nuclearpowertraining.tpub.com), used only as a lead to the DOE report; figures not shown; the OSTI record confirms the report number and title but lists no authors, no date and no full-text link] Training handbook, not peer reviewed. Cited as context only: integral rod worth is the sum of the differential worths, which peak near the core mid-plane, so a real rod's worth is not linear in its position (p. 52). Not a source for the model's linear-in-insertion rule, which stays "assumed, no published source found". First cited in RES-PROV-SRC-001 section 4 (added in version 4.1).
+- **[R50]** U.S. Department of Energy, *DOE Fundamentals Handbook: Nuclear Physics and Reactor Theory, Volume 2*, DOE-HDBK-1019/2-93, January 1993, Module 3 "Reactor Theory (Nuclear Parameters)", "Integral and Differential Control Rod Worth", pp. 51 to 53. OSTI ID 10144945. https://www.osti.gov/biblio/10144945 [partial; read through a text mirror of the handbook (nuclearpowertraining.tpub.com), used only as a lead to the DOE report; figures not shown. The OSTI record confirms the report number and title but lists no authors, no date and no full-text link. The cover date January 1993 is as QA read it on the DOE copy (QA-CIT-004); I did not see the cover. Locators: integral worth is defined on p. 51; differential worth, and its peak near the core centre, on p. 52. The sentence that integral worth is the sum of the differential worths falls on p. 52 in the text mirror I re-read on 2026-12-01 and on p. 53 in the DOE copy QA read; both copies have machine-extracted page markers, so I cite pp. 51 to 53.] Training handbook, not peer reviewed. Cited as context only: integral rod worth is the sum of the differential worths, which peak near the core centre, so a real rod's worth is not linear in its position (pp. 52 to 53). The S shape of the integral curve follows from that description; R50 shows it in a figure I did not see. Not a source for the model's linear-in-insertion rule, which stays "assumed, no published source found". First cited in RES-PROV-SRC-001 section 4 (added in version 4.1; locator and date corrected in version 4.2).
 
 Also used: R8, R9, R18 to R23, R30 (RES-LIT-001 v2).
 
@@ -719,14 +757,19 @@ random #3 (0.95..1.25, 15% rodded -0.16)      4   1.047828     22.6      0.53   
 
 Run with `python3 -I worth_cpr.py` (standard library only). Inputs are the published values quoted in sections 2 and 3. Version 2 labels the R49 rows and prints the CPR statistics with and without Monticello (F-0053); the worth part and the 18-plant lines are unchanged from version 1.
 
+*Version 4.2 (F-0269).* The R9 inputs are now the worths from R9's six-figure eigenvalues, at four decimals (versions 1 to 4.1 used three). All four R9 lattice results change at the fourth decimal, and two of them also at the third: Peach Bottom Type 6 0.2729 to 0.2730, GE-9 0.2762 to 0.2767, GE-14 0.1876 to 0.1880, GE-14 with vanished rods 0.2167 to 0.2165. The median stays 0.2239; the mean moves from 0.2335 to 0.2337. The CPR lines are unchanged. CALC-005 Part B still runs the three-decimal inputs until the M5 calculation rerun; its median is the same.
+
+*Reading the CPR output (version 4.2, F-0268).* Each MFLCPR line prints the P_lim range for that MFLCPR alone. The headline range 7.42 to 9.84 MWt is the span over all three lines (lowest value of the 0.93 line to highest value of the 0.874 line); the allowance span 1.59 to 2.04 is formed the same way.
+
 ```python
 """RES-LIT-002 Appendix B: hot blade worth at 45% void and CPR-equivalent bundle power."""
 import statistics as st
 # Blade worth, delta k-inf (uncontrolled - controlled), from R8 Table 3 and R9 Tables 22-25.
 r8 = {"GE11 CASMO": (0.2153, 0.2408), "GE11 VIM": (0.2183, 0.2426),
       "SPC 9x9 CASMO": (0.2221, 0.2505), "SPC 9x9 VIM": (0.2221, 0.2505)}      # 40%, 70% void
-r9 = {"Peach Bottom Type 6 (8x8)": (0.266, 0.321), "GE-9": (0.272, 0.306),
-      "GE-14": (0.186, 0.199), "GE-14 vanished rods": (0.215, 0.229)}           # 40%, 80% void
+# R9: k(uncontrolled) - k(controlled) from the six-figure Serpent eigenvalues, kept to four decimals (v4.2).
+r9 = {"Peach Bottom Type 6 (8x8)": (0.2661, 0.3213), "GE-9": (0.2725, 0.3062),
+      "GE-14": (0.1864, 0.1990), "GE-14 vanished rods": (0.2148, 0.2286)}       # 40%, 80% void
 w45 = {}
 for k, (a, b) in r8.items():
     w45[k] = a + (b - a) * 5 / 30
@@ -769,12 +812,12 @@ GE11 CASMO                   0.2195
 GE11 VIM                     0.2223
 SPC 9x9 CASMO                0.2268
 SPC 9x9 VIM                  0.2268
-Peach Bottom Type 6 (8x8)    0.2729
-GE-9                         0.2762
-GE-14                        0.1876
-GE-14 vanished rods          0.2167
-per lattice: {'GE11': 0.2209, 'SPC 9x9': 0.2268, 'Peach Bottom Type 6 (8x8)': 0.2729, 'GE-9': 0.2762, 'GE-14': 0.1876, 'GE-14 vanished rods': 0.2167}
-min 0.1876 max 0.2762 median 0.2239 mean 0.2335
+Peach Bottom Type 6 (8x8)    0.2730
+GE-9                         0.2767
+GE-14                        0.1880
+GE-14 vanished rods          0.2165
+per lattice: {'GE11': 0.2209, 'SPC 9x9': 0.2268, 'Peach Bottom Type 6 (8x8)': 0.273, 'GE-9': 0.2767, 'GE-14': 0.188, 'GE-14 vanished rods': 0.2165}
+min 0.1880 max 0.2767 median 0.2239 mean 0.2337
 GE11 CASMO       linear 0.2195 quadratic 0.2193 diff -0.0003
 GE11 VIM         linear 0.2223 quadratic 0.2222 diff -0.0001
 SPC 9x9 CASMO    linear 0.2268 quadratic 0.2265 diff -0.0004

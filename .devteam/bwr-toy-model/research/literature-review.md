@@ -3,14 +3,29 @@ id: RES-LIT-001
 type: literature-review
 author_role: researcher
 milestone: M2.5
-version: 3
+version: 3.1
 status: draft
 owner: team
-inputs: [BRIEF-001, D-0002, D-0004, D-0005, QA-CIT-002, F-0006, F-0007, F-0008, F-0009, F-0010, F-0011, F-0012, F-0054]
+inputs: [BRIEF-001, D-0002, D-0004, D-0005, QA-CIT-002, F-0006, F-0007, F-0008, F-0009, F-0010, F-0011, F-0012, F-0054, D-0018, F-0269, F-0270, QA-CIT-004]
 visible_to: [team-lead, liaison, architect, researcher, writer, test-engineer, qa-reviewer]
 ---
 
 # Literature review: toy BWR core model (bwr-toy-model)
+
+## Change note (version 3.1, minor, dispatch D-0018, 2026-12-01)
+
+I fixed my item in F-0269 and my items in F-0270 (QA-CIT-004). No value, verdict or grade in section 9 changed; those rows changed only in which sources they cite. One grade in the body of section 5 changed (see the R12 row). I re-checked R17, R29, R47 and R48 on 2026-12-01 through a text-extraction fetch.
+
+| Finding | Where | Change |
+|---|---|---|
+| F-0269 item 2; F-0270 item 3 | Secs. 4 and 10 | R9 has no cold 2D lattice case, so it cannot show that worth is lowest cold. The sentence now reads: "Both R8 and R9 show that blade worth rises with void; R8 also shows that it is lowest cold." Sec. 10 says the same. |
+| F-0270 item 2 | Secs. 3 and 9 (albedo row) | The statement that modern codes model the reflector explicitly, with reflector constants from lattice calculations that include the nearby fuel, is now cited to R16 alone. R17 does not use the word "reflector"; it covers fuel-lattice branches only. Its use for the void branches (secs. 5 and 9) is correct and stays. |
+| F-0270 item 6 (R12) | Secs. 5 and 9 (gadolinia row) | The single peak and near-linear fall are now cited to R11 and R13, with R12 described as consistent. R12 is cited for the void effect, which it states. Without R12, the sec. 5 grade for the peak below 20 GWd/MTU goes from "moderate to strong" to Moderate (R13 is not peer reviewed); the matching section 9 row was already Moderate. |
+| F-0270 item 6 (R29) | Secs. 3, 7.1, 9 and 10 | "Fitted to plant data" is now attributed to R28 alone. R29 (an abstract) only identifies FLARE as a GE method for core reactivity and power distribution. "One node per assembly" for FLARE-type simulators is now marked as my description; neither R28 nor R29, as I read them, says it. |
+| F-0270 item 1 | Sec. 8 | A pointer to RES-LIT-002 sec. 3.1 (version 4.2): R47 Table 5.1 and R48 sec. 2.2 give a 1.0% cold shutdown margin as a vendor design limit or target. |
+| F-0270 item 7 | Sec. 12, closing note | It now says that R35 to R50 are in RES-LIT-002 sec. 6, with R50 added there in version 4.1. |
+
+The companion addendum (RES-LIT-002) is now version 4.2. RES-PROV-SRC-001 carries some of the same sentences; see F-0277.
 
 ## Change note (version 3, dispatch D-0005, 2026-12-01)
 
@@ -84,14 +99,14 @@ Limits on access: direct download of NRC PDFs by `curl` was refused by the netwo
 - The IAEA 2D benchmark [R25, as reproduced in R26] uses LWR-like two-group constants: fuel D1 = 1.5 cm, D2 = 0.4 cm, Sigma_a1 = 0.010/cm, Sigma_a2 = 0.080 to 0.130/cm, Sigma(1->2) = 0.02/cm; reflector D1 = 2.0 cm, D2 = 0.3 cm.
 - The OECD/NEA Peach Bottom 2 turbine trip benchmark [R16] gives a BWR/4 core of 764 assemblies on a 15.24 cm (6.0 in) radial cell, with 124 explicit radial reflector nodes. Its two-group constants come as tables (rodded and unrodded libraries); the main text does not list values. Reflector constants come from lattice calculations that include adjacent fuel.
 - NUREG/CR-7164 [R17] sets out the branch structure for BWR cross-section generation: coolant densities of 738, 457, 247 and 106 kg/m^3 (0, 40, 70 and 90% void at 7 MPa) and a cold branch at 1000 kg/m^3 and 293 K. It does not tabulate D or Sigma_a values in its text.
-- The FLARE BWR simulator [R29] and its later calibration [R28] show that early one-node-per-assembly BWR simulators used adjustable constants fitted to plant data. Kiguchi and Kawai fitted FLARE's adjustable parameters to in-core probe data and reported a mean error of 0.053 (normalised) in probe readings [R28, abstract].
+- FLARE is a GE method for core reactivity and power distribution [R29, abstract]. Kiguchi and Kawai describe it as a BWR three-dimensional core simulator with adjustable parameters, which they fitted to in-core probe data; they reported a mean error of 0.053 (normalised) in probe readings [R28, abstract]. So early BWR core simulators used adjustable constants fitted to plant data [R28]. That FLARE-type simulators used about one node per assembly is my description; neither abstract says it.
 - Textbooks [R33, R34] derive one-group diffusion theory, the albedo boundary condition and the relation k = k-inf / (1 + L^2 B^2) for a bare or reflected homogeneous core. I did not reopen the books for this review, so I cite them for the method, not for page-specific values.
 
 **What I conclude (my interpretation).**
 - I found no published source that gives a one-group, assembly-homogenised D and Sigma_a pair for a BWR, hot or cold. The model's values cannot be traced to a primary source.
 - The model's one-group D (1.3 cm hot, 1.1 cm cold) lies between the published two-group D2 (about 0.4 cm) and D1 (about 1.4 to 1.5 cm). A one-group D close to D1 is what one expects when leakage is dominated by fast neutrons. So the magnitude is plausible.
 - The model's diffusion areas are L^2 = 1.3 / 0.013 = 100 cm^2 (hot) and 1.1 / 0.0156 = 70.5 cm^2 (cold). For comparison I computed the two-group migration area of the IAEA fuel 1 constants: M^2 = D1/(Sigma_a1 + Sigma_12) + D2/Sigma_a2 = 1.5/0.03 + 0.4/0.08 = 55 cm^2. That set represents a PWR with liquid water. A hot BWR at about 40% void has less moderator, so a larger migration area than 55 cm^2 is expected; 100 cm^2 is plausible. The cold BWR value should then be nearer the liquid-water value; 70.5 cm^2 is somewhat larger than the 55 cm^2 comparison. The direction (cold has a shorter diffusion length than hot) is right.
-- I found no source for a single one-group albedo of 0.85 at a BWR core edge. Modern practice models the reflector explicitly (R16, R17); FLARE-era practice used fitted constants (R28, R29).
+- I found no source for a single one-group albedo of 0.85 at a BWR core edge. Modern practice models the reflector explicitly, with reflector constants from lattice calculations that include the nearby fuel (R16); FLARE-era practice used fitted constants (R28).
 
 **Evidence grade.** Weak for the one-group values (indirect, from two-group data and my own comparison). Moderate for the two-group magnitudes (two independent sources, R15 and R25). Weak for the albedo (no direct source).
 
@@ -116,7 +131,7 @@ Limits on access: direct download of NRC PDFs by `curl` was refused by the netwo
 
   The report has no cold 2D lattice case.
 - Morales, Lanning and Pilat [R10] report, for a 2.19 w/o 8x8 BWR bundle (Vermont Yankee 8D219) at 40% void, k = 1.10305 unrodded and k = 0.8043 with an equivalent absorber slab in a PDQ diffusion calculation (Section 6.2.3). They give a slab worth of 0.3367, corrected by a factor 0.920 to 0.3099. These numbers fit rho = 1/0.8043 - 1/1.10305 = 0.3367, so the worth is a **reactivity (delta-k/k), not a delta-k**. The plain delta-k is about 0.30 (1.10305 - 0.8043 = 0.299 before correction). Because the units, the method (1977 PDQ slab model, not a transport lattice code) and the design differ from R8 and R9, I do not use R10 in the hot-worth range below.
-- Both R8 and R9 show that blade worth rises with void fraction (harder spectrum) and is lowest cold.
+- Both R8 and R9 show that blade worth rises with void (harder spectrum); R8 also shows that it is lowest cold. (R9 has no cold 2D lattice case.)
 
 **What I conclude (my interpretation).**
 - In a reflective lattice calculation, each assembly sits next to one blade (on its two wide-gap faces). So the lattice delta-k is the drop each of the four assemblies around one inserted blade would see. On that reading, lowering the k-inf of all four neighbours by 0.16 matches the lattice convention.
@@ -131,7 +146,7 @@ Limits on access: direct download of NRC PDFs by `curl` was refused by the netwo
 **What the sources say.**
 - The linear reactivity model is set out in the monograph by Driscoll, Downar and Pilat [R1] (ANS, 1990). I saw only the library record. MIT reports from the same group apply it: R4 states the model as linear reactivity versus burnup; R2 and R3 apply the linear reactivity model (R2's abstract names "the linear reactivity method" as a set of algorithms; R3 refers to the "linear reactivity model of core behavior"). They use it to estimate cycle length and discharge burnup, and to rank fuel management choices. Sauer and Driscoll [R4] combined a coarse-mesh nodal model (1.5-group diffusion) with linear-reactivity depletion for reload optimisation (code LRM-NODAL). Loh, Driscoll and Lanning [R3] extended it to burnable poison and noted a residual poison reactivity penalty. I saw abstracts only for R2 to R4.
 - NUREG/CR-7194 [R11] states that gadolinia makes BWR lattice reactivity peak at assembly burnups below about 20 GWd/MTU. Lighter gadolinium loadings peak earlier and higher; heavier loadings peak later and lower (Section 2.1, Figure 2.2). Hot full-power k-inf in that figure spans about 1.15 to 1.45 over 0 to 20 GWd/MTU.
-- The OECD/NEA Phase IIIB benchmark [R12] depletes an 8x8 BWR assembly with gadolinia rods at uniform 0, 40 and 70% void. It reports that higher void lowers the initial k-inf and slows its fall with burnup (Section 4.3). I could not read the numerical tables.
+- The OECD/NEA Phase IIIB benchmark [R12] depletes an 8x8 BWR assembly with gadolinia rods at uniform 0, 40 and 70% void and asks for the peak k-inf and its burnup. It reports that higher void lowers the initial k-inf and slows its fall with burnup (Section 4.3). It does not itself state that the curve has a single peak or a near-linear fall, and I could not read the numerical tables. So I cite R12 for the void effect, and as consistent with the peak described by R11 and R13.
 - A 2025 analysis of the same benchmark [R13] gives peak k-inf of about 1.250, 1.216 and 1.177 at 0, 40 and 70% void, and says the peak occurs below about 20 GWd/MTU and moves to higher burnup with more void. This is a national-agency bulletin article, not a peer-reviewed journal paper; I treat it as weak.
 - Morales et al. [R10] depleted a gadolinia BWR bundle at constant 40% void; their k-inf versus exposure figures (Chapter 8) were not legible in the extract.
 
@@ -141,7 +156,7 @@ Limits on access: direct download of NRC PDFs by `curl` was refused by the netwo
 - A straight-line rise from BOL to the peak is a simplification. Published curves are curved, but rise to a single peak and then fall in a nearly linear way. I found no source that names or tests a "two-mode linear" fit as such.
 - 40% void is a common mid-range case in the sources I read (R8, R9, R12, R17); of these, R8 and R9 are fixed-state lattice calculations, R12 depletes at 0, 40 and 70% void with none named as the reference, and R17 uses 0, 40 and 70% as branches. Only R10 depletes at constant 40% void. I found no source that names 40% (or 45%) as the standard depletion void. So a 45% void basis is a reasonable mid-range choice, not a documented standard.
 
-**Evidence grade.** Moderate for the linear fall (R1 to R4 are one line of work, seen only as record and abstracts; by the key in section 1 that is one source, not several). Moderate to strong for the peak below 20 GWd/MTU (R11, R12, R13). Weak for a linear rise to the peak (no direct source).
+**Evidence grade.** Moderate for the linear fall (R1 to R4 are one line of work, seen only as record and abstracts; by the key in section 1 that is one source, not several). Moderate for the peak below 20 GWd/MTU (R11, R13; R12 consistent). Version 3 said "moderate to strong" and counted R12; R13 is not peer reviewed, so on R11 and R13 alone I grade it Moderate (changed in version 3.1). Weak for a linear rise to the peak (no direct source).
 
 ## 6. RQ-d: The Haling principle
 
@@ -160,11 +175,11 @@ Limits on access: direct download of NRC PDFs by `curl` was refused by the netwo
 
 **What the sources say.**
 - In current literature, CMFD (coarse-mesh finite difference) usually names a *nonlinear acceleration method*. A low-order finite-difference problem on the coarse (assembly) mesh is solved, and its node-to-node coupling coefficients are corrected so that it reproduces a higher-order (nodal or transport) solution. The method is credited to K. S. Smith, "Nodal method storage reduction by nonlinear iteration" (Trans. ANS 44, 265, 1983) [R18]. I confirmed that citation through its entry in the reference list of KAPL-4708 [R19]. Sutton [R19] describes CMFD as a mesh-centred, seven-point finite-difference method whose coupling coefficients are recomputed from a nodal expansion method so that the CMFD solution matches it. Zerkle's MIT thesis [R20] uses CMFD the same way, as the "computational engine" of a nodal method.
-- The plain, uncorrected finite-difference solve on one node per assembly is the older "coarse-mesh" simulator approach (FLARE-type, R28 and R29; also the 1.5-group coarse-mesh nodal model of R4). Those models needed fitted parameters to match plant data (R28).
+- The plain, uncorrected finite-difference solve on one node per assembly is the older "coarse-mesh" simulator approach (FLARE-type simulators, R28, with R29 identifying FLARE; also the 1.5-group coarse-mesh nodal model of R4). Those models needed fitted parameters to match plant data (R28). That they used one node per assembly is my description; R28 and R29 do not say so in the parts I read.
 
 **What I conclude (my interpretation).** The brief describes the model as a "coarse-mesh finite-difference diffusion solve", one node per assembly, with no higher-order correction mentioned. That is the second meaning, not CMFD acceleration. Readers who know the term will expect the first meaning. The docs should say which is meant (see F-0003).
 
-**Evidence grade.** Strong (R18 via R19, R19, R20 agree; R4, R28, R29 for the older usage).
+**Evidence grade.** Strong (R18 via R19, R19, R20 agree; R4 and R28 for the older usage, R29 identifying FLARE).
 
 ### 7.2 Iteration and acceleration
 
@@ -196,7 +211,7 @@ Limits on access: direct download of NRC PDFs by `curl` was refused by the netwo
 
 **What I conclude (my interpretation).**
 - There is no licensed "bundle power limit" as such. A peak bundle power of 9.0 MWt is a surrogate for MCPR. For a 764-bundle BWR/4 it allows a radial peaking of 9.0 / 4.31 = 2.09, which is more than the radial peaking seen in practice (about 1.25 ring-averaged in R30's sample). So the 9.0 MWt limit is loose unless the model's average bundle power is higher than 4.31 MWt. I do not know the model's core power for the 240, 560 and 764 cores; I need that to check further.
-- The model's shutdown margin convention (cold, highest-worth rod stuck out) matches the technical specification definition. I was not told what SDM criterion value the model uses; 0.38% delta-k/k (R32) is the classic value.
+- The model's shutdown margin convention (cold, highest-worth rod stuck out) matches the technical specification definition. I was not told what SDM criterion value the model uses; 0.38% delta-k/k (R32) is the classic value. *Added in version 3.1:* a cold shutdown margin of 1.0% delta-k is a vendor core-design limit (R47, Table 5.1) and a typical design target (R48, sec. 2.2). These are design values, above the licensed limit; RES-LIT-002 sec. 3.1 gives the details, verdict and grade.
 
 **Evidence grade.** Moderate for bundle power and peaking (one good NRC source). Strong for the SDM definition (R31, R32 agree).
 
@@ -206,10 +221,10 @@ Key: **Supports** = a found source gives the same value or practice. **Roughly s
 
 | Model input (from the Liaison) | Verdict | Basis | Grade |
 |---|---|---|---|
-| One-group 2D diffusion, one node per assembly | Roughly supports | Used by early BWR simulators and LRM-based optimisers (R4, R28, R29); modern practice uses two-group nodal methods with corrections (R16, R18, R19). | Moderate |
+| One-group 2D diffusion, one node per assembly | Roughly supports | Used by early BWR simulators and LRM-based optimisers (R4, R28; R29 identifies FLARE; one node per assembly is my description); modern practice uses two-group nodal methods with corrections (R16, R18, R19). | Moderate |
 | Assembly pitch about 15.24 cm | Supports | 15.24 cm (6.0 in) BWR/4 cell (R16); 15.24 cm lattice pitch (R9). | Strong |
 | Quarter core with mirror symmetry | Supports | Standard for BWR and LWR test problems (R15, R25). | Moderate |
-| Albedo boundary, beta = 0.85 | Does not support (no source found) | No published one-group BWR albedo found. Modern codes use explicit reflector nodes (R16, R17). | Weak |
+| Albedo boundary, beta = 0.85 | Does not support (no source found) | No published one-group BWR albedo found. Modern codes use explicit reflector nodes (R16). | Weak |
 | Hot D = 1.3 cm | Roughly supports | Between published two-group D2 (about 0.4 cm) and D1 (about 1.4 to 1.5 cm) (R15, R25). No one-group source. | Weak |
 | Hot Sigma_a = 0.013 /cm (L^2 = 100 cm^2) | Roughly supports | Plausible for a voided hot BWR relative to a 55 cm^2 liquid-water comparison (my calculation from R25 data). No direct source. | Weak |
 | Cold D = 1.1 cm, Sigma_a = 0.0156 /cm (L^2 = 70.5 cm^2) | Roughly supports | Right direction (shorter than hot). Somewhat larger than the 55 cm^2 comparison. No direct source. | Weak |
@@ -218,7 +233,7 @@ Key: **Supports** = a found source gives the same value or practice. **Roughly s
 | Blade worth -0.16 at hot, about 45% void | Does not support (low) | Hot 40% void lattice worths 0.19 to 0.27 delta-k (R8, R9). See F-0001; proposed value in RES-LIT-002 Part 2. | Strong |
 | Worth linear in insertion fraction | Does not support (no source found) | No source tests a linear axial-average worth. | Weak |
 | Unpoisoned k-inf falls linearly with exposure | Roughly supports | Linear reactivity model (R1 to R4) is linear in reactivity, not k-inf; one line of PWR work, seen as record and abstracts. | Moderate |
-| Gadolinia fuel: linear rise to a peak, then linear fall | Roughly supports | Single peak then near-linear fall is published (R11, R12, R13); the rise is curved, not straight. | Moderate |
+| Gadolinia fuel: linear rise to a peak, then linear fall | Roughly supports | Single peak then near-linear fall is published (R11, R13; R12 consistent); the rise is curved, not straight. | Moderate |
 | Gadolinia break point about 10 to 15 GWd/t | Roughly supports | Peak below about 20 GWd/MTU, depending on loading (R11, R13); no source gives 10 to 15 itself. | Moderate |
 | Curves at about 45% void | Roughly supports | 40% void is a common mid-range case (R8, R9, R12, R17); R10 depletes at 40%. No source names a standard depletion void. | Weak |
 | Cycle length from LRM with a k-eff target | Supports | Core purpose of the LRM (R1 to R4; one line of work). | Moderate |
@@ -229,8 +244,8 @@ Key: **Supports** = a found source gives the same value or practice. **Roughly s
 ## 10. Negative results and disagreements
 
 - **Haling and BWR thermal margin.** R6 reports that an earlier study found the Haling method inconsistent with maximising thermal margin in a BWR, while R6 itself finds it effective for PWR reloads. The disagreement turns on the objective: Haling gives near-maximum cycle length with low peaking, but not necessarily the most thermal margin. I did not find the BWR study it cites.
-- **Uncorrected coarse-mesh models need tuning.** FLARE-type one-node-per-assembly simulators needed adjustable parameters fitted to plant data to reach about 5% probe errors (R28). Nonlinear CMFD was introduced so that a coarse-mesh finite-difference solve could reproduce a higher-order nodal answer (R18, R19). The uncorrected coarse-mesh solve is therefore known to carry discretisation error at assembly mesh size. In my two-zone slab test (BM-07) that error is about 80 pcm at one node per assembly.
-- **Blade worth depends on void.** R8 and R9 agree that blade worth rises with void. A single worth for hot and cold conditions cannot match both.
+- **Uncorrected coarse-mesh models need tuning.** FLARE-type simulators (one node per assembly, in my description) needed adjustable parameters fitted to plant data to reach about 5% probe errors (R28). Nonlinear CMFD was introduced so that a coarse-mesh finite-difference solve could reproduce a higher-order nodal answer (R18, R19). The uncorrected coarse-mesh solve is therefore known to carry discretisation error at assembly mesh size. In my two-zone slab test (BM-07) that error is about 80 pcm at one node per assembly.
+- **Blade worth depends on void.** R8 and R9 agree that blade worth rises with void; R8 also shows that it is lowest cold. A single worth for hot and cold conditions cannot match both.
 - **Reactivity versus k-inf in the LRM.** The LRM is linear in reactivity (R1 to R4). The model is linear in k-inf. The difference is small over a cycle, but the docs should be precise.
 
 ## 11. Proposed glossary entries
@@ -265,7 +280,7 @@ Access notes: [full] I read the full text or the relevant sections; [partial] I 
 - **[R13]** L. Koszuk, "On the depletion of gadolinium-bearing fuel rods in BWR assemblies: a study within the NEA/OECD benchmark," *Biuletyn Informacyjny Panstwowej Agencji Atomistyki* 4(138)/2025. https://www.gov.pl/attachment/3cce4864-e4bd-42d5-a280-a003497d7871 [summary only; not peer reviewed as far as I can tell]
 - **[R15]** B. A. Worley, A. F. Henry, *Spatial Homogenization of Diffusion Theory Parameters*, MIT report COO-2262-10 / MITNE-210, September 1977. https://core.ac.uk/download/78054774.pdf [partial; Table 2.1 p. 29, Table 3.1 p. 55, Table 3.4 pp. 77-78; table layout partly garbled in extraction]
 - **[R16]** J. Solis, K. N. Ivanov, B. Sarikaya, A. M. Olson, K. W. Hunt, *Boiling Water Reactor Turbine Trip (TT) Benchmark, Volume I: Final Specifications*, NEA/NSC/DOC(2001)1, OECD/NEA, 2001. https://cms.oecd-nea.org/upload/docs/application/pdf/2019-12/nsc-doc2001-1.pdf [partial]
-- **[R17]** D. Wang, B. J. Ade, A. M. Ward, *Cross Section Generation Guidelines for TRACE/PARCS*, NUREG/CR-7164 (ORNL/TM-2012/518), U.S. NRC, June 2013. ADAMS ML13204A296. https://www.nrc.gov/docs/ML1320/ML13204A296.pdf [partial]
+- **[R17]** D. Wang, B. J. Ade, A. M. Ward, *Cross Section Generation Guidelines for TRACE/PARCS*, NUREG/CR-7164 (ORNL/TM-2012/518), U.S. NRC, June 2013. ADAMS ML13204A296. https://www.nrc.gov/docs/ML1320/ML13204A296.pdf [partial; re-checked 2026-12-01 through a text-extraction fetch that covered sections 1 to 9 and the references: the word "reflector" does not appear, so R17 is cited for fuel-lattice branches only (version 3.1)]
 - **[R18]** K. S. Smith, "Nodal method storage reduction by nonlinear iteration," *Transactions of the American Nuclear Society* 44, 265 (1983). [not read; citation confirmed from the reference list of R19] Foundational for CMFD.
 - **[R19]** T. M. Sutton, *NODEX: A High Order NEM-Based Multigroup Nodal Code*, KAPL-4708, Knolls Atomic Power Laboratory, February 1989. https://www.osti.gov/servlets/purl/6358592 [partial]
 - **[R20]** M. L. Zerkle, *Development of a Polynomial Nodal Method with Flux and Current Discontinuity Factors*, PhD thesis, MIT Department of Nuclear Engineering, 1992. https://dspace.mit.edu/bitstream/1721.1/70657/2/26848738-MIT.pdf [partial]
@@ -284,7 +299,7 @@ Access notes: [full] I read the full text or the relevant sections; [partial] I 
 - **[R33]** J. J. Duderstadt, L. J. Hamilton, *Nuclear Reactor Analysis*, John Wiley & Sons, 1976. ISBN 978-0-471-22363-4. [not reopened for this review; cited for standard one-group diffusion and albedo theory] Foundational.
 - **[R34]** W. M. Stacey, *Nuclear Reactor Physics*, 3rd ed., Wiley-VCH, 2018. ISBN 978-3-527-41366-9. [not reopened for this review; cited for standard diffusion theory and numerical methods]
 
-(Number R14 is not assigned; I dropped a source that turned out not to bear on the questions. References R35 onward are in RES-LIT-002.)
+(Number R14 is not assigned; I dropped a source that turned out not to bear on the questions. References R35 to R50 are in RES-LIT-002 section 6; R50 was added there in version 4.1.)
 
 ## 13. Information I needed but was not given
 

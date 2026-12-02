@@ -6,13 +6,25 @@ milestone: M3
 version: 5
 status: in-review
 owner: customer
-inputs: ["D-0017 (the Team Lead's assignment to the Architect, items 3 and 4: the F-0259 ruling and the F-0262 item 1 check)", findings/F-0259, findings/F-0262, "CALC-005 (v2, Part B)", QA-RERUN-CALC-005, "log/decisions.md (rows 3 and 16)", "D-0016 (the Team Lead's assignment to the Architect, item 6)", "log/decisions.md (rows 13 and 16)", "findings/F-0144 (option 1 text)", "log/decisions.md (rows 14 and 15)", "SPEC-BEH-001 (v4)", "SPEC-TECH-001 (v6.3, v7)", F-0240, "CALC-007 (v5 Conclusions)", "D-0014 (Team Lead's assignment, item 7)", BRIEF-001 (v5), UC-001, SPEC-BEH-001 (v3), SPEC-TECH-001 (v3), PLAN-MS-001 (v3), RCR-001, EXT-CPGA-001, CALC-001 (v2), CALC-002 (v2), F-0020, F-0021, F-0022, F-0023, F-0080, F-0125, F-0126, F-0127, F-0128, F-0132, "decision #12", "decision #13", D-0008]
+inputs: ["D-0018 (the Team Lead's assignment to the Architect, item 3: the F-0271 ruling)", findings/F-0271, "docs/fragments/M4.8-batch-dependence.md (v2)", "D-0017 (the Team Lead's assignment to the Architect, items 3 and 4: the F-0259 ruling and the F-0262 item 1 check)", findings/F-0259, findings/F-0262, "CALC-005 (v2, Part B)", QA-RERUN-CALC-005, "log/decisions.md (rows 3 and 16)", "D-0016 (the Team Lead's assignment to the Architect, item 6)", "log/decisions.md (rows 13 and 16)", "findings/F-0144 (option 1 text)", "log/decisions.md (rows 14 and 15)", "SPEC-BEH-001 (v4)", "SPEC-TECH-001 (v6.3, v7)", F-0240, "CALC-007 (v5 Conclusions)", "D-0014 (Team Lead's assignment, item 7)", BRIEF-001 (v5), UC-001, SPEC-BEH-001 (v3), SPEC-TECH-001 (v3), PLAN-MS-001 (v3), RCR-001, EXT-CPGA-001, CALC-001 (v2), CALC-002 (v2), F-0020, F-0021, F-0022, F-0023, F-0080, F-0125, F-0126, F-0127, F-0128, F-0132, "decision #12", "decision #13", D-0008]
 visible_to: [team-lead, liaison, architect, planner, engineer, test-engineer, qa-reviewer, writer, researcher, beta-tester, release-manager]
 ---
 
 # Behaviour specification: toy BWR core model, hardened for GA comparisons
 
 ## 0. Change notes
+
+### 0.00000 Version 5 draft, D-0018 addition (milestone M4, 2026-12-02)
+
+This addition completes the wording of decision #16. It adds no new choice. I read row 16 of `log/decisions.md` as the D-0016 addition below quotes it, finding F-0271 with the Team Lead's D-0018 ruling, and the measured numbers as `docs/fragments/M4.8-batch-dependence.md` (v2) carries them from CALC-012 v3.
+
+Decision #16 says the manual documents the batch effect. The D-0016 wording named only power-shape outputs. The measurements also show exposures (`E_states`) over their B-8.2 limit in one case: 2.1 × 10⁻³ GWd/t against 1 × 10⁻³ GWd/t, for the 20 slowest-converging loadings in one batch on the 764-assembly core. The Team Lead ruled (D-0018, F-0271) that this is a factual correction under decision #16, with no decision card. The Liaison tells Pete as information, and he sees the wording in the M7 package.
+
+| Change | Items | Basis |
+|---|---|---|
+| The known exception now also names exposures on the 764-assembly core in that one measured case, with the measured value and the limit | B-1.9 (opening), B-8.0 (last bullet) | #16 (row 16); F-0271, Team Lead's ruling (D-0018) |
+
+**Not changed.** B-8.2 keeps its scope and limits. B-1.9 items 1 to 4 keep their wording. The number 2.1 × 10⁻³ is the CALC-012 v3 value; like the other numbers in B-1.9, the manual quotes the rerun on the final version (T-M4.12-7), and if that rerun changes which outputs go over a limit, the wording follows the measurement. The quoted text of decision #16 in sections 0 and 16 stays as Pete's log records it.
 
 ### 0.0000 Version 5 draft, D-0017 addition (milestone M4, 2026-12-01)
 
@@ -187,7 +199,7 @@ This layer says what a GA developer, or Pete, can do with the hardened toy BWR m
 - **B-1.6** If I evaluate by fuel type and exposure and do not mark any bundle as fresh, the fresh-fuel cost and fresh-bundle count are zero. The user guide warns about this.
 - **B-1.7** In GA code I can use the two ready-made problems, "BWR-cost" and "BWR-margin", from `ssga.bwr_toy` as today. They are part of the GA code, not of the model package. Each takes a (P × 78) array of keys and returns three arrays of length P: the shortfall (EFPD), the nice-to-have (fresh-fuel cost in M$ for BWR-cost, peak bundle power ratio for BWR-margin) and the constraint violation.
 - **B-1.8** If I evaluate the same loadings twice, in the same batch, on the same machine, I get identical numbers.
-- **B-1.9** A loading's results do not depend on which other loadings share its batch, beyond the limits in B-8.2 (decision #13, F-0021). **Known exception in the final version (decision #16):** the final version keeps today's batch dependence. On the 560- and 764-assembly cores this goes beyond the B-8.2 limits on power-shape outputs: up to about 1 × 10⁻³ on relative powers, and up to about 5 × 10⁻⁴ on the peak bundle power ratio and the violation sum. It does not change k-eff, cycle length, costs or GA rankings at the measured level. The manual documents it (item 4).
+- **B-1.9** A loading's results do not depend on which other loadings share its batch, beyond the limits in B-8.2 (decision #13, F-0021). **Known exception in the final version (decision #16):** the final version keeps today's batch dependence. On the 560- and 764-assembly cores this goes beyond the B-8.2 limits on power-shape outputs: up to about 1 × 10⁻³ on relative powers, and up to about 5 × 10⁻⁴ on the peak bundle power ratio and the violation sum. On the 764-assembly core it also goes beyond the B-8.2 limit on exposures in one measured case: 2.1 × 10⁻³ GWd/t, against the limit of 1 × 10⁻³ GWd/t, when the 20 slowest-converging loadings are evaluated in one batch. It does not change k-eff, cycle length, costs or GA rankings at the measured level. The manual documents it (item 4).
   1. The team measures the effect now, on batches that include the slowest-converging loadings it can find, and reports the largest change in k-eff, cycle length and the two ready-made objectives, and how often the order of two loadings flips.
   2. The team repeats that measurement with every change of solve method, and no faster method may make the effect larger (B-10.7).
   3. Per-loading convergence goes into the final version if it keeps the class S limits of a solve-method change, brings the effect down to round-off, costs at most 5% on the headline case (B-10.2), and does not delay the final version. Each loading's numbers then depend only on the loading, apart from round-off. Per-loading convergence is judged by this rule only. The flux-check rule for new solve methods in B-10.4 does not apply to it (decision #15). It met this rule, but I chose not to put it in the final version (decision #16), so item 4 applies.
@@ -259,7 +271,7 @@ This layer says what a GA developer, or Pete, can do with the hardened toy BWR m
   - the coarse-mesh error at one node per assembly, for a uniform core and for a two-zone core;
   - that the mirror (symmetry) and albedo boundaries behave as stated;
   - that k-eff and flux converge, and that the accelerated solve gives the same answer as the plain one, including for unusual, strongly uneven loadings; this holds for the solve method in use in each model version. Today's method has one known exception. On one strongly uneven loading of the 764-assembly core, with control rods in, its flux differs from the fully converged flux by 1.008 × 10⁻⁴, against the check's limit of 1 × 10⁻⁴. Its k-eff is within the limit. Today's numbers are kept, the exception is documented, and the manual states it in plain words. A new solve method has no such exception (B-10.4) (decision #14);
-  - that evaluating a population at once gives the same answer as evaluating each loading alone, within the limits of B-8.2. The final version has one documented exception: its power-shape outputs on the 560- and 764-assembly cores, as B-1.9 states (decision #16).
+  - that evaluating a population at once gives the same answer as evaluating each loading alone, within the limits of B-8.2. The final version has one documented exception: its power-shape outputs on the 560- and 764-assembly cores, and its exposures on the 764-assembly core in one measured case (the 20 slowest-converging loadings in one batch), as B-1.9 states (decision #16).
 - **B-8.1** The manual reports the coarse-mesh error at one node per assembly in plain numbers, so a reader knows how close the solve is to an exact diffusion solution.
 
 ## 11. Physics unchanged except approved changes, one at a time (AC-1)
