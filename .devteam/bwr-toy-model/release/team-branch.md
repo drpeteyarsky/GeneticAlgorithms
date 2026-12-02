@@ -2,15 +2,15 @@
 id: REL-BRANCH-001
 type: manifest
 author_role: release-manager
-milestone: M4.12
-version: 4
+milestone: M4.9
+version: 5.1
 status: in-review
 owner: team
-inputs: [TASKS-001 v6.2 T-M4.1-5, D-0017, T-M4.4-9, D-0021, T-M4.5-12, D-0024, release/M7-release-plan.md, T-M4.12-14, D-0031, SPEC-COMP-M4.12-FINAL v1.4, SPEC-COMP-M4.9-INTEG v2, log/decisions.md #17]
+inputs: [TASKS-001 v6.2 T-M4.1-5, D-0017, T-M4.4-9, D-0021, T-M4.5-12, D-0024, release/M7-release-plan.md, T-M4.12-14, D-0031, SPEC-COMP-M4.12-FINAL v1.4, SPEC-COMP-M4.9-INTEG v2, log/decisions.md #17, D-0031 v1.1 B4 (T-M4.9-8), D-0032, release/M7-release-plan.md v1.4]
 visible_to: [team-lead, liaison, release-manager, test-engineer, qa-reviewer, engineer, writer, architect]
 ---
 
-# Team branch record (T-M4.1-5; tags from T-M4.4-9, T-M4.5-12 and T-M4.12-14)
+# Team branch record (T-M4.1-5; tags from T-M4.4-9, T-M4.5-12 and T-M4.12-14; ready state T-M4.9-8)
 
 I created the team branch. This is the first write to the repository.
 
@@ -313,4 +313,99 @@ There is no other new skip.
 - I pushed nothing. The branch still has no upstream, and `git ls-remote origin refs/tags/2.0.0` prints nothing.
 - I did not change git state in `/home/user/ga`.
 
-**Decision #17.** Pete answered at 12:32Z: option (0), "Accept measured, document it". The eight 764 maps (sets 330 to 335, 339 and 340) are held to their measured per-map V-13 bounds (worst warm 2.2234e-4, flat 1.4665e-4); every other map stays at 1e-4. The tag message cites this, and says the check-in summary drew no objection (the Team Lead's ruling in D-0031). The tag is local and can be moved if that changes.
+**Decision #17.** Pete answered at 12:32Z: option (0), "Accept measured, document it". The eight 764 maps (sets 330 to 335, 339 and 340) are held to their measured per-map V-13 bounds (worst warm 2.2234e-4, set 330; worst flat 1.9026e-4, set 333). *(v5 correction: v4 gave the worst flat value as 1.4665e-4. That is set 330's flat value, which the first form of the decision row quoted. The worst flat value is 1.9026e-4, on set 333, as `log/decisions.md` #17 now states and as the manual's Table 12-1 gives. The tag message quotes neither number, so the tag is unaffected.)*; every other map stays at 1e-4. The tag message cites this, and says the check-in summary drew no objection (the Team Lead's ruling in D-0031). The tag is local and can be moved if that changes.
+
+## Ready state of the branch (T-M4.9-8, D-0031 v1.1 B4, D-0032)
+
+I checked the branch on 2026-12-02, after QA's T-M4.8-8 pass (QA-REVIEW-M4.8-docs v1.2: **pass** on `25ca531`) and the Test Engineer's run on `cdbb624` (TEST-RESULTS-2.0.0 v2). I made no commit, moved no tag and pushed nothing.
+
+**Recorded head:** `25ca531a8f428779c6bd8abd68ec02d0d6eaa183` ("D-0032: docs commit 2"). The worktree was clean (`git status --short` printed nothing). This is the head that M7 plan v1.4 step 1 checks.
+
+### Commits after the `2.0.0` tag
+
+`git log --oneline 2.0.0..toybwr-hardening` lists six commits. Each touches only the paths shown.
+
+| Commit | Subject | Files |
+|---|---|---|
+| `d90131e` | F-0335: the model-side lock explains a bit-identity failure (test code only) | `tests/test_bwr_toy_adapter.py`, `tests/test_bwr_toy_regression.py`, `toybwr/tests/conftest.py`, `toybwr/tests/lock_limits.py`, `toybwr/tests/test_batch_dependence.py`, `toybwr/tests/test_cli.py`, `toybwr/tests/test_isolation.py`, `toybwr/tests/test_physics.py`, `toybwr/tests/test_regression.py`, `toybwr/tests/test_step_baseline_metadata.py`, `toybwr/tests/test_version.py` |
+| `f729ca8` | T-M4.9-4: the M4.9 integration tests | `tests/test_cpga_usage_shim.py`, `tests/test_integration_workers.py` |
+| `ebc0cc7` | F-0323: `analyze` draws its figures when a problem's medians are all infinite | `benchmarks/analyze.py` |
+| `dd78c52` | T-M4.8-7: docs for 2.0.0 | `README.md`, `docs/bwr-toy/manual/build_pdf.py`, `docs/bwr-toy/manual/bwr-toy-manual.md`, `docs/bwr-toy/manual/bwr-toy-manual.pdf`, `docs/bwr-toy/manual/figures/fig-cycle-history.png`, `docs/bwr-toy/manual/figures/fig-kinf-and-power.png`, `docs/bwr-toy/manual/manual.css`, `docs/bwr-toy/report.md`, `docs/bwr-toy/user-guide/bwr-toy-user-guide.md`, `docs/glossary.md` |
+| `cdbb624` | B2a (F-0356): decision #17 is final in `test_physics.py` comments | `toybwr/tests/test_physics.py` |
+| `25ca531` | D-0032: docs commit 2 | `docs/bwr-toy/manual/bwr-toy-manual.md`, `docs/bwr-toy/manual/bwr-toy-manual.pdf`, `docs/bwr-toy/report.md`, `docs/bwr-toy/user-guide/bwr-toy-user-guide.md`, `docs/glossary.md` |
+
+`git diff --name-only 2.0.0..toybwr-hardening` lists 24 files:
+
+```
+README.md
+benchmarks/analyze.py
+docs/bwr-toy/manual/build_pdf.py
+docs/bwr-toy/manual/bwr-toy-manual.md
+docs/bwr-toy/manual/bwr-toy-manual.pdf
+docs/bwr-toy/manual/figures/fig-cycle-history.png
+docs/bwr-toy/manual/figures/fig-kinf-and-power.png
+docs/bwr-toy/manual/manual.css
+docs/bwr-toy/report.md
+docs/bwr-toy/user-guide/bwr-toy-user-guide.md
+docs/glossary.md
+tests/test_bwr_toy_adapter.py
+tests/test_bwr_toy_regression.py
+tests/test_cpga_usage_shim.py
+tests/test_integration_workers.py
+toybwr/tests/conftest.py
+toybwr/tests/lock_limits.py
+toybwr/tests/test_batch_dependence.py
+toybwr/tests/test_cli.py
+toybwr/tests/test_isolation.py
+toybwr/tests/test_physics.py
+toybwr/tests/test_regression.py
+toybwr/tests/test_step_baseline_metadata.py
+toybwr/tests/test_version.py
+```
+
+**Result: every path is one the plan permits** (`toybwr/tests/`, `tests/`, `benchmarks/analyze.py`, `docs/`, `README.md`, `docs/glossary.md`; M7 plan v1.4 step 1, D-0031 v1.1 addendum item 4). No file under `toybwr/` outside `toybwr/tests/` changed. No file under `ssga/`, no data file (`toybwr/data/`, `ssga/data/`), no baseline or stored test set (`toybwr/tests/data/`), no generator (`tests/make_*.py`), no other benchmark script and no `requirements.txt` changed.
+
+### The validity rule after the tag
+
+- **As the rule is written** (INTEG v2 7.2 item 1, FINAL v1.4 7 item 6): `git diff --name-only c477d3b 2.0.0 -- toybwr ssga benchmarks tests requirements.txt` lists nothing, because the tag is on `c477d3b`. This still holds: the `2.0.0` tag object is `0c7390d60ecc282feebb0182a8fea927fc247c90` and `git rev-parse 2.0.0^{commit}` is still `c477d3b769c110826707e58f1c3e891a25f1bb75`.
+- **From the tag commit to the head**, as the coordinator asked: `git diff --name-only c477d3b 25ca531 -- toybwr ssga benchmarks tests requirements.txt` lists 14 files: `benchmarks/analyze.py`, the four `tests/` files and the nine `toybwr/tests/` files of the table above. Each is a test file or `benchmarks/analyze.py`. **No model file is listed** (nothing in `toybwr/` outside `toybwr/tests/`, nothing in `ssga/`, no `requirements.txt`).
+- These later test and `analyze.py` changes are the ones the Team Lead dispatched after the tag (D-0031 B2, B2a). The integration tests were run on `f729ca8` (I-1, I-2) and I-6 on `ebc0cc7` (Liaison notes D-0031). My own run on the head is below.
+
+### Other ready-state checks
+
+| Check | Command | Result |
+|---|---|---|
+| History is clean | `git rev-list --merges 2de313f9..HEAD`; `git ls-files` for `__pycache__`, `.pyc`, `.pytest_cache`, `.ipynb_checkpoints` | no merge commits; 44 linear commits since `2de313f9`; no cache or build files tracked; worktree clean |
+| Tags present, annotated | `git cat-file -t <tag>`; `git rev-parse <tag>^{commit}` | `1.0.0` → `b1f1c6f`; `2.0.0-dev.1` → `94cc5e7`; `2.0.0` → `c477d3b`; all three are `tag` objects |
+| All baselines in `toybwr/tests/data/` | `git ls-files toybwr/tests/data` | `_v0`, `_2.0.0-dev.1` and `_2.0.0`, each `.npz` and `.json` |
+| No workspace on the branch (F-0264) | `git diff --quiet 2de313f9..toybwr-hardening -- .devteam` | empty (exit 0) |
+| Not pushed | `git rev-parse --abbrev-ref @{upstream}`; `git ls-remote origin refs/heads/toybwr-hardening refs/tags/2.0.0` | no upstream; neither ref on the remote |
+| CPGA commit (INTEG 7.2 item 2) | `git ls-remote origin refs/heads/claude/project-thread-iijlec refs/pull/10/head` | both `8f657667efee7e564e8d437bc19a70f54c65aa90`; `main` still `2de313f9` |
+
+### Suites on the recorded head
+
+The Test Engineer's B3 run was on `cdbb624`. `25ca531` changes only docs, but M7 plan v1.4 step 1 asks that the suite pass on the head, so I ran it on a clean export of `25ca531` (`git archive`, no `BWR_*` variables set). Environment: Python 3.13.18, numpy 2.5.3, scipy 1.18.1, Linux x86_64.
+
+| Check | Command | Result |
+|---|---|---|
+| Identifier | `ssga.bwr_toy.model().version` | `bwr-toy-2.0.0+data.4b40e548443b` |
+| Lock, model-side reader | `python -m pytest -q toybwr/tests/test_regression.py` | 18 passed, 2 skipped |
+| Lock, GA-side reader (separate process) | `python -m pytest -q tests/test_bwr_toy_regression.py` | 19 passed |
+| Full suite, model | `python -m pytest -q -rs toybwr/tests` | 397 passed, 8 skipped |
+| Full suite, GA side (with the integration tests) | `python -m pytest -q -rs tests` | 228 passed, 1 skipped (`tests/test_bwr_toy_adapter.py:694`, "at 2.x the tag is the version's own baseline") |
+
+These match the Test Engineer's counts on `cdbb624`. The skips are the same version-gated skips as at the tag; the adapter skip moved from line 691 to 694 with `d90131e`.
+
+## F-0326 sweep and the M5→M6 gate (D-0033, v5.1)
+
+After the D-0033 finder confirmations, I listed every finding whose status is not `closed`:
+
+| Finding | Status | Next step |
+|---|---|---|
+| F-0144 | escalated | Customer-owned; the Liaison closes it at Pete's sign-off (T-M7-1) |
+| F-0146 | deferred | Team Lead ruling; recorded in the lessons appendix |
+| F-0355 | deferred | Team Lead ruling; finder confirmed; release notes' follow-up list, item 1 |
+
+F-0266 was closed outright by QA, so it is not on the follow-up list. I closed F-0326. The manifest (v1.1) now shows the open-findings item as met.
+
+**M5→M6 gate (T-M5-7): held under D-0033.** The F-0355 difference from the dispatch's expected list (only F-0144 and F-0146) is reported to the Team Lead in F-0326. I made no repository write; the head is still `25ca531`.

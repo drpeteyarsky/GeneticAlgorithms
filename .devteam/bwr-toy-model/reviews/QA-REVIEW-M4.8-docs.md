@@ -3,7 +3,7 @@ id: QA-REVIEW-M4.8-docs
 type: review
 author_role: qa-reviewer
 milestone: M4.8
-version: 1.1
+version: 1.2
 status: in-review
 owner: team
 inputs: ["D-0031 (QA task, B3; addendum v1.1)", "toybwr-hardening at dd78c52 (docs commit) and cdbb624 (B2a), read by git archive", "01-spec/technical.md (v7.15: 6.6.1, 12, 12.1.2)", "01-spec/components/diffusion-verification.md (v1.4, for F-0296 item 2)", "findings/F-0296.md", "findings/F-0307.md (item 5)", "findings/F-0323.md", "findings/F-0340.md", "findings/F-0356.md", "findings/F-0357.md"]
@@ -11,7 +11,7 @@ visible_to: [team-lead, writer, engineer, test-engineer, architect, qa-reviewer,
 ---
 
 # QA review QA-REVIEW-M4.8-docs of the 2.0.0 docs (T-M4.8-8)
-Verdict: pass with fixes
+Verdict: pass with fixes (v1.1); **pass** on docs commit 2, `25ca531` (v1.2, section 7)
 
 The shipped docs match the code at the docs commit, and their #17 text matches SPEC-TECH-001 v7.15 12.1.2. No PENDING mark and no team header shipped. Every example I ran works. I found five small fixes, all in F-0360: one minor and four polish (item 5 was added in v1.1). None changes a number or blocks M4.8.
 
@@ -81,7 +81,7 @@ The shipped docs match the code at the docs commit, and their #17 text matches S
 
 | Finding | Result |
 |---|---|
-| F-0360 (new) | T-M4.8-8: five small fixes for the Writer (one minor, four polish; item 5 added in v1.1). Open. |
+| F-0360 (new) | T-M4.8-8: five small fixes for the Writer (one minor, four polish; item 5 added in v1.1). All five fixed in `25ca531`; closed (v1.2). |
 | F-0357 | Confirmed, closed. Figures 2 and 3 are redrawn on 2.0.0 and reproduce byte for byte. Both caption marks are gone, and section 11's sentence now gives the 2.0.0 peak (1.64), which I recomputed. No PENDING mark shipped. `docs/fragments/` and the two record files are not in the commit, by intent. |
 | F-0323 | Confirmed, closed. Section 6 gives the details. |
 | F-0296 item 2 | Confirmed. SPEC-COMP-M4.2-VERIF v1.4, 5 assertion 2 and 6.3, points to SPEC-TECH-001 6.4 V-13 and 6.6.1 as final. Its 1.x bounds (1.008e-4 flat at 1.0085e-4, 1.0296e-4 warm at 1.02965e-4) agree with 6.6.1 rule 6. With items 1, 3 and 4 confirmed in D-0023, I close F-0296. |
@@ -100,3 +100,51 @@ I exported `f729ca8` (before the fix) and `ebc0cc7` (the fix, which changes `ben
   - After the fix, it exits 0 and writes `fig2-convergence.png`. Its `results.md` has a "# Figures" section that names the four empty panels (BWR-cost and BWR-margin, median best critical c and median best s), each "not plotted; every plotted median is infinite".
 - **No result moves.** On the shipped `results/bwr-toy/raw.json.gz`, the two commits' `results.md`, `significance.json`, `model_versions.json` and `fig2-convergence.png` are byte-identical.
 - **Docstrings.** The new functions (`_axis_scale`, `_fig1_panels`, `_fig2_panels`, `figure_notes`) have docstrings that say what each does.
+
+## 7. Docs commit 2, `25ca531` (v1.2, D-0032)
+
+I checked `25ca531` on `toybwr-hardening`, the commit after `cdbb624`, through a `git archive` export, with no git writes.
+
+**What the commit changes: docs only.** Against `cdbb624`, the export differs in exactly five files:
+- the manual `.md` and `.pdf`;
+- `report.md`;
+- the user guide;
+- `docs/glossary.md`.
+
+Nothing in `toybwr/`, `ssga/`, `benchmarks/`, `tests/` or `requirements.txt` changes.
+
+**No model number changed.** I compared the number tokens of the five Markdown files before and after.
+- The only removals are the internal decision ids (#3, #4, #5, #9, #13, #14, #16, #17) and numbers whose following punctuation changed ("0.16" becomes "0.16.", "0.277" becomes "0.277.", "2.0.0" becomes "2.0.0,").
+- The added numbers are all correct:
+  - 728 EFPD in the Figure 3 caption is the reference L_efpd of 728.1;
+  - the guide's suite count of 229 (228 passed, 1 skipped) is my run of section 2;
+  - the remaining additions are in the guide's new B0 example and in references to sections.
+- Every Table 12-1 value is unchanged.
+
+**F-0360.** All five items are fixed, and F-0360 is closed:
+1. `report.md` opens with a note that it describes the proof-of-concept model before 2.0.0.
+2. 10.1 statement 2 now reads "the same outline with no symmetry (reflective on every side)".
+3. "Project lead" is explained in the guide and defined in all three glossaries.
+4. Table 12-1 is on PDF page 52, and no value wraps.
+5. 13.5 now gives "all 300 `cv` values differ" as the reason.
+
+**PDF.** The PDF has 88 pages. I rebuilt it from the commit's Markdown with `build_pdf.py`, in a scratch copy, and the rebuilt PDF's text is identical to the shipped PDF's. All 82 headings and all 17 captions are present.
+
+**Marks, headers and decision ids.**
+- No "PENDING" appears, as a whole word, in any `.md` of `docs/`, in `README.md` or in the PDF text.
+- No `#<digit>` appears in any `.md` of `docs/`, in `README.md` or in the PDF text.
+- Only the manual has a header, and it holds title, subtitle and date only. The guide, glossary, report and README start with their title.
+
+**F-0362 a3, "no per-loading signal".** The manual (12.1, last paragraph) and the guide (15.1) now add two things. First, the scope: deeply rodded hot maps at the beginning of the cycle, with the eight misses on the 764-assembly core. Second, the sentence "the model gives no per-loading signal of this error: each of these solves meets its own stopping test, so the diagnostic keys do not flag it". This is consistent with SPEC-TECH-001 v7.16:
+- 6.6.1 records that no solve reaches its cap and that `n_solve_unconverged` is 0 on all evaluations.
+- 12.1.2 item 1 describes the same maps.
+- The diagnostic keys flag only solves at the cap and rod searches out of tolerance (manual 8.4).
+
+12.1.2 does not itself hold this sentence. It also still quotes "(decision #17)", "(decision #14)" and "the customer", which the docs now leave out on purpose (F-0362 a4). The facts, digits and substance of both decisions are kept, so the docs meet 12.1.2's rule, but its quoted text no longer matches word for word. I raised F-0365 (polish, Architect) to align 12.1.2.
+
+**Other changes I checked.**
+- Section 12.1 and 12.2 now say "the project lead" decided. That matches `log/decisions.md` row 14, where the customer chose to keep today's numbers and require a new method to pass outright.
+- The guide's new B0 lock-message example matches a real run. I changed `_v0.json`'s commit in a scratch copy, and the two tests the guide names failed. The failure printed the guide's line `assert '111111111111...1111111111111' == '2de313f9fd1e...46afc47066b52'`, with `-` for the expected value and `+` for the file's value.
+- The figure itself is unchanged. The new Figure 3 caption names its solid grey line at 1.000 and its dashed end-of-cycle line at 728 EFPD; both are in the figure.
+
+**Verdict on `25ca531`: pass.** F-0360 is closed. F-0365 is open (polish, Architect, spec text only).
