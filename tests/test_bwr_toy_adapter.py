@@ -379,8 +379,10 @@ CLI_CASES = ([(f"{folder}/{name}", ["--random", "5", "--seed", "0", "--data", os
 @pytest.mark.parametrize("case, args", CLI_CASES, ids=[c for c, _ in CLI_CASES])
 def test_cli_equivalence(case, args):
     """9.7 and 9.4 row ``main``/CLI: ``python -m ssga.bwr_toy`` and ``python -m toybwr`` give byte-identical
-    standard output, equal to the B0 text where B0 has it, the same error stream and exit code 0. (The
-    ``model:`` line arrives with the version stamp at M4.4; until then neither command prints one.)"""
+    standard output, equal to the running version's baseline text where the baseline has it (B0 on
+    v0 and 1.x; F-0304 (b), the Team Lead's D-0023 ruling), the same error stream and exit code 0.
+    (The ``model:`` line arrives with the version stamp at M4.4; until then neither command prints
+    one.)"""
     rc1, out1, err1 = _cli("ssga.bwr_toy", args)
     rc2, out2, err2 = _cli("toybwr", args)
     assert rc1 == rc2 == 0, (err1[-800:], err2[-800:])
@@ -388,9 +390,9 @@ def test_cli_equivalence(case, args):
     assert [ln for ln in err1.splitlines() if ln.startswith(("model:", "error:"))] == \
            [ln for ln in err2.splitlines() if ln.startswith(("model:", "error:"))]
     name = os.path.basename(args[-1]) if "--data" in args else "bwr_toy_data.json"
-    b0 = _b0_cli()
-    if name in b0:
-        assert out1 == b0[name].encode("utf-8"), "differs from the B0 text"
+    tag, want = _baseline_cli()
+    if name in want:
+        assert out1 == want[name].encode("utf-8"), f"differs from the _{tag} baseline text"
 
 
 def test_cli_missing_data_file():
@@ -407,13 +409,51 @@ def test_cli_missing_data_file():
 
 
 def test_b0_cli_fails_when_baseline_missing(monkeypatch, tmp_path):
-    """F-0173 item 4: with the B0 file missing, ``_b0_cli`` fails (it no longer returns {}), so the
-    B0 comparison of ``test_cli_equivalence`` cannot be skipped silently."""
+    """F-0173 item 4: with the B0 file missing, ``_b0_cli`` fails (it no longer returns {}), so a B0
+    comparison cannot be skipped silently. Since F-0304 (b) ``test_cli_equivalence`` compares with the
+    running version's baseline (``_baseline_cli``); this test still pins that B0, which stays in the
+    repository (SPEC-TECH-001 7.6), holds the command-line text."""
     monkeypatch.setattr(sys.modules[__name__], "BASELINE_JSON", str(tmp_path / "missing.json"))
     with pytest.raises(AssertionError, match="B0 baseline missing"):
         _b0_cli()
     monkeypatch.undo()
     assert _b0_cli(), "the committed B0 file holds no command-line text"
+
+
+def _baseline_cli():
+    """The command-line text per data-file base name from the baseline of the running version
+    (F-0304 (b); SPEC-TECH-001 7.6, the GA-side lock's ``_baseline_tag``): B0 on v0 and 1.x,
+    ``_2.0.0-dev.1`` on the hot worth step.
+
+    Returns:
+        (tag, {data-file base name: stdout text}).
+
+    Raises:
+        LookupError: a version with no baseline of its own (from ``_baseline_tag``).
+        AssertionError: the chosen file is missing.
+    """
+    sys.path.insert(0, os.path.join(ROOT, "tests"))
+    import test_bwr_toy_regression as lock
+    data = os.path.join(ROOT, "toybwr", "tests", "data")
+    tag = lock._baseline_tag(getattr(b, "MODEL_VERSION", None), data)
+    path = os.path.join(data, f"bwr_toy_regression_baseline_{tag}.json")
+    assert os.path.isfile(path), f"baseline missing: {path}"
+    with open(path, encoding="utf-8") as f:
+        meta = json_module.load(f)
+    return tag, {rec["argv"][-1]: rec["stdout"] for rec in meta["cli"].values()}
+
+
+def test_cli_baseline_follows_running_version():
+    """F-0304 (b) regression test (SPEC-TECH-001 7.6): ``_baseline_cli`` reads the baseline that the
+    running ``MODEL_VERSION`` selects: ``v0`` with no version or at MAJOR 1, the version's own file
+    otherwise. Where that is not B0, its text is not B0's for every core, so the CLI comparison really
+    follows the version (at ``2.0.0-dev.1`` the hot worth changes the table)."""
+    v = getattr(b, "MODEL_VERSION", None)
+    tag, want = _baseline_cli()
+    assert tag == ("v0" if v is None or v.split(".")[0] == "1" else v)
+    assert set(want) == set(DATA_NAMES)
+    if tag != "v0":
+        assert want != _b0_cli()
 
 
 def _error_lines(err):

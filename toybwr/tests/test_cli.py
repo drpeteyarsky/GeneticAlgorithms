@@ -5,7 +5,13 @@ Most tests call ``toybwr.cli.main(argv)`` in this process (fast); two run ``pyth
 fresh process to check the module entry point. Options of 1.0.0 (``--version``, ``--reference``) are
 checked when the command line has them and skipped, naming M4.4, until then.
 
-Assumptions: one BLAS thread (``conftest.py``), as for the B0 text.
+The table tests compare with the CLI text of the baseline that the running ``toybwr.MODEL_VERSION``
+selects (SPEC-TECH-001 7.6, the rule of ``test_regression._baseline_tag``): B0 (``_v0``) on v0 and on
+1.x without its own file, ``_2.0.0-dev.1`` on the hot worth step, and so on (F-0304 (b), the Team
+Lead's D-0023 ruling). Before F-0304 they read the B0 text directly, so they failed on every
+number-moving step.
+
+Assumptions: one BLAS thread (``conftest.py``), as for the baseline texts.
 """
 import json
 import os
@@ -17,14 +23,18 @@ import pytest
 
 import toybwr
 import toybwr.cli
+from toybwr.tests.test_regression import _baseline_tag
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 PARENT = os.path.dirname(os.path.dirname(HERE))
 DATA_DIR = os.path.dirname(toybwr.DATA_PATH)
 FILES = ("bwr_toy_data.json", "bwr_toy_data_560.json", "bwr_toy_data_764.json")
 HEADER = "pattern  L_EFPD  shortfall  n_fresh  cost_M$  PBPR    RPFmax   SDM     cv"
-with open(os.path.join(HERE, "data", "bwr_toy_regression_baseline_v0.json"), encoding="utf-8") as _f:
-    B0_CLI = {rec["argv"][-1]: rec["stdout"] for rec in json.load(_f)["cli"].values()}
+#: The tag of the running version's baseline (7.6; F-0304 (b)).
+BASELINE_TAG = _baseline_tag(getattr(toybwr, "MODEL_VERSION", None), os.path.join(HERE, "data"))
+with open(os.path.join(HERE, "data", f"bwr_toy_regression_baseline_{BASELINE_TAG}.json"), encoding="utf-8") as _f:
+    #: CLI text of ``--random 5 --seed 0`` per data-file base name, from the running version's baseline.
+    BASELINE_CLI = {rec["argv"][-1]: rec["stdout"] for rec in json.load(_f)["cli"].values()}
 
 
 def run(argv, capsys):
@@ -40,13 +50,23 @@ def _error_line(err):
 
 
 @pytest.mark.parametrize("name", FILES)
-def test_random_table_equals_b0(name, capsys):
-    """B-3.1, B-3.2, TP-20: ``--random 5 --seed 0 --data <core>`` prints the B0 table, exit 0."""
+def test_random_table_equals_version_baseline(name, capsys):
+    """B-3.1, B-3.2, TP-20; F-0304 (b): ``--random 5 --seed 0 --data <core>`` prints the table of the
+    running version's baseline (``BASELINE_TAG``; B0 on v0 and 1.x), exit 0."""
     rc, out, _ = run(["--random", "5", "--seed", "0", "--data", os.path.join(DATA_DIR, name)], capsys)
     assert rc == 0
-    assert out == B0_CLI[name]
+    assert out == BASELINE_CLI[name], f"differs from the _{BASELINE_TAG} baseline text"
     lines = out.splitlines()
     assert lines[0] == HEADER and len(lines) == 6
+
+
+def test_cli_baseline_follows_running_version():
+    """F-0304 (b) regression test (SPEC-TECH-001 7.6): the table tests read the baseline that the
+    running ``toybwr.MODEL_VERSION`` selects: ``v0`` with no version or at MAJOR 1, the version's own
+    file otherwise; that file holds the text for all three cores."""
+    v = getattr(toybwr, "MODEL_VERSION", None)
+    assert BASELINE_TAG == ("v0" if v is None or v.split(".")[0] == "1" else v)
+    assert set(BASELINE_CLI) == set(FILES)
 
 
 def test_no_data_uses_model_file(capsys):
@@ -115,11 +135,12 @@ def _env():
 
 
 def test_module_entry_point(tmp_path):
-    """B-3.8, TP-23: ``python -m toybwr --random 5 --seed 0`` from another folder prints the B0 table
-    for the 240 core and exits 0; a missing ``--data`` file exits 2 with one ``error:`` line."""
+    """B-3.8, TP-23; F-0304 (b): ``python -m toybwr --random 5 --seed 0`` from another folder prints the
+    running version's baseline table (``BASELINE_TAG``) for the 240 core and exits 0; a missing
+    ``--data`` file exits 2 with one ``error:`` line."""
     p = subprocess.run([sys.executable, "-m", "toybwr", "--random", "5", "--seed", "0"], cwd=str(tmp_path),
                        env=_env(), capture_output=True, text=True, timeout=600)
-    assert p.returncode == 0 and p.stdout == B0_CLI["bwr_toy_data.json"], p.stderr[-800:]
+    assert p.returncode == 0 and p.stdout == BASELINE_CLI["bwr_toy_data.json"], p.stderr[-800:]
     p = subprocess.run([sys.executable, "-m", "toybwr", "--data", str(tmp_path / "x.json")], cwd=str(tmp_path),
                        env=_env(), capture_output=True, text=True, timeout=600)
     assert p.returncode == 2 and p.stdout == "" and len(_error_line(p.stderr)) == 1
