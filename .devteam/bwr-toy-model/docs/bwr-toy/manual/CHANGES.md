@@ -2,6 +2,25 @@
 
 This file records the revisions of `bwr-toy-manual.md` in this folder. It is not part of the manual and is not built into the PDF.
 
+## Docs fixes of D-0028 (findings F-0339 and F-0341; Researcher's citation check) - in progress
+
+- **Base:** the D-0027 revision below.
+- **Author:** Technical Writer.
+- **Inputs:** F-0339, F-0341 and F-0335 (Team Lead rulings of D-0028); `docs/glossary.md` v2; SPEC-COMP-M4.8-DOCS v1.1 section 2; the Liaison's relay of the Researcher's citation check of D-0028.
+- **Status:** draft. `bwr-toy-manual.pdf` is not rebuilt. Every PENDING mark and every decision #17 passage is unchanged.
+- **Still open:** F-0335 (guide section 9 "Messages of the model-only run" and Appendix D step 3) waits for the Engineer's new lock-message texts. The `docs/bwr-toy/report.md` part of F-0341 (summary and 2.4, "nodal") is not done: that file is not in this workspace folder and the repository is read only for me.
+
+| File and where | Change | Item |
+|---|---|---|
+| `docs/glossary.md` (v2 to v3) | "Calculation notebook" no longer names `build/calcs/` or CALC-005; it says the developers' notebooks are team records, not shipped, and points to the manual's Appendix G.5. New entries "Baseline (`_2.0.0`)", "Bit-identical" and "BLAS thread". No "B0" entry, because the F-0335 ruling removes "B0" from the messages. | F-0339 |
+| Manual Appendix H | The table is rebuilt from `docs/glossary.md` v3, leaving out the (GA code) rows. It is now in the glossary's order; "Batch (P)" takes the glossary's wording; the three new entries are added. | F-0339 |
+| Guide Appendix G | The table is rebuilt from `docs/glossary.md` v3, with every row. The "B0 (in lock messages)" row is kept until section 9 follows the new F-0335 messages. | F-0339 |
+| Guide draft-notes box, "Batch-dependence statement" | No longer says 15.2 quotes no number: 15.2 quotes the 764-assembly exposure figures (F-0333 B-2). | F-0341 item 2 |
+| Guide 15, introduction | "points to the manual for the numbers" becomes "gives what each limit is, its main figures ... and points to the manual for the full measured sizes", because 15.1 and 15.2 now quote figures. | F-0341 item 2 (same cause) |
+| Manual G.2, third bullet | "(the developers' reading of R18, R19 and R36)" becomes "(the developers' reading of R19 and R36)": R18 was not read for this point. R18 stays cited in the bullet before it and in G.4. | Researcher's check, fix 2 |
+| Manual E.4, "D." | The clause on fast-neutron leakage is marked as the developers' reading: "close to D1.  On the developers' reading, this is expected when most leakage is by fast neutrons." R15 and R25 do not state it. | Researcher's check, fix 1 |
+| Guide frontmatter and draft notes | Guide v4, with a v4 item. | - |
+
 ## Docs fixes of D-0027 (T-M5-5; findings F-0332 and F-0333 B-1 to B-8; Appendix G project lead)
 
 - **Base:** the Liaison's voiced manual and user guide (voice pass D-0026), and `docs/bwr-toy/readme-rows.md` v1.

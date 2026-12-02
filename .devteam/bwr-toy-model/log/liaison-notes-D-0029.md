@@ -3,3 +3,4 @@
 - Launched Architect (F-0342), Engineer (F-0343), TE (F-0344; item 2 after Engineer), Writer (F-0345; item 2 after Engineer's texts), Researcher (F-0346). QA (F-0347) and Beta (F-0348) later.
 - TE D-0028 phase a: F-0338 fixed (CALC-008 v2.3 approved); F-0340 results-WT-g v3 (commit line after integration-test commit). Item 2 (F-0335 review) waits for Engineer -> resume TE.
 - Researcher D-0028: E.4 citation stands (optional 'developers' reading' mark); G.2 drop R18 -> '(R19 and R36)'. Note research/RES-CIT-CHECK-D-0028.md. Relayed to Writer.
+- Writer D-0028: glossary v3 (F-0339), manual App H rebuilt, G.2/E.4 citation fixes, guide v4 (App G rebuilt; F-0341 item 2). Open: item 2 F-0335 (needs Engineer texts); F-0341 item 1 report.md -> Liaison put workspace copy docs/bwr-toy/report.md (from c477d3b) for Writer; goes in docs commit. Resume Writer with both when Engineer lands.

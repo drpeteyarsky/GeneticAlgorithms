@@ -3,14 +3,16 @@ id: NOTE-T-M4.9-4
 type: build-note
 author_role: engineer
 milestone: M4.9
-version: 2
+version: 3
 status: in-review
 owner: team
-inputs: [D-0025 (T-M4.9-4; Team Lead's ruling of 2026-12-02 ~05:45Z), D-0026, F-0327 (Q-1, Q-3, Q-4), SPEC-COMP-M4.9-INTEG (v1), REL-BRANCH-001 (v3), build/prototypes/cpga/ (COMMIT.txt), tests/draft-T-M4.9-3/test_cpga_usage_shim.py (SHA-256 dd43802c…99914fb, named in SPEC-COMP-M4.9-INTEG)]
+inputs: [D-0028 (F-0340), D-0025 (T-M4.9-4; Team Lead's ruling of 2026-12-02 ~05:45Z), D-0026, F-0327 (Q-1, Q-3, Q-4), SPEC-COMP-M4.9-INTEG (v1), REL-BRANCH-001 (v3), build/prototypes/cpga/ (COMMIT.txt), tests/draft-T-M4.9-3/test_cpga_usage_shim.py (SHA-256 dd43802c…99914fb, named in SPEC-COMP-M4.9-INTEG)]
 visible_to: [team-lead, architect, engineer, test-engineer, qa-reviewer, liaison, release-manager]
 ---
 
 # Build note T-M4.9-4: integration tests through `ssga.bwr_toy`
+
+**Change note (v3, D-0028, 2026-12-02; F-0340).** Text only. The SHA-256 of `test_integration_workers.py` in the table below is now labelled as the hash at the run it belongs to: `60d52a02…` at the v2 run, `e5757a50…` at the v1 run. Each is correct for its run and is kept. The file changed again after the v2 run (F-0329, D-0027), so neither hash is the final file's. A line naming the commit that holds the final file follows the table; it is filled in after the integration-test commit (after the 2.0.0 tag). I recomputed no hash.
 
 **Change note (v2, D-0026, 2026-12-02).** For F-0327: corrected the run time in the summary (Q-1); in `test_integration_workers.py`, fixed the run-time docstring (Q-3) and made the I-7 test assert the start method it ran under (Q-4). New SHA-256 for that file. I reran I-7 under both start methods on `c477d3b`, then the whole file (I-6 and I-7) and I-2 so the logs match the final file. See "F-0327 rerun (v2)". No other result changed.
 
@@ -32,7 +34,9 @@ The new integration tests are **not committed** (Team Lead's ruling). They are k
 | File (repository path) | SHA-256 | What it holds |
 |---|---|---|
 | `tests/test_cpga_usage_shim.py` | `d2ee75d7f8a753872cf0a18fcc4144ba529258f4e4bf4881324ef073796ebd28` | I-1: the T-M4.9-3 draft shim test, adopted with the two changes of SPEC-COMP-M4.9-INTEG 8.2 (below). 26 tests |
-| `tests/test_integration_workers.py` | `60d52a02f11332f89c5acb47a487a77a1a8aeb3c2ec978c05929e0f9022ae10b` (v1: `e5757a50…793a9f`) | New. I-6 and I-7 as tests: the repository's scripts run unchanged as command lines in fresh processes, with two pool workers, once with the default start method and once under `spawn`. The I-7 test asserts the start method it ran under. 4 tests, about 17 s on an idle machine (about 35 s in the v2 rerun, on a loaded machine) |
+| `tests/test_integration_workers.py` | at this run (v2, 06:50 to 06:54 UTC): `60d52a02f11332f89c5acb47a487a77a1a8aeb3c2ec978c05929e0f9022ae10b` (at the v1 run: `e5757a50…793a9f`). Not the final file (see below the table) | New. I-6 and I-7 as tests: the repository's scripts run unchanged as command lines in fresh processes, with two pool workers, once with the default start method and once under `spawn`. The I-7 test asserts the start method it ran under. 4 tests, about 17 s on an idle machine (about 35 s in the v2 rerun, on a loaded machine) |
+
+**Final file (F-0340).** Commit that holds the final `tests/test_integration_workers.py`: not yet made. The file is to be committed after the 2.0.0 tag; I add that commit's hash here then.
 
 Both files go under `tests/` (GA side). Neither may go under `toybwr/tests/`, because both import `ssga` (SPEC-TECH-001 9.8).
 
