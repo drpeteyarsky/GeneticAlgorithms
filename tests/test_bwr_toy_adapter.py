@@ -645,6 +645,41 @@ def test_lock_running_version_uses_v0_at_1_x():
     assert lock._baseline_tag(v, os.path.join(ROOT, "toybwr", "tests", "data")) == "v0"
 
 
+#: The commit of B0 (SPEC-TECH-001 7.3), and a commit that is not it.
+_B0 = "2de313f9fd1ecc6d00c83d6e9f746afc47066b52"
+_OTHER = "0123456789abcdef0123456789abcdef01234567"
+
+
+@pytest.mark.parametrize("tag, meta, v, names", [
+    ("v0", {"commit": _B0}, "1.0.0", None),
+    ("v0", {"commit": _OTHER}, "1.0.0", (_OTHER, _B0)),
+    ("v0", {}, "1.0.0", ("None", _B0)),
+    ("2.0.0-dev.1", {"identifier": "bwr-toy-2.0.0-dev.1+data.0123456789ab", "model_version": "2.0.0-dev.1"},
+     "2.0.0-dev.1", None),
+    ("2.0.0-dev.1", {"model_version": "2.0.0-dev.1"}, "2.0.0-dev.1", None),
+    ("2.0.0-dev.1", {"identifier": "bwr-toy-2.0.0-dev.2+data.0123456789ab", "model_version": "2.0.0-dev.2"},
+     "2.0.0-dev.1", ("bwr-toy-2.0.0-dev.2+data.0123456789ab", "2.0.0-dev.1")),
+    ("2.0.0-dev.1", {"identifier": "bwr-toy-2.0.0-dev.10+data.0123456789ab", "model_version": "2.0.0-dev.10"},
+     "2.0.0-dev.1", ("2.0.0-dev.10", "2.0.0-dev.1")),
+    ("2.0.0", {"identifier": "bwr-toy-2.0.0-dev.3+data.0123456789ab", "model_version": "2.0.0-dev.3"},
+     "2.0.0", ("2.0.0-dev.3", "2.0.0")),
+])
+def test_lock_metadata_check_names_both(tag, meta, v, names):
+    """7.6, SPEC-COMP-M4.4-STAMP 7.1 and 7.2 (F-0289 item 2), GA-side reader: ``_metadata_mismatch``
+    returns None when the baseline belongs to the running version, and otherwise a message naming both
+    the baseline's value and the running one: a ``_v0`` with another commit (or none), and a step
+    baseline of another version. The model-side copy has the same cases in
+    ``toybwr/tests/test_version.py::test_metadata_check_names_both``."""
+    lock = _lock()
+    msg = lock._metadata_mismatch(tag, meta, v)
+    if names is None:
+        assert msg is None, msg
+    else:
+        assert isinstance(msg, str) and msg
+        for s in names:
+            assert s in msg, (s, msg)
+
+
 @pytest.mark.parametrize("a, c, want", [
     ([1.0, 2.0], [1.0, 2.0], 0.0),                 # equal finite
     ([np.inf, 1.0], [np.inf, 1.0], 0.0),           # equal +inf
