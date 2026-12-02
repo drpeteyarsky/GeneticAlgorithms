@@ -6,18 +6,19 @@ milestone: M4
 version: 2
 status: draft
 owner: team
-inputs: ["D-0024 (Writer task items 1 and 2: F-0307 items 3 and 4)", "findings/F-0307 (items 3 and 4)", "DOCS-GLOSSARY (v2)", "docs/bwr-toy/manual/bwr-toy-manual.md (workspace copy of D-0023: sections 8.3, 8.4, 12)", "D-0022 (Writer task item 2: T-M4.8-5)", "SPEC-COMP-M4.8-DOCS (v1: sections 2 to 7)", "SPEC-BEH-001 (v5 draft: sections 3 to 17)", "SPEC-TECH-001 (v7.6: 3, 9.5, 9.11, 12, 13)", "DOCS-FRAG-M4.1-health-check (v5)", "DOCS-FRAG-M4.2-coarse-mesh-error (v2)", "DOCS-FRAG-M4.3-errors (v3)", "DOCS-FRAG-M4.4-version (v2)", "DOCS-FRAG-M4.7-provenance-and-rationale (v5: Part 2, Part 5.2)", "DOCS-FRAG-M4.8-batch-dependence (v3)", "DOCS-FRAG-M4.8-UC-001 (v1)", "DOCS-FRAG-M4.10-package (v4)", "DOCS-FRAG-M4.5-hot-worth (v1)", "DOCS-GLOSSARY (v1)", "TEST-RES-DOC-CHECKS (v3)", F-0024, F-0292, F-0294, "docs/bwr-toy/manual/bwr-toy-manual.md (Tables 6 and 7, as of the repository head)"]
+inputs: ["D-0024 (Writer task items 1 to 3: F-0307 items 3 and 4; T-M4.8-7)", "CALC-014 (v1)", "CALC-009 (v1.1, Step 8)", "CALC-006 (v4.4)", "SPEC-TECH-001 (v7.9: 6.6.1)", "findings/F-0307 (items 3 and 4)", "DOCS-GLOSSARY (v2)", "docs/bwr-toy/manual/bwr-toy-manual.md (workspace copy of D-0023: sections 8.3, 8.4, 12)", "D-0022 (Writer task item 2: T-M4.8-5)", "SPEC-COMP-M4.8-DOCS (v1: sections 2 to 7)", "SPEC-BEH-001 (v5 draft: sections 3 to 17)", "SPEC-TECH-001 (v7.6: 3, 9.5, 9.11, 12, 13)", "DOCS-FRAG-M4.1-health-check (v5)", "DOCS-FRAG-M4.2-coarse-mesh-error (v2)", "DOCS-FRAG-M4.3-errors (v3)", "DOCS-FRAG-M4.4-version (v2)", "DOCS-FRAG-M4.7-provenance-and-rationale (v5: Part 2, Part 5.2)", "DOCS-FRAG-M4.8-batch-dependence (v3)", "DOCS-FRAG-M4.8-UC-001 (v1)", "DOCS-FRAG-M4.10-package (v4)", "DOCS-FRAG-M4.5-hot-worth (v1)", "DOCS-GLOSSARY (v1)", "TEST-RES-DOC-CHECKS (v3)", F-0024, F-0292, F-0294, "docs/bwr-toy/manual/bwr-toy-manual.md (Tables 6 and 7, as of the repository head)"]
 visible_to: [team-lead, liaison, architect, planner, engineer, test-engineer, qa-reviewer, writer, researcher, beta-tester, release-manager]
 ---
 
 > **Draft notes (v2, D-0024; v1, D-0022, T-M4.8-5). Remove this box before release, together with every PENDING mark once it is cleared.**
 >
-> - **v2 (D-0024, F-0307 items 3 and 4).** Sections 14 and 15 are cut down to pointers into the manual (sections 8.3, 8.4 and 12), so that Tables 6 and 7 and the Known limits have one copy. Each subsection keeps its number, so the cross-references of sections 3, 12 and Appendices A, C and E still resolve. Section 15.1 now gives the `2.0.0-dev.1` figures, as the manual does. Appendix G is the glossary v2: "Guarded copy" is marked (GA code), "Batch (P)" no longer uses a GA word, and the nine entries of the manual's glossary are added. No code example changed.
+> - **v2 (D-0024, F-0307 items 3 and 4).** Sections 14 and 15 are cut down to pointers into the manual (sections 8.3, 8.4 and 12), so that Tables 6 and 7 and the Known limits have one copy. Each subsection keeps its number, so the cross-references of sections 3, 12 and Appendices A, C and E still resolve. Section 15.1 now gives the 2.0.0 figures, as the manual does. Appendix G is the glossary v2: "Guarded copy" is marked (GA code), "Batch (P)" no longer uses a GA word, and the nine entries of the manual's glossary are added. No code example changed.
 > - **Structure.** I followed SPEC-COMP-M4.8-DOCS: the user guide is its own file, at the Architect's path. Sections 1 to 13 follow the outline of its section 3; the use-case appendices follow (Appendices A to F), then the glossary appendix (Appendix G). Sections 1 to 12 use no GA words; section 13, "From GA code", and Appendix A step 7 may. The assignment also asked for Tables 6 and 7, the flux-error statement and the batch-dependence statement, which the component note places in the manual. In v1 they were here as section 14 ("Interface tables") and section 15 ("Known limits"). The manual now holds them (D-0023), and in v2 sections 14 and 15 point to it. The README rows are in `docs/bwr-toy/readme-rows.md`.
 > - **Gate.** The assignment says to write this after the T-M4.8-4 proceed. That proceed was not among my inputs. I wrote it now, as a draft, and checked every code example myself (next item). The Test Engineer's run of Appendix A (T-M4.8-3) is still the formal check.
 > - **Checked against the running product.** I ran every `python` block of this file, in order, in one session, from the root of an export of the 1.0.0 candidate `b1f1c6f`, and the command lines of sections 1, 8 and 9. Every block ran, and each "You should see" held at 1.0.0, except the numbers marked PENDING below, which change with the final version.
-> - **PENDING (value, T-M4.8-7)** marks every number that changes with the final version 2.0.0: the reference loading's row, the 12 hash characters of each identifier, the test counts and run times, the baseline's numpy version and file name, the solve count of the rebinding example, and every number of the batch-dependence statement (from the CALC-012 rerun on 2.0.0). For the record, at 1.0.0 (`b1f1c6f`): reference row `0   700.7       0.0       24    28.80   1.260   2.465 -0.0093  2.193`; identifiers 240 `bwr-toy-1.0.0+data.45cbb63666ac`, 560 `bwr-toy-1.0.0+data.fc2c1902f102`, 764 `bwr-toy-1.0.0+data.4aca1f6e3775`; `python -m pytest toybwr/tests` `382 passed, 2 skipped in 19.76s` on a shared machine.
-> - **Pending decision #17.** Section 15.1 gives the `2.0.0-dev.1` figures of the flux exception, as the manual's section 12.1 does: warm started 2.223 × 10⁻⁴, flat started 1.467 × 10⁻⁴ (F-0300). The section marks both as PENDING (decision #17). The 1.0.0 figure, 1.008 × 10⁻⁴, is no longer quoted.
+> - **v2, T-M4.8-7 (D-0024 item 3).** Every PENDING (value) mark is cleared. The reference row and the three identifiers are those of 2.0.0 from CALC-014 v1 (Steps 3 and 4); I formatted the row from CALC-014's values in the 1.0.0 row's layout and did not run the command. The test counts, the run time and the baseline's numpy version are no longer quoted, because the text does not need them and no input gives them for 2.0.0. The rebinding count is given as "a little over 100" (CALC-009 v1.1 Step 8 counts 116 seam solves for one loading at `2.0.0-dev.1`); the exact counts wait for a run on 2.0.0 (F-0312). The Test Engineer checks the examples at T-M4.8-8.
+> - **v1 record.** PENDING (value, T-M4.8-7) marked every number that changes with the final version 2.0.0: the reference loading's row, the 12 hash characters of each identifier, the test counts and run times, the baseline's numpy version and file name, the solve count of the rebinding example, and every number of the batch-dependence statement (from the CALC-012 rerun on 2.0.0). For the record, at 1.0.0 (`b1f1c6f`): reference row `0   700.7       0.0       24    28.80   1.260   2.465 -0.0093  2.193`; identifiers 240 `bwr-toy-1.0.0+data.45cbb63666ac`, 560 `bwr-toy-1.0.0+data.fc2c1902f102`, 764 `bwr-toy-1.0.0+data.4aca1f6e3775`; `python -m pytest toybwr/tests` `382 passed, 2 skipped in 19.76s` on a shared machine.
+> - **Pending decision #17.** Section 15.1 gives the 2.0.0 figures of the flux exception (the eight 764 maps of SPEC-TECH-001 v7.9 6.6.1; CALC-006 v4.4 confirms them on 2.0.0), as the manual's section 12.1 does: worst warm started 2.2234 × 10⁻⁴, flat started 1.4665 × 10⁻⁴. The section marks both as PENDING (decision #17). The 1.0.0 figure, 1.008 × 10⁻⁴, is no longer quoted.
 > - **Not changed by the final version, so not marked.** The coarse-mesh error numbers (CALC-006 v4: all-rods-out solves, which the hot blade worth does not enter), the lock tolerances and reproducibility limits, the error messages and the result-key list.
 > - **Batch-dependence statement.** In v2, section 15.2 quotes no number; the measured sizes are in the manual's section 12.2, which takes the final numbers at T-M4.8-7.
 
@@ -55,10 +56,10 @@ This guide describes model version **2.0.0**.
 
    ```
    pattern  L_EFPD  shortfall  n_fresh  cost_M$  PBPR    RPFmax   SDM     cv
-         0   <row>
+         0   728.1       0.0       24    28.80   1.262   2.469 -0.0083  2.095
    ```
 
-   **PENDING (value, T-M4.8-7):** the 2.0.0 row.
+   These are the numbers of version 2.0.0 on the 240-assembly core.
 
 3. Evaluate the same loading in Python:
 
@@ -351,7 +352,7 @@ An identifier has this form:
 bwr-toy-<model version>+data.<first 12 characters of the data hash>[.local][.modified]
 ```
 
-For example, the 240-assembly data file of version 2.0.0 gives `bwr-toy-2.0.0+data.<12 hex>`. **PENDING (value, T-M4.8-7):** the 12 characters for each core.
+For example, the 240-assembly data file of version 2.0.0 gives `bwr-toy-2.0.0+data.4b40e548443b`. The 560-assembly file gives `bwr-toy-2.0.0+data.563ac062b072`, and the 764-assembly file gives `bwr-toy-2.0.0+data.7aee4f6596df`.
 
 | Part | What it tells you |
 |---|---|
@@ -389,14 +390,14 @@ The package also gives you `toybwr.RELEASED_DATA_SHA256`, the data hashes of the
    python -m toybwr --version
    ```
 
-2. Check the output. You should see one line, the identifier, for example `bwr-toy-2.0.0+data.<12 hex>`. The command exits with code 0 and evaluates nothing. Any other option except `--data` is ignored.
+2. Check the output. You should see one line, the identifier, for example `bwr-toy-2.0.0+data.4b40e548443b` for the 240-assembly core. The command exits with code 0 and evaluates nothing. Any other option except `--data` is ignored.
 
 If the data file cannot be loaded, the command prints one line that starts with `error:` and exits with code 2, as for any other run.
 
 Every table run also prints the identifier, on the error stream, in a line that starts with `model:`:
 
 ```
-model: bwr-toy-2.0.0+data.<12 hex>
+model: bwr-toy-2.0.0+data.4b40e548443b
 ```
 
 The table on standard output is unchanged, so a script that reads the table does not see this line. If you redirect only standard output to a file, the identifier is not in that file. Save it separately, for example with `python -m toybwr --version`.
@@ -644,7 +645,7 @@ In either case, do step 2 and run the suite again.
    ```
 
 2. Wait for it to finish. It runs both the GA code's tests and the model's own tests. It should take no more than five minutes on one processor core of a laptop.
-3. Read the last line. If every test passed, it shows only passed and skipped tests, for example `N passed, M skipped in T s`, and no failures or errors. Your model is healthy and you can start your comparison. **PENDING (value, T-M4.8-7):** N, M and T for version 2.0.0.
+3. Read the last line. If every test passed, it shows only passed and skipped tests, in the form `N passed, M skipped in T s`, and no failures or errors. The counts and the time depend on the repository and your machine. Your model is healthy and you can start your comparison.
 
 If any test fails, `pytest` prints the name of each failed test and its message above the last line. See [Read the lock messages](#read-the-lock-messages) below.
 
@@ -760,7 +761,7 @@ The lock is much tighter than the model's reproducibility limits. So the lock ca
 **What to do.**
 
 1. Read the two numpy versions in the message. The first is the version used to make the baseline.
-2. If they differ, install the baseline's version, for example `python -m pip install numpy==2.5.3`, using the version from your message. (`requirements.txt` does not pin it.) **PENDING (value, T-M4.8-7):** the baseline numpy version of version 2.0.0.
+2. If they differ, install the baseline's version, for example `python -m pip install numpy==2.5.3`, using the version from your message. (`requirements.txt` does not pin it.)
 3. Run `python -m pytest tests` again, and check that the lock now passes.
 4. If the numpy versions are the same and the lock still fails, check that you have not changed the model's code: in a git checkout, `git status` shows any changed file. Restore it and run the suite again.
 
@@ -938,7 +939,7 @@ To instrument the model's solves, for example to count them:
    ```
 
 2. Build a model and evaluate loadings as usual, through `toybwr` or through `ssga.bwr_toy`. There is only one table, so the patch reaches the model whichever name you built it through.
-3. Check the count. For one evaluation of one loading on the 240-assembly core, `calls` is 112 per loading, for example (120 on the reference loading). The count depends on the loading, because the rod search takes a different number of steps on each loading. **PENDING (value, T-M4.8-7):** both counts for 2.0.0. The results are the same numbers as without the wrapper.
+3. Check the count. For one evaluation of one loading on the 240-assembly core, `calls` is a little over 100. The exact count depends on the loading, because the rod search takes a different number of steps on each loading. The results are the same numbers as without the wrapper.
 4. When you have finished, put the original back:
 
    ```python
@@ -953,7 +954,7 @@ In the same session, the three rebindings give these counts for one evaluation o
 |---|---|
 | `ssga.bwr_toy.power_iteration = my_wrapper` | 0 |
 | `toybwr.model.power_iteration = my_wrapper` | 0 |
-| `toybwr.model._SOLVERS["cheb-v0"] = my_wrapper` | 112 per loading, for example (120 on the reference loading) |
+| `toybwr.model._SOLVERS["cheb-v0"] = my_wrapper` | a little over 100, depending on the loading |
 
 The two 0 counts hold for every loading.
 
@@ -1053,7 +1054,7 @@ The model is a toy. Its numbers are not plant numbers. The manual's section 12, 
 
 ## 15.1 Flux error on slow-converging loadings
 
-On some loadings, mostly with control rods in, the solve's flux converges less tightly than the model's own check requires. k-eff is not affected beyond its limit. On the worst loading found (764-assembly core, hot, rods in), the flux is 2.223 × 10⁻⁴ from the fully converged flux when the solve is warm started, as an evaluation runs it, and 1.467 × 10⁻⁴ when it starts from a flat flux. The check's limit is 1 × 10⁻⁴. **PENDING (decision #17):** how these figures are judged, and so the final wording, waits for decision #17.
+On some loadings, mostly with control rods in, the solve's flux converges less tightly than the model's own check requires. k-eff is not affected beyond its limit. The check's limit is 1 × 10⁻⁴. In version 2.0.0, the 240- and 560-assembly cores meet it. On the 764-assembly core, eight deeply rodded maps exceed it. On the worst (hot, rods in, beginning of cycle), the flux is 2.2234 × 10⁻⁴ from the fully converged flux when the solve is warm started, as an evaluation runs it, and 1.4665 × 10⁻⁴ when it starts from a flat flux. The manual's Table 12-1 lists all eight. **PENDING (decision #17):** how these figures are judged, and so the final wording, waits for decision #17.
 
 For comparing loadings and optimizers on this model, you need do nothing: the same loading always gets the same numbers. Do not read the bundle powers of a slow-converging loading as closer than about 2 × 10⁻⁴ to the fully converged solution of the model's own equation. See the manual, section 12.1.
 
@@ -1255,7 +1256,12 @@ You want to see the model's numbers for a data file's reference loading without 
 
 2. Check the output. You should see:
    - on the error stream, one line `model: <identifier>`;
-   - on standard output, the header `pattern  L_EFPD  shortfall  n_fresh  cost_M$  PBPR    RPFmax   SDM     cv` and one row, numbered 0. **PENDING (value, T-M4.8-7):** the 2.0.0 row.
+   - on standard output, the header `pattern  L_EFPD  shortfall  n_fresh  cost_M$  PBPR    RPFmax   SDM     cv` and one row, numbered 0:
+
+     ```
+     pattern  L_EFPD  shortfall  n_fresh  cost_M$  PBPR    RPFmax   SDM     cv
+           0   728.1       0.0       24    28.80   1.262   2.469 -0.0083  2.095
+     ```
 
    The command exits with code 0.
 3. For another core, add `--data`:
@@ -1346,7 +1352,7 @@ Before you compare optimizers, or new results with old ones, you want to know th
    python -m pytest tests
    ```
 
-2. Read the last line. You should see only passed and skipped tests, and no failures or errors. **PENDING (value, T-M4.8-7):** the counts and run time for 2.0.0.
+2. Read the last line. You should see only passed and skipped tests, and no failures or errors.
 3. If you use the model without the GA code, run `python -m pytest toybwr/tests` instead.
 4. Read the version identifier of the model you will use: `python -m toybwr --version`. Check that `m.data_is_released` is `True` for each model you build.
 
@@ -1428,7 +1434,7 @@ Terms marked **(GA code)** concern only the GA code's way in to the model. They 
 | Adapter (`ssga.bwr_toy`) (GA code) | The GA-side module through which GA code reaches the model. It holds no model code of its own: it hands GA code the model's objects under their old names, and it holds the GA glue. | `ssga.bwr_toy.ToyBWR is toybwr.ToyBWR` gives `True`. |
 | Albedo (α) | The fraction of neutrons leaving the core at its edge that are sent back in. 1 is a perfect mirror; 0 sends nothing back. | The model uses 0.85. |
 | All-rods-out (ARO) | The state of the core with every control blade withdrawn. | The hot ARO k-eff decides the cycle length. |
-| Batch dependence (batch effect) | A loading's results changing slightly with the other loadings evaluated in the same call. | Up to about 1 × 10⁻³ on relative powers on the 764-assembly core (see "Known limits"). |
+| Batch dependence (batch effect) | A loading's results changing slightly with the other loadings evaluated in the same call. | Up to about 3 × 10⁻³ on relative powers on the 764-assembly core (see "Known limits"). |
 | Batch of one | A single loading passed as a one-dimensional array and treated as a batch with one row. Results keep the batch axis. | `m.decode(keys[0])` gives shape (1, 60). |
 | Batch (P) | The loadings you pass to the model in one call. P is the number of loadings in a batch, 1 or more. | P = 1 for an optimizer that scores one loading at a time. |
 | Before/after report | The comparison of old and new model outputs that the customer receives for each approved change that moves numbers. | |

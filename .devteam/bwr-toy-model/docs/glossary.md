@@ -6,7 +6,7 @@ milestone: M4
 version: 2
 status: draft
 owner: team
-inputs: ["D-0024 (Writer task item 1: F-0307 item 3)", "findings/F-0307 (item 3)", "docs/bwr-toy/manual/bwr-toy-manual.md (Appendix H, workspace copy of D-0023)", "D-0022 (Writer task item 3: glossary curation)", "SPEC-BEH-001 (v5 draft: 1.3)", "SPEC-TECH-001 (v7.6: 9.5, 13)", "SPEC-COMP-M4.8-DOCS (v1: 9)", "DOCS-FRAG-M4.1-health-check (v5)", "DOCS-FRAG-M4.2-coarse-mesh-error (v2)", "DOCS-FRAG-M4.3-errors (v3)", "DOCS-FRAG-M4.4-version (v2)", "DOCS-FRAG-M4.7-provenance-and-rationale (v5)", "DOCS-FRAG-M4.8-batch-dependence (v3)", "DOCS-FRAG-M4.10-package (v4)", "DOCS-FRAG-M4.5-hot-worth (v1)", F-0291]
+inputs: ["D-0024 (Writer task items 1 and 3: F-0307 item 3; T-M4.8-7)", "CALC-014 (v1, Step 9)", "findings/F-0307 (item 3)", "docs/bwr-toy/manual/bwr-toy-manual.md (Appendix H, workspace copy of D-0023)", "D-0022 (Writer task item 3: glossary curation)", "SPEC-BEH-001 (v5 draft: 1.3)", "SPEC-TECH-001 (v7.6: 9.5, 13)", "SPEC-COMP-M4.8-DOCS (v1: 9)", "DOCS-FRAG-M4.1-health-check (v5)", "DOCS-FRAG-M4.2-coarse-mesh-error (v2)", "DOCS-FRAG-M4.3-errors (v3)", "DOCS-FRAG-M4.4-version (v2)", "DOCS-FRAG-M4.7-provenance-and-rationale (v5)", "DOCS-FRAG-M4.8-batch-dependence (v3)", "DOCS-FRAG-M4.10-package (v4)", "DOCS-FRAG-M4.5-hot-worth (v1)", F-0291]
 visible_to: [team-lead, liaison, architect, planner, engineer, test-engineer, qa-reviewer, writer, researcher, beta-tester, release-manager]
 ---
 
@@ -19,7 +19,7 @@ Terms marked **(GA code)** concern only the GA code's way in to the model. They 
 | Adapter (`ssga.bwr_toy`) (GA code) | The GA-side module through which GA code reaches the model. It holds no model code of its own: it hands GA code the model's objects under their old names, and it holds the GA glue. | `ssga.bwr_toy.ToyBWR is toybwr.ToyBWR` gives `True`. |
 | Albedo (α) | The fraction of neutrons leaving the core at its edge that are sent back in. 1 is a perfect mirror; 0 sends nothing back. | The model uses 0.85. |
 | All-rods-out (ARO) | The state of the core with every control blade withdrawn. | The hot ARO k-eff decides the cycle length. |
-| Batch dependence (batch effect) | A loading's results changing slightly with the other loadings evaluated in the same call. | Up to about 1 × 10⁻³ on relative powers on the 764-assembly core (see "Known limits"). |
+| Batch dependence (batch effect) | A loading's results changing slightly with the other loadings evaluated in the same call. | Up to about 3 × 10⁻³ on relative powers on the 764-assembly core (see "Known limits"). |
 | Batch of one | A single loading passed as a one-dimensional array and treated as a batch with one row. Results keep the batch axis. | `m.decode(keys[0])` gives shape (1, 60). |
 | Batch (P) | The loadings you pass to the model in one call. P is the number of loadings in a batch, 1 or more. | P = 1 for an optimizer that scores one loading at a time. |
 | Before/after report | The comparison of old and new model outputs that the customer receives for each approved change that moves numbers. | |

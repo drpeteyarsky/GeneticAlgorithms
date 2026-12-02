@@ -2,6 +2,29 @@
 
 This file records the revisions of `bwr-toy-manual.md` in this folder. It is not part of the manual and is not built into the PDF.
 
+## Final numbers of 2.0.0 (dispatch D-0024, T-M4.8-7; findings F-0307, F-0310, F-0312)
+
+- **Base:** the D-0023 revision below.
+- **Author:** Technical Writer.
+- **Inputs:** CALC-014 v1 (v0 against 2.0.0 at commit B `4871a68`, with the CALC-012 rerun as Step 9), CALC-009 v1.1, CALC-006 v4.4, SPEC-TECH-001 v7.9 6.6.1, F-0310.
+- **Status:** draft. The Engineer redraws Figures 2 and 3, rebuilds the PDF and makes the docs-only commit (next dispatch). `bwr-toy-manual.pdf` and the figures are not changed by this revision.
+
+| Where | Change | Basis |
+|---|---|---|
+| 1 | PENDING mark removed: the reference numbers (728 EFPD, PBPR 1.262, SDM −0.0083) are those of 2.0.0. The search results are labelled as those of the hot worth of 0.16, not repeated on 2.0.0. | CALC-014 Step 4 |
+| 6.1 item 7, 7 | 2.0.0: 93% of 300 random patterns violate a limit; 21 are feasible, none reaches the target. The 0.16 figures (90%, 38%, 522 EFPD, the search) are kept and labelled as such. | CALC-014 Steps 5 and 6 |
+| 8.6, 13.1 | The three 2.0.0 identifiers. | CALC-014 Step 3 |
+| 8.9 | PENDING mark removed; the section needs no test count. | — |
+| 10.4 | On 2.0.0 no solve stops at its cap and every rod search converges, on 300 random patterns per core and the reference patterns. | CALC-014 Step 5 |
+| 11 | Section PENDING mark removed (numbers equal CALC-014); BOC peak 1.64 on 2.0.0. Figure marks stay. | CALC-014 Steps 4 and 7 |
+| 12.1 | Rewritten for 2.0.0 under option (0): 240 and 560 cores meet 1e-4; the eight 764 maps in new Table 12-1 (flat and warm); max \|Δk\| 8.62e-8; DRs of 2.0.0. PENDING (decision #17) stays. | SPEC-TECH-001 v7.9 6.6.1; CALC-006 v4.4 |
+| 12.2 | Rewritten from CALC-014 Step 9: new Table 12-2, one row per core; the three old rows of unnamed or mismatched source are dropped (F-0310 item 3). The 560 `rpf_max` sentence (1.09e-4) is marked PENDING (F-0310). | CALC-014 Step 9; F-0310 items 1 and 3 |
+| 13 | Section PENDING mark removed (CALC-014 repeats every number). 13.5 gives CALC-009 v1.1's corrected reason why the two orderings agree (F-0310 item 2). | CALC-014 Steps 5, 6 and 8; CALC-009 v1.1 Conclusion 4 |
+| Table B-1, Appendices C and D | "Random patterns violating a limit" is 93% / 100% / 100% on 2.0.0. The random-sample medians, the search rows and the cost per pattern are labelled "(hot worth 0.16)": no input repeats them on 2.0.0. | CALC-014 Step 5 |
+| Appendix H | "Batch dependence" example: about 3 × 10⁻³ on the 764 core. | CALC-014 Step 9 |
+
+**Still marked:** PENDING (decision #17) in 12.1; PENDING (F-0310) on the 560 `rpf_max` sentence of 12.2; PENDING (figure, T-M4.8-7) on Figures 2 and 3.
+
 ## Revision for model version 2.0.0 (dispatch D-0023, milestone M4.8, finding F-0301)
 
 - **Base:** the manual as copied from the team branch (last changed at `28a35af`; SHA-256 of `bwr-toy-manual.md` begins `e31159c8b44cc33a`).
