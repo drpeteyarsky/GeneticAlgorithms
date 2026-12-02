@@ -3,15 +3,17 @@ id: QA-REVIEW-M4.10
 type: review
 author_role: qa-reviewer
 milestone: M4.10
-version: 1
+version: 2
 status: in-review
 owner: team
-inputs: [D-0018, REL-BRANCH-001, SPEC-COMP-M4.10-SPLIT, "SPEC-TECH-001 (v7.4 file as given; 3, 9, 10)", "build/prototypes/split/ (split.patch, review-qa.md R-M3.5-6, review-optimizer-neutral.md R-M3.5-9, optimizer-neutral-review.md, run_neutral_review.py, neutral-review.log)", TEST-RES-M4.10, F-0173, F-0274, "commits 431eee6 and d693b95 on toybwr-hardening"]
+inputs: [D-0018, REL-BRANCH-001, SPEC-COMP-M4.10-SPLIT, "SPEC-TECH-001 (v7.4 file as given; 3, 9, 10)", "build/prototypes/split/ (split.patch, review-qa.md R-M3.5-6, review-optimizer-neutral.md R-M3.5-9, optimizer-neutral-review.md, run_neutral_review.py, neutral-review.log)", TEST-RES-M4.10, F-0173, F-0274, "commits 431eee6 and d693b95 on toybwr-hardening", "v2 (D-0019): F-0278, F-0270, F-0275; commits db04f95, 7038417, 785b7af and b14e211 on toybwr-hardening; _runs/D-0019-eng/astproof.py; SPEC-TECH-001 v7.4 (6.4, 9.11); CALC-001 v3; DOCS-FRAG-M4.7-provenance-and-rationale v3; RES-LIT-001 v3.1; RES-LIT-002 v4.3"]
 visible_to: [team-lead, liaison, architect, engineer, test-engineer, qa-reviewer, release-manager]
 ---
 
 # QA review QA-REVIEW-M4.10 of the package split on the team branch (T-M4.10-11, T-M4.10-15)
-Verdict: pass with fixes
+Verdict: pass
+
+**Version 2 (D-0019).** The fixes for F-0278 are on the branch, and I confirmed them. Every 9.11 row that applies at M4.10 now holds, so T-M4.10-15 passes. I closed F-0278. In the same pass I confirmed and closed F-0270 (citations in the M4.7 fragment) and F-0275 (V-check rows in `test_physics.py`). Section 6 has the details. Sections 1 to 5 are the version 1 record (verdict then: pass with fixes), and I have left them as they were.
 
 **T-M4.10-11 (code review): pass.**
 - The Engineer's commit `431eee6` is `split.patch` exactly, minus the two B0 files. The model code moved without change.
@@ -143,6 +145,95 @@ My own line `diff` of the moved code adds to this. I take the four-route result 
 - **Comments.** They say why, for example on the conftest BLAS pin, the `json` import and `prog`.
 - **Voice.** The text is plain. One stale word: `toybwr/__init__.py` still says "this prototype" (F-0278 item 2).
 
+## 6. Version 2 (D-0019): confirmation of F-0278, F-0270 and F-0275
+
+**How I worked.** I changed no git state. I exported `d693b95`, `db04f95`, `7038417`, `785b7af` and `b14e211` with `git archive` into my scratch folder and ran everything there. The environment was Python 3.13.18, 4 cores, no thread variables set, `PYTHONDONTWRITEBYTECODE=1` and `-p no:cacheprovider`. I wrote nothing to the repository. The branch was still moving while I worked: the Test Engineer's `910afe1`, `afba95a`, `aa27be7` and `b14e211` came after the commits I was asked to check. I read those commits only where they touch `test_physics.py`.
+
+### 6.1 F-0278: confirmed, closed
+
+| Item | What I checked | Result |
+|---|---|---|
+| 1a: 9.11 wording for `decode`, `encode`, `reference_keys` | I read the docstrings at `7038417`, and I searched `toybwr/*.py` for "random key", "key vector", "population", "genome", "fitness", "generation" and "prototype" | Each of the three docstrings says "an encoding of a loading as a real vector, for optimizers that search a continuous space". Only `toybwr/cli.py` has hits: "random-key vectors" and "key vector". 9.11 says that command-line text stays unchanged, so these are allowed |
+| 1b: P defined in each method docstring | I parsed `toybwr/model.py` with `ast` and listed every docstring that uses P, with whitespace collapsed | All eight methods F-0278 names define P as "the number of loadings in the batch, 1 or more": `decode`, `rod_fraction`, `haling_shape`, `critical_search`, `state_solve`, `evaluate_patterns`, `evaluate_loading` and `_exposure_at_target`. The module functions `power_iteration` and `solve_core` also use P. `solve_core` defines it as the number of maps. In `power_iteration`, P is the number of rows of `kinf` ("batched over rows"), not necessarily a number of loadings. The module docstring defines P as well. F-0278 did not cover these two functions, and I accept them as they are |
+| 2: stale word in `toybwr/__init__.py` | `git diff db04f95 7038417` | "this prototype does not have them" now reads "this version of the package does not have them yet" |
+| Proof that only docstrings changed | I wrote my own script with the method the commit message describes (remove module, class and function docstrings, then `ast.dump(include_attributes=False)`). I ran it on `db04f95` against `7038417`, and on `d693b95` against `7038417`. I also read `_runs/D-0019-eng/astproof.py` | The dumps are equal in both comparisons. `toybwr/model.py` gives `136e92b1…085c27` and `toybwr/__init__.py` gives `a82d48fc…fc5962`, the hashes the commit records. `git diff --stat d693b95 7038417` shows only the four expected files. `toybwr/model.py` and `__init__.py` are unchanged from `7038417` to `b14e211` |
+| 3: `test_released_hashes` passes a loaded dict | I read the diff. Then, in a scratch copy of `7038417`, I gave `toybwr` a stub `data_sha256(data)` written from SPEC-TECH-001 5.3, and a `RELEASED_DATA_SHA256` holding the three files' hashes | The test opens each file with `json.load` and passes the dict, as 3.1 defines it. With the stub, all 6 tests in the file passed. When I changed one hash, the test failed and named `ssga/data/bwr_toy_data_560.json`. So the check is right, and it will catch a wrong file at M4.4 |
+| 4: the skip names its milestone | `pytest -rs` | "… 1.0.0 items (SPEC-TECH-001 3.4) that arrive at M4.4". Every skip in `toybwr/tests` now names M4.3 or M4.4. The exceptions are the two GA-glue skips in `test_regression.py`, which are not 1.0.0 items |
+| Suite at `7038417` | `python -m pytest -rs toybwr/tests`; `python -m pytest tests` | 88 passed, 10 skipped (6.4 s); 142 passed, 8 skipped (26.1 s). These match the commit message |
+
+**9.11 at `7038417`.** The two rows that failed in section 4 now hold:
+- the `decode`, `encode` and `reference_keys` row;
+- the `evaluate_patterns`, `evaluate_loading` and P row.
+
+None of the other rows changed, because the only code change was to docstrings (the `ast` proof above). Those rows still hold as section 4 records them. The version identifier is still M4.4 work. **The T-M4.10-15 verdict is pass.**
+
+### 6.2 F-0270: confirmed, closed
+
+I read the fragment (`docs/fragments/M4.7-provenance-and-rationale.md` v3; the Writer's fixes went in at v2), RES-LIT-001 v3.1 and RES-LIT-002 v4.3. I did not re-fetch the sources. My own reading of them is recorded in F-0270, and I checked each fix against it.
+
+| Item | Fragment v3 | RES-LIT-001 v3.1 / RES-LIT-002 v4.3 | OK? |
+|---|---|---|---|
+| 1. Row 13b | Cites R47 sec. 5.2.2 (p. 62) and Table 5.1 (p. 64), with the "Table 6.1" misprint note, and R48 sec. 2.2 (p. 6). Verdict Supports, as a vendor design limit and not a technical-specification limit. Grade Moderate (one vendor family). It notes the 1.3% target of Table 5.2 and keeps the R32 and R31 comparison. "Assumed, no published source found" is gone | New RES-LIT-002 sec. 3.1 gives the same locators, verdict and grade, and says why Table 2-2 is not cited (its row is redacted). The sec. 6 access notes for R47 and R48 are updated. RES-LIT-001 sec. 8 has a pointer to it | yes |
+| 2. R17 and the reflector | Row 4 and Part 3.4 cite R16 alone. Row 11 keeps R17 for the void branches | Secs. 3 and 9 (albedo row) cite R16 alone. The R17 access note records that "reflector" does not appear in it | yes |
+| 3. "Lowest cold" | Part 5.1: "Both R8 and R9 show that blade worth rises with void; R8 also shows that it is lowest cold." | Secs. 4 and 10 say the same. Sec. 4 adds that R9 has no cold case | yes |
+| 4. The speed-up reading | Part 5.2: "As the developers read them, the published speed-ups …" | RES-LIT-002 sec. 4 still labels it "My reading" | yes |
+| 5. R50 | Reference: January 1993, pp. 51 to 53. Row 7: an S-shaped curve "follows from R50's description", as context only | RES-LIT-002 sec. 6 gives the same, with a note on where each copy puts the page break | yes |
+| 6. R12, R29 | Row 9: "R11, R13 (… R12 consistent)". Row 15, Part 2 and Part 3.4 attribute "fitted to plant data" to R28 and use R29 only to identify FLARE. One node per assembly is given as the developers' description | RES-LIT-001 secs. 3, 5, 7.1 and 9 say the same. The sec. 5 grade for the peak drops to Moderate without R12, and the change note says why | yes |
+| 7. Reference-list header | "R35 to R50 in its addendum (RES-LIT-002 v4.3; R50 was added there in version 4.1)". The frontmatter names the current versions | RES-LIT-002 sec. 6 and RES-LIT-001 sec. 12 say the same | yes |
+| 8. R48 in row 12 | Part 4.4: 0.90 is the midpoint of 0.874 and 0.93 (0.902), and R48's 10% margin (about 1 / 1.1 = 0.91) is consistent with it. Row 12 says what each of R30, R47, R48 and R49 contributes | RES-LIT-002 sec. 3 says 0.90 was not chosen on R48's basis and that R48 is consistent with it | yes |
+
+The old RES-PROV-SRC-001 wording is now F-0277's matter: the fragment notes say that F-0277 is closed and that RES-PROV-SRC-001 is superseded for these rows. It is not part of this confirmation.
+
+### 6.3 F-0275: confirmed, closed
+
+**Rerun on `785b7af`.**
+- `python -m pytest toybwr/tests/test_physics.py`: 45 passed, 1 skipped (V-13 (b)), 6.7 s.
+- `python -m pytest toybwr/tests`: 119 passed, 11 skipped (12.6 s).
+- `python -m pytest tests`: 142 passed, 8 skipped (30.7 s).
+
+All three match the resolution note.
+
+**Rerun on `b14e211`** (the branch head when I worked).
+- `test_physics.py`: 45 passed, 7 skipped, 6.7 s. The 7 skips are the seam tests.
+- `toybwr/tests`: 156 passed, 210 skipped.
+- `tests`: 144 passed, 41 skipped.
+
+The larger skip counts come from the Test Engineer's M4.3 and M4.4 test commits. I did not review those commits; that is not part of this assignment.
+
+**Rows against 6.4 and CALC-001 v3.** I checked every constant in the test file against the CALC-001 v3 outputs: the BM-02/BM-06 values (analytic and FD at m = 1, 2 and 4), BM-03, BM-04, BM-05, BM-07-2D (FD at m = 1, 2 and 4, analytic, and the +8.1e-4 m = 1 error), the BM-08 shapes and centre/average ratios, and the BM-09 dominance ratios. All are equal at the digits CALC-001 states. I also checked each test's tolerance against its 6.4 row.
+
+| Check | Measured on my rerun | Rule met? |
+|---|---|---|
+| V-01 | four cores, both symmetries, hot and cold | yes (1e-9, 1e-8) |
+| V-02 | code − FD ≈ −1.1e-11 to −1.2e-11 for all four cases; error vs analytic +6.285e-5 (BM-02), +4.857e-5, +5.669e-6, +4.312e-6 | yes (1e-6). The rebuilt FD scheme first reproduces CALC-001's BM-02 (8 digits) and BM-03 (6 dp) values, so it can supply BM-04 |
+| V-03 | R(2, 4) − analytic between −2.2e-16 and +1.95e-9; strictly rising in α; α = 1 gives 1.10 | yes (2e-6), in the documented R(2, 4) form |
+| V-04 | observed order 1.9981; R(2, 4) = 1.07725983 | yes ([1.8, 2.2]; 2e-6) |
+| V-05 | k at m = 1, 2 and 4 equals the FD values; order 1.9658; m = 1 error +8.135e-4 | yes (rules 1, 3 and 4) |
+| V-06 | shape difference 4.28e-4 (hot) and 4.24e-4 (cold); centre/average 1.72422 and 1.78788 | yes (5e-4; 2e-3) |
+| V-07, V-08, V-09, V-14 (a) | as the resolution note states | yes |
+| V-11 | fit − estimate +0.00007 (hot) and +0.00019 (cold); estimate − analytic +0.00201 and +0.00161 | yes (0.005; 0.01) |
+| V-13 (a) | 36 maps at `785b7af` and 44 at `b14e211`. Largest iteration count 765 (764 core, index 330, hot rodded). No reference at its cap. Every \|Δφ\| ≤ 2.7e-5, except the known exception at 1.008e-4 | yes. The exception is allowed only on that map and only up to 1.0085e-4 |
+
+**Do the tests bite?** In a scratch copy of `785b7af`, I multiplied the half-node term `d` in `_albedo_coeff` by 1.001. Nine tests failed: V-02 (BM-02 and BM-03), V-04, V-05, V-09, V-13 (a) on all three cores, and the closed-form albedo test. So the rows detect a small change in the boundary treatment.
+
+**Departures from the 6.4 wording.** The note and the module docstring both record these, and I accept them.
+- V-03 and V-04 use R(2, 4) instead of R(4, 8) or m = 8. The m = 8 forms stay in CALC-006, under the m ≤ 4 limit of 6.1 and 10.1.
+- The V-05 rule (2) and the V-06 m = 8 rule are left to CALC-006 for the same reason.
+- V-11 uses `tol = 5e-324` instead of 0 (F-0280).
+
+I also note two places where the tests are stricter than 6.4, which I accept:
+- V-02 asserts that the error against the analytic k is positive, and that the BM-02 error rounds to 6.3e-5.
+- V-05 asserts that its rule (4) error rounds to 8.1e-4.
+
+6.4 only asks for these values to be reported. Both are fixed by the FD rule that is already judged, so the extra asserts cannot fail on their own.
+
+**After `785b7af`.** The Test Engineer's addendum in F-0275 describes `afba95a` and `b14e211`:
+- the fast set no longer uses scipy;
+- V-13 (a) uses labelled loadings, plus the top-DR loading that a label misses;
+- V-13 (b) is now written.
+
+I read the `test_physics.py` diff from `785b7af` to `b14e211`. The tolerances and expected values are unchanged, and the rows still pass. The V-13 (a) set grew to include set index 350 on the 560 and 764 cores. The seam tests belong to the M4.4 review, and I did not judge them here.
+
 ## Findings
 
 - **F-0173** (finder): confirmed and closed.
@@ -154,6 +245,12 @@ My own line `diff` of the moved code adds to this. I take the four-route result 
 
   The Team Lead may split it.
 - **F-0274**: not mine to confirm. My run agrees with the fix.
+
+**Version 2 (D-0019):**
+- **F-0278:** confirmed and closed (6.1).
+- **F-0270:** confirmed and closed (6.2).
+- **F-0275:** confirmed and closed (6.3).
+- No new finding. I did not use F-0284.
 
 ## Proposed glossary entries
 
