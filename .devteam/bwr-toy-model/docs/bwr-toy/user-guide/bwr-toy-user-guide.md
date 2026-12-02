@@ -6,7 +6,7 @@ milestone: M4.8
 version: 1
 status: draft
 owner: team
-inputs: ["D-0022 (Writer task item 2: T-M4.8-5)", "SPEC-COMP-M4.8-DOCS (v1: sections 2 to 7)", "SPEC-BEH-001 (v5 draft: sections 3 to 17)", "SPEC-TECH-001 (v7.6: 3, 9.5, 9.11, 12, 13)", "DOCS-FRAG-M4.1-health-check (v5)", "DOCS-FRAG-M4.2-coarse-mesh-error (v2)", "DOCS-FRAG-M4.3-errors (v3)", "DOCS-FRAG-M4.4-version (v2)", "DOCS-FRAG-M4.7-provenance-and-rationale (v5: Part 2, Part 5.2)", "DOCS-FRAG-M4.8-batch-dependence (v3)", "DOCS-FRAG-M4.8-UC-001 (v1)", "DOCS-FRAG-M4.10-package (v4)", "DOCS-GLOSSARY (v1)", "TEST-RES-DOC-CHECKS (v3)", F-0024, F-0292, F-0294, "docs/bwr-toy/manual/bwr-toy-manual.md (Tables 6 and 7, as of the repository head)"]
+inputs: ["D-0022 (Writer task item 2: T-M4.8-5)", "SPEC-COMP-M4.8-DOCS (v1: sections 2 to 7)", "SPEC-BEH-001 (v5 draft: sections 3 to 17)", "SPEC-TECH-001 (v7.6: 3, 9.5, 9.11, 12, 13)", "DOCS-FRAG-M4.1-health-check (v5)", "DOCS-FRAG-M4.2-coarse-mesh-error (v2)", "DOCS-FRAG-M4.3-errors (v3)", "DOCS-FRAG-M4.4-version (v2)", "DOCS-FRAG-M4.7-provenance-and-rationale (v5: Part 2, Part 5.2)", "DOCS-FRAG-M4.8-batch-dependence (v3)", "DOCS-FRAG-M4.8-UC-001 (v1)", "DOCS-FRAG-M4.10-package (v4)", "DOCS-FRAG-M4.5-hot-worth (v1)", "DOCS-GLOSSARY (v1)", "TEST-RES-DOC-CHECKS (v3)", F-0024, F-0292, F-0294, "docs/bwr-toy/manual/bwr-toy-manual.md (Tables 6 and 7, as of the repository head)"]
 visible_to: [team-lead, liaison, architect, planner, engineer, test-engineer, qa-reviewer, writer, researcher, beta-tester, release-manager]
 ---
 
@@ -16,7 +16,7 @@ visible_to: [team-lead, liaison, architect, planner, engineer, test-engineer, qa
 > - **Gate.** The assignment says to write this after the T-M4.8-4 proceed. That proceed was not among my inputs. I wrote it now, as a draft, and checked every code example myself (next item). The Test Engineer's run of Appendix A (T-M4.8-3) is still the formal check.
 > - **Checked against the running product.** I ran every `python` block of this file, in order, in one session, from the root of an export of the 1.0.0 candidate `b1f1c6f`, and the command lines of sections 1, 8 and 9. Every block ran, and each "You should see" held at 1.0.0, except the numbers marked PENDING below, which change with the final version.
 > - **PENDING (value, T-M4.8-7)** marks every number that changes with the final version 2.0.0: the reference loading's row, the 12 hash characters of each identifier, the test counts and run times, the baseline's numpy version and file name, the solve count of the rebinding example, and every number of the batch-dependence statement (from the CALC-012 rerun on 2.0.0). For the record, at 1.0.0 (`b1f1c6f`): reference row `0   700.7       0.0       24    28.80   1.260   2.465 -0.0093  2.193`; identifiers 240 `bwr-toy-1.0.0+data.45cbb63666ac`, 560 `bwr-toy-1.0.0+data.fc2c1902f102`, 764 `bwr-toy-1.0.0+data.4aca1f6e3775`; `python -m pytest toybwr/tests` `382 passed, 2 skipped in 19.76s` on a shared machine.
-> - **Pending decision #17.** The V-13 warm-start figure (1.0296 × 10⁻⁴) in section 15.1 stands only if Pete picks F-0287 option 1.
+> - **Pending decision #17.** Section 15.1 gives the 1.0.0 figures of the flux exception. At 0.22 the Liaison relayed flat 1.467 × 10⁻⁴ and warm 2.223 × 10⁻⁴ (F-0300). The section marks both as PENDING (decision #17).
 > - **Not changed by the final version, so not marked.** The coarse-mesh error numbers (CALC-006 v4: all-rods-out solves, which the hot blade worth does not enter), the lock tolerances and reproducibility limits, the error messages and the result-key list.
 > - **Batch-dependence statement.** F-0144 option C text (its option 1, "document"), from `docs/fragments/M4.8-batch-dependence.md` v3, with its numbers left for T-M4.8-7.
 
@@ -1091,7 +1091,7 @@ Some loadings, mostly with control rods in, have a dominance ratio above that bo
 
 The model keeps these numbers. The developers decided to document the error rather than change the solve (decision #14). A stored set of difficult loadings checks it on every change, and a new solve method is adopted only if it passes this check outright, with no exception.
 
-**PENDING (decision #17):** the developers' check judges the warm-started solves of that worst loading against the measured value 1.0296 × 10⁻⁴, and its flat-started solve against 1.008 × 10⁻⁴. This sentence stays only if decision #17 confirms it.
+**PENDING (decision #17):** the figures above are those of 1.0.0. At the hot blade worth of 2.0.0 (0.22), the same loading gives 1.467 × 10⁻⁴ for a solve from a flat start and 2.223 × 10⁻⁴ for a warm-started solve (`docs/fragments/M4.5-hot-worth.md`). How these are judged, and so how this section states them, waits for decision #17.
 
 **What you should do.** For comparing loadings and optimizers on this model, nothing: every loading is scored by the same solve, and the same loading always gets the same numbers. Do not read bundle powers of a slow-converging loading as closer than about 1 × 10⁻⁴ to the fully converged solution of the model's own equation.
 
@@ -1625,6 +1625,7 @@ Terms marked **(GA code)** concern only the GA code's way in to the model. They 
 | k-eff | The neutron multiplication of the whole core, with leakage. | |
 | k-inf | The neutron multiplication of one assembly type in an infinite lattice, with no leakage. | |
 | Keys (random keys) | An encoding of a loading as a real vector, one number per candidate, for optimizers that search a continuous space. Sorting the keys decides which candidates are loaded and where. | A (P × 78) array for the 240-assembly core. |
+| Kendall tau | A measure of how well two orderings of the same items agree: 1 is the same order, 0 no relation, −1 the reverse order. | 0.94 between the 1.0.0 and 2.0.0 orders of 300 loadings on the 240-assembly core. |
 | Krylov solver | An eigenvalue solver that builds its answer from a growing set of repeated operator products. | The batched Lanczos solver the developers timed. |
 | Lattice calculation | A calculation of one fuel assembly with mirror boundaries, standing for an infinite array of identical assemblies. | R8, R9 |
 | Load-time check | A check that runs once, when you build a model from a data file. | The JSON and missing-key checks. |
@@ -1669,6 +1670,7 @@ Terms marked **(GA code)** concern only the GA code's way in to the model. They 
 | `ToyBWRInputError` | The class of every input error the model raises. It is a kind of `ValueError`, so code that catches `ValueError` also catches it. | `except ToyBWRInputError as e:` |
 | Unchecked function | A function that does not check its inputs, because it runs many times in each evaluation. | `haling_shape` |
 | Unconverged solve | A solve that reached the iteration cap while its result was still changing by more than its tolerance. | Counted in `n_solve_unconverged`. |
+| Top-10% overlap | The share of the best tenth of the items under one ordering that is also in the best tenth under another. | 26 of 30. |
 | User guide | The how-to document for the model, with code that runs. It is the one document that shows the GA code's way in. | `docs/bwr-toy/user-guide/bwr-toy-user-guide.md` |
 | Verdict | How well published sources back a model input: Supports, Roughly supports or Does not support. | The hot diffusion coefficient: Roughly supports. |
 | Version identifier (version stamp) | A short text string that names the model version and the content of the data file behind a result, with `.local` for a data file that is not released and `.modified` for settings changed after the model was built. | `bwr-toy-2.0.0+data.<12 hex>` |
