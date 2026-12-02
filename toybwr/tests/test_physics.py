@@ -796,10 +796,15 @@ V13_LABELS = ("search:hot_aro[0]", "search:hot_rod[0]", "search:cold[0]")
 
 
 def _v13_picks(core):
-    """Set indexes of the ``V13_LABELS`` loadings of one core, in label order."""
+    """Set indexes of the ``V13_LABELS`` loadings of one core, in label order, then any loading with the
+    largest stored ``v0_dr`` of a solve type that the labels miss. On the 560 and 764 cores the largest
+    cold DR belongs to ``search:hot_aro[6]`` and ``search:hot_aro[3]``, not to ``search:cold[0]``
+    (F-0281 item 5), so those cores get a fourth loading."""
     with np.load(ADVERSARIAL) as z:
         labels = [str(x) for x in z[f"{core}/label"]]
-    return [labels.index(lab) for lab in V13_LABELS]
+        top = [int(i) for i in np.argmax(z[f"{core}/v0_dr"], axis=0)]
+    picks = [labels.index(lab) for lab in V13_LABELS]
+    return picks + [i for i in dict.fromkeys(top) if i not in picks]
 
 
 def _hot_worth_is_v0():
