@@ -1,0 +1,41 @@
+== Solver sanity (one-group 2D nodal diffusion) ==
+hot: D = 1.3 cm, Sigma_a = 0.013 /cm, M^2 = 100.0 cm^2, node width h = 15.24 cm, outer albedo = 0.85, symmetry planes reflective
+cold: D = 1.1 cm, Sigma_a = 0.0156 /cm, M^2 = 70.5 cm^2, node width h = 15.24 cm, outer albedo = 0.85, symmetry planes reflective
+  case=uniform kinf=0.95, all reflective, keff=0.95, err=1.11e-16, flux_dev=4.44e-16
+  case=uniform kinf=0.95, outer albedo=0.0, keff=0.906, err=0.044, flux_centre=2.22, flux_edge_min=0.146, peak_at_centre=True
+  case=uniform kinf=0.95, outer albedo=0.85, keff=0.92, err=0.0296, flux_centre=1.65, flux_edge_min=0.473, peak_at_centre=True
+  case=uniform kinf=1.1, all reflective, keff=1.1, err=4.44e-16, flux_dev=8.88e-16
+  case=uniform kinf=1.1, outer albedo=0.0, keff=1.05, err=0.0509, flux_centre=2.22, flux_edge_min=0.146, peak_at_centre=True
+  case=uniform kinf=1.1, outer albedo=0.85, keff=1.07, err=0.0343, flux_centre=1.65, flux_edge_min=0.473, peak_at_centre=True
+
+== Two-mode linear reactivity model (hot k-inf) ==
+  A (4.2 wt% U-235, 8 Gd rods): k0=1.06, poison burnout E_bo=11.0 GWd/t, peak=1.2, decline=0.0085/GWd/t; k-inf at 0/5/E_bo/20/35 GWd/t = 1.060 / 1.124 / 1.200 / 1.123 / 0.996
+  B (3.6 wt% U-235, 5 Gd rods): k0=1.09, poison burnout E_bo=8.0 GWd/t, peak=1.165, decline=0.009/GWd/t; k-inf at 0/5/E_bo/20/35 GWd/t = 1.090 / 1.137 / 1.165 / 1.057 / 0.922
+  C (3.2 wt% U-235, no Gd): k0=1.15, poison burnout E_bo=0.0 GWd/t, peak=1.15, decline=0.0095/GWd/t; k-inf at 0/5/E_bo/20/35 GWd/t = 1.150 / 1.102 / 1.150 / 0.960 / 0.817
+
+== Base pattern (12 fresh scattered on a checkerboard at mid radius) ==
+  L_efpd=548.359, mflcpr=1.059, maprat=1.133, rpf_max=2.072, sdm=0.004, cost=13.700, cv=0.957
+
+(a) Swap each thrice-burned assembly for an unused fresh A:
+  position (6, 1): L 548.4 -> 564.8 EFPD  (raises: True)
+  position (2, 6): L 548.4 -> 562.9 EFPD  (raises: True)
+  position (6, 2): L 548.4 -> 558.4 EFPD  (raises: True)
+
+(b) Same assemblies, fresh clustered in one block vs scattered:
+  block around (2.5, 2.5): RPFmax 2.072 -> 1.929, MFLCPR 1.059 -> 0.986, MAPRAT 1.133 -> 1.072  (worse: False)
+  block around (1.5, 3.5): RPFmax 2.072 -> 2.177, MFLCPR 1.059 -> 1.113, MAPRAT 1.133 -> 1.218  (worse: True)
+  block around (3.5, 1.5): RPFmax 2.072 -> 2.270, MFLCPR 1.059 -> 1.160, MAPRAT 1.133 -> 1.267  (worse: True)
+
+(c) Move fresh fuel from the interior to the periphery:
+  all 12 fresh on the outermost positions: L 548.4 -> 435.5 EFPD  (lowers: True)
+  swap fresh at (1, 1) with burned at edge (6, 2): L 548.4 -> 509.4 EFPD  (lowers: True)
+  swap fresh at (0, 2) with burned at edge (2, 6): L 548.4 -> 514.1 EFPD  (lowers: True)
+  swap fresh at (2, 0) with burned at edge (6, 1): L 548.4 -> 513.6 EFPD  (lowers: True)
+  swap fresh at (2, 2) with burned at edge (1, 6): L 548.4 -> 531.5 EFPD  (lowers: True)
+
+(d) The four most reactive (cold) assemblies in one control cell vs spread over four cells:
+  top-4 cold k-inf assemblies: once A E=12.3, once A E=10.0, once A E=12.8, once A E=13.0
+  cell 0 (mean radius 1.5 nodes): SDM spread -0.0091 -> clustered -0.0674 dk (worse when clustered: True)
+  cell 5 (mean radius 4.3 nodes): SDM spread -0.0044 -> clustered -0.0054 dk (worse when clustered: True)
+
+Summary: (a) PASS, (b) FAIL, (c) PASS, (d) PASS

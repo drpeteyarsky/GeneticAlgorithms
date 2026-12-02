@@ -1,0 +1,95 @@
+S3 SETTLING TEST: best design of each seed run to 8 and 24 cycles with the same map.
+resid(7->8) = max BOC exposure change from cycle 7 to 8, GWd/t (reported, no limit); dF = F(24) - F(8), pass if |dF| < 0.01; dEFPD = EFPD(24) - EFPD(8), pass if |dEFPD| < 2.
+S3 is judged on the CPGA rows (D_max frozen at 2); the other rows are for information.
+
+CPGA
+  seed  resid(7->8)  resid(23->24)      F(8)     F(24)        dF   EFPD(8)  EFPD(24)   dEFPD  |dF|<0.01  |dEFPD|<2  settled
+     0       0.1015         0.0000  800.6865  800.6857   -0.0008     653.9     653.7   -0.18        yes        yes      yes
+     1       0.3789         0.0000  800.9852  800.9843   -0.0009     764.2     764.1   -0.12        yes        yes      yes
+     2       0.0096         0.0000  800.9203  800.9203   +0.0000     723.7     723.7   +0.00        yes        yes      yes
+     3       0.2346         0.0166  800.5902  800.5857   -0.0045     634.9     634.1   -0.78        yes        yes      yes
+     4       0.1261         0.0000  800.4114  800.4104   -0.0010     599.6     599.3   -0.23        yes        yes      yes
+  CPGA: settled for 5 of 5 seeds; max |dF| 0.0045; max |dEFPD| 0.78
+
+reference
+  seed  resid(7->8)  resid(23->24)      F(8)     F(24)        dF   EFPD(8)  EFPD(24)   dEFPD  |dF|<0.01  |dEFPD|<2  settled
+     0       0.0610         0.0000  798.9352  798.9337   -0.0015     437.8     437.7   -0.11        yes        yes      yes
+     1       0.0363         0.0000  799.2117  799.2037   -0.0080     456.4     456.2   -0.21        yes        yes      yes
+     2       0.0160         0.0000  799.4925  799.4933   +0.0008     519.8     519.8   -0.01        yes        yes      yes
+     3       0.0486         0.0000  799.0215  799.0198   -0.0017     442.7     442.5   -0.22        yes        yes      yes
+     4       0.0175         0.0000  799.7034  799.7033   -0.0001     505.0     505.0   -0.02        yes        yes      yes
+  reference: settled for 5 of 5 seeds; max |dF| 0.0080; max |dEFPD| 0.22
+
+CPGA-unfrozen
+  seed  resid(7->8)  resid(23->24)      F(8)     F(24)        dF   EFPD(8)  EFPD(24)   dEFPD  |dF|<0.01  |dEFPD|<2  settled
+     0       0.0212         0.0000  800.7295  800.7294   -0.0001     661.8     661.7   -0.04        yes        yes      yes
+     1       0.1453         0.0000  800.5065  800.5045   -0.0020     617.4     617.0   -0.40        yes        yes      yes
+     2       0.1218         0.0126  800.5172  800.5168   -0.0004     620.7     620.6   -0.09        yes        yes      yes
+     3       0.2272         0.0000  800.5073  800.5051   -0.0022     618.0     617.5   -0.45        yes        yes      yes
+     4       0.1241         0.0000  800.5241  800.5225   -0.0016     621.8     621.4   -0.39        yes        yes      yes
+  CPGA-unfrozen: settled for 5 of 5 seeds; max |dF| 0.0022; max |dEFPD| 0.45
+
+S3 settling test (CPGA, D_max frozen at 2, seeds 0-4): PASS
+
+All cycle counts (F scored on the last cycle; resid = max BOC exposure change between the last two cycles, GWd/t)
+GA             seed  cycles        F     EFPD    PBPR   resid_max  fresh
+CPGA              0       8  800.6865   653.9  0.9980     0.1015     29
+CPGA              0      12  800.6857   653.7  0.9976     0.0008     29
+CPGA              0      16  800.6857   653.7  0.9976     0.0000     29
+CPGA              0      24  800.6857   653.7  0.9976     0.0000     29
+CPGA              1       8  800.9852   764.2  0.9630     0.3789     28
+CPGA              1      12  800.9843   764.1  0.9636     0.0131     28
+CPGA              1      16  800.9843   764.1  0.9636     0.0004     28
+CPGA              1      24  800.9843   764.1  0.9636     0.0000     28
+CPGA              2       8  800.9203   723.7  0.9843     0.0096     29
+CPGA              2      12  800.9203   723.7  0.9843     0.0000     29
+CPGA              2      16  800.9203   723.7  0.9843     0.0000     29
+CPGA              2      24  800.9203   723.7  0.9843     0.0000     29
+CPGA              3       8  800.5902   634.9  0.9909     0.2346     29
+CPGA              3      12  800.5858   634.1  0.9912     0.0140     29
+CPGA              3      16  800.5857   634.1  0.9912     0.0166     29
+CPGA              3      24  800.5857   634.1  0.9912     0.0166     29
+CPGA              4       8  800.4114   599.6  0.9792     0.1261     27
+CPGA              4      12  800.4104   599.3  0.9804     0.0018     27
+CPGA              4      16  800.4104   599.3  0.9805     0.0001     27
+CPGA              4      24  800.4104   599.3  0.9805     0.0000     27
+reference         0       8  798.9352   437.8  0.9765     0.0610     20
+reference         0      12  798.9338   437.7  0.9758     0.0007     20
+reference         0      16  798.9337   437.7  0.9757     0.0000     20
+reference         0      24  798.9337   437.7  0.9757     0.0000     20
+reference         1       8  799.2117   456.4  0.9905     0.0363     20
+reference         1      12  799.2037   456.2  0.9906     0.0011     20
+reference         1      16  799.2037   456.2  0.9906     0.0000     20
+reference         1      24  799.2037   456.2  0.9906     0.0000     20
+reference         2       8  799.4925   519.8  1.0098     0.0160     21
+reference         2      12  799.4933   519.8  1.0097     0.0001     21
+reference         2      16  799.4933   519.8  1.0097     0.0000     21
+reference         2      24  799.4933   519.8  1.0097     0.0000     21
+reference         3       8  799.0215   442.7  0.9889     0.0486     20
+reference         3      12  799.0198   442.5  0.9880     0.0016     20
+reference         3      16  799.0198   442.5  0.9880     0.0000     20
+reference         3      24  799.0198   442.5  0.9880     0.0000     20
+reference         4       8  799.7034   505.0  0.9704     0.0175     20
+reference         4      12  799.7033   505.0  0.9704     0.0001     20
+reference         4      16  799.7033   505.0  0.9704     0.0000     20
+reference         4      24  799.7033   505.0  0.9704     0.0000     20
+CPGA-unfrozen     0       8  800.7295   661.8  0.9852     0.0212     29
+CPGA-unfrozen     0      12  800.7294   661.7  0.9851     0.0002     29
+CPGA-unfrozen     0      16  800.7294   661.7  0.9851     0.0000     29
+CPGA-unfrozen     0      24  800.7294   661.7  0.9851     0.0000     29
+CPGA-unfrozen     1       8  800.5065   617.4  0.9945     0.1453     28
+CPGA-unfrozen     1      12  800.5045   617.0  0.9930     0.0031     28
+CPGA-unfrozen     1      16  800.5045   617.0  0.9930     0.0001     28
+CPGA-unfrozen     1      24  800.5045   617.0  0.9930     0.0000     28
+CPGA-unfrozen     2       8  800.5172   620.7  0.9954     0.1218     28
+CPGA-unfrozen     2      12  800.5168   620.6  0.9950     0.0126     28
+CPGA-unfrozen     2      16  800.5168   620.6  0.9950     0.0126     28
+CPGA-unfrozen     2      24  800.5168   620.6  0.9950     0.0126     28
+CPGA-unfrozen     3       8  800.5073   618.0  0.9919     0.2272     28
+CPGA-unfrozen     3      12  800.5052   617.5  0.9902     0.0046     28
+CPGA-unfrozen     3      16  800.5051   617.5  0.9901     0.0001     28
+CPGA-unfrozen     3      24  800.5051   617.5  0.9901     0.0000     28
+CPGA-unfrozen     4       8  800.5241   621.8  0.9863     0.1241     27
+CPGA-unfrozen     4      12  800.5225   621.4  0.9847     0.0023     27
+CPGA-unfrozen     4      16  800.5225   621.4  0.9847     0.0000     27
+CPGA-unfrozen     4      24  800.5225   621.4  0.9847     0.0000     27

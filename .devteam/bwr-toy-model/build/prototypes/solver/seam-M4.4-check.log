@@ -1,0 +1,42 @@
+toybwr from /home/user/ga/.devteam/bwr-toy-model/build/prototypes/solver/seam-M4.4/toybwr
+PASS  identity 240 reference hot  flat
+PASS  identity 240 reference hot  warm
+PASS  identity 240 reference cold flat
+PASS  identity 240 reference cold warm
+PASS  identity 240 P=75      hot  flat
+PASS  identity 240 P=75      hot  warm
+PASS  identity 240 P=75      cold flat
+PASS  identity 240 P=75      cold warm
+PASS  cap counts 240 reference: all 0 (sum 0, P 1)
+PASS  cap counts 240 P=75: all 0 (sum 0, P 75)
+PASS  counter off after evaluation 240
+PASS  identity 560 reference hot  flat
+PASS  identity 560 reference hot  warm
+PASS  identity 560 reference cold flat
+PASS  identity 560 reference cold warm
+PASS  identity 560 P=75      hot  flat
+PASS  identity 560 P=75      hot  warm
+PASS  identity 560 P=75      cold flat
+PASS  identity 560 P=75      cold warm
+PASS  cap counts 560 reference: all 0 (sum 0, P 1)
+PASS  cap counts 560 P=75: all 0 (sum 0, P 75)
+PASS  counter off after evaluation 560
+PASS  identity 764 reference hot  flat
+PASS  identity 764 reference hot  warm
+PASS  identity 764 reference cold flat
+PASS  identity 764 reference cold warm
+PASS  identity 764 P=75      hot  flat
+PASS  identity 764 P=75      hot  warm
+PASS  identity 764 P=75      cold flat
+PASS  identity 764 P=75      cold warm
+PASS  cap counts 764 reference: all 0 (sum 0, P 1)
+PASS  cap counts 764 P=75: all 0 (sum 0, P 75)
+PASS  counter off after evaluation 764
+cap 9: per-loading counts [88, 99, 103, 105, 104]
+PASS  cap 9: every loading has capped solves
+cap 9: two-row batch counts [0, 1]
+PASS  cap 9: converged row not counted, unconverged row counted
+PASS  cap 9: rows maps the count to evaluation rows
+PASS  cap restored to 5000: counts all 0
+PASS  unknown solver raises ValueError (unknown solver 'nope'; known: cheb-v0)
+ALL PASS

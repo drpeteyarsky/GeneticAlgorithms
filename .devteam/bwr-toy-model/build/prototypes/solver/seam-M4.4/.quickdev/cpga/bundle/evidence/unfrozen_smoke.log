@@ -1,0 +1,12 @@
+CPGA, seed 0: population 20, generations 5, cycles 8, pc 0.8, pm 0.2, D_max unfrozen pitches
+run time 2.5 s, distinct phenotypes evaluated 79
+initial population: mean fresh count 34.3 (batch fraction 57.2%)
+
+BEST DESIGN (equilibrium, last cycle)
+  F = 798.3502  (F_raw = -1.6498, F0 = 800.0)
+  terms: f_k = 0.00456  f_pbpr = 0.01182  f_sdm = 0.0000  f_eoc = 0.9242  f_cost = 1.1354
+  PBPR (worst state to target) = 1.0945   SDM = +0.02673 dk   cycle length = 573.0 EFPD   fresh cost = 32.70 M$
+  batch sizes (quarter core, last cycle): fresh 27 (A 15, B 12), once 21, twice 12  -> reload fraction 45.0%
+  decoder: forced 12, off-core 1, poor-match 5 discharges; repairs chain 8, loop 1; adjacency fallbacks 8; mean snap distance 0.000 pitch; face-adjacent once-burned interior pairs 0
+  convergence residual (BOC exposure change, cycle 7 -> 8): max 0.1009 GWd/t, mean 0.0184 GWd/t
+  per cycle EFPD: 701 597 598 578 576 573 573 573   (cycle 1 = reference pattern)

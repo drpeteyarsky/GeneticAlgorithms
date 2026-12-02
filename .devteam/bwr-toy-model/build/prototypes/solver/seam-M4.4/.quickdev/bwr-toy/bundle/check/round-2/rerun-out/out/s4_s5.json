@@ -1,0 +1,68 @@
+{
+ "random_violating_share": 0.917,
+ "random_violating_by_constraint": {
+  "MFLCPR": 0.6525,
+  "MAPLHGR": 0.8355,
+  "peaking": 0.804,
+  "cold SDM": 0.616
+ },
+ "algorithms": {
+  "GA-plain": {
+   "best_c": 0.0,
+   "s_acc": 21.100000000000005,
+   "feasible_c0": true
+  },
+  "GA": {
+   "best_c": 0.0,
+   "s_acc": 23.500000000000004,
+   "feasible_c0": true
+  },
+  "Lex": {
+   "best_c": 0.0,
+   "s_acc": 22.650000000000002,
+   "feasible_c0": true
+  },
+  "EpsLex": {
+   "best_c": 0.0,
+   "s_acc": 21.950000000000003,
+   "feasible_c0": true
+  },
+  "FeasFirst": {
+   "best_c": 0.0,
+   "s_acc": 22.400000000000002,
+   "feasible_c0": true
+  },
+  "Weighted": {
+   "best_c": 0.0,
+   "s_acc": 22.400000000000002,
+   "feasible_c0": true
+  },
+  "NSGA-II": {
+   "best_c": 5.022967468033812,
+   "s_acc": Infinity,
+   "feasible_c0": false
+  },
+  "SSGA": {
+   "best_c": 0.0,
+   "s_acc": 22.800000000000004,
+   "feasible_c0": true
+  },
+  "SSGA-anneal": {
+   "best_c": 0.0,
+   "s_acc": 23.050000000000004,
+   "feasible_c0": true
+  },
+  "SSGA-2sex": {
+   "best_c": 0.0,
+   "s_acc": 21.950000000000003,
+   "feasible_c0": true
+  }
+ },
+ "pooled_feasible": 1294,
+ "front_L_points": 24,
+ "front_shortfall_points": 22,
+ "cheapest_cost": 7.6,
+ "cheapest_L": 227.7443444726684,
+ "target_EFPD": 620.0,
+ "cheapest_meets_target": false
+}

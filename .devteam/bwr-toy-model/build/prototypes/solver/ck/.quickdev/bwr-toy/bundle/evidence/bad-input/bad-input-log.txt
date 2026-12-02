@@ -1,0 +1,48 @@
+$ python3 src/bwr_toy.py --data evidence/bad-input/missing_file.json --random 2
+error: FileNotFoundError: [Errno 2] No such file or directory: 'evidence/bad-input/missing_file.json'
+exit: 2
+
+$ python3 src/bwr_toy.py --data evidence/bad-input/truncated_data.json --random 2
+error: JSONDecodeError: Expecting ',' delimiter: line 1 column 500 (char 499)
+exit: 2
+
+$ python3 src/bwr_toy.py --data evidence/bad-input/short_inventory_data.json --random 2
+error: ValueError: inventory has 20 candidates, fewer than the 39 core positions
+exit: 2
+
+$ python3 src/bwr_toy.py --data evidence/bad-input/wrong_type_data.json --random 2
+error: ValueError: limit 'OLMCPR' must be a finite number, got 'high'
+exit: 2
+
+$ python3 src/bwr_toy.py --data evidence/bad-input/out_of_range_kinf_data.json --random 2
+error: ValueError: fuel types need k0 > 0, k_peak > 0 and E_bo >= 0
+exit: 2
+
+$ python3 src/bwr_toy.py --data evidence/bad-input/bad_control_mode_data.json --random 2
+error: ValueError: control mode must be 'sequence' or 'ceiling'
+exit: 2
+
+$ python3 src/bwr_toy.py --data evidence/bad-input/missing_control_data.json --random 2
+error: KeyError: 'control'
+exit: 2
+
+$ python3 src/bwr_toy.py --keys evidence/bad-input/missing_keys.csv
+error: FileNotFoundError: evidence/bad-input/missing_keys.csv not found.
+exit: 2
+
+$ python3 src/bwr_toy.py --keys evidence/bad-input/empty_keys.csv
+error: ValueError: each key row needs 64 values; got shape (0, 1)
+exit: 2
+
+$ python3 src/bwr_toy.py --keys evidence/bad-input/short_row_keys.csv
+error: ValueError: each key row needs 64 values; got shape (1, 30)
+exit: 2
+
+$ python3 src/bwr_toy.py --keys evidence/bad-input/text_keys.csv
+error: ValueError: could not convert string 'abc' to float64 at row 0, column 1.
+exit: 2
+
+$ python3 src/bwr_toy.py --keys evidence/bad-input/nan_and_out_of_range_keys.csv
+error: ValueError: keys must be finite numbers in [0, 1]
+exit: 2
+

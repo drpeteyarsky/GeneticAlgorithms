@@ -3,14 +3,23 @@ id: RES-LIT-002
 type: literature-review
 author_role: researcher
 milestone: M3
-version: 4.2
+version: 4.3
 status: draft
 owner: team
-inputs: [BRIEF-001 (v3), RES-LIT-001 (v3), RES-BEN-001, CALC-001, CALC-002, D-0004, D-0005, QA-CIT-002, F-0001, F-0004, F-0005, F-0006, F-0007, F-0008, F-0009, F-0010, F-0011, F-0012, F-0050, F-0051, F-0052, F-0053, F-0054, CALC-005, F-0100, F-0101, F-0102, QA-RERUN-CALC-005, F-0145, RES-PROV-SRC-001, F-0262, F-0268, F-0269, F-0270, QA-CIT-004]
+inputs: [BRIEF-001 (v3), RES-LIT-001 (v3), RES-BEN-001, CALC-001, CALC-002, D-0004, D-0005, QA-CIT-002, F-0001, F-0004, F-0005, F-0006, F-0007, F-0008, F-0009, F-0010, F-0011, F-0012, F-0050, F-0051, F-0052, F-0053, F-0054, CALC-005, F-0100, F-0101, F-0102, QA-RERUN-CALC-005, F-0145, RES-PROV-SRC-001, F-0262, F-0268, F-0269, F-0270, QA-CIT-004, F-0276, F-0277]
 visible_to: [team-lead, liaison, architect, researcher, writer, test-engineer, qa-reviewer]
 ---
 
 # Literature addendum 01: solve method, hot blade worth, CPR-equivalent bundle power
+
+## Change note (version 4.3, minor, dispatch D-0019, 2026-12-02)
+
+I answered F-0276 item 2 (the Writer's): is GE-14 with vanished rods at 45% void 0.216 or 0.217? I recomputed it from R9's six-figure Serpent eigenvalues (Tables 22 to 25, pp. 34, 37, 41 and 45, re-read on 2026-12-02 through a text-extraction fetch), not from the four-decimal worths. No proposed value, range, median, grade or rank changed.
+
+| Item | Where | Change |
+|---|---|---|
+| F-0276 item 2 | Sec. 2.2 table and a note below it; Appendix B (new eigenvalue block and its output) | From the eigenvalues, GE-14 with vanished rods has worth 0.966607 - 0.751855 = 0.214752 at 40% void and 0.942449 - 0.713857 = 0.228592 at 80% void, so **w45 = 0.21648** (five decimals; 0.216482). That is below 0.2165, so **0.216 stands**. The four-decimal inputs (0.2148 / 0.2286) give 0.216525, which would round to 0.217: rounding the worths to four decimals first is what moved it across the tie. The other three R9 lattices from the eigenvalues: Peach Bottom Type 6 0.27297, GE-9 0.27667, GE-14 0.18797 (0.273, 0.277 and 0.188, as before). The range stays 0.188 to 0.277 and the median stays 0.2239 (it depends only on the two R8 lattices). |
+| F-0276 item 2 (precision) | Sec. 2.2, note below the table | R9 sec. 4.1.1 (p. 33) gives the Serpent eigenvalue uncertainty as about 1 pcm or less. My estimate, treating the four eigenvalues as independent at 1 pcm each, is a standard deviation of about 0.000013 on w45. 0.21648 is 0.000018 below the tie, so the third decimal (0.216) is what the published eigenvalues support, but not by a wide statistical margin. This is my interpretation; it changes no stated value. |
 
 ## Change note (version 4.2, minor, dispatch D-0018, 2026-12-01)
 
@@ -304,6 +313,8 @@ I interpolated linearly in void between 40% and the next published void (70% for
 | GE-9 | R9 | 0.2725 | 0.3062 (80%) | 0.277 |
 | GE-14 (10x10) | R9 | 0.1864 | 0.1990 (80%) | 0.188 |
 | GE-14 with vanished rods (10x10) | R9 | 0.2148 | 0.2286 (80%) | 0.216 |
+
+*Version 4.3 (F-0276 item 2).* The w45 column is rounded from the R9 eigenvalues themselves, not from the four-decimal worths shown. From the eigenvalues (Appendix B): Peach Bottom Type 6 0.27297, GE-9 0.27667, GE-14 0.18797, GE-14 with vanished rods 0.21648. The four-decimal worths in the table give 0.216525 for GE-14 with vanished rods, which would round to 0.217; the eigenvalue value 0.21648 is below 0.2165, so the stated value is 0.216. Recomputing from the rounded worths in this table can change that last digit.
 
 Spread across the six lattices: **0.188 to 0.277 delta-k**; median 0.224; mean 0.234. (Version 4.2: the R9 inputs are now at four decimals. In versions 1 to 4.1 they were rounded to three decimals first, which gave 0.276 for GE-9 and 0.217 for GE-14 with vanished rods, and a range of 0.188 to 0.276. The median, the mean and every value at two figures are unchanged.) Modern 9x9 and 10x10 designs (GE11, SPC 9x9, GE-14) give 0.188 to 0.227; older 8x8-era designs (Peach Bottom Type 6, GE-9) give 0.27 to 0.28.
 
@@ -759,6 +770,8 @@ Run with `python3 -I worth_cpr.py` (standard library only). Inputs are the publi
 
 *Version 4.2 (F-0269).* The R9 inputs are now the worths from R9's six-figure eigenvalues, at four decimals (versions 1 to 4.1 used three). All four R9 lattice results change at the fourth decimal, and two of them also at the third: Peach Bottom Type 6 0.2729 to 0.2730, GE-9 0.2762 to 0.2767, GE-14 0.1876 to 0.1880, GE-14 with vanished rods 0.2167 to 0.2165. The median stays 0.2239; the mean moves from 0.2335 to 0.2337. The CPR lines are unchanged. CALC-005 Part B still runs the three-decimal inputs until the M5 calculation rerun; its median is the same.
 
+*Version 4.3 (F-0276 item 2).* A second block, below the main script and run on its own (`python3 -I` on that block; standard library only), computes the R9 worths at 45% void directly from the six-figure Serpent eigenvalues of Tables 22 to 25, with the same linear interpolation. It answers the rounding tie on GE-14 with vanished rods: 0.21648, so 0.216. The main script keeps its four-decimal inputs; its output is unchanged.
+
 *Reading the CPR output (version 4.2, F-0268).* Each MFLCPR line prints the P_lim range for that MFLCPR alone. The headline range 7.42 to 9.84 MWt is the span over all three lines (lowest value of the 0.93 line to highest value of the 0.874 line); the allowance span 1.59 to 2.04 is formed the same way.
 
 ```python
@@ -831,4 +844,28 @@ SPC 9x9 VIM      linear 0.2268 quadratic 0.2264 diff -0.0004
   MFLCPR 0.9: P_lim = peak/MFLCPR -> 7.67..9.56, median 8.56 MWt; allowance 1.65..1.98, median 1.82; x4.6 MWt -> 8.36
   MFLCPR 0.93: P_lim = peak/MFLCPR -> 7.42..9.25, median 8.28 MWt; allowance 1.59..1.91, median 1.76; x4.6 MWt -> 8.09
 model allowance 9.0/4.6 = 1.957
+```
+
+**Eigenvalue block (version 4.3, F-0276 item 2)**
+
+```python
+# Version 4.3 (F-0276 item 2): R9 worths at 45% void from the six-figure Serpent eigenvalues themselves.
+# k_serp from R9 Tables 22-25 (pp. 34, 37, 41, 45): (uncontrolled, controlled) at 40% and at 80% void.
+r9_k = {"Peach Bottom Type 6 (8x8)": ((1.083620, 0.817562), (1.042600, 0.721281)),
+        "GE-9": ((1.069030, 0.796580), (1.036350, 0.730167)),
+        "GE-14": ((0.971401, 0.785002), (0.947437, 0.748449)),
+        "GE-14 vanished rods": ((0.966607, 0.751855), (0.942449, 0.713857))}
+for k, ((u40, c40), (u80, c80)) in r9_k.items():
+    a, b = u40 - c40, u80 - c80                      # worth = uncontrolled - controlled
+    w = a + (b - a) * 5 / 40                         # same linear interpolation as above
+    print(f"{k:28} w40 {a:.6f} w80 {b:.6f} w45 {w:.6f} = {w:.5f} -> {w:.3f}")
+```
+
+**Output**
+
+```
+Peach Bottom Type 6 (8x8)    w40 0.266058 w80 0.321319 w45 0.272966 = 0.27297 -> 0.273
+GE-9                         w40 0.272450 w80 0.306183 w45 0.276667 = 0.27667 -> 0.277
+GE-14                        w40 0.186399 w80 0.198988 w45 0.187973 = 0.18797 -> 0.188
+GE-14 vanished rods          w40 0.214752 w80 0.228592 w45 0.216482 = 0.21648 -> 0.216
 ```
