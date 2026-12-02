@@ -6,8 +6,8 @@ This file records the revisions of `bwr-toy-manual.md` in this folder. It is not
 
 - **Base:** the D-0028 revision below.
 - **Author:** Technical Writer.
-- **Inputs:** F-0345 and F-0343 (Team Lead rulings of D-0029); `docs/glossary.md` v3; SPEC-TECH-001 v7.13, section 7.4. The assignment names v7.14, but the copy I was given is v7.13, so the F-0343 limits come from the ruling in the finding.
-- **Status:** draft. `bwr-toy-manual.pdf` is not rebuilt. Every PENDING mark and every decision #17 passage is unchanged. The Engineer gave me no new message texts, so no message text changed.
+- **Inputs:** F-0345 and F-0343 (Team Lead rulings of D-0029); `docs/glossary.md` v3; SPEC-TECH-001 section 7.4: v7.13 at first, then v7.14 (now in the workspace), whose values match the F-0343 ruling; the Engineer's NOTE-F-0335 v2 and its logs.
+- **Status:** draft. `bwr-toy-manual.pdf` is not rebuilt. Every PENDING mark and every decision #17 passage is unchanged. The message texts follow NOTE-F-0335 v2, from the Engineer's export and logs, not a commit. I ran none of it.
 
 | File and where | Change | Item |
 |---|---|---|
@@ -16,7 +16,10 @@ This file records the revisions of `bwr-toy-manual.md` in this folder. It is not
 | Guide 9, section terms | "Reproducibility limit" uses the same wording as the glossary. | Glossary item |
 | Guide 9, table of tolerances and limits | The `solve_core` reproducibility limit reads "1 × 10⁻⁵ (k), 1 × 10⁻⁴ (maps)", because the flux map also has 1 × 10⁻⁴. New row: `n_solve_unconverged` and `search_converged` must be identical, for both the lock and the limit. The other rows match 7.4. | F-0343; item 3 |
 | Guide 9, "Messages of the model-only run" | The "none set for this output" variant and its step now say that every output in the table has both bounds, so you should not see it. If you do, report it. | F-0343 |
-| Guide frontmatter and draft notes | Guide v5, with a v5 item. | - |
+| Guide 9, "Run the whole test suite", step 2 | The 405 count is split as 397 passed and 8 skipped, with or without the GA code (NOTE-F-0335 v2). | NOTE-F-0335 v2 |
+| Guide 9, tolerances table | The two "must be identical" rows add "(0 in messages)", which is how the v2 messages print these bounds. The table matches SPEC-TECH-001 v7.14 7.4. | NOTE-F-0335 v2; F-0343 |
+| Guide 9, "Messages of the model-only run" | New bullet: both bounds print as 0 for an output that must be identical. "None set" can now appear only for an output that the table does not list. The problem-case skip reason uses the v2 text. The isolation skip row is removed, because that test now passes without the GA code; the count is 8 skips with or without the GA code. New paragraph "Messages that stop the model-only run": the missing-baseline message, the `_v0` commit message and the blocked GA import, each with what to do. | NOTE-F-0335 v2 |
+| Guide frontmatter and draft notes | Guide v6, with v5 and v6 items. | - |
 
 ## Docs fixes of D-0028 (findings F-0339, F-0335 and F-0341; Researcher's citation check)
 

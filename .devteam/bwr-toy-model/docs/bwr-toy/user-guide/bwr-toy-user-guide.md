@@ -3,15 +3,16 @@ id: DOCS-USER-GUIDE
 type: docs
 author_role: writer
 milestone: M5
-version: 5
+version: 6
 status: draft
 owner: team
-inputs: ["D-0029 (Writer task items 2 and 3)", "findings/F-0343 (Team Lead ruling)", "SPEC-TECH-001 (v7.13: 7.4)", "DOCS-GLOSSARY (v4)", "D-0028 (Writer task items 1 to 3: F-0339, F-0335, F-0341)", "DOCS-GLOSSARY (v3)", "build/notes/F-0335.md (NOTE-F-0335 v1: message texts)", "build/prototypes/F-0335/logs", "D-0027 (T-M5-5: F-0332; F-0333 items B-2 to B-4, B-6 to B-8)", "build/notes/F-0332-lock-messages.md (NOTE-F-0332-LOCK-MESSAGES v1)", "reviews/BETA-WALK-M5 (test counts)", "D-0024 (Writer task items 1 to 3: F-0307 items 3 and 4; T-M4.8-7)", "CALC-014 (v1)", "CALC-009 (v1.1, Step 8)", "CALC-006 (v4.4)", "SPEC-TECH-001 (v7.9: 6.6.1)", "findings/F-0307 (items 3 and 4)", "DOCS-GLOSSARY (v2)", "docs/bwr-toy/manual/bwr-toy-manual.md (workspace copy of D-0023: sections 8.3, 8.4, 12)", "D-0022 (Writer task item 2: T-M4.8-5)", "SPEC-COMP-M4.8-DOCS (v1: sections 2 to 7)", "SPEC-BEH-001 (v5 draft: sections 3 to 17)", "SPEC-TECH-001 (v7.6: 3, 9.5, 9.11, 12, 13)", "DOCS-FRAG-M4.1-health-check (v5)", "DOCS-FRAG-M4.2-coarse-mesh-error (v2)", "DOCS-FRAG-M4.3-errors (v3)", "DOCS-FRAG-M4.4-version (v2)", "DOCS-FRAG-M4.7-provenance-and-rationale (v5: Part 2, Part 5.2)", "DOCS-FRAG-M4.8-batch-dependence (v3)", "DOCS-FRAG-M4.8-UC-001 (v1)", "DOCS-FRAG-M4.10-package (v4)", "DOCS-FRAG-M4.5-hot-worth (v1)", "DOCS-GLOSSARY (v1)", "TEST-RES-DOC-CHECKS (v3)", F-0024, F-0292, F-0294, "docs/bwr-toy/manual/bwr-toy-manual.md (Tables 6 and 7, as of the repository head)"]
+inputs: ["D-0029 (Writer task items 2 and 3; NOTE-F-0335 v2 relay)", "build/notes/F-0335.md (NOTE-F-0335 v2)", "build/prototypes/F-0335/logs (v2)", "findings/F-0343 (Team Lead ruling)", "SPEC-TECH-001 (v7.13: 7.4)", "DOCS-GLOSSARY (v4)", "D-0028 (Writer task items 1 to 3: F-0339, F-0335, F-0341)", "DOCS-GLOSSARY (v3)", "build/notes/F-0335.md (NOTE-F-0335 v1: message texts)", "build/prototypes/F-0335/logs", "D-0027 (T-M5-5: F-0332; F-0333 items B-2 to B-4, B-6 to B-8)", "build/notes/F-0332-lock-messages.md (NOTE-F-0332-LOCK-MESSAGES v1)", "reviews/BETA-WALK-M5 (test counts)", "D-0024 (Writer task items 1 to 3: F-0307 items 3 and 4; T-M4.8-7)", "CALC-014 (v1)", "CALC-009 (v1.1, Step 8)", "CALC-006 (v4.4)", "SPEC-TECH-001 (v7.9: 6.6.1)", "findings/F-0307 (items 3 and 4)", "DOCS-GLOSSARY (v2)", "docs/bwr-toy/manual/bwr-toy-manual.md (workspace copy of D-0023: sections 8.3, 8.4, 12)", "D-0022 (Writer task item 2: T-M4.8-5)", "SPEC-COMP-M4.8-DOCS (v1: sections 2 to 7)", "SPEC-BEH-001 (v5 draft: sections 3 to 17)", "SPEC-TECH-001 (v7.6: 3, 9.5, 9.11, 12, 13)", "DOCS-FRAG-M4.1-health-check (v5)", "DOCS-FRAG-M4.2-coarse-mesh-error (v2)", "DOCS-FRAG-M4.3-errors (v3)", "DOCS-FRAG-M4.4-version (v2)", "DOCS-FRAG-M4.7-provenance-and-rationale (v5: Part 2, Part 5.2)", "DOCS-FRAG-M4.8-batch-dependence (v3)", "DOCS-FRAG-M4.8-UC-001 (v1)", "DOCS-FRAG-M4.10-package (v4)", "DOCS-FRAG-M4.5-hot-worth (v1)", "DOCS-GLOSSARY (v1)", "TEST-RES-DOC-CHECKS (v3)", F-0024, F-0292, F-0294, "docs/bwr-toy/manual/bwr-toy-manual.md (Tables 6 and 7, as of the repository head)"]
 visible_to: [team-lead, liaison, architect, planner, engineer, test-engineer, qa-reviewer, writer, researcher, beta-tester, release-manager]
 ---
 
 > **Draft notes (v2, D-0024; v1, D-0022, T-M4.8-5). Remove this box before release, together with every PENDING mark once it is cleared.**
 >
+> - **v6 (D-0029, NOTE-F-0335 v2).** Section 9 follows the Engineer's v2 texts: the problem-case skip reason; 8 skips with or without the GA code (the isolation test now passes without the GA code), and the 405 count in "Run the whole test suite" split as 397 passed and 8 skipped; outputs that must be identical print both bounds as 0, as the table now says; "none set" can appear only for an output the table does not list; new paragraph "Messages that stop the model-only run" (missing baseline, `_v0` commit, blocked GA import). The table matches SPEC-TECH-001 v7.14 7.4 (as relayed by the Liaison; values as in the F-0343 ruling). The texts are from the Engineer's export and logs, not a commit; I ran nothing.
 > - **v5 (D-0029, F-0343; glossary item).** Section 9 table: the `solve_core` reproducibility limit reads "1 × 10⁻⁴ (maps)", because the flux map also has 1 × 10⁻⁴; new row for `n_solve_unconverged` and `search_converged` (identical). I checked the table against SPEC-TECH-001 7.4 v7.13, the version I was given; v7.14, which carries the F-0343 limits, was not among my inputs, so the F-0343 values come from the Team Lead's ruling. The "none set" variant and step now say that you should not see it and should report it. "Reproducibility limit" (section 9 terms and Appendix G) and "Batch dependence" (Appendix G) follow glossary v4. No message text changed since v4; no new texts from the Engineer reached me.
 > - **v4 (D-0028).** F-0339: Appendix G is rebuilt from `docs/glossary.md` v3: new entry "Baseline (`_2.0.0`)", reworded examples for "Bit-identical" and "BLAS thread", the same "Calculation notebook" row as the manual, and no "B0" row. F-0335: "Messages of the model-only run" (section 9), Appendix D step 3 and its common-mistakes rows follow the Engineer's new texts (NOTE-F-0335 v1). The "not bit-identical" line names the baseline `_2.0.0` and gives the largest difference, the lock tolerance and the reproducibility limit, with "within" or "exceeded" for each; the steps say what to do in each case; the skip reasons are listed in user terms. These texts are from the Engineer's workspace export and logs (`build/prototypes/F-0335/`), not yet from a commit. I did not run them myself. F-0341: the "Batch-dependence statement" item below and the section 15 introduction are corrected.
 > - **v3 (D-0027, F-0333).** Fixes to the voiced text: the 764 exposures in 15.2, section 12 and the batch rows of Appendices A, C and E (B-2); `[728.11005825]` in Appendix E (B-3); `import numpy as np` in section 8 (B-4); the 199 and 405 test counts in section 9 (B-6); "Calculation notebook" in Appendix G (B-7); the two `model` names in 13.2 (B-8). F-0332: new subsection "Messages of the model-only run" in section 9, from the Test Engineer's note, with pointers from "Run only the model's own tests" and Appendix D (step 3 and a new common-mistakes row), and glossary entries "B0 (in lock messages)", "Bit-identical" and "BLAS thread". The manual's CHANGES.md lists each change.
@@ -649,7 +650,7 @@ In either case, do step 2 and run the suite again.
    python -m pytest tests
    ```
 
-2. Wait for it to finish.  It runs both the GA code's tests and the model's own tests.  The model's own tests run inside one test of this suite, `tests/test_toybwr_suite.py`, so the counts differ: on version 2.0.0, `python -m pytest tests` reports 199 tests, and `python -m pytest toybwr/tests` alone reports 405.  It should take no more than five minutes on one processor core of a laptop.
+2. Wait for it to finish.  It runs both the GA code's tests and the model's own tests.  The model's own tests run inside one test of this suite, `tests/test_toybwr_suite.py`, so the counts differ: on version 2.0.0, `python -m pytest tests` reports 199 tests, and `python -m pytest toybwr/tests` alone reports 405 (397 passed and 8 skipped), with or without the GA code.  It should take no more than five minutes on one processor core of a laptop.
 3. Read the last line.  If every test passed, it shows only passed and skipped tests, in the form `N passed, M skipped in T s`, and no failures or errors.  The counts and the time depend on the repository and your machine.  Your model is healthy and you can start your comparison.
 
 If any test fails, `pytest` prints the name of each failed test and its message above the last line.  See [Read the lock messages](#read-the-lock-messages) below.
@@ -759,9 +760,9 @@ The lock is much tighter than the model's reproducibility limits.  Therefore, th
 | Exposures (GWd/t) | `E_states`, `E_target` | 1 × 10⁻⁵ | 1 × 10⁻³ |
 | Cycle length, shortfall (EFPD) | `L_efpd`, `shortfall` | 1 × 10⁻³ | 0.1 |
 | Normalised violations and their sum | `violations`, `cv` | 1 × 10⁻⁵ | 1 × 10⁻⁴ |
-| Costs, fresh-bundle count, number of limit states | `cost`, `n_fresh`, `n_lim` | must be identical | must be identical |
+| Costs, fresh-bundle count, number of limit states | `cost`, `n_fresh`, `n_lim` | must be identical (0 in messages) | must be identical (0 in messages) |
 | A single core solve: k, and flux and power maps | `solve_core` outputs | 1 × 10⁻⁹ (k), 1 × 10⁻⁸ (maps) | 1 × 10⁻⁵ (k), 1 × 10⁻⁴ (maps) |
-| Unconverged-solve counts and rod-search flags | `n_solve_unconverged`, `search_converged` | must be identical | must be identical |
+| Unconverged-solve counts and rod-search flags | `n_solve_unconverged`, `search_converged` | must be identical (0 in messages) | must be identical (0 in messages) |
 | Command-line table | – | same text, line by line | – |
 
 **What to do.**
@@ -794,11 +795,12 @@ What it means:
 - The test computed one stored case again (here `c240_base`), and the named output (here `pbpr`, the peak bundle power ratio) is not bit-identical to the baseline.
 - `<d>` is the largest absolute difference from the baseline, and "at loading 5" says where it occurs.  For a single core solve (a case whose name ends in `_solve_core`), the message says "at map <i>" instead.  An output with a single value has no position part.
 - "within" means that the difference is no larger than the bound; "exceeded" means that it is larger.  In the example, the difference is above the lock tolerance but within the reproducibility limit, so the numbers are within the model's stated limits.
+- For an output that must be identical, both bounds print as 0, for example `lock tolerance 0: exceeded; reproducibility limit 0: exceeded`.
 - The last part gives the numpy version and the **BLAS thread** setting of the baseline and of your run, so that you can see whether your setup could explain the difference.  A BLAS thread is a worker thread of the linear-algebra library that numpy and scipy use; with more than one, the order of additions can change, and so can the last bits of a result.
 
 The line can differ from the form above in three ways:
 
-- `reproducibility limit: none set for this output` (or `lock tolerance: none set for this output`): the model sets no such bound for this output, so the message cannot compare the difference with one.  Every output in the table above has both bounds, so you should not see this part.  If you do, report the message to the developers.
+- `reproducibility limit: none set for this output` (or `lock tolerance: none set for this output`): the model sets no such bound for this output, so the message cannot compare the difference with one.  Every output in the table above has both bounds, so this part can appear only for an output that the table does not list.  If you see it, report the message to the developers.
 - `shape <your shape>, baseline shape <shape>, so no difference can be computed`, in place of the difference and the two bounds: the output no longer has the form the baseline expects.
 - `(the values are equal; data type <type>, baseline <type>)` after the reproducibility part: your numbers are the same as the baseline's, but they are stored as a different data type.
 
@@ -808,18 +810,23 @@ The line can differ from the form above in three ways:
 - `<case>/<key>: missing from this run`, or `<case>/<key>: the baseline _2.0.0 has None, this run has an array`: the run's results no longer have the form the baseline expects.
 - `AssertionError: standard output differs from the baseline _2.0.0`: the test ran the command line `python -m toybwr` for one core (240, 560 or 764), and the printed text is not the same as the text stored with the baseline.
 
+**Messages that stop the model-only run.**  These should not appear on an unchanged installation of version 2.0.0:
+
+- `no regression baseline for model version <v>: toybwr/tests/data/ has no bwr_toy_regression_baseline_<v>.npz and .json; the full repository, with the GA code, makes them with its baseline generator`.  The running model version has no stored baseline in `toybwr/tests/data/`.  Either the model's version or its baseline files were changed.  Restore them (`git status` shows any changed or missing file).  Only the developers make the baseline of a new version.
+- `baseline _v0 names commit <c>, not 2de313f9fd1ecc6d00c83d6e9f746afc47066b52, the commit of the original model that _v0 was made from`.  The `_v0` baseline is that of the original model, before version 2.0.0, and its files were changed.  Restore the files in `toybwr/tests/data/`.
+- `ModuleNotFoundError: No module named '<name>' (blocked: the model's own tests run without the GA code)`.  A model test tried to import the GA code, and the model's tests block that on purpose.  If you added or changed a test in `toybwr/tests/`, remove its import of the GA code.  If you see it on an unchanged installation, report the message to the developers.
+
 **The run still passes on an unchanged installation.**  The model's tests pin one BLAS thread; the report header shows `toybwr tests: one BLAS thread`.  Therefore, with the baseline's numpy version, the model repeats its numbers bit for bit, and these checks pass.  Some tests are skipped.  The skips are expected and are not failures.  To see their reasons, run `python -m pytest -rs toybwr/tests`.  You should see these:
 
 | Skip reason | Tests | Why |
 |---|---|---|
-| `problem_BWR-cost: this case is computed by the GA code, which is not part of the model; the whole-suite lock tests/test_bwr_toy_regression.py checks it`, and the same for `problem_BWR-margin` | 2 | The whole suite, `python -m pytest tests`, checks these two cases. |
+| `problem_BWR-cost: this case needs the GA code, which is not part of the model; the repository's full test suite, with the GA code, checks it`, and the same for `problem_BWR-margin` | 2 | The whole suite, `python -m pytest tests`, checks these two cases. |
 | `applies only to an intermediate development version of the model, not to this version` | 1 | The test does not apply to 2.0.0. |
 | `applies to model version 1 only; the data files changed in version 2` | 3 | As above. |
 | `applies to model version 1 only; version 2 has its own data-file hashes` | 1 | As above. |
 | `checks the identifier of model version 1.0.0 only` | 1 | As above. |
-| `the GA package is not next to toybwr here; check 1 still runs` | 1 | Only when you have the model without the GA code. |
 
-So `python -m pytest toybwr/tests` skips 8 tests in a full checkout, and 9 when you have the model without the GA code.
+So `python -m pytest toybwr/tests` skips 8 tests, with or without the GA code.
 
 **What to do.**
 
