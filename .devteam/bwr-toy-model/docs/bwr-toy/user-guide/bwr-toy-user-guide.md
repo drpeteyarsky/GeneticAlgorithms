@@ -6,13 +6,13 @@ milestone: M5
 version: 4
 status: draft
 owner: team
-inputs: ["D-0028 (Writer task items 1 and 3: F-0339, F-0341 item 2)", "DOCS-GLOSSARY (v3)", "D-0027 (T-M5-5: F-0332; F-0333 items B-2 to B-4, B-6 to B-8)", "build/notes/F-0332-lock-messages.md (NOTE-F-0332-LOCK-MESSAGES v1)", "reviews/BETA-WALK-M5 (test counts)", "D-0024 (Writer task items 1 to 3: F-0307 items 3 and 4; T-M4.8-7)", "CALC-014 (v1)", "CALC-009 (v1.1, Step 8)", "CALC-006 (v4.4)", "SPEC-TECH-001 (v7.9: 6.6.1)", "findings/F-0307 (items 3 and 4)", "DOCS-GLOSSARY (v2)", "docs/bwr-toy/manual/bwr-toy-manual.md (workspace copy of D-0023: sections 8.3, 8.4, 12)", "D-0022 (Writer task item 2: T-M4.8-5)", "SPEC-COMP-M4.8-DOCS (v1: sections 2 to 7)", "SPEC-BEH-001 (v5 draft: sections 3 to 17)", "SPEC-TECH-001 (v7.6: 3, 9.5, 9.11, 12, 13)", "DOCS-FRAG-M4.1-health-check (v5)", "DOCS-FRAG-M4.2-coarse-mesh-error (v2)", "DOCS-FRAG-M4.3-errors (v3)", "DOCS-FRAG-M4.4-version (v2)", "DOCS-FRAG-M4.7-provenance-and-rationale (v5: Part 2, Part 5.2)", "DOCS-FRAG-M4.8-batch-dependence (v3)", "DOCS-FRAG-M4.8-UC-001 (v1)", "DOCS-FRAG-M4.10-package (v4)", "DOCS-FRAG-M4.5-hot-worth (v1)", "DOCS-GLOSSARY (v1)", "TEST-RES-DOC-CHECKS (v3)", F-0024, F-0292, F-0294, "docs/bwr-toy/manual/bwr-toy-manual.md (Tables 6 and 7, as of the repository head)"]
+inputs: ["D-0028 (Writer task items 1 to 3: F-0339, F-0335, F-0341)", "DOCS-GLOSSARY (v3)", "build/notes/F-0335.md (NOTE-F-0335 v1: message texts)", "build/prototypes/F-0335/logs", "D-0027 (T-M5-5: F-0332; F-0333 items B-2 to B-4, B-6 to B-8)", "build/notes/F-0332-lock-messages.md (NOTE-F-0332-LOCK-MESSAGES v1)", "reviews/BETA-WALK-M5 (test counts)", "D-0024 (Writer task items 1 to 3: F-0307 items 3 and 4; T-M4.8-7)", "CALC-014 (v1)", "CALC-009 (v1.1, Step 8)", "CALC-006 (v4.4)", "SPEC-TECH-001 (v7.9: 6.6.1)", "findings/F-0307 (items 3 and 4)", "DOCS-GLOSSARY (v2)", "docs/bwr-toy/manual/bwr-toy-manual.md (workspace copy of D-0023: sections 8.3, 8.4, 12)", "D-0022 (Writer task item 2: T-M4.8-5)", "SPEC-COMP-M4.8-DOCS (v1: sections 2 to 7)", "SPEC-BEH-001 (v5 draft: sections 3 to 17)", "SPEC-TECH-001 (v7.6: 3, 9.5, 9.11, 12, 13)", "DOCS-FRAG-M4.1-health-check (v5)", "DOCS-FRAG-M4.2-coarse-mesh-error (v2)", "DOCS-FRAG-M4.3-errors (v3)", "DOCS-FRAG-M4.4-version (v2)", "DOCS-FRAG-M4.7-provenance-and-rationale (v5: Part 2, Part 5.2)", "DOCS-FRAG-M4.8-batch-dependence (v3)", "DOCS-FRAG-M4.8-UC-001 (v1)", "DOCS-FRAG-M4.10-package (v4)", "DOCS-FRAG-M4.5-hot-worth (v1)", "DOCS-GLOSSARY (v1)", "TEST-RES-DOC-CHECKS (v3)", F-0024, F-0292, F-0294, "docs/bwr-toy/manual/bwr-toy-manual.md (Tables 6 and 7, as of the repository head)"]
 visible_to: [team-lead, liaison, architect, planner, engineer, test-engineer, qa-reviewer, writer, researcher, beta-tester, release-manager]
 ---
 
 > **Draft notes (v2, D-0024; v1, D-0022, T-M4.8-5). Remove this box before release, together with every PENDING mark once it is cleared.**
 >
-> - **v4 (D-0028, in progress).** F-0339: Appendix G follows `docs/glossary.md` v3: new entry "Baseline (`_2.0.0`)", the example of "Bit-identical" and "BLAS thread" reworded, and the same "Calculation notebook" row as the manual. The "B0 (in lock messages)" row stays only until section 9 follows the new F-0335 lock messages, which name the `_2.0.0` baseline instead of B0; it then goes. F-0341: the "Batch-dependence statement" item below is corrected. F-0335 (section 9 and Appendix D step 3) is still open: it waits for the Engineer's new message texts.
+> - **v4 (D-0028).** F-0339: Appendix G is rebuilt from `docs/glossary.md` v3: new entry "Baseline (`_2.0.0`)", reworded examples for "Bit-identical" and "BLAS thread", the same "Calculation notebook" row as the manual, and no "B0" row. F-0335: "Messages of the model-only run" (section 9), Appendix D step 3 and its common-mistakes rows follow the Engineer's new texts (NOTE-F-0335 v1). The "not bit-identical" line names the baseline `_2.0.0` and gives the largest difference, the lock tolerance and the reproducibility limit, with "within" or "exceeded" for each; the steps say what to do in each case; the skip reasons are listed in user terms. These texts are from the Engineer's workspace export and logs (`build/prototypes/F-0335/`), not yet from a commit. I did not run them myself. F-0341: the "Batch-dependence statement" item below and the section 15 introduction are corrected.
 > - **v3 (D-0027, F-0333).** Fixes to the voiced text: the 764 exposures in 15.2, section 12 and the batch rows of Appendices A, C and E (B-2); `[728.11005825]` in Appendix E (B-3); `import numpy as np` in section 8 (B-4); the 199 and 405 test counts in section 9 (B-6); "Calculation notebook" in Appendix G (B-7); the two `model` names in 13.2 (B-8). F-0332: new subsection "Messages of the model-only run" in section 9, from the Test Engineer's note, with pointers from "Run only the model's own tests" and Appendix D (step 3 and a new common-mistakes row), and glossary entries "B0 (in lock messages)", "Bit-identical" and "BLAS thread". The manual's CHANGES.md lists each change.
 > - **v2 (D-0024, F-0307 items 3 and 4).** Sections 14 and 15 are cut down to pointers into the manual (sections 8.3, 8.4 and 12), so that Tables 6 and 7 and the Known limits have one copy. Each subsection keeps its number, so the cross-references of sections 3, 12 and Appendices A, C and E still resolve. Section 15.1 now gives the 2.0.0 figures, as the manual does. Appendix G is the glossary v2: "Guarded copy" is marked (GA code), "Batch (P)" no longer uses a GA word, and the nine entries of the manual's glossary are added. No code example changed.
 > - **Structure.** I followed SPEC-COMP-M4.8-DOCS: the user guide is its own file, at the Architect's path. Sections 1 to 13 follow the outline of its section 3; the use-case appendices follow (Appendices A to F), then the glossary appendix (Appendix G). Sections 1 to 12 use no GA words; section 13, "From GA code", and Appendix A step 7 may. The assignment also asked for Tables 6 and 7, the flux-error statement and the batch-dependence statement, which the component note places in the manual. In v1 they were here as section 14 ("Interface tables") and section 15 ("Known limits"). The manual now holds them (D-0023), and in v2 sections 14 and 15 point to it. The README rows are in `docs/bwr-toy/readme-rows.md`.
@@ -773,34 +773,64 @@ If you cannot use the baseline's numpy version, compare each `<d>` in the messag
 
 ### Messages of the model-only run
 
-`python -m pytest toybwr/tests` checks the model against the regression baseline with its own lock tests.  Besides the data-file message above, which there reads `... differs from the released data file used for the baseline _2.0.0; ...`, these tests give two messages of their own.  Both come from **bit-identical** checks: the output must have the same data type, shape and raw bytes as the baseline, with no tolerance.  Therefore, these messages give no difference `<d>` and no lock tolerance.
+`python -m pytest toybwr/tests` checks the model against the regression baseline with its own lock tests.  Their messages name the baseline of version 2.0.0 by its tag, `_2.0.0`.  These tests check that each output is **bit-identical** to the baseline: it has the same data type, shape and raw bytes, with no tolerance.  When an output is not bit-identical, the message also gives the largest difference, and it tells you whether that difference is within the lock tolerance and within the reproducibility limit.  The tolerances and limits are the ones in the table in "Your numbers differ from the released numbers".
 
-**Not bit-identical to B0.**  What you see, for example:
-
-```
-c240_base/keff: not bit-identical to B0 (numpy 2.5.3 for B0, 2.5.3 now; B0 used one BLAS thread, OPENBLAS_NUM_THREADS=1 now)
-```
-
-What it means: the test computed one stored case again (here `c240_base`), and the named output (here `keff`) is not bit-identical to the stored baseline.  **B0** in these messages is the stored baseline that the model's own tests compare with; for version 2.0.0 it is the `_2.0.0` baseline.  The part in parentheses gives the numpy version and the **BLAS thread** setting of the baseline and of your run, so that you can see whether your setup could explain the change.  A BLAS thread is a worker thread of the linear-algebra library that numpy and scipy use; with more than one, the order of additions can change, and so can the last bits of a result.
-
-**Differs from the baseline text.**  What you see:
+**Not bit-identical to the baseline.**  What you see: one line for each output that is not bit-identical, in this form:
 
 ```
-AssertionError: differs from the _2.0.0 baseline text
+<case>/<key>: not bit-identical to the baseline _2.0.0; largest difference <d> at loading <i>; lock tolerance <t>: within|exceeded; reproducibility limit <limit>: within|exceeded; numpy <baseline numpy> for the baseline, <your numpy> now; the baseline used one BLAS thread, OPENBLAS_NUM_THREADS=<value> now
 ```
 
-What it means: the test ran the command line `python -m toybwr` for one core (240, 560 or 764), and the printed text is not the same as the text stored with the baseline.
+For example:
 
-**The run still passes on an unchanged installation.**  The model's tests pin one BLAS thread; the report header shows `toybwr tests: one BLAS thread`.  Therefore, with the baseline's numpy version, the model repeats its numbers bit for bit, and these checks pass.  Two lock tests are skipped, with a reason that names "SPEC-TECH-001 7.3", a reference to the developers' internal design document.  They check the GA code's problems, which the whole suite checks, so these skips are expected and are not failures.
+```
+c240_base/pbpr: not bit-identical to the baseline _2.0.0; largest difference 3.000e-06 at loading 5; lock tolerance 1e-06: exceeded; reproducibility limit 0.0001: within; numpy 2.5.3 for the baseline, 2.5.3 now; the baseline used one BLAS thread, OPENBLAS_NUM_THREADS=1 now
+```
+
+What it means:
+
+- The test computed one stored case again (here `c240_base`), and the named output (here `pbpr`, the peak bundle power ratio) is not bit-identical to the baseline.
+- `<d>` is the largest absolute difference from the baseline, and "at loading 5" says where it occurs.  For a single core solve (a case whose name ends in `_solve_core`), the message says "at map <i>" instead.  An output with a single value has no position part.
+- "within" means that the difference is no larger than the bound; "exceeded" means that it is larger.  In the example, the difference is above the lock tolerance but within the reproducibility limit, so the numbers are within the model's stated limits.
+- The last part gives the numpy version and the **BLAS thread** setting of the baseline and of your run, so that you can see whether your setup could explain the difference.  A BLAS thread is a worker thread of the linear-algebra library that numpy and scipy use; with more than one, the order of additions can change, and so can the last bits of a result.
+
+The line can differ from the form above in three ways:
+
+- `reproducibility limit: none set for this output` (or `lock tolerance: none set for this output`): the model sets no such bound for this output, so the message cannot compare the difference with one.  This is the case today for the single core solve outputs and for the two diagnostic keys, `n_solve_unconverged` and `search_converged`.
+- `shape <your shape>, baseline shape <shape>, so no difference can be computed`, in place of the difference and the two bounds: the output no longer has the form the baseline expects.
+- `(the values are equal; data type <type>, baseline <type>)` after the reproducibility part: your numbers are the same as the baseline's, but they are stored as a different data type.
+
+**Other messages of the model-only run.**  Each of these also means that the run does not match the baseline:
+
+- `inputs differ from the baseline _2.0.0: [<names>]`: the stored inputs (the decoded loadings, the core-solve maps and the key vectors), computed again, are not bit-identical to the baseline.
+- `<case>/<key>: missing from this run`, or `<case>/<key>: the baseline _2.0.0 has None, this run has an array`: the run's results no longer have the form the baseline expects.
+- `AssertionError: standard output differs from the baseline _2.0.0`: the test ran the command line `python -m toybwr` for one core (240, 560 or 764), and the printed text is not the same as the text stored with the baseline.
+
+**The run still passes on an unchanged installation.**  The model's tests pin one BLAS thread; the report header shows `toybwr tests: one BLAS thread`.  Therefore, with the baseline's numpy version, the model repeats its numbers bit for bit, and these checks pass.  Some tests are skipped.  The skips are expected and are not failures.  To see their reasons, run `python -m pytest -rs toybwr/tests`.  You should see these:
+
+| Skip reason | Tests | Why |
+|---|---|---|
+| `problem_BWR-cost: this case is computed by the GA code, which is not part of the model; the whole-suite lock tests/test_bwr_toy_regression.py checks it`, and the same for `problem_BWR-margin` | 2 | The whole suite, `python -m pytest tests`, checks these two cases. |
+| `applies only to an intermediate development version of the model, not to this version` | 1 | The test does not apply to 2.0.0. |
+| `applies to model version 1 only; the data files changed in version 2` | 3 | As above. |
+| `applies to model version 1 only; version 2 has its own data-file hashes` | 1 | As above. |
+| `checks the identifier of model version 1.0.0 only` | 1 | As above. |
+| `the GA package is not next to toybwr here; check 1 still runs` | 1 | Only when you have the model without the GA code. |
+
+So `python -m pytest toybwr/tests` skips 8 tests in a full checkout, and 9 when you have the model without the GA code.
 
 **What to do.**
 
-1. Look for the data-file line, `... differs from the released data file used for the baseline _2.0.0; ...`.  If it is there, it names the cause, and the "not bit-identical" and "baseline text" lines follow from it.  Restore the named file, as in "A released data file was changed".
-2. If there is no data-file line, read the part in parentheses.  If the two numpy versions differ, install the baseline's version, for example `python -m pip install numpy==2.5.3`, using the version from your message.
-3. If the numpy versions are the same, check that you have not changed the model's code: in a git checkout, `git status` shows any changed file.  Restore it.
-4. Run `python -m pytest toybwr/tests` again, and check that it shows only passed and skipped tests.
+1. Look for the data-file line, `... differs from the released data file used for the baseline _2.0.0; ...`.  If it is there, it names the cause, and the other lines follow from it.  Restore the named file, as in "A released data file was changed", and go to step 5.
+2. Read the reproducibility part of each "not bit-identical" line.
+   - If every line says `reproducibility limit <limit>: within`, your numbers are within the model's stated limits.  The run still fails, because these tests ask for bit-identical numbers.  The cause is usually a different numpy version or BLAS setting.  Go to step 3 to make the run pass.  If you cannot, you can still use your results, but compare only results that you made on the same installation, and do not mix them with results made on the baseline installation.
+   - If any line says `reproducibility limit <limit>: exceeded`, your numbers for that output are outside the model's stated limits.  Do not use results from this installation in a comparison.  Go to step 3.
+   - If a line says `reproducibility limit: none set for this output`, the message does not tell you whether that output is within the model's limits.  Go to step 3 and remove the difference before you rely on that output.
+3. Read the numpy and BLAS part of a line.  If the two numpy versions differ, install the baseline's version, for example `python -m pip install numpy==2.5.3`, using the version from your message.  If `OPENBLAS_NUM_THREADS` is not `1` now, set it to `1`.
+4. If the numpy versions are the same and the thread setting is `1`, check that you have not changed the model's code: in a git checkout, `git status` shows any changed file.  Restore it.
+5. Run `python -m pytest toybwr/tests` again, and check that it shows only passed and skipped tests.
 
-A "not bit-identical" line alone does not tell you whether your numbers are within the model's reproducibility limits.  If you have the GA code, run `python -m pytest tests`: its lock compares each output with a tolerance and gives each difference `<d>` (see "Your numbers differ from the released numbers").
+If the run still fails on an unchanged installation with the baseline's numpy version, report the messages to the developers.
 
 ### Other lock messages
 
@@ -1390,7 +1420,7 @@ Before you compare optimizers, or new results with old ones, you want to know th
    ```
 
 2. Read the last line.  You should see only passed and skipped tests, and no failures or errors.
-3. If you use the model without the GA code, run `python -m pytest toybwr/tests` instead.  Its lock messages are listed in section 9, "Messages of the model-only run".
+3. If you use the model without the GA code, run `python -m pytest toybwr/tests` instead.  If a lock test fails, read the reproducibility part of each "not bit-identical" line: `within` means that your numbers are within the model's stated limits, and `exceeded` means that they are not.  Section 9, "Messages of the model-only run", says what to do in each case.
 4. Read the version identifier of the model you will use: `python -m toybwr --version`.  Check that `m.data_is_released` is `True` for each model you build.
 
 ## Expected result
@@ -1404,7 +1434,8 @@ Every test passes.  Your results will carry the released identifier, without `.l
 | `... differs from the released data file used for the baseline ...` | A released data file was changed. | Restore it (section 9, "A released data file was changed"). |
 | `ssga/data/<file> differs from toybwr/data/<file> (the canonical file) ...` | The two copies of a data file differ. | Restore the released copy of each named file (section 9, "The two copies of a data file differ"). |
 | `... largest difference <d> exceeds the lock tolerance <t>; numpy <a> for the baseline, numpy <b> for this run` | Your numpy version differs from the baseline's, or the code was changed. | Install the baseline's numpy version, or restore the code (section 9, "Your numbers differ from the released numbers"). |
-| `<case>/<key>: not bit-identical to B0 (...)` or `differs from the _2.0.0 baseline text`, from `python -m pytest toybwr/tests` | A data file was changed, or your numpy version or code differs from the baseline's. | Look first for the data-file line; then follow section 9, "Messages of the model-only run". |
+| `<case>/<key>: not bit-identical to the baseline _2.0.0; ...; reproducibility limit <limit>: within; ...`, from `python -m pytest toybwr/tests` | Your numpy version or BLAS setting differs from the baseline's.  Your numbers are within the model's stated limits, but not bit-identical. | Install the baseline's numpy version (section 9, "Messages of the model-only run").  Until the run passes, compare only results made on this installation. |
+| `... reproducibility limit <limit>: exceeded; ...` or `standard output differs from the baseline _2.0.0`, from `python -m pytest toybwr/tests` | A data file or the code was changed, or your numpy version or BLAS setting differs from the baseline's. | Look first for the data-file line; then follow section 9, "Messages of the model-only run".  Do not use results from this installation in a comparison until the run passes. |
 | `Interrupted: N errors during collection` | numpy is not installed. | Run `python -m pip install -r requirements.txt`. |
 
 # Appendix E. UC-005: Inspect one design in detail
@@ -1472,8 +1503,7 @@ Terms marked **(GA code)** concern only the GA code's way in to the model.  They
 | Adapter (`ssga.bwr_toy`) (GA code) | The GA-side module through which GA code reaches the model. It holds no model code of its own: it hands GA code the model's objects under their old names, and it holds the GA glue. | `ssga.bwr_toy.ToyBWR is toybwr.ToyBWR` gives `True`. |
 | Albedo (α) | The fraction of neutrons leaving the core at its edge that are sent back in. 1 is a perfect mirror; 0 sends nothing back. | The model uses 0.85. |
 | All-rods-out (ARO) | The state of the core with every control blade withdrawn. | The hot ARO k-eff decides the cycle length. |
-| Baseline (`_2.0.0`) | The regression baseline of model version 2.0.0: the stored outputs that the model's own lock tests compare with. Their messages name it `_2.0.0`. | `differs from the _2.0.0 baseline text` |
-| B0 (in lock messages) | The stored baseline that the model's own lock tests compare with. For version 2.0.0 it is the `_2.0.0` baseline. | `not bit-identical to B0` |
+| Baseline (`_2.0.0`) | The regression baseline of model version 2.0.0: the stored outputs that the model's own lock tests compare with. Their messages name it `_2.0.0`. | `c240_base/keff: not bit-identical to the baseline _2.0.0` |
 | Batch dependence (batch effect) | A loading's results changing slightly with the other loadings evaluated in the same call. | Up to about 3 × 10⁻³ on relative powers on the 764-assembly core (see "Known limits"). |
 | Batch of one | A single loading passed as a one-dimensional array and treated as a batch with one row. Results keep the batch axis. | `m.decode(keys[0])` gives shape (1, 60). |
 | Batch (P) | The loadings you pass to the model in one call. P is the number of loadings in a batch, 1 or more. | P = 1 for an optimizer that scores one loading at a time. |

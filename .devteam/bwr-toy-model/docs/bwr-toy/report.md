@@ -4,7 +4,7 @@
 
 The purpose of the current work is to build a computationally cheap toy model of boiling water reactor (BWR) fuel-loading optimization, with simple surrogate models that give the flavor of the real problem, so that the developers can test the sexual-selection genetic algorithm (SSGA) on a problem with realistic conflicting objectives.  In the SSGA, fitness scores the critical requirements and alone decides survival and elitism, while "attractiveness" scores a nice-to-have indicator and decides which mates the fittest individuals preferentially breed with.  In the toy problem, fitness is the cycle-length shortfall below a target, with the thermal limits and the cold shutdown margin as hard constraints, and attractiveness is either the fresh-fuel cost or the thermal margin.
 
-The developers built the model around a two-mode linear reactivity model for the nodal infinite multiplication factor (i.e., k-inf) as a function of exposure, which feeds a two-dimensional (2D), one-group, coarse-mesh nodal diffusion solution for the core effective multiplication factor (i.e., k-eff) and the radial flux distribution.  A simple control-rod critical search, a few depletion steps and simple correlations for the minimum fraction of limiting critical power ratio (MFLCPR), the maximum average planar linear heat generation rate ratio (MAPRAT), the radial peaking factor (RPF) and the cold shutdown margin (SDM) complete the model.  One SSGA run of 100 individuals over 200 generations takes approximately 15 s on one processor core.
+The developers built the model around a two-mode linear reactivity model for the nodal infinite multiplication factor (i.e., k-inf) as a function of exposure, which feeds a two-dimensional (2D), one-group, coarse-mesh finite-difference diffusion solution for the core effective multiplication factor (i.e., k-eff) and the radial flux distribution.  A simple control-rod critical search, a few depletion steps and simple correlations for the minimum fraction of limiting critical power ratio (MFLCPR), the maximum average planar linear heat generation rate ratio (MAPRAT), the radial peaking factor (RPF) and the cold shutdown margin (SDM) complete the model.  One SSGA run of 100 individuals over 200 generations takes approximately 15 s on one processor core.
 
 An independent check confirmed six of the seven core requirements: the model is cheap, it plugs into the existing harness with no change to the algorithms, it uses the specified reactivity and diffusion models and passes their sanity cases, its constraints bind but can be met, cycle length and fresh-fuel cost conflict, and the benchmark runs all ten algorithms.  However, one expected physics trend is not robust: clustering fresh assemblies does not reliably raise the core-wide peaking in this small toy core, with or without the control-rod treatment.  Therefore, while the model is a toy whose numbers are not plant numbers, it is ready to use as a test bed for the SSGA, with that limitation stated.
 
@@ -43,7 +43,7 @@ For fuel with gadolinium burnable poison (types A and B), k-inf rises linearly f
 | B | 1.09 | 8.0 | 1.165 | 0.009 |
 | C | 1.15 | — | — | linear decline only |
 
-### 2.4 Two-Dimensional One-Group Nodal Solution
+### 2.4 Two-Dimensional One-Group Coarse-Mesh Finite-Difference Diffusion Solution
 
 The core k-eff and the radial flux come from a one-group, 2D, coarse-mesh finite-difference diffusion solution that uses the nodal k-inf and typical one-group diffusion parameters.  The node balance, divided by Σa h², is
 
@@ -100,7 +100,7 @@ The developers ran the work as a proof of concept, in which one agent built the 
 | Physics trends (b): clustering fresh assemblies raises peaking and worsens MFLCPR and MAPRAT | 6 of 6 cases with four fresh assemblies; 1 of 2 cases with eight | fail |
 | Physics trends (c): fresh fuel on the periphery lowers cycle length | 5 of 5 cases (for example, 546 to 361 EFPD) | pass |
 | Physics trends (d): the most reactive assemblies in one control cell worsen the cold SDM | 3 of 3 cases | pass |
-| Two-mode linear reactivity model and 2D one-group nodal solution | k-eff matches an independent dense eigenvalue solution; a uniform core with reflective boundaries gives k-eff = k-inf within 10⁻⁶ and a flat flux; an albedo or vacuum boundary gives k-eff below k-inf and a center-peaked flux | pass |
+| Two-mode linear reactivity model and 2D one-group coarse-mesh finite-difference diffusion solution | k-eff matches an independent dense eigenvalue solution; a uniform core with reflective boundaries gives k-eff = k-inf within 10⁻⁶ and a flat flux; an albedo or vacuum boundary gives k-eff below k-inf and a center-peaked flux | pass |
 | Constraints bind but can be met | 91.2% of 2,000 random patterns violate at least one constraint; feasible patterns that meet the target were found | pass |
 | Objectives conflict | 18 non-dominated (cycle length, cost) points; the cheapest feasible pattern (11.05 M$) reaches only 341.6 EFPD against the 620 EFPD target | pass |
 | Benchmark runs | 400 runs (10 algorithms × 2 instances × 20 seeds) and a results table | pass |
@@ -161,7 +161,7 @@ python benchmarks/run_bwr_benchmark.py run --seeds 20 --problems BWR-cost BWR-ma
 python benchmarks/run_bwr_benchmark.py analyze --raw results/bwr-toy/raw.json.gz --out results/bwr-toy
 ```
 
-The benchmark takes approximately 27 minutes on four cores.  In Python, `from ssga.bwr_toy import BWR_PROBLEMS, solve_core` gives the two instances and the standalone nodal solver.  The proof-of-concept record, with the calculations behind every check, both check rounds and the shortcuts register, is in `.quickdev/bwr-toy/bundle/`; its `README.md` gives the commands that rerun it.
+The benchmark takes approximately 27 minutes on four cores.  In Python, `from ssga.bwr_toy import BWR_PROBLEMS, solve_core` gives the two instances and the standalone coarse-mesh finite-difference diffusion solver.  The proof-of-concept record, with the calculations behind every check, both check rounds and the shortcuts register, is in `.quickdev/bwr-toy/bundle/`; its `README.md` gives the commands that rerun it.
 
 ## 7. Future Work
 

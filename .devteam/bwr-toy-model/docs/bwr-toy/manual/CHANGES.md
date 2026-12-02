@@ -2,19 +2,23 @@
 
 This file records the revisions of `bwr-toy-manual.md` in this folder. It is not part of the manual and is not built into the PDF.
 
-## Docs fixes of D-0028 (findings F-0339 and F-0341; Researcher's citation check) - in progress
+## Docs fixes of D-0028 (findings F-0339, F-0335 and F-0341; Researcher's citation check)
 
 - **Base:** the D-0027 revision below.
 - **Author:** Technical Writer.
-- **Inputs:** F-0339, F-0341 and F-0335 (Team Lead rulings of D-0028); `docs/glossary.md` v2; SPEC-COMP-M4.8-DOCS v1.1 section 2; the Liaison's relay of the Researcher's citation check of D-0028.
+- **Inputs:** F-0339, F-0341 and F-0335 (Team Lead rulings of D-0028); `docs/glossary.md` v2; NOTE-F-0335 v1; SPEC-COMP-M4.8-DOCS v1.1 section 2; the Liaison's relay of the Researcher's citation check of D-0028.
 - **Status:** draft. `bwr-toy-manual.pdf` is not rebuilt. Every PENDING mark and every decision #17 passage is unchanged.
-- **Still open:** F-0335 (guide section 9 "Messages of the model-only run" and Appendix D step 3) waits for the Engineer's new lock-message texts. The `docs/bwr-toy/report.md` part of F-0341 (summary and 2.4, "nodal") is not done: that file is not in this workspace folder and the repository is read only for me.
+- **Message texts (F-0335):** from the Engineer's build note `build/notes/F-0335.md` (NOTE-F-0335 v1, in review) and the logs of the workspace export `build/prototypes/F-0335/`. The code is not yet committed, so the guide describes the export. I ran none of it.
+- **`report.md`:** the workspace copy `docs/bwr-toy/report.md`, exported from `c477d3b`.
 
 | File and where | Change | Item |
 |---|---|---|
-| `docs/glossary.md` (v2 to v3) | "Calculation notebook" no longer names `build/calcs/` or CALC-005; it says the developers' notebooks are team records, not shipped, and points to the manual's Appendix G.5. New entries "Baseline (`_2.0.0`)", "Bit-identical" and "BLAS thread". No "B0" entry, because the F-0335 ruling removes "B0" from the messages. | F-0339 |
+| `docs/glossary.md` (v2 to v3) | "Calculation notebook" no longer names `build/calcs/` or CALC-005; it says the developers' notebooks are team records, not shipped, and points to the manual's Appendix G.5. New entries "Baseline (`_2.0.0`)", "Bit-identical" and "BLAS thread". No "B0" entry: the new F-0335 messages name the baseline `_2.0.0`. The "Baseline" example is the new message `c240_base/keff: not bit-identical to the baseline _2.0.0`. | F-0339, F-0335 |
 | Manual Appendix H | The table is rebuilt from `docs/glossary.md` v3, leaving out the (GA code) rows. It is now in the glossary's order; "Batch (P)" takes the glossary's wording; the three new entries are added. | F-0339 |
-| Guide Appendix G | The table is rebuilt from `docs/glossary.md` v3, with every row. The "B0 (in lock messages)" row is kept until section 9 follows the new F-0335 messages. | F-0339 |
+| Guide Appendix G | The table is rebuilt from `docs/glossary.md` v3, with every row. The "B0 (in lock messages)" row is removed. | F-0339 |
+| Guide 9, "Messages of the model-only run" | Rewritten to the new messages. The "not bit-identical" line names `_2.0.0` and gives the largest difference with its position, the lock tolerance and the reproducibility limit, each marked "within" or "exceeded". The subsection also covers the three variants ("none set for this output", different shape, equal values with a different data type), the other model-side messages (`inputs differ from the baseline _2.0.0`, `the baseline _2.0.0 has None`, `standard output differs from the baseline _2.0.0`), and a table of the skip reasons in user terms (8 skips in a full checkout, 9 without the GA code). The steps now say what to do when every difference is within the reproducibility limits, when any is beyond them, and when no limit is set. The old text `differs from the _2.0.0 baseline text` is replaced by the code's message `standard output differs from the baseline _2.0.0`. | F-0335 |
+| Guide Appendix D, step 3 and common mistakes | Step 3 says how to read "within" and "exceeded". The single model-only row is split into two: within the limits (install the baseline's numpy; compare only results from this installation), and beyond them or CLI text differs (look for the data-file line, then section 9; do not use the results). | F-0335 |
+| `report.md`, summary, 2.4 heading, verification table row, and the last section | "coarse-mesh nodal diffusion solution", "Two-Dimensional One-Group Nodal Solution", "2D one-group nodal solution" and "the standalone nodal solver" now use "coarse-mesh finite-difference diffusion". "Nodal k-inf" (summary and 2.4 body) is kept, because it means the k-inf of each node, not a nodal method. | F-0341 item 1 |
 | Guide draft-notes box, "Batch-dependence statement" | No longer says 15.2 quotes no number: 15.2 quotes the 764-assembly exposure figures (F-0333 B-2). | F-0341 item 2 |
 | Guide 15, introduction | "points to the manual for the numbers" becomes "gives what each limit is, its main figures ... and points to the manual for the full measured sizes", because 15.1 and 15.2 now quote figures. | F-0341 item 2 (same cause) |
 | Manual G.2, third bullet | "(the developers' reading of R18, R19 and R36)" becomes "(the developers' reading of R19 and R36)": R18 was not read for this point. R18 stays cited in the bullet before it and in G.4. | Researcher's check, fix 2 |
