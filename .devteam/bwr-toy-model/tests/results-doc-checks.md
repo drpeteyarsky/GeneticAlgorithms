@@ -3,16 +3,18 @@ id: TEST-RES-DOC-CHECKS
 type: test-results
 author_role: test-engineer
 milestone: M4.10
-version: 2
+version: 3
 status: in-review
 owner: team
-inputs: [D-0019, D-0020, F-0276, F-0282, DOCS-FRAG-M4.10-package (v1), DOCS-FRAG-M4.1-health-check (v2), DOCS-FRAG-M4.3-errors (v1), DOCS-FRAG-M4.4-version (v1), K5-build-details, REL-BRANCH-001, "toybwr-hardening commits 7038417 (M4.10 commit 3), 785b7af, and 500046e (end of M4.4)"]
+inputs: [D-0019, D-0020, D-0021, F-0291, F-0294, "DOCS-FRAG-M4.10-package (v3)", "DOCS-FRAG-M4.3-errors (v2)", F-0276, F-0282, DOCS-FRAG-M4.10-package (v1), DOCS-FRAG-M4.1-health-check (v2), DOCS-FRAG-M4.3-errors (v1), DOCS-FRAG-M4.4-version (v1), K5-build-details, REL-BRANCH-001, "toybwr-hardening commits 7038417 (M4.10 commit 3), 785b7af, 500046e (end of M4.4) and b1f1c6f (1.0.0 candidate)"]
 visible_to: [team-lead, liaison, architect, planner, engineer, test-engineer, qa-reviewer, writer, release-manager]
 ---
 
 # Results doc-checks: the documentation steps of F-0276 item 1, run on the team branch
 
 **Version 2 (D-0020).** I added check 7 of F-0276 (DC-7), F-0282 items 1, 2 and 3 (DC-8 to DC-10), the check that no B0 command-line text is an error text (DC-11), and a rerun of the rebinding example of DC-5 at the end of M4.4 (DC-5b). These ran on an export of `500046e` (the Engineer's M4.3 and M4.4 commits `c71a8e9`, `d1c39b0`, `bb20f51`, plus my test-only commits up to `500046e`). Sections 1 to 3.6 are unchanged from version 1. The new results are in sections 2a and 3a.
+
+**Version 3 (D-0021).** I withdraw DC-5's clearance of M4.10-package section 2.4 (F-0291): it was right at `785b7af` and wrong from M4.3 on (DC-5b). DC-5's clearance of 2.1 (the identity) stands. I reran the rewritten example of M4.10-package v3 section 2.4 as written (DC-5c) and ran the two statements of M4.3-errors v2 section 1.5 that F-0294 names (DC-12). These ran on an export of `b1f1c6f`, the 1.0.0 candidate. The new results are in sections 2b and 3b. Sections 1 to 3a are unchanged, except the DC-5 row of section 2.
 
 ## 1. What I ran, and where
 
@@ -38,7 +40,7 @@ F-0276 item 1 lists eight checks of the documentation fragments against the runn
 | DC-2 (M4.10-package 1.4: `--random 5 --seed 0`, `--keys FILE.csv`; `--reference`, `--version`, `core_data_path` not yet) | Pass for the M4.10 items; the M4.3/M4.4 items are absent, as the PENDING marks say | 3.2 | none |
 | DC-3 (M4.10-package 1.4: `error:` line and exit code 2 for a missing data file) | Pass | 3.3 | none |
 | DC-4 (M4.10-package 1.5, M4.1-health-check: `python -m pytest toybwr/tests` count and time) | Pass (no failure or error) | 3.4 | none |
-| DC-5 (M4.10-package 2.1 and 2.4: identity and the rebinding example) | Pass | 3.5 | none |
+| DC-5 (M4.10-package 2.1 and 2.4: identity and the rebinding example) | Pass at `785b7af`. **v3: the clearance of 2.4 is withdrawn** (stale from M4.3 on, DC-5b); the clearance of 2.1 stands. 2.4 is rechecked in DC-5c | 3.5, 3a.1, 3b.1 | F-0291 |
 | DC-6 (M4.1-health-check, "The two copies of a data file differ": the guard's message) | Pass; exact text recorded | 3.6 | none |
 
 ## 3. Exact outputs
@@ -151,7 +153,7 @@ same numbers both ways: True
 
 The adapter test `tests/test_bwr_toy_adapter.py::test_rebinding_through_adapter_does_not_reach_model` passes (`1 passed, 66 deselected`).
 
-What the Writer can clear: 2.1 ("`ssga.bwr_toy.ToyBWR is toybwr.ToyBWR    # True`") and 2.4 as written. Rebinding through `ssga.bwr_toy` does not reach the model, and patching `toybwr.model.power_iteration` does.
+**(v3: the 2.4 part of this clearance is withdrawn, F-0291; see DC-5b and DC-5c.)** What the Writer can clear: 2.1 ("`ssga.bwr_toy.ToyBWR is toybwr.ToyBWR    # True`") and 2.4 as written. Rebinding through `ssga.bwr_toy` does not reach the model, and patching `toybwr.model.power_iteration` does.
 
 ### 3.6 DC-6: the message of the data-copy guard
 
@@ -399,6 +401,80 @@ From the repository root of the `500046e` export (`pip install` not rerun; the p
 
 I did not run `python benchmarks/run_cpga.py --seeds 0 1 2 3 4` (five seeds; no M4.4 text in it).
 
+## 2b. Results at the 1.0.0 candidate (version 3)
+
+| Test | Pass/Fail | Evidence | Finding |
+|---|---|---|---|
+| DC-5c (M4.10-package v3 2.4, the rewritten rebinding example, run as written) | Pass: the steps work, the counts of the table hold for a random loading, and the numbers are unchanged. The stated count, 112, does not hold for every loading: the reference loading gives 120 | 3b.1 | F-0291 confirmed (closed); F-0292 (the count) |
+| DC-12a (M4.3-errors v2 1.5, "A bad data file" on the command line; F-0294 item 1) | Pass | 3b.2 | F-0294 |
+| DC-12b (M4.3-errors v2 1.5, "`--random 0` gives 5 loadings, as before"; F-0294 item 2) | Pass: 5 rows, exit 0, byte-identical to B0 | 3b.3 | F-0294 |
+
+## 3b. Exact outputs at the 1.0.0 candidate
+
+Every command ran from the repository root of a `git archive b1f1c6f` export, with that root on `PYTHONPATH`. Python 3.13.18, numpy 2.5.3. The script of 3b.1 is `dc5c.py` in my run folder (`_runs/D-0021-te/`).
+
+### 3b.1 DC-5c: M4.10-package v3 2.4, run as written
+
+The script uses the fragment's code word for word: `original = toybwr.model._SOLVERS["cheb-v0"]`, the counting `my_wrapper` with `global calls`, the assignment of step 1 and the restore of step 4. For step 2 it builds a new model and evaluates one loading alone (`evaluate_patterns(pat[None])`), through `toybwr.ToyBWR` and through `ssga.bwr_toy.ToyBWR`. "Same numbers" compares every result key byte for byte with a run without any wrapper. I ran two loadings of the 240 core: the reference loading, and one random loading (`decode(default_rng(0).random((1, 78)))`).
+
+```
+reference: _SOLVERS['cheb-v0'] = my_wrapper, built through toybwr.ToyBWR: calls = 120; same numbers: True
+reference: _SOLVERS['cheb-v0'] = my_wrapper, built through ssga.bwr_toy.ToyBWR: calls = 120; same numbers: True
+  restored: True
+reference: ssga.bwr_toy.power_iteration = my_wrapper: calls = 0; same numbers: True
+reference: toybwr.model.power_iteration = my_wrapper: calls = 0; same numbers: True
+random (default_rng(0)): _SOLVERS['cheb-v0'] = my_wrapper, built through toybwr.ToyBWR: calls = 112; same numbers: True
+random (default_rng(0)): _SOLVERS['cheb-v0'] = my_wrapper, built through ssga.bwr_toy.ToyBWR: calls = 112; same numbers: True
+  restored: True
+random (default_rng(0)): ssga.bwr_toy.power_iteration = my_wrapper: calls = 0; same numbers: True
+random (default_rng(0)): toybwr.model.power_iteration = my_wrapper: calls = 0; same numbers: True
+build only: calls = 0
+solve_core: calls = 0
+```
+
+What holds as written:
+- Rebinding `ssga.bwr_toy.power_iteration` and rebinding `toybwr.model.power_iteration` each reach the model 0 times.
+- The table entry reaches it through both names, and the numbers are unchanged.
+- The restore works.
+- Neither the build nor `solve_core` goes through the entry ("It does not cover `solve_core`, or the one solve the model makes when you build it").
+- The 112 of step 3 and of the table is right for a random loading, and matches DC-5 and DC-5b (one random loading).
+
+What does not hold: the number of solves depends on the loading, through the rod-search iterations. The reference loading, which a reader is likely to try first, gives 120. The text gives 112 as the count "for one evaluation of one loading", with no "for example". I raise this as F-0292 (polish, for the Writer). It does not affect F-0291, whose point (the name the model looks up) is now right. What the Writer can clear: the PENDING (check, F-0291) mark, once the count is worded as an example (F-0292).
+
+### 3b.2 DC-12a: a bad data file on the command line
+
+`bad_nsteps.json` is a copy of `toybwr/data/bwr_toy_data.json` with `cycle.n_steps` set to 0, in the repository root.
+
+```
+== python -m toybwr --data bad_nsteps.json
+exit 2
+stdout bytes 0
+error: ToyBWRInputError: bad_nsteps.json: cycle.n_steps must be an integer >= 1; got 0
+== python -m ssga.bwr_toy --data bad_nsteps.json
+exit 2
+stdout bytes 0
+error: ToyBWRInputError: bad_nsteps.json: cycle.n_steps must be an integer >= 1; got 0
+```
+
+`python -m toybwr --version --data bad_nsteps.json` gives the same error line, also with exit 2, as 1.5's last sentence says. This is exactly the line F-0294 expects: `error: ToyBWRInputError: ` followed by the 1.3 load-time message. The file is named by its base name.
+
+### 3b.3 DC-12b: `--random 0`
+
+```
+== python -m toybwr --random 0 --seed 0
+exit 0
+pattern  L_EFPD  shortfall  n_fresh  cost_M$  PBPR    RPFmax   SDM     cv
+      0   523.6      96.4       22    26.20   1.602   3.135  0.0149  0.602
+      1   384.0     236.0       19    23.10   1.144   2.238  0.0234  0.144
+      2   462.9     157.1       20    24.00   1.187   2.323  0.0140  0.187
+      3   473.1     146.9       24    28.80   1.136   2.222  0.0360  0.136
+      4   529.7      90.3       23    27.50   1.223   2.392  0.0146  0.223
+-- stderr:
+model: bwr-toy-1.0.0+data.45cbb63666ac
+```
+
+That is 5 loadings, exit 0. `python -m ssga.bwr_toy --random 0 --seed 0` prints the same table and the same standard-error line. Standard output of `--random 0 --seed 0` has MD5 `eead406c5bb252e63704aa2ec1d99ff3`. That equals the output of `--random 5 --seed 0` at the candidate, and the output of `python -m ssga.bwr_toy --random 0 --seed 0` on an export of B0 (`2de313f9`), exit 0. So "as before" holds byte for byte. What the Writer can clear: both PENDING (check, F-0294) marks of 1.5, as written.
+
 ## 4. Checks still open
 
 | Check | When | What I will record |
@@ -407,6 +483,6 @@ I did not run `python benchmarks/run_cpga.py --seeds 0 1 2 3 4` (five seeds; no 
 
 ## 5. How to repeat
 
-1. `git -C /home/user/ga-team archive 785b7af | tar -x -C <empty folder>`, then `cd` into that folder.
+1. `git -C /home/user/ga-team archive 785b7af | tar -x -C <empty folder>` (for 3a: `500046e`; for 3b: `b1f1c6f`), then `cd` into that folder.
 2. Run each command of section 3 as written. For DC-6, make a second export, edit the one value, and run the two test files.
 3. Compare the outputs with this file. The tables and messages must match byte for byte. Times will differ.
