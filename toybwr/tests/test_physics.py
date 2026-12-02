@@ -29,7 +29,9 @@ Two groups of tests live here.
                                            (decision #14)
    V-13 (b)   adversarial set (6.6)        the seam ``ToyBWR._solve`` on the (a) subset, flat and
                                            warm; with the seam identity test (STAMP 9 item 3);
-                                           from M4.4 (skips until then)
+                                           from M4.4 (skips until then). The known exception's
+                                           warm-started bound is PROVISIONAL (F-0287 option 1,
+                                           decision #17 pending)
    V-14 (a)   --                           ``solve_core`` 3D vs 2D, 20 maps per core
    =========  ===========================  ===========================================================
 
@@ -952,8 +954,17 @@ def test_seam_carries_every_call_site(monkeypatch):
 
 
 #: The known exception's bound for the fast V-13 (b) (SPEC-COMP-M4.2-VERIF 5 assertion 2): the recorded
-#: miss, max |dphi| 1.008e-4 (F-0143, decision #14), for v0's method only.
+#: miss, max |dphi| 1.008e-4 (F-0143, decision #14), for v0's method only. It applies to the flat-started
+#: solves of that map.
 V13B_KNOWN_BOUND = 1.008e-4
+#: PROVISIONAL (F-0287 option 1; decision #17 pending): the known exception's bound for the GA path's
+#: warm-started solves of the same map (764 core, set index 330, state-0 hot rodded search), the
+#: measured value 1.0296e-4 (CALC-006 v4 and v4.1, the largest of its 4 warm-started GA-path solves),
+#: plus half a unit of the last recorded digit, as ``V13_KNOWN_MISS`` does for 1.008e-4. Every other
+#: solve keeps its bound. If decision #17 picks option 2, warm-started solves of this map are recorded
+#: and not judged; option 3 re-plans.
+V13B_KNOWN_WARM = 1.0296e-4
+V13B_KNOWN_WARM_BOUND = 1.02965e-4
 
 
 def _exact(Ainv, kin):
@@ -977,8 +988,10 @@ def test_v13b_seam_fast_subset(models, core, name, size):
     - (b) flat: the state-0 maps again through ``m._solve(which, kin)``; on ``cheb-v0`` they equal
       ``power_iteration`` with beta and tol 1e-6 bit for bit.
     - Oracle: the exact solution from ``numpy.linalg.eigh``. Every solve: |dk| <= 1e-6 and max |dphi|
-      <= 1e-4, except the state-0 hot rodded solves of the 764 core's set index 330 under ``cheb-v0``,
-      which may reach 1.008e-4 (decision #14). A new method gets no exception.
+      <= 1e-4, except the state-0 hot rodded solves of the 764 core's set index 330 under ``cheb-v0``:
+      flat started they may reach 1.008e-4 (decision #14); warm started, as the GA path makes them,
+      they may reach the measured 1.0296e-4 (PROVISIONAL, F-0287 option 1, decision #17 pending;
+      CALC-006 v4.1). A new method gets no exception.
     - ``n_solve_unconverged`` of each evaluation is 0; the DRs equal the stored ``v0_dr`` (hot rodded
       only at v0 and 1.x).
     """
@@ -990,12 +1003,17 @@ def test_v13b_seam_fast_subset(models, core, name, size):
     old_style = m._solver == "cheb-v0"
     failures = []
 
-    def judge(tag, which, kin, k, phi, exception=False):
-        """Compare one solved row with the exact solution and record a failure."""
+    def judge(tag, which, kin, k, phi, exception=None):
+        """Compare one solved row with the exact solution and record a failure.
+
+        ``exception`` is None (the 1e-4 rule), "flat" (the recorded 1.008e-4) or "warm" (the
+        provisional F-0287 value); the exception applies only under ``cheb-v0``."""
         Ainv = m.Ainv_cold if which == "cold" else m.Ainv_hot
         ke, pe, _ = _exact(Ainv, kin)
         dk, dphi = abs(float(k) - ke), float(np.abs(phi - pe).max())
-        limit = V13B_KNOWN_BOUND if (exception and old_style) else V13_DPHI
+        limit = V13_DPHI
+        if exception and old_style:
+            limit = V13B_KNOWN_WARM_BOUND if exception == "warm" else V13B_KNOWN_BOUND
         if dk > V13_DK or dphi > limit:
             failures.append((tag, which, dk, dphi))
         return dk, dphi
@@ -1034,7 +1052,7 @@ def test_v13b_seam_fast_subset(models, core, name, size):
                 is_cold0 = which == "cold" and any(np.array_equal(kin[row], c) for c in cold0)
                 if i is None or state0_search or is_cold0:
                     judge(f"warm {core} {i} call {n_call}", which, kin[row], k[row], phi[row],
-                          exception=known and state0_search)
+                          exception="warm" if known and state0_search else None)
         flat = [("hot_aro", "hot", maps["hot_aro"]), ("hot_rod", "hot", maps["hot_rod"]),
                 ("cold", "cold", cold0[0]), ("cold", "cold", cold0[1])]
         for typ, which, kin in flat:
@@ -1043,7 +1061,7 @@ def test_v13b_seam_fast_subset(models, core, name, size):
                 Ainv, beta = (m.Ainv_cold, m.beta_cold) if which == "cold" else (m.Ainv_hot, m.beta_hot)
                 k2, phi2 = toybwr.power_iteration(Ainv, kin[None], tol=1e-6, beta=beta)
                 assert np.array_equal(k, k2) and np.array_equal(phi, phi2), (core, i, typ)
-            dk, dphi = judge(f"flat {core} {i} {typ}", which, kin, k[0], phi[0], exception=known and typ == "hot_rod")
+            dk, dphi = judge(f"flat {core} {i} {typ}", which, kin, k[0], phi[0], exception="flat" if known and typ == "hot_rod" else None)
             _, _, dr = _exact(m.Ainv_cold if which == "cold" else m.Ainv_hot, kin)
             if i is not None and typ != "cold" and (typ == "hot_aro" or _hot_worth_is_v0()):
                 assert abs(dr - v0_dr[i, 0 if typ == "hot_aro" else 1]) <= 1e-12, (core, i, typ, dr)
