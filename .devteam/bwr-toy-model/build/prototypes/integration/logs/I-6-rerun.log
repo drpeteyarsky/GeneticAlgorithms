@@ -1,0 +1,33 @@
+start 07:53:32Z
+export: git archive c477d3b + prototype tests/ (uncommitted)
+loadavg 0.13 1.32 2.38 1/128 17432
+$ python -m pytest -v -p no:cacheprovider tests/test_integration_workers.py -k i6 --durations=0
+============================= test session starts ==============================
+platform linux -- Python 3.13.18, pytest-9.1.1, pluggy-1.6.0 -- /usr/local/bin/python
+rootdir: /tmp/claude-0/-home-user/4f352537-14f4-51d6-b396-e27e43b22c3a/scratchpad/d0027/team
+plugins: anyio-4.15.1, platformdirs-4.14.9
+collecting ... collected 4 items / 2 deselected / 2 selected
+
+tests/test_integration_workers.py::test_i6_benchmark_harness_pool_workers[default] PASSED [ 50%]
+tests/test_integration_workers.py::test_i6_benchmark_harness_pool_workers[spawn] PASSED [100%]
+
+============================== slowest durations ===============================
+8.05s call     tests/test_integration_workers.py::test_i6_benchmark_harness_pool_workers[default]
+7.34s call     tests/test_integration_workers.py::test_i6_benchmark_harness_pool_workers[spawn]
+
+(4 durations < 0.005s hidden.  Use -vv to show these durations.)
+======================= 2 passed, 2 deselected in 15.51s =======================
+exit 0
+end 07:53:48Z
+
+# control: wrapper lines and swapped-method check
+default: exit 0; first line: 'wrapper: start method fork, process cpu count 2'; expected 'fork' found: True; swapped 'spawn' found: False
+spawn: exit 0; first line: 'wrapper: start method spawn, process cpu count 2'; expected 'spawn' found: True; swapped 'fork' found: False
+
+# whole file
+start 07:54:08Z
+$ python -m pytest -q -p no:cacheprovider tests/test_integration_workers.py
+....                                                                     [100%]
+4 passed in 15.82s
+exit 0
+end 07:54:24Z

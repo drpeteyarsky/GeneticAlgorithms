@@ -7,7 +7,8 @@ What it checks
 
     * I-6: ``benchmarks/run_bwr_benchmark.py run`` with BWR-cost, BWR-margin and T1, two seeds,
       population 10 and five generations, on a pool of two workers; once with the platform's default
-      start method and once under ``spawn``. Every BWR row carries ``model_version`` equal to
+      start method and once under ``spawn``. The test asserts that the script ran under the start
+      method it asked for, as for I-7. Every BWR row carries ``model_version`` equal to
       ``ssga.bwr_toy.model().version``; T1 rows carry none; the raw file has top-level
       ``model_versions`` for the two BWR problems only. Then ``run_bwr_benchmark.py analyze`` on the raw
       file exits 0, writes ``model_versions.json``, and ``results.md`` has the line
@@ -136,9 +137,11 @@ def test_i6_benchmark_harness_pool_workers(tmp_path, method):
     want = _identifier()
     raw = tmp_path / "raw.json.gz"
     out = _ok(_run(tmp_path, "run_bwr_benchmark", method, ["run", *RB_ARGS, "--out", str(raw)]))
+    # The wrapper prints the start method in force when the script's main() runs. run_benchmark.py
+    # builds its pool with Pool(), which uses that global method, so this line is the start method the
+    # two workers ran under: spawn, or the platform's default (F-0329, as for I-7 under F-0327 Q-4).
+    assert f"wrapper: start method {_expected_start_method(method)}," in out, out[:500]
     assert "process cpu count 2" in out   # Pool() holds two workers
-    if method == "spawn":
-        assert "start method spawn" in out
     with gzip.open(raw, "rt") as f:
         data = json.load(f)
     rows = data["rows"]
