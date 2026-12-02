@@ -110,7 +110,7 @@ Table: **Table 3.**  Two-mode linear reactivity parameters (hot, 45 percent void
 
 ![](figures/fig-kinf-and-power.png){width=96%}
 
-**Figure 2.**  Two-mode linear reactivity model at 45 percent void (left) and the rodded beginning-of-cycle (BOC) radial power distribution of the reference loading pattern of the base core (Section 11) in the quarter core (right; row and column 0 lie on the symmetry planes).  **PENDING (figure, T-M4.8-7):** the right panel is redrawn for version 2.0.0.
+**Figure 2.**  Two-mode linear reactivity model at 45 percent void (left) and the rodded beginning-of-cycle (BOC) radial power distribution of the reference loading pattern of the base core (Section 11) in the quarter core (right; row and column 0 lie on the symmetry planes), in version 2.0.0.
 
 ## 4.4 Two-Dimensional One-Group Coarse-Mesh Finite-Difference Diffusion
 
@@ -842,11 +842,11 @@ To show the model at work, the developers evaluated the reference loading patter
 
 ![](figures/fig-cycle-history.png){width=92%}
 
-**Figure 3.**  Cycle history of the reference loading pattern of the base core: hot ARO k-eff (left), with the cycle end where it crosses 1.000, and the peak rodded relative power at each state with the peak of the Haling target and the bundle power limit (right).  **PENDING (figure, T-M4.8-7):** redrawn for version 2.0.0.
+**Figure 3.**  Cycle history of the reference loading pattern of the base core: hot ARO k-eff (left), with the cycle end where it crosses 1.000, and the peak rodded relative power at each state with the peak of the Haling target and the bundle power limit (right), in version 2.0.0.
 
 The results show the expected behavior of a core in which every assembly carries gadolinium.  The ARO k-eff rises from 1.062 at BOC as the gadolinium burns out in the fresh fuel, because the burnout more than offsets the depletion of the burned fuel; that rise of 0.0095 is the $R$ in the SDM.  Once the poison is gone, k-eff falls and crosses 1.000 at approximately 18.6 GWd/t.
 
-The Haling rod rule works as intended up to the target exposure.  The Haling target of the reference pattern has a peak relative power of 1.52.  With the earlier hot worth of 0.16, the rodded peak stayed between 1.47 and 1.66 from BOC to 15 GWd/t, well inside the bundle power limit (a relative power of 1.96), and the BOC power was flat across the interior, with a peak of 1.58.  With the hot worth of 0.22 of version 2.0.0, the rods sit less deep, so the BOC power moves out of the rodded center and its peak is 1.64 (Section 13).  The limit is evaluated up to and including the first state at or past the target exposure, which is the state at 17.5 GWd/t.  By then the core has passed the end of the Haling cycle (15.84 GWd/t), the rods are nearly all out, and the power shape has drifted from the target, so the peak rises to 2.47 and the bundle power limit fails.  This is the excess reactivity of the reference pattern at work: a pattern that reaches the target with less excess would end its cycle closer to the Haling shape.  The SDM fails because the once-burned assemblies sit near their gadolinium burnout peak, with high cold k-inf, throughout the interior.  Therefore, the reference pattern is a conventional starting point that a designer or a search must improve, for example by trading the excess cycle length for margin.
+The Haling rod rule works as intended up to the target exposure.  The Haling target of the reference pattern has a peak relative power of 1.52.  The rodded peak stays between about 1.5 and 1.8 from BOC to 15 GWd/t, inside the bundle power limit (a relative power of 1.96; Figure 3).  With the hot worth of 0.22 of version 2.0.0, the rods sit less deep than with the earlier worth of 0.16, so the BOC power moves out of the rodded center and its peak is 1.64 (Figure 2; Section 13).  The limit is evaluated up to and including the first state at or past the target exposure, which is the state at 17.5 GWd/t.  By then the core has passed the end of the Haling cycle (15.84 GWd/t), the rods are nearly all out, and the power shape has drifted from the target, so the peak rises to 2.47 and the bundle power limit fails.  This is the excess reactivity of the reference pattern at work: a pattern that reaches the target with less excess would end its cycle closer to the Haling shape.  The SDM fails because the once-burned assemblies sit near their gadolinium burnout peak, with high cold k-inf, throughout the interior.  Therefore, the reference pattern is a conventional starting point that a designer or a search must improve, for example by trading the excess cycle length for margin.
 
 # 12. Known Limits
 
@@ -1415,7 +1415,7 @@ The bundle power limit of 9.0 MWt is a surrogate for the licensed thermal limits
 
 ## G.4 References
 
-R1 to R34 were first listed in the developers' literature review, and R35 to R50 in its addendum (G.5). Numbers not listed here are not cited in this document.
+R1 to R34 were first listed in the developers' literature review, and R35 to R50 in its addendum (G.5).  Numbers not listed here are not cited in this document.
 
 - **[R1]** M. J. Driscoll, T. J. Downar, E. E. Pilat, *The Linear Reactivity Model for Nuclear Fuel Management*, American Nuclear Society, La Grange Park, IL, 1990. ISBN 0-89448-035-9. https://libcat.library.tamu.edu/Record/in00001207162/Description
 - **[R2]** M. J. Driscoll, *Final report on improved uranium utilization in PWRs*, MIT Energy Laboratory report MIT-EL 82-032 (MITNE-252), 1982. https://dspace.mit.edu/handle/1721.1/89572

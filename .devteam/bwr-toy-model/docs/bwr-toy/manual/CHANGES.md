@@ -29,7 +29,16 @@ This file records the revisions of `bwr-toy-manual.md` in this folder. It is not
 
 The manual does not quote the 1.x history figure (1.008 × 10⁻⁴), so spec item 3 does not apply.
 
-**Still marked:** PENDING (figure, T-M4.8-7) on manual Figures 2 and 3, waiting for the Engineer's redraw on 2.0.0 (F-0357). `docs/fragments/` is not shipped and is not changed.
+**Figures (after the Engineer's redraw on the 2.0.0 tag, `bwr-toy-2.0.0+data.4b40e548443b`):**
+
+| Where | Change |
+|---|---|
+| Figure 2 caption | The PENDING (figure, T-M4.8-7) mark is removed, and the caption says "in version 2.0.0". I checked the new right panel: its BOC peak is 1.64, as section 11 says. |
+| Figure 3 caption | The PENDING mark is removed, and the caption says "in version 2.0.0". I checked the new panels: BOC ARO k-eff 1.062, end of cycle at 728 EFPD, Haling-target peak 1.52, limit 1.96, and a peak of 2.47 at 17.5 GWd/t. |
+| Section 11, rodded-peak sentence | The 0.16-era figures (1.47 to 1.66; BOC peak 1.58) are replaced. The rodded peak now "stays between about 1.5 and 1.8 from BOC to 15 GWd/t, inside the bundle power limit". The BOC peak of 1.64 is tied to Figure 2. I read the range from the plot of Figure 3, not from a printed table. |
+| Manual 12.1, Table 12-1; guide 15.1 | "The project lead accepted" (the Liaison's change, to match the Appendix G ruling) is kept. |
+
+The manual, the guide, `report.md` and the glossary now have no PENDING marks. `docs/fragments/` is not shipped and is not changed.
 
 ## Docs fixes of D-0029 (findings F-0345 and F-0343; glossary "Reproducibility limit")
 

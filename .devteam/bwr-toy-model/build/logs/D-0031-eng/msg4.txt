@@ -1,0 +1,29 @@
+T-M4.8-7: docs for 2.0.0 (manual, user guide, report, glossary, README)
+
+Documentation only; no code, data or test changes.
+
+- docs/bwr-toy/manual/bwr-toy-manual.md: the voiced manual for model
+  version 2.0.0, with the Liaison's two-space pass. The figure-caption
+  PENDING marks are cleared.
+- docs/bwr-toy/manual/figures/fig-kinf-and-power.png (Figure 2) and
+  fig-cycle-history.png (Figure 3): redrawn on tag 2.0.0 (c477d3b) with
+  the committed make_figures.py (toybwr only; model
+  bwr-toy-2.0.0+data.4b40e548443b). Figure 1 came out byte-identical
+  and is unchanged.
+- docs/bwr-toy/manual/build_pdf.py, manual.css: the PDF build (browser
+  choice; tables break between rows with the header repeated).
+- docs/bwr-toy/manual/bwr-toy-manual.pdf: rebuilt from the voiced manual
+  with build_pdf.py (88 pages).
+- docs/bwr-toy/user-guide/bwr-toy-user-guide.md (new).
+- docs/bwr-toy/report.md.
+- docs/glossary.md (new).
+- README.md: the toybwr/ row, the ssga/ row, the manual and user-guide
+  rows, "coarse-mesh finite-difference diffusion" in the report row, and
+  two Quick Start lines (python -m pytest toybwr/tests,
+  python -m toybwr --reference).
+
+git diff --name-only c477d3b HEAD -- toybwr ssga benchmarks tests
+requirements.txt is the same before and after this commit.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01BtDN39xkPC92GoNebFY7Zs
