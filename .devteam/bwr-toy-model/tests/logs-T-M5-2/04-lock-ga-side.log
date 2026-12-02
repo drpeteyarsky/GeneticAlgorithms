@@ -1,0 +1,33 @@
+$ python -m pytest -v -p no:cacheprovider -rs tests/test_bwr_toy_regression.py
+cwd /tmp/claude-0/-home-user/4f352537-14f4-51d6-b396-e27e43b22c3a/scratchpad/d0026te/full
+start 2026-12-02T06:50:07Z
+============================= test session starts ==============================
+platform linux -- Python 3.13.18, pytest-9.1.1, pluggy-1.6.0 -- /usr/local/bin/python
+rootdir: /tmp/claude-0/-home-user/4f352537-14f4-51d6-b396-e27e43b22c3a/scratchpad/d0026te/full
+plugins: anyio-4.15.1, platformdirs-4.14.9
+collecting ... collected 19 items
+
+tests/test_bwr_toy_regression.py::test_data_files_match_baseline PASSED  [  5%]
+tests/test_bwr_toy_regression.py::test_inputs_unchanged PASSED           [ 10%]
+tests/test_bwr_toy_regression.py::test_case_within_lock_tolerance[c240_base] PASSED [ 15%]
+tests/test_bwr_toy_regression.py::test_case_within_lock_tolerance[c240_fresh_given] PASSED [ 21%]
+tests/test_bwr_toy_regression.py::test_case_within_lock_tolerance[c240_mode_sequence] PASSED [ 26%]
+tests/test_bwr_toy_regression.py::test_case_within_lock_tolerance[c240_pc_off] PASSED [ 31%]
+tests/test_bwr_toy_regression.py::test_case_within_lock_tolerance[c240_rank_kinf] PASSED [ 36%]
+tests/test_bwr_toy_regression.py::test_case_within_lock_tolerance[c240_rank_power] PASSED [ 42%]
+tests/test_bwr_toy_regression.py::test_case_within_lock_tolerance[c240_rods_off] PASSED [ 47%]
+tests/test_bwr_toy_regression.py::test_case_within_lock_tolerance[c240_solve_core] PASSED [ 52%]
+tests/test_bwr_toy_regression.py::test_case_within_lock_tolerance[c560_base] PASSED [ 57%]
+tests/test_bwr_toy_regression.py::test_case_within_lock_tolerance[c560_solve_core] PASSED [ 63%]
+tests/test_bwr_toy_regression.py::test_case_within_lock_tolerance[c764_base] PASSED [ 68%]
+tests/test_bwr_toy_regression.py::test_case_within_lock_tolerance[c764_solve_core] PASSED [ 73%]
+tests/test_bwr_toy_regression.py::test_case_within_lock_tolerance[problem_BWR-cost] PASSED [ 78%]
+tests/test_bwr_toy_regression.py::test_case_within_lock_tolerance[problem_BWR-margin] PASSED [ 84%]
+tests/test_bwr_toy_regression.py::test_cli_text[c240] PASSED             [ 89%]
+tests/test_bwr_toy_regression.py::test_cli_text[c560] PASSED             [ 94%]
+tests/test_bwr_toy_regression.py::test_cli_text[c764] PASSED             [100%]
+
+============================== 19 passed in 3.32s ==============================
+exit 0
+end 2026-12-02T06:50:11Z
+wall 3.6 s

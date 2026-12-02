@@ -31,7 +31,8 @@ Assumptions
     Python 3.13 or later (``PYTHON_CPU_COUNT``); on an older Python the harness pool takes every CPU,
     which still exercises the workers. Run from the repository root with ``python -m pytest tests``, with
     no ``BWR_*`` variable set. The I-6 settings are the smallest tried with which both ``run`` and
-    ``analyze`` exit 0 (see ``RB_ARGS``). The four tests take about 17 s together.
+    ``analyze`` exit 0 (see ``RB_ARGS``). The four tests take about 17 s together on an otherwise idle
+    machine with four logical processors, and longer when other work shares the processors.
 """
 import gzip
 import json

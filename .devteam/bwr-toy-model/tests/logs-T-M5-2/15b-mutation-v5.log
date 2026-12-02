@@ -1,0 +1,34 @@
+$ python -m pytest -q -p no:cacheprovider -rs tests/test_bwr_toy_adapter.py::test_lock_cites_no_v5
+cwd /tmp/claude-0/-home-user/4f352537-14f4-51d6-b396-e27e43b22c3a/scratchpad/d0026te/mut
+start 2026-12-02T06:51:27Z
+F                                                                        [100%]
+=================================== FAILURES ===================================
+____________________________ test_lock_cites_no_v5 _____________________________
+
+    def test_lock_cites_no_v5():
+        """F-0266 item 1 (SPEC-COMP-M4.4-STAMP 7.3): neither lock reader cites "SPEC-TECH-001 v5"; both cite
+        7.3, 7.4 and 7.6. F-0296 item 4: the generator ``tests/make_bwr_regression_baseline.py``, which the
+        lock imports and which held the "v5" citations F-0289 item 6 found, is read too, for the "v5"
+        string only."""
+        _lock()
+        for path in (os.path.join(ROOT, "tests", "test_bwr_toy_regression.py"),
+                     os.path.join(ROOT, "toybwr", "tests", "test_regression.py")):
+            with open(path, encoding="utf-8") as f:
+                text = f.read()
+            assert "SPEC-TECH-001 v5" not in text, path
+            assert "7.6" in text, path
+        gen = os.path.join(ROOT, "tests", "make_bwr_regression_baseline.py")
+        with open(gen, encoding="utf-8") as f:
+>           assert "SPEC-TECH-001 v5" not in f.read(), gen
+E           AssertionError: /tmp/claude-0/-home-user/4f352537-14f4-51d6-b396-e27e43b22c3a/scratchpad/d0026te/mut/tests/make_bwr_regression_baseline.py
+E           assert 'SPEC-TECH-001 v5' not in '#!/usr/bin/...ECH-001 v5\n'
+E             
+E             'SPEC-TECH-001 v5' is contained here:
+E               main())
+E               # SPEC-TECH-001 v5
+
+tests/test_bwr_toy_adapter.py:784: AssertionError
+1 failed in 0.28s
+exit 1
+end 2026-12-02T06:51:28Z
+wall 0.6 s

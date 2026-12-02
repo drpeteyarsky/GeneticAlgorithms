@@ -1,0 +1,53 @@
+$ python -m pytest -q -p no:cacheprovider -rs toybwr/tests/test_final_baseline_metadata.py
+cwd /tmp/claude-0/-home-user/4f352537-14f4-51d6-b396-e27e43b22c3a/scratchpad/d0026te/tamper
+start 2026-12-02T06:51:28Z
+..FF.F.                                                                  [100%]
+=================================== FAILURES ===================================
+____________________ test_final_baseline_commit_is_commit_a ____________________
+
+    def test_final_baseline_commit_is_commit_a():
+        """FINAL 3 and 4: the metadata names commit A (``7975a4e``), the commit B was generated from."""
+        _need_final()
+        c = _load(FINAL_JSON)["commit"]
+        assert re.fullmatch(r"[0-9a-f]{40}", c) and c != B0_COMMIT
+>       assert c == COMMIT_A
+E       AssertionError: assert '000000000000...0000000000000' == '7975a4e19402...d18dfcca37a90'
+E         
+E         - 7975a4e194021b4c296273541dad18dfcca37a90
+E         + 0000000000000000000000000000000000000000
+
+toybwr/tests/test_final_baseline_metadata.py:103: AssertionError
+____________________ test_final_baseline_cites_decision_16 _____________________
+
+    def test_final_baseline_cites_decision_16():
+        """FINAL 3: the decision is #16, with #12 (1); #3 (the hot worth step's decision) is not cited."""
+        _need_final()
+        d = _load(FINAL_JSON)["decision"]
+>       assert d.startswith("#16"), d
+E       AssertionError: #3 hot worth
+E       assert False
+E        +  where False = <built-in method startswith of str object at 0x7f07b0d1cfb0>('#16')
+E        +    where <built-in method startswith of str object at 0x7f07b0d1cfb0> = '#3 hot worth'.startswith
+
+toybwr/tests/test_final_baseline_metadata.py:110: AssertionError
+________________ test_final_baseline_only_allowed_fields_differ ________________
+
+    def test_final_baseline_only_allowed_fields_differ():
+        """FINAL 3 (v1.1, F-0305 item 1): against ``_2.0.0-dev.1`` the same fields exist, and only the
+        run's own fields and the environment fields may differ."""
+        _need_final()
+        final, step = _load(FINAL_JSON), _load(STEP_JSON)
+        assert set(final) == set(step)
+        differ = {k for k in final if final[k] != step[k]}
+>       assert differ <= MAY_DIFFER, sorted(differ - MAY_DIFFER)
+E       AssertionError: ['seeds']
+E       assert {'commit', 'd...ion', 'seeds'} <= {'blas', 'com...machine', ...}
+E         
+E         Extra items in the left set:
+E         'seeds'
+
+toybwr/tests/test_final_baseline_metadata.py:129: AssertionError
+3 failed, 4 passed in 0.07s
+exit 1
+end 2026-12-02T06:51:29Z
+wall 0.6 s

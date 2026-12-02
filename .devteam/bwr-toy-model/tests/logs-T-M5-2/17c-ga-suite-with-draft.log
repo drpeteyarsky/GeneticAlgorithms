@@ -1,0 +1,13 @@
+$ python -m pytest -q -p no:cacheprovider -rs tests
+cwd /tmp/claude-0/-home-user/4f352537-14f4-51d6-b396-e27e43b22c3a/scratchpad/d0026te/shim
+start 2026-12-02T06:51:44Z
+........................................................................ [ 32%]
+..............................s......................................... [ 64%]
+........................................................................ [ 96%]
+.........                                                                [100%]
+=========================== short test summary info ============================
+SKIPPED [1] tests/test_bwr_toy_adapter.py:691: at 2.x the tag is the version's own baseline
+224 passed, 1 skipped in 73.63s (0:01:13)
+exit 0
+end 2026-12-02T06:52:58Z
+wall 74.5 s

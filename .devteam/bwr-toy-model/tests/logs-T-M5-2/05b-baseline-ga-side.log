@@ -1,0 +1,12 @@
+$ python -c 
+import os, sys
+sys.path.insert(0, "tests")
+import test_bwr_toy_regression as g
+print("GA-side reader BASELINE:", os.path.relpath(g.BASELINE))
+
+cwd /tmp/claude-0/-home-user/4f352537-14f4-51d6-b396-e27e43b22c3a/scratchpad/d0026te/full
+start 2026-12-02T06:50:11Z
+GA-side reader BASELINE: toybwr/tests/data/bwr_toy_regression_baseline_2.0.0
+exit 0
+end 2026-12-02T06:50:12Z
+wall 0.4 s

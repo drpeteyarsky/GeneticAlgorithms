@@ -1,0 +1,7 @@
+$ python tests/make_bwr_regression_baseline.py --repo /tmp/claude-0/-home-user/4f352537-14f4-51d6-b396-e27e43b22c3a/scratchpad/d0026te/full --out /tmp/claude-0/-home-user/4f352537-14f4-51d6-b396-e27e43b22c3a/scratchpad/d0026te/regen --commit c477d3b769c110826707e58f1c3e891a25f1bb75 --decision #16 (log/decisions.md row 16: the final version as authorised at the M3 gate: v0's solver, hot worth 0.22, no per-loading convergence), with #12 (1): one final version for GA users. Final baseline of 2.0.0 (SPEC-TECH-001 5.6 step 4, 7.6; SPEC-COMP-M4.12-FINAL 3); every array byte-identical to _2.0.0-dev.1; _v0 and _2.0.0-dev.1 kept.
+cwd /tmp/claude-0/-home-user/4f352537-14f4-51d6-b396-e27e43b22c3a/scratchpad/d0026te/full
+start 2026-12-02T06:51:22Z
+wrote /tmp/claude-0/-home-user/4f352537-14f4-51d6-b396-e27e43b22c3a/scratchpad/d0026te/regen/bwr_toy_regression_baseline_2.0.0.npz (218 arrays) and /tmp/claude-0/-home-user/4f352537-14f4-51d6-b396-e27e43b22c3a/scratchpad/d0026te/regen/bwr_toy_regression_baseline_2.0.0.json (14 cases, 3 CLI runs)
+exit 0
+end 2026-12-02T06:51:25Z
+wall 3.4 s

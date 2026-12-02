@@ -1,0 +1,14 @@
+$ bash -c 
+python -c "import toybwr; print(\"toybwr.ToyBWR().version:\", toybwr.ToyBWR().version, \"MODEL_VERSION:\", toybwr.MODEL_VERSION)"
+python -c "import ssga.bwr_toy as b; print(\"ssga.bwr_toy.model().version:\", b.model().version)"
+echo "python -m toybwr --version: $(python -m toybwr --version)"
+echo "python -m ssga.bwr_toy --version: $(python -m ssga.bwr_toy --version)"
+cwd /tmp/claude-0/-home-user/4f352537-14f4-51d6-b396-e27e43b22c3a/scratchpad/d0026te/full
+start 2026-12-02T06:51:21Z
+toybwr.ToyBWR().version: bwr-toy-2.0.0+data.4b40e548443b MODEL_VERSION: 2.0.0
+ssga.bwr_toy.model().version: bwr-toy-2.0.0+data.4b40e548443b
+python -m toybwr --version: bwr-toy-2.0.0+data.4b40e548443b
+python -m ssga.bwr_toy --version: bwr-toy-2.0.0+data.4b40e548443b
+exit 0
+end 2026-12-02T06:51:21Z
+wall 0.6 s

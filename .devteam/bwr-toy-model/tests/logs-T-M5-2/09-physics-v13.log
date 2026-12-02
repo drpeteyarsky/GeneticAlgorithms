@@ -1,0 +1,116 @@
+$ python -m pytest -v -p no:cacheprovider -rs --durations=0 toybwr/tests/test_physics.py
+cwd /tmp/claude-0/-home-user/4f352537-14f4-51d6-b396-e27e43b22c3a/scratchpad/d0026te/full
+start 2026-12-02T06:50:53Z
+============================= test session starts ==============================
+platform linux -- Python 3.13.18, pytest-9.1.1, pluggy-1.6.0 -- /usr/local/bin/python
+toybwr tests: one BLAS thread (thread variables set to 1; libscipy_openblas64_-f48b354e.so:scipy_openblas_set_num_threads64_(1))
+rootdir: /tmp/claude-0/-home-user/4f352537-14f4-51d6-b396-e27e43b22c3a/scratchpad/d0026te/full
+plugins: anyio-4.15.1, platformdirs-4.14.9
+collecting ... collected 56 items
+
+toybwr/tests/test_physics.py::test_kinf_two_mode_closed_form PASSED      [  1%]
+toybwr/tests/test_physics.py::test_albedo_coefficient_limits PASSED      [  3%]
+toybwr/tests/test_physics.py::test_reflective_uniform_core_gives_kinf[quarter] PASSED [  5%]
+toybwr/tests/test_physics.py::test_reflective_uniform_core_gives_kinf[none] PASSED [  7%]
+toybwr/tests/test_physics.py::test_uniform_core_matches_dense_eigenvalue PASSED [  8%]
+toybwr/tests/test_physics.py::test_heterogeneous_core_matches_dense_eigen_solve PASSED [ 10%]
+toybwr/tests/test_physics.py::test_leakage_rises_as_albedo_falls_and_core_shrinks PASSED [ 12%]
+toybwr/tests/test_physics.py::test_quarter_core_equals_mirrored_full_core PASSED [ 14%]
+toybwr/tests/test_physics.py::test_solve_core_normalization_and_batch PASSED [ 16%]
+toybwr/tests/test_physics.py::test_power_iteration_chebyshev_equals_plain PASSED [ 17%]
+toybwr/tests/test_physics.py::test_dominance_estimate_matches_eigenvalues PASSED [ 19%]
+toybwr/tests/test_physics.py::test_adversarial_subset_gives_physical_results[c240-bwr_toy_data.json] PASSED [ 21%]
+toybwr/tests/test_physics.py::test_adversarial_subset_gives_physical_results[c560-bwr_toy_data_560.json] PASSED [ 23%]
+toybwr/tests/test_physics.py::test_adversarial_subset_gives_physical_results[c764-bwr_toy_data_764.json] PASSED [ 25%]
+toybwr/tests/test_physics.py::test_v01_infinite_medium[quarter-hot] PASSED [ 26%]
+toybwr/tests/test_physics.py::test_v01_infinite_medium[quarter-cold] PASSED [ 28%]
+toybwr/tests/test_physics.py::test_v01_infinite_medium[none-hot] PASSED  [ 30%]
+toybwr/tests/test_physics.py::test_v01_infinite_medium[none-cold] PASSED [ 32%]
+toybwr/tests/test_physics.py::test_v02_fd_reference_scheme_rebuilt_reproduces_calc001 PASSED [ 33%]
+toybwr/tests/test_physics.py::test_v02_code_equals_fd_reference_at_one_node_per_assembly[BM-02-hot-8] PASSED [ 35%]
+toybwr/tests/test_physics.py::test_v02_code_equals_fd_reference_at_one_node_per_assembly[BM-03-cold-8] PASSED [ 37%]
+toybwr/tests/test_physics.py::test_v02_code_equals_fd_reference_at_one_node_per_assembly[BM-04 hot-hot-16] PASSED [ 39%]
+toybwr/tests/test_physics.py::test_v02_code_equals_fd_reference_at_one_node_per_assembly[BM-04 cold-cold-16] PASSED [ 41%]
+toybwr/tests/test_physics.py::test_v03_analytic_values_reproduce_calc001 PASSED [ 42%]
+toybwr/tests/test_physics.py::test_v03_albedo_over_its_full_range[hot] PASSED [ 44%]
+toybwr/tests/test_physics.py::test_v03_albedo_over_its_full_range[cold] PASSED [ 46%]
+toybwr/tests/test_physics.py::test_v04_mesh_refinement_uniform_core PASSED [ 48%]
+toybwr/tests/test_physics.py::test_v05_heterogeneous_core_two_zones PASSED [ 50%]
+toybwr/tests/test_physics.py::test_v06_power_shape_and_normalisation[hot] PASSED [ 51%]
+toybwr/tests/test_physics.py::test_v06_power_shape_and_normalisation[cold] PASSED [ 53%]
+toybwr/tests/test_physics.py::test_v07_quarter_core_equals_unfolded_full_core[c240] PASSED [ 55%]
+toybwr/tests/test_physics.py::test_v07_quarter_core_equals_unfolded_full_core[c560] PASSED [ 57%]
+toybwr/tests/test_physics.py::test_v07_quarter_core_equals_unfolded_full_core[c764] PASSED [ 58%]
+toybwr/tests/test_physics.py::test_v08_diagonal_symmetric_map_gives_symmetric_flux[c240] PASSED [ 60%]
+toybwr/tests/test_physics.py::test_v08_diagonal_symmetric_map_gives_symmetric_flux[c560] PASSED [ 62%]
+toybwr/tests/test_physics.py::test_v08_diagonal_symmetric_map_gives_symmetric_flux[c764] PASSED [ 64%]
+toybwr/tests/test_physics.py::test_v09_operator_assembly PASSED          [ 66%]
+toybwr/tests/test_physics.py::test_v11_plain_power_iteration_rate[hot] PASSED [ 67%]
+toybwr/tests/test_physics.py::test_v11_plain_power_iteration_rate[cold] PASSED [ 69%]
+toybwr/tests/test_physics.py::test_v13_fast_set_record[c240-bwr_toy_data.json-240] PASSED [ 71%]
+toybwr/tests/test_physics.py::test_v13_fast_set_record[c560-bwr_toy_data_560.json-560] PASSED [ 73%]
+toybwr/tests/test_physics.py::test_v13_fast_set_record[c764-bwr_toy_data_764.json-764] PASSED [ 75%]
+toybwr/tests/test_physics.py::test_v13_map_record_rule PASSED            [ 76%]
+toybwr/tests/test_physics.py::test_v13a_fast_subset_of_adversarial_set[c240-bwr_toy_data.json-240] PASSED [ 78%]
+toybwr/tests/test_physics.py::test_v13a_fast_subset_of_adversarial_set[c560-bwr_toy_data_560.json-560] PASSED [ 80%]
+toybwr/tests/test_physics.py::test_v13a_fast_subset_of_adversarial_set[c764-bwr_toy_data_764.json-764] PASSED [ 82%]
+toybwr/tests/test_physics.py::test_seam_identity[c240-bwr_toy_data.json-240] PASSED [ 83%]
+toybwr/tests/test_physics.py::test_seam_identity[c560-bwr_toy_data_560.json-560] PASSED [ 85%]
+toybwr/tests/test_physics.py::test_seam_identity[c764-bwr_toy_data_764.json-764] PASSED [ 87%]
+toybwr/tests/test_physics.py::test_seam_carries_every_call_site PASSED   [ 89%]
+toybwr/tests/test_physics.py::test_v13b_seam_fast_subset[c240-bwr_toy_data.json-240] PASSED [ 91%]
+toybwr/tests/test_physics.py::test_v13b_seam_fast_subset[c560-bwr_toy_data_560.json-560] PASSED [ 92%]
+toybwr/tests/test_physics.py::test_v13b_seam_fast_subset[c764-bwr_toy_data_764.json-764] PASSED [ 94%]
+toybwr/tests/test_physics.py::test_v14a_solve_core_batch_equals_single[c240-bwr_toy_data.json-240] PASSED [ 96%]
+toybwr/tests/test_physics.py::test_v14a_solve_core_batch_equals_single[c560-bwr_toy_data_560.json-560] PASSED [ 98%]
+toybwr/tests/test_physics.py::test_v14a_solve_core_batch_equals_single[c764-bwr_toy_data_764.json-764] PASSED [100%]
+
+============================== slowest durations ===============================
+8.51s call     toybwr/tests/test_physics.py::test_v13a_fast_subset_of_adversarial_set[c764-bwr_toy_data_764.json-764]
+6.14s call     toybwr/tests/test_physics.py::test_v13b_seam_fast_subset[c764-bwr_toy_data_764.json-764]
+1.90s call     toybwr/tests/test_physics.py::test_v13b_seam_fast_subset[c560-bwr_toy_data_560.json-560]
+1.69s call     toybwr/tests/test_physics.py::test_v13a_fast_subset_of_adversarial_set[c560-bwr_toy_data_560.json-560]
+1.39s call     toybwr/tests/test_physics.py::test_v03_albedo_over_its_full_range[cold]
+1.16s call     toybwr/tests/test_physics.py::test_v03_albedo_over_its_full_range[hot]
+0.99s call     toybwr/tests/test_physics.py::test_v07_quarter_core_equals_unfolded_full_core[c764]
+0.68s call     toybwr/tests/test_physics.py::test_v13b_seam_fast_subset[c240-bwr_toy_data.json-240]
+0.52s call     toybwr/tests/test_physics.py::test_v07_quarter_core_equals_unfolded_full_core[c560]
+0.46s call     toybwr/tests/test_physics.py::test_adversarial_subset_gives_physical_results[c764-bwr_toy_data_764.json]
+0.44s call     toybwr/tests/test_physics.py::test_v13a_fast_subset_of_adversarial_set[c240-bwr_toy_data.json-240]
+0.31s call     toybwr/tests/test_physics.py::test_v04_mesh_refinement_uniform_core
+0.29s call     toybwr/tests/test_physics.py::test_seam_identity[c764-bwr_toy_data_764.json-764]
+0.29s call     toybwr/tests/test_physics.py::test_v05_heterogeneous_core_two_zones
+0.28s call     toybwr/tests/test_physics.py::test_v14a_solve_core_batch_equals_single[c764-bwr_toy_data_764.json-764]
+0.22s call     toybwr/tests/test_physics.py::test_adversarial_subset_gives_physical_results[c560-bwr_toy_data_560.json]
+0.21s call     toybwr/tests/test_physics.py::test_seam_identity[c560-bwr_toy_data_560.json-560]
+0.16s call     toybwr/tests/test_physics.py::test_v09_operator_assembly
+0.14s call     toybwr/tests/test_physics.py::test_v14a_solve_core_batch_equals_single[c560-bwr_toy_data_560.json-560]
+0.10s call     toybwr/tests/test_physics.py::test_seam_carries_every_call_site
+0.08s call     toybwr/tests/test_physics.py::test_v11_plain_power_iteration_rate[hot]
+0.06s setup    toybwr/tests/test_physics.py::test_v01_infinite_medium[quarter-hot]
+0.06s call     toybwr/tests/test_physics.py::test_seam_identity[c240-bwr_toy_data.json-240]
+0.05s call     toybwr/tests/test_physics.py::test_adversarial_subset_gives_physical_results[c240-bwr_toy_data.json]
+0.05s call     toybwr/tests/test_physics.py::test_v11_plain_power_iteration_rate[cold]
+0.05s call     toybwr/tests/test_physics.py::test_v08_diagonal_symmetric_map_gives_symmetric_flux[c764]
+0.05s call     toybwr/tests/test_physics.py::test_v07_quarter_core_equals_unfolded_full_core[c240]
+0.04s call     toybwr/tests/test_physics.py::test_v14a_solve_core_batch_equals_single[c240-bwr_toy_data.json-240]
+0.03s call     toybwr/tests/test_physics.py::test_v02_code_equals_fd_reference_at_one_node_per_assembly[BM-04 cold-cold-16]
+0.03s call     toybwr/tests/test_physics.py::test_heterogeneous_core_matches_dense_eigen_solve
+0.02s call     toybwr/tests/test_physics.py::test_quarter_core_equals_mirrored_full_core
+0.02s call     toybwr/tests/test_physics.py::test_v02_code_equals_fd_reference_at_one_node_per_assembly[BM-04 hot-hot-16]
+0.02s call     toybwr/tests/test_physics.py::test_solve_core_normalization_and_batch
+0.02s call     toybwr/tests/test_physics.py::test_v08_diagonal_symmetric_map_gives_symmetric_flux[c560]
+0.01s call     toybwr/tests/test_physics.py::test_v01_infinite_medium[quarter-hot]
+0.01s call     toybwr/tests/test_physics.py::test_v01_infinite_medium[none-hot]
+0.01s call     toybwr/tests/test_physics.py::test_v01_infinite_medium[none-cold]
+0.01s call     toybwr/tests/test_physics.py::test_leakage_rises_as_albedo_falls_and_core_shrinks
+0.01s call     toybwr/tests/test_physics.py::test_power_iteration_chebyshev_equals_plain
+0.01s call     toybwr/tests/test_physics.py::test_v08_diagonal_symmetric_map_gives_symmetric_flux[c240]
+0.01s call     toybwr/tests/test_physics.py::test_v01_infinite_medium[quarter-cold]
+0.01s call     toybwr/tests/test_physics.py::test_dominance_estimate_matches_eigenvalues
+
+(126 durations < 0.005s hidden.  Use -vv to show these durations.)
+============================= 56 passed in 26.75s ==============================
+exit 0
+end 2026-12-02T06:51:21Z
+wall 27.2 s
