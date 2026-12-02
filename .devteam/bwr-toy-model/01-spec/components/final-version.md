@@ -3,14 +3,26 @@ id: SPEC-COMP-M4.12-FINAL
 type: component
 author_role: architect
 milestone: M4.12
-version: 1
+version: 1.1
 status: in-review
 owner: team
-inputs: ["D-0022 (T-M4.12-2)", "SPEC-TECH-001 (v7.6: 5.5, 5.6, 7.6, 7.7, 9.2, 12)", "SPEC-COMP-M4.5-HOTWORTH (v1)", "SPEC-COMP-M4.4-STAMP (v1.1)", "findings/F-0255", "log/decisions.md (rows 3, 12, 14, 16)"]
+inputs: ["D-0023 (F-0304 ruling applied to M4.12, F-0305 item 1, decision #17 option (0) provisional)", "findings/F-0304 (with the Team Lead's D-0023 ruling)", "findings/F-0305", "findings/F-0299 (item 3)", "SPEC-TECH-001 (v7.8: 6.6.1, 7.3, 7.4, 7.6)", "SPEC-COMP-M4.5-HOTWORTH (v1.1)", "D-0022 (T-M4.12-2)", "SPEC-TECH-001 (v7.6: 5.5, 5.6, 7.6, 7.7, 9.2, 12)", "SPEC-COMP-M4.5-HOTWORTH (v1)", "SPEC-COMP-M4.4-STAMP (v1.1)", "findings/F-0255", "log/decisions.md (rows 3, 12, 14, 16)"]
 visible_to: [team-lead, architect, engineer, test-engineer, qa-reviewer, writer, release-manager, liaison]
 ---
 
 # Component note: the final version 2.0.0 (T-M4.12-2)
+
+## 0. Change note
+
+**v1.1 (dispatch D-0023, 2026-12-02).** I wrote in F-0305 item 1 and applied the Team Lead's F-0304 exception rule to M4.12. No change, number or design of 2.0.0 changes.
+
+| Section | Change | Basis |
+|---|---|---|
+| 3 | Every metadata field that may differ is named (`identifier`, `model_version`, `date_utc`, `commit`, `decision`, and the other fields the generator writes per run). Every array must be byte-identical | F-0305 item 1 |
+| 4 | The Team Lead accepted the two-commit design | D-0023 |
+| 6, 6.1 (new) | The same exception as SPEC-COMP-M4.5-HOTWORTH v1.1 7.1, for M4.12 | F-0304; D-0023 |
+| 7 | Items 1 and 3 follow 6.1; item 3 points V-13 to SPEC-TECH-001 v7.8 6.6.1 (provisional on decision #17) | F-0304; D-0023 |
+
 
 ## 1. What this note is
 
@@ -33,9 +45,17 @@ No data file changes, so `RELEASED_DATA_SHA256` stays as `2.0.0-dev.1` set it, a
 
 ## 3. The final baseline
 
-- **Numbers.** Every array in `_2.0.0.npz` equals the same array in `_2.0.0-dev.1.npz` bit for bit (`np.array_equal`, same keys, shapes and dtypes) (7.6).
-- **Metadata.** Only these fields differ from `_2.0.0-dev.1.json`: the identifier (`bwr-toy-2.0.0+data.…`), the commit (commit A of section 4) and the decision, **#16** (the final version authorised at the M3 gate, with decision #12 (1): one final version for GA users). The data hashes are the same as in `_2.0.0-dev.1.json`.
-- **The check.** Before the lock switch, a short script (or a cell of CALC-014) compares the two pairs as above and prints the result. If any array differs, or any metadata field other than those three differs, the Engineer stops and reports it to the Team Lead. The final baseline is not committed until the check passes.
+- **Numbers (v1.1).** Every array in `_2.0.0.npz` is byte-identical to the same array in `_2.0.0-dev.1.npz`: the same set of keys, and for each key the same shape, the same dtype and the same bytes (`a.tobytes() == b.tobytes()`) (7.6). Byte identity also treats a NaN in the same place as equal, which `np.array_equal` does not.
+- **Metadata (v1.1, F-0305 item 1).** These fields of `_2.0.0.json` may differ from `_2.0.0-dev.1.json`, and only these:
+  - `identifier`: `bwr-toy-2.0.0+data.…` against `bwr-toy-2.0.0-dev.1+data.…`; the `+data.<hash>` part is the same;
+  - `model_version`: `2.0.0` against `2.0.0-dev.1`;
+  - `date_utc`: the time of the run;
+  - `commit`: commit A of section 4;
+  - `decision`: **#16** (the final version authorised at the M3 gate, with decision #12 (1): one final version for GA users), with its note if the format has one;
+  - any other field that the generator fills from the run rather than from the model, the data or the case list: the environment fields of SPEC-TECH-001 7.3 (the Python, numpy and scipy versions and the platform). These should match when both baselines are made on the same machine; the check prints them if they do not, but does not stop on them, because the arrays decide.
+
+  Every other field must be equal: in particular the data hashes, the seeds, the case list and the CLI text. If the generator uses other names for these fields, the check uses the generator's names and prints the list of fields it allowed to differ.
+- **The check.** Before the lock switch, a short script (or a cell of CALC-014) compares the two pairs as above and prints the result: every array's verdict and every metadata field that differs. If any array differs, or any field outside the list above differs, the Engineer stops and reports it to the Team Lead. The final baseline is not committed until the check passes.
 - **All three baselines stay** in the repository: `_v0`, `_2.0.0-dev.1` and `_2.0.0` (7.6).
 
 ## 4. The lock switch, and the commits
@@ -48,6 +68,8 @@ Two commits on `toybwr-hardening`, as for the hot worth step (SPEC-COMP-M4.5-HOT
 2. **Commit B:** change 2, generated from a clean checkout of A, after the check of section 3 passes. The lock passes 19 of 19 through both readers against `_2.0.0`. `2.0.0` is tagged on B. This is the lock switch.
 
 CALC-014 (change 3) lands in B or later and runs on the B tag.
+
+**The Team Lead accepted this design (D-0023):** commit A fails the lock on purpose, and commit B is tagged.
 
 ## 5. CALC-014 contents
 
@@ -72,16 +94,25 @@ Engineer, checked by the Test Engineer (7.7).
 
 ## 6. What does not change
 
-- Every data file, `RELEASED_DATA_SHA256`, every code path, test, message, generator and reader.
+- Every data file, `RELEASED_DATA_SHA256`, every code path, test, message, generator and reader, except as 6.1 allows.
 - `_v0` and `_2.0.0-dev.1` stay in the repository, unchanged.
+
+### 6.1 The exception rule applied to M4.12 (v1.1; F-0304, D-0023)
+
+The Team Lead's exception for the hot worth step (SPEC-COMP-M4.5-HOTWORTH v1.1 7.1) applies to M4.12 in the same way, for the same three changes and nothing else:
+- **(a) the reader tolerances:** `n_solve_unconverged` and `search_converged` exact (SPEC-TECH-001 v7.8 7.4);
+- **(b) the CLI tests against the running version's baseline** (7.6), which at 2.0.0 is `_2.0.0`;
+- **(c) the fast V-13 set picked on the version under test,** which at 2.0.0 also holds the eight 764 maps of SPEC-TECH-001 6.6.1, with their bounds (provisional on decision #17, option (0)).
+
+These three land at M4.5. If they choose by `MODEL_VERSION` and by MAJOR version, as the spec rules say, 2.0.0 needs no test change. If a test keys a rule to the string `2.0.0-dev.1` rather than to MAJOR 2, the Test Engineer may change that key to cover 2.0.0, under this exception, in a commit of its own between A and B. Nothing else in a test, reader or generator changes.
 
 ## 7. What the build must show (done when)
 
 The assignment points to the done-when of PLAN-TASKS-001 v6.2. I was not given the task plan, so I state what the spec and this note require. If v6.2 says more, v6.2 wins.
 
-1. `git diff` from the `2.0.0-dev.1` tag to B lists only the files of section 2.
+1. `git diff` from the `2.0.0-dev.1` tag to B lists only the files of section 2, and any test file changed under 6.1 (v1.1).
 2. The check of section 3 passes and its output is recorded.
-3. At B, `python -m pytest tests` and `python -m pytest toybwr/tests` pass, and the lock passes 19 of 19 through both readers against `_2.0.0` (5.6, "Risks to check at each step").
+3. At B, `python -m pytest tests` and `python -m pytest toybwr/tests` pass, and the lock passes 19 of 19 through both readers against `_2.0.0` (5.6, "Risks to check at each step"). V-13 is judged as SPEC-TECH-001 v7.8 6.4 V-13 and 6.6.1 say for 2.x: **provisional on decision #17, option (0)** (v1.1).
 4. The identifier table of 5.2 gives `bwr-toy-2.0.0+data.<h1>` through both names and both `--version` commands.
 5. CALC-014 holds section 5 and has been run end to end.
 
@@ -92,6 +123,7 @@ That changing the version string alone changes no number. The version string fee
 ## 9. For the Writer and the Liaison
 
 - The manual quotes the numbers of 2.0.0 (12, "Versions") and the CALC-012 numbers of section 5 item 9.
+- **Provisional on decision #17, option (0) (v1.1).** The manual documents the eight 764 maps of SPEC-TECH-001 6.6.1 for 2.0.0 (SPEC-TECH-001 12).
 - Release notes of 2.0.0: results scored before 2.0.0 carry no stamp, or a 1.x or `-dev` stamp; rerun once on 2.0.0 (decision #12 (1); SPEC-COMP-M4.4-STAMP 11).
 - The Liaison tells the GA developers and the CPGA thread the final identifier and what changes, once, before the pull request (5.6), from CALC-014 sections 1 to 7 and 10.
 

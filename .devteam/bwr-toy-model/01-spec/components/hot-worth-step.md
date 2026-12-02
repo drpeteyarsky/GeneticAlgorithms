@@ -3,14 +3,28 @@ id: SPEC-COMP-M4.5-HOTWORTH
 type: component
 author_role: architect
 milestone: M4.5
-version: 1
+version: 1.1
 status: in-review
 owner: team
-inputs: ["D-0022 (T-M4.5-2)", "SPEC-TECH-001 (v7.6: 5.5, 5.6, 7.6, 7.7, 9.2, 12)", "SPEC-COMP-M4.4-STAMP (v1.1)", "SPEC-COMP-M4.2-VERIF (v1.1)", "findings/F-0255 (with the Team Lead's D-0016 ruling)", "log/decisions.md (rows 3, 14, 16)"]
+inputs: ["D-0023 (F-0304 ruling, F-0305, decision #17 option (0) provisional)", "findings/F-0299", "findings/F-0300", "findings/F-0304 (with the Team Lead's D-0023 ruling)", "findings/F-0305", "SPEC-TECH-001 (v7.8: 6.4 V-13, 6.6.1, 7.4, 7.6, 12.1.1)", "CALC-006 (v4.2)", "D-0022 (T-M4.5-2)", "SPEC-TECH-001 (v7.6: 5.5, 5.6, 7.6, 7.7, 9.2, 12)", "SPEC-COMP-M4.4-STAMP (v1.1)", "SPEC-COMP-M4.2-VERIF (v1.1)", "findings/F-0255 (with the Team Lead's D-0016 ruling)", "log/decisions.md (rows 3, 14, 16)"]
 visible_to: [team-lead, architect, engineer, test-engineer, qa-reviewer, writer, release-manager]
 ---
 
 # Component note: the hot worth step, `2.0.0-dev.1` (T-M4.5-2)
+
+## 0. Change note
+
+**v1.1 (dispatch D-0023, 2026-12-02).** I wrote in the Team Lead's D-0023 rulings on F-0304 and F-0305, and pointed the V-13 part of the done-when to decision #17 option (0), provisionally. No data change, number or design of the step changes.
+
+| Section | Change | Basis |
+|---|---|---|
+| 2, change 6 | The notebook takes its built name, `build/calcs/CALC-009-before-after-hot-worth.ipynb`, as in SPEC-TECH-001 6.10 | F-0305 item 2 |
+| 4 | The Team Lead accepted the two-commit design. Where the test changes of 7.1 land, and which commit is tagged | D-0023 |
+| 7, 7.1 (new) | The exception to sections 7 and 8 for exactly three changes: the reader tolerances, the CLI tests against the running version's baseline, and the fast V-13 set picked on the version under test | F-0304, the Team Lead's ruling |
+| 8 | Items 2 and 4 follow 7.1; item 4 points V-13 to SPEC-TECH-001 v7.8 6.6.1 (provisional on decision #17) | F-0304; F-0299 item 1; F-0300 |
+| 9 | What the build found about the riskiest assumption | F-0299, F-0300, F-0304 |
+| 10 | The manual documents the eight 764 maps (provisional) | SPEC-TECH-001 v7.8 12 |
+
 
 ## 1. What this note is
 
@@ -33,7 +47,7 @@ The step comes from decision #3 ("update the hot worth to be consistent with lit
 | 3 | `toybwr/version.py`, `RELEASED_DATA_SHA256` | the dict is **replaced** by the data hashes of the three new files (SPEC-COMP-M4.4-STAMP 3.1). The Engineer computes each value with `toybwr.data_sha256` from the file in `toybwr/data/` |
 | 4 | `toybwr/version.py`, `MODEL_VERSION` | `"1.0.0"` → `"2.0.0-dev.1"`. `__version__` follows, because it is the same object |
 | 5 | `toybwr/tests/data/bwr_toy_regression_baseline_2.0.0-dev.1.npz` and `.json` (new) | the step baseline, generated from this step by the unchanged generator `tests/make_bwr_regression_baseline.py` (section 3) |
-| 6 | `build/calcs/CALC-009-hot-worth-step.ipynb` (new) | the before/after report (section 5) |
+| 6 | `build/calcs/CALC-009-before-after-hot-worth.ipynb` (new) | the before/after report (section 5). *(v1.1, F-0305 item 2: v1 named it `CALC-009-hot-worth-step.ipynb`; the built name and SPEC-TECH-001 6.10 win.)* |
 
 **B0 is kept.** `bwr_toy_regression_baseline_v0.npz` and `.json` stay in the repository, unchanged (7.6, "All baseline files stay").
 
@@ -57,6 +71,10 @@ The metadata records the commit the baseline came from, so the baseline cannot b
 CALC-009 (change 6) can land in B or later. It compares the 1.0.0 tag with the B tag.
 
 SPEC-COMP-M4.4-STAMP 8 asks for the lock to pass at each commit. Commit A is the one exception, for the reason above.
+
+**The Team Lead accepted this design (D-0023):** commit A fails the lock on purpose, and commit B is tagged.
+
+**The test changes of 7.1 (v1.1).** They are the Test Engineer's, in commits of their own. They change no data file, no version string and nothing the generator reads, so the baseline generated from a clean checkout of A stays valid whatever their order. The tag `2.0.0-dev.1` goes on commit B, which must hold the step baseline and every change of 7.1. If some of those changes land after the baseline commit, B is the last of them, and section 8 is judged there.
 
 ## 5. CALC-009 contents
 
@@ -94,17 +112,31 @@ CALC-004 (final) cites this section beside window WT-h.
 
 - Every other data key, `limits.rod_worth_dk_inf` included (stays 0.16; 5.6 step 2) and the cold worth (stays 0.16; 12, AC-14 item 1).
 - The `about` key of each data file. If it states the hot worth value, the Engineer reports that to the Team Lead rather than editing it in this step.
-- Any code, test, message, generator or reader. The solve method stays v0's (`cheb-v0`, decision #16).
+- Any code, test, message, generator or reader, except the three changes of 7.1. The solve method stays v0's (`cheb-v0`, decision #16).
 - The stored adversarial set (SPEC-COMP-M4.2-VERIF 6.3).
+
+### 7.1 The exception: three test and reader changes (v1.1; F-0304, the Team Lead's ruling in D-0023)
+
+The step was meant to land with no test or reader change. At B it cannot (F-0304, from F-0299 item 2). The Team Lead granted an exception to sections 7 and 8 for exactly these three changes. None of them changes a number, a data file or the code of `toybwr`.
+
+| | Change | Where | Spec rule |
+|---|---|---|---|
+| (a) | **Reader tolerances.** `n_solve_unconverged` and `search_converged` get an exact tolerance (0), like `cost` and `n_fresh`. Before, the GA-side reader raised `KeyError` on them for every baseline made from 1.0.0 or later | `tests/test_bwr_toy_regression.py` (`TOLERANCES`) | SPEC-TECH-001 v7.8 7.4 |
+| (b) | **CLI tests against the running version's baseline.** The CLI text tests read the baseline chosen by `MODEL_VERSION`, as the lock does. B0's text stays pinned by name only in tests that check B0 itself | `toybwr/tests/test_cli.py` (`test_random_table_equals_b0`, `test_module_entry_point`); `tests/test_bwr_toy_adapter.py` (`test_cli_equivalence`) | SPEC-TECH-001 v7.8 7.6 |
+| (c) | **Fast V-13 set picked on the version under test.** The first loading of each search, plus the top-DR loading of each solve type where it differs (SPEC-COMP-M4.2-VERIF 5), with the DRs of the version under test. On 2.x it also holds the eight 764 maps of SPEC-TECH-001 6.6.1. Their bounds follow decision #17, provisionally option (0) | `toybwr/tests/test_physics.py` | SPEC-TECH-001 v7.8 6.6.1 |
+
+The test files are named as F-0299 and F-0304 name them. The Test Engineer makes the changes; QA reviews the three; the Test Engineer confirms F-0304 as finder.
+
+Nothing else in a test, reader or generator changes under this exception. In particular, no tolerance other than (a) changes, and no V-13 bound changes except as decision #17 sets it. Within my inputs, none of the three changes touches a test that existed before the hardening (TB and TR pass 33 of 33 at B, F-0299). I did not read SPEC-BEH-001, so the Team Lead confirms this against B-2.3.
 
 ## 8. What the build must show (done when)
 
 The assignment points to the done-when of PLAN-TASKS-001 v6.2. I was not given the task plan, so I state what the spec and this note require. If v6.2 says more, v6.2 wins.
 
 1. CALC-005 reproduces 0.22 (5.6 step 2 gate; F-0040).
-2. The changes of section 2 are all there, and nothing else changed (`git diff` 1.0.0..B lists only the files of section 2).
+2. The changes of section 2 are all there, and nothing else changed: `git diff` 1.0.0..B lists only the files of section 2 and the test files of 7.1 (v1.1).
 3. `tests/test_bwr_toy_data_copies.py` passes: the six files are byte-identical in pairs and hash to the new `RELEASED_DATA_SHA256` (9.2).
-4. At B, `python -m pytest tests` and `python -m pytest toybwr/tests` pass unchanged (5.6, "Risks to check at each step"); the lock passes 19 of 19 through both readers against `_2.0.0-dev.1`; `_v0` is still in the repository.
+4. At B, `python -m pytest tests` and `python -m pytest toybwr/tests` pass with no change other than those of 7.1 (5.6, "Risks to check at each step"; v1.1). V-13 is judged as SPEC-TECH-001 v7.8 6.4 V-13 and 6.6.1 say for 2.x: **provisional on decision #17, option (0)**. The lock passes 19 of 19 through both readers against `_2.0.0-dev.1`; `_v0` is still in the repository.
 5. On the B0 cases, `n_solve_unconverged` is all 0 and `search_converged` all True at `2.0.0-dev.1`; the Test Engineer reports the counts.
 6. CALC-009 holds sections 5 and 6 and has been run end to end.
 
@@ -112,13 +144,17 @@ The assignment points to the done-when of PLAN-TASKS-001 v6.2. I was not given t
 
 That the hot worth step changes the numbers and nothing else: no code or test pins a value that depends on 0.16 hot worth, and every rod search still converges at 0.22. The test is items 4 and 5 of section 8. CALC-009 item 3 shows the size of the change, and section 6 shows whether the solve work changes.
 
+**What the build found (v1.1).** The assumption held for the code and for convergence: every rod search converges and no solve reaches its cap (F-0300). It did not hold for the tests in three ways, which 7.1 covers (F-0304). It also did not hold for V-13: v0's method misses 1e-4 on eight 764 maps at 0.22. That is the customer's question, decision #17 (F-0299 item 1, F-0300; SPEC-TECH-001 6.6.1).
+
 ## 10. For the Writer
 
 - The manual's numbers are those of the final version 2.0.0, which carries this step's numbers (12, "Versions"). It does not describe `2.0.0-dev.1`.
 - AC-14 item 1 (12): the hot worth is 0.22; the cold worth stays 0.16.
+- **Provisional on decision #17, option (0) (v1.1).** For 2.0.0 the manual documents the eight 764 maps whose flux error is above 1e-4 after the hot worth step, as SPEC-TECH-001 v7.8 12 says. The final wording comes with the Team Lead's dispatch after Pete answers.
 
 ## 11. Proposed glossary entries
 
 - **Hot worth:** the drop in nodal k-inf that a fully inserted control blade gives in the hot state (`control.rod_worth_hot_dk_inf`; 0.22 from 2.0.0).
 - **Step baseline:** the regression baseline generated from one number-moving step, named by its model version.
 - **Call site:** one place in an evaluation that calls the solver seam.
+- **Fast V-13 set:** the few adversarial loadings that the test suite solves for V-13, picked as the hardest maps of the version under test.
