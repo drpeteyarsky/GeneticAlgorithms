@@ -3,20 +3,25 @@ id: TEST-RESULTS-2.0.0
 type: test-results
 author_role: test-engineer
 milestone: M5
-version: 1
+version: 2
 status: in-review
 owner: team
-inputs: ["D-0026 (T-M5-2; F-0327 item Q-2)", "SPEC-TECH-001 v7.11 (section 10; 6.4 V-13, 6.6.1, 7.3, 7.6, 9.8, 11.2)", TEST-PLAN-D-0022, TEST-PLAN-D-0023, TEST-PLAN-D-0024, TEST-PLAN-D-0025, "TEST-RESULTS-D-0022 to D-0025", "TEST-RESULTS-WT-g (v2)", "reviews/QA-REVIEW-M4.9", "build/calcs/ (CALC-004 v3, CALC-006 v4.5, CALC-009 v1.2, CALC-012 v4, CALC-014 v1.1)", F-0327, "team branch toybwr-hardening at c477d3b, read through git archive exports only"]
+inputs: ["D-0031 v1.1 (B2a and B3: the head `cdbb624`; decision #17 final)", "SPEC-TECH-001 v7.15 (6.6.1)", "log/decisions.md row 17", "D-0026 (T-M5-2; F-0327 item Q-2)", "SPEC-TECH-001 v7.11 (section 10; 6.4 V-13, 6.6.1, 7.3, 7.6, 9.8, 11.2)", TEST-PLAN-D-0022, TEST-PLAN-D-0023, TEST-PLAN-D-0024, TEST-PLAN-D-0025, "TEST-RESULTS-D-0022 to D-0025", "TEST-RESULTS-WT-g (v2)", "reviews/QA-REVIEW-M4.9", "build/calcs/ (CALC-004 v3, CALC-006 v4.5, CALC-009 v1.2, CALC-012 v4, CALC-014 v1.1)", F-0327, "team branch toybwr-hardening at c477d3b, read through git archive exports only"]
 visible_to: [team-lead, liaison, architect, engineer, test-engineer, qa-reviewer, release-manager]
 ---
 
-# Test results for 2.0.0 (T-M5-2), on the build `c477d3b`
+# Test results for 2.0.0 (T-M5-2), on the build `c477d3b` and the head `cdbb624`
+
+**Change note.**
+- **v2 (D-0031 B3).** I added "Results on the head `cdbb624`" (section K). Decision #17 is final (option (0), `log/decisions.md` row 17; SPEC-TECH-001 v7.15 6.6.1), so the eight 764 rows of C-3 now read "bound final" instead of "bound provisional". Their values do not change, and CALC-006 v4.7 at `cdbb624` gives them again. Condition 1 is closed. The record for `c477d3b` is otherwise unchanged.
+- **v1 (D-0026).** First version.
 
 ## Verdict
 
 **Every test-plan item passes on `c477d3b`, or carries over to it with a recorded reason.** No test failed. I raised no finding.
 
-- The eight 764 V-13 rows (sets 330 to 335, 339 and 340) pass the per-map bound of `V13_MAP_RECORD`. **That bound is provisional on decision #17, option (0).** Nothing else in this record waits for decision #17.
+- The eight 764 V-13 rows (sets 330 to 335, 339 and 340) pass the per-map bound of `V13_MAP_RECORD`. **That bound is final under decision #17, option (0)** (v2; it was provisional in v1). The worst values are 2.2234e-4 warm (set 330) and 1.9026e-4 flat (set 333).
+- **v2: on the head `cdbb624`** (the docs commit `dd78c52` plus the comment-only B2a commit), every suite and lock run passes, and so do I-1, I-2, the model-only run and the "0 in messages" check. See section K.
 - One item has no rerun on `c477d3b`: D-0022 T11, the UC-001 snippets. Its source file was not among my inputs, so I cite the record at `74505f6` (row P22-11).
 - Integration I-4 and I-5 are the Engineer's runs on `c477d3b`. I cite them through QA's review. I did not rerun them myself.
 
@@ -99,23 +104,23 @@ Log paths below are in `tests/logs-T-M5-2/` unless another folder is named.
 |---|---|---|---|
 | C-1 Stored set and per-map rule | Pass | `test_v13_fast_set_record` 3 of 3, `test_v13_map_record_rule` 1 of 1 (`09-physics-v13.log`). CALC-006 v4.5 at `c477d3b` finds its own pick equal to `FAST_SET` on all three cores, and `test_physics.V13_FAST_SET` and `V13_MAP_RECORD` equal to its `FAST_SET` and `MAP_RECORD` (8 of 8 "V-13 set" checks, Results cell). The top-DR loadings per solve type are those of 6.6.1 item 5: 240 sets 310 / 334 / 350, 560 sets 310 / 333 / 316, 764 sets 310 / 333 / 313 | none |
 | C-2 V-13 (a) and (b), fast | Pass | `test_v13a_fast_subset_of_adversarial_set` 3 of 3, `test_v13b_seam_fast_subset` 3 of 3 (`09-physics-v13.log`). The 764 rows of both tests cover the eight maps, each against its own bound; see C-3 | none |
-| C-3 The eight 764 maps | **Pass against the per-map bound; bound provisional on decision #17, option (0)** | Table below | none |
+| C-3 The eight 764 maps | **Pass against the per-map bound; bound final under decision #17, option (0)** (v1: provisional) | Table below | none |
 | C-4 `test_physics.py` time | Pass | 56 passed in 26.75 s under load (budget 45 s). The slowest test is the 764 V-13 (a) at 8.5 s | none |
 
-**The eight 764 V-13 rows on `c477d3b`.** Each row **passes the per-map bound of `V13_MAP_RECORD`; the bound is provisional on decision #17, option (0).**
+**The eight 764 V-13 rows on `c477d3b`.** Each row **passes the per-map bound of `V13_MAP_RECORD`; the bound is final under decision #17, option (0)** (v2; v1 said provisional).
 
 The values are CALC-006 v4.5, run at `c477d3b` (Setup cell: "commit: c477d3b769c1…"; per-map record cell; V-13 (b) section). The pytest evidence for all eight is `test_v13a_…[c764]` and `test_v13b_…[c764]` passed (`09-physics-v13.log`). "Bound" is the value of SPEC-TECH-001 6.6.1, compared at half a unit of its last digit.
 
 | Set | Flat max \|Δφ\| (seam) | Flat bound | Warm: largest max \|Δφ\| | Warm bound | Max \|Δk\| | Result |
 |---|---|---|---|---|---|---|
-| 330 (known exception) | 1.4665e-4 | 1.46655e-4 | 2.2234e-4 | 2.22345e-4 | 6.81e-9 | passes the per-map bound of V13_MAP_RECORD; bound provisional on decision #17, option (0) |
-| 331 | 4.8611e-5 | 1e-4 | 1.2376e-4 | 1.23765e-4 | 7.12e-9 | passes the per-map bound of V13_MAP_RECORD; bound provisional on decision #17, option (0) |
-| 332 | 1.5745e-4 | 1.57455e-4 | 1.5823e-4 | 1.58235e-4 | 7.92e-9 | passes the per-map bound of V13_MAP_RECORD; bound provisional on decision #17, option (0) |
-| 333 | 1.9026e-4 | 1.90265e-4 | 1.9158e-4 | 1.91585e-4 | 7.75e-9 | passes the per-map bound of V13_MAP_RECORD; bound provisional on decision #17, option (0) |
-| 334 | 1.4542e-4 | 1.45425e-4 | 1.4627e-4 | 1.46275e-4 | 7.51e-9 | passes the per-map bound of V13_MAP_RECORD; bound provisional on decision #17, option (0) |
-| 335 | 1.0353e-4 | 1.03535e-4 | 1.0477e-4 | 1.04775e-4 | 8.09e-9 | passes the per-map bound of V13_MAP_RECORD; bound provisional on decision #17, option (0) |
-| 339 | 7.4047e-5 | 1e-4 | 1.2336e-4 | 1.23365e-4 | 6.78e-9 | passes the per-map bound of V13_MAP_RECORD; bound provisional on decision #17, option (0) |
-| 340 | 1.1289e-4 | 1.12895e-4 | 1.1717e-4 | 1.17175e-4 | 7.51e-9 | passes the per-map bound of V13_MAP_RECORD; bound provisional on decision #17, option (0) |
+| 330 (known exception) | 1.4665e-4 | 1.46655e-4 | 2.2234e-4 | 2.22345e-4 | 6.81e-9 | passes the per-map bound of V13_MAP_RECORD; bound final under decision #17, option (0) |
+| 331 | 4.8611e-5 | 1e-4 | 1.2376e-4 | 1.23765e-4 | 7.12e-9 | passes the per-map bound of V13_MAP_RECORD; bound final under decision #17, option (0) |
+| 332 | 1.5745e-4 | 1.57455e-4 | 1.5823e-4 | 1.58235e-4 | 7.92e-9 | passes the per-map bound of V13_MAP_RECORD; bound final under decision #17, option (0) |
+| 333 | 1.9026e-4 | 1.90265e-4 | 1.9158e-4 | 1.91585e-4 | 7.75e-9 | passes the per-map bound of V13_MAP_RECORD; bound final under decision #17, option (0) |
+| 334 | 1.4542e-4 | 1.45425e-4 | 1.4627e-4 | 1.46275e-4 | 7.51e-9 | passes the per-map bound of V13_MAP_RECORD; bound final under decision #17, option (0) |
+| 335 | 1.0353e-4 | 1.03535e-4 | 1.0477e-4 | 1.04775e-4 | 8.09e-9 | passes the per-map bound of V13_MAP_RECORD; bound final under decision #17, option (0) |
+| 339 | 7.4047e-5 | 1e-4 | 1.2336e-4 | 1.23365e-4 | 6.78e-9 | passes the per-map bound of V13_MAP_RECORD; bound final under decision #17, option (0) |
+| 340 | 1.1289e-4 | 1.12895e-4 | 1.1717e-4 | 1.17175e-4 | 7.51e-9 | passes the per-map bound of V13_MAP_RECORD; bound final under decision #17, option (0) |
 
 Every value equals the 6.6.1 table and CALC-006 v4.3's record at `2.0.0-dev.1`, so rule 7 holds: 2.0.0 repeats `2.0.0-dev.1`. Every other map on every core stays within 1e-4. No solve reaches its cap.
 
@@ -222,16 +227,46 @@ QA's review (QA-REVIEW-M4.9, section 3.1) is the record for I-1 to I-7 on `c477d
 | D25-3e Control on the CPGA commit | Pass (commit-specific control) | TEST-RESULTS-D-0025 D25-3e | none |
 | D25-3f GA side with the draft | Pass (`c477d3b`) | 224 passed, 1 skipped (`17c-…`) | none |
 
+### K. Results on the head `cdbb624` (v2, D-0031 B3)
+
+**What I ran on.**
+- **Head:** `cdbb6246e04ce1f9e920fcc00e03cda356d1cbcc`, the B2a commit, which changes comments only, on the docs commit `dd78c52`. The tag `2.0.0` is on `c477d3b`.
+- **Exports:** fresh `git archive` exports: one of the whole tree, and one of `toybwr/` and `requirements.txt` only for the model-only run.
+- **Environment:** Python 3.13.18, numpy 2.5.3, scipy 1.18.1, pytest 9.1.1. One BLAS thread. No `BWR_*` variable set.
+- **Window:** 12:59Z to 13:09Z. The suites and CALC-006 ran at the same time on a shared machine, so **I do not judge any time here.**
+- **Driver and logs:** `tests/logs-B3-cdbb624/run_B3.sh`; the logs are in the same folder.
+
+**What changed from `c477d3b`** (`git diff --name-only c477d3b cdbb624`):
+- `toybwr/tests/` (9 files): the F-0335 commit `d90131e` and B2a.
+- `tests/`: the two integration-test files of `f729ca8` and the F-0335 lock changes.
+- `docs/`, `README.md` and `docs/glossary.md`.
+- `benchmarks/analyze.py`, changed by F-0323 in `ebc0cc7`. This is the only product path that changed. It does not change the model or the data. No data file changed.
+
+| Test | Traces to | Pass/Fail | Evidence | Finding |
+|---|---|---|---|---|
+| K-1 Model-side suite, own process | 10.1; AC-5 | Pass | 397 passed, 8 skipped; exit 0. Every skip is named in user terms (`01-model-suite.log`) | none |
+| K-2 GA-side suite, own process, which is also I-2 | 10.2; INTEG I-2 | Pass | 228 passed, 1 skipped; exit 0. The skip is `tests/test_bwr_toy_adapter.py:694`, "at 2.x the tag is the version's own baseline", the same skip as before, at a new line (`02-ga-suite-I-2.log`). 228 equals QA's I-2 count with the two integration files, which are now committed | none |
+| K-3 Lock, model-side reader, own process | 7.3, 7.6 | Pass | 18 passed, 2 skipped (the problem triples) (`03-lock-model-side.log`) | none |
+| K-4 Lock, GA-side reader, own process | 7.3, 7.6 | Pass | 19 passed (`04-lock-ga-side.log`) | none |
+| K-5 I-1, shim test | INTEG I-1 | Pass | 26 passed (`05-I-1-shim.log`) | none |
+| K-6 Model-only run (UC-004) | 9.8; 10.1; F-0335; F-0344; F-0351 | Pass | `ssga` not findable (`07-…`). 397 passed, 8 skipped; exit 0. The 8 skip lines use user terms (`06-model-only-suite.log`) | none |
+| K-7 "0 in messages" for `cost`, `n_fresh`, `n_lim` | user guide, "Your numbers differ…" table ("must be identical (0 in messages)") and "Messages of the model-only run"; SPEC-TECH-001 7.4 | Pass | `zero_keys.py` changed one value of each in a scratch copy of `_2.0.0`, and of the two diagnostics too. The model-side lock prints `lock tolerance 0: exceeded; reproducibility limit 0: exceeded` for each of the five outputs, which is the guide's text exactly (`08-zero-in-messages.log`) | none |
+| K-8 F-0335, F-0344 and F-0351 messages on the head | F-0335; F-0344; F-0351 | Pass | The eleven files of `d90131e` are byte-identical to patch v3; `test_physics.py` differs only by B2a. Review tests `tests/F-0335/test_f0335_explain_difference.py`: 30 passed, 3 xfailed (F-0355, deferred) (`09-review-tests-on-head.log`) | F-0351 closed |
+| K-9 CALC-006 v4.7 at `cdbb624` | 6.4; 6.6.1 rule 7; C-1 to C-3 | Pass | 165 of 165 measured checks pass. The eight 764 maps give the values of C-3 again (flat (b) and warm equal to `MAP_RECORD` on every map). The fast-set and `V13_MAP_RECORD` checks against the exported `test_physics.py` pass. Run time 487 s on a shared machine (`build/calcs/CALC-006-diffusion-verification.ipynb`, Setup: "commit: cdbb6246e04c…") | none |
+| K-10 B2a changes comments only | D-0031 v1.1 B2a | Pass | `git diff dd78c52 cdbb624` touches `toybwr/tests/test_physics.py` only: 15 insertions, 13 deletions. The AST with docstrings removed is identical, so no code, value or bound changed | none |
+
+**Not rerun here** (not in my B3 task): I-3 to I-7, the CPGA real runs and the time budget. The Release Manager's tag checks cover the tag. The F-0323 change to `benchmarks/analyze.py` is the Engineer's, under its own finding.
+
 ## Findings
 
-None new. I did not use F-0330. Existing findings that these results touch:
+v2: none new; I did not use F-0359. F-0351 is closed (K-8), F-0287 is closed (decision #17 final), and my F-0340 line is added in `tests/results-WT-g.md` v4 (QA closes F-0340). v1: none new. I did not use F-0330. Existing findings that these results touch:
 - F-0325 (I-5 wording; Architect).
 - F-0323 (`analyze` on all-infinite medians; kept out of 2.0.0).
 - F-0327: Q-2 is done in `tests/results-WT-g.md` v2, and QA confirms it. Q-1, Q-3, Q-4 and Q-5 belong to other roles.
 
 ## Conditions that remain open (not mine to close)
 
-1. **Decision #17.** The per-map bounds of the eight 764 maps follow option (0) and are provisional. Under another answer, 6.6.1 and `V13_MAP_RECORD` change, and C-1 to C-3 must be rerun.
+1. ~~**Decision #17.**~~ **Closed in v2.** The customer chose option (0), so the per-map bounds are final (`log/decisions.md` row 17; SPEC-TECH-001 v7.15 6.6.1). No rerun is needed: `V13_MAP_RECORD` is unchanged.
 2. **At the tag.** If the tag commit is not `c477d3b`, the Release Manager's byte-identity check decides whether G-6 and E-1 to E-7 hold. The same holds for every "`c477d3b`" row here: each holds for the tag only if the tag commit's product paths, data and test files equal `c477d3b`'s. If they do not, rerun `tests/run_T-M5-2.sh` with `T` set to the tag commit.
 
 ## How to reproduce
@@ -242,4 +277,4 @@ None new. I did not use F-0330. Existing findings that these results touch:
 
 - **Carried over (test result):** a result recorded on another commit, which holds for the commit under test because every file it depends on is byte-identical there.
 - **Stored fast V-13 set:** the short list of adversarial loadings per core, recorded by CALC-006 for each MAJOR version, that the suite's V-13 tests solve in every run.
-- **Per-map bound:** the largest flux difference one named 764 map may reach, by start type, in place of the 1e-4 rule (2.x; provisional on decision #17).
+- **Per-map bound:** the largest flux difference one named 764 map may reach, by start type, in place of the 1e-4 rule (2.x; final under decision #17).

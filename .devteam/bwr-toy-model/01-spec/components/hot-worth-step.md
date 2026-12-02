@@ -3,16 +3,26 @@ id: SPEC-COMP-M4.5-HOTWORTH
 type: component
 author_role: architect
 milestone: M4.5
-version: 1.2
+version: 1.3
 status: in-review
 owner: team
-inputs: ["D-0024 (the Team Lead's B-2.3 check on F-0298, and the fast V-13 set recorded per version, F-0306)", "findings/F-0298 (with the D-0024 triage note)", "findings/F-0306 (with the D-0024 triage note)", "SPEC-TECH-001 (v7.9: 6.6.1)", "D-0023 (F-0304 ruling, F-0305, decision #17 option (0) provisional)", "findings/F-0299", "findings/F-0300", "findings/F-0304 (with the Team Lead's D-0023 ruling)", "findings/F-0305", "SPEC-TECH-001 (v7.8: 6.4 V-13, 6.6.1, 7.4, 7.6, 12.1.1)", "CALC-006 (v4.2)", "D-0022 (T-M4.5-2)", "SPEC-TECH-001 (v7.6: 5.5, 5.6, 7.6, 7.7, 9.2, 12)", "SPEC-COMP-M4.4-STAMP (v1.1)", "SPEC-COMP-M4.2-VERIF (v1.1)", "findings/F-0255 (with the Team Lead's D-0016 ruling)", "log/decisions.md (rows 3, 14, 16)"]
+inputs: ["D-0031 v1.1 addendum (F-0356 item 1: clear the decision #17 marks in 7.1 and 8 item 4)", "findings/F-0356 (with the Team Lead's D-0031 rulings)", "log/decisions.md (row 17, decision #17)", "SPEC-TECH-001 (v7.15: 6.4 V-13, 6.6.1, 12, 12.1.2)", "D-0024 (the Team Lead's B-2.3 check on F-0298, and the fast V-13 set recorded per version, F-0306)", "findings/F-0298 (with the D-0024 triage note)", "findings/F-0306 (with the D-0024 triage note)", "SPEC-TECH-001 (v7.9: 6.6.1)", "D-0023 (F-0304 ruling, F-0305, decision #17 option (0) provisional)", "findings/F-0299", "findings/F-0300", "findings/F-0304 (with the Team Lead's D-0023 ruling)", "findings/F-0305", "SPEC-TECH-001 (v7.8: 6.4 V-13, 6.6.1, 7.4, 7.6, 12.1.1)", "CALC-006 (v4.2)", "D-0022 (T-M4.5-2)", "SPEC-TECH-001 (v7.6: 5.5, 5.6, 7.6, 7.7, 9.2, 12)", "SPEC-COMP-M4.4-STAMP (v1.1)", "SPEC-COMP-M4.2-VERIF (v1.1)", "findings/F-0255 (with the Team Lead's D-0016 ruling)", "log/decisions.md (rows 3, 14, 16)"]
 visible_to: [team-lead, architect, engineer, test-engineer, qa-reviewer, writer, release-manager]
 ---
 
 # Component note: the hot worth step, `2.0.0-dev.1` (T-M4.5-2)
 
 ## 0. Change note
+
+**v1.3 (D-0031 v1.1 addendum, 2026-12-02). Decision #17 is final: option (0), "Accept measured, document it"** (`log/decisions.md` row 17). F-0356 item 1 asked me to clear any "provisional on decision #17" mark in 7.1 and 8 item 4. There was one in each, and one more in section 10, and I cleared all three. Text only: no data change, number, bound, commit design or done-when item changes.
+
+| Section | Change | Basis |
+|---|---|---|
+| 7.1 (c) | The eight maps' bounds follow decision #17, option (0), final (SPEC-TECH-001 v7.15 6.6.1) | decision #17; F-0356 item 1 |
+| 8 item 4 | V-13 on 2.x is judged as SPEC-TECH-001 v7.15 6.4 V-13 and 6.6.1 say, final under decision #17 | decision #17; F-0356 item 1 |
+| 10 | For the Writer: final. The manual and the user guide match SPEC-TECH-001 v7.15 12.1.2 | decision #17 |
+
+**What I read for v1.3.** HOTWORTH v1.2, `log/decisions.md` row 17, F-0356 and SPEC-TECH-001 v7.15. Earlier change notes stay as written.
 
 **v1.2 (dispatch D-0024, 2026-12-02).** I recorded the Team Lead's B-2.3 check in 7.1, and change (c) of 7.1 now takes the fast V-13 set as a list recorded per model version (SPEC-TECH-001 v7.9 6.6.1). No data change, number, commit design or done-when item changes.
 
@@ -130,7 +140,7 @@ The step was meant to land with no test or reader change. At B it cannot (F-0304
 |---|---|---|---|
 | (a) | **Reader tolerances.** `n_solve_unconverged` and `search_converged` get an exact tolerance (0), like `cost` and `n_fresh`. Before, the GA-side reader raised `KeyError` on them for every baseline made from 1.0.0 or later | `tests/test_bwr_toy_regression.py` (`TOLERANCES`) | SPEC-TECH-001 v7.8 7.4 |
 | (b) | **CLI tests against the running version's baseline.** The CLI text tests read the baseline chosen by `MODEL_VERSION`, as the lock does. B0's text stays pinned by name only in tests that check B0 itself | `toybwr/tests/test_cli.py` (`test_random_table_equals_b0`, `test_module_entry_point`); `tests/test_bwr_toy_adapter.py` (`test_cli_equivalence`) | SPEC-TECH-001 v7.8 7.6 |
-| (c) | **Fast V-13 set for the version under test.** The first loading of each search, plus the top-DR loading of each solve type where it differs (SPEC-COMP-M4.2-VERIF 5), with the DRs of the version under test. On 2.x it also holds the eight 764 maps of SPEC-TECH-001 6.6.1. Their bounds follow decision #17, provisionally option (0). *(v1.2.)* CALC-006 picks the set once per model version and records it; the test stores the same list beside `V13_MAP_RECORD` and reads it, with no run-time pick (the Team Lead's D-0024 ruling, F-0306 item 3) | `toybwr/tests/test_physics.py` | SPEC-TECH-001 v7.9 6.6.1 |
+| (c) | **Fast V-13 set for the version under test.** The first loading of each search, plus the top-DR loading of each solve type where it differs (SPEC-COMP-M4.2-VERIF 5), with the DRs of the version under test. On 2.x it also holds the eight 764 maps of SPEC-TECH-001 6.6.1. Their bounds follow decision #17, option (0) (final; SPEC-TECH-001 v7.15 6.6.1; v1.3). *(v1.2.)* CALC-006 picks the set once per model version and records it; the test stores the same list beside `V13_MAP_RECORD` and reads it, with no run-time pick (the Team Lead's D-0024 ruling, F-0306 item 3) | `toybwr/tests/test_physics.py` | SPEC-TECH-001 v7.9 6.6.1 |
 
 The test files are named as F-0299 and F-0304 name them. The Test Engineer makes the changes; QA reviews the three; the Test Engineer confirms F-0304 as finder.
 
@@ -145,7 +155,7 @@ The assignment points to the done-when of PLAN-TASKS-001 v6.2. I was not given t
 1. CALC-005 reproduces 0.22 (5.6 step 2 gate; F-0040).
 2. The changes of section 2 are all there, and nothing else changed: `git diff` 1.0.0..B lists only the files of section 2 and the test files of 7.1 (v1.1).
 3. `tests/test_bwr_toy_data_copies.py` passes: the six files are byte-identical in pairs and hash to the new `RELEASED_DATA_SHA256` (9.2).
-4. At B, `python -m pytest tests` and `python -m pytest toybwr/tests` pass with no change other than those of 7.1 (5.6, "Risks to check at each step"; v1.1). V-13 is judged as SPEC-TECH-001 v7.8 6.4 V-13 and 6.6.1 say for 2.x: **provisional on decision #17, option (0)**. The lock passes 19 of 19 through both readers against `_2.0.0-dev.1`; `_v0` is still in the repository.
+4. At B, `python -m pytest tests` and `python -m pytest toybwr/tests` pass with no change other than those of 7.1 (5.6, "Risks to check at each step"; v1.1). V-13 is judged as SPEC-TECH-001 6.4 V-13 and 6.6.1 say for 2.x (v7.8; final in v7.15): decision #17, option (0) (v1.3). The lock passes 19 of 19 through both readers against `_2.0.0-dev.1`; `_v0` is still in the repository.
 5. On the B0 cases, `n_solve_unconverged` is all 0 and `search_converged` all True at `2.0.0-dev.1`; the Test Engineer reports the counts.
 6. CALC-009 holds sections 5 and 6 and has been run end to end.
 
@@ -159,7 +169,7 @@ That the hot worth step changes the numbers and nothing else: no code or test pi
 
 - The manual's numbers are those of the final version 2.0.0, which carries this step's numbers (12, "Versions"). It does not describe `2.0.0-dev.1`.
 - AC-14 item 1 (12): the hot worth is 0.22; the cold worth stays 0.16.
-- **Provisional on decision #17, option (0) (v1.1).** For 2.0.0 the manual documents the eight 764 maps whose flux error is above 1e-4 after the hot worth step, as SPEC-TECH-001 v7.8 12 says. The final wording comes with the Team Lead's dispatch after Pete answers.
+- **Decision #17, option (0) (v1.1; final in v1.3).** For 2.0.0 the manual documents the eight 764 maps whose flux error is above 1e-4 after the hot worth step, with their measured numbers, and the user guide states them in short. The wording both must match is in SPEC-TECH-001 v7.15 12.1.2.
 
 ## 11. Proposed glossary entries
 

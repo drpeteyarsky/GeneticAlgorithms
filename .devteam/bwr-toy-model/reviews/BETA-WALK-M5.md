@@ -3,10 +3,10 @@ id: BETA-WALK-M5
 type: review
 author_role: beta-tester
 milestone: M5
-version: 3
+version: 4
 status: draft
 owner: team
-inputs: ["D-0026 (T-M5-1)", "docs/bwr-toy/user-guide/bwr-toy-user-guide.md (DOCS-USER-GUIDE v2)", "docs/bwr-toy/manual/bwr-toy-manual.md (staged copy)", "docs/bwr-toy/readme-rows.md (DOCS-README-ROWS v1)", "docs/glossary.md (DOCS-GLOSSARY v2)", "01-spec/behaviour.md (SPEC-BEH-001 v5 draft: UC-001 to UC-006)", "clean export of c477d3b (sandbox)", "D-0028 (T-M5-6)", "docs/glossary.md (DOCS-GLOSSARY v3)", "docs/bwr-toy/user-guide/bwr-toy-user-guide.md (DOCS-USER-GUIDE v4)", "docs/bwr-toy/manual/bwr-toy-manual.md (workspace copy, Appendix H)", "docs/bwr-toy/report.md (workspace copy)", "findings/F-0339", "findings/F-0341"]
+inputs: ["D-0026 (T-M5-1)", "docs/bwr-toy/user-guide/bwr-toy-user-guide.md (DOCS-USER-GUIDE v2)", "docs/bwr-toy/manual/bwr-toy-manual.md (staged copy)", "docs/bwr-toy/readme-rows.md (DOCS-README-ROWS v1)", "docs/glossary.md (DOCS-GLOSSARY v2)", "01-spec/behaviour.md (SPEC-BEH-001 v5 draft: UC-001 to UC-006)", "clean export of c477d3b (sandbox)", "D-0028 (T-M5-6)", "docs/glossary.md (DOCS-GLOSSARY v3)", "docs/bwr-toy/user-guide/bwr-toy-user-guide.md (DOCS-USER-GUIDE v4)", "docs/bwr-toy/manual/bwr-toy-manual.md (workspace copy, Appendix H)", "docs/bwr-toy/report.md (workspace copy)", "findings/F-0339", "findings/F-0341", "D-0031 (v1.1, B3)", "clean export of cdbb624 (docs as dd78c52)", "findings/F-0335", "docs/bwr-toy/manual/CHANGES.md (workspace)"]
 visible_to: [team-lead, liaison, writer, engineer, test-engineer, qa-reviewer, beta-tester]
 ---
 
@@ -204,3 +204,48 @@ I read the changed docs in place in the workspace: `docs/glossary.md` v3, user g
 
 **Friction (no finding raised).**
 - **"Nodal k-inf" in `report.md`.** It is correct, since it means the k-inf of each node. But a reader who has just read the glossary's "Nodal method" may stumble on it. "The k-inf of each node" would avoid that. Polish.
+
+## Addendum (D-0031 v1.1, B3): the docs commit `dd78c52`, on the head `cdbb624`
+
+I worked from clean exports of the head `cdbb624`. Its docs are the same as `dd78c52`; the only later change is comments in `toybwr/tests/test_physics.py`. I made a full export and a model-only export (only `toybwr/`). I read the committed user guide, the rebuilt `bwr-toy-manual.pdf` (88 pages) against `bwr-toy-manual.md`, the glossary and `report.md`. I used the workspace `CHANGES.md` to find what each finding changed. I pushed nothing and ran no git command that writes.
+
+| Finding | Use case | Result | Notes |
+|---|---|---|---|
+| F-0335 | UC-004 (section 9; Appendix D step 3) | closed | Every model-only message I could cause matched the guide's form, including its example word for word. Details are in the finding. |
+| F-0351 messages | UC-004 | seen in part | `cost` and `n_lim` print `lock tolerance 0 ... reproducibility limit 0`. I could not cause the three reworded messages from the docs: they need a broken baseline, a future major version or a missing solver. The Test Engineer confirms the finding. |
+| F-0332, F-0333 (manual items), F-0339, F-0341, F-0345 in the PDF | – | match | Detailed below. |
+| F-0361 (new) | UC-004 step 1 | open | `python -m pytest tests` gives 228 passed and 1 skipped (229 collected), not the guide's 199. |
+
+**Runs.**
+- Model-only run: `397 passed, 8 skipped`, with the same skip reasons as the guide. With numpy 2.3.5 and 2.1.3 in fresh virtual environments, the result was the same and bit-identical.
+- Whole suite: `228 passed, 1 skipped in 81 s`.
+- `python -m toybwr --version`: `bwr-toy-2.0.0+data.4b40e548443b`.
+
+**PDF against the Markdown.**
+- The PDF has 88 pages and no PENDING mark, `build/calcs/`, "B0" or "Pete".
+- Appendix H has the F-0339 rows: "Calculation notebook" pointing to G.5, "Baseline (`_2.0.0`)", "Bit-identical" and "BLAS thread".
+- The F-0345 glossary changes are in: "Reproducibility limit" has the new wording, and "Batch dependence" says it is a different check.
+- G.5 lists the team records. The decision-maker is "the project lead".
+- 12.1 and Table 12-1 match the Markdown, value for value. The section 11 sentence ("between about 1.5 and 1.8") matches.
+- Report and README items (F-0341, F-0345) are not in the PDF. I checked them in the committed `report.md`.
+
+**Figures 2 and 3 (pages 11 and 50).**
+- Both captions say "in version 2.0.0".
+- Figure 2: the right panel's BOC peak is 1.64, as section 11 says.
+- Figure 3: k-eff starts at 1.062, the Haling-target peak is 1.52, the limit is 1.96, the peak at 17.5 GWd/t is 2.47, and the end of cycle is marked at 728 EFPD. All agree with the text.
+- Small friction: the caption says the cycle ends "where it crosses 1.000", but the plotted points stop at about 1.012. Only the dashed line shows the crossing.
+
+**Decision #17 wording (guide 15.1, manual 12.1).**
+- **What reads clearly.** The manual's 12.1 reads clearly. It names the eight maps (hot, rods in, BOC, sets 330 to 335, 339, 340), gives the size (up to 2.2234 × 10⁻⁴, about 2.2 times the limit) and says k-eff is unaffected. It tells you what to do: nothing for comparisons, and do not trust bundle powers closer than about 2 × 10⁻⁴.
+- Four points still weaken it for a user:
+  1. **"Map" is not defined in the guide or the glossary.** 15.1 says "eight difficult, deeply rodded maps". The guide reader has to go to the manual to learn that a map is one hot rodded BOC flux solution of one stored loading.
+  2. **The guide reads as a promise; the manual does not.** The guide says "Every other map, on every core, meets 1 × 10⁻⁴". The manual says this holds for the stored set, and that a loading an optimizer reaches by chance "could be somewhat worse". A user of the guide would expect at most 2.2 × 10⁻⁴ on any loading. The manual does not promise that.
+  3. **A user cannot tell which loadings are affected.** These solves stop at their tolerance, so the docs give no sign that `n_solve_unconverged` counts them. So the advice "do not read the bundle powers of a slow-converging loading as closer than about 2 × 10⁻⁴" gives no way to know when it applies. In practice, the reader must apply it to every rodded loading on the 764-assembly core.
+  4. **Internal ids.** "decision #17" and "decision #14" (15 times in the manual, once in the guide) are internal decision-log ids that a user cannot look up. The F-0339 ruling kept internal ids out of the glossary. "The project lead accepted these measured values" carries the meaning without them.
+- These points need finding ids. I had only F-0361 (see my hand-back).
+
+**Other friction.**
+- **Failure output still shows "B0" and SPEC sections.** When a model-only lock test fails, pytest prints the test's source above the message. Its docstrings say "bit-identical to B0" and "SPEC-TECH-001 9.9, 7.2". The glossary no longer defines "B0".
+- **The documented `_v0` message did not appear.** I edited the commit in a scratch copy of the `_v0` baseline's `.json`. The run failed with bare hash asserts from `test_b0_kept_unchanged` and `test_b0_metadata_has_no_step_fields`, not with the guide's message `baseline _v0 names commit <c>, not 2de313f9...`.
+- **An undocumented message in the changed-data run.** That run also prints `differs from the _2.0.0 baseline text` (test_cli), which the guide does not list. Step 1, the data-file line, still covers it.
+- **The thread step can never apply.** The guide's step 3, "If `OPENBLAS_NUM_THREADS` is not `1` now, set it to `1`", can never fire. The tests set it to 1 themselves: with `OPENBLAS_NUM_THREADS=4` in the environment, the messages still say `=1 now`.

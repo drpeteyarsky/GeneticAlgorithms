@@ -3,16 +3,16 @@ id: TEST-RESULTS-WT-g
 type: test-results
 author_role: test-engineer
 milestone: M4
-version: 3
+version: 4
 status: in-review
 owner: team
-inputs: [D-0025 (T-M4.9-5, WT-g; Team Lead's ruling via the Liaison), REL-BRANCH-001 v3, "D-0026 (F-0327 item Q-2)", QA-REVIEW-M4.9, "D-0028 (F-0340)"]
+inputs: [D-0025 (T-M4.9-5, WT-g; Team Lead's ruling via the Liaison), REL-BRANCH-001 v3, "D-0026 (F-0327 item Q-2)", QA-REVIEW-M4.9, "D-0028 (F-0340)", "D-0031 (F-0340, the commit line)"]
 visible_to: [team-lead, liaison, architect, engineer, test-engineer, qa-reviewer, release-manager]
 ---
 
 # Results WT-g (T-M4.9-5): full suite on the "2.0.0" build
 
-**Change note.** v3 (D-0028, F-0340): I labelled the SHA-256 values in "Information only: the uncommitted integration tests" as the hashes at this run. The file `tests/test_integration_workers.py` has changed since this run, so its hash here is not the hash of the final file. I did not recompute any hash. Once the integration tests are committed, I will add one line naming the commit that holds the final file. No result, count or time changes. v2 (D-0026, F-0327 item Q-2): I corrected one sentence in "Information only: the uncommitted integration tests". v1 said the shim test cannot import the CPGA module without the overlay. That was wrong: `c477d3b` already holds all six overlay files, byte-identical to the CPGA's, so the overlay changes nothing. No result, count or time changes. v1: first version.
+**Change note.** v4 (D-0031, F-0340): I added one line under the integration table, naming the commit that holds the final files. I recomputed no hash. No result, count or time changes. v3 (D-0028, F-0340): I labelled the SHA-256 values in "Information only: the uncommitted integration tests" as the hashes at this run. The file `tests/test_integration_workers.py` has changed since this run, so its hash here is not the hash of the final file. I did not recompute any hash. Once the integration tests are committed, I will add one line naming the commit that holds the final file. No result, count or time changes. v2 (D-0026, F-0327 item Q-2): I corrected one sentence in "Information only: the uncommitted integration tests". v1 said the shim test cannot import the CPGA module without the overlay. That was wrong: `c477d3b` already holds all six overlay files, byte-identical to the CPGA's, so the overlay changes nothing. No result, count or time changes. v1: first version.
 
 ## Verdict
 
@@ -65,6 +65,8 @@ These are not part of WT-g's pass/fail or time. I copied the two workspace files
 | Run | Result |
 |---|---|
 | `taskset -c 0 python -m pytest -q -p no:cacheprovider -rs tests/test_cpga_usage_shim.py tests/test_integration_workers.py` | 30 passed; exit 0; 28.7 s. SHA-256 of the two files at this run: `d2ee75d7…6ebd28` (`test_cpga_usage_shim.py`) and `e5757a50…793a9f` (`test_integration_workers.py`), the same as the Engineer's build note listed at that time. These hashes identify the versions this run used; they may differ from the hashes of the files as committed. `logs-WT-g/11-integration-info.log`, `11-integration-info.sha` |
+
+**Final files (F-0340).** The commit that holds the final `tests/test_cpga_usage_shim.py` and `tests/test_integration_workers.py` is `f729ca83c7addc612ec9990175ee9f781e3c41f6` ("T-M4.9-4: the M4.9 integration tests") on `toybwr-hardening`. Neither file changes between that commit and `cdbb624` (`git diff --stat f729ca8 cdbb624` on the two paths is empty).
 
 Once these files are committed, the GA-side suite will grow by about 28 s on one core. The committed suite plus these would still be about 120 s, well inside the 5-minute limit.
 
