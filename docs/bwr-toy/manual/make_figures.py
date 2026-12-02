@@ -1,7 +1,17 @@
 """Make the extra figures for the toy BWR model manual.  Run from the repository root:
     python docs/bwr-toy/manual/make_figures.py
 Writes docs/bwr-toy/manual/figures/fig-geometry.png, fig-kinf-and-power.png and fig-cycle-history.png and prints
-the numbers quoted in the manual for the example pattern."""
+the numbers quoted in the manual for the example pattern.
+
+The script uses only the model package ``toybwr`` (SPEC-TECH-001 2.1, 9; F-0307 item 1): the manual
+documents the model, not the optimizer code.  The model is the 240-assembly core of
+``toybwr/data/bwr_toy_data.json`` (``toybwr.DATA_PATH``), so the figures show the numbers of the
+running ``toybwr.MODEL_VERSION``; the identifier is printed first.
+
+Parameters: none (no command-line arguments).
+Returns: nothing; writes the three PNG files and prints to standard output.
+Raises: whatever ``toybwr.ToyBWR`` raises for a bad data file (``toybwr.ToyBWRInputError``).
+Assumes matplotlib is installed (it is not a dependency of ``toybwr``)."""
 import os
 import sys
 
@@ -12,7 +22,7 @@ import matplotlib.pyplot as plt
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", "..", ".."))
 sys.path.insert(0, ROOT)
-from ssga import bwr_toy as b  # noqa: E402
+import toybwr as b  # noqa: E402  (the model package only; never the GA code)
 
 OUT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "figures")
 os.makedirs(OUT, exist_ok=True)
@@ -20,7 +30,8 @@ BLUE, ORANGE, GRAY, INK, INK2 = "#257de0", "#f47230", "#c8c8c8", "#191919", "#66
 plt.rcParams.update({"font.size": 9, "axes.edgecolor": INK2, "axes.labelcolor": INK, "xtick.color": INK2,
                      "ytick.color": INK2, "axes.spines.top": False, "axes.spines.right": False})
 
-m = b.model()
+m = b.ToyBWR()   # toybwr/data/bwr_toy_data.json, the canonical 240-core file (SPEC-TECH-001 9.2)
+print("model:", m.version)
 
 # --- Figure: geometry, loading order and control cells -------------------------------
 fig, (ax, axr) = plt.subplots(1, 2, figsize=(7.4, 3.9))
