@@ -276,6 +276,121 @@ def test_n_solve_unconverged_counts_solves_at_the_cap(monkeypatch, size, seed, n
     assert np.all(n0 == 0)
 
 
+def _cap_rule_batch(m):
+    """Two hot rows for the cap-rule tests (F-0289 item 1): the reference loading's BOC map, warm
+    started at its own converged flux (plain iteration, tol 1e-13), and one random loading's map,
+    flat started.
+
+    Args:
+        m: a 240-core ``ToyBWR``.
+
+    Returns:
+        (kin (2, n_pos), phi0 (2, n_pos)). After 5 Chebyshev steps the first row's own flux change is
+        far below tol 1e-6 (it starts at the fixed point), and the second row's is not.
+    """
+    pat = np.vstack([m.reference_pattern[None], m.decode(np.random.default_rng(3).random((1, m.n_cand)))])
+    kin = m.kinf_hot(m.cand_type[pat], m.cand_E0[pat])
+    _, phi = toybwr.power_iteration(m.Ainv_hot, kin, tol=1e-13, max_iter=10 ** 6)
+    return kin, np.vstack([phi[0], np.ones(m.n_pos)])
+
+
+def test_cap_rule_is_per_row(m240):
+    """F-0289 item 1, SPEC-COMP-M4.4-STAMP 4.4 (first rule): a row that met its own stop test is not
+    at its cap, even when the batch's loop ended at the cap.
+
+    ``"cheb-v0"`` with a cap of 5 iterations (the 4.5 lever form, ``functools.partial``) on a batch of
+    a converged warm-started row and a flat row: the loop ends at the cap because of the flat row, and
+    ``at_cap`` is ``[False, True]``. Two controls: the converged row alone gives ``[False]`` (the stop
+    test held, so all False), and the batch from a flat start gives ``[True, True]``. Marking every row
+    of a capped batch (QA's mutation check) fails the first assertion."""
+    import functools
+
+    import toybwr.model as tm
+    if not hasattr(tm, "_SOLVERS"):
+        pytest.skip(SOLVER_TABLE_SKIP)
+    cap5 = functools.partial(tm._SOLVERS["cheb-v0"], max_iter=5)
+    kin, phi0 = _cap_rule_batch(m240)
+    _, _, at_cap = cap5(m240.Ainv_hot, kin, phi0, 1e-6, m240.beta_hot)
+    assert at_cap.dtype == bool and at_cap.shape == (2,)
+    assert at_cap.tolist() == [False, True], at_cap
+    _, _, alone = cap5(m240.Ainv_hot, kin[:1], phi0[:1], 1e-6, m240.beta_hot)
+    assert alone.tolist() == [False], alone
+    _, _, flat = cap5(m240.Ainv_hot, kin, None, 1e-6, m240.beta_hot)
+    assert flat.tolist() == [True, True], flat
+
+
+def test_cap_count_uses_rows_mapping(monkeypatch):
+    """F-0289 item 1, SPEC-COMP-M4.4-STAMP 4.1 and 4.4 (second rule), unit level: the seam adds 1 to
+    the count of the evaluation row that ``rows=`` names, not to the row's place in the call.
+
+    With a test entry at a cap of 5 and ``_cap_count`` set to zeros of length 8 (as during an
+    evaluation), ``m._solve("hot", kin, phi0, rows=[5, 2])`` on the batch of
+    ``test_cap_rule_is_per_row`` (row 0 converged, row 1 at its cap) adds 1 at index 2 only. With
+    ``rows`` left out, the rows are 0..P-1, so the same call adds 1 at index 1 only. Ignoring ``rows``
+    (QA's mutation check) fails the first assertion."""
+    import functools
+
+    import toybwr.model as tm
+    if not hasattr(tm, "_SOLVERS"):
+        pytest.skip(SOLVER_TABLE_SKIP)
+    monkeypatch.setitem(tm._SOLVERS, "test-cap-5", functools.partial(tm._SOLVERS["cheb-v0"], max_iter=5))
+    m = _model(240)
+    m._solver = "test-cap-5"
+    kin, phi0 = _cap_rule_batch(m)
+    m._cap_count = np.zeros(8, np.int64)
+    m._solve("hot", kin, phi0, rows=np.array([5, 2]))
+    assert m._cap_count.tolist() == [0, 0, 1, 0, 0, 0, 0, 0], m._cap_count
+    m._cap_count = np.zeros(8, np.int64)
+    m._solve("hot", kin, phi0)
+    assert m._cap_count.tolist() == [0, 1, 0, 0, 0, 0, 0, 0], m._cap_count
+    m._cap_count = None
+    k, phi = m._solve("hot", kin, phi0, rows=np.array([5, 2]))   # outside an evaluation: nothing counted
+    assert k.shape == (2,) and phi.shape == kin.shape
+
+
+def test_cap_count_of_a_search_solve_goes_to_its_loading(monkeypatch):
+    """F-0289 item 1, SPEC-COMP-M4.4-STAMP 4.3 and 4.4, through an evaluation: a solve inside
+    ``critical_search`` that covers only some loadings counts against those loadings, through ``rows=``.
+
+    A test entry runs ``"cheb-v0"`` unchanged and reports every row at its cap only in calls that hold
+    fewer rows than the batch (the search's calls on the loadings still searching). A pass-through
+    recorder on the instance's ``_solve`` keeps the ``rows=`` of each such call. On the reference
+    loading plus 7 random loadings of the 240 core, ``n_solve_unconverged`` must equal, per loading,
+    the number of those calls that name it; at least one call must name a subset that is not 0..k-1,
+    so that ignoring ``rows`` would move counts (QA's mutation check fails this test)."""
+    import toybwr.model as tm
+    if not hasattr(tm, "_SOLVERS"):
+        pytest.skip(SOLVER_TABLE_SKIP)
+    m = _model(240)
+    pat = np.vstack([m.reference_pattern[None], m.decode(np.random.default_rng(21).random((7, m.n_cand)))])
+    P = len(pat)
+    base = tm._SOLVERS["cheb-v0"]
+
+    def subset_at_cap(Ainv, kin, phi0, tol, beta):
+        """``"cheb-v0"`` unchanged, with every row reported at its cap when the call is a subset."""
+        keff, phi, at_cap = base(Ainv, kin, phi0, tol, beta)
+        return keff, phi, np.full(len(kin), len(kin) < P)
+
+    monkeypatch.setitem(tm._SOLVERS, "test-subset-cap", subset_at_cap)
+    m._solver = "test-subset-cap"
+    subsets, real = [], m._solve
+
+    def recorder(which, kin, phi0=None, tol=1e-6, **kw):
+        """Keep the ``rows=`` of each call on fewer rows than the batch; pass the call on unchanged."""
+        if len(kin) < P:
+            rows = kw.get("rows")
+            subsets.append(np.arange(len(kin)) if rows is None else np.asarray(rows))
+        return real(which, kin, phi0, tol, **kw)
+
+    m._solve = recorder
+    n, _ = _diag(m.evaluate_patterns(pat))
+    expect = np.zeros(P, np.int64)
+    for rows in subsets:
+        np.add.at(expect, rows, 1)
+    assert any(not np.array_equal(r, np.arange(len(r))) for r in subsets), "no subset call names other rows"
+    assert n.tolist() == expect.tolist(), (n, expect)
+
+
 @pytest.mark.parametrize("key, value", LOCK_CTL)
 def test_diagnostics_on_lock_control_variants(key, value):
     """SPEC-COMP-M4.4-STAMP 9 item 4: the same on the 7.1 control variants of the 240 core."""
