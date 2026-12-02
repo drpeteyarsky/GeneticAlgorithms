@@ -1,6 +1,6 @@
 # Toy BWR 2.0.0: what changed from today's model
 
-Draft for the check-in (T-M4.5-10). Sources: CALC-014 v1 (today's model v0 against 2.0.0) and CALC-009 v1.1 (the hot-worth step alone). QA's rerun of CALC-014 is pending.
+Check-in summary (T-M4.5-10). Sources: CALC-014 v1 (today's model v0 against 2.0.0) and CALC-009 v1.1 (the hot-worth step alone). QA reran CALC-014 and reproduced it exactly.
 
 ## The one change
 
@@ -30,10 +30,10 @@ On the 240 core the blades sit shallower, so cycle length goes up and shutdown m
 
 ## Things that got slightly worse
 
-- **Flux check on slow-converging maps (your open card).** Eight deliberately hard rodded maps on the 764 core miss the 1e-4 flux check. The worst misses by 2.2e-4. k-eff is within 1e-7 on every map, and every solve converges. The 240 and 560 cores pass.
+- **Flux check on slow-converging maps (your open card).** Eight deliberately hard rodded maps on the 764 core miss the 1e-4 flux check. The worst flux error is 2.2e-4 against the 1e-4 limit. k-eff is within 1e-7 on every map, and every solve converges. The 240 and 560 cores pass.
 - **Batch effect (documented per your M3 decision).** The 240 core stays within every limit. On the 560 core, peak relative bundle power (`rpf_max`) now varies by 1.09e-4 with batch makeup, just over its 1e-4 limit (it was 6.1e-5 before). The 764 core is over on the same keys as before, mostly by less. No ranking of whole batches changes in any of the 30 test cases per core.
 - **Solve work** is up by 0.4% to 7.8% in total, which is inside the timing budget.
 
 ## What a GA user does
 
-Rerun once on 2.0.0. Every 2.0.0 result carries `bwr-toy-2.0.0+data.<hash>`, and the analysis script refuses to mix versions unless told to.
+Rerun once on 2.0.0. Every 2.0.0 result carries `bwr-toy-2.0.0+data.<hash>`, and the analysis script refuses to mix versions unless told to. The manual's Known limits section states both effects above, the flux miss and the batch effect, with their measured numbers.
