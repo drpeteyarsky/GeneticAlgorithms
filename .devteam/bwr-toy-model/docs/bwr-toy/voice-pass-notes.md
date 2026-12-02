@@ -26,3 +26,4 @@ Open points: Kendall tau and Richardson value are defined after first use; "the 
 6. 3.3 warning: "which results in a fresh-fuel cost and a fresh-bundle count of zero.  Therefore, pass `fresh` ...".
 
 Open points: "Haling target", k-inf, pcm and Δk are used in the body before the glossary defines them.
+18. Appendix G: 'Pete' -> 'the project lead' (TL ruling D-0027; Writer makes the change).
