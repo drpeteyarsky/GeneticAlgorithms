@@ -3,16 +3,26 @@ id: SPEC-COMP-M4.12-FINAL
 type: component
 author_role: architect
 milestone: M4.12
-version: 1.4
+version: 1.5
 status: in-review
 owner: team
-inputs: ["D-0026 (the Team Lead's item 1: the validity rule with named paths; F-0315 closed, the tag on c477d3b)", "SPEC-COMP-M4.9-INTEG (v2: 7.2 item 1)", "QA-REVIEW-M4.9 (v1: 1, 7 item 1)", "D-0025 follow-up (the Team Lead's ruling on F-0315: option (A), relayed by the Liaison)", "findings/F-0315", "D-0025 (FINAL v1.2: F-0311 and F-0314 item 1, F-0314 item 4, F-0309, F-0310 item 4; decision #17 still unanswered)", "findings/F-0309 (with the D-0025 triage note)", "findings/F-0310 (item 4, with the D-0025 triage note)", "findings/F-0311 (with the D-0025 triage note)", "findings/F-0314 (with the D-0025 triage note)", "SPEC-TECH-001 (v7.9: 6.6.1, 6.10)", "SPEC-COMP-M4.2-VERIF (v1.3: 5)", "log/decisions.md (rows 1 to 16; no row 17)", "D-0023 (F-0304 ruling applied to M4.12, F-0305 item 1, decision #17 option (0) provisional)", "findings/F-0304 (with the Team Lead's D-0023 ruling)", "findings/F-0305", "findings/F-0299 (item 3)", "SPEC-TECH-001 (v7.8: 6.6.1, 7.3, 7.4, 7.6)", "SPEC-COMP-M4.5-HOTWORTH (v1.1)", "D-0022 (T-M4.12-2)", "SPEC-TECH-001 (v7.6: 5.5, 5.6, 7.6, 7.7, 9.2, 12)", "SPEC-COMP-M4.5-HOTWORTH (v1)", "SPEC-COMP-M4.4-STAMP (v1.1)", "findings/F-0255", "log/decisions.md (rows 3, 12, 14, 16)"]
+inputs: ["D-0031 (the Team Lead's assignment to the Architect: decision #17 final text, option (0); FINAL v1.5)", "log/decisions.md (row 17, decision #17)", "SPEC-TECH-001 (v7.15: 6.4 V-13, 6.6.1, 12.1.2)", "SPEC-COMP-M4.2-VERIF (v1.4)", "D-0026 (the Team Lead's item 1: the validity rule with named paths; F-0315 closed, the tag on c477d3b)", "SPEC-COMP-M4.9-INTEG (v2: 7.2 item 1)", "QA-REVIEW-M4.9 (v1: 1, 7 item 1)", "D-0025 follow-up (the Team Lead's ruling on F-0315: option (A), relayed by the Liaison)", "findings/F-0315", "D-0025 (FINAL v1.2: F-0311 and F-0314 item 1, F-0314 item 4, F-0309, F-0310 item 4; decision #17 still unanswered)", "findings/F-0309 (with the D-0025 triage note)", "findings/F-0310 (item 4, with the D-0025 triage note)", "findings/F-0311 (with the D-0025 triage note)", "findings/F-0314 (with the D-0025 triage note)", "SPEC-TECH-001 (v7.9: 6.6.1, 6.10)", "SPEC-COMP-M4.2-VERIF (v1.3: 5)", "log/decisions.md (rows 1 to 16; no row 17)", "D-0023 (F-0304 ruling applied to M4.12, F-0305 item 1, decision #17 option (0) provisional)", "findings/F-0304 (with the Team Lead's D-0023 ruling)", "findings/F-0305", "findings/F-0299 (item 3)", "SPEC-TECH-001 (v7.8: 6.6.1, 7.3, 7.4, 7.6)", "SPEC-COMP-M4.5-HOTWORTH (v1.1)", "D-0022 (T-M4.12-2)", "SPEC-TECH-001 (v7.6: 5.5, 5.6, 7.6, 7.7, 9.2, 12)", "SPEC-COMP-M4.5-HOTWORTH (v1)", "SPEC-COMP-M4.4-STAMP (v1.1)", "findings/F-0255", "log/decisions.md (rows 3, 12, 14, 16)"]
 visible_to: [team-lead, architect, engineer, test-engineer, qa-reviewer, writer, release-manager, liaison]
 ---
 
 # Component note: the final version 2.0.0 (T-M4.12-2)
 
 ## 0. Change note
+
+**v1.5 (dispatch D-0031, 2026-12-02). Decision #17 is recorded: option (0).** Pete chose option (0), "Accept measured, document it" (`log/decisions.md` row 17). The eight 764 maps (sets 330 to 335, 339 and 340) are held to their measured per-map bounds, every other map stays at 1e-4, and the manual and guide state the measured numbers. The provisional option (0) text becomes final. So I removed the "provisional on decision #17" marks. Text only: no change, number, bound, design or verdict of 2.0.0 changes.
+
+| Section | Change | Basis |
+|---|---|---|
+| 6.1 (c) | The eight maps' bounds: final under decision #17 | decision #17 (row 17) |
+| 7 item 3 | V-13 on 2.x: final under decision #17 | decision #17 |
+| 9 | For the Writer: final; the manual and the user guide match the wording of SPEC-TECH-001 v7.15 12.1.2 | decision #17; D-0031 |
+
+**What I read for v1.5.** FINAL v1.4, SPEC-TECH-001 v7.14 (6.4 V-13, 6.6.1, 12) and `log/decisions.md` row 17. The change notes of v1.1 to v1.4 stay as written, including their words "provisional" and "still unanswered".
 
 **v1.4 (dispatch D-0026, 2026-12-02).** Text only. F-0315 is closed (option (A)), and T, the tag commit, is now named: `c477d3b`, the Test Engineer's last phase-1 commit. I wrote the Team Lead's validity rule, with its paths named, into 7 item 6. No change, number, design or verdict of 2.0.0 changes. B (`4871a68`) is still the lock switch.
 
@@ -151,7 +161,7 @@ Engineer, checked by the Test Engineer (7.7).
 The Team Lead's exception for the hot worth step (SPEC-COMP-M4.5-HOTWORTH v1.1 7.1) applies to M4.12 in the same way, for the same three changes and nothing else:
 - **(a) the reader tolerances:** `n_solve_unconverged` and `search_converged` exact (SPEC-TECH-001 v7.8 7.4);
 - **(b) the CLI tests against the running version's baseline** (7.6), which at 2.0.0 is `_2.0.0`;
-- **(c) the fast V-13 set of the version under test, recorded per model version (v1.2; F-0309 item 1; the Team Lead's D-0024 ruling on F-0306).** CALC-006 picks the set by the rule of SPEC-COMP-M4.2-VERIF v1.3 5 and records it as a list of set indexes per core, beside `MAP_RECORD`. `toybwr/tests/test_physics.py` stores the same list beside `V13_MAP_RECORD` and reads it. The test does not pick the set at run time. If no list is stored for the running version, it fails with a message that names CALC-006 (SPEC-TECH-001 v7.9 6.6.1, "The fast V-13 set"). 2.0.0 carries the numbers of `2.0.0-dev.1` (3), so the list recorded for 2.x holds for 2.0.0 (6.6.1 rule 7). On the 764 core that list holds the eight maps of 6.6.1, with their bounds (provisional on decision #17, option (0)).
+- **(c) the fast V-13 set of the version under test, recorded per model version (v1.2; F-0309 item 1; the Team Lead's D-0024 ruling on F-0306).** CALC-006 picks the set by the rule of SPEC-COMP-M4.2-VERIF v1.3 5 and records it as a list of set indexes per core, beside `MAP_RECORD`. `toybwr/tests/test_physics.py` stores the same list beside `V13_MAP_RECORD` and reads it. The test does not pick the set at run time. If no list is stored for the running version, it fails with a message that names CALC-006 (SPEC-TECH-001 v7.9 6.6.1, "The fast V-13 set"). 2.0.0 carries the numbers of `2.0.0-dev.1` (3), so the list recorded for 2.x holds for 2.0.0 (6.6.1 rule 7). On the 764 core that list holds the eight maps of 6.6.1, with their bounds (decision #17, option (0); final in v1.5).
 
 These three land at M4.5; the stored list of (c) landed with `d9dfba5` (6.2). If they choose by `MODEL_VERSION` and by MAJOR version, as the spec rules say, 2.0.0 needs no test change. That includes the stored list of (c): if it is keyed to the string `2.0.0-dev.1` rather than to MAJOR 2, the key change below covers it. F-0311 found that at B every test passes with no 6.1 change. If a test keys a rule to the string `2.0.0-dev.1` rather than to MAJOR 2, the Test Engineer may change that key to cover 2.0.0, under this exception, in a commit of its own between A and B. Nothing else in a test, reader or generator changes.
 
@@ -185,7 +195,7 @@ The assignment points to the done-when of PLAN-TASKS-001 v6.2. I was not given t
 
    **From B to the tag (v1.3; F-0315 (A)).** `git diff --name-only 4871a68 2.0.0` (v1.4: the tag is on `c477d3b`) lists exactly the files that 6.3 allows: the one `_2.0.0` metadata pin test file and the figure scripts under `docs/bwr-toy/manual/` (`5bba80a`). Nothing else.
 2. The check of section 3 passes and its output is recorded.
-3. At B and again at the `2.0.0` tag (T, v1.3), `python -m pytest tests` and `python -m pytest toybwr/tests` pass, and the lock passes 19 of 19 through both readers against `_2.0.0` (5.6, "Risks to check at each step"). V-13 is judged as SPEC-TECH-001 6.4 V-13 and 6.6.1 say for 2.x: **provisional on decision #17, option (0)** (v1.1). The fast V-13 test reads the list stored for 2.x (6.1 (c)); it does not rank the 370 loadings at run time (v1.2, F-0309).
+3. At B and again at the `2.0.0` tag (T, v1.3), `python -m pytest tests` and `python -m pytest toybwr/tests` pass, and the lock passes 19 of 19 through both readers against `_2.0.0` (5.6, "Risks to check at each step"). V-13 is judged as SPEC-TECH-001 6.4 V-13 and 6.6.1 say for 2.x: decision #17, option (0) (v1.1; final in v1.5). The fast V-13 test reads the list stored for 2.x (6.1 (c)); it does not rank the 370 loadings at run time (v1.2, F-0309).
    - **Skips (v1.2; F-0314 item 4).** At B, `python -m pytest toybwr/tests` skips the version-gated tests that REL-BRANCH-001 records at `94cc5e7` (7 skips) and **one more**: `toybwr/tests/test_step_baseline_metadata.py::test_step_baseline_matches_running_version`. That test is keyed to `MODEL_VERSION == "2.0.0-dev.1"`, so at 2.0.0 it skips by design, with the reason "checked only while the running version is 2.0.0-dev.1". The step baseline's other metadata tests still run, and the lock readers check the identifier against `_2.0.0`. F-0314 measured 390 passed and 8 skipped on a clean export of B. At T the skips are the same 8. The pin test adds passing tests only (v1.3). The 2.0.0 tag record lists this skip and its reason with the other version-gated skips. Any other new skip is a finding.
 4. The identifier table of 5.2 gives `bwr-toy-2.0.0+data.<h1>` through both names and both `--version` commands.
 5. CALC-014 holds section 5 and has been run end to end.
@@ -207,7 +217,7 @@ That changing the version string alone changes no number. The version string fee
 ## 9. For the Writer and the Liaison
 
 - The manual quotes the numbers of 2.0.0 (12, "Versions") and the CALC-012 numbers of section 5 item 9.
-- **Provisional on decision #17, option (0) (v1.1).** The manual documents the eight 764 maps of SPEC-TECH-001 6.6.1 for 2.0.0 (SPEC-TECH-001 12).
+- **Decision #17, option (0) (v1.1; final in v1.5).** The manual documents the eight 764 maps of SPEC-TECH-001 6.6.1 for 2.0.0, with their measured flux errors, and the user guide states the same numbers in short (SPEC-TECH-001 12). Both match the wording in SPEC-TECH-001 v7.15 12.1.2, and their "PENDING (decision #17)" marks go.
 - Release notes of 2.0.0: results scored before 2.0.0 carry no stamp, or a 1.x or `-dev` stamp; rerun once on 2.0.0 (decision #12 (1); SPEC-COMP-M4.4-STAMP 11).
 - The Liaison tells the GA developers and the CPGA thread the final identifier and what changes, once, before the pull request (5.6), from CALC-014 sections 1 to 7 and 10.
 

@@ -3,16 +3,28 @@ id: SPEC-COMP-M4.2-VERIF
 type: component
 author_role: architect
 milestone: M4.2
-version: 1.3
+version: 1.4
 status: in-review
 owner: team
-inputs: ["D-0024 (the Team Lead's rulings on F-0298 and F-0306: VERIF v1.3; the fast V-13 set recorded per version)", "findings/F-0298 (with the D-0024 triage note)", "findings/F-0306 (with the D-0024 triage note)", "SPEC-TECH-001 (v7.8; v7.9: 6.4 V-13, 6.6.1)", "CALC-006 (v4.3)", "D-0022 (F-0296 item 2 and F-0293: mark the warm-start lines provisional on decision #17)", "findings/F-0287", "findings/F-0293", "findings/F-0296", "SPEC-TECH-001 (v7.6: 12; v7.6 change note for 6.4 and 6.6)", "D-0020 (the Team Lead's ruling on F-0281 item 5)", "findings/F-0281", "SPEC-TECH-001 (v7.5)", "D-0019 (T-M4.2-2)", "SPEC-TECH-001 (v7.4: 2.4, 6, 10)", "SPEC-COMP-M4.1-LOCK (v1.1: 4)", "SPEC-COMP-M4.4-STAMP (v1)", "CALC-006 (v2)", "log/decisions.md (rows 14, 16)"]
+inputs: ["D-0031 (the Team Lead's assignment to the Architect: decision #17 final text, option (0); clear the PENDING marks; VERIF new version)", "log/decisions.md (row 17, decision #17)", "SPEC-TECH-001 (v7.15: 6.4 V-13, 6.6.1, 12.1.2)", "D-0024 (the Team Lead's rulings on F-0298 and F-0306: VERIF v1.3; the fast V-13 set recorded per version)", "findings/F-0298 (with the D-0024 triage note)", "findings/F-0306 (with the D-0024 triage note)", "SPEC-TECH-001 (v7.8; v7.9: 6.4 V-13, 6.6.1)", "CALC-006 (v4.3)", "D-0022 (F-0296 item 2 and F-0293: mark the warm-start lines provisional on decision #17)", "findings/F-0287", "findings/F-0293", "findings/F-0296", "SPEC-TECH-001 (v7.6: 12; v7.6 change note for 6.4 and 6.6)", "D-0020 (the Team Lead's ruling on F-0281 item 5)", "findings/F-0281", "SPEC-TECH-001 (v7.5)", "D-0019 (T-M4.2-2)", "SPEC-TECH-001 (v7.4: 2.4, 6, 10)", "SPEC-COMP-M4.1-LOCK (v1.1: 4)", "SPEC-COMP-M4.4-STAMP (v1)", "CALC-006 (v2)", "log/decisions.md (rows 14, 16)"]
 visible_to: [team-lead, architect, engineer, test-engineer, qa-reviewer, writer, researcher]
 ---
 
 # Component note: diffusion solve verification, fast and slow (T-M4.2-2)
 
 ## 0. Change note
+
+**v1.4 (dispatch D-0031, 2026-12-02). Decision #17 is recorded: option (0).** Pete chose option (0), "Accept measured, document it" (`log/decisions.md` row 17): the eight 764 maps (sets 330 to 335, 339 and 340) are held to their measured per-map bounds; every other map stays at 1e-4; the manual and guide state the measured numbers. The provisional option (0) text becomes final. So I removed every "provisional on decision #17" mark from the live text. No bound, rule, tolerance, mesh limit or verdict changes. On 1.x, option (0) keeps the known exception's warm-start bound 1.0296e-4 (F-0287 option 1; SPEC-TECH-001 v7.15 6.6.1 rule 6). Options 2 and 3 of F-0287 were not chosen, so their notes in 5 go.
+
+| Section | Change | Basis |
+|---|---|---|
+| 5, assertion 2 | The 1.x warm bound and the 2.x bounds are final under decision #17; the paragraph on options 2 and 3 goes | decision #17 (row 17) |
+| 6.3 | The v0 row: marks removed | decision #17 |
+| 6.3, "The hot worth step" | Pete chose option (0) | decision #17 |
+| 9 | For the Writer: final, pointing to the wording in SPEC-TECH-001 v7.15 12.1.2 | decision #17; D-0031 |
+| 1 | "Known exception": the 2.x pointer cites decision #17 instead of "provisional" | decision #17 |
+
+**What I read for v1.4.** VERIF v1.3, SPEC-TECH-001 v7.14 (6.4 V-13, 6.6.1, 12, 12.1, 12.1.1) and `log/decisions.md` row 17. Change notes of v1.2 and v1.3 stay as written.
 
 **v1.3 (dispatch D-0024, 2026-12-02). The 2.x parts are provisional on decision #17, option (0).** I brought this note up to SPEC-TECH-001 v7.9 6.4 V-13 and 6.6.1 (F-0298 item 3, F-0306 items 2 to 4). This note no longer states any bound of its own: it points to 6.4 V-13 for 1.x and to 6.6.1 for 2.x. The fast V-13 set is now **recorded once per model version** by CALC-006 and read by the test, not picked at run time (the Team Lead's D-0024 ruling). No rule, tolerance or mesh limit changes, and no verdict changes.
 
@@ -54,7 +66,7 @@ SPEC-TECH-001 v7.4 section 6 lists checks V-01 to V-15 for the diffusion solve. 
 - **Slow set:** the checks that run only in CALC-006 (v3 at T-M4.2-5 and v4 at T-M4.2-6).
 - **Dominance ratio (DR):** λ₂/λ₁ of K^½·A⁻¹·K^½ (6.6). Plain power iteration shrinks its error by about this factor per step.
 - **β (Chebyshev bound):** the DR that the GA-path iteration assumes, min(0.995, DR_uniform + 0.03).
-- **Known exception:** v0's one recorded V-13 miss: 764 core, adversarial set index 330 (`search:hot_rod[0]`), hot rodded map of state 0. DR 0.99934 against β 0.9950, max |Δφ| 1.008e-4 against 1e-4, |Δk| 6.9e-10, 765 iterations, flat started (CALC-006 v1 and v2; F-0143). Warm started, as the GA path solves it, the same map gives max |Δφ| 1.0296e-4 and |Δk| 7.0e-10 (CALC-006 v4; F-0287). *(v1.2.)* On 2.x (hot worth 0.22) the same map gives 1.4665e-4 flat and 2.2234e-4 warm, and it is one of eight 764 maps with their own bounds (SPEC-TECH-001 6.6.1; provisional on decision #17). *(v1.3.)*
+- **Known exception:** v0's one recorded V-13 miss: 764 core, adversarial set index 330 (`search:hot_rod[0]`), hot rodded map of state 0. DR 0.99934 against β 0.9950, max |Δφ| 1.008e-4 against 1e-4, |Δk| 6.9e-10, 765 iterations, flat started (CALC-006 v1 and v2; F-0143). Warm started, as the GA path solves it, the same map gives max |Δφ| 1.0296e-4 and |Δk| 7.0e-10 (CALC-006 v4; F-0287). *(v1.2.)* On 2.x (hot worth 0.22) the same map gives 1.4665e-4 flat and 2.2234e-4 warm, and it is one of eight 764 maps with their own bounds (SPEC-TECH-001 6.6.1; decision #17, option (0)). *(v1.3; final in v1.4.)*
 - **Map bound (per-map bound):** the largest max |Δφ| accepted on one named map for one start type, instead of 1e-4, set at the value measured on that map on the version it applies to. SPEC-TECH-001 6.4 V-13 gives the 1.x map bounds and 6.6.1 the 2.x ones. *(v1.3.)*
 - **Recorded precision:** a test compares a map bound at its recorded value plus half a unit of its last digit (SPEC-TECH-001 6.6.1 rule 2): 1.008e-4 is compared at 1.0085e-4. *(v1.3.)*
 - **Recorded fast set:** the list of set indexes per core that CALC-006 picks for the fast V-13 at one model version and the test stores (section 5). *(v1.3.)*
@@ -145,13 +157,11 @@ The fast set keeps a check whole wherever its meshes fit within 1,024 nodes. It 
 **Assertions.** *(v1.3: assertions 1 and 2 point to SPEC-TECH-001 6.4 V-13 and 6.6.1, which set every bound; this note sets none.)*
 1. Every solve: |Δk| ≤ 1e-6. Every solve: max |Δφ| ≤ 1e-4, except the state-0 hot rodded maps that have their own bounds on the running version, which assertion 2 judges.
 2. **Maps with their own bounds.** Only on v0's method (`_SOLVER` is `cheb-v0`). A map's bound depends on the solve's start type, flat or warm, and is compared at its recorded precision (value plus half a unit of its last digit). The bounds are stored in the test as `V13_MAP_RECORD`, keyed by MAJOR version, with their source.
-   - **1.x** (SPEC-TECH-001 6.4 V-13): the known exception only. Flat started: 1.008e-4, compared at 1.0085e-4 (v1.3, F-0306 item 4: the half-unit form CALC-006 and the test already apply; 1.0.0 measures 1.0076e-4, so no verdict changes). Warm started (the GA path's state-0 hot rodded solves of that map), **provisional on decision #17, F-0287 option 1**: 1.0296e-4, compared at 1.02965e-4 (`V13B_KNOWN_WARM_BOUND`).
-   - **2.x** (SPEC-TECH-001 6.6.1), **provisional on decision #17, option (0)**: the eight 764 maps, sets 330 to 335, 339 and 340, each against its own flat and warm values in the table of 6.6.1 (CALC-006 v4.3, five significant figures). Where a start type measured within 1e-4 (sets 331 and 339 flat), the bound is 1e-4.
+   - **1.x** (SPEC-TECH-001 6.4 V-13): the known exception only. Flat started: 1.008e-4, compared at 1.0085e-4 (v1.3, F-0306 item 4: the half-unit form CALC-006 and the test already apply; 1.0.0 measures 1.0076e-4, so no verdict changes). Warm started (the GA path's state-0 hot rodded solves of that map), F-0287 option 1, **final under decision #17** (option (0) keeps it for 1.x; v1.4): 1.0296e-4, compared at 1.02965e-4 (`V13B_KNOWN_WARM_BOUND`).
+   - **2.x** (SPEC-TECH-001 6.6.1), **decision #17, option (0)** (final, v1.4): the eight 764 maps, sets 330 to 335, 339 and 340, each against its own flat and warm values in the table of 6.6.1 (CALC-006 v4.3, five significant figures). Where a start type measured within 1e-4 (sets 331 and 339 flat), the bound is 1e-4.
    - A value above a map's bound for its start type, or a miss on any other map, is the customer-owned finding of 6.3, not a reason to raise the bound. If a future solve method is under test (its `_SOLVER` tag is not `cheb-v0`), no map has its own bound, and every map must pass at 1e-4 (decision #14).
 
-   Under the other options of decision #17 (F-0287):
-   - *option 2* (judge V-13 (b) on flat starts only): the warm-started solves of the maps with their own bounds are recorded but not judged; the warm constants go;
-   - *option 3* (a model defect for 2.0.0): 1.0.0 keeps the option 1 or option 2 text, because it must stay bit-identical to v0; a fix is a new number-moving step and this section is rewritten with it.
+   *(v1.2 and v1.3 listed here what options 2 and 3 of decision #17 would change. Pete chose option (0), so neither applies; v1.4.)*
 
    *Superseded, kept for the record:* v1.1 said that the 1.008e-4 bound also applied to warm-started state-0 hot rodded solves, and that a warm-started value above it on 1.0.0 was the customer-owned finding of 6.3. CALC-006 v4 found such a value (1.0296e-4); that finding is F-0287. v1.2 gave only the 1.x rule; it did not give the 2.x bounds of SPEC-TECH-001 6.6.1 (F-0298 item 3).
 3. No solve reaches its cap. For each evaluated loading, `r["n_solve_unconverged"]` is 0 (F-0023 B; SPEC-COMP-M4.4-STAMP 5). The recorder also checks each recorded call's iteration count against `max_iter`.
@@ -175,10 +185,10 @@ A plain reference that reaches its 1,000,000-iteration cap makes that core's V-1
 
 | Method under test | Rule |
 |---|---|
-| v0's method (`cheb-v0`), any model version | every map passes at 1e-4, except the maps with their own bounds on that version, each of which may not exceed its bound for the solve's start type (section 5 assertion 2). **1.x:** the known exception, 1.008e-4 flat started and **(provisional on decision #17, v1.2)** 1.0296e-4 warm started (SPEC-TECH-001 6.4 V-13; F-0287 option 1; under option 2 warm starts are not judged). **2.x (provisional on decision #17, option (0), v1.3):** the eight 764 maps at their bounds in SPEC-TECH-001 6.6.1. Any other failing map, a larger \|Δφ\| on a map than its bound for the start type, or any solve at its cap is a failure. I then want a finding with `owner: customer` (6.6), because a fix would change β or the iteration, and so the outputs (AC-1) |
+| v0's method (`cheb-v0`), any model version | every map passes at 1e-4, except the maps with their own bounds on that version, each of which may not exceed its bound for the solve's start type (section 5 assertion 2). **1.x:** the known exception, 1.008e-4 flat started and 1.0296e-4 warm started (SPEC-TECH-001 6.4 V-13; F-0287 option 1, final under decision #17, v1.4). **2.x (decision #17, option (0); v1.3, final in v1.4):** the eight 764 maps at their bounds in SPEC-TECH-001 6.6.1. Any other failing map, a larger \|Δφ\| on a map than its bound for the start type, or any solve at its cap is a failure. I then want a finding with `owner: customer` (6.6), because a fix would change β or the iteration, and so the outputs (AC-1) |
 | a new method | every map of every core passes outright, with no exception. If it does not, the method is not admissible, and no finding is needed (decision #14) |
 
-**The hot worth step.** At `2.0.0-dev.1` the hot worth rises from 0.16 to 0.22. That changes every hot rodded map, the known exception's included, while the ARO and cold maps stay the same. So CALC-006 v4 may find the known exception passing, still failing within its bound, or failing by more. It may also find a new failing rodded map. The third and fourth outcomes need the customer-owned finding of the table above. *(v1.3.)* CALC-006 v4.2 found both: the known exception above both its 1.x bounds, and seven more 764 maps above 1e-4 (F-0299, F-0300). They went to decision #17, and the team plans on option (0), which gives the eight maps their own 2.x bounds (SPEC-TECH-001 6.6.1). CALC-006 v4.3 judges them so. The adversarial set itself is not regenerated: it stays the stored set of 6.6, so every version is judged on the same loadings. The notebook reports every DR against β at every version, as step 3 of 6.6 asks.
+**The hot worth step.** At `2.0.0-dev.1` the hot worth rises from 0.16 to 0.22. That changes every hot rodded map, the known exception's included, while the ARO and cold maps stay the same. So CALC-006 v4 may find the known exception passing, still failing within its bound, or failing by more. It may also find a new failing rodded map. The third and fourth outcomes need the customer-owned finding of the table above. *(v1.3.)* CALC-006 v4.2 found both: the known exception above both its 1.x bounds, and seven more 764 maps above 1e-4 (F-0299, F-0300). They went to decision #17, and Pete chose option (0), which gives the eight maps their own 2.x bounds (SPEC-TECH-001 6.6.1; v1.4). CALC-006 v4.3 judges them so. The adversarial set itself is not regenerated: it stays the stored set of 6.6, so every version is judged on the same loadings. The notebook reports every DR against β at every version, as step 3 of 6.6 asks.
 
 ### 6.4 What CALC-006 reports for each version
 
@@ -209,9 +219,9 @@ The test is CALC-006 at each model version. If it finds a failing map that the f
 ## 9. For the Writer
 
 - Manual, verification section: the slow set runs in CALC-006 at every model version; the fast set runs in every test run. Name the largest mesh each uses (section 3).
-- Manual: decision #14 in plain words. v0's solve has one documented flux miss (764 core, one difficult rodded loading, 1.008e-4 against 1e-4). Any new solve method must have none. **Provisional on decision #17 (v1.2):** the figure follows SPEC-TECH-001 12 and 12.1 (v7.7). Under option 1 the manual gives both start types: 1.008e-4 flat started and 1.0296e-4 as the GA path solves it (warm started). The final wording comes with the Team Lead's dispatch after Pete answers.
-- Manual, the hot worth change: CALC-006 v4's result for the known exception at 2.0.0.
-- **Provisional on decision #17, option (0) (v1.3).** The manual describes 2.0.0, so it documents the eight 764 maps whose flux error is above 1e-4 after the hot worth step, as SPEC-TECH-001 12 says: the most deeply rodded hot maps of the 764 core, found by the adversarial search; each map's flux error, warm started and flat started (6.6.1); the worst, 2.2234e-4 (set 330, warm started); k-eff within 1e-6; every other map within 1e-4. The 1.008e-4 and 1.0296e-4 figures become history. The final wording comes with the Team Lead's dispatch after Pete answers.
+- Manual: decision #14 in plain words. Any new solve method must have no flux miss on any map.
+- Manual, the hot worth change, and the flux miss on 2.0.0 (decision #17, option (0); final in v1.4). The manual describes 2.0.0, so it documents the eight 764 maps whose flux error is above 1e-4 after the hot worth step: the most deeply rodded hot maps of the 764 core, found by the adversarial search; each map's flux error, warm started and flat started (SPEC-TECH-001 6.6.1); the worst, 2.2234e-4 (set 330, warm started); k-eff within 1e-6; every other map within 1e-4. The user guide states the same numbers in short. **The wording both must match is in SPEC-TECH-001 v7.15 12.1.2.** The 1.x figures (1.008e-4 flat started, 1.0296e-4 warm started, one map) are history only.
+- *(v1.2 and v1.3 marked these two bullets provisional on decision #17; v1.4 makes them final.)*
 
 ## 10. Proposed glossary entries
 
