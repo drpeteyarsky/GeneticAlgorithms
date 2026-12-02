@@ -432,3 +432,67 @@ def test_cli_new_options(option, when):
            [ln for ln in err2.splitlines() if ln.startswith(("model:", "error:"))]
     if option == "--version" and hasattr(toybwr, "MODEL_VERSION"):
         assert toybwr.MODEL_VERSION.encode() in out1
+
+
+# ---------------------------------------------------------------- input checks through the adapter (M4.3)
+
+def test_input_error_raised_through_adapter_pickles():
+    """4.1, 9.4 row ``ToyBWRInputError``, 9.6 (T-M4.3-6): an error raised by a model reached through the
+    adapter is a ``ToyBWRInputError`` (so a ``ValueError``), and it survives a pickle round trip with its
+    class and message, as a worker process would send it back."""
+    if not hasattr(toybwr, "ToyBWRInputError"):
+        pytest.skip(M4_SKIP.format("M4.3"))
+    with pytest.raises(b.ToyBWRInputError) as e:
+        b.model().decode(np.zeros((2, 77)))
+    e2 = pickle.loads(pickle.dumps(e.value))
+    assert type(e2) is toybwr.ToyBWRInputError and str(e2) == str(e.value)
+    assert isinstance(e2, ValueError)
+
+
+@pytest.mark.parametrize("name", sorted(b.BWR_PROBLEMS))
+def test_ee11_problem_evaluate_wrong_width(name):
+    """E-E11 (4.3; SPEC-COMP-M4.3-CHECKS 3): ``BWR_PROBLEMS[...].evaluate(X)`` with X of the wrong width
+    reaches E-E01 through ``decode``; the message is the ``decode`` message of the 240 core."""
+    if not hasattr(toybwr, "ToyBWRInputError"):
+        pytest.skip(M4_SKIP.format("M4.3"))
+    with pytest.raises(toybwr.ToyBWRInputError) as e:
+        b.BWR_PROBLEMS[name].evaluate(np.full((3, 247), 0.5))
+    assert str(e.value) == "ToyBWR.decode(keys) [bwr_toy_data.json]: keys must have shape (P, 78); got (3, 247)"
+
+
+@pytest.mark.parametrize("name", sorted(b.BWR_PROBLEMS))
+def test_ee11_problem_evaluate_nan(name):
+    """E-E11: a NaN key given to ``BWR_PROBLEMS[...].evaluate`` stops in the ``decode`` context."""
+    if not hasattr(toybwr, "ToyBWRInputError"):
+        pytest.skip(M4_SKIP.format("M4.3"))
+    X = np.full((2, 78), 0.5)
+    X[1, 3] = np.nan
+    with pytest.raises(toybwr.ToyBWRInputError) as e:
+        b.BWR_PROBLEMS[name].evaluate(X)
+    assert str(e.value).startswith("ToyBWR.decode(keys) [bwr_toy_data.json]")
+
+
+def test_47_ga_side_inputs_are_accepted():
+    """4.7 (GA-side rows; SPEC-COMP-M4.3-CHECKS 7): the inputs the GA side passes stay accepted. Runs on
+    v0 too.
+
+    - Harness: ``Problem.evaluate(X)`` with X (P, 78) in [0, 1], for P = 1 (also a 1D row) and P = 4.
+    - CPGA and RG: ``evaluate_loading(T, E0, fresh=FR)`` through ``ssga.bwr_toy.model()`` with (1, 60)
+      and (P, 60) int types, fresh exposures 0.0, repeated (type, exposure) pairs and a bool ``fresh``.
+    - ``kinf_hot`` with 1D (60,) arrays.
+    """
+    rng = np.random.default_rng(47)
+    for name, prob in sorted(b.BWR_PROBLEMS.items()):
+        for X in (rng.random(78), rng.random((1, 78)), rng.random((4, 78))):
+            out = prob.evaluate(X)
+            assert all(np.all(np.isfinite(np.asarray(o, float))) for o in out), name
+    m = b.model()
+    T = np.zeros((3, m.n_pos), dtype=int)
+    T[:, ::2] = 1
+    E0 = np.where(np.arange(m.n_pos) % 3 == 0, 0.0, 20.0) * np.ones((3, 1))
+    FR = E0 == 0.0
+    r = m.evaluate_loading(T, E0, fresh=FR)
+    assert r["L_efpd"].shape == (3,) and np.all(np.isfinite(r["L_efpd"]))
+    r1 = m.evaluate_loading(T[:1], E0[:1], fresh=FR[:1])
+    assert r1["L_efpd"].shape == (1,) and np.isclose(r1["L_efpd"][0], r["L_efpd"][0], rtol=1e-12, atol=0)
+    assert m.kinf_hot(T[0], E0[0]).shape == (m.n_pos,)
