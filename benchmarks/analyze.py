@@ -64,25 +64,65 @@ def fmt(x):
     return f"{x:.4f}" if abs(x) < 1 else f"{x:.3f}"
 
 
-def main():
+#: The value a row without ``model_version`` counts as (SPEC-TECH-001 5.7).
+NOT_RECORDED = "not recorded"
+
+
+def model_versions(rows):
+    """Return {problem: {identifier or "not recorded": run count}} for the raw rows, identifiers in the
+    order they first appear (SPEC-TECH-001 5.7)."""
+    out = {}
+    for r in rows:
+        ids = out.setdefault(r["problem"], {})
+        v = r.get("model_version") or NOT_RECORDED
+        ids[v] = ids.get(v, 0) + 1
+    return out
+
+
+def _counts(ids):
+    """Format {identifier: count} as "<id1> (<n1> runs), <id2> (<n2> runs)"."""
+    return ", ".join(f"{v} ({n} runs)" for v, n in ids.items())
+
+
+def main(argv=None):
+    """Write results.md, significance.json, model_versions.json and the figures for a raw results file.
+
+    Before writing anything, refuses (exit code 2, message on standard error) when one problem's rows
+    come from more than one model version, unless ``--allow-mixed-models`` is given (SPEC-TECH-001 5.7).
+    ``argv`` defaults to sys.argv.
+    """
     ap = argparse.ArgumentParser()
     ap.add_argument("--raw", default="results/confirmation/raw.json.gz")
     ap.add_argument("--out", default="results")
-    a = ap.parse_args()
+    ap.add_argument("--allow-mixed-models", action="store_true",
+                    help="combine runs of one problem that come from more than one model version")
+    a = ap.parse_args(argv)
     with (gzip.open(a.raw, "rt") if a.raw.endswith(".gz") else open(a.raw)) as f:
         rows = json.load(f)["rows"]
+    versions = model_versions(rows)
+    mixed = {p: ids for p, ids in sorted(versions.items()) if len(ids) > 1}
+    if mixed and not a.allow_mixed_models:
+        for p, ids in mixed.items():
+            print(f"error: results for {p} come from more than one model version: {_counts(ids)}; "
+                  "analyse them separately, or pass --allow-mixed-models to combine them", file=sys.stderr)
+        sys.exit(2)
     G = collections.defaultdict(list)
     for r in rows:
         G[(r["problem"], r["algorithm"])].append(r)
     problems = sorted({r["problem"] for r in rows})
-    lines = ["# Benchmark results", "",
+    lines = ["Warning: results combine more than one model version (--allow-mixed-models): "
+             + "; ".join(f"{p}: {_counts(ids)}" for p, ids in mixed.items()), ""] if mixed else []
+    lines += ["# Benchmark results", "",
              f"Runs per configuration: {len(G[(problems[0], 'GA')])} (seeds {min(r['seed'] for r in rows)} to {max(r['seed'] for r in rows)}).  Values are medians over runs.  "
              "\"Acceptable\" is the share of runs whose final population holds at least one solution with "
              "c <= c_star + tol.  A dash means fewer than half of the runs found an acceptable solution.", ""]
 
     # ---- median table ------------------------------------------------------
     for p in problems:
-        lines += [f"## {p}", "", "| Algorithm | best c | acceptable runs | best s (acceptable) | best s (within tol of own best c) | hypervolume | diversity |",
+        lines += [f"## {p}", ""]
+        if set(versions.get(p, {})) != {NOT_RECORDED}:
+            lines += [f"Model version: {_counts(versions[p])}", ""]
+        lines += ["| Algorithm | best c | acceptable runs | best s (acceptable) | best s (within tol of own best c) | hypervolume | diversity |",
                   "|---|---|---|---|---|---|---|"]
         for alg in MAIN:
             rs = G[(p, alg)]
@@ -166,6 +206,8 @@ def main():
     os.makedirs(a.out, exist_ok=True)
     open(os.path.join(a.out, "results.md"), "w").write("\n".join(lines))
     json.dump({"|".join(k): v for k, v in sig.items()}, open(os.path.join(a.out, "significance.json"), "w"))
+    with open(os.path.join(a.out, "model_versions.json"), "w") as f:
+        json.dump(versions, f, indent=1)
     figures(G, problems, ks, a.out)
     print("\n".join(lines))
 

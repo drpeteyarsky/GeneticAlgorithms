@@ -69,11 +69,15 @@ def _f_margin(X):
 
 
 def make_problems():
-    """Return {"BWR-cost": Problem, "BWR-margin": Problem} on random keys in [0, 1]^n_cand."""
+    """Return {"BWR-cost": Problem, "BWR-margin": Problem} on random keys in [0, 1]^n_cand.
+
+    Each Problem also carries ``model_version``, the shared model's ``version`` (SPEC-TECH-001 5.7):
+    the harness never re-configures that model, so the identifier has no ``.modified`` suffix.
+    """
     m = model()
     n = m.n_cand
     lo, hi = np.zeros(n), np.ones(n)
-    return {
+    probs = {
         "BWR-cost": Problem(
             "BWR-cost", "Toy BWR reload: cycle-length shortfall in EFPD with bundle power and SDM constraints "
             "(critical) + fresh-fuel cost in M$ (nice-to-have)",
@@ -85,6 +89,9 @@ def make_problems():
             lo, hi, _f_margin, c_star=0.0, tol=5.0, s_best_acceptable=float("nan"),
             hv_ref=(150.0, 1.0), hv_ideal=(0.0, 0.7), weight=10.0),
     }
+    for p in probs.values():
+        p.model_version = m.version
+    return probs
 
 
 BWR_PROBLEMS = make_problems()
