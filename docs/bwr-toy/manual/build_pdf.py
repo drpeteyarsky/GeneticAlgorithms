@@ -1,9 +1,20 @@
 """Build bwr-toy-manual.pdf from bwr-toy-manual.md.  Run from anywhere:
     python docs/bwr-toy/manual/build_pdf.py
-Needs pandoc, and Node.js with Playwright (Chromium) and KaTeX (npm install katex).  Set KATEX_DIR to
+Needs pandoc, and Node.js with Playwright and KaTeX (npm install katex).  Set KATEX_DIR to
 KaTeX's dist folder if Node cannot resolve it.  Pandoc turns the Markdown into HTML, KaTeX typesets
 the equations, and Chromium prints the HTML to PDF.  Two spaces after a full stop in the
-source are kept in the PDF as a no-break space plus a space."""
+source are kept in the PDF as a no-break space plus a space.
+
+Which browser prints the PDF:
+    PDF_CHROME_EXECUTABLE   path of a Chrome or Chromium executable; used if set.
+    PDF_CHROME_CHANNEL      a Playwright browser channel, for example "chrome" (an installed Google
+                            Chrome); used if set and PDF_CHROME_EXECUTABLE is not.
+    Neither set: Playwright's own Chromium (install it with `npx playwright install chromium`); if
+    that is not installed, the build falls back to the channel "chrome" and says so.
+
+Errors: subprocess.CalledProcessError if pandoc, Node or the browser fails.
+Assumptions: the table layout of the PDF comes from manual.css (long tables break between rows, and
+the header row repeats on each page) and from weight_columns (column widths of dense tables)."""
 import os
 import re
 import subprocess
@@ -27,6 +38,50 @@ def keep_two_spaces(md):
     return "\n".join(out)
 
 
+DENSE_CELL = 150      # a table gets text-weighted column widths if any cell holds more characters than this
+WIDTH_POWER = 0.6     # widths grow as (mean characters per cell) ** WIDTH_POWER: long-text columns get more room
+
+
+def _cell_texts(row_html):
+    """Return the plain text of each cell (th or td) of one table row of pandoc's HTML."""
+    cells = re.findall(r"<t[hd][^>]*>(.*?)</t[hd]>", row_html, flags=re.S)
+    return [re.sub(r"\s+", " ", re.sub(r"<[^>]+>", "", c)).strip() for c in cells]
+
+
+def weight_columns(html):
+    """Give each dense table of pandoc's HTML column widths weighted by how much text each column holds.
+
+    Without widths, Chromium's automatic table layout gives a long-text column (for example "Reasoning"
+    in the provenance tables of section 5) about as much room as a one-word column, so its rows grow
+    very tall and leave half-empty pages.  For every table that has a cell longer than DENSE_CELL
+    characters, this adds a <colgroup> whose widths are proportional to the mean characters per cell
+    of each column, raised to WIDTH_POWER.  The browser still widens a column to fit its longest word.
+
+    Parameters:
+        html: the HTML that pandoc wrote (with --columns set so that it gave no widths itself).
+    Returns:
+        The HTML with a <colgroup> in each dense table; other tables are unchanged.
+    Assumptions: pandoc writes one <tr> per row and no nested tables; a table that already has a
+    <colgroup> is left as it is.
+    """
+    def one(m):
+        """Add the colgroup to one <table> element, if it is dense and has none."""
+        t = m.group(0)
+        if "<colgroup" in t:
+            return t
+        rows = [_cell_texts(r) for r in re.findall(r"<tr[^>]*>(.*?)</tr>", t, flags=re.S)]
+        n = max((len(r) for r in rows), default=0)
+        if n < 2 or not any(len(c) > DENSE_CELL for r in rows for c in r):
+            return t
+        body = [r for r in rows[1:] if len(r) == n] or rows
+        mean = [sum(len(r[j]) for r in body) / len(body) for j in range(n)]
+        w = [max(m_, 1.0) ** WIDTH_POWER for m_ in mean]
+        cols = "".join(f'<col style="width: {100 * x / sum(w):.1f}%" />' for x in w)
+        at = min(i for i in (t.find("<thead"), t.find("<tbody")) if i >= 0)
+        return t[:at] + "<colgroup>" + cols + "</colgroup>\n" + t[at:]
+    return re.sub(r"<table\b.*?</table>", one, html, flags=re.S)
+
+
 def katex_dir():
     """Return KaTeX's dist folder: $KATEX_DIR, or where Node resolves the katex package."""
     if os.environ.get("KATEX_DIR"):
@@ -45,17 +100,40 @@ def main():
         tmp = t.name
     html = os.path.join(HERE, "bwr-toy-manual.html")
     try:
+        # --columns: a pipe table with a source line longer than this gets fixed column widths from its
+        # dash counts (equal widths for "|---|---|"), which squeezes long-text columns; set it above any
+        # line length so that no table gets fixed widths and the browser sizes columns by their content.
         subprocess.run(["pandoc", tmp, "-s", "--katex=file://" + katex_dir().rstrip("/") + "/",
-                        "--toc", "--toc-depth=2", "--css", "manual.css", "-o", html], check=True, cwd=HERE)
+                        "--columns=100000", "--toc", "--toc-depth=2", "--css", "manual.css", "-o", html],
+                       check=True, cwd=HERE)
     finally:
         os.remove(tmp)
+    with open(html, encoding="utf-8") as f:
+        page = weight_columns(f.read())
+    with open(html, "w", encoding="utf-8") as f:
+        f.write(page)
     foot = ('<div style="font-size:8px;width:100%;text-align:center;color:#666;font-family:sans-serif">'
             'Toy BWR Core-Loading Model &middot; <span class="pageNumber"></span> of <span class="totalPages"></span></div>')
     js = """
 const { chromium } = require('playwright');
 (async () => {
   const [html, out, foot] = process.argv.slice(1);
-  const b = await chromium.launch();
+  // Browser choice: see the module docstring (PDF_CHROME_EXECUTABLE, PDF_CHROME_CHANNEL)
+  const exe = process.env.PDF_CHROME_EXECUTABLE, channel = process.env.PDF_CHROME_CHANNEL;
+  let b;
+  if (exe) {
+    b = await chromium.launch({ executablePath: exe });
+  } else if (channel) {
+    b = await chromium.launch({ channel });
+  } else {
+    try {
+      b = await chromium.launch();
+    } catch (e) {
+      // Playwright's own Chromium is not installed: use an installed Google Chrome instead
+      console.error('Playwright Chromium not available; using the installed Google Chrome (channel "chrome")');
+      b = await chromium.launch({ channel: 'chrome' });
+    }
+  }
   const p = await b.newPage();
   await p.goto('file://' + html, { waitUntil: 'networkidle' });
   await p.waitForFunction(() => document.querySelectorAll('.math').length === document.querySelectorAll('.math .katex').length);

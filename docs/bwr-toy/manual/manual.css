@@ -8,14 +8,21 @@ nav#TOC::before { content: "Contents"; display: block; font-size: 16pt; font-wei
 nav#TOC ul { list-style: none; padding-left: 1.2em; }
 nav#TOC > ul { padding-left: 0; }
 nav#TOC a { color: #191919; text-decoration: none; }
-h1, h2, h3 { font-family: "DejaVu Sans", "Helvetica", sans-serif; color: #1a3a6b; page-break-after: avoid; }
+h1, h2, h3 { font-family: "DejaVu Sans", "Helvetica", sans-serif; color: #1a3a6b; page-break-after: avoid; break-after: avoid; }
 h1 { font-size: 15pt; margin-top: 22pt; border-bottom: 1px solid #c8d4e6; padding-bottom: 3pt; }
 h2 { font-size: 12pt; margin-top: 16pt; }
 p { text-align: justify; margin: 0 0 8pt 0; }
-table { border-collapse: collapse; width: 100%; font-size: 9pt; margin: 4pt 0 12pt 0; page-break-inside: avoid; }
+/* Tables may break between rows (a table longer than a page must), but never inside a row; the header row
+   repeats on each page.  A caption stays with the first rows of its table. */
+table { border-collapse: collapse; width: 100%; font-size: 9pt; margin: 4pt 0 12pt 0; page-break-inside: auto; break-inside: auto; }
+thead { display: table-header-group; }
+tr, th, td { page-break-inside: avoid; break-inside: avoid; }
+caption { page-break-after: avoid; break-after: avoid; }
 th, td { border: 1px solid #c8c8c8; padding: 3pt 5pt; vertical-align: top; text-align: left; }
 th { background: #eef3fa; }
 code { font-family: "DejaVu Sans Mono", monospace; font-size: 8.8pt; }
+/* Long code strings in table cells (data keys, paths) wrap, so that they do not widen their column */
+td code, th code { overflow-wrap: anywhere; word-break: break-word; }
 pre { background: #f5f5f5; border: 1px solid #e0e0e0; padding: 6pt 8pt; font-size: 8.5pt; white-space: pre-wrap; page-break-inside: avoid; }
 img { display: block; margin: 8pt auto 4pt auto; }
 figure { margin: 0; }
