@@ -323,7 +323,7 @@ def test_diagnostics_cost_nothing_else(batch, m240):
     assert set(r) - V0_KEYS == {"n_solve_unconverged", "search_converged", "model_version"}
     r2 = m240.evaluate_patterns(pat)
     for k in V0_KEYS:
-        assert r[k].tobytes() == r2[k].tobytes(), k
+        assert np.asarray(r[k]).tobytes() == np.asarray(r2[k]).tobytes(), k   # n_lim is a Python int (3.4)
 
 
 # --------------------------------------------------------------- batch, determinism, no state

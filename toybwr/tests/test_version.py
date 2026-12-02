@@ -332,15 +332,17 @@ def test_local_and_modified_together(tmp_path):
 def test_stamp_changes_no_number(ref240):
     """3.3, 5.2: adding the key changes no other key (the lock checks every array; here a quick
     check that the result's arrays do not depend on the stamp: two evaluations agree bit for bit and
-    ``model_version`` is the only non-array value)."""
+    ``model_version`` is the only ``str`` value; every other value is an array, except ``n_lim``, a
+    Python int (3.4), and ``p_haling``, None when ``rank_by`` is not "haling")."""
     _need_stamp()
     m, pat = ref240
     r1, r2 = m.evaluate_patterns(pat), m.evaluate_patterns(pat)
+    assert [k for k, v in r1.items() if isinstance(v, str)] == ["model_version"]
     for k, v in r1.items():
         if k == "model_version":
             continue
-        assert isinstance(v, np.ndarray), k
-        assert v.tobytes() == r2[k].tobytes(), k
+        assert isinstance(v, np.ndarray) or (k == "n_lim" and type(v) is int) or (k == "p_haling" and v is None), k
+        assert np.asarray(v).tobytes() == np.asarray(r2[k]).tobytes(), k
 
 
 # =============================================================== command line (3.6, 4.4)

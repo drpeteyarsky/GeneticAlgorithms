@@ -66,14 +66,27 @@ def test_batch_set_is_consistent(batch_case):
         assert np.array_equal(pat[i], seeds[s]), f"row {i} is not seed {s}"
 
 
+#: Result keys that are not physics outputs and have no B-8.2 ceiling: the version stamp and the two
+#: diagnostic keys of 1.0.0 (SPEC-TECH-001 3.4). The diagnostic keys are checked separately below.
+DIAGNOSTIC = ("model_version", "n_solve_unconverged", "search_converged")
+
+
 @pytest.mark.parametrize("order", ["built", "reversed"])
 def test_in_batch_within_b82_ceiling(batch_case, order):
     """6.9 item 6, B-1.9, decision #16: for each seed and each result key, |in-batch - alone| is
     within the B-8.2 ceiling, with the batch as built and reversed."""
     res, n = batch_case[order], len(batch_case["pat"])
-    assert set(CEILING) >= {k for k, v in res.items() if v is not None and k != "model_version"}, \
+    assert set(CEILING) >= {k for k, v in res.items() if v is not None and k not in DIAGNOSTIC}, \
         "a result key has no B-8.2 ceiling in this test"
     msgs = []
+    for i in batch_case["seed_rows"]:
+        row = i if order == "built" else n - 1 - i
+        alone = batch_case["alone"][i]
+        if "n_solve_unconverged" in res:
+            # The 1.0.0 diagnostic keys have no B-8.2 ceiling: no solve at its cap and no unconverged
+            # search, in the batch and alone (SPEC-COMP-M4.4-STAMP 5, 9 item 4).
+            assert res["n_solve_unconverged"][row] == 0 and alone["n_solve_unconverged"][0] == 0, i
+            assert res["search_converged"][row].all() and alone["search_converged"][0].all(), i
     for i, s in sorted(batch_case["seed_rows"].items()):
         row = i if order == "built" else n - 1 - i
         alone = batch_case["alone"][i]
