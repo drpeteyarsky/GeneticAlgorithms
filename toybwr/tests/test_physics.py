@@ -1,27 +1,53 @@
-"""Physics checks of the diffusion solve, fast subset (B-8.0 fast subset; SPEC-TECH-001 6.1, 10.1; TP-36).
+"""Physics checks of the diffusion solve, fast subset (B-8.0 fast subset; SPEC-TECH-001 6.1, 6.4, 10.1; TP-36).
 
-Scope and limits
-    SPEC-TECH-001 6.4 (the V-01 to V-15 checks and their tolerances) and CALC-001 (the expected
-    values) were not in the Test Engineer's inputs for M4.10 (finding F-0275). So these tests use
-    reference values that need no outside source: closed-form results of the one-group equations the
-    public docstrings state, and an independent dense eigen-solve (``numpy.linalg``, ``scipy.linalg``)
-    of the same discrete problem. Each test names the property it checks. The m <= 4 mesh checks, V-11,
-    the V-13 seam check and V-14 (a) against CALC-001 values are left for when 6.4 and CALC-001 are
-    given (F-0275).
+Two groups of tests live here.
 
-    The fast V-13 here uses a subset of the stored adversarial set (6.6): the loadings with the highest
-    v0 dominance ratio must give finite, physical results.
+1. **The V-check rows of SPEC-TECH-001 v7.4 6.4 (F-0275).** Expected values come from CALC-001 v3
+   (``build/calcs/CALC-001-benchmark-expected-values.ipynb``), traced to the benchmarks BM-01 to BM-09
+   of RES-BEN-001. Each test names its V-check and benchmark in its docstring.
+
+   =========  ===========================  ===========================================================
+   Check      Benchmark                    What runs here (pytest keeps to m <= 4, SPEC-TECH-001 6.1)
+   =========  ===========================  ===========================================================
+   V-01       BM-01                        N = 8 square and the three outlines, albedo 1, both
+                                           symmetries, hot and cold constants
+   V-02       BM-02, BM-03, BM-04          m = 1 against the FD reference scheme; error vs analytic
+   V-03       BM-05, albedo range          Richardson R(2, 4) vs analytic; monotone in albedo; albedo
+                                           1 equals V-01. R(4, 8) stays in CALC-006
+   V-04       BM-06                        m = 1, 2, 4; observed order; R(2, 4). m = 8 stays in CALC-006
+   V-05       BM-07-2D                     rule (1) at m = 1, 2, 4; rule (3) from m = 1, 2, 4; the
+                                           m = 1 error reported. Rule (2), R(4, 8), stays in CALC-006
+   V-06       BM-08                        m = 1 rule. The m = 8 rule stays in CALC-006
+   V-07       --                           quarter vs unfolded full core, 20 maps per outline
+   V-08       --                           diagonal-symmetric maps on each outline
+   V-09       --                           ``build_operator`` vs an independent assembly from 8.2
+   V-11       BM-09                        plain iteration step by step; fitted ratio vs
+                                           ``dominance_estimate`` vs analytic
+   V-13 (a)   adversarial set (6.6)        fast subset: per core, the loadings with the largest v0 DR
+                                           of each solve type; v0's one documented miss (764 core,
+                                           set index 330, hot rodded) is the known exception
+                                           (decision #14)
+   V-13 (b)   adversarial set (6.6)        the seam ``ToyBWR._solve``: from M4.4 (skips until then)
+   V-14 (a)   --                           ``solve_core`` 3D vs 2D, 20 maps per core
+   =========  ===========================  ===========================================================
+
+2. **Fourteen closed-form and dense-solver checks** written at M4.10 before 6.4 and CALC-001 were
+   available (F-0275). They need no outside reference value, and they stay.
 
 Assumptions
     The public docstrings of ``kinf_two_mode``, ``_albedo_coeff``, ``build_operator``,
-    ``dominance_estimate``, ``power_iteration`` and ``solve_core`` describe the equations (they are
-    part of the frozen interface, section 3).
+    ``dominance_estimate``, ``power_iteration`` and ``solve_core`` and SPEC-TECH-001 8.2, 8.5 and 8.8
+    describe the equations. Mesh refinement follows SPEC-TECH-001 6.3: ``np.kron`` of the mask,
+    h / m, each sub-node takes its assembly's k-inf, mirror planes on the low-index faces.
 """
+import functools
+import math
 import os
 
 import numpy as np
 import pytest
 import scipy.linalg
+from scipy.optimize import brentq
 
 import toybwr
 import toybwr.model
@@ -207,3 +233,601 @@ def test_adversarial_subset_gives_physical_results(core, name):
     assert np.allclose(r["rpf_states"].mean(axis=2), 1.0, atol=1e-9)
     if "n_solve_unconverged" in r:
         assert np.all(np.asarray(r["n_solve_unconverged"]) == 0)
+
+
+# =============================================================================================
+# V-check rows of SPEC-TECH-001 v7.4 6.4, expected values from CALC-001 v3 (F-0275)
+# =============================================================================================
+
+#: Node (assembly) width, cm (RES-BEN-001 geometry; CALC-001 Inputs).
+H = 15.24
+#: One-group constants (D cm, Sigma_a 1/cm): hot BM-02, cold BM-03 (CALC-001 Inputs; SPEC-TECH-001 8.3).
+HOT = (1.3, 0.013)
+COLD = (1.1, 0.0156)
+#: Uniform k-inf of BM-01 to BM-06 (CALC-001 Inputs).
+KINF = 1.10
+#: Albedo of the benchmark outer faces (BM-02 to BM-04, BM-07-2D).
+ALBEDO = 0.85
+
+# CALC-001 v3 values. "8 digits" are the code-run values of cell "BM-07-2D and BM-06: FD reference
+# scheme" (RES-BEN-001 v2 "Values for a code run"); "6 dp" are RES-BEN-001 values at their stated digits.
+#: BM-02 / BM-06 analytic k (CALC-001, 8 digits).
+BM02_ANALYTIC = 1.07725983
+#: BM-06 FD reference k at m = 1, 2, 4 (CALC-001, 8 digits). m = 8 (1.07726081) is CALC-006's.
+BM06_FD = {1: 1.07732268, 2: 1.07727556, 4: 1.07726376}
+#: BM-02 FD error at m = 1, stated to 2 significant figures (CALC-001; 6.4 V-02 "expected +6.3e-5").
+BM02_FD_ERROR_M1 = 6.3e-5
+#: BM-03 analytic k (6 dp) and FD reference k at m = 1 (6 dp; CALC-001 states no more digits).
+BM03_ANALYTIC = 1.082877
+BM03_FD_M1 = 1.082926
+#: BM-04 analytic k, N = 16, hot and cold (6 dp). CALC-001 states no BM-04 FD value.
+BM04_ANALYTIC = {"hot": 1.092897, "cold": 1.094803}
+#: BM-05 (albedo 0, Marshak vacuum) analytic k, N = 8 (6 dp).
+BM05_ANALYTIC = {"hot": 1.066070, "cold": 1.075703}
+#: BM-07-2D: k-inf per assembly column, FD reference k at m = 1, 2, 4 (8 digits), analytic k, and the
+#: m = 1 coarse-mesh error stated to 2 significant figures (+8.1e-4, about 81 pcm).
+BM07_COLS = [1.15] * 4 + [1.00] * 4
+BM07_FD = {1: 1.10496671, 2: 1.10436050, 4: 1.10420531}
+BM07_ANALYTIC = 1.10415325
+BM07_ERROR_M1 = 8.1e-4
+#: BM-08 node-averaged 1D cosine shape, normalised to the centre node (5 dp), and centre / average of
+#: the 2D node power (4 dp), for BM-02 (hot) and BM-03 (cold).
+BM08_SHAPE = {"hot": (1.00000, 0.97554, 0.92721, 0.85619, 0.76424, 0.65358, 0.52694, 0.38740),
+              "cold": (1.00000, 0.97401, 0.92272, 0.84744, 0.75015, 0.63336, 0.50011, 0.35386)}
+BM08_CENTRE = {"hot": 1.7250, "cold": 1.7887}
+#: BM-09 analytic dominance ratio of the 2D quarter core (4 dp).
+BM09_DR = {"hot": 0.9170, "cold": 0.9377}
+
+CORES = (("c240", "bwr_toy_data.json", 240), ("c560", "bwr_toy_data_560.json", 560),
+         ("c764", "bwr_toy_data_764.json", 764))
+#: V-13 tolerances (6.4): GA-path Chebyshev solve against plain tol 1e-12.
+V13_DK, V13_DPHI, GA_TOL, GA_CAP, REF_CAP = 1e-6, 1e-4, 1e-6, 5000, 10 ** 6
+#: v0's one recorded V-13 miss (6.4 V-13, decision #14; CALC-006 v1 and v2, F-0143): core, set index,
+#: solve type, and the largest |dphi| it may show (1.008e-4 as recorded, plus half a unit of the last
+#: printed digit). A larger value on that map, or any other failing map, is a failure (6.6).
+V13_KNOWN_MISS = ("c764", 330, "hot_rod", 1.0085e-4)
+
+
+def _const(state):
+    """Return (D, Sigma_a) for "hot" or "cold"."""
+    return HOT if state == "hot" else COLD
+
+
+def _gamma(albedo):
+    """Albedo coefficient gamma = (1 - alpha) / (2 (1 + alpha)) (SPEC-TECH-001 8.2; CALC-001)."""
+    return (1.0 - albedo) / (2.0 * (1.0 + albedo))
+
+
+def _analytic_k(state, N, albedo, kinf=KINF):
+    """Analytic k of a uniform N x N quarter core with mirrors at x = 0, y = 0 (CALC-001 Method 1).
+
+    The fundamental buckling B solves D B tan(B X) = gamma, X = N h, with B X in (0, pi/2); then
+    k = k-inf / (1 + L^2 2 B^2), L^2 = D / Sigma_a.
+
+    Args:
+        state: "hot" or "cold" constants.
+        N: assemblies per side.
+        albedo: outer-face albedo in [0, 1].
+        kinf: uniform k-inf.
+
+    Returns:
+        float: the analytic k (k-inf itself for albedo 1).
+
+    Raises:
+        ValueError: from ``brentq`` if the bracket holds no root (not expected for albedo in [0, 1)).
+    """
+    D, sa = _const(state)
+    g = _gamma(albedo)
+    if g == 0.0:
+        return kinf
+    X = N * H
+    B = brentq(lambda b: D * b * math.tan(b * X) - g, 1e-12, math.pi / (2 * X) - 1e-12,
+               xtol=1e-16, rtol=4 * np.finfo(float).eps)
+    return kinf / (1.0 + D / sa * 2.0 * B * B)
+
+
+def _fd_reference_k(state, N, m=1, albedo=ALBEDO, kinf=KINF):
+    """FD reference scheme k of a uniform N x N quarter core (CALC-001 Method 2, rebuilt from it).
+
+    1D mesh-centred leakage matrix with a mirror at 0 and the half-node albedo term at X; the 2D core
+    separates, so k = k-inf / (1 + 2 lambda_min / Sigma_a).
+
+    Args:
+        state: "hot" or "cold". N: assemblies per side. m: sub-nodes per assembly. albedo: outer faces.
+        kinf: uniform k-inf.
+
+    Returns:
+        float: the FD reference k.
+    """
+    D, sa = _const(state)
+    n = N * m
+    hh = N * H / n
+    c = D / hh ** 2
+    A = np.zeros((n, n))
+    for i in range(n):
+        if i > 0:
+            A[i, i] += c
+            A[i, i - 1] -= c
+        if i < n - 1:
+            A[i, i] += c
+            A[i, i + 1] -= c
+    g = _gamma(albedo)
+    A[n - 1, n - 1] += (g * (2 * D / hh) / (2 * D / hh + g)) / hh
+    return kinf / (1.0 + 2.0 * np.linalg.eigvalsh(A).min() / sa)
+
+
+@functools.lru_cache(maxsize=None)
+def _code_square(state, N, m=1, albedo=ALBEDO, cols=None, kinf=KINF, symmetry="quarter"):
+    """Run the code's ``solve_core`` on an N x N square refined m x m (SPEC-TECH-001 6.3).
+
+    Args:
+        state: "hot" or "cold" constants.
+        N: assemblies per side.
+        m: sub-nodes per assembly side.
+        albedo: outer-face albedo.
+        cols: optional tuple of k-inf per assembly column (length N); else uniform ``kinf``.
+        kinf: uniform k-inf when ``cols`` is None.
+        symmetry: "quarter" (mirrors on the low-index faces) or "none".
+
+    Returns:
+        (k, assembly power map (N, N) with mean 1, flux map at sub-node level).
+
+    Results are cached: several V-checks share the same solves.
+    """
+    D, sa = _const(state)
+    K = np.full((N, N), kinf) if cols is None else np.tile(np.asarray(cols, float), (N, 1))
+    Kf = np.kron(K, np.ones((m, m)))
+    params = dict(D=D, sigma_a=sa, h=H / m, albedo=albedo, symmetry=symmetry)
+    k, flux, power = toybwr.solve_core(Kf, params)
+    pw = power.reshape(N, m, N, m).sum(axis=(1, 3))
+    return float(k), pw / pw.mean(), flux
+
+
+def _richardson(k_coarse, k_fine):
+    """Second-order Richardson value (4 k_fine - k_coarse) / 3 (SPEC-TECH-001 6.3)."""
+    return (4.0 * k_fine - k_coarse) / 3.0
+
+
+def _order(k1, k2, k4):
+    """Observed order log2(|k_m - k_2m| / |k_2m - k_4m|) (SPEC-TECH-001 6.3)."""
+    return math.log2(abs(k1 - k2) / abs(k2 - k4))
+
+
+@pytest.fixture(scope="module")
+def models():
+    """The three shipped cores, built from ``toybwr/data/``: {core label: ToyBWR}."""
+    return {c: toybwr.ToyBWR(os.path.join(DATA_DIR, f)) for c, f, _ in CORES}
+
+
+# --------------------------------------------------------------- V-01 (BM-01)
+
+@pytest.mark.parametrize("state", ["hot", "cold"])
+@pytest.mark.parametrize("symmetry", ["quarter", "none"])
+def test_v01_infinite_medium(models, state, symmetry):
+    """V-01 (BM-01): with albedo 1 on every outer face and k-inf 1.10 everywhere, the N = 8 square and
+    the three real outlines give |k - 1.10| <= 1e-9 and a flat flux, max |phi - 1| <= 1e-8 (6.4)."""
+    D, sa = _const(state)
+    masks = {"N=8 square": np.ones((8, 8), bool)}
+    masks.update({c: mdl.mask for c, mdl in models.items()})
+    for name, mask in masks.items():
+        kmap = np.where(mask, KINF, np.nan)
+        k, flux, _ = toybwr.solve_core(kmap, dict(D=D, sigma_a=sa, h=H, albedo=1.0, symmetry=symmetry))
+        assert abs(k - KINF) <= 1e-9, (name, k)
+        assert np.nanmax(np.abs(flux[mask] - 1.0)) <= 1e-8, name
+
+
+# --------------------------------------------------------------- V-02 (BM-02, BM-03, BM-04)
+
+def test_v02_fd_reference_scheme_rebuilt_reproduces_calc001():
+    """V-02 precondition: the FD reference scheme rebuilt here (CALC-001 Method 2) reproduces CALC-001's
+    stated values, BM-02 m = 1 to 8 digits and BM-03 m = 1 to 6 dp, so it may supply the BM-04 values
+    that CALC-001 does not state."""
+    assert round(_fd_reference_k("hot", 8), 8) == BM06_FD[1]
+    assert round(_fd_reference_k("cold", 8), 6) == BM03_FD_M1
+
+
+@pytest.mark.parametrize("case, state, N", [("BM-02", "hot", 8), ("BM-03", "cold", 8),
+                                            ("BM-04 hot", "hot", 16), ("BM-04 cold", "cold", 16)])
+def test_v02_code_equals_fd_reference_at_one_node_per_assembly(case, state, N):
+    """V-02 (BM-02, BM-03, BM-04): at m = 1 the code's k equals the FD reference k within 1e-6 (6.4).
+
+    The reference is the rebuilt scheme (8+ digits), checked against CALC-001 by the test above.
+    The error against the analytic k is reported (6.4); for BM-02 it is +6.3e-5 at 2 significant
+    figures, as CALC-001 states, and every case lies above its analytic value (the FD scheme
+    over-estimates k at coarse mesh)."""
+    k, _, _ = _code_square(state, N)
+    k_fd = _fd_reference_k(state, N)
+    assert abs(k - k_fd) <= 1e-6, (case, k, k_fd)
+    k_ana = {"BM-02": BM02_ANALYTIC, "BM-03": BM03_ANALYTIC, "BM-04 hot": BM04_ANALYTIC["hot"],
+             "BM-04 cold": BM04_ANALYTIC["cold"]}[case]
+    err = k - k_ana
+    print(f"V-02 {case}: code k {k:.8f}, FD ref {k_fd:.8f}, code - FD {k - k_fd:+.2e}, "
+          f"code - analytic {err:+.3e}")
+    assert err > 0, (case, err)
+    if case == "BM-02":
+        assert float(f"{err:.1e}") == BM02_FD_ERROR_M1, err
+
+
+# --------------------------------------------------------------- V-03 (BM-05 and the albedo range)
+
+def test_v03_analytic_values_reproduce_calc001():
+    """V-03 precondition: the analytic k computed here (CALC-001 Method 1) equals CALC-001's stated
+    BM-05 (albedo 0) and BM-02 / BM-03 (albedo 0.85) values at 6 dp, so it may supply the albedo 0.25
+    and 0.5 values that CALC-001 does not state."""
+    for state in ("hot", "cold"):
+        assert round(_analytic_k(state, 8, 0.0), 6) == BM05_ANALYTIC[state]
+    assert round(_analytic_k("hot", 8, 0.85), 8) == BM02_ANALYTIC
+    assert round(_analytic_k("cold", 8, 0.85), 6) == BM03_ANALYTIC
+
+
+@pytest.mark.parametrize("state", ["hot", "cold"])
+def test_v03_albedo_over_its_full_range(state):
+    """V-03 (BM-05 and alpha in {0, 0.25, 0.5, 0.85, 1}), N = 8 square, k-inf 1.10.
+
+    Fast form at m <= 4: the Richardson value R(2, 4) is within 2e-6 of the analytic k (the 6.4 rule
+    uses R(4, 8), which needs m = 8 and stays in CALC-006; R(2, 4) is the same extrapolation one
+    mesh coarser). k rises strictly with alpha at m = 1 and m = 4, and alpha = 1 equals V-01
+    (|k - 1.10| <= 1e-9)."""
+    alphas = (0.0, 0.25, 0.5, 0.85, 1.0)
+    k1 = [_code_square(state, 8, 1, a)[0] for a in alphas]
+    k2 = [_code_square(state, 8, 2, a)[0] for a in alphas]
+    k4 = [_code_square(state, 8, 4, a)[0] for a in alphas]
+    for a, c, f in zip(alphas, k2, k4):
+        r = _richardson(c, f)
+        k_ana = _analytic_k(state, 8, a)
+        print(f"V-03 {state} alpha {a}: R(2,4) {r:.9f}, analytic {k_ana:.9f}, diff {r - k_ana:+.2e}")
+        assert abs(r - k_ana) <= 2e-6, (a, r, k_ana)
+    assert all(x < y for x, y in zip(k1, k1[1:])), k1
+    assert all(x < y for x, y in zip(k4, k4[1:])), k4
+    assert abs(k1[-1] - KINF) <= 1e-9 and abs(k4[-1] - KINF) <= 1e-9
+
+
+# --------------------------------------------------------------- V-04 (BM-06)
+
+def test_v04_mesh_refinement_uniform_core():
+    """V-04 (BM-06): BM-02 refined m = 1, 2, 4 on the code.
+
+    - the code equals CALC-001's 8-digit FD reference k at each m within 1e-6 (the V-02 rule, here
+      under refinement);
+    - the observed order from m = 1, 2, 4 is in [1.8, 2.2] (6.4);
+    - the Richardson value R(2, 4) is within 2e-6 of 1.077260 (analytic 1.07725983).
+    The m = 8 value and R(4, 8) stay in CALC-006 (m = 8 is too slow for pytest, 6.1)."""
+    k = {m: _code_square("hot", 8, m)[0] for m in (1, 2, 4)}
+    for m in (1, 2, 4):
+        assert abs(k[m] - BM06_FD[m]) <= 1e-6, (m, k[m], BM06_FD[m])
+    p = _order(k[1], k[2], k[4])
+    assert 1.8 <= p <= 2.2, p
+    r = _richardson(k[2], k[4])
+    print(f"V-04: k {k}, observed order {p:.4f}, R(2,4) {r:.8f} (analytic {BM02_ANALYTIC})")
+    assert abs(r - BM02_ANALYTIC) <= 2e-6, r
+
+
+# --------------------------------------------------------------- V-05 (BM-07-2D)
+
+def test_v05_heterogeneous_core_two_zones():
+    """V-05 (BM-07-2D): N = 8, k-inf 1.15 in columns 0 to 3 and 1.00 in columns 4 to 7, hot, alpha 0.85.
+
+    - rule (1): code k at m = 1, 2, 4 equals CALC-001's FD reference k within 1e-6;
+    - rule (3): observed order from m = 1, 2, 4 in [1.8, 2.2];
+    - rule (4), reported: the m = 1 coarse-mesh error is +8.1e-4 at 2 significant figures.
+    Rule (2), R(4, 8) within 5e-6 of the analytic k, needs m = 8 and stays in CALC-006 (TP-36 note)."""
+    cols = tuple(BM07_COLS)
+    k = {m: _code_square("hot", 8, m, cols=cols)[0] for m in (1, 2, 4)}
+    for m in (1, 2, 4):
+        assert abs(k[m] - BM07_FD[m]) <= 1e-6, (m, k[m], BM07_FD[m])
+    p = _order(k[1], k[2], k[4])
+    assert 1.8 <= p <= 2.2, p
+    err = k[1] - BM07_ANALYTIC
+    print(f"V-05: k {k}, observed order {p:.4f}, m = 1 error {err:+.3e} ({err * 1e5:.1f} pcm)")
+    assert float(f"{err:.1e}") == BM07_ERROR_M1, err
+
+
+# --------------------------------------------------------------- V-06 (BM-08)
+
+@pytest.mark.parametrize("state", ["hot", "cold"])
+def test_v06_power_shape_and_normalisation(state):
+    """V-06 (BM-08), m = 1: the code's power on the BM-02 (hot) and BM-03 (cold) cores.
+
+    The 1D shape (row 0 of the assembly power, over its centre node) is within 5e-4 of the analytic
+    node averages, and centre / average of the 2D power is within 2e-3 of CALC-001's value (6.4).
+    The power map has mean 1 over the 64 nodes. The m = 8 rule (2e-5 and 1e-4) stays in CALC-006."""
+    _, pw, _ = _code_square(state, 8)
+    assert pw.mean() == pytest.approx(1.0, abs=1e-12)
+    shape = pw[0] / pw[0, 0]
+    diff = np.abs(shape - np.array(BM08_SHAPE[state])).max()
+    print(f"V-06 {state}: max |shape - analytic| {diff:.2e}; centre/average {pw[0, 0]:.5f}")
+    assert diff <= 5e-4, diff
+    assert abs(pw[0, 0] - BM08_CENTRE[state]) <= 2e-3, pw[0, 0]
+
+
+# --------------------------------------------------------------- V-07 (mirror symmetry)
+
+@pytest.mark.parametrize("core", ["c240", "c560", "c764"])
+def test_v07_quarter_core_equals_unfolded_full_core(models, core):
+    """V-07: for each real outline and 20 random k-inf maps (uniform in [0.95, 1.20],
+    ``default_rng(7000 + core size)``), the quarter core and the unfolded full core (symmetry "none")
+    give |dk| <= 1e-10, and the flux of each of the four full-core quadrants, mirrored back, equals
+    the quarter flux within 1e-8 (6.4)."""
+    m = models[core]
+    size = dict((c, n) for c, _, n in CORES)[core]
+    q = np.full((20,) + m.mask.shape, np.nan)
+    q[:, m.mask] = np.random.default_rng(7000 + size).uniform(0.95, 1.20, (20, m.n_pos))
+    top = np.concatenate([q[:, ::-1, ::-1], q[:, ::-1, :]], axis=2)
+    bottom = np.concatenate([q[:, :, ::-1], q], axis=2)
+    full = np.concatenate([top, bottom], axis=1)
+    kq, fq, _ = toybwr.solve_core(q, m.hot)
+    kf, ff, _ = toybwr.solve_core(full, dict(m.hot, symmetry="none"))
+    assert np.abs(kq - kf).max() <= 1e-10
+    n = m.mask.shape[0]
+    quadrants = (ff[:, n:, n:], ff[:, :n, :n][:, ::-1, ::-1], ff[:, :n, n:][:, ::-1, :], ff[:, n:, :n][:, :, ::-1])
+    for quad in quadrants:
+        assert np.abs(quad[:, m.mask] - fq[:, m.mask]).max() <= 1e-8
+
+
+# --------------------------------------------------------------- V-08 (octant symmetry)
+
+@pytest.mark.parametrize("core", ["c240", "c560", "c764"])
+def test_v08_diagonal_symmetric_map_gives_symmetric_flux(models, core):
+    """V-08: on each outline, 20 k-inf maps made symmetric about the diagonal give a flux symmetric
+    about the diagonal within 1e-10 (6.4). The outline itself is symmetric (E-L06)."""
+    m = models[core]
+    size = dict((c, n) for c, _, n in CORES)[core]
+    assert np.array_equal(m.mask, m.mask.T)
+    q = np.full((20,) + m.mask.shape, np.nan)
+    q[:, m.mask] = np.random.default_rng(8000 + size).uniform(0.95, 1.20, (20, m.n_pos))
+    q = 0.5 * (q + q.transpose(0, 2, 1))
+    _, flux, _ = toybwr.solve_core(q, m.hot)
+    assert np.abs(flux[:, m.mask] - flux.transpose(0, 2, 1)[:, m.mask]).max() <= 1e-10
+
+
+# --------------------------------------------------------------- V-09 (operator assembly)
+
+def _assemble(mask, D, sa, h, albedo, symmetry):
+    """Independent assembly of the loss matrix of SPEC-TECH-001 8.2 (not from the code).
+
+    Node balance divided by Sigma_a h^2: A_ii = 1 + c (number of fuel neighbours) + beta_out n_out,i,
+    A_ij = -c for each fuel neighbour j, with c = D / (Sigma_a h^2). n_out,i counts the faces that
+    touch neither a fuel node nor a symmetry plane (symmetry "quarter": the low-index faces of row 0
+    and column 0). beta_out = d gamma / (d + gamma) / (Sigma_a h), d = 2 D / h, and 0 when gamma = 0.
+
+    Args:
+        mask: 2D bool, True on fuel. D, sa, h: cm, 1/cm, cm. albedo: in [0, 1].
+        symmetry: "quarter" or "none".
+
+    Returns:
+        (A, nodes): A (n, n) float; nodes (n, 2) in ``np.argwhere`` (raster) order.
+    """
+    nodes = np.argwhere(mask)
+    index = -np.ones(mask.shape, int)
+    index[tuple(nodes.T)] = np.arange(len(nodes))
+    c = D / (sa * h * h)
+    g = _gamma(albedo)
+    d = 2.0 * D / h
+    b_out = (d * g / (d + g)) / (sa * h) if g > 0 else 0.0
+    A = np.eye(len(nodes))
+    for i, (r, col) in enumerate(nodes):
+        for dr, dc in ((-1, 0), (1, 0), (0, -1), (0, 1)):
+            rr, cc = r + dr, col + dc
+            if symmetry == "quarter" and ((dr == -1 and r == 0) or (dc == -1 and col == 0)):
+                continue                       # mirror plane: zero net current
+            if 0 <= rr < mask.shape[0] and 0 <= cc < mask.shape[1] and mask[rr, cc]:
+                A[i, i] += c
+                A[i, index[rr, cc]] -= c
+            else:
+                A[i, i] += b_out               # outer or staircase face: albedo leakage
+    return A, nodes
+
+
+def test_v09_operator_assembly(models):
+    """V-09: ``build_operator`` against the independent assembly of 8.2 on the BM squares (N = 8, 16),
+    the three outlines, both symmetries, alpha in {0, 0.85, 1}, hot and cold constants:
+    max |dA| <= 1e-14 max |A|, the same node order, A symmetric; and for each shipped core
+    ||A Ainv - I|| <= 1e-10 (max element) for the model's own ``Ainv_hot`` and ``Ainv_cold`` (6.4)."""
+    masks = {"N=8": np.ones((8, 8), bool), "N=16": np.ones((16, 16), bool)}
+    masks.update({c: mdl.mask for c, mdl in models.items()})
+    for name, mask in masks.items():
+        for state in ("hot", "cold"):
+            D, sa = _const(state)
+            for symmetry in ("quarter", "none"):
+                for albedo in (0.0, 0.85, 1.0):
+                    params = dict(D=D, sigma_a=sa, h=H, albedo=albedo, symmetry=symmetry)
+                    A, nodes = toybwr.build_operator(mask, params)
+                    A_ref, nodes_ref = _assemble(mask, D, sa, H, albedo, symmetry)
+                    case = (name, state, symmetry, albedo)
+                    assert np.array_equal(nodes, nodes_ref), case
+                    assert np.abs(A - A_ref).max() <= 1e-14 * np.abs(A_ref).max(), case
+                    assert np.array_equal(A, A.T), case
+    for core, m in models.items():
+        for params, Ainv in ((m.hot, m.Ainv_hot), (m.cold, m.Ainv_cold)):
+            A, _ = toybwr.build_operator(m.mask, params)
+            assert np.abs(A @ Ainv - np.eye(m.n_pos)).max() <= 1e-10, core
+
+
+# --------------------------------------------------------------- V-11 (BM-09)
+
+#: Iteration window for the V-11 fit: past the start-up transient of the higher modes, and above
+#: round-off for a ratio near 0.92 to 0.94.
+V11_WINDOW = range(40, 121)
+#: "tol = 0" of 6.4 V-11. E-E09 (4.3) will reject tol <= 0 from M4.3, so the test uses the smallest
+#: positive float: no flux change can fall below it, so every call runs exactly max_iter steps (F-0280).
+V11_TOL = 5e-324
+
+
+@pytest.mark.parametrize("state", ["hot", "cold"])
+def test_v11_plain_power_iteration_rate(state):
+    """V-11 (BM-09): plain power iteration on BM-02 (hot) or BM-03 (cold), N = 8, m = 1.
+
+    For j in 40..120 run ``power_iteration`` from the flat start with ``max_iter = j`` and no
+    effective tolerance; the flux error max |phi_j - phi_exact| decays as DR^j. The ratio fitted by
+    least squares to log(error) is within 0.005 of ``dominance_estimate``, and ``dominance_estimate``
+    is within 0.01 of the analytic 0.9170 (hot) or 0.9377 (cold); the differences are printed (6.4)."""
+    D, sa = _const(state)
+    mask = np.ones((8, 8), bool)
+    A, _ = toybwr.build_operator(mask, dict(D=D, sigma_a=sa, h=H, albedo=ALBEDO, symmetry="quarter"))
+    Ainv = np.linalg.inv(A)
+    kin = np.full((1, 64), KINF)
+    w, v = np.linalg.eigh(A)
+    phi_exact = np.abs(v[:, 0]) / np.abs(v[:, 0]).mean()
+    errors = []
+    for j in V11_WINDOW:
+        _, phi = toybwr.power_iteration(Ainv, kin, tol=V11_TOL, max_iter=j)
+        errors.append(np.abs(phi[0] - phi_exact).max())
+    slope = np.polyfit(np.array(V11_WINDOW, float), np.log(errors), 1)[0]
+    fitted = math.exp(slope)
+    dr = toybwr.dominance_estimate(Ainv)
+    print(f"V-11 {state}: fitted ratio {fitted:.5f}, dominance_estimate {dr:.5f} "
+          f"(fit - estimate {fitted - dr:+.5f}), analytic {BM09_DR[state]} (estimate - analytic "
+          f"{dr - BM09_DR[state]:+.5f}); errors {errors[0]:.2e} .. {errors[-1]:.2e}")
+    assert errors[-1] > 1e-12, "the window reaches round-off; the fit would be meaningless"
+    assert abs(fitted - dr) <= 0.005
+    assert abs(dr - BM09_DR[state]) <= 0.01
+
+
+# --------------------------------------------------------------- V-13 (adversarial set, 6.6)
+
+class _CountingArray(np.ndarray):
+    """A matrix view that counts the products ``v @ self``; the product itself is unchanged.
+
+    ``power_iteration`` applies A^-1 as ``(x * k) @ Ainv`` (SPEC-TECH-001 8.8), once per iteration
+    plus once at the end for k-eff, so the count minus 1 is the number of iterations (CALC-006).
+    """
+
+    count = 0
+
+    def __rmatmul__(self, other):
+        """Count one product and return ``other @ self`` as a plain ndarray."""
+        _CountingArray.count += 1
+        return np.matmul(other, self.view(np.ndarray))
+
+
+def _solve_counted(Ainv, kin, **kw):
+    """Run ``power_iteration`` on one map and count its iterations.
+
+    Args:
+        Ainv: (n, n) inverse loss matrix. kin: (n,) k-inf map. kw: passed on (tol, max_iter, beta).
+
+    Returns:
+        (k-eff float, flux (n,), iterations int).
+
+    Raises:
+        AssertionError: if no product was counted (the counting view no longer sees the solve).
+    """
+    _CountingArray.count = 0
+    k, phi = toybwr.power_iteration(Ainv.view(_CountingArray), kin[None], **kw)
+    assert _CountingArray.count > 0, "the iteration counter saw no product"
+    return float(k[0]), phi[0], _CountingArray.count - 1
+
+
+def _dominance_ratio(Ainv, k):
+    """lambda_2 / lambda_1 of the symmetric K^1/2 A^-1 K^1/2 for one positive k-inf map (6.6 step 1)."""
+    s = np.sqrt(k)
+    w = np.linalg.eigvalsh(s[:, None] * Ainv * s[None, :])
+    return w[-2] / w[-1]
+
+
+def _state0_maps(m, pat):
+    """The state-0 solve maps of one loading, built from public names (SPEC-TECH-001 8.5, 6.6):
+    hot all-rods-out (``kinf_hot`` at BOC), hot rodded (k-inf minus W_hot times the insertion
+    fraction that the first ``critical_search`` returns, recorded through an instance attribute,
+    9.5 rule 3), and the two cold stuck-rod maps (k-inf cold minus W_cold, except the stuck cell;
+    the two cells with the highest sum of k-inf cold times ``importance``).
+
+    Args:
+        m: a ``ToyBWR``. pat: (n_pos,) candidate ids.
+
+    Returns:
+        dict {"hot_aro": (n,), "hot_rod": (n,), "cold": [(n,), (n,)]}.
+    """
+    t, E0 = m.cand_type[pat], m.cand_E0[pat]
+    aro = m.kinf_hot(t, E0)
+    seen = []
+    search = type(m).critical_search
+
+    def recording_search(kin, *a, **kw):
+        """Pass the call through and keep its input map and insertion fractions."""
+        out = search(m, kin, *a, **kw)
+        seen.append((np.array(kin[0]), np.array(out[3][0])))
+        return out
+
+    m.critical_search = recording_search
+    try:
+        m.evaluate_patterns(pat[None])
+    finally:
+        del m.critical_search
+    assert np.array_equal(seen[0][0], aro), "the first critical search did not start from the BOC map"
+    rod = seen[0][0] - m.ctl["rod_worth_hot_dk_inf"] * seen[0][1]
+    kc = m.kinf_cold(t, E0)
+    score = (kc * m.importance) @ m.cell_onehot
+    cold = []
+    for cell in np.argsort(-score, kind="stable")[:2]:
+        cmap = kc - m.lim["rod_worth_dk_inf"]
+        cmap[m.cell == cell] = kc[m.cell == cell]
+        cold.append(cmap)
+    return {"hot_aro": aro, "hot_rod": rod, "cold": cold}
+
+
+@pytest.mark.parametrize("core, name, size", CORES)
+def test_v13a_fast_subset_of_adversarial_set(models, core, name, size):
+    """V-13 (a), fast subset (6.4, 6.6; TP-36): on each core, the loadings of the stored adversarial
+    set with the largest v0 DR for each solve type (hot ARO, hot rodded, cold stuck rod).
+
+    For each loading's state-0 maps (hot ARO, hot rodded, both cold stuck-rod maps):
+    - the DR computed here equals the stored ``v0_dr`` / ``v0_dr_cold_maps`` (1e-12), so the maps are
+      the code's own;
+    - the public ``power_iteration`` with beta_hot or beta_cold, tol 1e-6, against plain tol 1e-12
+      with a cap of 1,000,000 iterations: |dk| <= 1e-6, max |dphi| <= 1e-4, and fewer than 5000
+      iterations; a plain reference at its cap makes the check invalid (a failure here);
+    - v0's one recorded miss (764 core, set index 330, hot rodded; |dphi| 1.008e-4) is the known
+      exception of decision #14: there |dphi| may exceed 1e-4 but not 1.0085e-4.
+    Every case's DR against beta is printed."""
+    m = models[core]
+    with np.load(ADVERSARIAL) as z:
+        pats, v0_dr, v0_cold = z[f"{core}/patterns"], z[f"{core}/v0_dr"], z[f"{core}/v0_dr_cold_maps"]
+    picks = sorted(set(int(i) for i in np.argmax(v0_dr, axis=0)))
+    failures = []
+    for i in picks:
+        maps = _state0_maps(m, pats[i])
+        cases = [("hot_aro", maps["hot_aro"], v0_dr[i, 0]), ("hot_rod", maps["hot_rod"], v0_dr[i, 1]),
+                 ("cold", maps["cold"][0], v0_cold[i, 0]), ("cold", maps["cold"][1], v0_cold[i, 1])]
+        for typ, kin, dr_stored in cases:
+            Ainv, beta = (m.Ainv_cold, m.beta_cold) if typ == "cold" else (m.Ainv_hot, m.beta_hot)
+            dr = _dominance_ratio(Ainv, kin)
+            assert abs(dr - dr_stored) <= 1e-12, (core, i, typ, dr, dr_stored)
+            kc, pc, it = _solve_counted(Ainv, kin, tol=GA_TOL, max_iter=GA_CAP, beta=beta)
+            kp, pp, it_ref = _solve_counted(Ainv, kin, tol=1e-12, max_iter=REF_CAP)
+            assert it_ref < REF_CAP, f"V-13 invalid: plain reference at its cap ({core}, {i}, {typ})"
+            dk, dphi = abs(kc - kp), np.abs(pc - pp).max()
+            print(f"V-13(a) {core} set index {i} {typ}: DR {dr:.5f} vs beta {beta:.4f}; {it} iterations "
+                  f"(reference {it_ref}); |dk| {dk:.2e}; |dphi| {dphi:.3e}")
+            limit = V13_KNOWN_MISS[3] if (core, i, typ) == V13_KNOWN_MISS[:3] else V13_DPHI
+            if dk > V13_DK or dphi > limit or it >= GA_CAP:
+                failures.append((i, typ, dr, beta, it, dk, dphi))
+    assert not failures, f"V-13 (a) failures on {core} (6.6: a finding with owner customer): {failures}"
+
+
+def test_v13b_seam_fast_subset():
+    """V-13 (b) (6.4, 10.1): the seam ``toybwr.ToyBWR._solve`` with the method of the version under
+    test, hot and cold, with and without warm starts, on the fast subset above. The seam lands at
+    M4.4 (SPEC-TECH-001 2.4); until then this skips. Once ``_solve`` exists the test fails until its
+    body is written from the M4.4 component note (T-M4.4-6), so the skip cannot turn silently into a
+    pass."""
+    if not hasattr(toybwr.ToyBWR, "_solve"):
+        pytest.skip("the solver seam ToyBWR._solve arrives at M4.4 (SPEC-TECH-001 2.4, 6.4 V-13 (b))")
+    pytest.fail("ToyBWR._solve exists: write the V-13 (b) body from the M4.4 component note (T-M4.4-6)")
+
+
+# --------------------------------------------------------------- V-14 (a)
+
+@pytest.mark.parametrize("core, name, size", CORES)
+def test_v14a_solve_core_batch_equals_single(models, core, name, size):
+    """V-14 (a): ``solve_core`` on a 3D batch of 20 random k-inf maps (uniform in [0.95, 1.20],
+    ``default_rng(6100 + core size)`` as CALC-006) against one 2D map at a time:
+    |dk| <= 1e-9 and max |dphi| <= 1e-7 (6.4)."""
+    m = models[core]
+    maps = np.full((20,) + m.mask.shape, np.nan)
+    maps[:, m.mask] = np.random.default_rng(6100 + size).uniform(0.95, 1.20, (20, m.n_pos))
+    k3, f3, _ = toybwr.solve_core(maps, m.hot)
+    for j in range(20):
+        k2, f2, _ = toybwr.solve_core(maps[j], m.hot)
+        assert abs(k3[j] - k2) <= 1e-9, (core, j)
+        assert np.nanmax(np.abs(f3[j] - f2)) <= 1e-7, (core, j)
