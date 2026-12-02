@@ -1,0 +1,2 @@
+# Liaison notes D-0031
+- ~12:40Z TL D-0031: group B. B1 now: RM tag 2.0.0 on c477d3b (F-0320), Architect final #17 text + clear PENDING (F-0356), Writer #17 wording (F-0357). B2 Engineer 4 commits after tag (F-0335 v3, integration tests, F-0323, docs; only named files, no __pycache__). B3 TE/QA/Beta after docs commit. B4 RM T-M4.9-8 + release notes. Liaison: two-space pass before docs commit; CPGA notice after tag (5.8, F-0317, 8f65766); M6/M7 card to Pete.
