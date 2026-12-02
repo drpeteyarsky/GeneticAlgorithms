@@ -56,10 +56,24 @@ def _need_stamp():
 
 # =============================================================== 1. run_benchmark.job
 
-def test_rb_job_stamps_bwr_row_only():
+@pytest.fixture
+def bwr_registered():
+    """The BWR problems in ``ssga.PROBLEMS`` for one test, as ``run_bwr_benchmark`` registers them at its
+    import (SPEC-TECH-001 3.1 ``register``, 3.11); removed afterwards, so no other test sees them."""
+    import ssga
+    before = set(ssga.PROBLEMS)
+    probs = b.register()
+    added = [k for k in b.BWR_PROBLEMS if k not in before]
+    yield probs
+    for k in added:
+        probs.pop(k, None)
+
+
+def test_rb_job_stamps_bwr_row_only(bwr_registered):
     """5.7 RB row, SPEC-COMP-M4.4-STAMP 6.3 item 1: the worker's row for BWR-cost carries
     ``model_version`` = ``ssga.bwr_toy.model().version``; a T1 row has no such key; the other keys are
-    those of v0 (problem, algorithm, seed, the summary keys, trace)."""
+    those of v0 (problem, algorithm, seed, the summary keys, trace). The BWR problems are registered
+    first, as ``run_bwr_benchmark.py`` does; ``run_benchmark`` alone knows only T1 to T4."""
     _need_stamp()
     row = run_benchmark.job(("BWR-cost", "GA", 0, 6, 1, None))
     assert row["model_version"] == b.model().version
