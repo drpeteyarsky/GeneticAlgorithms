@@ -30,9 +30,10 @@ Two groups of tests live here.
                                            (decision #14)
    V-13 (b)   adversarial set (6.6)        the seam ``ToyBWR._solve`` on the (a) subset, flat and
                                            warm; with the seam identity test (STAMP 9 item 3);
-                                           from M4.4 (skips until then). The known exception's
-                                           warm-started bound is PROVISIONAL (F-0287 option 1,
-                                           decision #17 pending)
+                                           from M4.4 (skips until then). Maps with their own
+                                           bounds (``V13_MAP_RECORD``: 1.x the known exception, 2.x
+                                           the eight 764 maps of SPEC-TECH-001 v7.8 6.6.1) are
+                                           PROVISIONAL on decision #17
    V-14 (a)   --                           ``solve_core`` 3D vs 2D, 20 maps per core
    =========  ===========================  ===========================================================
 
@@ -286,9 +287,59 @@ CORES = (("c240", "bwr_toy_data.json", 240), ("c560", "bwr_toy_data_560.json", 5
 #: V-13 tolerances (6.4): GA-path Chebyshev solve against plain tol 1e-12.
 V13_DK, V13_DPHI, GA_TOL, GA_CAP, REF_CAP = 1e-6, 1e-4, 1e-6, 5000, 10 ** 6
 #: v0's one recorded V-13 miss (6.4 V-13, decision #14; CALC-006 v1 and v2, F-0143): core, set index,
-#: solve type, and the largest |dphi| it may show (1.008e-4 as recorded, plus half a unit of the last
-#: printed digit). A larger value on that map, or any other failing map, is a failure (6.6).
-V13_KNOWN_MISS = ("c764", 330, "hot_rod", 1.0085e-4)
+#: solve type. Its bounds, and on 2.x those of seven more maps, are in ``V13_MAP_RECORD``.
+V13_KNOWN_MISS = ("c764", 330, "hot_rod")
+#: Maps judged against their own recorded max |dphi| instead of 1e-4, per MAJOR model version (v0
+#: counts as 1), core and set index: the state-0 hot rodded map of that loading, flat started and warm
+#: started (SPEC-TECH-001 v7.8 6.4 V-13 and 6.6.1; SPEC-COMP-M4.2-VERIF 5 assertion 2). Only under
+#: v0's method ``cheb-v0``; a new method gets no exception (decision #14).
+#: - MAJOR 1: the known exception, 1.008e-4 flat (CALC-006 v1, F-0143) and 1.0296e-4 warm (CALC-006
+#:   v4, F-0287 option 1; PROVISIONAL on decision #17).
+#: - MAJOR 2 (``2.0.0-dev.1`` and ``2.0.0``): the eight 764 maps that miss 1e-4 at hot worth 0.22,
+#:   with the values CALC-006 v4.3 records at 5 significant figures on ``2.0.0-dev.1`` (F-0299 item 1,
+#:   F-0300; decision #17 option (0), PROVISIONAL). Where a start type measured within 1e-4 its bound
+#:   stays 1e-4 (``_v13_bound``).
+#: The bound is the recorded value plus half a unit of its last recorded digit (6.6.1 rule 2).
+#: Every other map and solve keeps 1e-4; |dk| <= 1e-6 everywhere.
+V13_MAP_RECORD = {
+    1: {("c764", 330): {"flat": 1.008e-4, "warm": 1.0296e-4}},
+    2: {("c764", 330): {"flat": 1.4665e-4, "warm": 2.2234e-4},
+        ("c764", 331): {"flat": 4.8611e-5, "warm": 1.2376e-4},
+        ("c764", 332): {"flat": 1.5745e-4, "warm": 1.5823e-4},
+        ("c764", 333): {"flat": 1.9026e-4, "warm": 1.9158e-4},
+        ("c764", 334): {"flat": 1.4542e-4, "warm": 1.4627e-4},
+        ("c764", 335): {"flat": 1.0353e-4, "warm": 1.0477e-4},
+        ("c764", 339): {"flat": 7.4047e-5, "warm": 1.2336e-4},
+        ("c764", 340): {"flat": 1.1289e-4, "warm": 1.1717e-4}},
+}
+
+
+def _major():
+    """The MAJOR part of ``toybwr.MODEL_VERSION`` as an int; 1 for v0, which has no version."""
+    v = getattr(toybwr, "MODEL_VERSION", None)
+    return 1 if v is None else int(v.split(".")[0])
+
+
+def _half_unit_up(x):
+    """``x`` plus half a unit of its last written digit: 1.008e-4 -> 1.0085e-4, 2.2234e-4 -> 2.22345e-4.
+
+    The digits are those of ``repr(x)``, which for a literal of up to 15 significant figures is the
+    literal as written."""
+    import decimal
+    return float(decimal.Decimal(repr(x)) + decimal.Decimal(5).scaleb(decimal.Decimal(repr(x)).as_tuple().exponent - 1))
+
+
+def _v13_bound(core, i, start):
+    """The max |dphi| bound of the state-0 hot rodded map of set index ``i`` on ``core`` for a solve
+    started ``start`` ("flat" or "warm") under ``cheb-v0``: the map's recorded value plus half a unit
+    (never below 1e-4) if ``V13_MAP_RECORD`` lists the map for this MAJOR version, else 1e-4."""
+    rec = V13_MAP_RECORD.get(_major(), {}).get((core, i))
+    return V13_DPHI if rec is None else max(V13_DPHI, _half_unit_up(rec[start]))
+
+
+def _recorded_maps(core):
+    """Set indexes of ``core`` that ``V13_MAP_RECORD`` lists for this MAJOR version (sorted)."""
+    return sorted(i for c, i in V13_MAP_RECORD.get(_major(), {}) if c == core)
 
 
 def _const(state):
@@ -874,13 +925,16 @@ def _v13_picks(core, m):
     """Set indexes of the fast V-13 loadings of one core on the version under test (F-0304 (c), the
     Team Lead's D-0023 ruling; SPEC-TECH-001 v7.8 6.6.1; SPEC-COMP-M4.2-VERIF 5): the ``V13_LABELS``
     loadings in label order, then the loading with the largest DR of each solve type on this version
-    (``_version_drs``) if the labels miss it. Before F-0304 the DRs were v0's stored ones, which miss
+    (``_version_drs``) if the labels miss it, then every map ``V13_MAP_RECORD`` lists for this core and
+    MAJOR version (on 2.x the eight 764 maps of 6.6.1). Before F-0304 the DRs were v0's stored ones, which miss
     the hardest hot rodded maps at hot worth 0.22."""
     with np.load(ADVERSARIAL) as z:
         labels = [str(x) for x in z[f"{core}/label"]]
     top = [int(i) for i in np.argmax(_version_drs(core, m), axis=0)]
     picks = [labels.index(lab) for lab in V13_LABELS]
-    return picks + [i for i in dict.fromkeys(top) if i not in picks]
+    picks += [i for i in dict.fromkeys(top) if i not in picks]
+    # SPEC-TECH-001 v7.8 6.6.1: the fast set also holds every map with its own recorded bound.
+    return picks + [i for i in _recorded_maps(core) if i not in picks]
 
 
 @pytest.mark.parametrize("core, name, size", CORES)
@@ -901,6 +955,26 @@ def test_v13_picks_dr_matches_loading_alone(models, core, name, size):
     assert abs(alone - dr[i, 1]) <= 1e-8, (core, i, alone, dr[i, 1])
 
 
+def test_v13_map_record_rule():
+    """SPEC-TECH-001 v7.8 6.4 V-13 and 6.6.1 (decision #17 option (0), PROVISIONAL; regression test of
+    the per-map form that replaced the warm bound by major version of ``c0402b6``):
+    - 1.x lists only the known exception (764, set 330) at 1.008e-4 flat and 1.0296e-4 warm;
+    - 2.x lists exactly the eight 764 maps 330 to 335, 339 and 340;
+    - a bound is the recorded value plus half a unit of its last digit, never below 1e-4;
+    - every other map, on every core, keeps 1e-4, for both start types (not 1.008e-4)."""
+    assert set(V13_MAP_RECORD[1]) == {("c764", 330)}
+    assert set(V13_MAP_RECORD[2]) == {("c764", i) for i in (330, 331, 332, 333, 334, 335, 339, 340)}
+    rec = V13_MAP_RECORD[_major()] if _major() in V13_MAP_RECORD else {}
+    for (core, i), r in rec.items():
+        for start in ("flat", "warm"):
+            b = _v13_bound(core, i, start)
+            assert b == max(V13_DPHI, _half_unit_up(r[start])), (core, i, start)
+    for core in ("c240", "c560", "c764"):
+        for i in (0, 329, 336, 341, 369):
+            assert _v13_bound(core, i, "flat") == _v13_bound(core, i, "warm") == V13_DPHI, (core, i)
+    assert _half_unit_up(1.008e-4) == 1.0085e-4 and _half_unit_up(2.2234e-4) == 2.22345e-4
+
+
 @pytest.mark.parametrize("core, name, size", CORES)
 def test_v13a_fast_subset_of_adversarial_set(models, core, name, size):
     """V-13 (a), fast subset (6.4, 6.6; TP-36; SPEC-COMP-M4.2-VERIF 5): on each core, the loadings
@@ -914,8 +988,9 @@ def test_v13a_fast_subset_of_adversarial_set(models, core, name, size):
     - the public ``power_iteration`` with beta_hot or beta_cold, tol 1e-6, against plain tol 1e-12
       with a cap of 1,000,000 iterations: |dk| <= 1e-6, max |dphi| <= 1e-4, and fewer than 5000
       iterations; a plain reference at its cap makes the check invalid (a failure here);
-    - v0's one recorded miss (764 core, set index 330, hot rodded; |dphi| 1.008e-4) is the known
-      exception of decision #14: there |dphi| may exceed 1e-4 but not 1.0085e-4.
+    - the maps of ``V13_MAP_RECORD`` (hot rodded) may exceed 1e-4 but not their own flat bound
+      (``_v13_bound``): on 1.x the known exception of decision #14 (764 core, set index 330, 1.008e-4);
+      on 2.x the eight 764 maps of SPEC-TECH-001 v7.8 6.6.1 (PROVISIONAL, decision #17 option (0)).
     Every case's DR against beta is printed."""
     m = models[core]
     with np.load(ADVERSARIAL) as z:
@@ -937,7 +1012,7 @@ def test_v13a_fast_subset_of_adversarial_set(models, core, name, size):
             dk, dphi = abs(kc - kp), np.abs(pc - pp).max()
             print(f"V-13(a) {core} set index {i} {typ}: DR {dr:.5f} vs beta {beta:.4f}; {it} iterations "
                   f"(reference {it_ref}); |dk| {dk:.2e}; |dphi| {dphi:.3e}")
-            limit = V13_KNOWN_MISS[3] if (core, i, typ) == V13_KNOWN_MISS[:3] else V13_DPHI
+            limit = _v13_bound(core, i, "flat") if typ == "hot_rod" else V13_DPHI
             if dk > V13_DK or dphi > limit or it >= GA_CAP:
                 failures.append((i, typ, dr, beta, it, dk, dphi))
     assert not failures, f"V-13 (a) failures on {core} (6.6: a finding with owner customer): {failures}"
@@ -1039,21 +1114,9 @@ def test_seam_carries_every_call_site(monkeypatch):
             assert np.asarray(r[k]).tobytes() == np.asarray(r0[k]).tobytes(), k
 
 
-#: The known exception's bound for the fast V-13 (b) (SPEC-COMP-M4.2-VERIF 5 assertion 2): the recorded
-#: miss, max |dphi| 1.008e-4 (F-0143, decision #14), for v0's method only. It applies to the flat-started
-#: solves of that map.
-V13B_KNOWN_BOUND = 1.008e-4
-#: PROVISIONAL (F-0287 option 1; decision #17 pending): the known exception's bound for the GA path's
-#: warm-started solves of the same map (764 core, set index 330, state-0 hot rodded search), the
-#: measured value 1.0296e-4 (CALC-006 v4 and v4.1, the largest of its 4 warm-started GA-path solves),
-#: plus half a unit of the last recorded digit, as ``V13_KNOWN_MISS`` does for 1.008e-4. Every other
-#: solve keeps its bound. If decision #17 picks option 2, warm-started solves of this map are recorded
-#: and not judged; option 3 re-plans.
-#: D-0022 item 3: under option 1 the bound is the value measured on the version under test. From
-#: ``2.0.0-dev.1`` (hot worth 0.22, which changes this map) it is CALC-006 v4.2's 2.2234e-4 (the largest
-#: of the map's 6 warm-started GA-path solves); MAJOR 1 keeps 1.0296e-4. PROVISIONAL, as above.
-V13B_KNOWN_WARM = 1.0296e-4 if _hot_worth_is_v0() else 2.2234e-4
-V13B_KNOWN_WARM_BOUND = 1.02965e-4 if _hot_worth_is_v0() else 2.22345e-4
+#: The 1.x known exception's warm-start bound, by the name SPEC-COMP-M4.2-VERIF 5 uses (PROVISIONAL,
+#: F-0287 option 1, decision #17 pending): 1.0296e-4 plus half a unit. ``_v13_bound`` applies it.
+V13B_KNOWN_WARM_BOUND = _half_unit_up(V13_MAP_RECORD[1][("c764", 330)]["warm"])
 
 
 def _exact(Ainv, kin):
@@ -1077,11 +1140,12 @@ def test_v13b_seam_fast_subset(models, core, name, size):
     - (b) flat: the state-0 maps again through ``m._solve(which, kin)``; on ``cheb-v0`` they equal
       ``power_iteration`` with beta and tol 1e-6 bit for bit.
     - Oracle: the exact solution from ``numpy.linalg.eigh``. Every solve: |dk| <= 1e-6 and max |dphi|
-      <= 1e-4, except the state-0 hot rodded solves of the 764 core's set index 330 under ``cheb-v0``:
-      flat started they may reach 1.008e-4 (decision #14); warm started, as the GA path makes them,
-      they may reach the value measured on the version under test: 1.0296e-4 on 1.x (CALC-006 v4.1),
-      2.2234e-4 from ``2.0.0-dev.1`` (CALC-006 v4.2) (PROVISIONAL, F-0287 option 1, decision #17
-      pending). A new method gets no exception.
+      <= 1e-4, except, under ``cheb-v0``, the state-0 hot rodded solves of the maps in
+      ``V13_MAP_RECORD``, judged against their own bound for the start type (``_v13_bound``): on 1.x
+      the 764 known exception (set 330), 1.008e-4 flat (decision #14) and 1.0296e-4 warm (F-0287
+      option 1); on 2.x the eight 764 maps of SPEC-TECH-001 v7.8 6.6.1 (sets 330 to 335, 339, 340),
+      flat and warm (decision #17 option (0)). Both are PROVISIONAL on decision #17. A new method
+      gets no exception.
     - ``n_solve_unconverged`` of each evaluation is 0; the DRs equal the stored ``v0_dr`` (hot rodded
       only at v0 and 1.x).
     """
@@ -1096,28 +1160,28 @@ def test_v13b_seam_fast_subset(models, core, name, size):
     def judge(tag, which, kin, k, phi, exception=None):
         """Compare one solved row with the exact solution and record a failure.
 
-        ``exception`` is None (the 1e-4 rule), "flat" (the recorded 1.008e-4) or "warm" (the
-        provisional F-0287 value); the exception applies only under ``cheb-v0``."""
+        ``exception`` is None (the 1e-4 rule) or ``(set index, start)`` with start "flat" or "warm":
+        the map's own bound (``_v13_bound``); it applies only under ``cheb-v0``."""
         Ainv = m.Ainv_cold if which == "cold" else m.Ainv_hot
         ke, pe, _ = _exact(Ainv, kin)
         dk, dphi = abs(float(k) - ke), float(np.abs(phi - pe).max())
         limit = V13_DPHI
         if exception and old_style:
-            limit = V13B_KNOWN_WARM_BOUND if exception == "warm" else V13B_KNOWN_BOUND
+            limit = _v13_bound(core, *exception)
         if dk > V13_DK or dphi > limit:
             failures.append((tag, which, dk, dphi))
         return dk, dphi
 
     for i in _v13_picks(core, m) + [None]:
         pat = m.reference_pattern if i is None else pats[i]
-        known = (core, i) == V13_KNOWN_MISS[:2]
+        recorded = i is not None and i in _recorded_maps(core)
         calls, in_search = [], [0]
         real_solve, real_search = m._solve, type(m).critical_search
 
         def recorder(which, kin, phi0=None, tol=1e-6, **kw):
             """Pass the call through; keep inputs, outputs and whether the first search was running."""
             k, phi = real_solve(which, kin, phi0, tol, **kw)
-            calls.append((which, np.array(kin), np.array(k), np.array(phi), in_search[0] == 1))
+            calls.append((which, np.array(kin), np.array(k), np.array(phi), in_search[0] == 1, phi0 is not None))
             return k, phi
 
         def search(kin, *a, **kw):
@@ -1137,12 +1201,15 @@ def test_v13b_seam_fast_subset(models, core, name, size):
         assert np.all(np.asarray(r["n_solve_unconverged"]) == 0), (core, i)
         maps = _state0_maps(m, pat)
         cold0 = maps["cold"]
-        for n_call, (which, kin, k, phi, state0_search) in enumerate(calls):
+        for n_call, (which, kin, k, phi, state0_search, warm) in enumerate(calls):
             for row in range(len(kin)):
                 is_cold0 = which == "cold" and any(np.array_equal(kin[row], c) for c in cold0)
                 if i is None or state0_search or is_cold0:
-                    judge(f"warm {core} {i} call {n_call}", which, kin[row], k[row], phi[row],
-                          exception="warm" if known and state0_search else None)
+                    # The rod search's solves of a recorded map: its own bound for the start type
+                    # (6.6.1 rule 1); its all-rods-out rows keep 1e-4.
+                    rodded = state0_search and which == "hot" and not np.array_equal(kin[row], maps["hot_aro"])
+                    judge(f"{'warm' if warm else 'flat'} {core} {i} call {n_call}", which, kin[row], k[row],
+                          phi[row], exception=(i, "warm" if warm else "flat") if recorded and rodded else None)
         flat = [("hot_aro", "hot", maps["hot_aro"]), ("hot_rod", "hot", maps["hot_rod"]),
                 ("cold", "cold", cold0[0]), ("cold", "cold", cold0[1])]
         for typ, which, kin in flat:
@@ -1151,7 +1218,7 @@ def test_v13b_seam_fast_subset(models, core, name, size):
                 Ainv, beta = (m.Ainv_cold, m.beta_cold) if which == "cold" else (m.Ainv_hot, m.beta_hot)
                 k2, phi2 = toybwr.power_iteration(Ainv, kin[None], tol=1e-6, beta=beta)
                 assert np.array_equal(k, k2) and np.array_equal(phi, phi2), (core, i, typ)
-            dk, dphi = judge(f"flat {core} {i} {typ}", which, kin, k[0], phi[0], exception="flat" if known and typ == "hot_rod" else None)
+            dk, dphi = judge(f"flat {core} {i} {typ}", which, kin, k[0], phi[0], exception=(i, "flat") if recorded and typ == "hot_rod" else None)
             _, _, dr = _exact(m.Ainv_cold if which == "cold" else m.Ainv_hot, kin)
             if i is not None and typ != "cold" and (typ == "hot_aro" or _hot_worth_is_v0()):
                 assert abs(dr - v0_dr[i, 0 if typ == "hot_aro" else 1]) <= 1e-12, (core, i, typ, dr)
