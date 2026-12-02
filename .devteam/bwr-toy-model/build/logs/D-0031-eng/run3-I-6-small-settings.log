@@ -1,0 +1,13 @@
+start 12:46:55Z
+$ python -m pytest -q -p no:cacheprovider -rs tests/test_i6_small_scratch.py -k i6 -v   (scratch copy, RB_ARGS --pop 6 --gens 1)
+============================= test session starts ==============================
+platform linux -- Python 3.13.18, pytest-9.1.1, pluggy-1.6.0
+rootdir: /tmp/claude-0/-home-user/4f352537-14f4-51d6-b396-e27e43b22c3a/scratchpad/d31/run3
+plugins: anyio-4.15.1, platformdirs-4.14.9
+collected 4 items
+
+tests/test_i6_small_scratch.py ....                                      [100%]
+
+============================== 4 passed in 7.49s ===============================
+exit 0
+end 12:47:03Z

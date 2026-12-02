@@ -3,14 +3,16 @@ id: NOTE-T-M4.9-4
 type: build-note
 author_role: engineer
 milestone: M4.9
-version: 3
+version: 4
 status: in-review
 owner: team
-inputs: [D-0028 (F-0340), D-0025 (T-M4.9-4; Team Lead's ruling of 2026-12-02 ~05:45Z), D-0026, F-0327 (Q-1, Q-3, Q-4), SPEC-COMP-M4.9-INTEG (v1), REL-BRANCH-001 (v3), build/prototypes/cpga/ (COMMIT.txt), tests/draft-T-M4.9-3/test_cpga_usage_shim.py (SHA-256 dd43802c…99914fb, named in SPEC-COMP-M4.9-INTEG)]
+inputs: [D-0031 (integration-test commit; F-0340), D-0028 (F-0340), D-0025 (T-M4.9-4; Team Lead's ruling of 2026-12-02 ~05:45Z), D-0026, F-0327 (Q-1, Q-3, Q-4), SPEC-COMP-M4.9-INTEG (v1), REL-BRANCH-001 (v3), build/prototypes/cpga/ (COMMIT.txt), tests/draft-T-M4.9-3/test_cpga_usage_shim.py (SHA-256 dd43802c…99914fb, named in SPEC-COMP-M4.9-INTEG)]
 visible_to: [team-lead, architect, engineer, test-engineer, qa-reviewer, liaison, release-manager]
 ---
 
 # Build note T-M4.9-4: integration tests through `ssga.bwr_toy`
+
+**Change note (v4, D-0031, 2026-12-02; F-0340).** The "Final file" line now names the integration-test commit `f729ca8` on `toybwr-hardening`. The 7.3 item now records I-1 and I-2 on that commit. The hashes labelled "at this run" are unchanged. I recomputed no hash.
 
 **Change note (v3, D-0028, 2026-12-02; F-0340).** Text only. The SHA-256 of `test_integration_workers.py` in the table below is now labelled as the hash at the run it belongs to: `60d52a02…` at the v2 run, `e5757a50…` at the v1 run. Each is correct for its run and is kept. The file changed again after the v2 run (F-0329, D-0027), so neither hash is the final file's. A line naming the commit that holds the final file follows the table; it is filled in after the integration-test commit (after the 2.0.0 tag). I recomputed no hash.
 
@@ -36,7 +38,7 @@ The new integration tests are **not committed** (Team Lead's ruling). They are k
 | `tests/test_cpga_usage_shim.py` | `d2ee75d7f8a753872cf0a18fcc4144ba529258f4e4bf4881324ef073796ebd28` | I-1: the T-M4.9-3 draft shim test, adopted with the two changes of SPEC-COMP-M4.9-INTEG 8.2 (below). 26 tests |
 | `tests/test_integration_workers.py` | at this run (v2, 06:50 to 06:54 UTC): `60d52a02f11332f89c5acb47a487a77a1a8aeb3c2ec978c05929e0f9022ae10b` (at the v1 run: `e5757a50…793a9f`). Not the final file (see below the table) | New. I-6 and I-7 as tests: the repository's scripts run unchanged as command lines in fresh processes, with two pool workers, once with the default start method and once under `spawn`. The I-7 test asserts the start method it ran under. 4 tests, about 17 s on an idle machine (about 35 s in the v2 rerun, on a loaded machine) |
 
-**Final file (F-0340).** Commit that holds the final `tests/test_integration_workers.py`: not yet made. The file is to be committed after the 2.0.0 tag; I add that commit's hash here then.
+**Final file (F-0340).** Commit that holds the final `tests/test_integration_workers.py`: `f729ca83c7addc612ec9990175ee9f781e3c41f6` on `toybwr-hardening` (D-0031, after the 2.0.0 tag). It also holds the final `tests/test_cpga_usage_shim.py`.
 
 Both files go under `tests/` (GA side). Neither may go under `toybwr/tests/`, because both import `ssga` (SPEC-TECH-001 9.8).
 
@@ -99,7 +101,7 @@ None of the CPGA's result files carries a model identifier (as F-0317 records).
 
 - **7.2 item 2 (same CPGA commit):** holds at 05:38 UTC (S-2).
 - **7.2 item 1 (same team content):** the tag does not exist yet, so the diff `c477d3b` to the tag commit cannot be made now. It is the Team Lead's validity rule for the tag step.
-- **7.3:** the changed shim test ran as I-1 and I-2 on `c477d3b` (26 passed; 228 passed, 1 skipped). When the commit that adds the two files is made after the tag, 7.3 asks for I-1 and I-2 once more on that commit.
+- **7.3:** the changed shim test ran as I-1 and I-2 on `c477d3b` (26 passed; 228 passed, 1 skipped). When the commit that adds the two files is made after the tag, 7.3 asks for I-1 and I-2 once more on that commit. *(v4)* Done on `f729ca8` (D-0031), in a run folder built by S-1 to S-6 (CPGA `8f657667…`, both refs read with `git ls-remote origin` at 12:41 UTC): I-1 26 passed; I-2 228 passed, 1 skipped (`tests/test_bwr_toy_adapter.py:694`, "at 2.x the tag is the version's own baseline"; line 694, not 691, because the F-0335 commit `d90131e` added lines above it). Logs: `build/logs/D-0031-eng/run2-I-1.log`, `run2-I-2.log`.
 
 ## Files
 

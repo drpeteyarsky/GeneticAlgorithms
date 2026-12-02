@@ -1,0 +1,25 @@
+F-0323: analyze draws its figures when a problem's medians are all infinite
+
+Team Lead ruling D-0026 (fix after the 2.0.0 tag, T-M5-5). Before this,
+`run_bwr_benchmark.py analyze` stopped with "Data cannot be log-scaled"
+(exit 1, no figures) when every plotted median of a BWR problem was inf,
+as after a short run in which no run found a feasible loading.
+
+benchmarks/analyze.py only:
+- _axis_scale: a panel with no finite median is left empty with the note
+  "no finite median"; a log panel with no finite median above zero is
+  drawn on a linear axis. Both figures use it.
+- figure_notes: results.md gets a "# Figures" section that names each
+  such panel. When every panel draws as before, the section is absent.
+- The figure data is computed once (_fig1_panels, _fig2_panels) for the
+  figures and the notes. The Figure 2 legend goes on the first top panel
+  that has lines.
+
+No result moves: on results/bwr-toy, results/confirmation and
+results/tuning raw files, and on a BWR run at pop 10 gens 5, results.md,
+significance.json, model_versions.json and the figures are byte-identical
+before and after. On the F-0323 reproduction (--seeds 2 --pop 6 --gens 1,
+BWR-cost BWR-margin T1) analyze now exits 0 and writes all its files.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01BtDN39xkPC92GoNebFY7Zs

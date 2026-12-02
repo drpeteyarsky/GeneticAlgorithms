@@ -1,0 +1,6 @@
+start 12:42:39Z
+$ python -m pytest -q -p no:cacheprovider tests/test_cpga_usage_shim.py
+..........................                                               [100%]
+26 passed in 0.50s
+exit 0
+end 12:42:40Z

@@ -1,0 +1,29 @@
+F-0335: the model-side lock explains a bit-identity failure (test code only)
+
+Patch v3 from the F-0335 prototype (Team Lead ruling D-0028, option 1).
+Eleven test files; no model code, data, baseline or pass rule changes.
+
+- F-0335: when a bit-identity check fails, toybwr/tests/test_regression.py
+  also reports the largest difference per output and compares it with the
+  lock tolerance and the reproducibility limit, each marked within or
+  exceeded. The lock messages name the baseline by its tag (_2.0.0).
+- toybwr/tests/lock_limits.py (new) is the one source of the lock
+  tolerances, the B-8.2 ceiling and the reproducibility limits. The
+  whole-suite lock (tests/test_bwr_toy_regression.py) and
+  test_batch_dependence.py now read it; nothing is copied.
+- F-0343: the two diagnostics and the solve_core outputs have
+  reproducibility limits (SPEC-TECH-001 7.4 v7.14, D-0029 ruling).
+- F-0344: model-only skip reasons and lock messages use user terms, with
+  no internal document or version ids; conftest.py, test_isolation.py,
+  test_version.py and test_step_baseline_metadata.py.
+- F-0351: the same user terms in test_cli.py, test_physics.py and
+  tests/test_bwr_toy_adapter.py; both copies of shared texts match.
+
+Checks on a clean export of c477d3b with this patch, no BWR_* set:
+- model-only (toybwr/ alone, no GA code): python -m pytest -q -rs
+  toybwr/tests: 397 passed, 8 skipped (all version-gated or GA glue)
+- full export: toybwr/tests 397 passed, 8 skipped; tests 198 passed,
+  1 skipped (tests/test_bwr_toy_adapter.py:694, version-gated)
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01BtDN39xkPC92GoNebFY7Zs

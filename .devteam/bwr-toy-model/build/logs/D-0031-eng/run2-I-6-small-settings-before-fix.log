@@ -1,0 +1,201 @@
+FF..                                                                     [100%]
+=================================== FAILURES ===================================
+_______________ test_i6_benchmark_harness_pool_workers[default] ________________
+
+tmp_path = PosixPath('/tmp/pytest-of-root/pytest-439/test_i6_benchmark_harness_pool0')
+method = 'default'
+
+    @pytest.mark.parametrize("method", ["default", "spawn"])
+    def test_i6_benchmark_harness_pool_workers(tmp_path, method):
+        """I-6: the harness on BWR-cost, BWR-margin and T1 with two pool workers stamps BWR rows only, and
+        ``analyze`` writes the per-problem model version line and ``model_versions.json``."""
+        want = _identifier()
+        raw = tmp_path / "raw.json.gz"
+        out = _ok(_run(tmp_path, "run_bwr_benchmark", method, ["run", *RB_ARGS, "--out", str(raw)]))
+        # The wrapper prints the start method in force when the script's main() runs. run_benchmark.py
+        # builds its pool with Pool(), which uses that global method, so this line is the start method the
+        # two workers ran under: spawn, or the platform's default (F-0329, as for I-7 under F-0327 Q-4).
+        assert f"wrapper: start method {_expected_start_method(method)}," in out, out[:500]
+        assert "process cpu count 2" in out   # Pool() holds two workers
+        with gzip.open(raw, "rt") as f:
+            data = json.load(f)
+        rows = data["rows"]
+        n_alg = len({r["algorithm"] for r in rows})
+        assert len(rows) == 3 * 2 * n_alg and n_alg >= 2
+        for r in rows:
+            if r["problem"] in BWR:
+                assert r["model_version"] == want, r["model_version"]
+            else:
+                assert r.get("model_version") is None, r["problem"]
+        assert data["model_versions"] == {p: want for p in BWR}
+    
+        res = tmp_path / "res"
+>       _ok(_run(tmp_path, "run_bwr_benchmark", "default", ["analyze", "--raw", str(raw), "--out", str(res)]))
+
+tests/test_i6_small_scratch.py:158: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+p = CompletedProcess(args=['/usr/local/bin/python', '/tmp/pytest-of-root/pytest-439/test_i6_benchmark_harness_pool0/wrappe...ot be log-scaled because all values are <= 0.")\nValueError: Data cannot be log-scaled because all values are <= 0.\n')
+
+    def _ok(p):
+        """Assert a finished process exited 0 with no traceback; return its standard output."""
+>       assert p.returncode == 0, p.stdout[-2000:] + p.stderr[-4000:]
+E       AssertionError: wrapper: start method fork, process cpu count 2
+E         Traceback (most recent call last):
+E           File "/tmp/pytest-of-root/pytest-439/test_i6_benchmark_harness_pool0/wrapper.py", line 23, in <module>
+E             rc = mod.main()
+E           File "/tmp/claude-0/-home-user/4f352537-14f4-51d6-b396-e27e43b22c3a/scratchpad/d31/run2/benchmarks/run_bwr_benchmark.py", line 36, in main
+E             analyze.main()
+E             ~~~~~~~~~~~~^^
+E           File "/tmp/claude-0/-home-user/4f352537-14f4-51d6-b396-e27e43b22c3a/scratchpad/d31/run2/benchmarks/analyze.py", line 211, in main
+E             figures(G, problems, ks, a.out)
+E             ~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^
+E           File "/tmp/claude-0/-home-user/4f352537-14f4-51d6-b396-e27e43b22c3a/scratchpad/d31/run2/benchmarks/analyze.py", line 281, in figures
+E             fig.tight_layout()
+E             ~~~~~~~~~~~~~~~~^^
+E           File "/usr/local/lib/python3.13/site-packages/matplotlib/figure.py", line 3665, in tight_layout
+E             engine.execute(self)
+E             ~~~~~~~~~~~~~~^^^^^^
+E           File "/usr/local/lib/python3.13/site-packages/matplotlib/layout_engine.py", line 188, in execute
+E             kwargs = get_tight_layout_figure(
+E                 fig, fig.axes, get_subplotspec_list(fig.axes), renderer,
+E                 pad=info['pad'], h_pad=info['h_pad'], w_pad=info['w_pad'],
+E                 rect=info['rect'])
+E           File "/usr/local/lib/python3.13/site-packages/matplotlib/_tight_layout.py", line 266, in get_tight_layout_figure
+E             kwargs = _auto_adjust_subplotpars(fig, renderer,
+E                                               shape=(max_nrows, max_ncols),
+E             ...<2 lines>...
+E                                               ax_bbox_list=ax_bbox_list,
+E                                               pad=pad, h_pad=h_pad, w_pad=w_pad)
+E           File "/usr/local/lib/python3.13/site-packages/matplotlib/_tight_layout.py", line 82, in _auto_adjust_subplotpars
+E             bb += [martist._get_tightbbox_for_layout_only(ax, renderer)]
+E                    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^
+E           File "/usr/local/lib/python3.13/site-packages/matplotlib/artist.py", line 1485, in _get_tightbbox_for_layout_only
+E             return obj.get_tightbbox(*args, **{**kwargs, "for_layout_only": True})
+E                    ~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E           File "/usr/local/lib/python3.13/site-packages/matplotlib/axes/_base.py", line 4763, in get_tightbbox
+E             ba = martist._get_tightbbox_for_layout_only(axis, renderer)
+E           File "/usr/local/lib/python3.13/site-packages/matplotlib/artist.py", line 1485, in _get_tightbbox_for_layout_only
+E             return obj.get_tightbbox(*args, **{**kwargs, "for_layout_only": True})
+E                    ~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E           File "/usr/local/lib/python3.13/site-packages/matplotlib/axis.py", line 1425, in get_tightbbox
+E             ticks_to_draw = self._update_ticks()
+E           File "/usr/local/lib/python3.13/site-packages/matplotlib/axis.py", line 1344, in _update_ticks
+E             major_locs = self.get_majorticklocs()
+E           File "/usr/local/lib/python3.13/site-packages/matplotlib/axis.py", line 1673, in get_majorticklocs
+E             return self.major.locator()
+E                    ~~~~~~~~~~~~~~~~~~^^
+E           File "/usr/local/lib/python3.13/site-packages/matplotlib/ticker.py", line 2470, in __call__
+E             return self.tick_values(vmin, vmax)
+E                    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^
+E           File "/usr/local/lib/python3.13/site-packages/matplotlib/ticker.py", line 2492, in tick_values
+E             raise ValueError(
+E                 "Data cannot be log-scaled because all values are <= 0.")
+E         ValueError: Data cannot be log-scaled because all values are <= 0.
+E         
+E       assert 1 == 0
+E        +  where 1 = CompletedProcess(args=['/usr/local/bin/python', '/tmp/pytest-of-root/pytest-439/test_i6_benchmark_harness_pool0/wrappe...ot be log-scaled because all values are <= 0.")\nValueError: Data cannot be log-scaled because all values are <= 0.\n').returncode
+
+tests/test_i6_small_scratch.py:128: AssertionError
+________________ test_i6_benchmark_harness_pool_workers[spawn] _________________
+
+tmp_path = PosixPath('/tmp/pytest-of-root/pytest-439/test_i6_benchmark_harness_pool1')
+method = 'spawn'
+
+    @pytest.mark.parametrize("method", ["default", "spawn"])
+    def test_i6_benchmark_harness_pool_workers(tmp_path, method):
+        """I-6: the harness on BWR-cost, BWR-margin and T1 with two pool workers stamps BWR rows only, and
+        ``analyze`` writes the per-problem model version line and ``model_versions.json``."""
+        want = _identifier()
+        raw = tmp_path / "raw.json.gz"
+        out = _ok(_run(tmp_path, "run_bwr_benchmark", method, ["run", *RB_ARGS, "--out", str(raw)]))
+        # The wrapper prints the start method in force when the script's main() runs. run_benchmark.py
+        # builds its pool with Pool(), which uses that global method, so this line is the start method the
+        # two workers ran under: spawn, or the platform's default (F-0329, as for I-7 under F-0327 Q-4).
+        assert f"wrapper: start method {_expected_start_method(method)}," in out, out[:500]
+        assert "process cpu count 2" in out   # Pool() holds two workers
+        with gzip.open(raw, "rt") as f:
+            data = json.load(f)
+        rows = data["rows"]
+        n_alg = len({r["algorithm"] for r in rows})
+        assert len(rows) == 3 * 2 * n_alg and n_alg >= 2
+        for r in rows:
+            if r["problem"] in BWR:
+                assert r["model_version"] == want, r["model_version"]
+            else:
+                assert r.get("model_version") is None, r["problem"]
+        assert data["model_versions"] == {p: want for p in BWR}
+    
+        res = tmp_path / "res"
+>       _ok(_run(tmp_path, "run_bwr_benchmark", "default", ["analyze", "--raw", str(raw), "--out", str(res)]))
+
+tests/test_i6_small_scratch.py:158: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+p = CompletedProcess(args=['/usr/local/bin/python', '/tmp/pytest-of-root/pytest-439/test_i6_benchmark_harness_pool1/wrappe...ot be log-scaled because all values are <= 0.")\nValueError: Data cannot be log-scaled because all values are <= 0.\n')
+
+    def _ok(p):
+        """Assert a finished process exited 0 with no traceback; return its standard output."""
+>       assert p.returncode == 0, p.stdout[-2000:] + p.stderr[-4000:]
+E       AssertionError: wrapper: start method fork, process cpu count 2
+E         Traceback (most recent call last):
+E           File "/tmp/pytest-of-root/pytest-439/test_i6_benchmark_harness_pool1/wrapper.py", line 23, in <module>
+E             rc = mod.main()
+E           File "/tmp/claude-0/-home-user/4f352537-14f4-51d6-b396-e27e43b22c3a/scratchpad/d31/run2/benchmarks/run_bwr_benchmark.py", line 36, in main
+E             analyze.main()
+E             ~~~~~~~~~~~~^^
+E           File "/tmp/claude-0/-home-user/4f352537-14f4-51d6-b396-e27e43b22c3a/scratchpad/d31/run2/benchmarks/analyze.py", line 211, in main
+E             figures(G, problems, ks, a.out)
+E             ~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^
+E           File "/tmp/claude-0/-home-user/4f352537-14f4-51d6-b396-e27e43b22c3a/scratchpad/d31/run2/benchmarks/analyze.py", line 281, in figures
+E             fig.tight_layout()
+E             ~~~~~~~~~~~~~~~~^^
+E           File "/usr/local/lib/python3.13/site-packages/matplotlib/figure.py", line 3665, in tight_layout
+E             engine.execute(self)
+E             ~~~~~~~~~~~~~~^^^^^^
+E           File "/usr/local/lib/python3.13/site-packages/matplotlib/layout_engine.py", line 188, in execute
+E             kwargs = get_tight_layout_figure(
+E                 fig, fig.axes, get_subplotspec_list(fig.axes), renderer,
+E                 pad=info['pad'], h_pad=info['h_pad'], w_pad=info['w_pad'],
+E                 rect=info['rect'])
+E           File "/usr/local/lib/python3.13/site-packages/matplotlib/_tight_layout.py", line 266, in get_tight_layout_figure
+E             kwargs = _auto_adjust_subplotpars(fig, renderer,
+E                                               shape=(max_nrows, max_ncols),
+E             ...<2 lines>...
+E                                               ax_bbox_list=ax_bbox_list,
+E                                               pad=pad, h_pad=h_pad, w_pad=w_pad)
+E           File "/usr/local/lib/python3.13/site-packages/matplotlib/_tight_layout.py", line 82, in _auto_adjust_subplotpars
+E             bb += [martist._get_tightbbox_for_layout_only(ax, renderer)]
+E                    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^
+E           File "/usr/local/lib/python3.13/site-packages/matplotlib/artist.py", line 1485, in _get_tightbbox_for_layout_only
+E             return obj.get_tightbbox(*args, **{**kwargs, "for_layout_only": True})
+E                    ~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E           File "/usr/local/lib/python3.13/site-packages/matplotlib/axes/_base.py", line 4763, in get_tightbbox
+E             ba = martist._get_tightbbox_for_layout_only(axis, renderer)
+E           File "/usr/local/lib/python3.13/site-packages/matplotlib/artist.py", line 1485, in _get_tightbbox_for_layout_only
+E             return obj.get_tightbbox(*args, **{**kwargs, "for_layout_only": True})
+E                    ~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E           File "/usr/local/lib/python3.13/site-packages/matplotlib/axis.py", line 1425, in get_tightbbox
+E             ticks_to_draw = self._update_ticks()
+E           File "/usr/local/lib/python3.13/site-packages/matplotlib/axis.py", line 1344, in _update_ticks
+E             major_locs = self.get_majorticklocs()
+E           File "/usr/local/lib/python3.13/site-packages/matplotlib/axis.py", line 1673, in get_majorticklocs
+E             return self.major.locator()
+E                    ~~~~~~~~~~~~~~~~~~^^
+E           File "/usr/local/lib/python3.13/site-packages/matplotlib/ticker.py", line 2470, in __call__
+E             return self.tick_values(vmin, vmax)
+E                    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^
+E           File "/usr/local/lib/python3.13/site-packages/matplotlib/ticker.py", line 2492, in tick_values
+E             raise ValueError(
+E                 "Data cannot be log-scaled because all values are <= 0.")
+E         ValueError: Data cannot be log-scaled because all values are <= 0.
+E         
+E       assert 1 == 0
+E        +  where 1 = CompletedProcess(args=['/usr/local/bin/python', '/tmp/pytest-of-root/pytest-439/test_i6_benchmark_harness_pool1/wrappe...ot be log-scaled because all values are <= 0.")\nValueError: Data cannot be log-scaled because all values are <= 0.\n').returncode
+
+tests/test_i6_small_scratch.py:128: AssertionError
+=========================== short test summary info ============================
+FAILED tests/test_i6_small_scratch.py::test_i6_benchmark_harness_pool_workers[default]
+FAILED tests/test_i6_small_scratch.py::test_i6_benchmark_harness_pool_workers[spawn]
+2 failed, 2 passed in 6.88s
+exit 1
