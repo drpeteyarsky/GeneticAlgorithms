@@ -1,0 +1,9 @@
+--- cell 6: 8 vs 8 lines
+    @@ -8 +8 @@
+    -python 3.13.18 | numpy 2.5.3 | pandas 3.0.5 | matplotlib 3.11.2 | Linux-6.18.44-fc-v1045-x86_64-with-glibc2.39 | workers 3
+    +python 3.13.18 | numpy 2.5.3 | pandas 3.0.5 | matplotlib 3.11.2 | Linux-6.18.44-fc-v1098-x86_64-with-glibc2.39 | workers 3
+--- cell 10: 3 vs 3 lines
+    @@ -3 +3 @@
+    -seconds per unperturbed evaluation (shared machine, for scheduling only): {'240': 0.1, '560': 0.2, '764': 0.4, '240-sequence': 0.1, '240-rank_power': 0.0, '240-rank_kinf': 0.0, '240-control_off': 0.0, '240-pc_off': 0.0,
+    +seconds per unperturbed evaluation (shared machine, for scheduling only): {'240': 0.1, '560': 0.2, '764': 0.4, '240-sequence': 0.1, '240-rank_power': 0.0, '240-rank_kinf': 0.0, '240-control_off': 0.0, '240-pc_off': 0.0,
+code cells identical: 25 of 27; recorded output lines: 676

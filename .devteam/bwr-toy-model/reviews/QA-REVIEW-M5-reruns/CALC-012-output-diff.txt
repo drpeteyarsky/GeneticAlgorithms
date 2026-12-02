@@ -1,0 +1,44 @@
+--- cell 6: 16 vs 16 lines
+    @@ -14,2 +14,2 @@
+    -final       cheb-v0                4871a68b0e00 5043b0716da50ffc   -                  d315dcfbdded07af   -
+    -final export: commit 4871a68b0e00143b377750f4d25bb51b07226364 (4871a68) | MODEL_VERSION 2.0.0 | identifiers c240 bwr-toy-2.0.0+data.4b40e548443b, c560 bwr-toy-2.0.0+data.563ac062b072, c764 bwr-toy-2.0.0+data.7aee4f6596d
+    +final       cheb-v0                c477d3b769c1 5043b0716da50ffc   -                  4aad7157c93df681   -
+    +final export: commit c477d3b769c110826707e58f1c3e891a25f1bb75 (c477d3b) | MODEL_VERSION 2.0.0 | identifiers c240 bwr-toy-2.0.0+data.4b40e548443b, c560 bwr-toy-2.0.0+data.563ac062b072, c764 bwr-toy-2.0.0+data.7aee4f6596d
+--- cell 10: 37 vs 37 lines
+    @@ -1 +1 @@
+    -iteration ranking: 2010 alone evaluations in 1.8 min
+    +iteration ranking: 2010 alone evaluations in 2.5 min
+--- cell 16: 10 vs 10 lines
+    @@ -1,10 +1,10 @@
+    -scored 27 tasks in 22.6 min
+    -  v0          c240:   0.5 min  c560:   1.7 min  c764:   6.5 min
+    -  L1          c240:   0.5 min  c560:   1.7 min  c764:   6.4 min
+    -  Lb          c240:   0.6 min  c560:   1.9 min  c764:   6.5 min
+    -  L4          c240:   1.6 min  c560:   2.9 min  c764:   4.9 min
+    -  Lv          c240:   0.5 min  c560:   1.8 min  c764:   3.8 min
+    -  Lp          c240:   0.5 min  c560:   1.7 min  c764:   3.8 min
+    -  pl-c1b      c240:   1.7 min  c560:   4.3 min  c764:   6.3 min
+    -  final       c240:   0.5 min  c560:   1.8 min  c764:   3.4 min
+    -  v1set       c240:   0.0 min  c560:   0.1 min  c764:   0.2 min
+    +scored 27 tasks in 24.7 min
+    +  v0          c240:   0.5 min  c560:   2.5 min  c764:   5.1 min
+    +  L1          c240:   0.5 min  c560:   2.5 min  c764:   5.0 min
+    +  Lb          c240:   0.6 min  c560:   2.5 min  c764:   5.0 min
+    +  L4          c240:   1.6 min  c560:   3.8 min  c764:   6.2 min
+    +  Lv          c240:   0.5 min  c560:   2.6 min  c764:   4.5 min
+    +  Lp          c240:   0.5 min  c560:   2.3 min  c764:   4.3 min
+    +  pl-c1b      c240:   1.5 min  c560:   4.1 min  c764:   8.6 min
+    +  final       c240:   0.5 min  c560:   1.8 min  c764:   5.3 min
+    +  v1set       c240:   0.0 min  c560:   0.1 min  c764:   0.4 min
+--- cell 44: 134 vs 134 lines
+    @@ -1 +1 @@
+    -export: final | commit 4871a68b0e00143b377750f4d25bb51b07226364 | method cheb-v0 | tree sha256 d315dcfbdded07af
+    +export: final | commit c477d3b769c110826707e58f1c3e891a25f1bb75 | method cheb-v0 | tree sha256 4aad7157c93df681
+    @@ -3,3 +3,3 @@
+    -final model c240: identifier bwr-toy-2.0.0+data.4b40e548443b, hot worth 0.22, data file /tmp/calc012-final-40nae9v_/ssga/data/bwr_toy_data.json
+    -final model c560: identifier bwr-toy-2.0.0+data.563ac062b072, hot worth 0.22, data file /tmp/calc012-final-40nae9v_/ssga/data/bwr_toy_data_560.json
+    -final model c764: identifier bwr-toy-2.0.0+data.7aee4f6596df, hot worth 0.22, data file /tmp/calc012-final-40nae9v_/ssga/data/bwr_toy_data_764.json
+    +final model c240: identifier bwr-toy-2.0.0+data.4b40e548443b, hot worth 0.22, data file /tmp/calc012-final-mqvzhwl0/ssga/data/bwr_toy_data.json
+    +final model c560: identifier bwr-toy-2.0.0+data.563ac062b072, hot worth 0.22, data file /tmp/calc012-final-mqvzhwl0/ssga/data/bwr_toy_data_560.json
+    +final model c764: identifier bwr-toy-2.0.0+data.7aee4f6596df, hot worth 0.22, data file /tmp/calc012-final-mqvzhwl0/ssga/data/bwr_toy_data_764.json
+code cells identical: 19 of 23; recorded output lines: 1155
