@@ -1,0 +1,10 @@
+m=4 BM-02 N=8 uniform hot: n 1024; k code 1.077263760034; sparse 1.077263760044; dk -1.04e-11; paths +1.3e-15; max dphi 1.1e-09
+m=4 BM-03 N=8 uniform cold: n 1024; k code 1.082879640813; sparse 1.082879640824; dk -1.09e-11; paths -3.1e-15; max dphi 1.5e-09
+m=4 two-zone N=8 hot (k-inf 1.25 | 1.05, made up): n 1024; k code 1.197804664350; sparse 1.197804664357; dk -7.16e-12; paths +2.7e-15; max dphi 1.0e-09
+m=4 c240 reference loading BOC hot: n 960; k code 1.061380774486; sparse 1.061380774493; dk -7.66e-12; paths +1.1e-15; max dphi 1.1e-09
+m=4 c560 reference loading BOC hot: n 2240; k code 1.074890355263; sparse 1.074890355270; dk -7.60e-12; paths +0.0e+00; max dphi 2.4e-09
+m=4 c764 reference loading BOC hot: n 3056; k code 1.078359176746; sparse 1.078359176755; dk -9.47e-12; paths +4.4e-16; max dphi 2.5e-09
+m=8 dense BM-02 N=8 uniform hot: n 4096; 4.95 s; tracemalloc peak 512 MiB; max RSS 585 MiB; dk vs sparse -1.0e-11
+m=8 dense c240 reference loading BOC hot: n 3840; 3.58 s; tracemalloc peak 450 MiB; max RSS 521 MiB; dk vs sparse -7.5e-12
+sparse only m=16 BM-02 N=8 uniform hot: n 16384; k 1.077260072367; 0.20 s
+sparse only m=8 c764 reference loading BOC hot: n 12224; k 1.078327100506; 0.12 s
