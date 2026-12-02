@@ -1,0 +1,258 @@
+##### cell [6] exec_count=1
+code: /home/user/ga/.devteam/bwr-toy-model/build/prototypes/v0 | commit: 2de313f9fd1ecc6d00c83d6e9f746afc47066b52
+adversarial set sha256: a746c233b8d26ba7866883beadfd67e36ce30994b1533c1f00393def175bc5ff
+c240: bwr_toy_data.json sha256 5d7719efc8d1a742332575ff06dace82a64c16e73a1a056c43a410cadd996998 | n_pos 60 | beta_hot 0.957003 | beta_cold 0.975118
+c560: bwr_toy_data_560.json sha256 8f500d7965f1b2cfc98ad948ef35e32a95d5db1312278af8dc40e3002220d581 | n_pos 140 | beta_hot 0.993310 | beta_cold 0.995000
+c764: bwr_toy_data_764.json sha256 94a09b7863cc0876426abafc6c37633f65f0483de485c9dc0b7779bc7310dc06 | n_pos 191 | beta_hot 0.995000 | beta_cold 0.995000
+Python 3.13.18 | numpy 2.5.3 | scipy 1.18.1 | BLAS threads env 1
+##### cell [8] exec_count=2
+rebuilt FD scheme reproduces CALC-001 BM-02: 1.07732268 (stated 1.07732268, 8 digits)
+rebuilt FD scheme reproduces CALC-001 BM-03: 1.08292557 (stated 1.082926, 6 digits)
+
+case              code k     FD ref k    code-FD   analytic  code-analytic  V-02
+BM-02         1.07732268   1.07732268  +5.38e-10   1.077260     +6.285e-05  PASS
+BM-03         1.08292557   1.08292600  -4.34e-07   1.082877     +4.897e-05  PASS
+BM-04 hot     1.09290267   1.09290267  -1.21e-11   1.092897     +5.669e-06  PASS
+BM-04 cold    1.09480731   1.09480731  -1.23e-11   1.094803     +4.312e-06  PASS
+##### cell [10] exec_count=3
+m=1: code k 1.10496671  FD 1.10496671  diff +1.93e-10  (0.0 s)  PASS
+m=2: code k 1.10436050  FD 1.10436050  diff -4.24e-09  (0.0 s)  PASS
+m=4: code k 1.10420531  FD 1.10420531  diff -2.89e-09  (0.2 s)  PASS
+m=8: code k 1.10416628  FD 1.10416628  diff -3.20e-09  (7.0 s)  PASS
+Richardson R(4,8) = 1.10415327, analytic 1.10415325, diff +1.67e-08  PASS
+observed order from m = 1, 2, 4: 1.9658  PASS
+observed order from m = 2, 4, 8: 1.9914  PASS
+coarse-mesh error at m = 1 (report): +8.135e-04 in k (81.3 pcm)
+##### cell [12] exec_count=4
+capture works on the 240 reference loading: 120 power-iteration calls, state-0 rodded k-eff 1.0000802352472005
+##### cell [14] exec_count=5
+c240: 36 maps, max |dk| 1.35e-11 (PASS), max |dphi| 2.02e-09 (PASS)
+c560: 36 maps, max |dk| 1.45e-11 (PASS), max |dphi| 6.14e-09 (PASS)
+c764: 36 maps, max |dk| 1.58e-11 (PASS), max |dphi| 1.05e-08 (PASS)
+##### cell [16] exec_count=6
+c240: 1494 solves in 20 s (cumulative)
+c560: 1494 solves in 88 s (cumulative)
+c764: 1494 solves in 174 s (cumulative)
+##### cell [18] exec_count=7
+c240: |DR here - DR stored in the set| max 0.0e+00; plain reference vs exact: max |dk| 1.8e-13, max |dphi| 8.5e-11
+   V-13(a): max |dk| 1.06e-07 (rule 1e-6), max |dphi| 1.04e-05 (rule 1e-4), most iterations 125 (cap 5000); failing solves: 0
+c560: |DR here - DR stored in the set| max 0.0e+00; plain reference vs exact: max |dk| 2.1e-13, max |dphi| 3.7e-10
+   V-13(a): max |dk| 7.28e-08 (rule 1e-6), max |dphi| 2.45e-05 (rule 1e-4), most iterations 269 (cap 5000); failing solves: 0
+c764: |DR here - DR stored in the set| max 0.0e+00; plain reference vs exact: max |dk| 2.1e-13, max |dphi| 1.5e-09
+   V-13(a): max |dk| 6.85e-08 (rule 1e-6), max |dphi| 1.01e-04 (rule 1e-4), most iterations 833 (cap 5000); failing solves: 1
+   FAIL loading 330 (search:hot_rod[0]), hot_rod s0 rod: DR 0.99934 vs beta 0.9950, 765 iterations, |dk| 6.88e-10, |dphi| 1.008e-04
+##### cell [20] exec_count=8
+
+c240
+  solve type    beta    max DR   beta-DR  loading                                   n above beta (of 370)  by kind
+  hot_aro    0.9570  0.979420  -0.02242  search:hot_aro[0]                                            43  {'decoupled': 1, 'search': 42}
+  hot_rod    0.9570  0.984298  -0.02729  search:hot_rod[0]                                            55  {'random': 19, 'decoupled': 1, 'fresh_periphery': 1, 'search': 34}
+  cold       0.9751  0.988429  -0.01331  search:cold[0]                                               38  {'search': 38}
+  reference loading, every state: max DR hot ARO 0.92387, hot rodded 0.95333, cold 0.91566
+
+c560
+  solve type    beta    max DR   beta-DR  loading                                   n above beta (of 370)  by kind
+  hot_aro    0.9933  0.992883  +0.00043  search:hot_aro[0]                                             0  {}
+  hot_rod    0.9933  0.997338  -0.00403  search:hot_rod[0]                                            21  {'decoupled': 1, 'search': 20}
+  cold       0.9950  0.996959  -0.00196  search:hot_aro[6]                                            21  {'decoupled': 1, 'search': 20}
+  reference loading, every state: max DR hot ARO 0.96381, hot rodded 0.98408, cold 0.94743
+
+c764
+  solve type    beta    max DR   beta-DR  loading                                   n above beta (of 370)  by kind
+  hot_aro    0.9950  0.995545  -0.00055  search:hot_aro[0]                                             4  {'search': 4}
+  hot_rod    0.9950  0.999345  -0.00434  search:hot_rod[0]                                            24  {'random': 3, 'decoupled': 1, 'search': 20}
+  cold       0.9950  0.997870  -0.00287  search:hot_aro[3]                                            36  {'decoupled': 1, 'search': 35}
+  reference loading, every state: max DR hot ARO 0.97267, hot rodded 0.99067, cold 0.96014
+
+state-0 maps with a DR above beta, all cores and types: 242
+##### cell [22] exec_count=9
+
+c240: band of DR - beta  | n solves | max |dk| | max |dphi| | max iterations
+   (-1.000, -0.010]      1143   1.06e-07   8.15e-06       53
+   (-0.010, +0.000]       191   2.48e-08   2.26e-06       53
+   (+0.000, +0.002]        23   1.36e-08   3.66e-06       61
+   (+0.002, +0.004]        22   1.27e-08   3.54e-06       65
+   (+0.004, +1.000]       115   1.83e-08   1.04e-05      125
+
+c560: band of DR - beta  | n solves | max |dk| | max |dphi| | max iterations
+   (-1.000, -0.010]      1306   7.28e-08   1.66e-05      121
+   (-0.010, +0.000]       144   2.56e-08   4.43e-06      105
+   (+0.000, +0.002]        23   1.23e-08   1.51e-05      189
+   (+0.002, +0.004]        20   3.57e-09   2.45e-05      269
+   (+0.004, +1.000]         1   1.10e-09   2.35e-05      245
+
+c764: band of DR - beta  | n solves | max |dk| | max |dphi| | max iterations
+   (-1.000, -0.010]      1197   6.85e-08   2.35e-05      121
+   (-0.010, +0.000]       228   4.14e-08   5.09e-06      113
+   (+0.000, +0.002]        35   7.16e-09   1.74e-05      221
+   (+0.002, +0.004]        25   6.04e-09   6.16e-05      537
+   (+0.004, +1.000]         9   2.01e-09   1.01e-04      833
+##### cell [24] exec_count=10
+c240: 120 solves of one evaluation; max |dk| vs exact 3.27e-08; max |dphi| 3.05e-06
+c560: 130 solves of one evaluation; max |dk| vs exact 4.97e-08; max |dphi| 5.26e-06
+c764: 135 solves of one evaluation; max |dk| vs exact 7.97e-08; max |dphi| 8.17e-06
+##### cell [26] exec_count=11
+c240 (i) solve_core 3D vs 2D: max |dk| 1.3e-11 (PASS), max |dphi| 1.5e-09 (PASS)
+   (ii) evaluate_patterns, 100 random loadings; largest |case - (b) alone| per key:
+   key           limit        (a) batch     (c) reversed     (c) shuffled  (d) +10 extreme  verdict
+   keff          1e-05        5.301e-08        5.301e-08        5.301e-08        4.985e-08  within
+   keff_rod      1e-05        6.576e-08        6.576e-08        6.576e-08        7.639e-08  within
+   k_stuck       1e-05        9.205e-08        9.205e-08        9.205e-08        9.471e-08  within
+   R             1e-05        3.736e-08        3.736e-08        3.736e-08        3.800e-08  within
+   sdm           1e-05        9.015e-08        9.015e-08        9.015e-08        9.335e-08  within
+   rpf_boc       1e-04        2.276e-06        2.276e-06        2.276e-06        2.226e-06  within
+   rpf_states    1e-04        9.535e-06        9.535e-06        9.535e-06        9.541e-06  within
+   p_haling      1e-04        2.574e-07        2.574e-07        2.574e-07        2.575e-07  within
+   pbpr          1e-04        2.871e-06        2.871e-06        2.871e-06        3.531e-06  within
+   rpf_max       1e-04        5.617e-06        5.617e-06        5.617e-06        6.909e-06  within
+   E_states      1e-03        1.799e-05        1.799e-05        1.799e-05        1.706e-05  within
+   E_target      1e-03        1.003e-05        1.003e-05        1.003e-05        9.543e-06  within
+   rod_x         1e-03        9.857e-07        9.857e-07        9.857e-07        1.049e-06  within
+   L_efpd        1e-01        1.714e-04        1.714e-04        1.714e-04        1.619e-04  within
+   shortfall     1e-01        1.714e-04        1.714e-04        1.714e-04        1.619e-04  within
+   violations    1e-04        9.015e-06        9.015e-06        9.015e-06        9.335e-06  within
+   cv            1e-04        9.267e-06        9.267e-06        9.267e-06        9.572e-06  within
+   cost          0e+00        0.000e+00        0.000e+00        0.000e+00        0.000e+00  within
+   n_fresh       0e+00        0.000e+00        0.000e+00        0.000e+00        0.000e+00  within
+c560 (i) solve_core 3D vs 2D: max |dk| 1.4e-11 (PASS), max |dphi| 3.3e-09 (PASS)
+   (ii) evaluate_patterns, 100 random loadings; largest |case - (b) alone| per key:
+   key           limit        (a) batch     (c) reversed     (c) shuffled  (d) +10 extreme  verdict
+   keff          1e-05        1.757e-07        1.757e-07        1.757e-07        1.666e-07  within
+   keff_rod      1e-05        1.757e-07        1.757e-07        1.757e-07        1.666e-07  within
+   k_stuck       1e-05        5.872e-08        5.872e-08        5.872e-08        6.096e-08  within
+   R             1e-05        5.894e-08        5.894e-08        5.894e-08        5.892e-08  within
+   sdm           1e-05        1.091e-07        1.091e-07        1.091e-07        1.087e-07  within
+   rpf_boc       1e-04        3.295e-06        3.295e-06        3.295e-06        3.295e-06  within
+   rpf_states    1e-04        1.995e-05        1.995e-05        1.995e-05        1.903e-05  within
+   p_haling      1e-04        5.784e-07        5.784e-07        5.784e-07        5.679e-07  within
+   pbpr          1e-04        1.020e-05        1.020e-05        1.020e-05        9.726e-06  within
+   rpf_max       1e-04        1.995e-05        1.995e-05        1.995e-05        1.903e-05  within
+   E_states      1e-03        4.407e-05        4.407e-05        4.407e-05        4.379e-05  within
+   E_target      1e-03        3.527e-05        3.527e-05        3.527e-05        3.511e-05  within
+   rod_x         1e-03        2.727e-06        2.727e-06        2.727e-06        2.732e-06  within
+   L_efpd        1e-01        9.307e-04        9.307e-04        9.307e-04        9.052e-04  within
+   shortfall     1e-01        1.836e-04        1.836e-04        1.836e-04        1.983e-04  within
+   violations    1e-04        1.091e-05        1.091e-05        1.091e-05        1.087e-05  within
+   cv            1e-04        9.840e-06        9.840e-06        9.840e-06        9.726e-06  within
+   cost          0e+00        0.000e+00        0.000e+00        0.000e+00        0.000e+00  within
+   n_fresh       0e+00        0.000e+00        0.000e+00        0.000e+00        0.000e+00  within
+c764 (i) solve_core 3D vs 2D: max |dk| 1.6e-11 (PASS), max |dphi| 4.1e-09 (PASS)
+   (ii) evaluate_patterns, 100 random loadings; largest |case - (b) alone| per key:
+   key           limit        (a) batch     (c) reversed     (c) shuffled  (d) +10 extreme  verdict
+   keff          1e-05        1.383e-07        1.383e-07        1.383e-07        1.349e-07  within
+   keff_rod      1e-05        7.090e-07        7.090e-07        7.090e-07        6.712e-07  within
+   k_stuck       1e-05        5.521e-08        5.521e-08        5.521e-08        5.392e-08  within
+   R             1e-05        4.278e-08        4.278e-08        4.278e-08        3.985e-08  within
+   sdm           1e-05        7.872e-08        7.872e-08        7.872e-08        7.598e-08  within
+   rpf_boc       1e-04        5.023e-06        5.023e-06        5.023e-06        4.802e-06  within
+   rpf_states    1e-04        3.511e-04        3.511e-04        3.511e-04        3.320e-04  EXCEEDS
+   p_haling      1e-04        4.918e-07        4.918e-07        4.918e-07        4.936e-07  within
+   pbpr          1e-04        1.772e-04        1.772e-04        1.772e-04        1.675e-04  EXCEEDS
+   rpf_max       1e-04        3.467e-04        3.467e-04        3.467e-04        3.277e-04  EXCEEDS
+   E_states      1e-03        3.942e-04        3.942e-04        3.942e-04        3.738e-04  within
+   E_target      1e-03        1.144e-04        1.144e-04        1.144e-04        1.094e-04  within
+   rod_x         1e-03        3.581e-06        3.581e-06        3.581e-06        3.571e-06  within
+   L_efpd        1e-01        4.304e-04        4.304e-04        4.304e-04        4.839e-04  within
+   shortfall     1e-01        8.564e-05        8.564e-05        8.564e-05        9.231e-05  within
+   violations    1e-04        1.772e-04        1.772e-04        1.772e-04        1.675e-04  EXCEEDS
+   cv            1e-04        1.772e-04        1.772e-04        1.772e-04        1.675e-04  EXCEEDS
+   cost          0e+00        0.000e+00        0.000e+00        0.000e+00        0.000e+00  within
+   n_fresh       0e+00        0.000e+00        0.000e+00        0.000e+00        0.000e+00  within
+##### cell [28] exec_count=12
+item     check                                                                value     limit  verdict
+V-02     BM-02: code k - FD reference k                                   5.385e-10   1.0e-06  PASS
+V-02     BM-03: code k - FD reference k                                  -4.344e-07   1.5e-06  PASS
+V-02     BM-04 hot: code k - FD reference k                              -1.214e-11   1.0e-06  PASS
+V-02     BM-04 cold: code k - FD reference k                             -1.227e-11   1.0e-06  PASS
+V-05     BM-07-2D m=1: code k - CALC-001 FD k                             1.934e-10   1.0e-06  PASS
+V-05     BM-07-2D m=2: code k - CALC-001 FD k                            -4.238e-09   1.0e-06  PASS
+V-05     BM-07-2D m=4: code k - CALC-001 FD k                            -2.890e-09   1.0e-06  PASS
+V-05     BM-07-2D m=8: code k - CALC-001 FD k                            -3.199e-09   1.0e-06  PASS
+V-05     BM-07-2D Richardson R(4,8) - analytic                            1.670e-08   5.0e-06  PASS
+V-05     BM-07-2D observed order m=1,2,4 in [1.8, 2.2]                    1.966e+00   0.0e+00  PASS
+V-05     BM-07-2D observed order m=2,4,8 in [1.8, 2.2]                    1.991e+00   0.0e+00  PASS
+V-10     c240: max |dk| solve_core vs eigh (36 maps)                      1.345e-11   1.0e-09  PASS
+V-10     c240: max |dphi| solve_core vs eigh (36 maps)                    2.018e-09   1.0e-07  PASS
+V-10     c560: max |dk| solve_core vs eigh (36 maps)                      1.450e-11   1.0e-09  PASS
+V-10     c560: max |dphi| solve_core vs eigh (36 maps)                    6.141e-09   1.0e-07  PASS
+V-10     c764: max |dk| solve_core vs eigh (36 maps)                      1.581e-11   1.0e-09  PASS
+V-10     c764: max |dphi| solve_core vs eigh (36 maps)                    1.055e-08   1.0e-07  PASS
+V-13(a)  c240: max |dk| Chebyshev vs plain (1494 solves)                  1.058e-07   1.0e-06  PASS
+V-13(a)  c240: max |dphi| Chebyshev vs plain (1494 solves)                1.042e-05   1.0e-04  PASS
+V-13(a)  c240: most Chebyshev iterations (cap 5000)                       1.250e+02   0.0e+00  PASS
+V-13(a)  c560: max |dk| Chebyshev vs plain (1494 solves)                  7.279e-08   1.0e-06  PASS
+V-13(a)  c560: max |dphi| Chebyshev vs plain (1494 solves)                2.454e-05   1.0e-04  PASS
+V-13(a)  c560: most Chebyshev iterations (cap 5000)                       2.690e+02   0.0e+00  PASS
+V-13(a)  c764: max |dk| Chebyshev vs plain (1494 solves)                  6.849e-08   1.0e-06  PASS
+V-13(a)  c764: max |dphi| Chebyshev vs plain (1494 solves)                1.008e-04   1.0e-04  FAIL
+V-13(a)  c764: most Chebyshev iterations (cap 5000)                       8.330e+02   0.0e+00  PASS
+V-14     c240: solve_core 3D vs 2D max |dk|                               1.258e-11   1.0e-09  PASS
+V-14     c240: solve_core 3D vs 2D max |dphi|                             1.524e-09   1.0e-07  PASS
+V-14     c240: evaluate_patterns keff max |case - alone|                  5.301e-08   1.0e-05  PASS
+V-14     c240: evaluate_patterns keff_rod max |case - alone|              7.639e-08   1.0e-05  PASS
+V-14     c240: evaluate_patterns k_stuck max |case - alone|               9.471e-08   1.0e-05  PASS
+V-14     c240: evaluate_patterns R max |case - alone|                     3.800e-08   1.0e-05  PASS
+V-14     c240: evaluate_patterns sdm max |case - alone|                   9.335e-08   1.0e-05  PASS
+V-14     c240: evaluate_patterns rpf_boc max |case - alone|               2.276e-06   1.0e-04  PASS
+V-14     c240: evaluate_patterns rpf_states max |case - alone|            9.541e-06   1.0e-04  PASS
+V-14     c240: evaluate_patterns p_haling max |case - alone|              2.575e-07   1.0e-04  PASS
+V-14     c240: evaluate_patterns pbpr max |case - alone|                  3.531e-06   1.0e-04  PASS
+V-14     c240: evaluate_patterns rpf_max max |case - alone|               6.909e-06   1.0e-04  PASS
+V-14     c240: evaluate_patterns E_states max |case - alone|              1.799e-05   1.0e-03  PASS
+V-14     c240: evaluate_patterns E_target max |case - alone|              1.003e-05   1.0e-03  PASS
+V-14     c240: evaluate_patterns rod_x max |case - alone|                 1.049e-06   1.0e-03  PASS
+V-14     c240: evaluate_patterns L_efpd max |case - alone|                1.714e-04   1.0e-01  PASS
+V-14     c240: evaluate_patterns shortfall max |case - alone|             1.714e-04   1.0e-01  PASS
+V-14     c240: evaluate_patterns violations max |case - alone|            9.335e-06   1.0e-04  PASS
+V-14     c240: evaluate_patterns cv max |case - alone|                    9.572e-06   1.0e-04  PASS
+V-14     c240: evaluate_patterns cost max |case - alone|                  0.000e+00   0.0e+00  PASS
+V-14     c240: evaluate_patterns n_fresh max |case - alone|               0.000e+00   0.0e+00  PASS
+V-14     c560: solve_core 3D vs 2D max |dk|                               1.448e-11   1.0e-09  PASS
+V-14     c560: solve_core 3D vs 2D max |dphi|                             3.311e-09   1.0e-07  PASS
+V-14     c560: evaluate_patterns keff max |case - alone|                  1.757e-07   1.0e-05  PASS
+V-14     c560: evaluate_patterns keff_rod max |case - alone|              1.757e-07   1.0e-05  PASS
+V-14     c560: evaluate_patterns k_stuck max |case - alone|               6.096e-08   1.0e-05  PASS
+V-14     c560: evaluate_patterns R max |case - alone|                     5.894e-08   1.0e-05  PASS
+V-14     c560: evaluate_patterns sdm max |case - alone|                   1.091e-07   1.0e-05  PASS
+V-14     c560: evaluate_patterns rpf_boc max |case - alone|               3.295e-06   1.0e-04  PASS
+V-14     c560: evaluate_patterns rpf_states max |case - alone|            1.995e-05   1.0e-04  PASS
+V-14     c560: evaluate_patterns p_haling max |case - alone|              5.784e-07   1.0e-04  PASS
+V-14     c560: evaluate_patterns pbpr max |case - alone|                  1.020e-05   1.0e-04  PASS
+V-14     c560: evaluate_patterns rpf_max max |case - alone|               1.995e-05   1.0e-04  PASS
+V-14     c560: evaluate_patterns E_states max |case - alone|              4.407e-05   1.0e-03  PASS
+V-14     c560: evaluate_patterns E_target max |case - alone|              3.527e-05   1.0e-03  PASS
+V-14     c560: evaluate_patterns rod_x max |case - alone|                 2.732e-06   1.0e-03  PASS
+V-14     c560: evaluate_patterns L_efpd max |case - alone|                9.307e-04   1.0e-01  PASS
+V-14     c560: evaluate_patterns shortfall max |case - alone|             1.983e-04   1.0e-01  PASS
+V-14     c560: evaluate_patterns violations max |case - alone|            1.091e-05   1.0e-04  PASS
+V-14     c560: evaluate_patterns cv max |case - alone|                    9.840e-06   1.0e-04  PASS
+V-14     c560: evaluate_patterns cost max |case - alone|                  0.000e+00   0.0e+00  PASS
+V-14     c560: evaluate_patterns n_fresh max |case - alone|               0.000e+00   0.0e+00  PASS
+V-14     c764: solve_core 3D vs 2D max |dk|                               1.581e-11   1.0e-09  PASS
+V-14     c764: solve_core 3D vs 2D max |dphi|                             4.063e-09   1.0e-07  PASS
+V-14     c764: evaluate_patterns keff max |case - alone|                  1.383e-07   1.0e-05  PASS
+V-14     c764: evaluate_patterns keff_rod max |case - alone|              7.090e-07   1.0e-05  PASS
+V-14     c764: evaluate_patterns k_stuck max |case - alone|               5.521e-08   1.0e-05  PASS
+V-14     c764: evaluate_patterns R max |case - alone|                     4.278e-08   1.0e-05  PASS
+V-14     c764: evaluate_patterns sdm max |case - alone|                   7.872e-08   1.0e-05  PASS
+V-14     c764: evaluate_patterns rpf_boc max |case - alone|               5.023e-06   1.0e-04  PASS
+V-14     c764: evaluate_patterns rpf_states max |case - alone|            3.511e-04   1.0e-04  FAIL
+V-14     c764: evaluate_patterns p_haling max |case - alone|              4.936e-07   1.0e-04  PASS
+V-14     c764: evaluate_patterns pbpr max |case - alone|                  1.772e-04   1.0e-04  FAIL
+V-14     c764: evaluate_patterns rpf_max max |case - alone|               3.467e-04   1.0e-04  FAIL
+V-14     c764: evaluate_patterns E_states max |case - alone|              3.942e-04   1.0e-03  PASS
+V-14     c764: evaluate_patterns E_target max |case - alone|              1.144e-04   1.0e-03  PASS
+V-14     c764: evaluate_patterns rod_x max |case - alone|                 3.581e-06   1.0e-03  PASS
+V-14     c764: evaluate_patterns L_efpd max |case - alone|                4.839e-04   1.0e-01  PASS
+V-14     c764: evaluate_patterns shortfall max |case - alone|             9.231e-05   1.0e-01  PASS
+V-14     c764: evaluate_patterns violations max |case - alone|            1.772e-04   1.0e-04  FAIL
+V-14     c764: evaluate_patterns cv max |case - alone|                    1.772e-04   1.0e-04  FAIL
+V-14     c764: evaluate_patterns cost max |case - alone|                  0.000e+00   0.0e+00  PASS
+V-14     c764: evaluate_patterns n_fresh max |case - alone|               0.000e+00   0.0e+00  PASS
+
+89 checks, 83 pass, 6 fail
+  V-02: PASS (4 of 4)
+  V-05: PASS (7 of 7)
+  V-10: PASS (6 of 6)
+  V-13(a): FAIL (8 of 9)
+  V-14: FAIL (58 of 63)

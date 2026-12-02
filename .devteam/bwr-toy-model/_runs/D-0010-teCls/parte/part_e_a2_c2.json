@@ -1,0 +1,3700 @@
+{
+ "date": "2026-12-01T17:58:44Z",
+ "numpy": "2.5.3",
+ "workers": 3,
+ "seconds": 372.92754340171814,
+ "sensitivity": {
+  "adv_c240": {
+   "core": "c240",
+   "dr_above_beta_not_sensitive": [
+    23,
+    26,
+    35,
+    48,
+    63,
+    67,
+    71,
+    129,
+    131,
+    158,
+    167,
+    177,
+    184,
+    187,
+    193,
+    194,
+    247,
+    259,
+    295,
+    303,
+    309,
+    310,
+    311,
+    312,
+    313,
+    314,
+    317,
+    322,
+    325,
+    327,
+    329,
+    330,
+    331,
+    332,
+    333,
+    334,
+    335,
+    336,
+    337,
+    338,
+    339,
+    340,
+    341,
+    342,
+    343,
+    344,
+    345,
+    346,
+    347,
+    348,
+    349,
+    350,
+    352,
+    355,
+    369
+   ],
+   "max_gain_u": 0.3013284098573663,
+   "n_both": 0,
+   "n_dr_above_beta": 55,
+   "n_loadings": 370,
+   "n_not_measurable": 0,
+   "n_sensitive": 0,
+   "sensitive": []
+  },
+  "adv_c560": {
+   "core": "c560",
+   "dr_above_beta_not_sensitive": [
+    303,
+    330,
+    333,
+    334,
+    335,
+    336,
+    337,
+    338,
+    339,
+    340,
+    341,
+    342,
+    343,
+    344,
+    345,
+    346,
+    347,
+    348,
+    349
+   ],
+   "max_gain_u": 8.824217698624679,
+   "n_both": 2,
+   "n_dr_above_beta": 21,
+   "n_loadings": 370,
+   "n_not_measurable": 0,
+   "n_sensitive": 2,
+   "sensitive": [
+    331,
+    332
+   ]
+  },
+  "adv_c764": {
+   "core": "c764",
+   "dr_above_beta_not_sensitive": [
+    22,
+    171,
+    240,
+    303,
+    330,
+    331,
+    332,
+    338,
+    339,
+    340,
+    341,
+    343,
+    345,
+    346,
+    347,
+    348,
+    349
+   ],
+   "max_gain_u": 40.401889360844976,
+   "n_both": 7,
+   "n_dr_above_beta": 24,
+   "n_loadings": 370,
+   "n_not_measurable": 0,
+   "n_sensitive": 13,
+   "sensitive": [
+    191,
+    290,
+    301,
+    333,
+    334,
+    335,
+    336,
+    337,
+    342,
+    344,
+    353,
+    364,
+    368
+   ]
+  },
+  "r300_c240": {
+   "core": "c240",
+   "max_gain_u": 0.23240177516364377,
+   "n_loadings": 300,
+   "n_not_measurable": 0,
+   "n_sensitive": 0,
+   "sensitive": []
+  },
+  "r300_c560": {
+   "core": "c560",
+   "max_gain_u": 0.5714969910750438,
+   "n_loadings": 300,
+   "n_not_measurable": 0,
+   "n_sensitive": 0,
+   "sensitive": []
+  },
+  "r300_c764": {
+   "core": "c764",
+   "max_gain_u": 3.3927475082209626,
+   "n_loadings": 300,
+   "n_not_measurable": 0,
+   "n_sensitive": 1,
+   "sensitive": [
+    190
+   ]
+  }
+ },
+ "results": [
+  {
+   "set": "rank300",
+   "case": "r300_c764",
+   "change": "+0.1 pcm",
+   "loadings": 300,
+   "flipped": 1,
+   "flipped_loadings": [
+    224
+   ],
+   "verdicts": {
+    "A": "S",
+    "B": "outside",
+    "C": "S",
+    "A2": "S",
+    "C2": "S"
+   },
+   "outside": {
+    "A": {
+     "n": 0,
+     "keys": {},
+     "loadings": []
+    },
+    "B": {
+     "n": 1,
+     "keys": {
+      "E_states": 1,
+      "pbpr": 1,
+      "rpf_max": 1,
+      "rpf_states": 1,
+      "violations": 1
+     },
+     "loadings": [
+      224
+     ]
+    },
+    "C": {
+     "n": 0,
+     "keys": {},
+     "loadings": []
+    },
+    "A2": {
+     "n": 0,
+     "keys": {},
+     "loadings": []
+    },
+    "C2": {
+     "n": 0,
+     "keys": {},
+     "loadings": []
+    }
+   },
+   "n_sensitive": 1,
+   "sensitive_candidate_worst": 0.33076232188896587,
+   "sensitive_v0_worst": 0.008136999675216711,
+   "max_keff_pcm_flipped_at_fixed": 0.10003062547170315,
+   "seconds": 41.57096219062805
+  },
+  {
+   "set": "rank300",
+   "case": "r300_c764",
+   "change": "-0.1 pcm",
+   "loadings": 300,
+   "flipped": 0,
+   "flipped_loadings": [],
+   "verdicts": {
+    "A": "S",
+    "B": "S",
+    "C": "S",
+    "A2": "S",
+    "C2": "S"
+   },
+   "outside": {
+    "A": {
+     "n": 0,
+     "keys": {},
+     "loadings": []
+    },
+    "B": {
+     "n": 0,
+     "keys": {},
+     "loadings": []
+    },
+    "C": {
+     "n": 0,
+     "keys": {},
+     "loadings": []
+    },
+    "A2": {
+     "n": 0,
+     "keys": {},
+     "loadings": []
+    },
+    "C2": {
+     "n": 0,
+     "keys": {},
+     "loadings": []
+    }
+   },
+   "n_sensitive": 1,
+   "sensitive_candidate_worst": 0.3477439806893054,
+   "sensitive_v0_worst": 0.008136999675216711,
+   "max_keff_pcm_flipped_at_fixed": null,
+   "seconds": 39.21987533569336
+  },
+  {
+   "set": "rank300",
+   "case": "r300_c764",
+   "change": "+0.5 pcm",
+   "loadings": 300,
+   "flipped": 8,
+   "flipped_loadings": [
+    13,
+    78,
+    95,
+    188,
+    191,
+    200,
+    224,
+    282
+   ],
+   "verdicts": {
+    "A": "outside",
+    "B": "outside",
+    "C": "outside",
+    "A2": "outside",
+    "C2": "S"
+   },
+   "outside": {
+    "A": {
+     "n": 3,
+     "keys": {
+      "L_efpd": 2,
+      "keff": 2,
+      "rpf_states": 1
+     },
+     "loadings": [
+      190,
+      200,
+      282
+     ]
+    },
+    "B": {
+     "n": 9,
+     "keys": {
+      "E_states": 5,
+      "E_target": 1,
+      "L_efpd": 2,
+      "keff": 2,
+      "pbpr": 2,
+      "rpf_max": 2,
+      "rpf_states": 8,
+      "violations": 2
+     },
+     "loadings": [
+      13,
+      78,
+      95,
+      188,
+      190,
+      191,
+      200,
+      224,
+      282
+     ]
+    },
+    "C": {
+     "n": 2,
+     "keys": {
+      "L_efpd": 2,
+      "keff": 2
+     },
+     "loadings": [
+      200,
+      282
+     ]
+    },
+    "A2": {
+     "n": 1,
+     "keys": {
+      "rpf_states": 1
+     },
+     "loadings": [
+      190
+     ]
+    },
+    "C2": {
+     "n": 0,
+     "keys": {},
+     "loadings": []
+    }
+   },
+   "n_sensitive": 1,
+   "sensitive_candidate_worst": 1.6792807900539914,
+   "sensitive_v0_worst": 0.008136999675216711,
+   "max_keff_pcm_flipped_at_fixed": 0.5009339239192556,
+   "seconds": 35.40698313713074
+  },
+  {
+   "set": "rank300",
+   "case": "r300_c764",
+   "change": "-0.5 pcm",
+   "loadings": 300,
+   "flipped": 4,
+   "flipped_loadings": [
+    34,
+    95,
+    133,
+    144
+   ],
+   "verdicts": {
+    "A": "outside",
+    "B": "outside",
+    "C": "outside",
+    "A2": "outside",
+    "C2": "S"
+   },
+   "outside": {
+    "A": {
+     "n": 2,
+     "keys": {
+      "L_efpd": 1,
+      "keff": 1,
+      "keff_rod": 1,
+      "rpf_states": 1
+     },
+     "loadings": [
+      133,
+      190
+     ]
+    },
+    "B": {
+     "n": 5,
+     "keys": {
+      "E_states": 3,
+      "L_efpd": 1,
+      "keff": 1,
+      "keff_rod": 1,
+      "pbpr": 2,
+      "rpf_max": 2,
+      "rpf_states": 5,
+      "violations": 2
+     },
+     "loadings": [
+      34,
+      95,
+      133,
+      144,
+      190
+     ]
+    },
+    "C": {
+     "n": 1,
+     "keys": {
+      "L_efpd": 1,
+      "keff": 1,
+      "keff_rod": 1
+     },
+     "loadings": [
+      133
+     ]
+    },
+    "A2": {
+     "n": 1,
+     "keys": {
+      "rpf_states": 1
+     },
+     "loadings": [
+      190
+     ]
+    },
+    "C2": {
+     "n": 0,
+     "keys": {},
+     "loadings": []
+    }
+   },
+   "n_sensitive": 1,
+   "sensitive_candidate_worst": 1.713245596249047,
+   "sensitive_v0_worst": 0.008136999675216711,
+   "max_keff_pcm_flipped_at_fixed": 0.5002935231646077,
+   "seconds": 35.281514167785645
+  },
+  {
+   "set": "rank300",
+   "case": "r300_c764",
+   "change": "+1 pcm",
+   "loadings": 300,
+   "flipped": 14,
+   "flipped_loadings": [
+    6,
+    13,
+    45,
+    51,
+    78,
+    85,
+    95,
+    188,
+    191,
+    200,
+    212,
+    218,
+    224,
+    282
+   ],
+   "verdicts": {
+    "A": "outside",
+    "B": "outside",
+    "C": "outside",
+    "A2": "outside",
+    "C2": "S"
+   },
+   "outside": {
+    "A": {
+     "n": 8,
+     "keys": {
+      "L_efpd": 3,
+      "keff": 6,
+      "keff_rod": 2,
+      "rpf_states": 2
+     },
+     "loadings": [
+      6,
+      51,
+      95,
+      190,
+      200,
+      218,
+      280,
+      282
+     ]
+    },
+    "B": {
+     "n": 16,
+     "keys": {
+      "E_states": 6,
+      "E_target": 3,
+      "L_efpd": 3,
+      "keff": 6,
+      "keff_rod": 2,
+      "pbpr": 6,
+      "rpf_max": 6,
+      "rpf_states": 15,
+      "violations": 6
+     },
+     "loadings": [
+      6,
+      13,
+      45,
+      51,
+      78,
+      85,
+      95,
+      188,
+      190,
+      191,
+      200,
+      212,
+      218,
+      224,
+      280,
+      282
+     ]
+    },
+    "C": {
+     "n": 6,
+     "keys": {
+      "L_efpd": 3,
+      "keff": 6,
+      "keff_rod": 2
+     },
+     "loadings": [
+      6,
+      51,
+      95,
+      200,
+      218,
+      282
+     ]
+    },
+    "A2": {
+     "n": 2,
+     "keys": {
+      "rpf_states": 2
+     },
+     "loadings": [
+      190,
+      280
+     ]
+    },
+    "C2": {
+     "n": 0,
+     "keys": {},
+     "loadings": []
+    }
+   },
+   "n_sensitive": 1,
+   "sensitive_candidate_worst": 3.348995405040152,
+   "sensitive_v0_worst": 0.008136999675216711,
+   "max_keff_pcm_flipped_at_fixed": 1.0009339239225312,
+   "seconds": 29.066069841384888
+  },
+  {
+   "set": "rank300",
+   "case": "r300_c764",
+   "change": "-1 pcm",
+   "loadings": 300,
+   "flipped": 10,
+   "flipped_loadings": [
+    34,
+    51,
+    95,
+    133,
+    144,
+    154,
+    157,
+    219,
+    267,
+    295
+   ],
+   "verdicts": {
+    "A": "outside",
+    "B": "outside",
+    "C": "outside",
+    "A2": "outside",
+    "C2": "S"
+   },
+   "outside": {
+    "A": {
+     "n": 4,
+     "keys": {
+      "L_efpd": 2,
+      "keff": 2,
+      "keff_rod": 1,
+      "rpf_states": 2
+     },
+     "loadings": [
+      51,
+      133,
+      190,
+      280
+     ]
+    },
+    "B": {
+     "n": 12,
+     "keys": {
+      "E_states": 7,
+      "E_target": 1,
+      "L_efpd": 2,
+      "keff": 2,
+      "keff_rod": 1,
+      "pbpr": 3,
+      "rpf_max": 3,
+      "rpf_states": 12,
+      "violations": 3
+     },
+     "loadings": [
+      34,
+      51,
+      95,
+      133,
+      144,
+      154,
+      157,
+      190,
+      219,
+      267,
+      280,
+      295
+     ]
+    },
+    "C": {
+     "n": 2,
+     "keys": {
+      "L_efpd": 2,
+      "keff": 2,
+      "keff_rod": 1
+     },
+     "loadings": [
+      51,
+      133
+     ]
+    },
+    "A2": {
+     "n": 2,
+     "keys": {
+      "rpf_states": 2
+     },
+     "loadings": [
+      190,
+      280
+     ]
+    },
+    "C2": {
+     "n": 0,
+     "keys": {},
+     "loadings": []
+    }
+   },
+   "n_sensitive": 1,
+   "sensitive_candidate_worst": 3.4385984591100724,
+   "sensitive_v0_worst": 0.008136999675216711,
+   "max_keff_pcm_flipped_at_fixed": 1.0014440654071421,
+   "seconds": 30.50413489341736
+  },
+  {
+   "set": "adversarial",
+   "case": "adv_c764",
+   "change": "+0.1 pcm",
+   "loadings": 370,
+   "flipped": 1,
+   "flipped_loadings": [
+    146
+   ],
+   "verdicts": {
+    "A": "outside",
+    "B": "outside",
+    "C": "S",
+    "A2": "outside",
+    "C2": "S"
+   },
+   "outside": {
+    "A": {
+     "n": 3,
+     "keys": {
+      "rpf_states": 3
+     },
+     "loadings": [
+      290,
+      335,
+      336
+     ]
+    },
+    "B": {
+     "n": 3,
+     "keys": {
+      "rpf_states": 3
+     },
+     "loadings": [
+      290,
+      335,
+      336
+     ]
+    },
+    "C": {
+     "n": 0,
+     "keys": {},
+     "loadings": []
+    },
+    "A2": {
+     "n": 4,
+     "keys": {
+      "rpf_states": 4
+     },
+     "loadings": [
+      290,
+      335,
+      336,
+      368
+     ]
+    },
+    "C2": {
+     "n": 0,
+     "keys": {},
+     "loadings": []
+    }
+   },
+   "n_sensitive": 13,
+   "sensitive_candidate_worst": 4.095833586320541,
+   "sensitive_v0_worst": 0.06401741597438894,
+   "max_keff_pcm_flipped_at_fixed": 0.10002072876602595,
+   "seconds": 69.36102223396301
+  },
+  {
+   "set": "adversarial",
+   "case": "adv_c764",
+   "change": "-0.1 pcm",
+   "loadings": 370,
+   "flipped": 1,
+   "flipped_loadings": [
+    355
+   ],
+   "verdicts": {
+    "A": "outside",
+    "B": "outside",
+    "C": "S",
+    "A2": "outside",
+    "C2": "S"
+   },
+   "outside": {
+    "A": {
+     "n": 3,
+     "keys": {
+      "rpf_states": 3
+     },
+     "loadings": [
+      290,
+      335,
+      336
+     ]
+    },
+    "B": {
+     "n": 4,
+     "keys": {
+      "rpf_states": 4
+     },
+     "loadings": [
+      290,
+      335,
+      336,
+      355
+     ]
+    },
+    "C": {
+     "n": 0,
+     "keys": {},
+     "loadings": []
+    },
+    "A2": {
+     "n": 3,
+     "keys": {
+      "rpf_states": 3
+     },
+     "loadings": [
+      290,
+      335,
+      336
+     ]
+    },
+    "C2": {
+     "n": 0,
+     "keys": {},
+     "loadings": []
+    }
+   },
+   "n_sensitive": 13,
+   "sensitive_candidate_worst": 3.973766070257947,
+   "sensitive_v0_worst": 0.06401741597438894,
+   "max_keff_pcm_flipped_at_fixed": 0.10009996398441244,
+   "seconds": 69.12904572486877
+  },
+  {
+   "set": "adversarial",
+   "case": "adv_c764",
+   "change": "+0.5 pcm",
+   "loadings": 370,
+   "flipped": 13,
+   "flipped_loadings": [
+    11,
+    54,
+    73,
+    80,
+    146,
+    157,
+    213,
+    258,
+    315,
+    330,
+    335,
+    336,
+    364
+   ],
+   "verdicts": {
+    "A": "outside",
+    "B": "outside",
+    "C": "outside",
+    "A2": "outside",
+    "C2": "S"
+   },
+   "outside": {
+    "A": {
+     "n": 15,
+     "keys": {
+      "E_states": 1,
+      "L_efpd": 2,
+      "keff": 5,
+      "keff_rod": 3,
+      "rpf_states": 10
+     },
+     "loadings": [
+      11,
+      157,
+      191,
+      258,
+      290,
+      301,
+      315,
+      333,
+      334,
+      335,
+      337,
+      342,
+      344,
+      353,
+      368
+     ]
+    },
+    "B": {
+     "n": 22,
+     "keys": {
+      "E_states": 11,
+      "E_target": 3,
+      "L_efpd": 2,
+      "keff": 5,
+      "keff_rod": 3,
+      "pbpr": 5,
+      "rpf_max": 5,
+      "rpf_states": 22,
+      "violations": 5
+     },
+     "loadings": [
+      11,
+      54,
+      73,
+      80,
+      157,
+      191,
+      213,
+      258,
+      290,
+      301,
+      315,
+      330,
+      333,
+      334,
+      335,
+      336,
+      337,
+      342,
+      344,
+      353,
+      364,
+      368
+     ]
+    },
+    "C": {
+     "n": 5,
+     "keys": {
+      "L_efpd": 2,
+      "keff": 5,
+      "keff_rod": 3
+     },
+     "loadings": [
+      11,
+      157,
+      258,
+      315,
+      335
+     ]
+    },
+    "A2": {
+     "n": 10,
+     "keys": {
+      "E_states": 1,
+      "rpf_states": 10
+     },
+     "loadings": [
+      191,
+      290,
+      301,
+      333,
+      334,
+      337,
+      342,
+      344,
+      353,
+      368
+     ]
+    },
+    "C2": {
+     "n": 0,
+     "keys": {},
+     "loadings": []
+    }
+   },
+   "n_sensitive": 13,
+   "sensitive_candidate_worst": 5.36558060969145,
+   "sensitive_v0_worst": 0.06401741597438894,
+   "max_keff_pcm_flipped_at_fixed": 0.5571918499036599,
+   "seconds": 70.09065294265747
+  },
+  {
+   "set": "adversarial",
+   "case": "adv_c764",
+   "change": "-0.5 pcm",
+   "loadings": 370,
+   "flipped": 6,
+   "flipped_loadings": [
+    65,
+    134,
+    301,
+    334,
+    338,
+    355
+   ],
+   "verdicts": {
+    "A": "outside",
+    "B": "outside",
+    "C": "outside",
+    "A2": "outside",
+    "C2": "outside"
+   },
+   "outside": {
+    "A": {
+     "n": 13,
+     "keys": {
+      "E_states": 3,
+      "keff": 2,
+      "keff_rod": 1,
+      "pbpr": 2,
+      "rpf_max": 2,
+      "rpf_states": 11,
+      "violations": 2
+     },
+     "loadings": [
+      65,
+      191,
+      290,
+      330,
+      333,
+      335,
+      336,
+      337,
+      342,
+      344,
+      353,
+      364,
+      368
+     ]
+    },
+    "B": {
+     "n": 18,
+     "keys": {
+      "E_states": 5,
+      "E_target": 1,
+      "cv": 1,
+      "keff": 2,
+      "keff_rod": 1,
+      "pbpr": 3,
+      "rpf_max": 3,
+      "rpf_states": 17,
+      "violations": 3
+     },
+     "loadings": [
+      65,
+      134,
+      191,
+      290,
+      301,
+      330,
+      333,
+      334,
+      335,
+      336,
+      337,
+      338,
+      342,
+      344,
+      353,
+      355,
+      364,
+      368
+     ]
+    },
+    "C": {
+     "n": 2,
+     "keys": {
+      "keff": 2,
+      "keff_rod": 1
+     },
+     "loadings": [
+      65,
+      335
+     ]
+    },
+    "A2": {
+     "n": 12,
+     "keys": {
+      "E_states": 3,
+      "keff": 1,
+      "pbpr": 2,
+      "rpf_max": 2,
+      "rpf_states": 11,
+      "violations": 2
+     },
+     "loadings": [
+      191,
+      290,
+      330,
+      333,
+      335,
+      336,
+      337,
+      342,
+      344,
+      353,
+      364,
+      368
+     ]
+    },
+    "C2": {
+     "n": 1,
+     "keys": {
+      "keff": 1
+     },
+     "loadings": [
+      335
+     ]
+    }
+   },
+   "n_sensitive": 13,
+   "sensitive_candidate_worst": 18.732489909790335,
+   "sensitive_v0_worst": 0.06401741597438894,
+   "max_keff_pcm_flipped_at_fixed": 0.5025803664349127,
+   "seconds": 70.48703360557556
+  },
+  {
+   "set": "adversarial",
+   "case": "adv_c764",
+   "change": "+1 pcm",
+   "loadings": 370,
+   "flipped": 21,
+   "flipped_loadings": [
+    11,
+    54,
+    73,
+    80,
+    102,
+    137,
+    146,
+    157,
+    207,
+    213,
+    232,
+    255,
+    258,
+    298,
+    309,
+    315,
+    329,
+    330,
+    335,
+    336,
+    364
+   ],
+   "verdicts": {
+    "A": "outside",
+    "B": "outside",
+    "C": "outside",
+    "A2": "outside",
+    "C2": "outside"
+   },
+   "outside": {
+    "A": {
+     "n": 28,
+     "keys": {
+      "E_states": 5,
+      "L_efpd": 4,
+      "keff": 10,
+      "keff_rod": 4,
+      "rpf_states": 19
+     },
+     "loadings": [
+      11,
+      107,
+      122,
+      137,
+      153,
+      157,
+      191,
+      258,
+      290,
+      298,
+      301,
+      315,
+      328,
+      333,
+      334,
+      335,
+      336,
+      337,
+      342,
+      344,
+      345,
+      353,
+      355,
+      356,
+      359,
+      363,
+      364,
+      368
+     ]
+    },
+    "B": {
+     "n": 37,
+     "keys": {
+      "E_states": 17,
+      "E_target": 5,
+      "L_efpd": 4,
+      "cv": 1,
+      "keff": 10,
+      "keff_rod": 4,
+      "pbpr": 9,
+      "rpf_max": 9,
+      "rpf_states": 37,
+      "violations": 9
+     },
+     "loadings": [
+      11,
+      54,
+      73,
+      80,
+      102,
+      107,
+      122,
+      137,
+      153,
+      157,
+      191,
+      213,
+      232,
+      255,
+      258,
+      290,
+      298,
+      301,
+      309,
+      315,
+      328,
+      330,
+      333,
+      334,
+      335,
+      336,
+      337,
+      342,
+      344,
+      345,
+      353,
+      355,
+      356,
+      359,
+      363,
+      364,
+      368
+     ]
+    },
+    "C": {
+     "n": 10,
+     "keys": {
+      "L_efpd": 4,
+      "keff": 10,
+      "keff_rod": 4
+     },
+     "loadings": [
+      11,
+      137,
+      157,
+      258,
+      298,
+      301,
+      315,
+      335,
+      336,
+      364
+     ]
+    },
+    "A2": {
+     "n": 19,
+     "keys": {
+      "E_states": 5,
+      "keff": 1,
+      "rpf_states": 19
+     },
+     "loadings": [
+      107,
+      122,
+      153,
+      191,
+      290,
+      301,
+      328,
+      333,
+      334,
+      337,
+      342,
+      344,
+      345,
+      353,
+      355,
+      356,
+      359,
+      363,
+      368
+     ]
+    },
+    "C2": {
+     "n": 1,
+     "keys": {
+      "keff": 1
+     },
+     "loadings": [
+      301
+     ]
+    }
+   },
+   "n_sensitive": 13,
+   "sensitive_candidate_worst": 10.758441482168484,
+   "sensitive_v0_worst": 0.06401741597438894,
+   "max_keff_pcm_flipped_at_fixed": 1.0571918499069355,
+   "seconds": 68.51019477844238
+  },
+  {
+   "set": "adversarial",
+   "case": "adv_c764",
+   "change": "-1 pcm",
+   "loadings": 370,
+   "flipped": 21,
+   "flipped_loadings": [
+    52,
+    55,
+    65,
+    73,
+    102,
+    105,
+    134,
+    144,
+    191,
+    211,
+    266,
+    292,
+    301,
+    309,
+    334,
+    335,
+    338,
+    355,
+    358,
+    359,
+    365
+   ],
+   "verdicts": {
+    "A": "outside",
+    "B": "outside",
+    "C": "outside",
+    "A2": "outside",
+    "C2": "outside"
+   },
+   "outside": {
+    "A": {
+     "n": 24,
+     "keys": {
+      "E_states": 3,
+      "E_target": 1,
+      "L_efpd": 4,
+      "keff": 7,
+      "keff_rod": 2,
+      "pbpr": 2,
+      "rpf_max": 2,
+      "rpf_states": 18,
+      "violations": 2
+     },
+     "loadings": [
+      52,
+      65,
+      105,
+      107,
+      122,
+      153,
+      266,
+      290,
+      301,
+      315,
+      328,
+      330,
+      333,
+      335,
+      336,
+      337,
+      342,
+      344,
+      345,
+      353,
+      356,
+      363,
+      364,
+      368
+     ]
+    },
+    "B": {
+     "n": 38,
+     "keys": {
+      "E_states": 15,
+      "E_target": 7,
+      "L_efpd": 4,
+      "cv": 2,
+      "keff": 7,
+      "keff_rod": 2,
+      "pbpr": 9,
+      "rpf_max": 9,
+      "rpf_states": 37,
+      "violations": 9
+     },
+     "loadings": [
+      52,
+      55,
+      65,
+      73,
+      102,
+      105,
+      107,
+      122,
+      134,
+      144,
+      153,
+      191,
+      211,
+      266,
+      290,
+      292,
+      301,
+      309,
+      315,
+      328,
+      330,
+      333,
+      334,
+      335,
+      336,
+      337,
+      338,
+      342,
+      344,
+      345,
+      353,
+      355,
+      356,
+      359,
+      363,
+      364,
+      365,
+      368
+     ]
+    },
+    "C": {
+     "n": 7,
+     "keys": {
+      "L_efpd": 4,
+      "keff": 7,
+      "keff_rod": 2
+     },
+     "loadings": [
+      52,
+      65,
+      105,
+      266,
+      301,
+      335,
+      336
+     ]
+    },
+    "A2": {
+     "n": 18,
+     "keys": {
+      "E_states": 3,
+      "E_target": 1,
+      "keff": 1,
+      "pbpr": 2,
+      "rpf_max": 2,
+      "rpf_states": 18,
+      "violations": 2
+     },
+     "loadings": [
+      107,
+      122,
+      153,
+      290,
+      315,
+      328,
+      330,
+      333,
+      336,
+      337,
+      342,
+      344,
+      345,
+      353,
+      356,
+      363,
+      364,
+      368
+     ]
+    },
+    "C2": {
+     "n": 1,
+     "keys": {
+      "keff": 1
+     },
+     "loadings": [
+      336
+     ]
+    }
+   },
+   "n_sensitive": 13,
+   "sensitive_candidate_worst": 31.681901382351363,
+   "sensitive_v0_worst": 0.06401741597438894,
+   "max_keff_pcm_flipped_at_fixed": 1.0307310462254193,
+   "seconds": 71.40666127204895
+  },
+  {
+   "set": "rank300",
+   "case": "r300_c560",
+   "change": "+0.1 pcm",
+   "loadings": 300,
+   "flipped": 1,
+   "flipped_loadings": [
+    8
+   ],
+   "verdicts": {
+    "A": "S",
+    "B": "outside",
+    "C": "S",
+    "A2": "S",
+    "C2": "S"
+   },
+   "outside": {
+    "A": {
+     "n": 0,
+     "keys": {},
+     "loadings": []
+    },
+    "B": {
+     "n": 1,
+     "keys": {
+      "rpf_states": 1
+     },
+     "loadings": [
+      8
+     ]
+    },
+    "C": {
+     "n": 0,
+     "keys": {},
+     "loadings": []
+    },
+    "A2": {
+     "n": 0,
+     "keys": {},
+     "loadings": []
+    },
+    "C2": {
+     "n": 0,
+     "keys": {},
+     "loadings": []
+    }
+   },
+   "n_sensitive": 0,
+   "sensitive_candidate_worst": null,
+   "sensitive_v0_worst": null,
+   "max_keff_pcm_flipped_at_fixed": 0.10052330325915902,
+   "seconds": 14.274120330810547
+  },
+  {
+   "set": "rank300",
+   "case": "r300_c560",
+   "change": "-0.1 pcm",
+   "loadings": 300,
+   "flipped": 2,
+   "flipped_loadings": [
+    58,
+    172
+   ],
+   "verdicts": {
+    "A": "outside",
+    "B": "outside",
+    "C": "outside",
+    "A2": "S",
+    "C2": "S"
+   },
+   "outside": {
+    "A": {
+     "n": 1,
+     "keys": {
+      "keff": 1,
+      "keff_rod": 1
+     },
+     "loadings": [
+      58
+     ]
+    },
+    "B": {
+     "n": 2,
+     "keys": {
+      "E_states": 2,
+      "keff": 1,
+      "keff_rod": 1,
+      "pbpr": 1,
+      "rpf_max": 1,
+      "rpf_states": 2,
+      "violations": 1
+     },
+     "loadings": [
+      58,
+      172
+     ]
+    },
+    "C": {
+     "n": 1,
+     "keys": {
+      "keff": 1,
+      "keff_rod": 1
+     },
+     "loadings": [
+      58
+     ]
+    },
+    "A2": {
+     "n": 0,
+     "keys": {},
+     "loadings": []
+    },
+    "C2": {
+     "n": 0,
+     "keys": {},
+     "loadings": []
+    }
+   },
+   "n_sensitive": 0,
+   "sensitive_candidate_worst": null,
+   "sensitive_v0_worst": null,
+   "max_keff_pcm_flipped_at_fixed": 0.10071952977197539,
+   "seconds": 14.126125812530518
+  },
+  {
+   "set": "rank300",
+   "case": "r300_c560",
+   "change": "+0.5 pcm",
+   "loadings": 300,
+   "flipped": 4,
+   "flipped_loadings": [
+    8,
+    24,
+    161,
+    162
+   ],
+   "verdicts": {
+    "A": "S",
+    "B": "outside",
+    "C": "S",
+    "A2": "S",
+    "C2": "S"
+   },
+   "outside": {
+    "A": {
+     "n": 0,
+     "keys": {},
+     "loadings": []
+    },
+    "B": {
+     "n": 3,
+     "keys": {
+      "E_states": 1,
+      "cv": 1,
+      "pbpr": 1,
+      "rpf_max": 1,
+      "rpf_states": 3,
+      "violations": 1
+     },
+     "loadings": [
+      8,
+      161,
+      162
+     ]
+    },
+    "C": {
+     "n": 0,
+     "keys": {},
+     "loadings": []
+    },
+    "A2": {
+     "n": 0,
+     "keys": {},
+     "loadings": []
+    },
+    "C2": {
+     "n": 0,
+     "keys": {},
+     "loadings": []
+    }
+   },
+   "n_sensitive": 0,
+   "sensitive_candidate_worst": null,
+   "sensitive_v0_worst": null,
+   "max_keff_pcm_flipped_at_fixed": 0.5008322080390926,
+   "seconds": 14.44063687324524
+  },
+  {
+   "set": "rank300",
+   "case": "r300_c560",
+   "change": "-0.5 pcm",
+   "loadings": 300,
+   "flipped": 4,
+   "flipped_loadings": [
+    58,
+    167,
+    172,
+    248
+   ],
+   "verdicts": {
+    "A": "outside",
+    "B": "outside",
+    "C": "outside",
+    "A2": "S",
+    "C2": "S"
+   },
+   "outside": {
+    "A": {
+     "n": 1,
+     "keys": {
+      "keff": 1,
+      "keff_rod": 1
+     },
+     "loadings": [
+      58
+     ]
+    },
+    "B": {
+     "n": 3,
+     "keys": {
+      "E_states": 2,
+      "keff": 1,
+      "keff_rod": 1,
+      "pbpr": 2,
+      "rpf_max": 2,
+      "rpf_states": 3,
+      "violations": 2
+     },
+     "loadings": [
+      58,
+      172,
+      248
+     ]
+    },
+    "C": {
+     "n": 1,
+     "keys": {
+      "keff": 1,
+      "keff_rod": 1
+     },
+     "loadings": [
+      58
+     ]
+    },
+    "A2": {
+     "n": 0,
+     "keys": {},
+     "loadings": []
+    },
+    "C2": {
+     "n": 0,
+     "keys": {},
+     "loadings": []
+    }
+   },
+   "n_sensitive": 0,
+   "sensitive_candidate_worst": null,
+   "sensitive_v0_worst": null,
+   "max_keff_pcm_flipped_at_fixed": 0.5009671260269855,
+   "seconds": 13.451160907745361
+  },
+  {
+   "set": "rank300",
+   "case": "r300_c560",
+   "change": "+1 pcm",
+   "loadings": 300,
+   "flipped": 9,
+   "flipped_loadings": [
+    8,
+    17,
+    24,
+    94,
+    161,
+    162,
+    165,
+    223,
+    254
+   ],
+   "verdicts": {
+    "A": "outside",
+    "B": "outside",
+    "C": "outside",
+    "A2": "S",
+    "C2": "S"
+   },
+   "outside": {
+    "A": {
+     "n": 1,
+     "keys": {
+      "L_efpd": 1,
+      "keff": 1,
+      "shortfall": 1
+     },
+     "loadings": [
+      254
+     ]
+    },
+    "B": {
+     "n": 7,
+     "keys": {
+      "E_states": 3,
+      "E_target": 1,
+      "L_efpd": 1,
+      "cv": 1,
+      "keff": 1,
+      "pbpr": 2,
+      "rpf_max": 2,
+      "rpf_states": 7,
+      "shortfall": 1,
+      "violations": 2
+     },
+     "loadings": [
+      8,
+      17,
+      94,
+      161,
+      162,
+      223,
+      254
+     ]
+    },
+    "C": {
+     "n": 1,
+     "keys": {
+      "L_efpd": 1,
+      "keff": 1,
+      "shortfall": 1
+     },
+     "loadings": [
+      254
+     ]
+    },
+    "A2": {
+     "n": 0,
+     "keys": {},
+     "loadings": []
+    },
+    "C2": {
+     "n": 0,
+     "keys": {},
+     "loadings": []
+    }
+   },
+   "n_sensitive": 0,
+   "sensitive_candidate_worst": null,
+   "sensitive_v0_worst": null,
+   "max_keff_pcm_flipped_at_fixed": 1.0010529043480432,
+   "seconds": 14.839887619018555
+  },
+  {
+   "set": "rank300",
+   "case": "r300_c560",
+   "change": "-1 pcm",
+   "loadings": 300,
+   "flipped": 9,
+   "flipped_loadings": [
+    58,
+    69,
+    108,
+    132,
+    167,
+    172,
+    205,
+    218,
+    248
+   ],
+   "verdicts": {
+    "A": "outside",
+    "B": "outside",
+    "C": "outside",
+    "A2": "S",
+    "C2": "S"
+   },
+   "outside": {
+    "A": {
+     "n": 3,
+     "keys": {
+      "L_efpd": 1,
+      "keff": 3,
+      "keff_rod": 3
+     },
+     "loadings": [
+      58,
+      132,
+      205
+     ]
+    },
+    "B": {
+     "n": 8,
+     "keys": {
+      "E_states": 6,
+      "E_target": 1,
+      "L_efpd": 1,
+      "keff": 3,
+      "keff_rod": 3,
+      "pbpr": 4,
+      "rpf_max": 4,
+      "rpf_states": 7,
+      "violations": 4
+     },
+     "loadings": [
+      58,
+      69,
+      108,
+      132,
+      172,
+      205,
+      218,
+      248
+     ]
+    },
+    "C": {
+     "n": 3,
+     "keys": {
+      "L_efpd": 1,
+      "keff": 3,
+      "keff_rod": 3
+     },
+     "loadings": [
+      58,
+      132,
+      205
+     ]
+    },
+    "A2": {
+     "n": 0,
+     "keys": {},
+     "loadings": []
+    },
+    "C2": {
+     "n": 0,
+     "keys": {},
+     "loadings": []
+    }
+   },
+   "n_sensitive": 0,
+   "sensitive_candidate_worst": null,
+   "sensitive_v0_worst": null,
+   "max_keff_pcm_flipped_at_fixed": 1.0010252336489778,
+   "seconds": 14.483896970748901
+  },
+  {
+   "set": "adversarial",
+   "case": "adv_c560",
+   "change": "+0.1 pcm",
+   "loadings": 370,
+   "flipped": 0,
+   "flipped_loadings": [],
+   "verdicts": {
+    "A": "S",
+    "B": "S",
+    "C": "S",
+    "A2": "S",
+    "C2": "S"
+   },
+   "outside": {
+    "A": {
+     "n": 0,
+     "keys": {},
+     "loadings": []
+    },
+    "B": {
+     "n": 0,
+     "keys": {},
+     "loadings": []
+    },
+    "C": {
+     "n": 0,
+     "keys": {},
+     "loadings": []
+    },
+    "A2": {
+     "n": 0,
+     "keys": {},
+     "loadings": []
+    },
+    "C2": {
+     "n": 0,
+     "keys": {},
+     "loadings": []
+    }
+   },
+   "n_sensitive": 2,
+   "sensitive_candidate_worst": 0.9797567350149,
+   "sensitive_v0_worst": 0.1421897293465403,
+   "max_keff_pcm_flipped_at_fixed": null,
+   "seconds": 27.23829174041748
+  },
+  {
+   "set": "adversarial",
+   "case": "adv_c560",
+   "change": "-0.1 pcm",
+   "loadings": 370,
+   "flipped": 1,
+   "flipped_loadings": [
+    175
+   ],
+   "verdicts": {
+    "A": "S",
+    "B": "outside",
+    "C": "S",
+    "A2": "S",
+    "C2": "S"
+   },
+   "outside": {
+    "A": {
+     "n": 0,
+     "keys": {},
+     "loadings": []
+    },
+    "B": {
+     "n": 1,
+     "keys": {
+      "rpf_states": 1
+     },
+     "loadings": [
+      175
+     ]
+    },
+    "C": {
+     "n": 0,
+     "keys": {},
+     "loadings": []
+    },
+    "A2": {
+     "n": 0,
+     "keys": {},
+     "loadings": []
+    },
+    "C2": {
+     "n": 0,
+     "keys": {},
+     "loadings": []
+    }
+   },
+   "n_sensitive": 2,
+   "sensitive_candidate_worst": 0.7851424082101929,
+   "sensitive_v0_worst": 0.1421897293465403,
+   "max_keff_pcm_flipped_at_fixed": 0.10021959617745323,
+   "seconds": 26.146685361862183
+  },
+  {
+   "set": "adversarial",
+   "case": "adv_c560",
+   "change": "+0.5 pcm",
+   "loadings": 370,
+   "flipped": 6,
+   "flipped_loadings": [
+    79,
+    145,
+    168,
+    235,
+    256,
+    361
+   ],
+   "verdicts": {
+    "A": "outside",
+    "B": "outside",
+    "C": "S",
+    "A2": "outside",
+    "C2": "S"
+   },
+   "outside": {
+    "A": {
+     "n": 2,
+     "keys": {
+      "rpf_states": 2
+     },
+     "loadings": [
+      331,
+      332
+     ]
+    },
+    "B": {
+     "n": 7,
+     "keys": {
+      "E_states": 2,
+      "pbpr": 2,
+      "rpf_max": 2,
+      "rpf_states": 7,
+      "violations": 2
+     },
+     "loadings": [
+      145,
+      168,
+      235,
+      256,
+      331,
+      332,
+      361
+     ]
+    },
+    "C": {
+     "n": 0,
+     "keys": {},
+     "loadings": []
+    },
+    "A2": {
+     "n": 2,
+     "keys": {
+      "rpf_states": 2
+     },
+     "loadings": [
+      331,
+      332
+     ]
+    },
+    "C2": {
+     "n": 0,
+     "keys": {},
+     "loadings": []
+    }
+   },
+   "n_sensitive": 2,
+   "sensitive_candidate_worst": 4.60114797153966,
+   "sensitive_v0_worst": 0.1421897293465403,
+   "max_keff_pcm_flipped_at_fixed": 0.5003726277097442,
+   "seconds": 27.080970287322998
+  },
+  {
+   "set": "adversarial",
+   "case": "adv_c560",
+   "change": "-0.5 pcm",
+   "loadings": 370,
+   "flipped": 6,
+   "flipped_loadings": [
+    40,
+    43,
+    116,
+    160,
+    175,
+    352
+   ],
+   "verdicts": {
+    "A": "outside",
+    "B": "outside",
+    "C": "outside",
+    "A2": "outside",
+    "C2": "S"
+   },
+   "outside": {
+    "A": {
+     "n": 4,
+     "keys": {
+      "L_efpd": 1,
+      "keff": 2,
+      "keff_rod": 1,
+      "rpf_states": 2
+     },
+     "loadings": [
+      116,
+      160,
+      331,
+      332
+     ]
+    },
+    "B": {
+     "n": 8,
+     "keys": {
+      "E_states": 3,
+      "E_target": 2,
+      "L_efpd": 1,
+      "keff": 2,
+      "keff_rod": 1,
+      "pbpr": 3,
+      "rpf_max": 3,
+      "rpf_states": 6,
+      "violations": 3
+     },
+     "loadings": [
+      40,
+      43,
+      116,
+      160,
+      175,
+      331,
+      332,
+      352
+     ]
+    },
+    "C": {
+     "n": 2,
+     "keys": {
+      "L_efpd": 1,
+      "keff": 2,
+      "keff_rod": 1
+     },
+     "loadings": [
+      116,
+      160
+     ]
+    },
+    "A2": {
+     "n": 2,
+     "keys": {
+      "rpf_states": 2
+     },
+     "loadings": [
+      331,
+      332
+     ]
+    },
+    "C2": {
+     "n": 0,
+     "keys": {},
+     "loadings": []
+    }
+   },
+   "n_sensitive": 2,
+   "sensitive_candidate_worst": 4.222901340025806,
+   "sensitive_v0_worst": 0.1421897293465403,
+   "max_keff_pcm_flipped_at_fixed": 0.5005029860671861,
+   "seconds": 26.987869262695312
+  },
+  {
+   "set": "adversarial",
+   "case": "adv_c560",
+   "change": "+1 pcm",
+   "loadings": 370,
+   "flipped": 13,
+   "flipped_loadings": [
+    34,
+    56,
+    72,
+    73,
+    79,
+    94,
+    139,
+    145,
+    168,
+    235,
+    256,
+    347,
+    361
+   ],
+   "verdicts": {
+    "A": "outside",
+    "B": "outside",
+    "C": "outside",
+    "A2": "outside",
+    "C2": "S"
+   },
+   "outside": {
+    "A": {
+     "n": 5,
+     "keys": {
+      "E_states": 1,
+      "L_efpd": 1,
+      "keff": 1,
+      "rpf_states": 4
+     },
+     "loadings": [
+      94,
+      269,
+      327,
+      331,
+      332
+     ]
+    },
+    "B": {
+     "n": 15,
+     "keys": {
+      "E_states": 8,
+      "L_efpd": 1,
+      "keff": 1,
+      "pbpr": 2,
+      "rpf_max": 2,
+      "rpf_states": 14,
+      "violations": 2
+     },
+     "loadings": [
+      34,
+      56,
+      73,
+      94,
+      139,
+      145,
+      168,
+      235,
+      256,
+      269,
+      327,
+      331,
+      332,
+      347,
+      361
+     ]
+    },
+    "C": {
+     "n": 1,
+     "keys": {
+      "L_efpd": 1,
+      "keff": 1
+     },
+     "loadings": [
+      94
+     ]
+    },
+    "A2": {
+     "n": 4,
+     "keys": {
+      "E_states": 1,
+      "rpf_states": 4
+     },
+     "loadings": [
+      269,
+      327,
+      331,
+      332
+     ]
+    },
+    "C2": {
+     "n": 0,
+     "keys": {},
+     "loadings": []
+    }
+   },
+   "n_sensitive": 2,
+   "sensitive_candidate_worst": 9.295304798893564,
+   "sensitive_v0_worst": 0.1421897293465403,
+   "max_keff_pcm_flipped_at_fixed": 1.000946257256885,
+   "seconds": 25.77127480506897
+  },
+  {
+   "set": "adversarial",
+   "case": "adv_c560",
+   "change": "-1 pcm",
+   "loadings": 370,
+   "flipped": 14,
+   "flipped_loadings": [
+    31,
+    40,
+    43,
+    116,
+    119,
+    160,
+    175,
+    209,
+    221,
+    268,
+    292,
+    303,
+    332,
+    352
+   ],
+   "verdicts": {
+    "A": "outside",
+    "B": "outside",
+    "C": "outside",
+    "A2": "outside",
+    "C2": "S"
+   },
+   "outside": {
+    "A": {
+     "n": 6,
+     "keys": {
+      "L_efpd": 1,
+      "keff": 3,
+      "keff_rod": 2,
+      "rpf_states": 3
+     },
+     "loadings": [
+      116,
+      160,
+      268,
+      269,
+      327,
+      331
+     ]
+    },
+    "B": {
+     "n": 16,
+     "keys": {
+      "E_states": 8,
+      "E_target": 3,
+      "L_efpd": 1,
+      "cv": 1,
+      "keff": 3,
+      "keff_rod": 2,
+      "pbpr": 6,
+      "rpf_max": 6,
+      "rpf_states": 13,
+      "violations": 6
+     },
+     "loadings": [
+      31,
+      40,
+      43,
+      116,
+      119,
+      160,
+      175,
+      209,
+      221,
+      268,
+      269,
+      292,
+      327,
+      331,
+      332,
+      352
+     ]
+    },
+    "C": {
+     "n": 3,
+     "keys": {
+      "L_efpd": 1,
+      "keff": 3,
+      "keff_rod": 2
+     },
+     "loadings": [
+      116,
+      160,
+      268
+     ]
+    },
+    "A2": {
+     "n": 3,
+     "keys": {
+      "rpf_states": 3
+     },
+     "loadings": [
+      269,
+      327,
+      331
+     ]
+    },
+    "C2": {
+     "n": 0,
+     "keys": {},
+     "loadings": []
+    }
+   },
+   "n_sensitive": 2,
+   "sensitive_candidate_worst": 3.58583352891522,
+   "sensitive_v0_worst": 0.1421897293465403,
+   "max_keff_pcm_flipped_at_fixed": 1.0708922195901138,
+   "seconds": 26.287610054016113
+  },
+  {
+   "set": "rank300",
+   "case": "r300_c240",
+   "change": "+0.1 pcm",
+   "loadings": 300,
+   "flipped": 1,
+   "flipped_loadings": [
+    113
+   ],
+   "verdicts": {
+    "A": "S",
+    "B": "outside",
+    "C": "S",
+    "A2": "S",
+    "C2": "S"
+   },
+   "outside": {
+    "A": {
+     "n": 0,
+     "keys": {},
+     "loadings": []
+    },
+    "B": {
+     "n": 1,
+     "keys": {
+      "rpf_states": 1
+     },
+     "loadings": [
+      113
+     ]
+    },
+    "C": {
+     "n": 0,
+     "keys": {},
+     "loadings": []
+    },
+    "A2": {
+     "n": 0,
+     "keys": {},
+     "loadings": []
+    },
+    "C2": {
+     "n": 0,
+     "keys": {},
+     "loadings": []
+    }
+   },
+   "n_sensitive": 0,
+   "sensitive_candidate_worst": null,
+   "sensitive_v0_worst": null,
+   "max_keff_pcm_flipped_at_fixed": 0.100011705606029,
+   "seconds": 2.628676176071167
+  },
+  {
+   "set": "rank300",
+   "case": "r300_c240",
+   "change": "-0.1 pcm",
+   "loadings": 300,
+   "flipped": 3,
+   "flipped_loadings": [
+    205,
+    222,
+    288
+   ],
+   "verdicts": {
+    "A": "S",
+    "B": "outside",
+    "C": "S",
+    "A2": "S",
+    "C2": "S"
+   },
+   "outside": {
+    "A": {
+     "n": 0,
+     "keys": {},
+     "loadings": []
+    },
+    "B": {
+     "n": 2,
+     "keys": {
+      "rpf_states": 2
+     },
+     "loadings": [
+      205,
+      288
+     ]
+    },
+    "C": {
+     "n": 0,
+     "keys": {},
+     "loadings": []
+    },
+    "A2": {
+     "n": 0,
+     "keys": {},
+     "loadings": []
+    },
+    "C2": {
+     "n": 0,
+     "keys": {},
+     "loadings": []
+    }
+   },
+   "n_sensitive": 0,
+   "sensitive_candidate_worst": null,
+   "sensitive_v0_worst": null,
+   "max_keff_pcm_flipped_at_fixed": 0.10007789401633714,
+   "seconds": 2.6919233798980713
+  },
+  {
+   "set": "rank300",
+   "case": "r300_c240",
+   "change": "+0.5 pcm",
+   "loadings": 300,
+   "flipped": 4,
+   "flipped_loadings": [
+    113,
+    188,
+    192,
+    221
+   ],
+   "verdicts": {
+    "A": "S",
+    "B": "outside",
+    "C": "S",
+    "A2": "S",
+    "C2": "S"
+   },
+   "outside": {
+    "A": {
+     "n": 0,
+     "keys": {},
+     "loadings": []
+    },
+    "B": {
+     "n": 3,
+     "keys": {
+      "rpf_states": 3
+     },
+     "loadings": [
+      113,
+      188,
+      221
+     ]
+    },
+    "C": {
+     "n": 0,
+     "keys": {},
+     "loadings": []
+    },
+    "A2": {
+     "n": 0,
+     "keys": {},
+     "loadings": []
+    },
+    "C2": {
+     "n": 0,
+     "keys": {},
+     "loadings": []
+    }
+   },
+   "n_sensitive": 0,
+   "sensitive_candidate_worst": null,
+   "sensitive_v0_worst": null,
+   "max_keff_pcm_flipped_at_fixed": 0.5002705701251386,
+   "seconds": 2.64129638671875
+  },
+  {
+   "set": "rank300",
+   "case": "r300_c240",
+   "change": "-0.5 pcm",
+   "loadings": 300,
+   "flipped": 7,
+   "flipped_loadings": [
+    25,
+    137,
+    142,
+    192,
+    205,
+    222,
+    288
+   ],
+   "verdicts": {
+    "A": "S",
+    "B": "outside",
+    "C": "S",
+    "A2": "S",
+    "C2": "S"
+   },
+   "outside": {
+    "A": {
+     "n": 0,
+     "keys": {},
+     "loadings": []
+    },
+    "B": {
+     "n": 3,
+     "keys": {
+      "E_states": 1,
+      "rpf_states": 3
+     },
+     "loadings": [
+      25,
+      205,
+      288
+     ]
+    },
+    "C": {
+     "n": 0,
+     "keys": {},
+     "loadings": []
+    },
+    "A2": {
+     "n": 0,
+     "keys": {},
+     "loadings": []
+    },
+    "C2": {
+     "n": 0,
+     "keys": {},
+     "loadings": []
+    }
+   },
+   "n_sensitive": 0,
+   "sensitive_candidate_worst": null,
+   "sensitive_v0_worst": null,
+   "max_keff_pcm_flipped_at_fixed": 0.5003467665076755,
+   "seconds": 2.557262897491455
+  },
+  {
+   "set": "rank300",
+   "case": "r300_c240",
+   "change": "+1 pcm",
+   "loadings": 300,
+   "flipped": 7,
+   "flipped_loadings": [
+    8,
+    14,
+    38,
+    113,
+    188,
+    192,
+    221
+   ],
+   "verdicts": {
+    "A": "S",
+    "B": "outside",
+    "C": "S",
+    "A2": "S",
+    "C2": "S"
+   },
+   "outside": {
+    "A": {
+     "n": 0,
+     "keys": {},
+     "loadings": []
+    },
+    "B": {
+     "n": 5,
+     "keys": {
+      "E_states": 1,
+      "pbpr": 1,
+      "rpf_max": 1,
+      "rpf_states": 5,
+      "violations": 1
+     },
+     "loadings": [
+      8,
+      38,
+      113,
+      188,
+      221
+     ]
+    },
+    "C": {
+     "n": 0,
+     "keys": {},
+     "loadings": []
+    },
+    "A2": {
+     "n": 0,
+     "keys": {},
+     "loadings": []
+    },
+    "C2": {
+     "n": 0,
+     "keys": {},
+     "loadings": []
+    }
+   },
+   "n_sensitive": 0,
+   "sensitive_candidate_worst": null,
+   "sensitive_v0_worst": null,
+   "max_keff_pcm_flipped_at_fixed": 1.0002705701284142,
+   "seconds": 2.5906283855438232
+  },
+  {
+   "set": "rank300",
+   "case": "r300_c240",
+   "change": "-1 pcm",
+   "loadings": 300,
+   "flipped": 14,
+   "flipped_loadings": [
+    25,
+    33,
+    85,
+    137,
+    142,
+    146,
+    164,
+    182,
+    192,
+    194,
+    205,
+    222,
+    226,
+    288
+   ],
+   "verdicts": {
+    "A": "S",
+    "B": "outside",
+    "C": "S",
+    "A2": "S",
+    "C2": "S"
+   },
+   "outside": {
+    "A": {
+     "n": 0,
+     "keys": {},
+     "loadings": []
+    },
+    "B": {
+     "n": 8,
+     "keys": {
+      "E_states": 2,
+      "rpf_states": 7
+     },
+     "loadings": [
+      25,
+      33,
+      85,
+      146,
+      164,
+      182,
+      205,
+      288
+     ]
+    },
+    "C": {
+     "n": 0,
+     "keys": {},
+     "loadings": []
+    },
+    "A2": {
+     "n": 0,
+     "keys": {},
+     "loadings": []
+    },
+    "C2": {
+     "n": 0,
+     "keys": {},
+     "loadings": []
+    }
+   },
+   "n_sensitive": 0,
+   "sensitive_candidate_worst": null,
+   "sensitive_v0_worst": null,
+   "max_keff_pcm_flipped_at_fixed": 1.0003467665109511,
+   "seconds": 2.603893995285034
+  },
+  {
+   "set": "adversarial",
+   "case": "adv_c240",
+   "change": "+0.1 pcm",
+   "loadings": 370,
+   "flipped": 0,
+   "flipped_loadings": [],
+   "verdicts": {
+    "A": "S",
+    "B": "S",
+    "C": "S",
+    "A2": "S",
+    "C2": "S"
+   },
+   "outside": {
+    "A": {
+     "n": 0,
+     "keys": {},
+     "loadings": []
+    },
+    "B": {
+     "n": 0,
+     "keys": {},
+     "loadings": []
+    },
+    "C": {
+     "n": 0,
+     "keys": {},
+     "loadings": []
+    },
+    "A2": {
+     "n": 0,
+     "keys": {},
+     "loadings": []
+    },
+    "C2": {
+     "n": 0,
+     "keys": {},
+     "loadings": []
+    }
+   },
+   "n_sensitive": 0,
+   "sensitive_candidate_worst": null,
+   "sensitive_v0_worst": null,
+   "max_keff_pcm_flipped_at_fixed": null,
+   "seconds": 4.79109525680542
+  },
+  {
+   "set": "adversarial",
+   "case": "adv_c240",
+   "change": "-0.1 pcm",
+   "loadings": 370,
+   "flipped": 1,
+   "flipped_loadings": [
+    42
+   ],
+   "verdicts": {
+    "A": "S",
+    "B": "outside",
+    "C": "S",
+    "A2": "S",
+    "C2": "S"
+   },
+   "outside": {
+    "A": {
+     "n": 0,
+     "keys": {},
+     "loadings": []
+    },
+    "B": {
+     "n": 1,
+     "keys": {
+      "pbpr": 1,
+      "rpf_max": 1,
+      "rpf_states": 1,
+      "violations": 1
+     },
+     "loadings": [
+      42
+     ]
+    },
+    "C": {
+     "n": 0,
+     "keys": {},
+     "loadings": []
+    },
+    "A2": {
+     "n": 0,
+     "keys": {},
+     "loadings": []
+    },
+    "C2": {
+     "n": 0,
+     "keys": {},
+     "loadings": []
+    }
+   },
+   "n_sensitive": 0,
+   "sensitive_candidate_worst": null,
+   "sensitive_v0_worst": null,
+   "max_keff_pcm_flipped_at_fixed": 0.10000150398870032,
+   "seconds": 5.026121616363525
+  },
+  {
+   "set": "adversarial",
+   "case": "adv_c240",
+   "change": "+0.5 pcm",
+   "loadings": 370,
+   "flipped": 1,
+   "flipped_loadings": [
+    204
+   ],
+   "verdicts": {
+    "A": "S",
+    "B": "S",
+    "C": "S",
+    "A2": "S",
+    "C2": "S"
+   },
+   "outside": {
+    "A": {
+     "n": 0,
+     "keys": {},
+     "loadings": []
+    },
+    "B": {
+     "n": 0,
+     "keys": {},
+     "loadings": []
+    },
+    "C": {
+     "n": 0,
+     "keys": {},
+     "loadings": []
+    },
+    "A2": {
+     "n": 0,
+     "keys": {},
+     "loadings": []
+    },
+    "C2": {
+     "n": 0,
+     "keys": {},
+     "loadings": []
+    }
+   },
+   "n_sensitive": 0,
+   "sensitive_candidate_worst": null,
+   "sensitive_v0_worst": null,
+   "max_keff_pcm_flipped_at_fixed": 0.5000000240062974,
+   "seconds": 4.72021222114563
+  },
+  {
+   "set": "adversarial",
+   "case": "adv_c240",
+   "change": "-0.5 pcm",
+   "loadings": 370,
+   "flipped": 5,
+   "flipped_loadings": [
+    4,
+    42,
+    247,
+    333,
+    340
+   ],
+   "verdicts": {
+    "A": "S",
+    "B": "outside",
+    "C": "S",
+    "A2": "S",
+    "C2": "S"
+   },
+   "outside": {
+    "A": {
+     "n": 0,
+     "keys": {},
+     "loadings": []
+    },
+    "B": {
+     "n": 4,
+     "keys": {
+      "pbpr": 1,
+      "rpf_max": 1,
+      "rpf_states": 4,
+      "violations": 1
+     },
+     "loadings": [
+      4,
+      42,
+      333,
+      340
+     ]
+    },
+    "C": {
+     "n": 0,
+     "keys": {},
+     "loadings": []
+    },
+    "A2": {
+     "n": 0,
+     "keys": {},
+     "loadings": []
+    },
+    "C2": {
+     "n": 0,
+     "keys": {},
+     "loadings": []
+    }
+   },
+   "n_sensitive": 0,
+   "sensitive_candidate_worst": null,
+   "sensitive_v0_worst": null,
+   "max_keff_pcm_flipped_at_fixed": 0.5007912111665291,
+   "seconds": 4.5351574420928955
+  },
+  {
+   "set": "adversarial",
+   "case": "adv_c240",
+   "change": "+1 pcm",
+   "loadings": 370,
+   "flipped": 3,
+   "flipped_loadings": [
+    204,
+    251,
+    281
+   ],
+   "verdicts": {
+    "A": "S",
+    "B": "outside",
+    "C": "S",
+    "A2": "S",
+    "C2": "S"
+   },
+   "outside": {
+    "A": {
+     "n": 0,
+     "keys": {},
+     "loadings": []
+    },
+    "B": {
+     "n": 1,
+     "keys": {
+      "pbpr": 1,
+      "rpf_max": 1,
+      "rpf_states": 1,
+      "violations": 1
+     },
+     "loadings": [
+      251
+     ]
+    },
+    "C": {
+     "n": 0,
+     "keys": {},
+     "loadings": []
+    },
+    "A2": {
+     "n": 0,
+     "keys": {},
+     "loadings": []
+    },
+    "C2": {
+     "n": 0,
+     "keys": {},
+     "loadings": []
+    }
+   },
+   "n_sensitive": 0,
+   "sensitive_candidate_worst": null,
+   "sensitive_v0_worst": null,
+   "max_keff_pcm_flipped_at_fixed": 1.0000002411247877,
+   "seconds": 4.509718179702759
+  },
+  {
+   "set": "adversarial",
+   "case": "adv_c240",
+   "change": "-1 pcm",
+   "loadings": 370,
+   "flipped": 7,
+   "flipped_loadings": [
+    4,
+    42,
+    114,
+    247,
+    273,
+    333,
+    340
+   ],
+   "verdicts": {
+    "A": "S",
+    "B": "outside",
+    "C": "S",
+    "A2": "S",
+    "C2": "S"
+   },
+   "outside": {
+    "A": {
+     "n": 0,
+     "keys": {},
+     "loadings": []
+    },
+    "B": {
+     "n": 5,
+     "keys": {
+      "pbpr": 1,
+      "rpf_max": 1,
+      "rpf_states": 5,
+      "violations": 1
+     },
+     "loadings": [
+      4,
+      42,
+      114,
+      333,
+      340
+     ]
+    },
+    "C": {
+     "n": 0,
+     "keys": {},
+     "loadings": []
+    },
+    "A2": {
+     "n": 0,
+     "keys": {},
+     "loadings": []
+    },
+    "C2": {
+     "n": 0,
+     "keys": {},
+     "loadings": []
+    }
+   },
+   "n_sensitive": 0,
+   "sensitive_candidate_worst": null,
+   "sensitive_v0_worst": null,
+   "max_keff_pcm_flipped_at_fixed": 1.0007912111698047,
+   "seconds": 4.470310688018799
+  },
+  {
+   "set": "rank300",
+   "case": "r300_c764",
+   "change": "per-loading stopping (1e-6)",
+   "loadings": 300,
+   "flipped": 0,
+   "flipped_loadings": [],
+   "verdicts": {
+    "A": "S",
+    "B": "S",
+    "C": "S",
+    "A2": "S",
+    "C2": "S"
+   },
+   "outside": {
+    "A": {
+     "n": 0,
+     "keys": {},
+     "loadings": []
+    },
+    "B": {
+     "n": 0,
+     "keys": {},
+     "loadings": []
+    },
+    "C": {
+     "n": 0,
+     "keys": {},
+     "loadings": []
+    },
+    "A2": {
+     "n": 0,
+     "keys": {},
+     "loadings": []
+    },
+    "C2": {
+     "n": 0,
+     "keys": {},
+     "loadings": []
+    }
+   },
+   "n_sensitive": 1,
+   "sensitive_candidate_worst": 0.05254441433275573,
+   "sensitive_v0_worst": 0.008136999675216711,
+   "max_keff_pcm_flipped_at_fixed": null,
+   "seconds": 157.161616563797
+  },
+  {
+   "set": "adversarial",
+   "case": "adv_c764",
+   "change": "per-loading stopping (1e-6)",
+   "loadings": 370,
+   "flipped": 0,
+   "flipped_loadings": [],
+   "verdicts": {
+    "A": "S",
+    "B": "S",
+    "C": "S",
+    "A2": "S",
+    "C2": "S"
+   },
+   "outside": {
+    "A": {
+     "n": 0,
+     "keys": {},
+     "loadings": []
+    },
+    "B": {
+     "n": 0,
+     "keys": {},
+     "loadings": []
+    },
+    "C": {
+     "n": 0,
+     "keys": {},
+     "loadings": []
+    },
+    "A2": {
+     "n": 0,
+     "keys": {},
+     "loadings": []
+    },
+    "C2": {
+     "n": 0,
+     "keys": {},
+     "loadings": []
+    }
+   },
+   "n_sensitive": 13,
+   "sensitive_candidate_worst": 0.3188221111175956,
+   "sensitive_v0_worst": 0.06401741597438894,
+   "max_keff_pcm_flipped_at_fixed": null,
+   "seconds": 194.7735025882721
+  },
+  {
+   "set": "rank300",
+   "case": "r300_c560",
+   "change": "per-loading stopping (1e-6)",
+   "loadings": 300,
+   "flipped": 0,
+   "flipped_loadings": [],
+   "verdicts": {
+    "A": "N",
+    "B": "N",
+    "C": "N",
+    "A2": "N",
+    "C2": "N"
+   },
+   "outside": {
+    "A": {
+     "n": 0,
+     "keys": {},
+     "loadings": []
+    },
+    "B": {
+     "n": 0,
+     "keys": {},
+     "loadings": []
+    },
+    "C": {
+     "n": 0,
+     "keys": {},
+     "loadings": []
+    },
+    "A2": {
+     "n": 0,
+     "keys": {},
+     "loadings": []
+    },
+    "C2": {
+     "n": 0,
+     "keys": {},
+     "loadings": []
+    }
+   },
+   "n_sensitive": 0,
+   "sensitive_candidate_worst": null,
+   "sensitive_v0_worst": null,
+   "max_keff_pcm_flipped_at_fixed": null,
+   "seconds": 105.94831323623657
+  },
+  {
+   "set": "adversarial",
+   "case": "adv_c560",
+   "change": "per-loading stopping (1e-6)",
+   "loadings": 370,
+   "flipped": 0,
+   "flipped_loadings": [],
+   "verdicts": {
+    "A": "S",
+    "B": "S",
+    "C": "S",
+    "A2": "S",
+    "C2": "S"
+   },
+   "outside": {
+    "A": {
+     "n": 0,
+     "keys": {},
+     "loadings": []
+    },
+    "B": {
+     "n": 0,
+     "keys": {},
+     "loadings": []
+    },
+    "C": {
+     "n": 0,
+     "keys": {},
+     "loadings": []
+    },
+    "A2": {
+     "n": 0,
+     "keys": {},
+     "loadings": []
+    },
+    "C2": {
+     "n": 0,
+     "keys": {},
+     "loadings": []
+    }
+   },
+   "n_sensitive": 2,
+   "sensitive_candidate_worst": 0.14844819947875698,
+   "sensitive_v0_worst": 0.1421897293465403,
+   "max_keff_pcm_flipped_at_fixed": null,
+   "seconds": 125.27969551086426
+  },
+  {
+   "set": "rank300",
+   "case": "r300_c240",
+   "change": "per-loading stopping (1e-6)",
+   "loadings": 300,
+   "flipped": 0,
+   "flipped_loadings": [],
+   "verdicts": {
+    "A": "N",
+    "B": "N",
+    "C": "N",
+    "A2": "N",
+    "C2": "N"
+   },
+   "outside": {
+    "A": {
+     "n": 0,
+     "keys": {},
+     "loadings": []
+    },
+    "B": {
+     "n": 0,
+     "keys": {},
+     "loadings": []
+    },
+    "C": {
+     "n": 0,
+     "keys": {},
+     "loadings": []
+    },
+    "A2": {
+     "n": 0,
+     "keys": {},
+     "loadings": []
+    },
+    "C2": {
+     "n": 0,
+     "keys": {},
+     "loadings": []
+    }
+   },
+   "n_sensitive": 0,
+   "sensitive_candidate_worst": null,
+   "sensitive_v0_worst": null,
+   "max_keff_pcm_flipped_at_fixed": null,
+   "seconds": 30.13912272453308
+  },
+  {
+   "set": "adversarial",
+   "case": "adv_c240",
+   "change": "per-loading stopping (1e-6)",
+   "loadings": 370,
+   "flipped": 0,
+   "flipped_loadings": [],
+   "verdicts": {
+    "A": "N",
+    "B": "N",
+    "C": "N",
+    "A2": "N",
+    "C2": "N"
+   },
+   "outside": {
+    "A": {
+     "n": 0,
+     "keys": {},
+     "loadings": []
+    },
+    "B": {
+     "n": 0,
+     "keys": {},
+     "loadings": []
+    },
+    "C": {
+     "n": 0,
+     "keys": {},
+     "loadings": []
+    },
+    "A2": {
+     "n": 0,
+     "keys": {},
+     "loadings": []
+    },
+    "C2": {
+     "n": 0,
+     "keys": {},
+     "loadings": []
+    }
+   },
+   "n_sensitive": 0,
+   "sensitive_candidate_worst": null,
+   "sensitive_v0_worst": null,
+   "max_keff_pcm_flipped_at_fixed": null,
+   "seconds": 37.42328119277954
+  },
+  {
+   "set": "rank300",
+   "case": "r300_c764",
+   "change": "odd loadings alone at 1e-7",
+   "loadings": 300,
+   "flipped": 0,
+   "flipped_loadings": [],
+   "verdicts": {
+    "A": "N",
+    "B": "N",
+    "C": "N",
+    "A2": "N",
+    "C2": "N"
+   },
+   "outside": {
+    "A": {
+     "n": 0,
+     "keys": {},
+     "loadings": []
+    },
+    "B": {
+     "n": 0,
+     "keys": {},
+     "loadings": []
+    },
+    "C": {
+     "n": 0,
+     "keys": {},
+     "loadings": []
+    },
+    "A2": {
+     "n": 0,
+     "keys": {},
+     "loadings": []
+    },
+    "C2": {
+     "n": 0,
+     "keys": {},
+     "loadings": []
+    }
+   },
+   "n_sensitive": 1,
+   "sensitive_candidate_worst": 0.01371627514604942,
+   "sensitive_v0_worst": 0.008136999675216711,
+   "max_keff_pcm_flipped_at_fixed": null,
+   "seconds": 106.92429828643799
+  },
+  {
+   "set": "adversarial",
+   "case": "adv_c764",
+   "change": "odd loadings alone at 1e-7",
+   "loadings": 370,
+   "flipped": 0,
+   "flipped_loadings": [],
+   "verdicts": {
+    "A": "S",
+    "B": "S",
+    "C": "S",
+    "A2": "S",
+    "C2": "S"
+   },
+   "outside": {
+    "A": {
+     "n": 0,
+     "keys": {},
+     "loadings": []
+    },
+    "B": {
+     "n": 0,
+     "keys": {},
+     "loadings": []
+    },
+    "C": {
+     "n": 0,
+     "keys": {},
+     "loadings": []
+    },
+    "A2": {
+     "n": 0,
+     "keys": {},
+     "loadings": []
+    },
+    "C2": {
+     "n": 0,
+     "keys": {},
+     "loadings": []
+    }
+   },
+   "n_sensitive": 13,
+   "sensitive_candidate_worst": 0.0906145024629601,
+   "sensitive_v0_worst": 0.06401741597438894,
+   "max_keff_pcm_flipped_at_fixed": null,
+   "seconds": 138.49825358390808
+  },
+  {
+   "set": "rank300",
+   "case": "r300_c560",
+   "change": "odd loadings alone at 1e-7",
+   "loadings": 300,
+   "flipped": 0,
+   "flipped_loadings": [],
+   "verdicts": {
+    "A": "N",
+    "B": "N",
+    "C": "N",
+    "A2": "N",
+    "C2": "N"
+   },
+   "outside": {
+    "A": {
+     "n": 0,
+     "keys": {},
+     "loadings": []
+    },
+    "B": {
+     "n": 0,
+     "keys": {},
+     "loadings": []
+    },
+    "C": {
+     "n": 0,
+     "keys": {},
+     "loadings": []
+    },
+    "A2": {
+     "n": 0,
+     "keys": {},
+     "loadings": []
+    },
+    "C2": {
+     "n": 0,
+     "keys": {},
+     "loadings": []
+    }
+   },
+   "n_sensitive": 0,
+   "sensitive_candidate_worst": null,
+   "sensitive_v0_worst": null,
+   "max_keff_pcm_flipped_at_fixed": null,
+   "seconds": 69.18083786964417
+  },
+  {
+   "set": "adversarial",
+   "case": "adv_c560",
+   "change": "odd loadings alone at 1e-7",
+   "loadings": 370,
+   "flipped": 0,
+   "flipped_loadings": [],
+   "verdicts": {
+    "A": "S",
+    "B": "S",
+    "C": "S",
+    "A2": "S",
+    "C2": "S"
+   },
+   "outside": {
+    "A": {
+     "n": 0,
+     "keys": {},
+     "loadings": []
+    },
+    "B": {
+     "n": 0,
+     "keys": {},
+     "loadings": []
+    },
+    "C": {
+     "n": 0,
+     "keys": {},
+     "loadings": []
+    },
+    "A2": {
+     "n": 0,
+     "keys": {},
+     "loadings": []
+    },
+    "C2": {
+     "n": 0,
+     "keys": {},
+     "loadings": []
+    }
+   },
+   "n_sensitive": 2,
+   "sensitive_candidate_worst": 0.1280739385558649,
+   "sensitive_v0_worst": 0.1421897293465403,
+   "max_keff_pcm_flipped_at_fixed": null,
+   "seconds": 72.26434373855591
+  },
+  {
+   "set": "rank300",
+   "case": "r300_c240",
+   "change": "odd loadings alone at 1e-7",
+   "loadings": 300,
+   "flipped": 0,
+   "flipped_loadings": [],
+   "verdicts": {
+    "A": "N",
+    "B": "N",
+    "C": "N",
+    "A2": "N",
+    "C2": "N"
+   },
+   "outside": {
+    "A": {
+     "n": 0,
+     "keys": {},
+     "loadings": []
+    },
+    "B": {
+     "n": 0,
+     "keys": {},
+     "loadings": []
+    },
+    "C": {
+     "n": 0,
+     "keys": {},
+     "loadings": []
+    },
+    "A2": {
+     "n": 0,
+     "keys": {},
+     "loadings": []
+    },
+    "C2": {
+     "n": 0,
+     "keys": {},
+     "loadings": []
+    }
+   },
+   "n_sensitive": 0,
+   "sensitive_candidate_worst": null,
+   "sensitive_v0_worst": null,
+   "max_keff_pcm_flipped_at_fixed": null,
+   "seconds": 19.610403299331665
+  },
+  {
+   "set": "adversarial",
+   "case": "adv_c240",
+   "change": "odd loadings alone at 1e-7",
+   "loadings": 370,
+   "flipped": 0,
+   "flipped_loadings": [],
+   "verdicts": {
+    "A": "N",
+    "B": "N",
+    "C": "N",
+    "A2": "N",
+    "C2": "N"
+   },
+   "outside": {
+    "A": {
+     "n": 0,
+     "keys": {},
+     "loadings": []
+    },
+    "B": {
+     "n": 0,
+     "keys": {},
+     "loadings": []
+    },
+    "C": {
+     "n": 0,
+     "keys": {},
+     "loadings": []
+    },
+    "A2": {
+     "n": 0,
+     "keys": {},
+     "loadings": []
+    },
+    "C2": {
+     "n": 0,
+     "keys": {},
+     "loadings": []
+    }
+   },
+   "n_sensitive": 0,
+   "sensitive_candidate_worst": null,
+   "sensitive_v0_worst": null,
+   "max_keff_pcm_flipped_at_fixed": null,
+   "seconds": 26.514745950698853
+  }
+ ]
+}

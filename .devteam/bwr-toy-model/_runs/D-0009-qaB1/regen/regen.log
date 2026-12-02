@@ -1,0 +1,20 @@
+1796139320
+c240: building
+  search hot_aro: 1.4 s, sample max DR 0.957008, final max DR 0.979420, accepted swaps 980
+  search hot_rod: 15.8 s, sample max DR 0.973043, final max DR 0.984298, accepted swaps 864
+  search cold: 3.6 s, sample max DR 0.962123, final max DR 0.988429, accepted swaps 935
+  diagnostics of 370 loadings alone: 6.9 s
+c560: building
+  search hot_aro: 9.6 s, sample max DR 0.981769, final max DR 0.992883, accepted swaps 1134
+  search hot_rod: 77.0 s, sample max DR 0.994741, final max DR 0.997338, accepted swaps 933
+  search cold: 17.4 s, sample max DR 0.988818, final max DR 0.996696, accepted swaps 1126
+  diagnostics of 370 loadings alone: 17.7 s
+c764: building
+  search hot_aro: 14.4 s, sample max DR 0.987377, final max DR 0.995545, accepted swaps 1226
+  search hot_rod: 138.8 s, sample max DR 0.997841, final max DR 0.999345, accepted swaps 832
+  search cold: 32.5 s, sample max DR 0.993754, final max DR 0.997838, accepted swaps 1133
+  diagnostics of 370 loadings alone: 25.6 s
+three searches, all cores: 5.18 min (within budget)
+wrote /home/user/ga/.devteam/bwr-toy-model/_runs/D-0009-qaB1/regen/bwr_toy_adversarial_set.npz (46 arrays)
+exit 0
+1796139681

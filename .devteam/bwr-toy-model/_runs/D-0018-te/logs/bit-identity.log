@@ -1,0 +1,32 @@
+python 3.13.18, numpy 2.5.3, BLAS threads 1, split export /tmp/claude-0/-home-user/4f352537-14f4-51d6-b396-e27e43b22c3a/scratchpad/proto/branch
+B0: /tmp/claude-0/-home-user/4f352537-14f4-51d6-b396-e27e43b22c3a/scratchpad/proto/regression/bwr_toy_regression_baseline_v0.npz / .json
+
+# Every B0 case through both names and both data folders
+ssga-names/ssga-data: ROUTE_OK ssga ssga 200 ga_modules=ssga,ssga.algorithms,ssga.bwr_toy,ssga.metrics,ssga.operators,ssga.problems ToyBWR_module=toybwr.model
+  arrays compared: 200 of B0's 200; missing []; extra []
+  not np.array_equal: 0 []
+  not byte-equal: 0 []
+ssga-names/toybwr-data: ROUTE_OK ssga toybwr 200 ga_modules=ssga,ssga.algorithms,ssga.bwr_toy,ssga.metrics,ssga.operators,ssga.problems ToyBWR_module=toybwr.model
+  arrays compared: 200 of B0's 200; missing []; extra []
+  not np.array_equal: 0 []
+  not byte-equal: 0 []
+toybwr-names/toybwr-data: ROUTE_OK toybwr toybwr 200 ga_modules=none ToyBWR_module=toybwr.model
+  arrays compared: 200 of B0's 200; missing []; extra []
+  not np.array_equal: 0 []
+  not byte-equal: 0 []
+toybwr-names/ssga-data: ROUTE_OK toybwr ssga 200 ga_modules=none ToyBWR_module=toybwr.model
+  arrays compared: 200 of B0's 200; missing []; extra []
+  not np.array_equal: 0 []
+  not byte-equal: 0 []
+
+# Command lines (SPEC-TECH-001 9.7)
+ssga/data/bwr_toy_data.json: exit 0/0; stdout identical True (449 bytes); equal to B0 True; model:/error: lines equal True []
+ssga/data/bwr_toy_data_560.json: exit 0/0; stdout identical True (449 bytes); equal to B0 True; model:/error: lines equal True []
+ssga/data/bwr_toy_data_764.json: exit 0/0; stdout identical True (449 bytes); equal to B0 True; model:/error: lines equal True []
+toybwr/data/bwr_toy_data.json: exit 0/0; stdout identical True (449 bytes); equal to B0 True; model:/error: lines equal True []
+toybwr/data/bwr_toy_data_560.json: exit 0/0; stdout identical True (449 bytes); equal to B0 True; model:/error: lines equal True []
+toybwr/data/bwr_toy_data_764.json: exit 0/0; stdout identical True (449 bytes); equal to B0 True; model:/error: lines equal True []
+no --data: exit 0/0; stdout identical True (449 bytes); equal to B0 True; model:/error: lines equal True []
+missing --data file: exit 2/2; stdout identical True (0 bytes); equal to B0 n/a; model:/error: lines equal True ["error: FileNotFoundError: [Errno 2] No such file or directory: '/tmp/claude-0/-home-user/4f352537-14f4-51d6-b396-e27e43b22c3a/scratchpad/proto/branch/no_such_dir/missing.json'"]
+
+RESULT: routes PASS; command lines PASS

@@ -1,0 +1,30 @@
+== WT-AA
+planned length of WT-AA (D-0013 plan, spec numbers): 86 s
+      config  comparisons  k  n_s  planned s                                                        judged rule
+------------  -----------  -  ---  ---------  -----------------------------------------------------------------
+240/P75/1cyc            0  4   65       86.0  11.1 rule 2c name-offset A/A (F-0210): bound g, |M - 1| vs 2 x SE
+comparisons: 0: v0 / va; planned length 86 s
+stop rule: Apply before the WT-2 candidate series start: compute M and M +/- 2 x SE from this raw file (11.6.1). If the interval contains 1, record |g| <= |M - 1| + 2 x SE. If it excludes 1, the WT-2 candidate series do not start; report to the Team Lead and the Liaison.
+exit 0
+== WT-2
+planned length of WT-2 (D-0013 plan, spec numbers): 65 s; no planned time for 240/P1/1cyc v0 / L4, 560/P1/1cyc v0 / L4, 764/P1/1cyc v0 / L4
+      config  comparisons  k  n_s  planned s         judged rule
+------------  -----------  -  ---  ---------  ------------------
+240/P75/1cyc            0  3   65       65.0  11.3 (a), 1.1x bar
+ 240/P1/1cyc            0  1    -          -                   -
+ 560/P1/1cyc            0  1    -          -                   -
+ 764/P1/1cyc            0  1    -          -                   -
+comparisons: 0: v0 / L4; planned length 65 s; no planned time for 240/P1/1cyc v0 / L4, 560/P1/1cyc v0 / L4, 764/P1/1cyc v0 / L4
+exit 0
+== WT-P
+planned length of WT-P (D-0013 plan, spec numbers): 222 s
+      config  comparisons  k  n_s  planned s  judged rule
+------------  -----------  -  ---  ---------  -----------
+240/P75/1cyc            0  4   65       86.0   11.7, 1.05
+560/P75/1cyc            0  1    -       25.0            -
+764/P75/1cyc            0  1    -       45.0            -
+ 240/P1/1cyc            0  1    -       22.0            -
+ 560/P1/1cyc            0  1    -       22.0            -
+ 764/P1/1cyc            0  1    -       22.0            -
+comparisons: 0: v0 / Lv; planned length 222 s
+exit 0
