@@ -1,0 +1,3 @@
+# Liaison notes D-0026
+- ~06:45Z TL D-0026: rulings on phase 3 returns (all accepted; Q-1..Q-5 -> F-0327; named paths toybwr ssga benchmarks tests requirements.txt; tag on c477d3b). M5 started early on TL authority. Group A launched: Architect (integration v2, FINAL v1.4, SPEC-TECH v7.12; F-0328), Engineer (F-0327 Q-1/3/4 in export, I-7 rerun; F-0329), TE (Q-2, T-M5-2 TEST-RESULTS-2.0.0.md; F-0330), QA (T-M5-3; F-0331), Beta (T-M5-1 in sandbox _runs/D-0026-beta/sandbox = c477d3b export; F-0332). Group B waits for Pete.
+- Liaison: voice pass on user guide and manual now (leave #17 passage and PENDING marks). F-0317 notice after the tag. Nudge Pete ~08:00Z if no answer.
