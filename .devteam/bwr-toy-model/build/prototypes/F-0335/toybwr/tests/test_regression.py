@@ -68,9 +68,10 @@ def _baseline_tag(model_version, data_dir):
         return str(model_version)
     if str(model_version).split(".")[0] == "1":
         return "v0"
-    raise LookupError(f"no regression baseline for model version {model_version}: generate toybwr/tests/data/"
-                      f"bwr_toy_regression_baseline_{model_version}.npz and .json with "
-                      f"tests/make_bwr_regression_baseline.py (SPEC-TECH-001 7.6)")
+    # User terms (F-0344); the GA-side copy has the same text (7.2)
+    raise LookupError(f"no regression baseline for model version {model_version}: toybwr/tests/data/ has no "
+                      f"bwr_toy_regression_baseline_{model_version}.npz and .json; the full repository, "
+                      f"with the GA code, makes them with its baseline generator")
 
 
 def _metadata_mismatch(tag, meta, model_version):
@@ -90,7 +91,8 @@ def _metadata_mismatch(tag, meta, model_version):
     """
     if tag == "v0":
         if meta.get("commit") != B0_COMMIT:
-            return f"baseline _v0 names commit {meta.get('commit')}, not the B0 commit {B0_COMMIT}"
+            return (f"baseline _v0 names commit {meta.get('commit')}, not {B0_COMMIT}, the commit of the "
+                    f"original model that _v0 was made from")
         return None
     ident = meta.get("identifier") or meta.get("model_version") or ""
     if not (str(ident).startswith(f"bwr-toy-{model_version}+data.") or meta.get("model_version") == model_version):
@@ -215,8 +217,8 @@ def explain_difference(kind, key, base_arr, new_arr):
         within; reproducibility limit 1e-05: within``.
 
     Assumptions:
-        The B-8.2 ceiling is set per result key only; ``solve_core`` outputs and the two diagnostic keys
-        have none (F-0343), and the message says so.
+        Every locked output has a reproducibility limit (SPEC-TECH-001 7.4 v7.14, F-0343). A key with
+        none, which would be a new key, is reported as "none set" rather than failing here.
     """
     b, n = np.asarray(base_arr), np.asarray(new_arr)
     if b.shape != n.shape:
@@ -224,7 +226,7 @@ def explain_difference(kind, key, base_arr, new_arr):
     diff, idx = lock_limits.largest_difference(b, n)
     where = "" if idx is None else f" at loading {idx}"
     if kind == "solve_core":
-        tol, lim = lock_limits.SOLVE_CORE_TOLERANCES.get(key), None
+        tol, lim = lock_limits.SOLVE_CORE_TOLERANCES.get(key), lock_limits.SOLVE_CORE_REPRODUCIBILITY_LIMITS.get(key)
         where = "" if idx is None else f" at map {idx}"
     else:
         tol, lim = lock_limits.TOLERANCES.get(key), lock_limits.REPRODUCIBILITY_LIMITS.get(key)
@@ -279,8 +281,8 @@ def test_case_bit_identical(case, base, current):
     info = META["cases"][case]
     if info["kind"] == "problem":
         # The problem triples are GA glue (7.3); the reason is in user terms (F-0335)
-        pytest.skip(f"{case}: this case is computed by the GA code, which is not part of the model; "
-                    "the whole-suite lock tests/test_bwr_toy_regression.py checks it")
+        pytest.skip(f"{case}: this case needs the GA code, which is not part of the model; the "
+                    "repository's full test suite, with the GA code, checks it")
     msgs = []
     for k in info["keys"]:
         name = f"{case}/{k}"

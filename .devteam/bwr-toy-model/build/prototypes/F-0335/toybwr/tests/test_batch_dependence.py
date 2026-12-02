@@ -27,8 +27,8 @@ BATCH_SET = os.path.join(HERE, "data", "bwr_toy_batch_set.json")
 
 #: B-8.2 ceiling per result key (SPEC-TECH-001 7.4): k-type 1e-5; powers 1e-4; exposures and rod_x
 #: 1e-3 (GWd/t); cycle length 0.1 EFPD; violations 1e-4; counts and costs identical (0). One source:
-#: ``lock_limits.REPRODUCIBILITY_LIMITS`` (F-0335), which the model-side lock also reports.
-CEILING = lock_limits.REPRODUCIBILITY_LIMITS
+#: ``lock_limits.B82_CEILING`` (F-0335), which the model-side lock also reports.
+CEILING = lock_limits.B82_CEILING
 
 
 @pytest.fixture(scope="module")

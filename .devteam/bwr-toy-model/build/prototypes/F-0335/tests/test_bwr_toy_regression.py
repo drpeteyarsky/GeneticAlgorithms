@@ -72,9 +72,10 @@ def _baseline_tag(model_version, data_dir):
         return str(model_version)
     if str(model_version).split(".")[0] == "1":
         return "v0"
-    raise LookupError(f"no regression baseline for model version {model_version}: generate toybwr/tests/data/"
-                      f"bwr_toy_regression_baseline_{model_version}.npz and .json with "
-                      f"tests/make_bwr_regression_baseline.py (SPEC-TECH-001 7.6)")
+    # User terms (F-0344); the model-side copy has the same text (7.2)
+    raise LookupError(f"no regression baseline for model version {model_version}: toybwr/tests/data/ has no "
+                      f"bwr_toy_regression_baseline_{model_version}.npz and .json; the full repository, "
+                      f"with the GA code, makes them with its baseline generator")
 
 
 def _metadata_mismatch(tag, meta, model_version):
@@ -94,7 +95,8 @@ def _metadata_mismatch(tag, meta, model_version):
     """
     if tag == "v0":
         if meta.get("commit") != B0_COMMIT:
-            return f"baseline _v0 names commit {meta.get('commit')}, not the B0 commit {B0_COMMIT}"
+            return (f"baseline _v0 names commit {meta.get('commit')}, not {B0_COMMIT}, the commit of the "
+                    f"original model that _v0 was made from")
         return None
     ident = meta.get("identifier") or meta.get("model_version") or ""
     if not (str(ident).startswith(f"bwr-toy-{model_version}+data.") or meta.get("model_version") == model_version):

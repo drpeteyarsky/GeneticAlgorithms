@@ -2,8 +2,12 @@
 
 What it holds
     ``TOLERANCES`` and ``SOLVE_CORE_TOLERANCES``: the lock tolerances of SPEC-TECH-001 7.4 (absolute).
-    ``REPRODUCIBILITY_LIMITS``: the B-8.2 ceiling per result key (SPEC-TECH-001 7.4), the largest
-    difference the model allows between two evaluations of the same loading.
+    ``B82_CEILING``: the B-8.2 ceiling per physics result key (SPEC-TECH-001 7.4), the bound of the
+    batch-dependence test.
+    ``REPRODUCIBILITY_LIMITS`` and ``SOLVE_CORE_REPRODUCIBILITY_LIMITS``: the reproducibility limit of
+    every locked output, the largest difference the model allows between two evaluations of the same
+    input. They are the B-8.2 ceiling, plus the limits that SPEC-TECH-001 7.4 v7.14 sets from B-8.2's
+    own classes for the two diagnostics and the ``solve_core`` outputs (F-0343).
     ``largest_difference``: the comparison the whole-suite lock uses (F-0266).
 
 Who uses it
@@ -49,10 +53,11 @@ TOLERANCES = {
 #: solve_core outputs (7.4: k 1e-9, maps 1e-8).
 SOLVE_CORE_TOLERANCES = {"keff": 1e-9, "flux_map": 1e-8, "power_map": 1e-8}
 
-#: B-8.2 ceiling per result key (SPEC-TECH-001 7.4): k-type 1e-5; powers 1e-4; exposures and rod_x
-#: 1e-3 (GWd/t); cycle length 0.1 EFPD; violations 1e-4; counts and costs identical (0). The two
-#: diagnostic keys and the solve_core outputs have no B-8.2 ceiling (F-0343).
-REPRODUCIBILITY_LIMITS = {
+#: B-8.2 ceiling per physics result key (SPEC-TECH-001 7.4): k-type 1e-5; powers 1e-4; exposures and
+#: rod_x 1e-3 (GWd/t); cycle length 0.1 EFPD; violations 1e-4; counts and costs identical (0). This is
+#: exactly the bound ``test_batch_dependence.py`` asserts; the diagnostics are added only below, so that
+#: test's pass rule does not change.
+B82_CEILING = {
     "keff": 1e-5, "keff_rod": 1e-5, "k_stuck": 1e-5, "R": 1e-5, "sdm": 1e-5,
     "pbpr": 1e-4, "rpf_max": 1e-4, "rpf_boc": 1e-4, "rpf_states": 1e-4, "p_haling": 1e-4,
     "E_states": 1e-3, "E_target": 1e-3, "rod_x": 1e-3,
@@ -60,6 +65,15 @@ REPRODUCIBILITY_LIMITS = {
     "violations": 1e-4, "cv": 1e-4,
     "cost": 0.0, "n_fresh": 0.0, "n_lim": 0.0,
 }
+
+#: Reproducibility limit per result key: the B-8.2 ceiling, plus the two 1.0.0 diagnostics, identical
+#: (B-8.2: counts and flags identical; SPEC-TECH-001 7.4 v7.14; the Team Lead's D-0029 ruling on F-0343).
+REPRODUCIBILITY_LIMITS = {**B82_CEILING, "n_solve_unconverged": 0.0, "search_converged": 0.0}
+
+#: Reproducibility limit per solve_core output (SPEC-TECH-001 7.4 v7.14; D-0029 ruling on F-0343):
+#: keff k-type 1e-5; power_map relative powers 1e-4; flux_map 1e-4, V-12's per-solve bound on the
+#: normalised flux.
+SOLVE_CORE_REPRODUCIBILITY_LIMITS = {"keff": 1e-5, "flux_map": 1e-4, "power_map": 1e-4}
 
 
 def largest_difference(base, new):

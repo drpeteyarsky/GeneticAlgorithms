@@ -3,3 +3,4 @@
 - Resumed Architect, Engineer, Writer, QA with D-0029 prompts; TE after Engineer.
 - QA D-0029: F-0347 closed.
 - Architect D-0029: SPEC-TECH v7.14 7.4 reproducibility limits (F-0343 waits Engineer confirm); F-0342 closed.
+- Writer D-0029: F-0345 closed (pre-2.0.0 note); glossary v4 'Reproducibility limit' (B-8.2 id omitted per F-0339); guide v5 section 9 table (solve_core k 1e-5, maps 1e-4; flags identical). Writer saw v7.13 (staged before v7.14) - values follow ruling which v7.14 encodes. docs/fragments/M4.1-health-check.md old wording (not shipped).

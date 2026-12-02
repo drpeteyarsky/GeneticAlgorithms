@@ -2,6 +2,22 @@
 
 This file records the revisions of `bwr-toy-manual.md` in this folder. It is not part of the manual and is not built into the PDF.
 
+## Docs fixes of D-0029 (findings F-0345 and F-0343; glossary "Reproducibility limit")
+
+- **Base:** the D-0028 revision below.
+- **Author:** Technical Writer.
+- **Inputs:** F-0345 and F-0343 (Team Lead rulings of D-0029); `docs/glossary.md` v3; SPEC-TECH-001 v7.13, section 7.4. The assignment names v7.14, but the copy I was given is v7.13, so the F-0343 limits come from the ruling in the finding.
+- **Status:** draft. `bwr-toy-manual.pdf` is not rebuilt. Every PENDING mark and every decision #17 passage is unchanged. The Engineer gave me no new message texts, so no message text changed.
+
+| File and where | Change | Item |
+|---|---|---|
+| `report.md`, last section | After the `.quickdev/bwr-toy/bundle/` pointer, a new sentence: the bundle is the proof-of-concept record made with the original model, so its numbers are those of the model version before 2.0.0. | F-0345 |
+| `docs/glossary.md` (v3 to v4); manual Appendix H; guide Appendix G | "Reproducibility limit" now reads "The largest difference the model allows between a result and the released baseline for one output, for example on another installation." The example is kept. I left out the Team Lead's "(B-8.2)", because the glossary ships and carries no internal ids (F-0339 ruling). "Batch dependence" now says that it is judged against the same limits but is a different check. | Glossary item |
+| Guide 9, section terms | "Reproducibility limit" uses the same wording as the glossary. | Glossary item |
+| Guide 9, table of tolerances and limits | The `solve_core` reproducibility limit reads "1 × 10⁻⁵ (k), 1 × 10⁻⁴ (maps)", because the flux map also has 1 × 10⁻⁴. New row: `n_solve_unconverged` and `search_converged` must be identical, for both the lock and the limit. The other rows match 7.4. | F-0343; item 3 |
+| Guide 9, "Messages of the model-only run" | The "none set for this output" variant and its step now say that every output in the table has both bounds, so you should not see it. If you do, report it. | F-0343 |
+| Guide frontmatter and draft notes | Guide v5, with a v5 item. | - |
+
 ## Docs fixes of D-0028 (findings F-0339, F-0335 and F-0341; Researcher's citation check)
 
 - **Base:** the D-0027 revision below.

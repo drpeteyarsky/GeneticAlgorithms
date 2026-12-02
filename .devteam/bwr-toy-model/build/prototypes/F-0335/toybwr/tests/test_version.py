@@ -476,9 +476,9 @@ def test_baseline_tag_fails_without_file(tmp_path, v, files):
         _fake_baseline(tmp_path, f)
     with pytest.raises(LookupError) as e:              # the built reader raises LookupError (d1c39b0)
         rd._baseline_tag(v, str(tmp_path))
-    assert (f"no regression baseline for model version {v}: generate toybwr/tests/data/"
-            f"bwr_toy_regression_baseline_{v}.npz and .json with tests/make_bwr_regression_baseline.py "
-            f"(SPEC-TECH-001 7.6)") in str(e.value)
+    assert (f"no regression baseline for model version {v}: toybwr/tests/data/ has no "
+            f"bwr_toy_regression_baseline_{v}.npz and .json; the full repository, with the GA code, makes "
+            f"them with its baseline generator") in str(e.value)
 
 
 def test_baseline_tag_one_file_of_the_pair_is_not_enough(tmp_path):
