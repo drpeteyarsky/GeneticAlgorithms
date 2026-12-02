@@ -3,7 +3,7 @@ id: BETA-WALK-M5
 type: review
 author_role: beta-tester
 milestone: M5
-version: 1
+version: 2
 status: draft
 owner: team
 inputs: ["D-0026 (T-M5-1)", "docs/bwr-toy/user-guide/bwr-toy-user-guide.md (DOCS-USER-GUIDE v2)", "docs/bwr-toy/manual/bwr-toy-manual.md (staged copy)", "docs/bwr-toy/readme-rows.md (DOCS-README-ROWS v1)", "docs/glossary.md (DOCS-GLOSSARY v2)", "01-spec/behaviour.md (SPEC-BEH-001 v5 draft: UC-001 to UC-006)", "clean export of c477d3b (sandbox)"]
@@ -166,3 +166,25 @@ The manual's section 12.2 quotes larger batch-effect numbers on the 764-assembly
 | `E_states` | 3.6 × 10⁻³ GWd/t | 2.1 × 10⁻³ GWd/t |
 
 The manual also names outputs that B-1.9 does not: `rpf_max` on the 560-assembly core (1.1 × 10⁻⁴) and `E_target` on the 764-assembly core. B-1.9 says the wording follows the rerun on the final version, so this may be expected. Whether B-1.9 needs a factual update is for the Team Lead and the customer.
+
+## Addendum (D-0027, T-M5-6): confirmations on `c477d3b`
+
+I re-walked only the sections that changed in D-0027. I used user guide v3, `readme-rows.md` v2, the manual as revised in D-0027, `docs/glossary.md` v2 and SPEC-BEH-001 v5.1. I ran the product on a fresh copy of the clean export of `c477d3b`. I skipped the decision #17 passages, as asked.
+
+| Finding | Use case | Result | Notes |
+|---|---|---|---|
+| F-0332 | UC-004 (Appendix D step 3; section 9) | closed | The new "Messages of the model-only run" matched every message of my tampered-file rerun word for word. Its steps led me back to a clean run. |
+| F-0333 B-1 to B-8 | UC-001 to UC-006 | all closed | Each item is confirmed in the finding, with what I ran. |
+| F-0334 | – (spec against manual) | closed | B-1.9 and B-8.0 agree with the manual's 12.2 and Table 12-2, value by value. |
+| F-0339 (new) | UC-004, UC-006 | open | `docs/glossary.md` still has the old "Calculation notebook" entry (`build/calcs/`, CALC-005). It lacks "B0", "Bit-identical" and "BLAS thread". |
+
+**Test runs on this copy.**
+- `python -m pytest toybwr/tests` gave `397 passed, 8 skipped` (405 collected).
+- `python -m pytest tests --collect-only` collected 199.
+- With `cycle.target_EFPD` changed to 621.0, the model-only run gave `16 failed, 381 passed, 8 skipped`.
+
+**Friction (no finding raised; I had one ID).**
+- **Six skips are not explained.** "Messages of the model-only run" explains two skips ("SPEC-TECH-001 7.3"). The model-only run has eight skips. With `-rs`, the other six give internal reasons, such as "checked only while the running version is 2.0.0-dev.1", "the 3.1 table holds for 1.x" and "SPEC-COMP-M4.4-STAMP 3.1". The guide's "passed and skipped only" rule still tells you that the run is healthy. Only a user who asks for skip reasons meets these.
+- **`report.md` mixes its terms.** It calls the solve "coarse-mesh nodal diffusion" in its summary and "Nodal Solution" in its 2.4 heading. Its 2.4 body says "coarse-mesh finite-difference diffusion". The new README row uses the body's term, so a reader who follows the link lands on a heading that says "nodal". `report.md` is outside the docs I was given to check.
+- **A draft note is out of date.** The guide's draft-notes box still says "In v2, section 15.2 quotes no number", but 15.2 now quotes the 764 exposure values. The box is to be removed before release.
+- **The tests report "passed" plus "skipped".** Section 9's "199 tests" and "405" are counts of tests collected. pytest's last line shows them split, as `198 passed, 1 skipped` and `397 passed, 8 skipped`. That is clear enough once you add them, so I raise nothing.
