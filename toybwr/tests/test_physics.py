@@ -963,8 +963,11 @@ V13B_KNOWN_BOUND = 1.008e-4
 #: plus half a unit of the last recorded digit, as ``V13_KNOWN_MISS`` does for 1.008e-4. Every other
 #: solve keeps its bound. If decision #17 picks option 2, warm-started solves of this map are recorded
 #: and not judged; option 3 re-plans.
-V13B_KNOWN_WARM = 1.0296e-4
-V13B_KNOWN_WARM_BOUND = 1.02965e-4
+#: D-0022 item 3: under option 1 the bound is the value measured on the version under test. From
+#: ``2.0.0-dev.1`` (hot worth 0.22, which changes this map) it is CALC-006 v4.2's 2.2234e-4 (the largest
+#: of the map's 6 warm-started GA-path solves); MAJOR 1 keeps 1.0296e-4. PROVISIONAL, as above.
+V13B_KNOWN_WARM = 1.0296e-4 if _hot_worth_is_v0() else 2.2234e-4
+V13B_KNOWN_WARM_BOUND = 1.02965e-4 if _hot_worth_is_v0() else 2.22345e-4
 
 
 def _exact(Ainv, kin):
@@ -990,8 +993,9 @@ def test_v13b_seam_fast_subset(models, core, name, size):
     - Oracle: the exact solution from ``numpy.linalg.eigh``. Every solve: |dk| <= 1e-6 and max |dphi|
       <= 1e-4, except the state-0 hot rodded solves of the 764 core's set index 330 under ``cheb-v0``:
       flat started they may reach 1.008e-4 (decision #14); warm started, as the GA path makes them,
-      they may reach the measured 1.0296e-4 (PROVISIONAL, F-0287 option 1, decision #17 pending;
-      CALC-006 v4.1). A new method gets no exception.
+      they may reach the value measured on the version under test: 1.0296e-4 on 1.x (CALC-006 v4.1),
+      2.2234e-4 from ``2.0.0-dev.1`` (CALC-006 v4.2) (PROVISIONAL, F-0287 option 1, decision #17
+      pending). A new method gets no exception.
     - ``n_solve_unconverged`` of each evaluation is 0; the DRs equal the stored ``v0_dr`` (hot rodded
       only at v0 and 1.x).
     """
