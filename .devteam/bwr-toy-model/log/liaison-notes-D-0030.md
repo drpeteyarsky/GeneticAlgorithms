@@ -9,3 +9,4 @@
 - TE D-0029: F-0335 v2 review passes; F-0344 closed. New F-0351 (polish, TL): test_cli.py:113 'B0', test_physics.py:901/1125 SPEC ids (only show if broken). Cite 7.2 should be 7.6 (no finding). Cycle 3 done; returns to TL.
 - ~09:00Z TL D-0030: F-0343 closed; F-0351 -> patch v3 (user terms, _2.0.0 for B0; 7.2->7.6 comments); SPEC-TECH 5.5 guarded-copy stays. Engineer (F-0354) patch v3, TE (F-0355) review. Then team idle until Pete.
 - Engineer D-0030: patch v3 (11 files; F-0351 messages in user terms; 7.6 cites); test_cli.py:113 names both _<tag> and _v0 instead of literal _2.0.0 (reading for TL). Runs pass. TE review launched.
+- TE D-0030: patch v3 passes; agrees with test_cli B0 reading. New F-0355 (polish): test_physics.py:984/991/1201, test_batch_dependence.py:74 spec ids in failure-only messages. Preview: cost/n_fresh/n_lim print 0. Returns to TL.

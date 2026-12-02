@@ -1,4 +1,4 @@
-"""Review tests for F-0335: the model-side lock's failure explanation (Test Engineer, D-0028 item 2; v2, D-0029).
+"""Review tests for F-0335: the model-side lock's failure explanation (Test Engineer, D-0028 item 2; v2, D-0029; v3, D-0030).
 
 What it checks
     ``explain_difference`` in ``toybwr/tests/test_regression.py`` and the one source
@@ -171,8 +171,9 @@ def test_whole_suite_lock_reads_the_one_source():
     assert "lock_limits.py" in open(path, encoding="utf-8").read()
 
 
-#: Internal terms a model-only message must not use (F-0335 ruling; F-0344).
-_INTERNAL = ("SPEC-", "STAMP", "B0", "-dev.", "check 1", "GA glue", "test_bwr_toy_regression.py")
+#: Internal terms a model-only message must not use (F-0335 ruling; F-0344; v3: F-0351).
+_INTERNAL = ("SPEC-", "STAMP", "B0", "-dev.", "check 1", "GA glue", "test_bwr_toy_regression.py",
+             "CALC-", "MAJOR", "M4.")
 
 
 def _message_strings(path, only_function=None):
@@ -211,12 +212,28 @@ def _message_strings(path, only_function=None):
     ("toybwr/tests/test_isolation.py", "test_ga_package_is_importable_from_parent"),
     ("tests/test_bwr_toy_regression.py", "_baseline_tag"),
     ("tests/test_bwr_toy_regression.py", "_metadata_mismatch"),
+    # v3 (D-0030): the three messages of F-0351
+    ("toybwr/tests/test_cli.py", "test_cli_baseline_follows_running_version"),
+    ("tests/test_bwr_toy_adapter.py", "test_cli_baseline_follows_running_version"),
+    ("toybwr/tests/test_physics.py", "_v13_picks"),
+    ("toybwr/tests/test_physics.py", "test_v13b_seam_fast_subset"),
 ])
 def test_f0344_no_internal_terms_in_messages(rel, func):
-    """F-0344 regression: the lock, baseline-selection, blocker and precondition messages use user terms."""
+    """F-0344 and F-0351 regression: the lock, baseline, blocker, precondition and three later messages use user terms."""
     bad = [(line, text) for line, text in _message_strings(os.path.join(EXPORT, rel), func)
            if any(term in text for term in _INTERNAL)]
     assert not bad, f"{rel}: internal terms in messages: {bad}"
+
+
+def test_f0351_cli_message_names_both_baselines():
+    """F-0351: the CLI-baseline message names this version's baseline and _v0 (the old "B0"), on both sides."""
+    # The literal pieces of f"_{tag}, the baseline of this model version, ... original model"
+    want = ("_, the baseline of this model version, holds the same command-line text as _v0, "
+            "the baseline of the original model")
+    for rel in ("toybwr/tests/test_cli.py", "tests/test_bwr_toy_adapter.py"):
+        texts = "".join(t for _, t in _message_strings(os.path.join(EXPORT, rel),
+                                                          "test_cli_baseline_follows_running_version"))
+        assert texts == want, (rel, texts)
 
 
 def test_f0344_precondition_does_not_skip():
@@ -227,3 +244,21 @@ def test_f0344_precondition_does_not_skip():
     func = next(n for n in ast.parse(src).body
                 if isinstance(n, ast.FunctionDef) and n.name == "test_ga_package_is_importable_from_parent")
     assert not any(isinstance(n, ast.Attribute) and n.attr == "skip" for n in ast.walk(func)), calls
+
+
+@pytest.mark.xfail(strict=True, reason="F-0355 open: V-13 and B-8.2 ids remain in three failure messages")
+@pytest.mark.parametrize("rel,func", [
+    ("toybwr/tests/test_physics.py", "test_v13a_fast_subset_of_adversarial_set"),
+    ("toybwr/tests/test_physics.py", "test_v13b_seam_fast_subset"),
+    ("toybwr/tests/test_batch_dependence.py", "test_in_batch_within_b82_ceiling"),
+])
+def test_f0355_verification_failure_messages(rel, func):
+    """F-0355 (open): verification failure messages a model-only user can meet still name spec ids.
+
+    Strict xfail: when F-0355 is fixed this test passes, pytest reports XPASS as a failure, and the
+    marker must be removed so that the test then guards the fix.
+    """
+    import re
+    bad = [(line, text) for line, text in _message_strings(os.path.join(EXPORT, rel), func)
+           if re.search(r"\bV-\d+|\bB-\d|CALC-|\(6\.6", text)]
+    assert not bad, f"{rel}: internal ids in messages: {bad}"

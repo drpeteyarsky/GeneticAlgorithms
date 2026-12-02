@@ -3,23 +3,87 @@ id: TEST-RESULTS-F-0335
 type: test-results
 author_role: test-engineer
 milestone: M5
-version: 2
+version: 3
 status: in-review
 owner: team
-inputs: [D-0029, D-0028 (item 2), F-0335 (Team Lead's ruling, option 1), F-0343 (Team Lead's D-0029 ruling, as the Liaison and NOTE-F-0335 v2 give it), F-0344, SPEC-TECH-001 v7.14 (7.4, 9.8), NOTE-F-0335 v2, build/prototypes/F-0335/ (F-0335.patch v2, nine repository files, edge_messages.py, perturb_baseline.py, logs)]
+inputs: [D-0030, F-0351, NOTE-F-0335 v3, "build/prototypes/F-0335/ (F-0335.patch v3, eleven files)", D-0029, D-0028 (item 2), F-0335 (Team Lead's ruling, option 1), F-0343 (Team Lead's D-0029 ruling, as the Liaison and NOTE-F-0335 v2 give it), F-0344, SPEC-TECH-001 v7.14 (7.4, 9.8), NOTE-F-0335 v2, build/prototypes/F-0335/ (F-0335.patch v2, nine repository files, edge_messages.py, perturb_baseline.py, logs)]
 visible_to: [team-lead, engineer, test-engineer, qa-reviewer, writer, liaison]
 ---
 
-# Results F-0335 review: the Engineer's prepared change to the model-side lock (v2)
+# Results F-0335 review: the Engineer's prepared change to the model-side lock (v3)
 
 **Change note.**
+- **v3 (D-0030).** I reviewed `F-0335.patch` v3 for F-0351. It changes three messages in `test_cli.py`, `tests/test_bwr_toy_adapter.py` and `test_physics.py`, and corrects the 7.2 citations to 7.6.
+  - I reran every check on fresh exports and agree with the Engineer's reading of "B0" in `test_cli.py:113`.
+  - I raised F-0355 (polish).
+  - F-0351 is confirmed later, on the commit, together with the "0 in messages" check. A preview of that check is below.
+  - The v2 section is kept unchanged below the v3 one.
 - **v2 (D-0029).** I reviewed `F-0335.patch` v2, which adds the F-0343 limits and the F-0344 fixes.
   - I reran every check on fresh exports and added checks against SPEC-TECH-001 v7.14 7.4.
   - I confirmed and closed F-0344, and raised F-0351 (polish).
   - The v1 results (D-0028) are kept in brief at the end. Their logs are the files in `tests/logs-F-0335-review/` without the `te-v2-` prefix.
 - **v1 (D-0028).** First review.
 
-## Verdict
+## Results (v3)
+
+### Verdict (v3)
+
+**Patch v3 passes the same checks as v2.**
+- **No pass rule changed.** The v2-to-v3 delta changes only three message strings, the matching GA-side string and four comments. No condition, bound or assert expression changed.
+- **The limits are unchanged.** `lock_limits.py` is byte-identical to v2 (same SHA-256).
+- **The three F-0351 messages now use user terms** on both sides where there are two.
+
+**I agree with the Engineer's reading of `test_cli.py:113`.**
+- In that test the comparison is against `_cli_text("v0")`, so "B0" there means the `_v0` baseline. SPEC-TECH-001 7.6 lists `_v0` as "B0, from main".
+- Writing `_2.0.0` in place of "B0" would have named the wrong file. The message is about the running version's baseline, `_<tag>`, holding the same text as `_v0`.
+- The new text names both: "_<tag>, the baseline of this model version, holds the same command-line text as _v0, the baseline of the original model". That is correct, and it fits 7.6's rule that B0's text is pinned by name only in tests that check B0 itself.
+- `tests/test_bwr_toy_adapter.py` has the same text, so the two tests of that name still match.
+
+I found four more messages with internal ids. A passing 2.0.0 run cannot show them, but a failing verification check can. My D-0029 scan pattern was too narrow to catch them (see F-0355). I raised them as **F-0355** (polish). They do not block the commit.
+
+### What I ran on (v3)
+
+As for v2: fresh `c477d3b` exports (`git archive`), Python 3.13.18, numpy 2.5.3, no `BWR_*` variable set.
+- `F-0335.patch` v3 passes `git apply --check` and applies. `diff -r` against the unchanged export shows exactly eleven files.
+- Each file is byte-identical to the Engineer's copy in `build/prototypes/F-0335/`. Hashes: `te-v3-patched-files.sha`.
+- The Engineer's export folder also holds `__pycache__` folders. They are not in the patch and must not be committed.
+- `/home/user/ga-team` stayed clean at `c477d3b`.
+
+### Results table (v3)
+
+Logs are in `tests/logs-F-0335-review/`, prefix `te-v3-`.
+
+| Test | Traces to | Pass/Fail | Evidence | Finding |
+|---|---|---|---|---|
+| R3-1 Patch matches the export and applies | D-0030 | Pass | See "What I ran on (v3)". | none |
+| R3-2 v2-to-v3 delta is messages and comments only | F-0335 ruling (no pass rule changes); F-0351 | Pass | `diff -ru` of the v2 and v3 trees: `test_cli.py:113` and its adapter twin (message only), `test_physics.py:901` (`LookupError` text; ids moved into a comment) and `:1125` (skip text), and four "7.2" to "7.6" citations in comments and docstrings. `lock_limits.py`, `test_regression.py` code, `conftest.py`, `test_isolation.py` and the other files are unchanged apart from those comments. | none |
+| R3-3 Model-only run | SPEC-TECH-001 10.1, 9.8 | Pass | 397 passed, 8 skipped; exit 0; the same 8 user-term skip lines as v2. `te-v3-model-only.log` | none |
+| R3-4 Full export, `toybwr/tests` | SPEC-TECH-001 10.1 | Pass | 397 passed, 8 skipped; exit 0. `te-v3-full-toybwr-tests.log` | none |
+| R3-5 Full export, `tests` | SPEC-TECH-001 10.1 | Pass | 198 passed, 1 skipped; exit 0. The skip moved from line 691 to line 694 of the adapter test because of the new lines. `te-v3-full-tests.log` | none |
+| R3-6 Forced difference with `_v0`'s CLI text, the Engineer's scope | F-0335; F-0351 | Pass | `perturb_baseline.py --cli-from-v0` on scratch copies. Model side, `test_regression.py` and `test_cli.py`: **13 failed**, 24 passed, 2 skipped, as the Engineer reports. Whole-suite lock, `tests/test_bwr_toy_regression.py`: **8 failed**, 11 passed, as reported (5 cases and 3 CLI texts). Both CLI-baseline tests print the new message exactly. `te-v3-forced-model-side-scope.log`, `te-v3-forced-whole-suite.log`, `te-v3-forced-ga-lock-and-adapter.log` | none |
+| R3-7 Forced difference, whole `toybwr/tests` | F-0335 | Pass | 14 failed, 383 passed, 8 skipped. The extra failure beyond R3-6 is `test_final_baseline_metadata.py::test_final_baseline_only_allowed_fields_differ`. That is expected, because the scratch `_2.0.0` no longer equals the step baseline. Every failure comes from the perturbation; no other test fails. `te-v3-forced-model-side.log` | none |
+| R3-8 Edge messages (`edge_messages.py` v3) | F-0344; F-0351 | Pass | Exit 0, "internal terms found: none", model-only and full. The output is identical, line for line, to the Engineer's logs. It includes the two `test_physics.py` messages. `te-v3-edge-model-only.log`, `te-v3-edge-full.log` | none |
+| R3-9 Review tests (`tests/F-0335/test_f0335_explain_difference.py` v3) | F-0335; F-0343; F-0344; F-0351; F-0355 | Pass | 30 passed, 3 xfailed. New in v3: F-0351 message scans of `test_cli.py`, the adapter twin, `_v13_picks` and `test_v13b_seam_fast_subset`; an exact check that both CLI-baseline messages name `_<tag>` and `_v0`; and a strict-xfail test for F-0355. `te-v3-edge-cases.log` | none |
+| R3-10 F-0351 checks fail on the v2 texts (control) | F-0351 | Pass (the control fails as intended) | The same review tests run on the v2 tree: exactly the 5 F-0351 checks fail. `te-v3-f0351-negative-control.log` | none |
+| R3-11 Wider scan of model-side messages | F-0335 ruling (user terms) | Pass for every message a passing 2.0.0 run can show | I widened the pattern to "V-<n>", "B-<n>", "CALC-", "F-<nnnn>", "AC-", "M<n>.<n>", "D-<nnnn>" and "decision #". Apart from the milestone-gated skips the build note lists, it finds three V-13 failure messages in `test_physics.py` and one batch-dependence message. | F-0355 |
+| R3-12 Preview of "0 in messages" for `cost`, `n_fresh`, `n_lim` (informational; the formal check is on the commit) | Writer's inferred text; SPEC-TECH-001 7.4 | Information | On the v3 export, a difference on each key prints `lock tolerance 0: exceeded; reproducibility limit 0: exceeded`. Equal values in another data type print `lock tolerance 0: within; reproducibility limit 0: within (the values are equal; …)`. So the bound prints as `0`, not `0.0`. `te-v3-zero-preview.log` | none |
+
+### Notes (v3)
+
+- When the values are equal (difference 0), the message still says "at loading 0", because `largest_difference` returns the index of the first element. The text is accurate but reads oddly. This has been so since v1. The Writer may want to know it; I raised no finding.
+- F-0351 stays `fixed-pending-confirmation`. As the dispatch says, I confirm it on the commit after the tag.
+
+### On the commit (still to do)
+
+1. Rerun R3-3 to R3-5 on the commit.
+2. Rerun R3-9, pointed at an export of the commit.
+3. Confirm F-0351.
+4. Do the formal "0 in messages" check for `cost`, `n_fresh` and `n_lim` against the Writer's text.
+5. Record the commit and the counts here as version 4.
+
+## Results (v2)
+
+### Verdict (v2)
 
 **The v2 change passes all three checks the dispatch asks for.**
 
@@ -44,7 +108,7 @@ Terms:
 - *Reproducibility limit:* the B-8.2 ceiling per output, plus the five limits v7.14 7.4 sets from its classes. It is the largest difference allowed between two evaluations of the same input.
 - *Model-only run:* `python -m pytest toybwr/tests` in a copy that has `toybwr/` and `requirements.txt` but no GA code.
 
-## What I ran on
+### What I ran on (v2)
 
 | Item | Value |
 |---|---|
@@ -55,7 +119,7 @@ Terms:
 | Environment | Python 3.13.18, numpy 2.5.3, pytest 9.1.1. No `BWR_*` variable set. |
 | Worktree | `/home/user/ga-team` stayed clean (`git status --short` printed nothing) and at `c477d3b`. I made no commit and ran no git command that changes state. |
 
-## Results (v2)
+### Results table (v2)
 
 Logs are in `tests/logs-F-0335-review/`.
 
@@ -77,7 +141,7 @@ Logs are in `tests/logs-F-0335-review/`.
 | R2-14 F-0344 regression tests fail on the old texts (control) | F-0344 | Pass (the control fails as intended) | I put the `c477d3b` copies of `conftest.py`, `test_isolation.py`, `test_regression.py` and `tests/test_bwr_toy_regression.py` into a copy of the patched export. All 6 `test_f0344_*` tests fail there. `te-v2-f0344-negative-control.log` | none |
 | R2-15 Internal terms in other model-side messages | F-0335 ruling (user terms); F-0344 | Pass for every message a 2.0.0 run can show | I scanned every skip, fail, raise and assert message in `toybwr/tests/`. The ones left are the milestone-gated skips the build note lists, plus three it does not: `test_cli.py:113` (assert, "B0"), `test_physics.py:901` (`LookupError`, CALC-006 and SPEC ids) and `test_physics.py:1125` (skip, SPEC ids). None can appear in a 2.0.0 run unless something else is already broken. | F-0351 |
 
-## Notes for the Writer and the Engineer
+### Notes (v2)
 
 - The message texts in NOTE-F-0335 v2 are exact. R2-10 and R2-12 reproduced them word for word.
 - After F-0343, "none set for this output" appears only for a key with no entry, which would be a new key. A user of 2.0.0 does not see it.
@@ -85,9 +149,6 @@ Logs are in `tests/logs-F-0335-review/`.
 - The build note and the code comments cite "7.2" for the rule that the two baseline-selection copies stay the same. 7.2 is "Outputs captured". The rule that both readers choose the baseline the same way is in 7.6 ("Which baseline a reader uses"). This is a citation slip only, and I raised no finding for it.
 - The build note's "Spec version" section says the workspace spec was v7.13 when the Engineer ran. It is v7.14 now. The values he took from the ruling match v7.14 7.4 (R2-3), so no change is needed.
 
-## After the commit
-
-When the change is committed after the 2.0.0 tag, I will rerun R2-7 to R2-9 on that commit, and R2-13 pointed at an export of it. I will add the commit and the counts here as version 3.
 
 ## v1 results (D-0028), in brief
 
@@ -100,5 +161,6 @@ I raised F-0344 then. Logs: `te-model-only.log`, `te-full-toybwr-tests.log`, `te
 
 ## Findings
 
+- F-0355 (polish, usability; v3): three V-13 failure messages and one batch-dependence message still name spec ids. It is for the Team Lead and does not block the commit.
+- F-0351 (polish; v2): fixed in patch v3. I confirm it on the commit.
 - F-0344 (minor, usability): confirmed fixed, **closed**.
-- F-0351 (polish, usability): three model-side messages that a 2.0.0 run cannot show still use internal terms. It is for the Team Lead and does not block the commit.

@@ -1,0 +1,44 @@
+..F.......FFFF..FFF                                                      [100%]
+=================================== FAILURES ===================================
+__________________ test_case_within_lock_tolerance[c240_base] __________________
+case c240_base (core c240), key pbpr, loading 5: largest difference 3.000e-06 exceeds the lock tolerance 1e-06; numpy 2.5.3 for the baseline, numpy 2.5.3 for this run
+__________________ test_case_within_lock_tolerance[c560_base] __________________
+case c560_base (core c560), key L_efpd, loading 2: largest difference 5.000e-01 exceeds the lock tolerance 0.001; numpy 2.5.3 for the baseline, numpy 2.5.3 for this run
+_______________ test_case_within_lock_tolerance[c560_solve_core] _______________
+case c560_solve_core (core c560), key flux_map, loading 2: largest difference 3.000e-04 exceeds the lock tolerance 1e-08; numpy 2.5.3 for the baseline, numpy 2.5.3 for this run
+__________________ test_case_within_lock_tolerance[c764_base] __________________
+case c764_base (core c764), key n_solve_unconverged, loading 4: largest difference 1.000e+00 exceeds the lock tolerance 0; numpy 2.5.3 for the baseline, numpy 2.5.3 for this run
+_______________ test_case_within_lock_tolerance[c764_solve_core] _______________
+case c764_solve_core (core c764), key keff, loading 1: largest difference 5.000e-09 exceeds the lock tolerance 1e-09; numpy 2.5.3 for the baseline, numpy 2.5.3 for this run
+_____________________________ test_cli_text[c240] ______________________________
+CLI text for c240 (python -m ssga.bwr_toy --random 5 --seed 0 --data bwr_toy_data.json) differs; numpy 2.5.3 for the baseline, numpy 2.5.3 for this run:
+line 1: baseline '      0   523.6      96.4       22    26.20   1.602   3.135  0.0149  0.602', this run '      0   530.1      89.9       22    26.20   1.619   3.168  0.0125  0.619'
+line 2: baseline '      1   384.0     236.0       19    23.10   1.144   2.238  0.0234  0.144', this run '      1   384.4     235.6       19    23.10   1.143   2.236  0.0234  0.143'
+line 3: baseline '      2   462.9     157.1       20    24.00   1.187   2.323  0.0140  0.187', this run '      2   462.2     157.8       20    24.00   1.178   2.304  0.0137  0.178'
+line 4: baseline '      3   473.1     146.9       24    28.80   1.136   2.222  0.0360  0.136', this run '      3   476.7     143.3       24    28.80   1.193   2.333  0.0360  0.193'
+line 5: baseline '      4   529.7      90.3       23    27.50   1.223   2.392  0.0146  0.223', this run '      4   539.1      80.9       23    27.50   1.339   2.620  0.0149  0.339'
+_____________________________ test_cli_text[c560] ______________________________
+CLI text for c560 (python -m ssga.bwr_toy --random 5 --seed 0 --data bwr_toy_data_560.json) differs; numpy 2.5.3 for the baseline, numpy 2.5.3 for this run:
+line 1: baseline '      0   750.8       0.0       59    70.70   2.810   5.499  0.0131  1.810', this run '      0   791.5       0.0       59    70.70   2.639   5.164  0.0139  1.639'
+line 2: baseline '      1   638.9       0.0       54    65.40   2.144   4.194  0.0318  1.144', this run '      1   643.4       0.0       54    65.40   2.291   4.483  0.0318  1.291'
+line 3: baseline '      2   644.9       0.0       52    62.60   1.998   3.910  0.0434  0.998', this run '      2   647.0       0.0       52    62.60   2.107   4.122  0.0434  1.107'
+line 4: baseline '      3   662.1       0.0       60    72.00   2.578   5.044  0.0195  1.578', this run '      3   687.0       0.0       60    72.00   3.066   5.999  0.0189  2.066'
+line 5: baseline '      4   644.0       0.0       53    63.30   1.858   3.635  0.0154  0.858', this run '      4   653.4       0.0       53    63.30   2.099   4.107  0.0154  1.099'
+_____________________________ test_cli_text[c764] ______________________________
+CLI text for c764 (python -m ssga.bwr_toy --random 5 --seed 0 --data bwr_toy_data_764.json) differs; numpy 2.5.3 for the baseline, numpy 2.5.3 for this run:
+line 1: baseline '      0   728.7       0.0       74    89.20   3.652   7.144  0.0242  2.652', this run '      0   780.3       0.0       74    89.20   3.458   6.766  0.0243  2.458'
+line 2: baseline '      1   636.2       0.0       68    81.20   2.423   4.741  0.0135  1.423', this run '      1   636.5       0.0       68    81.20   2.515   4.921  0.0133  1.515'
+line 3: baseline '      2   776.6       0.0       73    86.70   2.462   4.817 -0.0044  2.906', this run '      2   822.2       0.0       73    86.70   2.279   4.458 -0.0044  2.723'
+line 4: baseline '      3   662.7       0.0       71    85.10   3.286   6.429  0.0058  2.707', this run '      3   689.7       0.0       71    85.10   3.939   7.707  0.0071  3.229'
+line 5: baseline '      4   834.5       0.0       74    89.40   3.894   7.618  0.0147  2.894', this run '      4   880.4       0.0       74    89.40   4.130   8.081  0.0149  3.130'
+=========================== short test summary info ============================
+FAILED tests/test_bwr_toy_regression.py::test_case_within_lock_tolerance[c240_base]
+FAILED tests/test_bwr_toy_regression.py::test_case_within_lock_tolerance[c560_base]
+FAILED tests/test_bwr_toy_regression.py::test_case_within_lock_tolerance[c560_solve_core]
+FAILED tests/test_bwr_toy_regression.py::test_case_within_lock_tolerance[c764_base]
+FAILED tests/test_bwr_toy_regression.py::test_case_within_lock_tolerance[c764_solve_core]
+FAILED tests/test_bwr_toy_regression.py::test_cli_text[c240] - Failed: CLI te...
+FAILED tests/test_bwr_toy_regression.py::test_cli_text[c560] - Failed: CLI te...
+FAILED tests/test_bwr_toy_regression.py::test_cli_text[c764] - Failed: CLI te...
+8 failed, 11 passed in 2.78s
+exit 1

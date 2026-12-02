@@ -1,0 +1,6 @@
+cost | largest difference 5.000e-01 at loading 1; lock tolerance 0: exceeded; reproducibility limit 0: exceeded
+cost | largest difference 0.000e+00 at loading 0; lock tolerance 0: within; reproducibility limit 0: within (the values are equal; data type float64, baseline int64)
+n_fresh | largest difference 5.000e-01 at loading 1; lock tolerance 0: exceeded; reproducibility limit 0: exceeded
+n_fresh | largest difference 0.000e+00 at loading 0; lock tolerance 0: within; reproducibility limit 0: within (the values are equal; data type float64, baseline int64)
+n_lim | largest difference 5.000e-01 at loading 1; lock tolerance 0: exceeded; reproducibility limit 0: exceeded
+n_lim | largest difference 0.000e+00 at loading 0; lock tolerance 0: within; reproducibility limit 0: within (the values are equal; data type float64, baseline int64)
