@@ -55,5 +55,12 @@ def _identifier(sha, released):
     Args:
         sha: the data hash (64 hex).
         released: True when the hash is one of ``RELEASED_DATA_SHA256``'s values.
+
+    Returns:
+        The identifier as a ``str``, for example ``bwr-toy-1.0.0+data.45cbb63666ac``. It has no
+        ``.modified`` suffix; that is added per result (5.4).
+
+    Raises:
+        Nothing for a ``str`` ``sha``; it assumes ``sha`` is the 64-hex data hash of 5.3.
     """
     return f"bwr-toy-{MODEL_VERSION}+data.{sha[:12]}" + ("" if released else ".local")

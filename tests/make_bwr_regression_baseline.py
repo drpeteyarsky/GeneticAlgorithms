@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Generate the regression baseline of the toy BWR model (SPEC-TECH-001 v3 7.1 to 7.3; v5 7.3, 7.6).
+"""Generate the regression baseline of the toy BWR model (SPEC-TECH-001 7.1 to 7.3 and 7.6; v7.5).
 
 What it does
     Evaluates every regression case of SPEC-TECH-001 7.1 through the public names that exist on main
@@ -29,7 +29,7 @@ Usage
     default is the parent of this script's folder, which is the repository root once the script is
     at ``tests/make_bwr_regression_baseline.py``. ``--out`` defaults to ``<repo>/toybwr/tests/data``.
 
-Baselines per model version (SPEC-TECH-001 v5 7.3 and 7.6; fixed for F-0155)
+Baselines per model version (SPEC-TECH-001 7.3 and 7.6, v7.5; fixed for F-0155)
     * **File tag.** ``v0`` when the module has no ``MODEL_VERSION`` (B0, from main). Otherwise the
       tag is ``MODEL_VERSION`` itself, for example ``2.0.0-dev.1`` or ``2.0.0``, so that each step's
       baseline has its own file and a second step cannot overwrite the first.
@@ -426,7 +426,7 @@ def build_metadata(bt, repo, cases, seeds, cli, commit, commit_source, reverse):
 def default_tag(bt):
     """Return the default file tag: ``v0`` on main (no ``MODEL_VERSION``), else ``MODEL_VERSION``.
 
-    SPEC-TECH-001 v5 7.6 names baselines by the full version (``_v0``, ``_1.1.0``,
+    SPEC-TECH-001 7.6 (v7.5) names baselines by the full version (``_v0``, ``_1.1.0``,
     ``_2.0.0-dev.N``, ``_2.0.0``). Whether a 1.x tag may be written at all is decided by
     ``check_tag``, not here.
 
@@ -454,7 +454,7 @@ def is_plain_1x(version):
 def check_tag(bt, tag_given, decision):
     """Check that the run may write a baseline, and return the tag to use.
 
-    Rules (SPEC-TECH-001 v5 7.3 and 7.6; F-0155):
+    Rules (SPEC-TECH-001 7.3 and 7.6, v7.5; F-0155):
       * a plain 1.x ``MODEL_VERSION`` needs an explicit ``--tag``: 1.0.0 reads ``_v0``, and a 1.x
         baseline is made only under 7.3 (b), with the Team Lead's approval;
       * every tag other than ``v0`` needs ``--decision``, which the metadata records.

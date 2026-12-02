@@ -789,6 +789,8 @@ class ToyBWR:
     def _evaluate_loading(self, t, E0, fresh, cost, n_fresh):
         """The unchecked core of ``evaluate_loading`` (SPEC-COMP-M4.3-CHECKS 4).
 
+        P is the number of loadings in the batch, 1 or more; n_pos is the number of core positions.
+
         Args:
             t: int (P, n_pos) fuel-type indexes.  E0: float (P, n_pos) BOC exposures, GWd/t.
             fresh: None or bool (P, n_pos).  cost, n_fresh: None or (P,) arrays.
@@ -812,6 +814,20 @@ class ToyBWR:
 
     def _cycle(self, t, E0, fresh, cost, n_fresh):
         """The cycle model of ``_evaluate_loading`` (the v0 body of ``evaluate_loading``, unchanged).
+
+        P is the number of loadings in the batch, 1 or more; n_pos is the number of core positions.
+
+        Args:
+            t: int (P, n_pos) fuel-type indexes.  E0: float (P, n_pos) BOC exposures, GWd/t.
+            fresh: None or bool (P, n_pos).  cost, n_fresh: None or (P,) arrays; when either is None,
+                it is computed from ``fresh`` (no fresh fuel when ``fresh`` is None too).
+
+        Returns:
+            The result dict of ``evaluate_loading`` without the diagnostic keys and ``model_version``,
+            which ``_evaluate_loading`` adds through ``_finish_diagnostics``.
+
+        Raises:
+            Nothing of its own; numpy errors on arrays of the wrong shape or dtype.
 
         No input checks; called on the hot path (SPEC-TECH-001 4.5).
         """

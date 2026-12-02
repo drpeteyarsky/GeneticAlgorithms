@@ -492,8 +492,9 @@ def test_baseline_tag_one_file_of_the_pair_is_not_enough(tmp_path):
 
 def test_running_version_selects_a_baseline_with_matching_metadata():
     """7.6, SPEC-COMP-M4.4-STAMP 7.1: the running version selects a baseline in ``toybwr/tests/data/``;
-    for ``v0`` its metadata names commit 2de313f9; for any other tag its ``model_version`` has the
-    running MODEL_VERSION as its version part. At 1.0.0 the tag is ``v0``."""
+    for ``v0`` its metadata names commit 2de313f9; for any other tag its ``identifier`` (the key the
+    generator writes, ``tests/make_bwr_regression_baseline.py``) has the running MODEL_VERSION as its
+    version part. At 1.0.0 the tag is ``v0``."""
     rd = _reader()
     _need_stamp()
     data = os.path.join(os.path.dirname(os.path.abspath(__file__)), "data")
@@ -502,6 +503,6 @@ def test_running_version_selects_a_baseline_with_matching_metadata():
     if tag == "v0":
         assert meta["commit"] == B0_COMMIT
     else:
-        assert meta["model_version"].startswith(f"bwr-toy-{toybwr.MODEL_VERSION}+data.")
+        assert meta["identifier"].startswith(f"bwr-toy-{toybwr.MODEL_VERSION}+data.")
     if toybwr.MODEL_VERSION == "1.0.0":
         assert tag == "v0"

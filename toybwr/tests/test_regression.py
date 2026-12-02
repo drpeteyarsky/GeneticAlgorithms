@@ -67,7 +67,19 @@ def _baseline_tag(model_version, data_dir):
 
 def _metadata_mismatch(tag, meta, model_version):
     """Return a message when the chosen baseline's metadata does not belong to ``model_version``
-    (7.6): ``v0`` must name commit 2de313f9; any other tag a version identifier of that version."""
+    (7.6): ``v0`` must name commit 2de313f9; any other tag a version identifier of that version.
+
+    The generator records the identifier under ``identifier`` and the bare version under
+    ``model_version``; either one is accepted.
+
+    Args:
+        tag: the baseline tag ``_baseline_tag`` chose, for example ``v0`` or ``2.0.0-dev.1``.
+        meta: the baseline's metadata (its parsed ``.json``).
+        model_version: the running ``MODEL_VERSION``.
+
+    Returns:
+        None when the metadata belongs to ``model_version``; else a message that names both.
+    """
     if tag == "v0":
         if meta.get("commit") != B0_COMMIT:
             return f"baseline _v0 names commit {meta.get('commit')}, not the B0 commit {B0_COMMIT}"

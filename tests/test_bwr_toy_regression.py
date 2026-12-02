@@ -78,7 +78,19 @@ def _baseline_tag(model_version, data_dir):
 
 def _metadata_mismatch(tag, meta, model_version):
     """Return a message when the chosen baseline's metadata does not belong to ``model_version``
-    (7.6): ``v0`` must name commit 2de313f9; any other tag a version identifier of that version."""
+    (7.6): ``v0`` must name commit 2de313f9; any other tag a version identifier of that version.
+
+    The generator records the identifier under ``identifier`` and the bare version under
+    ``model_version``; either one is accepted.
+
+    Args:
+        tag: the baseline tag ``_baseline_tag`` chose, for example ``v0`` or ``2.0.0-dev.1``.
+        meta: the baseline's metadata (its parsed ``.json``).
+        model_version: the running ``MODEL_VERSION``.
+
+    Returns:
+        None when the metadata belongs to ``model_version``; else a message that names both.
+    """
     if tag == "v0":
         if meta.get("commit") != B0_COMMIT:
             return f"baseline _v0 names commit {meta.get('commit')}, not the B0 commit {B0_COMMIT}"
@@ -101,10 +113,10 @@ else:
         _TAG_ERROR = str(_e)
     BASELINE = os.path.join(DATA_DIR, f"bwr_toy_regression_baseline_{_TAG or 'v0'}")
 
-#: Lock tolerances (absolute), SPEC-TECH-001 7.4 (v7.5; unchanged in content since v5). Each final value is max(starting value, 10 x measured
+#: Lock tolerances (absolute), SPEC-TECH-001 7.4 (v7.5). Each final value is max(starting value, 10 x measured
 #: spread); CALC-003 (build/calcs/CALC-003-regression-noise-floor.ipynb) measured spreads of 1e-12 or
 #: less, so every starting value stands. 0 means exact equality. `cost` (and BWR-cost `s`, the same
-#: number) is exact since v5 (F-0150): B-8.2 says costs are identical, and CALC-003 measured a spread of
+#: number) is exact (7.4, F-0150): B-8.2 says costs are identical, and CALC-003 measured a spread of
 #: exactly 0 for it in every variant.
 TOLERANCES = {
     # k-type, delta-k

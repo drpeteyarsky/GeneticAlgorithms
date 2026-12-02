@@ -432,6 +432,18 @@ def test_ee05_negative_fuel_type(m):
                                                   "index must be 0..1 (A, B); got -1 at loading 0, position 5")
 
 
+@pytest.mark.parametrize("value, shown", [(0.5, "0.5"), (np.nan, "nan")])
+def test_ee05_float_type_not_whole_names_value_and_place(m, value, shown):
+    """E-E05, 4.1 (F-0289 item 4): a float type index that is not whole (or NaN) at loading 1,
+    position 7 gives the 4.1 context and names the value and its place."""
+    t, E0 = _loading(m, 2)
+    t = t.astype(float)
+    t[1, 7] = value
+    assert _raises(m.evaluate_loading, t, E0) == (
+        "ToyBWR.evaluate_loading(t) [bwr_toy_data.json]: fuel-type indexes must be whole numbers; "
+        f"got {shown} at loading 1, position 7")
+
+
 @pytest.mark.parametrize("bad", ["too_large", "not_whole", "shape", "empty"])
 def test_ee05_bad_fuel_types(m, bad):
     """E-E05: a type index of 2, a float that is not whole, a shape that is not (P, 60), and the empty

@@ -107,7 +107,19 @@ def json_error(name, err):
 
 
 def _check_sections(d, name):
-    """E-L03: the top level is an object holding every section, each of the right type."""
+    """E-L03: the top level is an object holding every section, each of the right type.
+
+    Args:
+        d: the parsed JSON of the data file.
+        name: the file's base name, used as the message context.
+
+    Returns:
+        None.
+
+    Raises:
+        ToyBWRInputError: the top level is not an object, a section of ``SECTIONS`` is missing, or a
+            section is not of its type (object or list).
+    """
     if not isinstance(d, dict):
         _fail(name, f"the top level must be an object; got {type(d).__name__}")
     for sec, kind in SECTIONS:
@@ -119,8 +131,24 @@ def _check_sections(d, name):
 
 
 def _check_keys(d, name):
-    """E-L04: every key of SPEC-TECH-001 3.5 is present, except the optional and legacy ones."""
+    """E-L04: every key of SPEC-TECH-001 3.5 is present, except the optional and legacy ones.
+
+    Assumes ``_check_sections`` has passed, so every section exists with its type.
+
+    Args:
+        d: the parsed JSON of the data file.
+        name: the file's base name, used as the message context.
+
+    Returns:
+        None.
+
+    Raises:
+        ToyBWRInputError: naming the first missing key by its full path (for example
+            ``'cycle.n_steps'``), or a ``diffusion.<state>`` or ``fuel_types.<t>`` that is not an
+            object.
+    """
     def need(sec, keys, prefix):
+        """Raise ``ToyBWRInputError`` for the first of ``keys`` missing from ``sec`` (path ``prefix + key``)."""
         for k in keys:
             if k not in sec:
                 _fail(name, f"missing key '{prefix}{k}'")
@@ -150,7 +178,21 @@ def _check_keys(d, name):
 
 
 def _positive(name, path, v, strict=True, form="must be {rule}; got {v!r}"):
-    """E-L05 then a lower bound: ``v`` is a finite number, > 0 (``strict``) or >= 0."""
+    """E-L05 then a lower bound: ``v`` is a finite number, > 0 (``strict``) or >= 0.
+
+    Args:
+        name: the file's base name, used as the message context.
+        path: the key path of ``v`` in the file, for example ``diffusion.hot.D_cm``.
+        v: the value to check.
+        strict: True for > 0, False for >= 0.
+        form: the text after ``path`` when the bound fails; ``{rule}`` and ``{v!r}`` are filled in.
+
+    Returns:
+        None.
+
+    Raises:
+        ToyBWRInputError: ``v`` is not a finite number (E-L05), or it breaks the bound.
+    """
     rule = "> 0" if strict else ">= 0"
     if not _is_number(v):
         _fail(name, f"{path} must be a finite number {rule}; got {v!r}")
@@ -159,7 +201,19 @@ def _positive(name, path, v, strict=True, form="must be {rule}; got {v!r}"):
 
 
 def _check_geometry(g, name):
-    """E-L06 (with E-L05 on its keys): outline, its octant symmetry, node width and control cell."""
+    """E-L06 (with E-L05 on its keys): outline, its octant symmetry, node width and control cell.
+
+    Args:
+        g: the ``geometry`` section.
+        name: the file's base name, used as the message context.
+
+    Returns:
+        None.
+
+    Raises:
+        ToyBWRInputError: at the first geometry rule broken; a bad ``quarter_row_lengths`` order keeps
+            the v0 wording (4.1).
+    """
     if "quarter_row_lengths" in g:
         rows = g["quarter_row_lengths"]
         if not isinstance(rows, list) or not all(_is_int(r) for r in rows):
@@ -187,7 +241,18 @@ def _check_geometry(g, name):
 
 
 def _check_diffusion(diff, name):
-    """E-L07: ``D_cm`` > 0, ``sigma_a_per_cm`` > 0 and 0 <= ``albedo`` <= 1 for hot and cold."""
+    """E-L07: ``D_cm`` > 0, ``sigma_a_per_cm`` > 0 and 0 <= ``albedo`` <= 1 for hot and cold.
+
+    Args:
+        diff: the ``diffusion`` section.
+        name: the file's base name, used as the message context.
+
+    Returns:
+        None.
+
+    Raises:
+        ToyBWRInputError: naming the first value that is not a finite number or is out of range.
+    """
     for state in ("hot", "cold"):
         p = diff[state]
         _positive(name, f"diffusion.{state}.D_cm", p["D_cm"])
@@ -199,7 +264,19 @@ def _check_diffusion(diff, name):
 
 def _check_fuel_types(ft, name):
     """E-L08: at least one type; the v0 rules with their wording; ``b`` and ``cost_Musd`` >= 0;
-    ``label`` a string when present."""
+    ``label`` a string when present.
+
+    Args:
+        ft: the ``fuel_types`` section, {type name: record}.
+        name: the file's base name, used as the message context.
+
+    Returns:
+        None.
+
+    Raises:
+        ToyBWRInputError: at the first rule broken; the two v0 rules keep their v0 wording, without
+            a file context (4.1).
+    """
     if not ft:
         _fail(name, "fuel_types must define at least one fuel type; got none")
     types = sorted(ft)
@@ -217,7 +294,18 @@ def _check_fuel_types(ft, name):
 
 
 def _check_cycle(c, name):
-    """E-L09: every cycle value > 0, ``n_steps`` an integer >= 1."""
+    """E-L09: every cycle value > 0, ``n_steps`` an integer >= 1.
+
+    Args:
+        c: the ``cycle`` section.
+        name: the file's base name, used as the message context.
+
+    Returns:
+        None.
+
+    Raises:
+        ToyBWRInputError: naming the first value that breaks its rule.
+    """
     for k in ("assembly_power_MWt", "assembly_mass_tHM", "dE_step_GWd_t"):
         _positive(name, f"cycle.{k}", c[k])
     if not _is_int(c["n_steps"]) or c["n_steps"] < 1:
@@ -228,7 +316,18 @@ def _check_cycle(c, name):
 
 def _check_limits(lim, name):
     """E-L10: every value finite (v0 wording); the power limit and SDM_min > 0 (divisors); the cold
-    blade worth >= 0."""
+    blade worth >= 0.
+
+    Args:
+        lim: the ``limits`` section.
+        name: the file's base name, used as the message context.
+
+    Returns:
+        None.
+
+    Raises:
+        ToyBWRInputError: a value that is not a finite number (v0 wording, 4.1), or a bound broken.
+    """
     for k, v in lim.items():
         if not _is_number(v):
             raise ToyBWRInputError(f"limit {k!r} must be a finite number, got {v!r}")   # v0 wording (4.1)
@@ -238,7 +337,19 @@ def _check_limits(lim, name):
 
 
 def _check_control(c, name):
-    """E-L11: the v0 control rules with their wording, then ``ceiling_width`` > 0 in ceiling mode."""
+    """E-L11: the v0 control rules with their wording, then ``ceiling_width`` > 0 in ceiling mode.
+
+    Args:
+        c: the ``control`` section.
+        name: the file's base name, used as the message context.
+
+    Returns:
+        None.
+
+    Raises:
+        ToyBWRInputError: at the first rule broken; the v0 rules keep their v0 wording, without a
+            file context (4.1).
+    """
     if c.get("mode") not in ("sequence", "ceiling"):
         raise ToyBWRInputError("control mode must be 'sequence' or 'ceiling'")
     if c.get("rank_by", "haling") not in ("haling", "kinf", "power"):
@@ -254,7 +365,19 @@ def _check_control(c, name):
 
 def _check_inventory(inv, ft, name):
     """E-L12: a non-empty list of objects; a defined type, a non-empty batch name, an exposure in
-    0-70 GWd/t (v0 wording) and an id equal to the entry's index."""
+    0-70 GWd/t (v0 wording) and an id equal to the entry's index.
+
+    Args:
+        inv: the ``inventory`` section (a list).
+        ft: the ``fuel_types`` section, for the defined type names.
+        name: the file's base name, used as the message context.
+
+    Returns:
+        None.
+
+    Raises:
+        ToyBWRInputError: naming the first entry that breaks a rule, by its index.
+    """
     if not inv:
         _fail(name, "inventory must be a non-empty list; got 0 entries")
     defined = ", ".join(sorted(ft))
@@ -308,7 +431,19 @@ def check_data(d, name):
 # ----------------------------------------------------------------------------
 
 def _numeric(a, ctx, what):
-    """Return ``a`` as an array; raise unless its dtype is an int or float type (bool is refused)."""
+    """Return ``a`` as an array; raise unless its dtype is an int or float type (bool is refused).
+
+    Args:
+        a: the argument as given (array-like).
+        ctx: the message context.
+        what: the argument's name in the message.
+
+    Returns:
+        ``np.asarray(a)`` (no copy when ``a`` already is an array).
+
+    Raises:
+        ToyBWRInputError: ``<ctx>: <what> must be numbers; got dtype <dtype>``.
+    """
     a = np.asarray(a)
     if a.dtype.kind not in "iuf":
         _fail(ctx, f"{what} must be numbers; got dtype {a.dtype}")
@@ -318,7 +453,19 @@ def _numeric(a, ctx, what):
 def _batch(a, width, ctx, what):
     """Return ``a`` as a (P, width) batch; a 1D array of length ``width`` is a batch of one (F-0022 A).
 
-    Raises ``ToyBWRInputError`` for any other shape and for P = 0 ("at least one loading is needed").
+    P is the number of loadings (rows) in the batch.
+
+    Args:
+        a: an array.
+        width: the required length of each row (n_cand or n_pos).
+        ctx: the message context.
+        what: the argument's name in the message.
+
+    Returns:
+        ``a`` itself when it is 2D, else a (1, width) view of it.
+
+    Raises:
+        ToyBWRInputError: for any other shape, and for P = 0 ("at least one loading is needed").
     """
     if a.ndim == 1 and a.shape[0] == width:
         return a[None, :]
@@ -456,11 +603,16 @@ def as_loading(t, E0, fresh, cost, n_fresh, *, n_pos, types, kinf_hot, kinf_cold
     # E-E05: fuel types
     ta = np.asarray(t)
     if ta.dtype.kind == "f":
-        if np.all(np.isfinite(ta)) and np.all(ta == np.floor(ta)):
+        whole = np.isfinite(ta) & (ta == np.floor(ta))
+        if whole.all():
             ta = ta.astype(np.int64)            # whole values are accepted (note 4, E-E05)
         else:
-            _fail(ctx("t"), f"fuel-type indexes must be whole numbers; got dtype {ta.dtype} with a value "
-                            "that is not whole")
+            # Batch form first, so the message can name loading and position (4.1 "got <value>");
+            # an array of another shape stops here with the shape message instead.
+            tb = _batch(ta, n_pos, ctx("t"), "t")
+            i, j = _first(~whole.reshape(tb.shape))
+            _fail(ctx("t"), f"fuel-type indexes must be whole numbers; got {_r(tb[i, j])} at loading {i}, "
+                            f"position {j}")
     elif ta.dtype.kind not in "iu":
         _fail(ctx("t"), f"fuel-type indexes must be integers; got dtype {ta.dtype}")
     one = ta.ndim == 1
@@ -517,7 +669,19 @@ def as_loading(t, E0, fresh, cost, n_fresh, *, n_pos, types, kinf_hot, kinf_cold
 
 
 def _check_params(params, ctx):
-    """E-E10 on a parameter dict: ``D``, ``sigma_a``, ``h`` > 0, 0 <= ``albedo`` <= 1, ``symmetry``."""
+    """E-E10 on a parameter dict: ``D``, ``sigma_a``, ``h`` > 0, 0 <= ``albedo`` <= 1, ``symmetry``.
+
+    Args:
+        params: the dict given to ``build_operator`` or ``solve_core``; ``symmetry`` is optional
+            (default "quarter").
+        ctx: the message context, for example ``build_operator(params)``.
+
+    Returns:
+        None.
+
+    Raises:
+        ToyBWRInputError: ``params`` is not a dict, a key is missing, or a value breaks its rule.
+    """
     if not isinstance(params, dict):
         _fail(ctx, f"params must be a dict; got {type(params).__name__}")
     for k in ("D", "sigma_a", "h"):
