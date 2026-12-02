@@ -3,7 +3,7 @@ id: REL-M7-PLAN-001
 type: plan
 author_role: team-lead
 milestone: M4
-version: 1
+version: 1.1
 status: approved
 owner: team
 inputs: [D-0018, F-0264, "Liaison: push only to claude/project-thread-grcbyg", "decision #12 (2)", release/team-branch.md]
@@ -38,6 +38,7 @@ The Release Manager details this plan at T-M6-2 (release notes and manifest) and
    - The full suite passes.
    - The `toybwr` and `ssga` lock tests pass.
    - `git diff main...HEAD --stat` outside `.devteam/` equals `git diff 2de313f9..toybwr-hardening --stat`.
+   - `git diff main...HEAD -- .devteam/sexual-selection-ga` is empty (F-0285).
 5. **Push and open the pull request.** Push `claude/project-thread-grcbyg`, then open the pull request into `main`. The description:
    - states the version (2.0.0) and the internal steps;
    - links the release notes, the manual, and the batch-effect wording (F-0144, decision #16);
