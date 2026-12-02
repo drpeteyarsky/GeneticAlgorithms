@@ -279,24 +279,48 @@ def test_objectives_equal_result_keys_bit_for_bit():
 
 # ---------------------------------------------------------------- 9.5 rebinding rule
 
+def _model_solver_name():
+    """The name the model calls for its GA-path solves at this stage (SPEC-TECH-001 v7.5 9.5 "Fact";
+    F-0279), as (owner, key, label) for a patch.
+
+    - After M4.4: the seam looks the method up at each call in ``toybwr.model._SOLVERS`` under
+      ``"cheb-v0"`` (SPEC-COMP-M4.4-STAMP v1.1 4.1, 4.5), so the table entry is patched.
+    - After M4.3: the unchecked core ``toybwr.model._power_iteration`` (SPEC-COMP-M4.3-CHECKS v1.1 9
+      item 5).
+    - On the split (M4.10): ``toybwr.model.power_iteration``.
+    """
+    if hasattr(toybwr.model, "_SOLVERS"):
+        return toybwr.model._SOLVERS, "cheb-v0", 'toybwr.model._SOLVERS["cheb-v0"]'
+    if hasattr(toybwr.model, "_power_iteration"):
+        return toybwr.model, "_power_iteration", "toybwr.model._power_iteration"
+    return toybwr.model, "power_iteration", "toybwr.model.power_iteration"
+
+
 def test_rebinding_through_adapter_does_not_reach_model(monkeypatch):
-    """9.5 fact and rule 1: rebinding ``ssga.bwr_toy.power_iteration`` does not reach the model;
-    patching ``toybwr.model.power_iteration`` does (the one class sees it through both names)."""
+    """9.5 fact and rule 1 (v7.5, F-0279): rebinding ``ssga.bwr_toy.power_iteration`` does not reach
+    the model; patching the name the model calls, where it is defined, does (the one class sees it
+    through both names). The patched name follows the stage (``_model_solver_name``). Two assertions,
+    as before F-0279."""
     m = b.ToyBWR(b.DATA_PATH)
     t = m.cand_type[m.reference_pattern][None, :]
     E0 = m.cand_E0[m.reference_pattern][None, :]
     calls = []
-    real = toybwr.model.power_iteration
+    owner, key, label = _model_solver_name()
+    real = owner[key] if isinstance(owner, dict) else getattr(owner, key)
 
     def counting(*a, **k):
+        """Count one call and pass it on unchanged."""
         calls.append(1)
         return real(*a, **k)
     monkeypatch.setattr(b, "power_iteration", counting)
     m.haling_shape(t, E0, n_iter=2)
     assert calls == [], "rebinding through ssga.bwr_toy reached the model"
-    monkeypatch.setattr(toybwr.model, "power_iteration", counting)
+    if isinstance(owner, dict):
+        monkeypatch.setitem(owner, key, counting)
+    else:
+        monkeypatch.setattr(owner, key, counting)
     m.haling_shape(t, E0, n_iter=2)
-    assert calls, "patching toybwr.model did not reach the model"
+    assert calls, f"patching {label} did not reach the model"
 
 
 # ---------------------------------------------------------------- 9.6 pickling
