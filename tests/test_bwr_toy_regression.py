@@ -113,7 +113,7 @@ else:
         _TAG_ERROR = str(_e)
     BASELINE = os.path.join(DATA_DIR, f"bwr_toy_regression_baseline_{_TAG or 'v0'}")
 
-#: Lock tolerances (absolute), SPEC-TECH-001 7.4 (v7.5). Each final value is max(starting value, 10 x measured
+#: Lock tolerances (absolute), SPEC-TECH-001 7.4 (v7.5; v7.8 adds the two diagnostics, F-0304 (a)). Each final value is max(starting value, 10 x measured
 #: spread); CALC-003 (build/calcs/CALC-003-regression-noise-floor.ipynb) measured spreads of 1e-12 or
 #: less, so every starting value stands. 0 means exact equality. `cost` (and BWR-cost `s`, the same
 #: number) is exact (7.4, F-0150): B-8.2 says costs are identical, and CALC-003 measured a spread of
@@ -131,6 +131,10 @@ TOLERANCES = {
     "violations": 1e-5, "cv": 1e-5,
     "cost": 0,
     "n_fresh": 0, "n_lim": 0,
+    # Diagnostics of 1.0.0 (SPEC-COMP-M4.4-STAMP 5): a count and a flag, exact like n_fresh (F-0304 (a),
+    # the Team Lead's D-0023 ruling; SPEC-TECH-001 7.4 from v7.8). B0 has neither key; every baseline
+    # made from 1.0.0 or later has both.
+    "n_solve_unconverged": 0, "search_converged": 0,
 }
 #: solve_core outputs (7.4: k 1e-9, maps 1e-8).
 SOLVE_CORE_TOLERANCES = {"keff": 1e-9, "flux_map": 1e-8, "power_map": 1e-8}

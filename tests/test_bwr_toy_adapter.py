@@ -702,6 +702,24 @@ def test_lock_comparison_f0266(a, c, want):
     assert d == want
 
 
+@pytest.mark.parametrize("key, base, new", [
+    ("n_solve_unconverged", [0, 0, 0], [0, 1, 0]),
+    ("search_converged", [[True, True], [True, True]], [[True, True], [True, False]]),
+])
+def test_lock_diagnostic_keys_are_exact(key, base, new):
+    """F-0304 (a) (the Team Lead's D-0023 ruling; SPEC-TECH-001 7.4 from v7.8), GA-side reader: the
+    1.0.0 diagnostics ``n_solve_unconverged`` (a count) and ``search_converged`` (a flag) have a lock
+    tolerance, and it is exact (0), like ``n_fresh``. So ``tolerance`` no longer raises KeyError on a
+    baseline made from 1.0.0 or later, equal arrays pass, and a change of one count or one flag fails."""
+    lock = _lock()
+    info = {"kind": "result"}
+    assert lock.tolerance(info, "c240_base", key) == 0
+    b0, n0 = np.array(base), np.array(new)
+    assert lock.largest_difference(b0, b0)[0] == 0
+    d, idx = lock.largest_difference(b0, n0)
+    assert d > lock.tolerance(info, "c240_base", key) and idx == 1
+
+
 def test_lock_cites_no_v5():
     """F-0266 item 1 (SPEC-COMP-M4.4-STAMP 7.3): neither lock reader cites "SPEC-TECH-001 v5"; both cite
     7.3, 7.4 and 7.6. F-0296 item 4: the generator ``tests/make_bwr_regression_baseline.py``, which the
