@@ -490,6 +490,44 @@ def test_baseline_tag_one_file_of_the_pair_is_not_enough(tmp_path):
         rd._baseline_tag("2.0.0-dev.1", str(tmp_path))
 
 
+#: Metadata cases of 7.6 (SPEC-COMP-M4.4-STAMP 7.1; F-0289 item 2): (tag, metadata, running version,
+#: the values the message must name, or None when the metadata belongs to the running version).
+OTHER_COMMIT = "0123456789abcdef0123456789abcdef01234567"
+METADATA_CASES = [
+    ("v0", {"commit": B0_COMMIT}, "1.0.0", None),
+    ("v0", {"commit": OTHER_COMMIT}, "1.0.0", (OTHER_COMMIT, B0_COMMIT)),
+    ("v0", {}, "1.0.0", ("None", B0_COMMIT)),
+    ("2.0.0-dev.1", {"identifier": "bwr-toy-2.0.0-dev.1+data.0123456789ab", "model_version": "2.0.0-dev.1"},
+     "2.0.0-dev.1", None),
+    ("2.0.0-dev.1", {"model_version": "2.0.0-dev.1"}, "2.0.0-dev.1", None),
+    ("2.0.0-dev.1", {"identifier": "bwr-toy-2.0.0-dev.1+data.0123456789ab"}, "2.0.0-dev.1", None),
+    ("2.0.0-dev.1", {"identifier": "bwr-toy-2.0.0-dev.2+data.0123456789ab", "model_version": "2.0.0-dev.2"},
+     "2.0.0-dev.1", ("bwr-toy-2.0.0-dev.2+data.0123456789ab", "2.0.0-dev.1")),
+    ("2.0.0-dev.1", {"identifier": "bwr-toy-2.0.0-dev.10+data.0123456789ab", "model_version": "2.0.0-dev.10"},
+     "2.0.0-dev.1", ("2.0.0-dev.10", "2.0.0-dev.1")),
+    ("2.0.0", {"identifier": "bwr-toy-2.0.0-dev.3+data.0123456789ab", "model_version": "2.0.0-dev.3"},
+     "2.0.0", ("2.0.0-dev.3", "2.0.0")),
+]
+
+
+@pytest.mark.parametrize("tag, meta, v, names", METADATA_CASES)
+def test_metadata_check_names_both(tag, meta, v, names):
+    """7.6, SPEC-COMP-M4.4-STAMP 7.1 (F-0289 item 2), model-side reader: ``_metadata_mismatch`` returns
+    None when the chosen baseline belongs to the running version (``v0``: the B0 commit; any other tag:
+    the full identifier under ``identifier`` or the bare version under ``model_version``, as the
+    generator writes them), and otherwise a message that names both the baseline's value and the
+    running one: a ``_v0`` with another commit (or none), and a step baseline of another version
+    (``2.0.0-dev.10`` is not ``2.0.0-dev.1``; a step's baseline is not the final version's)."""
+    rd = _reader()
+    msg = rd._metadata_mismatch(tag, meta, v)
+    if names is None:
+        assert msg is None, msg
+    else:
+        assert isinstance(msg, str) and msg
+        for s in names:
+            assert s in msg, (s, msg)
+
+
 def test_running_version_selects_a_baseline_with_matching_metadata():
     """7.6, SPEC-COMP-M4.4-STAMP 7.1: the running version selects a baseline in ``toybwr/tests/data/``;
     for ``v0`` its metadata names commit 2de313f9; for any other tag its ``identifier`` (the key the
