@@ -628,11 +628,14 @@ def test_lock_running_version_uses_v0_at_1_x():
     ([np.inf, 1.0], [-np.inf, 1.0], np.inf),       # opposite infinities
     ([np.inf, 1.0], [5.0, 1.0], np.inf),           # infinity against finite
     ([1.0, 2.0], [1.0, 2.5], 0.5),                 # an ordinary difference
+    ([np.nan, 1.0], [np.nan, 1.0], 0.0),           # NaN on both sides: equal (kept, v1.1)
+    ([np.nan, 1.0], [3.0, 1.0], np.inf),           # NaN on one side: fails (kept, v1.1)
 ])
 def test_lock_comparison_f0266(a, c, want):
-    """F-0266 (SPEC-COMP-M4.4-STAMP 7.3 item 2): the lock's comparison helper ``largest_difference``
+    """F-0266 (SPEC-COMP-M4.4-STAMP v1.1 7.3 item 2): the lock's comparison helper ``largest_difference``
     gives 0 for equal values, equal infinities of either sign included, and an infinite difference for
-    opposite infinities and for an infinity against a finite value."""
+    opposite infinities and for an infinity against a finite value. The two NaN cases that F-0266 keeps
+    (F-0281 item 4): NaN on both sides counts as equal (0), NaN on one side fails (infinite)."""
     lock = _lock()
     d, _ = lock.largest_difference(np.array(a), np.array(c))
     assert d == want
