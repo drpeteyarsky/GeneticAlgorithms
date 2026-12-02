@@ -1114,7 +1114,7 @@ The model is a toy, and its numbers are not plant numbers.  The manual's section
 
 ## 15.1 Flux error on slow-converging loadings
 
-On some loadings, mostly with control rods in, the solve's flux converges less tightly than the model's own check requires. k-eff is not affected beyond its limit. The check's limit is 1 × 10⁻⁴. In version 2.0.0, the 240- and 560-assembly cores meet it. On the 764-assembly core, eight deeply rodded maps exceed it. On the worst (hot, rods in, beginning of cycle), the flux is 2.2234 × 10⁻⁴ from the fully converged flux when the solve is warm started, as an evaluation runs it, and 1.4665 × 10⁻⁴ when it starts from a flat flux. The manual's Table 12-1 lists all eight. The developers accept these measured values and document them: the model's check holds each of the eight maps to its own measured flux error, and every other map, on every core, to 1 × 10⁻⁴.
+On some loadings, mostly with control rods in, the solve's flux converges less tightly than the model's own check requires.  In version 2.0.0, eight difficult, deeply rodded maps of the 764-assembly core converge with a flux error above 1 × 10⁻⁴, up to 2.2234 × 10⁻⁴, while k-eff stays within 1 × 10⁻⁶; the project lead accepted these measured values (decision #17), and the manual lists them in Table 12-1.  Every other map, on every core, meets 1 × 10⁻⁴.
 
 For comparing loadings and optimizers on this model, you need do nothing: the same loading always gets the same numbers.  Do not read the bundle powers of a slow-converging loading as closer than about 2 × 10⁻⁴ to the fully converged solution of the model's own equation.  See the manual, section 12.1.
 

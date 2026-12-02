@@ -7,7 +7,7 @@ This file records the revisions of `bwr-toy-manual.md` in this folder. It is not
 - **Base:** the D-0029 revision below.
 - **Author:** Technical Writer.
 - **Inputs:** `log/decisions.md` row 17 (option (0), "Accept measured, document it"); SPEC-COMP-M4.12-FINAL v1.4 (the provisional option (0) text).
-- **Status:** the #17 text is final. `bwr-toy-manual.pdf` is not rebuilt. The Architect's wording was not among my inputs. I check against it when it arrives.
+- **Status:** the #17 text is final and matches SPEC-TECH-001 v7.15 12.1.2. `bwr-toy-manual.pdf` is not rebuilt.
 
 | File and where | Change | Item |
 |---|---|---|
@@ -17,7 +17,19 @@ This file records the revisions of `bwr-toy-manual.md` in this folder. It is not
 | Guide, draft-notes box | The box is removed, as it asked to be once the PENDING marks were cleared. Its v1 to v6 items are recorded in the D-0022 to D-0029 sections of this file. | #17 |
 | Guide frontmatter | Guide v7. | - |
 
-**Still marked:** PENDING (figure, T-M4.8-7) on manual Figures 2 and 3. Redrawing them is not a wording change. See F-0357, which also lists the marks in `docs/fragments/`.
+**Checked against SPEC-TECH-001 v7.15 12.1.2 ("The wording the docs must match"), and fixed:**
+
+| Where | Change |
+|---|---|
+| Manual 12.1, k-eff bullet | "within 1 × 10⁻⁶ of the converged value on every map (largest difference 8.6 × 10⁻⁸)", the spec's digits (was 8.62 × 10⁻⁸). |
+| Manual 12.1, 764 bullet | Adds the stopping tolerance of 1 × 10⁻⁶, the set indexes (330 to 335, 339 and 340), the verification limit, the warm start "as the rod search does", the largest warm value (2.2234 × 10⁻⁴ on set 330, about 2.2 times the limit) and the largest flat value (1.9026 × 10⁻⁴ on set 333). No text calls set 330's flat 1.4665 × 10⁻⁴ the worst flat value. |
+| Manual 12.1, decision paragraph, and Table 12-1 caption | "The customer accepted these measured values (decision #17)", and the verification holds each map to its own measured flux error. Any new solve method must still pass the flux check on every map, with no exception (decision #14). |
+| Manual Table 12-1 | Values unchanged; every value and digit matches. The extra column part (the dominance ratio of the warm solve) is kept. |
+| Guide 15.1 | The first paragraph now holds the spec's guide sentence, plus "Every other map, on every core, meets 1 × 10⁻⁴." It no longer pairs 2.2234 × 10⁻⁴ with 1.4665 × 10⁻⁴ as "the worst". |
+
+The manual does not quote the 1.x history figure (1.008 × 10⁻⁴), so spec item 3 does not apply.
+
+**Still marked:** PENDING (figure, T-M4.8-7) on manual Figures 2 and 3, waiting for the Engineer's redraw on 2.0.0 (F-0357). `docs/fragments/` is not shipped and is not changed.
 
 ## Docs fixes of D-0029 (findings F-0345 and F-0343; glossary "Reproducibility limit")
 

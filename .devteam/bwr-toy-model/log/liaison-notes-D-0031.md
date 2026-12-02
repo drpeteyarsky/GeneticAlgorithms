@@ -5,3 +5,4 @@
 - T-M4.12-13 notice sent to CPGA thread (~13:00Z) after ls-remote recheck (8f65766 still tip; main 2de313f9): 5.8 items 1-3, F-0317, identifiers, nothing needed before PR.
 - CPGA thread acknowledged: will write identifier in every file at rerun, label existing results v0 @8f65766, no mixing; no change to main now (F-0317 accepted by owner).
 - Architect D-0031: SPEC-TECH v7.15 (12.1.2 wording docs must match), SPEC-BEH v5.3, FINAL v1.5, VERIF v1.4; F-0299/F-0300 closed. F-0356 (TL): HOTWORTH note marks; 'PROVISIONAL' text in test_physics.py/CALC-006 (TE); docs match 12.1.2 (Writer, relayed); close F-0287/F-0293/F-0296 item 2; decisions row 17 format (Liaison: FIXED, worst flat 1.9026e-4 set 333). Interpretation for TL: option (0) includes 6.6.1 rule 6 (1.x exception values final).
+- Writer: #17 text matches 12.1.2. Liaison changed 'the customer accepted' -> 'the project lead accepted' (3 places; voice point 19). Waiting Engineer figures.

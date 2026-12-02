@@ -27,3 +27,4 @@ Open points: Kendall tau and Richardson value are defined after first use; "the 
 
 Open points: "Haling target", k-inf, pcm and Δk are used in the body before the glossary defines them.
 18. Appendix G: 'Pete' -> 'the project lead' (TL ruling D-0027; Writer makes the change).
+19. 'The customer accepted' -> 'The project lead accepted' (manual 12.1, Table 12-1, guide 15.1; Liaison, consistent with point 18).
