@@ -30,7 +30,7 @@ I work on the team branch `toybwr-hardening` (worktree `/home/user/ga-team`) and
 | F-0302 item 1; F-0306 record | `build/calcs/CALC-006-diffusion-verification.ipynb` v4.4 (workspace) |
 | T-M4.12-6 | commit B `4871a68`: `toybwr/tests/data/bwr_toy_regression_baseline_2.0.0.npz` and `.json`; check script `tests/check_final_baseline.py` and its output `tests/check_final_baseline-D-0024.out` (workspace) |
 | T-M4.12-7 | `build/calcs/CALC-012-batch-dependence.ipynb` v4 (workspace), Part C |
-| T-M4.12-10 | waits for CALC-014 (see results) |
+| T-M4.12-10 | `tests/check_calc014.py` and its output `tests/check_calc014-D-0024.out` (workspace), against CALC-014 v1 |
 
 # Test plan D-0024
 

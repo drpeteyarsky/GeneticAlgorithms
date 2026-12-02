@@ -45,7 +45,7 @@ The eighth skip at B is `test_step_baseline_matches_running_version`, which is k
 | T12 full suites at B | Pass | 390 passed, 8 skipped; 198 passed, 1 skipped | F-0311 item 2 (one skip) |
 | T13 earlier baselines kept | Pass | `_v0` unchanged since `1.0.0`; `_2.0.0-dev.1` unchanged since `74505f6` | — |
 | T14 identifier four ways | Pass | `bwr-toy-2.0.0+data.4b40e548443b` from both names and both `--version` commands | — |
-| T15 CALC-012 on 2.0.0 | CALC012_RESULT | CALC012_EVIDENCE | — |
+| T15 CALC-012 on 2.0.0 | Pass | CALC-012 v4, run with `CALC012_FINAL=4871a68` (scoring 22.6 min). Sanity checks pass on the final export, and identifier and hot worth 0.22 are asserted per core. Parts A and B print the same lines as v3, except the worker count and the number of counter batches. Part C: R1 on 2.0.0 is within on the 240 core; the 560 core exceeds on `rpf_states` 5.7e-4 and `rpf_max` 1.1e-4; the 764 core exceeds on the same ten keys as v0 (power shape 2.7e-3, PBPR, violation sum and cv 3.8e-4, `E_states` 3.6e-3, `E_target` 1.4e-3). No whole-batch ranking moves. The slowest solve is 153, 389 and 2,125 iterations (v0 153, 297, 1,041). All 75 per-key rows equal CALC-014 item 9 | — |
 | T16 CALC-014 check | Pass | `tests/check_calc014.py`, output `tests/check_calc014-D-0024.out`: reference-loading table, 234 numbers on 3 cores, all equal to CALC-014 item 2 (and `n_solve_unconverged` 0, every search converged, on 2.0.0); step contribution, 4 rows (regression result cases from the stored `_v0` and `_2.0.0` baselines, 149 loadings; 300 random loadings per core evaluated here), every cell equal to CALC-014 item 3 and item 8 | — |
 
 ## Notes
