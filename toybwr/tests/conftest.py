@@ -9,9 +9,18 @@ What it does, in order, when pytest loads it:
    ``sys.path``, so the tests find the package with no install file and from any working directory.
 3. **Blocker (10.1 item 2).** It installs a ``sys.meta_path`` finder that raises
    ``ModuleNotFoundError`` for ``ssga`` and every ``ssga.*`` module, so no test can import GA code.
+4. **One BLAS thread (F-0274).** The B0 baseline was made with one BLAS thread, and the bit-identity
+   checks of ``test_regression.py`` hold only then. It sets ``OMP_NUM_THREADS``,
+   ``OPENBLAS_NUM_THREADS`` and ``MKL_NUM_THREADS`` to 1 (for every subprocess a test starts) and,
+   because pytest imports the package ``toybwr`` (and so NumPy) before this file runs, it also sets
+   the thread count of the OpenBLAS library that is already loaded (``pin_blas_threads``). The
+   header of the pytest report states the result.
 
-Assumptions: the folder layout is ``<parent>/toybwr/tests/conftest.py``.
+Assumptions: the folder layout is ``<parent>/toybwr/tests/conftest.py``. The runtime pin works for
+the OpenBLAS builds that NumPy wheels ship (Linux, where ``/proc/self/maps`` lists the loaded
+library); elsewhere the variables still apply when NumPy loads after them, for example in subprocesses.
 """
+import ctypes
 import importlib.abc
 import os
 import sys
@@ -51,6 +60,51 @@ class SsgaBlocker(importlib.abc.MetaPathFinder):
             raise ModuleNotFoundError(f"No module named {fullname!r} (blocked: the toybwr tests run "
                                       "without the GA code, SPEC-TECH-001 9.8)", name=fullname)
         return None
+
+
+#: Thread variables pinned to 1 (F-0274): B0 was made with one BLAS thread.
+THREAD_VARIABLES = ("OMP_NUM_THREADS", "OPENBLAS_NUM_THREADS", "MKL_NUM_THREADS")
+#: Setter names of the OpenBLAS builds NumPy ships (scipy-openblas, 64- and 32-bit) and plain OpenBLAS.
+_SETTERS = ("scipy_openblas_set_num_threads64_", "scipy_openblas_set_num_threads",
+            "openblas_set_num_threads64_", "openblas_set_num_threads")
+
+
+def pin_blas_threads():
+    """Set every thread variable to 1 and limit an already-loaded OpenBLAS to one thread (F-0274).
+
+    Returns:
+        A short text for the report header: which library was limited, or why none was.
+
+    Errors are not raised: if no loaded OpenBLAS is found (for example on a platform without
+    ``/proc/self/maps``), the variables alone apply, and the text says so.
+    """
+    for v in THREAD_VARIABLES:
+        os.environ[v] = "1"
+    try:
+        with open("/proc/self/maps", encoding="utf-8", errors="replace") as f:
+            libs = sorted({ln.split()[-1] for ln in f if "openblas" in ln.lower() and "/" in ln})
+    except OSError:
+        return "thread variables set to 1; loaded OpenBLAS not inspected (no /proc/self/maps)"
+    done = []
+    for path in libs:
+        try:
+            lib = ctypes.CDLL(path)
+        except OSError:
+            continue
+        for name in _SETTERS:
+            if hasattr(lib, name):
+                getattr(lib, name)(1)
+                done.append(f"{os.path.basename(path)}:{name}(1)")
+                break
+    return "thread variables set to 1; " + (", ".join(done) if done else "no loaded OpenBLAS found")
+
+
+BLAS_PIN = pin_blas_threads()
+
+
+def pytest_report_header(config):
+    """Show the BLAS thread pin (F-0274) at the top of the pytest report."""
+    return f"toybwr tests: one BLAS thread ({BLAS_PIN})"
 
 
 _already = sorted(n for n in sys.modules if _is_blocked(n))

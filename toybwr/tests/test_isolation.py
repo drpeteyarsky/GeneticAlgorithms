@@ -28,8 +28,8 @@ GA = "ssga"
 ALLOWED_LITERAL_FILES = {os.path.join(HERE, "conftest.py"), os.path.join(HERE, "test_isolation.py")}
 
 #: Script for check 1. It builds the three cores from the model's own data folder. SPEC-TECH-001 9.8
-#: names ``core_data_path(n)``; that function is a 1.0.0 item (9.3 item 3) and is not in the
-#: prototype, so the paths are built from ``DATA_PATH``'s folder (finding F-0158).
+#: names ``core_data_path(n)``; that function is a 1.0.0 item that arrives at M4.3 (SPEC-TECH-001
+#: 9.3 item 3), so until then the paths are built from ``DATA_PATH``'s folder (F-0173 item 5).
 FRESH_SCRIPT = r"""
 import os, sys
 import numpy as np
@@ -86,9 +86,28 @@ def test_command_line_imports_no_ga_module(tmp_path, args):
     assert not bad, f"python -m toybwr imported GA modules: {bad}"
 
 
-def test_command_line_version_imports_no_ga_module():
-    """SPEC-TECH-001 9.8 check 2, ``--version`` case. The option is a 1.0.0 item (3.6, B-3.4)."""
-    pytest.skip("--version arrives with toybwr/version.py at M4.4; not in the M3.5 prototype")
+def _cli_has_option(option):
+    """Return True when ``python -m toybwr --help`` lists ``option`` (a 1.0.0 option may be missing)."""
+    p = subprocess.run([sys.executable, "-m", "toybwr", "--help"], cwd=PARENT, env=_env(),
+                       capture_output=True, text=True, timeout=600)
+    return p.returncode == 0 and option in p.stdout
+
+
+def test_command_line_version_imports_no_ga_module(tmp_path):
+    """SPEC-TECH-001 9.8 check 2, ``--version`` case (B-3.4, B-3.8); F-0173 item 1.
+
+    The check runs as soon as ``python -m toybwr`` has the option; until then it skips, naming the
+    M4.4 task that brings it, so the skip ends by itself at M4.4."""
+    if not _cli_has_option("--version"):
+        pytest.skip("--version is a 1.0.0 option that arrives with toybwr/version.py at M4.4 "
+                    "(SPEC-TECH-001 3.6, 9.3 item 3)")
+    p = subprocess.run([sys.executable, "-X", "importtime", "-m", "toybwr", "--version"], cwd=str(tmp_path),
+                       env=_env(), capture_output=True, text=True, timeout=600)
+    assert p.returncode == 0, p.stderr[-2000:]
+    imported = [ln.rsplit("|", 1)[-1].strip() for ln in p.stderr.splitlines() if ln.startswith("import time:")]
+    assert "toybwr" in imported
+    bad = [n for n in imported if n == GA or n.startswith(GA + ".")]
+    assert not bad, f"python -m toybwr --version imported GA modules: {bad}"
 
 
 def _py_files():
@@ -169,3 +188,64 @@ def test_static_scan_catches_planted_violations():
     for want in (f"import {GA}.bwr_toy", f"from {GA} import", "climbs above toybwr", "import_module(",
                  "string literal"):
         assert want in kinds, f"scan missed {want!r}: {kinds}"
+
+
+#: Top-level packages a ``toybwr`` module may import besides the standard library (B-0.3).
+ALLOWED_THIRD_PARTY = {"numpy", "scipy"}
+#: Test-only packages allowed in ``toybwr/tests/`` (the test runner itself).
+ALLOWED_IN_TESTS = {"pytest", "toybwr"}
+#: GA words that new names and messages in ``toybwr`` must not use (9.11, B-12.10).
+GA_WORDS = ("population", "genome", "fitness", "generation")
+
+
+def _top_level_imports(path):
+    """Return {(top-level package, line)} of the absolute imports of one file."""
+    with open(path, encoding="utf-8") as f:
+        tree = ast.parse(f.read(), filename=path)
+    out = set()
+    for node in ast.walk(tree):
+        if isinstance(node, ast.Import):
+            out |= {(a.name.split(".")[0], node.lineno) for a in node.names}
+        elif isinstance(node, ast.ImportFrom) and node.level == 0 and node.module:
+            out.add((node.module.split(".")[0], node.lineno))
+    return out
+
+
+def test_imports_only_standard_library_numpy_scipy():
+    """TP-03, B-0.3: every import under ``toybwr/`` is from the standard library, ``numpy`` or
+    ``scipy`` (tests may also import ``pytest`` and ``toybwr``)."""
+    std = set(sys.stdlib_module_names)
+    bad = []
+    for p in _py_files():
+        extra = ALLOWED_IN_TESTS if os.sep + "tests" + os.sep in p else {"toybwr"}
+        for top, line in sorted(_top_level_imports(p)):
+            if top not in std and top not in ALLOWED_THIRD_PARTY and top not in extra:
+                bad.append(f"{os.path.relpath(p, PARENT)}:{line}: imports {top}")
+    assert not bad, "\n".join(bad)
+
+
+def test_model_text_has_no_ga_words():
+    """TP-43, SPEC-TECH-001 9.11, B-12.10: the names, docstrings and message strings of the model
+    code (``toybwr/*.py``, tests excluded) contain no GA word (population, genome, fitness,
+    generation). Frozen names (section 3) contain none of these words, so no exemption is needed."""
+    bad = []
+    for p in _py_files():
+        if os.sep + "tests" + os.sep in p:
+            continue
+        with open(p, encoding="utf-8") as f:
+            tree = ast.parse(f.read(), filename=p)
+        for node in ast.walk(tree):
+            texts = []
+            if isinstance(node, ast.Constant) and isinstance(node.value, str):
+                texts.append(node.value)
+            elif isinstance(node, (ast.FunctionDef, ast.ClassDef)):
+                texts.append(node.name)
+            elif isinstance(node, ast.Name):
+                texts.append(node.id)
+            elif isinstance(node, ast.arg):
+                texts.append(node.arg)
+            for t in texts:
+                hits = [w for w in GA_WORDS if w in t.lower()]
+                if hits:
+                    bad.append(f"{os.path.relpath(p, PARENT)}:{getattr(node, 'lineno', '?')}: {hits}")
+    assert not bad, "\n".join(bad)

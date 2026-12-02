@@ -39,7 +39,7 @@ PHYSICS = ("kinf_two_mode", "build_operator", "dominance_estimate", "power_itera
 GLUE = ("model", "_MODEL", "_f_cost", "_f_margin", "make_problems", "BWR_PROBLEMS", "register")
 DATA_NAMES = ("bwr_toy_data.json", "bwr_toy_data_560.json", "bwr_toy_data_764.json")
 BASELINE_JSON = os.path.join(ROOT, "toybwr", "tests", "data", "bwr_toy_regression_baseline_v0.json")
-M4_SKIP = "1.0.0 item: arrives in toybwr at {} (SPEC-TECH-001 9.3 item 3); not in the M3.5 prototype"
+M4_SKIP = "1.0.0 item: arrives in toybwr at {} (SPEC-TECH-001 9.3 item 3); not yet on the branch"
 
 
 def _env():
@@ -125,12 +125,19 @@ def test_row_main_is_adapter_function():
 def test_row_ga_glue_only_in_adapter(name):
     """9.4 row GA glue: defined only in the adapter; ``hasattr(toybwr, name)`` is False.
 
-    Exception (finding F-0158): ``toybwr.model`` is the submodule ``toybwr/model.py`` (2.1), which
-    Python binds as a package attribute. The test then checks that it is that module and not a
-    ``model()`` function or a cached model."""
+    Exception (SPEC-TECH-001 9.3, v5 F-0158): ``toybwr.model`` is the submodule ``toybwr/model.py``
+    (2.1), which Python binds as a package attribute. For ``model`` the test checks that it is that
+    module and not a ``model()`` function or a cached model (F-0173 item 3): its ``__name__`` is
+    ``"toybwr.model"``, it has no attribute ``model``, and no module-level value of ``toybwr`` or
+    ``toybwr.model`` is a ``ToyBWR`` instance."""
     assert hasattr(b, name)
     if name == "model":
         assert inspect.ismodule(getattr(toybwr, "model", None)), "toybwr.model must be the submodule only"
+        assert toybwr.model.__name__ == "toybwr.model"
+        assert not hasattr(toybwr.model, "model"), "toybwr.model must not define a model() function"
+        cached = [f"{mod.__name__}.{k}" for mod in (toybwr, toybwr.model) for k, v in vars(mod).items()
+                  if isinstance(v, toybwr.ToyBWR)]
+        assert not cached, f"module-level ToyBWR instances (a cached model) in toybwr: {cached}"
     else:
         assert not hasattr(toybwr, name)
         assert not hasattr(toybwr.model, name)
@@ -328,9 +335,13 @@ def _cli(module, args):
 
 
 def _b0_cli():
-    """The B0 command-line text per data-file base name, or {} when the baseline file is absent."""
-    if not os.path.isfile(BASELINE_JSON):
-        return {}
+    """The B0 command-line text per data-file base name (F-0173 item 4).
+
+    Raises:
+        AssertionError: when the B0 file is missing. It is committed on the team branch (M4.1), so
+            the B0 comparison must never be skipped silently.
+    """
+    assert os.path.isfile(BASELINE_JSON), f"B0 baseline missing: {BASELINE_JSON} (committed at M4.1)"
     with open(BASELINE_JSON, encoding="utf-8") as f:
         meta = json_module.load(f)
     return {rec["argv"][-1]: rec["stdout"] for rec in meta["cli"].values()}
@@ -371,7 +382,53 @@ def test_cli_missing_data_file():
     assert e1 == e2 and len(e1) == 1 and e1[0].startswith("error: FileNotFoundError: ")
 
 
-@pytest.mark.parametrize("option, when", [("--version", "M4.4"), ("--reference", "M4 (1.0.0)")])
+def test_b0_cli_fails_when_baseline_missing(monkeypatch, tmp_path):
+    """F-0173 item 4: with the B0 file missing, ``_b0_cli`` fails (it no longer returns {}), so the
+    B0 comparison of ``test_cli_equivalence`` cannot be skipped silently."""
+    monkeypatch.setattr(sys.modules[__name__], "BASELINE_JSON", str(tmp_path / "missing.json"))
+    with pytest.raises(AssertionError, match="B0 baseline missing"):
+        _b0_cli()
+    monkeypatch.undo()
+    assert _b0_cli(), "the committed B0 file holds no command-line text"
+
+
+def _error_lines(err):
+    """The ``error:`` lines of a standard-error text."""
+    return [ln for ln in err.splitlines() if ln.startswith("error:")]
+
+
+def test_cli_wrong_keys_value_error(tmp_path):
+    """9.7 and 9.4 row exception type names, ``ValueError`` case (F-0173 item 2): a ``--keys`` file with
+    the wrong number of columns gives the same ``error: ValueError: ...`` line, no standard output and
+    exit code 2 from both commands."""
+    keys = tmp_path / "wrong_columns.csv"
+    keys.write_text("0.1,0.2,0.3\n0.4,0.5,0.6\n")
+    rc1, out1, err1 = _cli("ssga.bwr_toy", ["--keys", str(keys)])
+    rc2, out2, err2 = _cli("toybwr", ["--keys", str(keys)])
+    assert rc1 == rc2 == 2
+    assert out1 == out2 == b""
+    e1, e2 = _error_lines(err1), _error_lines(err2)
+    assert e1 == e2 and len(e1) == 1 and e1[0].startswith("error: ValueError: "), (e1, e2)
+
+
+def _help_lists(option):
+    """Return True when ``python -m toybwr --help`` lists ``option``."""
+    rc, out, _ = _cli("toybwr", ["--help"])
+    return rc == 0 and option.encode() in out
+
+
+@pytest.mark.parametrize("option, when", [("--version", "M4.4"), ("--reference", "M4.4")])
 def test_cli_new_options(option, when):
-    """9.7: ``--version`` and ``--reference`` give equal output, ``model:`` line and exit code through both."""
-    pytest.skip(f"{option} is a 1.0.0 option (SPEC-TECH-001 3.6); it arrives at {when}")
+    """9.7: ``--version`` and ``--reference`` give equal standard output, ``model:`` and ``error:``
+    lines and exit code 0 through both commands (F-0173 item 1). The check runs as soon as the
+    option exists; until then it skips, naming the M4.4 task that brings it."""
+    if not _help_lists(option):
+        pytest.skip(f"{option} is a 1.0.0 option (SPEC-TECH-001 3.6, 9.3 item 3); it arrives at {when}")
+    rc1, out1, err1 = _cli("ssga.bwr_toy", [option])
+    rc2, out2, err2 = _cli("toybwr", [option])
+    assert rc1 == rc2 == 0, (err1[-800:], err2[-800:])
+    assert out1 == out2 and out1
+    assert [ln for ln in err1.splitlines() if ln.startswith(("model:", "error:"))] == \
+           [ln for ln in err2.splitlines() if ln.startswith(("model:", "error:"))]
+    if option == "--version" and hasattr(toybwr, "MODEL_VERSION"):
+        assert toybwr.MODEL_VERSION.encode() in out1

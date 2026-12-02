@@ -1,12 +1,13 @@
-"""Regression lock of the model, model-side reader (SPEC-TECH-001 7.3, 10.1), M3.5 form.
+"""Regression lock of the model, model-side reader (SPEC-TECH-001 7.3, 10.1, 10.3).
 
 What it does
     Re-evaluates every case of SPEC-TECH-001 7.1 through ``toybwr`` only, from the data files in
     ``toybwr/data/``, and compares each output with the B0 baseline in ``toybwr/tests/data/``
-    (``bwr_toy_regression_baseline_v0.npz`` and ``.json``). In this prototype the criterion is
+    (``bwr_toy_regression_baseline_v0.npz`` and ``.json``). The criterion is
     **bit-identity** (SPEC-TECH-001 9.9): same dtype, same shape and the same raw bytes, which is
-    stricter than ``np.array_equal`` (it also tells -0.0 from 0.0 and compares NaN bit patterns). At
-    M4.10 the reader applies the lock tolerances of 7.4 instead; bit-identity is the M3.5 check.
+    stricter than ``np.array_equal`` (it also tells -0.0 from 0.0 and compares NaN bit patterns). The
+    split moves code without change (9.9), so bit-identity holds on the branch until the first
+    number-moving step; it implies the lock tolerances of 7.4.
 
     1. Data-hash check first (B-5.6): the canonical hash (5.3) of each file in ``toybwr/data/`` must
        equal the hash in the baseline metadata.
@@ -16,9 +17,8 @@ What it does
        equal the baseline's text byte for byte.
 
 Assumptions
-    One BLAS thread, as for B0: the thread variables are set to 1 for the command-line runs, and the
-    in-process cases rely on the caller's setting (``python -m pytest`` inherits the environment;
-    ``tests/test_toybwr_suite.py`` sets them).
+    One BLAS thread, as for B0. ``conftest.py`` pins it for the in-process cases and sets the thread
+    variables for the command-line runs (F-0274); the failure message names the thread setting.
 """
 import hashlib
 import json
@@ -157,7 +157,8 @@ def test_case_bit_identical(case, base, current):
         if name not in current:
             msgs.append(f"{name}: missing from this run")
         elif not bit_identical(base[name], current[name]):
-            msgs.append(f"{name}: not bit-identical to B0 (numpy {META['numpy']} for B0, {np.__version__} now)")
+            msgs.append(f"{name}: not bit-identical to B0 (numpy {META['numpy']} for B0, {np.__version__} now; "
+                        f"B0 used one BLAS thread, OPENBLAS_NUM_THREADS={os.environ.get('OPENBLAS_NUM_THREADS')} now)")
     for k in info["none_keys"]:
         if f"{case}/{k}" in current:
             msgs.append(f"{case}/{k}: B0 has None, this run has an array")
