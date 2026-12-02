@@ -2,6 +2,20 @@
 
 This file records the revisions of `bwr-toy-manual.md` in this folder. It is not part of the manual and is not built into the PDF.
 
+## Rulings of D-0025 (findings F-0313, F-0310 item 1)
+
+- **Base:** the D-0024 revision below.
+- **Author:** Technical Writer.
+- **Inputs:** F-0313 and the coordinator's relay of the Researcher's close (RES-PROV-SRC-001 v1.1, row 10); F-0310 (item 1 ruled covered by decision #16); CALC-012 v4 Part C; CALC-014 v1 Step 9.
+- **Status:** draft. The PDF and the figures are not changed by this revision.
+
+| Where | Change | Basis |
+|---|---|---|
+| 5, row 10 | Value: 12.0 GWd/t (type A) and 9.0 GWd/t (type B), both assumed. Source: "Peak below about 20 GWd/MTU: R11, R13. The values 12.0 and 9.0 themselves: assumed, no published source found." No text gives "about 10 to 15 GWd/t". | F-0313; RES-PROV-SRC-001 v1.1 row 10 |
+| 12.2, Table 12-2 | The 560 `rpf_max` line is part of the documented batch effect: 1.1e-4 against the 1e-4 limit, 6.1e-5 before 2.0.0, with the slowest-seed iterations (389 against 297). PENDING (F-0310) removed. | F-0310 item 1, decision #16; CALC-012 v4 Part C |
+
+**Still marked:** PENDING (decision #17) in 12.1 (Pete has not answered); PENDING (figure, T-M4.8-7) on Figures 2 and 3 (Engineer). **Not done:** F-0312, the four "(hot worth 0.16)" groups (sections 1, 6.1 item 7, 7, 11, Table B-1, Appendices C and D); the CALC-014 v1.1 addendum with their 2.0.0 values was not among my inputs (F-0318).
+
 ## Final numbers of 2.0.0 (dispatch D-0024, T-M4.8-7; findings F-0307, F-0310, F-0312)
 
 - **Base:** the D-0023 revision below.

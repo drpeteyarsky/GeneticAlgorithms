@@ -3,14 +3,18 @@ id: RES-LIT-002
 type: literature-review
 author_role: researcher
 milestone: M3
-version: 4.3
+version: 4.4
 status: draft
 owner: team
-inputs: [BRIEF-001 (v3), RES-LIT-001 (v3), RES-BEN-001, CALC-001, CALC-002, D-0004, D-0005, QA-CIT-002, F-0001, F-0004, F-0005, F-0006, F-0007, F-0008, F-0009, F-0010, F-0011, F-0012, F-0050, F-0051, F-0052, F-0053, F-0054, CALC-005, F-0100, F-0101, F-0102, QA-RERUN-CALC-005, F-0145, RES-PROV-SRC-001, F-0262, F-0268, F-0269, F-0270, QA-CIT-004, F-0276, F-0277]
+inputs: [BRIEF-001 (v3), RES-LIT-001 (v3), RES-BEN-001, CALC-001, CALC-002, D-0004, D-0005, QA-CIT-002, F-0001, F-0004, F-0005, F-0006, F-0007, F-0008, F-0009, F-0010, F-0011, F-0012, F-0050, F-0051, F-0052, F-0053, F-0054, CALC-005, F-0100, F-0101, F-0102, QA-RERUN-CALC-005, F-0145, RES-PROV-SRC-001, F-0262, F-0268, F-0269, F-0270, QA-CIT-004, F-0276, F-0277, F-0313, D-0025]
 visible_to: [team-lead, liaison, architect, researcher, writer, test-engineer, qa-reviewer]
 ---
 
 # Literature addendum 01: solve method, hot blade worth, CPR-equivalent bundle power
+
+## Change note (version 4.4, minor, dispatch D-0025, 2026-12-02)
+
+For F-0313 I checked this addendum for any statement of the model's gadolinium burnout exposure (`E_bo`) as "about 10 to 15 GWd/t". It has none; the addendum does not cover the gadolinia break point. No text, value, grade or rank here changed. The fix is in RES-LIT-001 version 3.2 (secs. 5 and 9) and RES-PROV-SRC-001 version 1.1 (row 10): they now state the data values, 12.0 GWd/t (type A) and 9.0 GWd/t (type B), as assumed, inside the published range of a peak below about 20 GWd/MTU (R11, R13).
 
 ## Change note (version 4.3, minor, dispatch D-0019, 2026-12-02)
 

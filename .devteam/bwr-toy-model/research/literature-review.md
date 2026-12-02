@@ -3,14 +3,27 @@ id: RES-LIT-001
 type: literature-review
 author_role: researcher
 milestone: M2.5
-version: 3.1
+version: 3.2
 status: draft
 owner: team
-inputs: [BRIEF-001, D-0002, D-0004, D-0005, QA-CIT-002, F-0006, F-0007, F-0008, F-0009, F-0010, F-0011, F-0012, F-0054, D-0018, F-0269, F-0270, QA-CIT-004]
+inputs: [BRIEF-001, D-0002, D-0004, D-0005, QA-CIT-002, F-0006, F-0007, F-0008, F-0009, F-0010, F-0011, F-0012, F-0054, D-0018, F-0269, F-0270, QA-CIT-004, F-0313, D-0025]
 visible_to: [team-lead, liaison, architect, researcher, writer, test-engineer, qa-reviewer]
 ---
 
 # Literature review: toy BWR core model (bwr-toy-model)
+
+## Change note (version 3.2, minor, dispatch D-0025, 2026-12-02)
+
+I fixed F-0313. Sections 5 and 9 described the model's gadolinium burnout exposure (`fuel_types.<T>.E_bo`, the "gadolinia break point") as "about 10 to 15 GWd/t". The data hold 12.0 GWd/t for fuel type A and 9.0 GWd/t for type B (Team Lead's triage note on F-0313, D-0025; I have not seen the data files). Both are assumed values. Both sentences now state the two data values. No source, verdict or grade changed: the evidence (R11, R13) supports a peak below about 20 GWd/MTU, and both values meet that.
+
+"About 10 to 15 GWd/t" was the earlier description of the model's value, not a published range. No source I read gives 10 to 15 GWd/t. I keep it only as a note on the old wording. The published range is "below about 20 GWd/MTU, depending on loading".
+
+| Finding | Where | Change |
+|---|---|---|
+| F-0313 | Sec. 5, "What I conclude", second bullet | Now states 12.0 GWd/t (type A) and 9.0 GWd/t (type B), assumed, both inside the published range (below about 20 GWd/MTU). |
+| F-0313 | Sec. 9, gadolinia break point row | Input renamed from "about 10 to 15 GWd/t" to the two data values, marked assumed; basis says no source gives 9.0 or 12.0 themselves. Verdict (Roughly supports) and grade (Moderate) unchanged. |
+
+The companion addendum (RES-LIT-002) is now version 4.4, and RES-PROV-SRC-001 is now version 1.1 (its row 10 carries the same change).
 
 ## Change note (version 3.1, minor, dispatch D-0018, 2026-12-01)
 
@@ -152,7 +165,7 @@ Limits on access: direct download of NRC PDFs by `curl` was refused by the netwo
 
 **What I conclude (my interpretation).**
 - A linear fall of reactivity with exposure for unpoisoned fuel is the standard LRM assumption. My sources for it (R1 to R4) are one group's work, seen as a catalogue record and abstracts, and R2 to R4 concern PWRs. The LRM is written in reactivity (rho = 1 - 1/k), not k-inf. Over the k range of a BWR cycle the two forms differ only slightly, but the docs should say which the model uses.
-- A gadolinia peak at 10 to 15 GWd/t is inside the published range (below about 20 GWd/MTU). Its exact place depends on the gadolinium loading.
+- The model's gadolinium burnout exposures are 12.0 GWd/t (fuel type A) and 9.0 GWd/t (type B). These are assumed values; no source gives them. Both are inside the published range (peak below about 20 GWd/MTU). Where the peak falls inside that range depends on the gadolinium loading (lighter loadings peak earlier, R11). *Changed in version 3.2 (F-0313):* this bullet used to say "about 10 to 15 GWd/t", which is not a published range and does not cover type B's 9.0.
 - A straight-line rise from BOL to the peak is a simplification. Published curves are curved, but rise to a single peak and then fall in a nearly linear way. I found no source that names or tests a "two-mode linear" fit as such.
 - 40% void is a common mid-range case in the sources I read (R8, R9, R12, R17); of these, R8 and R9 are fixed-state lattice calculations, R12 depletes at 0, 40 and 70% void with none named as the reference, and R17 uses 0, 40 and 70% as branches. Only R10 depletes at constant 40% void. I found no source that names 40% (or 45%) as the standard depletion void. So a 45% void basis is a reasonable mid-range choice, not a documented standard.
 
@@ -234,7 +247,7 @@ Key: **Supports** = a found source gives the same value or practice. **Roughly s
 | Worth linear in insertion fraction | Does not support (no source found) | No source tests a linear axial-average worth. | Weak |
 | Unpoisoned k-inf falls linearly with exposure | Roughly supports | Linear reactivity model (R1 to R4) is linear in reactivity, not k-inf; one line of PWR work, seen as record and abstracts. | Moderate |
 | Gadolinia fuel: linear rise to a peak, then linear fall | Roughly supports | Single peak then near-linear fall is published (R11, R13; R12 consistent); the rise is curved, not straight. | Moderate |
-| Gadolinia break point about 10 to 15 GWd/t | Roughly supports | Peak below about 20 GWd/MTU, depending on loading (R11, R13); no source gives 10 to 15 itself. | Moderate |
+| Gadolinia break point (burnout exposure `E_bo`): 12.0 GWd/t (type A), 9.0 GWd/t (type B), assumed | Roughly supports | Peak below about 20 GWd/MTU, depending on loading (R11, R13); both values are below that. No source gives 9.0 or 12.0 themselves. (Before version 3.2 this row said "about 10 to 15 GWd/t"; F-0313.) | Moderate |
 | Curves at about 45% void | Roughly supports | 40% void is a common mid-range case (R8, R9, R12, R17); R10 depletes at 40%. No source names a standard depletion void. | Weak |
 | Cycle length from LRM with a k-eff target | Supports | Core purpose of the LRM (R1 to R4; one line of work). | Moderate |
 | Haling constant-shape target for rod patterns | Supports | R5, R7; with the caveat in R6 that it may not maximise BWR thermal margin. | Moderate |

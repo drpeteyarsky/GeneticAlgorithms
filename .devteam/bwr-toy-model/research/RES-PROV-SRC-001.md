@@ -3,14 +3,16 @@ id: RES-PROV-SRC-001
 type: literature-review
 author_role: researcher
 milestone: M4.7
-version: 1
+version: 1.1
 status: draft
 owner: team
-inputs: ["RES-LIT-001 (v3)", "RES-LIT-002 (v4)", "RES-BEN-001 (v3)", "SPEC-BEH-001 (file header says v5; assignment says v4; B-7.1 to B-7.5)", "SPEC-COMP-M4.7-PROV (v1, section 2)", "D-0016 (T-M4.7-3)"]
+inputs: ["RES-LIT-001 (v3)", "RES-LIT-002 (v4)", "RES-BEN-001 (v3)", "SPEC-BEH-001 (file header says v5; assignment says v4; B-7.1 to B-7.5)", "SPEC-COMP-M4.7-PROV (v1, section 2)", "D-0016 (T-M4.7-3)", "F-0313", "D-0025"]
 visible_to: [team-lead, liaison, architect, researcher, writer, test-engineer, qa-reviewer]
 ---
 
 # Source entries for the provenance table (T-M4.7-3)
+
+> **Change note (version 1.1, minor, dispatch D-0025, 2026-12-02, F-0313).** Row 10 (gadolinium burnout exposure) said "about 10 to 15 GWd/t". The data hold 12.0 GWd/t for fuel type A and 9.0 GWd/t for type B (Team Lead's triage note on F-0313; I have not seen the data files). I edited row 10 itself: its Input cell now gives the two data values, marked assumed, and its Basis says both lie inside the published range (peak below about 20 GWd/MTU). "About 10 to 15 GWd/t" was the earlier description of the model's value, not a published range; no source gives it. The Source, verdict and grade are unchanged. The same change is in RES-LIT-001 version 3.2 (secs. 5 and 9).
 
 > **Superseded in part (header note, dispatch D-0019, 2026-12-02, F-0277).** The entries below for **rows 4, 5, 9, 12 and 13**, **sections 1 and 4** (the R50 location, locator and date) and the **optional "Model form" row** ("One-group 2D diffusion, one node per assembly") are superseded. For those entries, use **RES-LIT-001 v3.1** and **RES-LIT-002 v4.2** (or later); each file's change note lists the item. The changes are:
 > - Row 4: cite R16 alone for explicit reflector modelling (R17 does not mention the reflector). RES-LIT-001 v3.1.
@@ -21,7 +23,7 @@ visible_to: [team-lead, liaison, architect, researcher, writer, test-engineer, q
 > - Sections 1 and 4: R50 is in RES-LIT-002 sec. 6 (since v4.1); locator pp. 51 to 53; cover date January 1993. RES-LIT-002 v4.2 sec. 6.
 > - Optional "Model form" row: R29 only identifies FLARE; "fitted to plant data" is R28's; one node per assembly is my description. RES-LIT-001 v3.1.
 >
-> The rest of this file is unchanged and still current. I did not edit the superseded entries themselves.
+> The rest of this file is unchanged and still current. I did not edit the superseded entries themselves. (Row 10 was later edited in place in version 1.1; see the change note above.)
 
 ## 1. What this is
 
@@ -48,7 +50,7 @@ For each row I also give the verdict and evidence grade that the research files 
 | 7 | Blade worth linear in insertion fraction | **assumed, no published source found** | Does not support (no source found) | Weak | No source tests a linear, axially averaged worth. A new general source, R50, shows that a real rod's integral worth is not linear in its position (section 4). |
 | 8 | Full worth on each assembly next to a fully inserted blade | R8, R9 (single-assembly lattice calculations with reflective boundaries and the blade on the wide-gap faces); mapping in RES-LIT-002 sec. 2.4 and RES-LIT-001 sec. 4. | Roughly supports | Moderate | The sources state the lattice geometry. That this equals "full worth on each of the four assemblies of a control cell" is my reading of that geometry, not their words (see note b). |
 | 9 | Two-mode k-inf curve form and its parameters | Form: R1 to R4 (linear fall, stated in reactivity, not k-inf); R11, R12, R13 (single gadolinia peak, then near-linear fall). Linear rise to the peak: **assumed, no published source found**. Parameter values (`k0`, `k_peak`, `b`, `cold_swing0`, `cold_swing_slope`): **assumed, no published source found** (see note c). | Roughly supports (form) | Moderate (form); Weak (linear rise) | The model is linear in k-inf; the LRM is linear in reactivity (RES-LIT-001 sec. 10). Published rises are curved. R13 is not peer reviewed. |
-| 10 | Gadolinium burnout exposure (about 10 to 15 GWd/t) | R11, R13 | Roughly supports | Moderate | Published peaks fall below about 20 GWd/MTU, depending on gadolinium loading; no source gives 10 to 15 GWd/t itself. |
+| 10 | Gadolinium burnout exposure: 12.0 GWd/t (type A), 9.0 GWd/t (type B) | Peak below about 20 GWd/MTU: R11, R13. The values 12.0 and 9.0 themselves: **assumed, no published source found**. | Roughly supports | Moderate | Published peaks fall below about 20 GWd/MTU, depending on gadolinium loading; both data values are inside that range. No source gives 9.0 or 12.0 GWd/t. |
 | 11 | Void condition (about 45% void, rods out) | R8, R9, R12, R17 (40% void as a common mid-range case); R10 (depletion at constant 40% void) | Roughly supports | Weak | No source names 40% or 45% as a standard depletion void; 45% is a reasonable mid-range choice. |
 | 12 | Bundle power limit (9.0 MWt) | R30 (licensed limits are MCPR, LHGR, MAPLHGR; no bundle power limit exists); R47, R48, R49 (CPR-equivalent back-calculation, RES-LIT-002 sec. 3); notebook CALC-005 (see note a). | Roughly supports (as a surrogate) | Moderate (limits and bundle powers); Weak (back-calculated 8.5 MWt) | A CPR-equivalent peak bundle power is about 8.5 MWt (range 7.4 to 9.8). 9.0 MWt on a 4.6 MWt average is an allowance of 1.96, at the top of the range 1.6 to 2.0. |
 | 13 | Shutdown margin criterion | Definition (cold, xenon-free, highest-worth rod stuck out): R31, R32. Value 0.01 Δk: **assumed, no published source found**. | Supports (definition) | Strong (definition) | R32 requires at least 0.38% Δk/k (by analysis) or 0.28% (by test); R31 moves the value into each plant's COLR. No source gives 0.01 Δk; it is stricter than R32's values. |
@@ -95,7 +97,7 @@ The OSTI record for R50 lists no authors, no date and no full-text link; the rep
 
 ## 5. Done-when check
 
-Every one of rows 1 to 14 has either a reference number or the words "assumed, no published source found". Rows 4 and 7 have only the plain words. Rows 9 and 13 have both, each tied to its part.
+Every one of rows 1 to 14 has either a reference number or the words "assumed, no published source found". Rows 4 and 7 have only the plain words. Rows 9, 10 (since version 1.1) and 13 have both, each tied to its part.
 
 ## 6. Proposed glossary entries
 
