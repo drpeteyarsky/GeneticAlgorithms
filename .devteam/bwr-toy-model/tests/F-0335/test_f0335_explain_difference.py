@@ -1,17 +1,20 @@
-"""Review tests for F-0335: the model-side lock's failure explanation (Test Engineer, D-0028 item 2).
+"""Review tests for F-0335: the model-side lock's failure explanation (Test Engineer, D-0028 item 2; v2, D-0029).
 
 What it checks
     ``explain_difference`` in ``toybwr/tests/test_regression.py`` and the one source
     ``toybwr/tests/lock_limits.py``, on hand-made arrays: the boundary of "within" (equal to the bound),
     just above it, a shape change, equal values with different bytes, NaN on one side, a 0-d value,
-    a key with no reproducibility limit, and a ``solve_core`` output. It also checks that the
+    the diagnostics, ``solve_core`` outputs and a new key with no bounds. It also checks that the
     explanation's "lock tolerance ... within/exceeded" verdict agrees with the whole-suite lock's pass
-    rule (``diff <= tol`` passes) and that the whole-suite lock reads the same tables.
+    rule (``diff <= tol`` passes), that the whole-suite lock reads the same tables, and (v2) that the
+    reproducibility limits equal SPEC-TECH-001 v7.14 7.4 (F-0343) while the batch-dependence bound
+    stays the B-8.2 ceiling without the diagnostics.
 
 Traces to
     F-0335 (Team Lead's ruling, D-0028, option 1): report the largest difference per output and compare
     it with the lock tolerance and the reproducibility limit, reusing the whole-suite lock's tolerances
-    (one source); change no pass rule. SPEC-TECH-001 7.4 (lock tolerances, B-8.2 ceiling).
+    (one source); change no pass rule. SPEC-TECH-001 7.4 v7.14 (lock tolerances, B-8.2 ceiling, the
+    reproducibility limits of the diagnostics and the ``solve_core`` outputs; F-0343).
 
 How to run
     Make an export of ``c477d3b`` with ``F-0335.patch`` applied, then from any folder::
@@ -97,18 +100,51 @@ def test_zero_d_value_has_no_position():
     assert text.startswith("largest difference 5.000e-01; lock tolerance 0: exceeded;")
 
 
-def test_diagnostic_has_no_reproducibility_limit():
-    """The diagnostics have a lock tolerance (0) but no reproducibility limit (F-0343)."""
-    text = _explain("result", "search_converged", np.array([True, True]), np.array([True, False]))
-    assert "lock tolerance 0: exceeded" in text
-    assert "reproducibility limit: none set for this output" in text
+@pytest.mark.parametrize("key", ["search_converged", "n_solve_unconverged"])
+def test_diagnostics_must_be_identical(key):
+    """v7.14 7.4 (F-0343): the diagnostics have lock tolerance 0 and reproducibility limit 0 ("equal")."""
+    text = _explain("result", key, np.array([1, 1]), np.array([1, 0]))
+    assert "lock tolerance 0: exceeded; reproducibility limit 0: exceeded" in text
 
 
-def test_solve_core_uses_its_own_tolerances():
-    """``solve_core`` outputs use SOLVE_CORE_TOLERANCES, say "at map" and have no reproducibility limit."""
+def test_solve_core_uses_its_own_tolerances_and_limits():
+    """``solve_core`` outputs use their own lock tolerances and (v7.14) limits, and say "at map"."""
     text = _explain("solve_core", "power_map", np.zeros((2, 3)), np.array([[0, 0, 0], [0, 2e-8, 0]]))
-    assert text.startswith("largest difference 2.000e-08 at map 1; lock tolerance 1e-08: exceeded;")
-    assert text.endswith("reproducibility limit: none set for this output")
+    assert text == ("largest difference 2.000e-08 at map 1; lock tolerance 1e-08: exceeded; "
+                    "reproducibility limit 0.0001: within")
+    text = _explain("solve_core", "flux_map", np.zeros((3, 2)), np.array([[0, 0], [0, 0], [2e-4, 0]]))
+    assert text.endswith("at map 2; lock tolerance 1e-08: exceeded; reproducibility limit 0.0001: exceeded")
+    text = _explain("solve_core", "keff", np.zeros(2), np.array([0.0, 1e-5]))
+    assert text.endswith("lock tolerance 1e-09: exceeded; reproducibility limit 1e-05: within")
+
+
+def test_new_key_has_no_bounds():
+    """A key with no entry (a new key) is described as "none set", not an error."""
+    text = _explain("result", "new_key", [1.0], [1.5])
+    assert text.endswith("lock tolerance: none set for this output; "
+                         "reproducibility limit: none set for this output")
+
+
+def test_limits_match_v7_14():
+    """SPEC-TECH-001 v7.14 7.4: every locked output has a limit; the five new ones have the table's values."""
+    assert set(lock_limits.REPRODUCIBILITY_LIMITS) == set(lock_limits.TOLERANCES)
+    assert set(lock_limits.SOLVE_CORE_REPRODUCIBILITY_LIMITS) == set(lock_limits.SOLVE_CORE_TOLERANCES)
+    assert lock_limits.SOLVE_CORE_REPRODUCIBILITY_LIMITS == {"keff": 1e-5, "power_map": 1e-4, "flux_map": 1e-4}
+    assert lock_limits.REPRODUCIBILITY_LIMITS["n_solve_unconverged"] == 0
+    assert lock_limits.REPRODUCIBILITY_LIMITS["search_converged"] == 0
+    for key, tol in lock_limits.TOLERANCES.items():            # 7.4: the lock tolerance stays at or below
+        assert tol <= lock_limits.REPRODUCIBILITY_LIMITS[key]  # the ceiling
+    for key, tol in lock_limits.SOLVE_CORE_TOLERANCES.items():
+        assert tol <= lock_limits.SOLVE_CORE_REPRODUCIBILITY_LIMITS[key]
+
+
+def test_batch_dependence_bound_unchanged():
+    """The batch-dependence test's bound is the B-8.2 ceiling without the diagnostics (its pass rule)."""
+    batch = importlib.import_module("toybwr.tests.test_batch_dependence")
+    assert batch.CEILING is lock_limits.B82_CEILING
+    assert "n_solve_unconverged" not in batch.CEILING and "search_converged" not in batch.CEILING
+    extra = set(lock_limits.REPRODUCIBILITY_LIMITS) - set(lock_limits.B82_CEILING)
+    assert extra == {"n_solve_unconverged", "search_converged"}
 
 
 @pytest.mark.parametrize("diff", [0.0, 5e-8, 1e-7, 1.5e-7, 1e-3])
@@ -133,3 +169,61 @@ def test_whole_suite_lock_reads_the_one_source():
     assert bound["SOLVE_CORE_TOLERANCES"] == "_LIMITS.SOLVE_CORE_TOLERANCES"
     assert bound["largest_difference"] == "_LIMITS.largest_difference"
     assert "lock_limits.py" in open(path, encoding="utf-8").read()
+
+
+#: Internal terms a model-only message must not use (F-0335 ruling; F-0344).
+_INTERNAL = ("SPEC-", "STAMP", "B0", "-dev.", "check 1", "GA glue", "test_bwr_toy_regression.py")
+
+
+def _message_strings(path, only_function=None):
+    """Return the string pieces of every skip, fail, raise and assert message in one file.
+
+    Args:
+        path: a Python file of the export.
+        only_function: if given, only that top-level function is scanned.
+
+    Returns:
+        A list of ``(line, text)`` pairs. Docstrings and comments are not messages, so they are left out.
+    """
+    tree = ast.parse(open(path, encoding="utf-8").read())
+    if only_function:
+        tree = next(n for n in tree.body if isinstance(n, ast.FunctionDef) and n.name == only_function)
+    out = []
+    for node in ast.walk(tree):
+        msg = None
+        if isinstance(node, ast.Call):
+            name = getattr(node.func, "attr", getattr(node.func, "id", ""))
+            if name in ("skip", "fail") or name.endswith("Error"):
+                msg = node
+        elif isinstance(node, ast.Assert) and node.msg is not None:
+            msg = node.msg
+        elif isinstance(node, ast.Return) and node.value is not None:
+            msg = node.value                      # _metadata_mismatch returns its message
+        if msg is not None:
+            out += [(c.lineno, c.value) for c in ast.walk(msg)
+                    if isinstance(c, ast.Constant) and isinstance(c.value, str)]
+    return out
+
+
+@pytest.mark.parametrize("rel,func", [
+    ("toybwr/tests/test_regression.py", None),
+    ("toybwr/tests/conftest.py", None),
+    ("toybwr/tests/test_isolation.py", "test_ga_package_is_importable_from_parent"),
+    ("tests/test_bwr_toy_regression.py", "_baseline_tag"),
+    ("tests/test_bwr_toy_regression.py", "_metadata_mismatch"),
+])
+def test_f0344_no_internal_terms_in_messages(rel, func):
+    """F-0344 regression: the lock, baseline-selection, blocker and precondition messages use user terms."""
+    bad = [(line, text) for line, text in _message_strings(os.path.join(EXPORT, rel), func)
+           if any(term in text for term in _INTERNAL)]
+    assert not bad, f"{rel}: internal terms in messages: {bad}"
+
+
+def test_f0344_precondition_does_not_skip():
+    """F-0344 regression: the isolation precondition no longer calls pytest.skip (no skip line in a model-only run)."""
+    calls = [s for _, s in _message_strings(os.path.join(EXPORT, "toybwr/tests/test_isolation.py"),
+                                            "test_ga_package_is_importable_from_parent")]
+    src = open(os.path.join(EXPORT, "toybwr/tests/test_isolation.py"), encoding="utf-8").read()
+    func = next(n for n in ast.parse(src).body
+                if isinstance(n, ast.FunctionDef) and n.name == "test_ga_package_is_importable_from_parent")
+    assert not any(isinstance(n, ast.Attribute) and n.attr == "skip" for n in ast.walk(func)), calls

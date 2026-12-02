@@ -1,0 +1,198 @@
+...F.......FFFFss...                                                     [100%]
+=================================== FAILURES ===================================
+______________________ test_case_bit_identical[c240_base] ______________________
+
+case = 'c240_base'
+base = {'inputs/c240_patterns': array([[53,  0, 51, ..., 60, 56, 54],
+       [35,  0, 43, ..., 37, 69, 68],
+       [33, 57, 1...       [0.12708891, 0.14047157, 0.15677199, 0.17600953, 0.21025826,
+        0.12889821, 0.        , 0.        ]]), ...}
+current = {'inputs/c240_patterns': array([[53,  0, 51, ..., 60, 56, 54],
+       [35,  0, 43, ..., 37, 69, 68],
+       [33, 57, 1...       [0.12708891, 0.14047157, 0.15677199, 0.17600953, 0.21025826,
+        0.12889821, 0.        , 0.        ]]), ...}
+
+    @pytest.mark.parametrize("case", CASES)
+    def test_case_bit_identical(case, base, current):
+        """SPEC-TECH-001 9.9, 7.2: every output of one case is bit-identical to B0 (problem triples skipped, 7.3)."""
+        info = META["cases"][case]
+        if info["kind"] == "problem":
+            # The problem triples are GA glue (7.3); the reason is in user terms (F-0335)
+            pytest.skip(f"{case}: this case needs the GA code, which is not part of the model; the "
+                        "repository's full test suite, with the GA code, checks it")
+        msgs = []
+        for k in info["keys"]:
+            name = f"{case}/{k}"
+            if name not in current:
+                msgs.append(f"{name}: missing from this run")
+            elif not bit_identical(base[name], current[name]):
+                msgs.append(f"{name}: not bit-identical to the baseline _{TAG}; "
+                            f"{explain_difference(info['kind'], k, base[name], current[name])}; "
+                            f"numpy {META['numpy']} for the baseline, {np.__version__} now; the baseline used one "
+                            f"BLAS thread, OPENBLAS_NUM_THREADS={os.environ.get('OPENBLAS_NUM_THREADS')} now")
+        for k in info["none_keys"]:
+            if f"{case}/{k}" in current:
+                msgs.append(f"{case}/{k}: the baseline _{TAG} has None, this run has an array")
+>       assert not msgs, "\n".join(msgs)
+E       AssertionError: c240_base/keff: not bit-identical to the baseline _2.0.0; largest difference 2.000e-09 at loading 3; lock tolerance 1e-07: within; reproducibility limit 1e-05: within; numpy 2.5.3 for the baseline, 2.5.3 now; the baseline used one BLAS thread, OPENBLAS_NUM_THREADS=1 now
+E         c240_base/pbpr: not bit-identical to the baseline _2.0.0; largest difference 3.000e-06 at loading 5; lock tolerance 1e-06: exceeded; reproducibility limit 0.0001: within; numpy 2.5.3 for the baseline, 2.5.3 now; the baseline used one BLAS thread, OPENBLAS_NUM_THREADS=1 now
+E       assert not ['c240_base/keff: not bit-identical to the baseline _2.0.0; largest difference 2.000e-09 at loading 3; lock tolerance ....0001: within; numpy 2.5.3 for the baseline, 2.5.3 now; the baseline used one BLAS thread, OPENBLAS_NUM_THREADS=1 now']
+
+toybwr/tests/test_regression.py:299: AssertionError
+______________________ test_case_bit_identical[c560_base] ______________________
+
+case = 'c560_base'
+base = {'inputs/c240_patterns': array([[53,  0, 51, ..., 60, 56, 54],
+       [35,  0, 43, ..., 37, 69, 68],
+       [33, 57, 1...       [0.12708891, 0.14047157, 0.15677199, 0.17600953, 0.21025826,
+        0.12889821, 0.        , 0.        ]]), ...}
+current = {'inputs/c240_patterns': array([[53,  0, 51, ..., 60, 56, 54],
+       [35,  0, 43, ..., 37, 69, 68],
+       [33, 57, 1...       [0.12708891, 0.14047157, 0.15677199, 0.17600953, 0.21025826,
+        0.12889821, 0.        , 0.        ]]), ...}
+
+    @pytest.mark.parametrize("case", CASES)
+    def test_case_bit_identical(case, base, current):
+        """SPEC-TECH-001 9.9, 7.2: every output of one case is bit-identical to B0 (problem triples skipped, 7.3)."""
+        info = META["cases"][case]
+        if info["kind"] == "problem":
+            # The problem triples are GA glue (7.3); the reason is in user terms (F-0335)
+            pytest.skip(f"{case}: this case needs the GA code, which is not part of the model; the "
+                        "repository's full test suite, with the GA code, checks it")
+        msgs = []
+        for k in info["keys"]:
+            name = f"{case}/{k}"
+            if name not in current:
+                msgs.append(f"{name}: missing from this run")
+            elif not bit_identical(base[name], current[name]):
+                msgs.append(f"{name}: not bit-identical to the baseline _{TAG}; "
+                            f"{explain_difference(info['kind'], k, base[name], current[name])}; "
+                            f"numpy {META['numpy']} for the baseline, {np.__version__} now; the baseline used one "
+                            f"BLAS thread, OPENBLAS_NUM_THREADS={os.environ.get('OPENBLAS_NUM_THREADS')} now")
+        for k in info["none_keys"]:
+            if f"{case}/{k}" in current:
+                msgs.append(f"{case}/{k}: the baseline _{TAG} has None, this run has an array")
+>       assert not msgs, "\n".join(msgs)
+E       AssertionError: c560_base/L_efpd: not bit-identical to the baseline _2.0.0; largest difference 5.000e-01 at loading 2; lock tolerance 0.001: exceeded; reproducibility limit 0.1: exceeded; numpy 2.5.3 for the baseline, 2.5.3 now; the baseline used one BLAS thread, OPENBLAS_NUM_THREADS=1 now
+E       assert not ['c560_base/L_efpd: not bit-identical to the baseline _2.0.0; largest difference 5.000e-01 at loading 2; lock toleranc...0.1: exceeded; numpy 2.5.3 for the baseline, 2.5.3 now; the baseline used one BLAS thread, OPENBLAS_NUM_THREADS=1 now']
+
+toybwr/tests/test_regression.py:299: AssertionError
+___________________ test_case_bit_identical[c560_solve_core] ___________________
+
+case = 'c560_solve_core'
+base = {'inputs/c240_patterns': array([[53,  0, 51, ..., 60, 56, 54],
+       [35,  0, 43, ..., 37, 69, 68],
+       [33, 57, 1...       [0.12708891, 0.14047157, 0.15677199, 0.17600953, 0.21025826,
+        0.12889821, 0.        , 0.        ]]), ...}
+current = {'inputs/c240_patterns': array([[53,  0, 51, ..., 60, 56, 54],
+       [35,  0, 43, ..., 37, 69, 68],
+       [33, 57, 1...       [0.12708891, 0.14047157, 0.15677199, 0.17600953, 0.21025826,
+        0.12889821, 0.        , 0.        ]]), ...}
+
+    @pytest.mark.parametrize("case", CASES)
+    def test_case_bit_identical(case, base, current):
+        """SPEC-TECH-001 9.9, 7.2: every output of one case is bit-identical to B0 (problem triples skipped, 7.3)."""
+        info = META["cases"][case]
+        if info["kind"] == "problem":
+            # The problem triples are GA glue (7.3); the reason is in user terms (F-0335)
+            pytest.skip(f"{case}: this case needs the GA code, which is not part of the model; the "
+                        "repository's full test suite, with the GA code, checks it")
+        msgs = []
+        for k in info["keys"]:
+            name = f"{case}/{k}"
+            if name not in current:
+                msgs.append(f"{name}: missing from this run")
+            elif not bit_identical(base[name], current[name]):
+                msgs.append(f"{name}: not bit-identical to the baseline _{TAG}; "
+                            f"{explain_difference(info['kind'], k, base[name], current[name])}; "
+                            f"numpy {META['numpy']} for the baseline, {np.__version__} now; the baseline used one "
+                            f"BLAS thread, OPENBLAS_NUM_THREADS={os.environ.get('OPENBLAS_NUM_THREADS')} now")
+        for k in info["none_keys"]:
+            if f"{case}/{k}" in current:
+                msgs.append(f"{case}/{k}: the baseline _{TAG} has None, this run has an array")
+>       assert not msgs, "\n".join(msgs)
+E       AssertionError: c560_solve_core/flux_map: not bit-identical to the baseline _2.0.0; largest difference 3.000e-04 at map 2; lock tolerance 1e-08: exceeded; reproducibility limit 0.0001: exceeded; numpy 2.5.3 for the baseline, 2.5.3 now; the baseline used one BLAS thread, OPENBLAS_NUM_THREADS=1 now
+E       assert not ['c560_solve_core/flux_map: not bit-identical to the baseline _2.0.0; largest difference 3.000e-04 at map 2; lock tole...001: exceeded; numpy 2.5.3 for the baseline, 2.5.3 now; the baseline used one BLAS thread, OPENBLAS_NUM_THREADS=1 now']
+
+toybwr/tests/test_regression.py:299: AssertionError
+______________________ test_case_bit_identical[c764_base] ______________________
+
+case = 'c764_base'
+base = {'inputs/c240_patterns': array([[53,  0, 51, ..., 60, 56, 54],
+       [35,  0, 43, ..., 37, 69, 68],
+       [33, 57, 1...       [0.12708891, 0.14047157, 0.15677199, 0.17600953, 0.21025826,
+        0.12889821, 0.        , 0.        ]]), ...}
+current = {'inputs/c240_patterns': array([[53,  0, 51, ..., 60, 56, 54],
+       [35,  0, 43, ..., 37, 69, 68],
+       [33, 57, 1...       [0.12708891, 0.14047157, 0.15677199, 0.17600953, 0.21025826,
+        0.12889821, 0.        , 0.        ]]), ...}
+
+    @pytest.mark.parametrize("case", CASES)
+    def test_case_bit_identical(case, base, current):
+        """SPEC-TECH-001 9.9, 7.2: every output of one case is bit-identical to B0 (problem triples skipped, 7.3)."""
+        info = META["cases"][case]
+        if info["kind"] == "problem":
+            # The problem triples are GA glue (7.3); the reason is in user terms (F-0335)
+            pytest.skip(f"{case}: this case needs the GA code, which is not part of the model; the "
+                        "repository's full test suite, with the GA code, checks it")
+        msgs = []
+        for k in info["keys"]:
+            name = f"{case}/{k}"
+            if name not in current:
+                msgs.append(f"{name}: missing from this run")
+            elif not bit_identical(base[name], current[name]):
+                msgs.append(f"{name}: not bit-identical to the baseline _{TAG}; "
+                            f"{explain_difference(info['kind'], k, base[name], current[name])}; "
+                            f"numpy {META['numpy']} for the baseline, {np.__version__} now; the baseline used one "
+                            f"BLAS thread, OPENBLAS_NUM_THREADS={os.environ.get('OPENBLAS_NUM_THREADS')} now")
+        for k in info["none_keys"]:
+            if f"{case}/{k}" in current:
+                msgs.append(f"{case}/{k}: the baseline _{TAG} has None, this run has an array")
+>       assert not msgs, "\n".join(msgs)
+E       AssertionError: c764_base/n_solve_unconverged: not bit-identical to the baseline _2.0.0; largest difference 1.000e+00 at loading 4; lock tolerance 0: exceeded; reproducibility limit 0: exceeded; numpy 2.5.3 for the baseline, 2.5.3 now; the baseline used one BLAS thread, OPENBLAS_NUM_THREADS=1 now
+E       assert not ['c764_base/n_solve_unconverged: not bit-identical to the baseline _2.0.0; largest difference 1.000e+00 at loading 4; ...t 0: exceeded; numpy 2.5.3 for the baseline, 2.5.3 now; the baseline used one BLAS thread, OPENBLAS_NUM_THREADS=1 now']
+
+toybwr/tests/test_regression.py:299: AssertionError
+___________________ test_case_bit_identical[c764_solve_core] ___________________
+
+case = 'c764_solve_core'
+base = {'inputs/c240_patterns': array([[53,  0, 51, ..., 60, 56, 54],
+       [35,  0, 43, ..., 37, 69, 68],
+       [33, 57, 1...       [0.12708891, 0.14047157, 0.15677199, 0.17600953, 0.21025826,
+        0.12889821, 0.        , 0.        ]]), ...}
+current = {'inputs/c240_patterns': array([[53,  0, 51, ..., 60, 56, 54],
+       [35,  0, 43, ..., 37, 69, 68],
+       [33, 57, 1...       [0.12708891, 0.14047157, 0.15677199, 0.17600953, 0.21025826,
+        0.12889821, 0.        , 0.        ]]), ...}
+
+    @pytest.mark.parametrize("case", CASES)
+    def test_case_bit_identical(case, base, current):
+        """SPEC-TECH-001 9.9, 7.2: every output of one case is bit-identical to B0 (problem triples skipped, 7.3)."""
+        info = META["cases"][case]
+        if info["kind"] == "problem":
+            # The problem triples are GA glue (7.3); the reason is in user terms (F-0335)
+            pytest.skip(f"{case}: this case needs the GA code, which is not part of the model; the "
+                        "repository's full test suite, with the GA code, checks it")
+        msgs = []
+        for k in info["keys"]:
+            name = f"{case}/{k}"
+            if name not in current:
+                msgs.append(f"{name}: missing from this run")
+            elif not bit_identical(base[name], current[name]):
+                msgs.append(f"{name}: not bit-identical to the baseline _{TAG}; "
+                            f"{explain_difference(info['kind'], k, base[name], current[name])}; "
+                            f"numpy {META['numpy']} for the baseline, {np.__version__} now; the baseline used one "
+                            f"BLAS thread, OPENBLAS_NUM_THREADS={os.environ.get('OPENBLAS_NUM_THREADS')} now")
+        for k in info["none_keys"]:
+            if f"{case}/{k}" in current:
+                msgs.append(f"{case}/{k}: the baseline _{TAG} has None, this run has an array")
+>       assert not msgs, "\n".join(msgs)
+E       AssertionError: c764_solve_core/keff: not bit-identical to the baseline _2.0.0; largest difference 5.000e-09 at map 1; lock tolerance 1e-09: exceeded; reproducibility limit 1e-05: within; numpy 2.5.3 for the baseline, 2.5.3 now; the baseline used one BLAS thread, OPENBLAS_NUM_THREADS=1 now
+E       assert not ['c764_solve_core/keff: not bit-identical to the baseline _2.0.0; largest difference 5.000e-09 at map 1; lock toleranc...1e-05: within; numpy 2.5.3 for the baseline, 2.5.3 now; the baseline used one BLAS thread, OPENBLAS_NUM_THREADS=1 now']
+
+toybwr/tests/test_regression.py:299: AssertionError
+=========================== short test summary info ============================
+SKIPPED [1] toybwr/tests/test_regression.py:284: problem_BWR-cost: this case needs the GA code, which is not part of the model; the repository's full test suite, with the GA code, checks it
+SKIPPED [1] toybwr/tests/test_regression.py:284: problem_BWR-margin: this case needs the GA code, which is not part of the model; the repository's full test suite, with the GA code, checks it
+5 failed, 13 passed, 2 skipped in 2.26s
+exit 1

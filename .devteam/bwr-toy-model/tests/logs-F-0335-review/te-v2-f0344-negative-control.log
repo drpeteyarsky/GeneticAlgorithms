@@ -1,0 +1,7 @@
+FAILED ../../../../../../home/user/ga/.devteam/bwr-toy-model/tests/F-0335/test_f0335_explain_difference.py::test_f0344_no_internal_terms_in_messages[toybwr/tests/test_regression.py-None]
+FAILED ../../../../../../home/user/ga/.devteam/bwr-toy-model/tests/F-0335/test_f0335_explain_difference.py::test_f0344_no_internal_terms_in_messages[toybwr/tests/conftest.py-None]
+FAILED ../../../../../../home/user/ga/.devteam/bwr-toy-model/tests/F-0335/test_f0335_explain_difference.py::test_f0344_no_internal_terms_in_messages[toybwr/tests/test_isolation.py-test_ga_package_is_i
+FAILED ../../../../../../home/user/ga/.devteam/bwr-toy-model/tests/F-0335/test_f0335_explain_difference.py::test_f0344_no_internal_terms_in_messages[tests/test_bwr_toy_regression.py-_baseline_tag]
+FAILED ../../../../../../home/user/ga/.devteam/bwr-toy-model/tests/F-0335/test_f0335_explain_difference.py::test_f0344_no_internal_terms_in_messages[tests/test_bwr_toy_regression.py-_metadata_mismatch
+FAILED ../../../../../../home/user/ga/.devteam/bwr-toy-model/tests/F-0335/test_f0335_explain_difference.py::test_f0344_precondition_does_not_skip
+6 failed, 19 deselected in 0.12s
