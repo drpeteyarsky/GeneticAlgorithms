@@ -28,7 +28,14 @@ directly, so valid internal data is not checked twice.
 Errors: the constructor raises ``OSError`` for a missing file and ``ToyBWRInputError`` (a
 ``ValueError``) for a malformed data file; the checked entry points raise ``ToyBWRInputError`` for a
 bad argument. The functions of SPEC-TECH-001 4.5 are not checked.
+
+Solver seam (SPEC-TECH-001 2.4; SPEC-COMP-M4.4-STAMP 4): every eigenvalue solve of an evaluation goes
+through ``ToyBWR._solve``, which looks its method up at each call in the private table ``_SOLVERS``
+(``"cheb-v0"``: a private copy of the Chebyshev branch of ``power_iteration``, bit-identical to it)
+and counts the solves that stop at their iteration cap. Public ``power_iteration``, ``solve_core`` and
+the importance solve in ``ToyBWR.__init__`` do not use the seam.
 """
+import copy
 import json
 import numbers
 import os
@@ -37,6 +44,7 @@ import numpy as np
 
 from . import checks
 from .checks import ToyBWRInputError
+from .version import RELEASED_DATA_SHA256, _identifier, data_sha256
 
 DATA_PATH = os.path.join(os.path.dirname(os.path.abspath(__file__)), "data", "bwr_toy_data.json")
 
@@ -242,6 +250,74 @@ def solve_core(kinf_map, params, tol=1e-10):
 
 
 # ----------------------------------------------------------------------------
+# The solver seam's methods (SPEC-TECH-001 2.4; SPEC-COMP-M4.4-STAMP 4.1, 4.2, 4.4)
+# ----------------------------------------------------------------------------
+
+#: Iteration cap of the GA-path solves: the default of ``power_iteration`` (STAMP 4.2).
+_SEAM_MAX_ITER = 5000
+
+
+def _cheb_v0(Ainv, kinf, phi0, tol, beta, max_iter=_SEAM_MAX_ITER):
+    """Method ``"cheb-v0"`` of the seam: the Chebyshev branch of ``power_iteration``, copied.
+
+    Every operation is the one of ``power_iteration(Ainv, kinf, phi0=phi0, tol=tol,
+    max_iter=max_iter, beta=beta)`` in the same order, so keff and phi are bit-identical to it
+    (STAMP 4.2). The copy exists only to report the rows that stop at the cap.
+
+    Args:
+        Ainv: (n, n) inverse loss matrix.  kinf: (P, n) nodal k-inf.  phi0: None or (P, n).
+        tol: stop tolerance on the largest flux change (times n).  beta: the Chebyshev bound.
+        max_iter: the iteration cap (keyword; 5000 on the GA path). A test may bind a smaller one,
+            for example with ``functools.partial`` (STAMP v1.1 4.5).
+
+    Returns:
+        (keff (P,), phi (P, n) normalised to mean 1, at_cap bool (P,)). A row is at its cap when the
+        loop ended at ``max_iter`` rather than on the stop test and the row's own last flux change,
+        ``abs(x - xold).max(axis=1) * n``, is not below ``tol`` (STAMP 4.4). All False when the stop
+        test held.
+
+    No input checks; called on the hot path (SPEC-TECH-001 4.5).
+    """
+    kinf = np.atleast_2d(np.asarray(kinf, float))
+    n = kinf.shape[1]
+    x = np.ones_like(kinf) / n if phi0 is None else phi0 / phi0.sum(axis=1, keepdims=True)
+
+    def T(v):
+        y = (v * kinf) @ Ainv
+        return y / y.sum(axis=1, keepdims=True)
+
+    g = 2.0 / (2.0 - beta)
+    rho = beta / (2.0 - beta)
+    xold, x = x, x + g * (T(x) - x)
+    w = 1.0 / (1.0 - rho * rho / 2.0)
+    it = 1
+    at_cap = None
+    while it < max_iter:
+        for _ in range(4):
+            xn = xold + w * (g * (T(x) - x) + x - xold)
+            xold, x = x, xn
+            w = 1.0 / (1.0 - rho * rho * w / 4.0)
+            it += 1
+        if np.abs(x - xold).max() * n < tol:
+            break
+    else:
+        # the loop ended at the cap: the per-row test runs only here, so a normal solve pays nothing
+        at_cap = np.abs(x - xold).max(axis=1) * n >= tol
+    y = (x * kinf) @ Ainv
+    k = y.sum(axis=1) / x.sum(axis=1)
+    if at_cap is None:
+        at_cap = np.zeros(len(k), bool)
+    return k, x * n, at_cap
+
+
+#: The seam's method table (STAMP v1.1 4.1). Entries are called as ``f(Ainv, kin, phi0, tol, beta)``
+#: and return ``(keff, phi, at_cap)``. ``ToyBWR._solve`` looks the name up here at each call.
+_SOLVERS = {"cheb-v0": _cheb_v0}
+#: The method a new ``ToyBWR`` uses (copied to ``self._solver`` in ``__init__``).
+_SOLVER = "cheb-v0"
+
+
+# ----------------------------------------------------------------------------
 # The core model
 # ----------------------------------------------------------------------------
 
@@ -249,7 +325,15 @@ class ToyBWR:
     """Holds the geometry, operators and inventory, and evaluates loading patterns.
 
     Not thread-safe: one instance must not evaluate in two threads at once (the GA harness uses
-    processes, SPEC-TECH-001 3.11).
+    processes, SPEC-TECH-001 3.11); the seam's cap counter lives on the instance during an
+    evaluation (SPEC-COMP-M4.4-STAMP 4.4).
+
+    Version stamp (SPEC-TECH-001 5.2): ``data_path`` (absolute path the model was built from),
+    ``data_sha256`` (the data hash at load, 5.3; a later change to ``lim``, which is
+    ``data["limits"]``, does not change it), ``data_is_released`` and ``version`` (the identifier).
+    Each result carries ``model_version``: ``version``, plus ``.modified`` when ``ctl`` or ``lim``
+    differ from the loaded file (5.4). Other attributes changed by hand (fuel tables and so on) are
+    not tracked.
     """
 
     def __init__(self, path=DATA_PATH):
@@ -341,6 +425,17 @@ class ToyBWR:
         ref = d.get("reference_pattern")
         self.reference_pattern = None if ref is None else np.array(ref, int)
         self._validate()
+        # version stamp (SPEC-COMP-M4.4-STAMP 3.2): after every check, because the canonical JSON
+        # refuses NaN with a bare ValueError that E-L05 reports better
+        self.data_path = os.path.abspath(path)
+        self.data_sha256 = data_sha256(self.data)
+        self.data_is_released = self.data_sha256 in RELEASED_DATA_SHA256.values()
+        self.version = _identifier(self.data_sha256, self.data_is_released)
+        self._ctl0 = copy.deepcopy(self.ctl)
+        self._lim0 = copy.deepcopy(self.lim)
+        # solver seam (SPEC-COMP-M4.4-STAMP 4.1, 4.4)
+        self._solver = _SOLVER
+        self._cap_count = None
 
     def _validate(self):
         """Load-time rules that need derived values: E-L13 to E-L15 (SPEC-TECH-001 4.2).
@@ -361,6 +456,69 @@ class ToyBWR:
         kmin = self.kinf_hot(self.cand_type, self.cand_E0 + self.n_steps * self.dE * 3).min()
         if kmin <= 0:
             raise ToyBWRInputError("k-inf curves go non-positive within the exposure range of a cycle")
+
+    def _solve(self, which, kin, phi0=None, tol=1e-6, *, rows=None):
+        """The solver seam: one eigenvalue solve of the GA path (SPEC-TECH-001 2.4; STAMP 4.1).
+
+        Args:
+            which: "hot" (``Ainv_hot``, ``beta_hot``) or "cold" (``Ainv_cold``, ``beta_cold``).
+            kin: (P, n_pos) nodal k-inf of the rows to solve.
+            phi0: optional (P, n_pos) warm start.
+            tol: stop tolerance (1e-6 on the GA path).
+            rows: keyword only, private: int (P,) rows of the evaluation that these rows are, for
+                the cap count; None means 0..P-1.
+
+        Returns:
+            (keff (P,), phi (P, n_pos)) with phi normalised to mean 1, as ``power_iteration``.
+
+        Raises:
+            ValueError: ``self._solver`` names no method of ``_SOLVERS`` (the message lists them),
+                or ``which`` is neither "hot" nor "cold".
+
+        The method is looked up in ``_SOLVERS`` at each call, so a patch of the table entry or of
+        ``ToyBWR._solve`` reaches every call site (STAMP v1.1 4.1, 4.5). While an evaluation runs
+        (``self._cap_count`` is not None), each row at its iteration cap adds 1 to its loading's
+        count (STAMP 4.4). No input checks; called on the hot path (SPEC-TECH-001 4.5).
+        """
+        method = _SOLVERS.get(self._solver)
+        if method is None:
+            raise ValueError(f"unknown solve method {self._solver!r}; known methods: {', '.join(sorted(_SOLVERS))}")
+        if which == "hot":
+            Ainv, beta = self.Ainv_hot, self.beta_hot
+        elif which == "cold":
+            Ainv, beta = self.Ainv_cold, self.beta_cold
+        else:
+            raise ValueError(f"which must be 'hot' or 'cold'; got {which!r}")
+        k, phi, at_cap = method(Ainv, kin, phi0, tol, beta)
+        if self._cap_count is not None and at_cap.any():
+            r = np.arange(len(at_cap)) if rows is None else np.asarray(rows)
+            np.add.at(self._cap_count, r[at_cap], 1)
+        return k, phi
+
+    def _finish_diagnostics(self, keff, keff_rod, cap_count):
+        """The work done once at the end of an evaluation (STAMP 3.3, 5): the F-0023 B keys and the
+        result's ``model_version``. Kept in one method so CALC-004 can time it alone.
+
+        Args:
+            keff, keff_rod: (P, S+1) all-rods-out and rodded hot k-eff of the evaluation.
+            cap_count: int64 (P,) seam solves at their cap per loading.
+
+        Returns:
+            {"n_solve_unconverged": cap_count, "search_converged": bool (P, S+1),
+            "model_version": str}. ``search_converged`` is True where the state needs no rods
+            (keff <= k_crit + tol) or its rod search ended within ``search_tol_dk`` of ``k_crit``,
+            and all True with control disabled; ``k_crit`` and the tolerance are read from ``ctl`` as
+            it is during the call. ``model_version`` gets ``.modified`` when ``ctl`` or ``lim``
+            differ from the copies taken at load (5.4).
+        """
+        ctl = self.ctl
+        if ctl["enabled"]:
+            kc, tol = ctl["k_crit"], ctl["search_tol_dk"]
+            sc = (keff <= kc + tol) | (np.abs(keff_rod - kc) <= tol)
+        else:
+            sc = np.ones(keff.shape, bool)
+        mv = self.version + (".modified" if (ctl != self._ctl0 or self.lim != self._lim0) else "")
+        return dict(n_solve_unconverged=cap_count, search_converged=sc, model_version=mv)
 
     def _ctx(self, call):
         """The message context of a method call, e.g. ``ToyBWR.decode(keys) [bwr_toy_data.json]`` (4.1)."""
@@ -464,7 +622,7 @@ class ToyBWR:
         phi = None
         for _ in range(n_iter):
             kin = self.kinf_hot(t, E0 + p * self.target_E)
-            _, phi = _power_iteration(self.Ainv_hot, kin, phi0=phi, tol=1e-6, beta=self.beta_hot)
+            _, phi = self._solve("hot", kin, phi0=phi)
             pn = phi * kin
             p = (1.0 - damp) * p + damp * pn / pn.mean(axis=1, keepdims=True)
         return p
@@ -525,8 +683,8 @@ class ToyBWR:
         todo = np.arange(n)                      # patterns (indices into act) still searching
         for it in range(ctl["max_iter"]):
             rows = act[todo]
-            kt, pt = _power_iteration(self.Ainv_hot, kin[rows] - W * self.rod_fraction(xa[todo], rank[rows]),
-                                      phi0=ph[todo], tol=1e-6, beta=self.beta_hot)
+            kt, pt = self._solve("hot", kin[rows] - W * self.rod_fraction(xa[todo], rank[rows]),
+                                 phi0=ph[todo], rows=rows)
             ka[todo], ph[todo] = kt, pt
             above = kt > kc
             # bracket update (Illinois variant: halve the kept end's offset when one end is kept twice)
@@ -562,7 +720,7 @@ class ToyBWR:
 
         No input checks; called on the hot path (SPEC-TECH-001 4.5).
         """
-        k_aro, phi = _power_iteration(self.Ainv_hot, kin, phi0=phi0, tol=1e-6, beta=self.beta_hot)
+        k_aro, phi = self._solve("hot", kin, phi0=phi0)
         if not self.ctl["enabled"]:
             rpf = phi * kin
             return k_aro, phi, np.zeros(len(kin)), k_aro, phi, rpf / rpf.mean(axis=1, keepdims=True)
@@ -616,6 +774,12 @@ class ToyBWR:
         rpf_boc (P, n_pos) BOC all-rods-out shape, rpf_states (P, steps+1, n_pos) rodded shapes,
         n_lim (number of states up to the first one at or past the target), E_states (P, steps+1, n_pos)
         nodal exposures at each state, E_target (P, n_pos) nodal exposures at the target (EOC).
+        From 1.0.0 also (SPEC-TECH-001 3.4): model_version (str, the identifier, with ``.modified``
+        when ``ctl`` or ``lim`` were changed after loading); n_solve_unconverged (int64 (P,), solves
+        of each loading that stopped at the iteration cap); search_converged (bool (P, steps+1),
+        whether each state's rod search ended within ``search_tol_dk`` of ``k_crit``). A loading with
+        n_solve_unconverged > 0 or a False in search_converged has numbers that rest on an
+        unconverged solve or search.
         """
         t, E0, fresh, cost, n_fresh = checks.as_loading(
             t, E0, fresh, cost, n_fresh, n_pos=self.n_pos, types=self.types, kinf_hot=self.kinf_hot,
@@ -634,6 +798,22 @@ class ToyBWR:
 
         No input checks: the callers (``evaluate_loading`` after its checks, ``evaluate_patterns``)
         pass valid batch arrays.
+
+        The seam counts solves at their cap into ``self._cap_count`` during the call; it is set back
+        to None at the end, also on an error (STAMP 4.4).
+        """
+        self._cap_count = np.zeros(len(t), np.int64)
+        try:
+            r = self._cycle(t, E0, fresh, cost, n_fresh)
+            r.update(self._finish_diagnostics(r["keff"], r["keff_rod"], self._cap_count))
+        finally:
+            self._cap_count = None
+        return r
+
+    def _cycle(self, t, E0, fresh, cost, n_fresh):
+        """The cycle model of ``_evaluate_loading`` (the v0 body of ``evaluate_loading``, unchanged).
+
+        No input checks; called on the hot path (SPEC-TECH-001 4.5).
         """
         P = len(t)
         if cost is None or n_fresh is None:
@@ -681,7 +861,7 @@ class ToyBWR:
         k_stuck = np.zeros(P)
         for m in range(top.shape[1]):
             stuck = self.cell[None, :] == top[:, m:m + 1]
-            kk, _ = _power_iteration(self.Ainv_cold, np.where(stuck, kc, rodded), tol=1e-6, beta=self.beta_cold)
+            kk, _ = self._solve("cold", np.where(stuck, kc, rodded))
             k_stuck = np.maximum(k_stuck, kk)
         n_lim = n_lim_steps
         R = np.maximum(0.0, keff[:, :n_lim].max(axis=1) - keff[:, 0])

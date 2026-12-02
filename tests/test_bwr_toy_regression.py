@@ -1,8 +1,10 @@
-"""Regression lock of the toy BWR model, GA-side reader (SPEC-TECH-001 v5 7.3 and 7.4).
+"""Regression lock of the toy BWR model, GA-side reader (SPEC-TECH-001 7.3, 7.4 and 7.6; v7.5).
 
 What it does
     Re-evaluates every case of SPEC-TECH-001 7.1 through ``ssga.bwr_toy`` and compares each output
-    with the B0 baseline (``bwr_toy_regression_baseline_v0.npz`` and ``.json``):
+    with the baseline that the running ``ssga.bwr_toy.MODEL_VERSION`` selects (7.6, ``_baseline_tag``;
+    B0, ``bwr_toy_regression_baseline_v0.npz`` and ``.json``, on main and at 1.x). The chosen
+    baseline's metadata must belong to that version (B0's commit for ``v0``):
 
     1. **Data-hash check first (B-5.6).** The canonical hash (5.3) of each data file in ``ssga/data/``
        and, once it exists, ``toybwr/data/`` must equal the hash in the baseline metadata. On a
@@ -20,7 +22,8 @@ Where things are found
     ``BWR_REGRESSION_REPO``: the checkout to test (default: the parent of this file's folder, the
     repository root once this file is ``tests/test_bwr_toy_regression.py``).
     ``BWR_REGRESSION_BASELINE``: the baseline path without extension (default:
-    ``<repo>/toybwr/tests/data/bwr_toy_regression_baseline_v0``).
+    ``<repo>/toybwr/tests/data/bwr_toy_regression_baseline_<tag>``, the tag chosen by
+    ``_baseline_tag``; when this variable is set, no tag is chosen and no metadata check is made).
     The case builder is ``make_bwr_regression_baseline.py``, imported from this file's folder, so the
     lock and the generator evaluate the cases the same way.
 
@@ -37,12 +40,68 @@ import pytest
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 REPO = os.path.abspath(os.environ.get("BWR_REGRESSION_REPO", os.path.dirname(HERE)))
-BASELINE = os.environ.get("BWR_REGRESSION_BASELINE",
-                          os.path.join(REPO, "toybwr", "tests", "data", "bwr_toy_regression_baseline_v0"))
+DATA_DIR = os.path.join(REPO, "toybwr", "tests", "data")
 sys.path.insert(0, HERE)
 import make_bwr_regression_baseline as gen  # noqa: E402
 
-#: Lock tolerances (absolute), SPEC-TECH-001 v5 7.4. Each final value is max(starting value, 10 x measured
+#: The commit of B0, recorded in the ``_v0`` metadata (SPEC-TECH-001 7.3).
+B0_COMMIT = "2de313f9fd1ecc6d00c83d6e9f746afc47066b52"
+
+
+def _baseline_tag(model_version, data_dir):
+    """Return the tag of the baseline the lock uses for ``model_version`` (SPEC-TECH-001 7.6;
+    SPEC-COMP-M4.4-STAMP 7.1). ``toybwr/tests/test_regression.py`` has its own copy (7.2).
+
+    Args:
+        model_version: ``ssga.bwr_toy.MODEL_VERSION``, or None on main (v0).
+        data_dir: the folder of the baseline files.
+
+    Returns:
+        "v0" when there is no version; the version itself when both
+        ``bwr_toy_regression_baseline_<v>.npz`` and ``.json`` exist; "v0" for a MAJOR 1 version
+        without its own pair.
+
+    Raises:
+        LookupError: any other version without its own pair (never a fallback to v0 for 2.x).
+    """
+    if model_version is None:
+        return "v0"
+    stem = os.path.join(data_dir, f"bwr_toy_regression_baseline_{model_version}")
+    if os.path.isfile(stem + ".npz") and os.path.isfile(stem + ".json"):
+        return str(model_version)
+    if str(model_version).split(".")[0] == "1":
+        return "v0"
+    raise LookupError(f"no regression baseline for model version {model_version}: generate toybwr/tests/data/"
+                      f"bwr_toy_regression_baseline_{model_version}.npz and .json with "
+                      f"tests/make_bwr_regression_baseline.py (SPEC-TECH-001 7.6)")
+
+
+def _metadata_mismatch(tag, meta, model_version):
+    """Return a message when the chosen baseline's metadata does not belong to ``model_version``
+    (7.6): ``v0`` must name commit 2de313f9; any other tag a version identifier of that version."""
+    if tag == "v0":
+        if meta.get("commit") != B0_COMMIT:
+            return f"baseline _v0 names commit {meta.get('commit')}, not the B0 commit {B0_COMMIT}"
+        return None
+    ident = meta.get("identifier") or meta.get("model_version") or ""
+    if not (str(ident).startswith(f"bwr-toy-{model_version}+data.") or meta.get("model_version") == model_version):
+        return f"baseline _{tag} belongs to {ident!r}, not to model version {model_version}"
+    return None
+
+
+#: Baseline selection (7.6): the tag, the path without extension, and a failure message if any.
+_TAG, _TAG_ERROR, _MODEL_VERSION = None, None, None
+if "BWR_REGRESSION_BASELINE" in os.environ:
+    BASELINE = os.environ["BWR_REGRESSION_BASELINE"]
+else:
+    try:
+        _MODEL_VERSION = getattr(gen.import_model(REPO), "MODEL_VERSION", None)
+        _TAG = _baseline_tag(_MODEL_VERSION, DATA_DIR)
+    except (LookupError, gen.GeneratorError) as _e:
+        _TAG_ERROR = str(_e)
+    BASELINE = os.path.join(DATA_DIR, f"bwr_toy_regression_baseline_{_TAG or 'v0'}")
+
+#: Lock tolerances (absolute), SPEC-TECH-001 7.4 (v7.5; unchanged in content since v5). Each final value is max(starting value, 10 x measured
 #: spread); CALC-003 (build/calcs/CALC-003-regression-noise-floor.ipynb) measured spreads of 1e-12 or
 #: less, so every starting value stands. 0 means exact equality. `cost` (and BWR-cost `s`, the same
 #: number) is exact since v5 (F-0150): B-8.2 says costs are identical, and CALC-003 measured a spread of
@@ -96,14 +155,16 @@ def tolerance(case_info, case, key):
 def largest_difference(base, new):
     """Return ``(largest absolute difference, loading index or None)`` between two arrays.
 
-    NaN counts as equal only where both arrays hold NaN; NaN on one side only is an infinite
-    difference. The loading index is the index on the first axis (the loading axis) of the largest
+    Exactly equal values, equal infinities of the same sign included, give 0 (F-0266; SPEC-COMP-M4.4-
+    STAMP 7.3). NaN counts as equal only where both arrays hold NaN; NaN on one side only, opposite
+    infinities and an infinity against a finite value are an infinite difference. The loading index is the index on the first axis (the loading axis) of the largest
     difference; it is None for 0-d arrays. Shapes must already match.
     """
     b = np.asarray(base, dtype=float)
     n = np.asarray(new, dtype=float)
-    both_nan = np.isnan(b) & np.isnan(n)
-    d = np.where(both_nan, 0.0, np.abs(b - n))
+    with np.errstate(invalid="ignore"):          # inf - inf is NaN; it is replaced below
+        same = (b == n) | (np.isnan(b) & np.isnan(n))
+        d = np.where(same, 0.0, np.abs(b - n))
     d = np.where(np.isnan(d), np.inf, d)
     if d.ndim == 0:
         return float(d), None
@@ -162,8 +223,14 @@ def bt():
 @pytest.fixture(scope="module")
 def meta():
     """The baseline metadata; fails if the baseline files are missing."""
+    if _TAG_ERROR:
+        pytest.fail(_TAG_ERROR, pytrace=False)
     if _META is None:
         pytest.fail(f"baseline {BASELINE}.json not found")
+    if _TAG is not None:
+        msg = _metadata_mismatch(_TAG, _META, _MODEL_VERSION)
+        if msg:
+            pytest.fail(msg, pytrace=False)
     return _META
 
 

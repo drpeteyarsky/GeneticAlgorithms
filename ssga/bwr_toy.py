@@ -28,10 +28,13 @@ import numpy as np
 
 import toybwr.cli
 from toybwr.checks import ToyBWRInputError  # noqa: F401
+from toybwr.version import MODEL_VERSION, RELEASED_DATA_SHA256, data_sha256  # noqa: F401
 from toybwr.model import (ToyBWR, _albedo_coeff, build_operator, core_data_path,  # noqa: F401
                           dominance_estimate, kinf_two_mode, power_iteration, solve_core)
 
 from .problems import Problem
+
+__version__ = MODEL_VERSION
 
 DATA_PATH = os.path.join(os.path.dirname(os.path.abspath(__file__)), "data", "bwr_toy_data.json")
 

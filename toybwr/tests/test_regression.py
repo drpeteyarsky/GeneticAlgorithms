@@ -1,9 +1,10 @@
-"""Regression lock of the model, model-side reader (SPEC-TECH-001 7.3, 10.1, 10.3).
+"""Regression lock of the model, model-side reader (SPEC-TECH-001 7.3, 7.4, 7.6, 10.1, 10.3; v7.5).
 
 What it does
     Re-evaluates every case of SPEC-TECH-001 7.1 through ``toybwr`` only, from the data files in
-    ``toybwr/data/``, and compares each output with the B0 baseline in ``toybwr/tests/data/``
-    (``bwr_toy_regression_baseline_v0.npz`` and ``.json``). The criterion is
+    ``toybwr/data/``, and compares each output with the baseline in ``toybwr/tests/data/`` that the
+    running ``toybwr.MODEL_VERSION`` selects (7.6; ``_baseline_tag``): at 1.x without its own file,
+    B0 (``bwr_toy_regression_baseline_v0.npz`` and ``.json``). The criterion is
     **bit-identity** (SPEC-TECH-001 9.9): same dtype, same shape and the same raw bytes, which is
     stricter than ``np.array_equal`` (it also tells -0.0 from 0.0 and compares NaN bit patterns). The
     split moves code without change (9.9), so bit-identity holds on the branch until the first
@@ -32,7 +33,53 @@ import pytest
 import toybwr
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-BASELINE = os.path.join(HERE, "data", "bwr_toy_regression_baseline_v0")
+#: The commit of B0, recorded in the ``_v0`` metadata (7.3).
+B0_COMMIT = "2de313f9fd1ecc6d00c83d6e9f746afc47066b52"
+
+
+def _baseline_tag(model_version, data_dir):
+    """Return the tag of the baseline a reader uses for ``model_version`` (SPEC-TECH-001 7.6;
+    SPEC-COMP-M4.4-STAMP 7.1). The GA-side lock has its own copy of this rule (7.2).
+
+    Args:
+        model_version: the running ``MODEL_VERSION``, or None on main (v0).
+        data_dir: the folder of the baseline files.
+
+    Returns:
+        "v0" when there is no version; the version itself when both
+        ``bwr_toy_regression_baseline_<v>.npz`` and ``.json`` exist; "v0" for a MAJOR 1 version
+        without its own pair.
+
+    Raises:
+        LookupError: any other version without its own pair (never a fallback to v0 for 2.x).
+    """
+    if model_version is None:
+        return "v0"
+    stem = os.path.join(data_dir, f"bwr_toy_regression_baseline_{model_version}")
+    if os.path.isfile(stem + ".npz") and os.path.isfile(stem + ".json"):
+        return str(model_version)
+    if str(model_version).split(".")[0] == "1":
+        return "v0"
+    raise LookupError(f"no regression baseline for model version {model_version}: generate toybwr/tests/data/"
+                      f"bwr_toy_regression_baseline_{model_version}.npz and .json with "
+                      f"tests/make_bwr_regression_baseline.py (SPEC-TECH-001 7.6)")
+
+
+def _metadata_mismatch(tag, meta, model_version):
+    """Return a message when the chosen baseline's metadata does not belong to ``model_version``
+    (7.6): ``v0`` must name commit 2de313f9; any other tag a version identifier of that version."""
+    if tag == "v0":
+        if meta.get("commit") != B0_COMMIT:
+            return f"baseline _v0 names commit {meta.get('commit')}, not the B0 commit {B0_COMMIT}"
+        return None
+    ident = meta.get("identifier") or meta.get("model_version") or ""
+    if not (str(ident).startswith(f"bwr-toy-{model_version}+data.") or meta.get("model_version") == model_version):
+        return f"baseline _{tag} belongs to {ident!r}, not to model version {model_version}"
+    return None
+
+
+TAG = _baseline_tag(getattr(toybwr, "MODEL_VERSION", None), os.path.join(HERE, "data"))
+BASELINE = os.path.join(HERE, "data", f"bwr_toy_regression_baseline_{TAG}")
 DATA_DIR = os.path.dirname(toybwr.DATA_PATH)
 PARENT = os.path.dirname(os.path.dirname(HERE))
 
@@ -127,13 +174,19 @@ def current():
     return compute_cases()
 
 
+def test_baseline_metadata_matches_version():
+    """SPEC-TECH-001 7.6: the selected baseline belongs to the running model version."""
+    msg = _metadata_mismatch(TAG, META, getattr(toybwr, "MODEL_VERSION", None))
+    assert msg is None, msg
+
+
 def test_data_files_match_baseline():
     """SPEC-TECH-001 7.3 data-hash check, B-5.6: each file in ``toybwr/data/`` has the B0 canonical hash."""
     bad = []
     for name, rec in sorted(META["data_files"].items()):
         p = os.path.join(DATA_DIR, name)
         if canonical_sha256(p) != rec["sha256_canonical"]:
-            bad.append(f"{p} differs from the released data file used for the baseline; "
+            bad.append(f"{p} differs from the released data file used for the baseline _{TAG}; "
                        "regenerate the baseline only with an approved MAJOR version change")
     assert not bad, "\n".join(bad)
 
