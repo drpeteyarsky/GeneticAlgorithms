@@ -185,6 +185,7 @@ What the Writer can clear: the PENDING (check, M4.10) mark in "The two copies of
 | DC-9 (F-0282 item 2: every PENDING (check, M4.3) of M4.3-errors, and the two `--reference` lines) | Pass for every rule; four examples in the fragment need the text changed to the built form | 3a.6 | none (the fragment predates v7.5) |
 | DC-10 (F-0282 item 3: message texts not in the Writer's inputs) | Recorded | 3a.6 | none |
 | DC-11 (no B0 command-line text is an error text) | Pass | 3a.7 | none |
+| DC-7 README (F-0276 check 7: the README Quick Start commands at 1.0.0) | Pass for lines 2 to 5; line 2 shows the open V-13 (b) failure | 3a.8 | F-0287 |
 
 ## 3a. Exact outputs at the end of M4.4
 
@@ -384,6 +385,19 @@ c764 toybwr       rc 0 | stdout == B0: True | error lines: [] | stderr: model: b
 ```
 
 So the lock's CLI comparison compares tables, not error texts, and the only change at 1.0.0 is the new `model:` line on standard error.
+
+### 3a.8 DC-7: the README Quick Start at the end of M4.4
+
+From the repository root of the `500046e` export (`pip install` not rerun; the packages are installed):
+
+| README line | Result |
+|---|---|
+| `python -m pytest tests` | `1 failed, 186 passed` in 56 s. The one failure is `tests/test_toybwr_suite.py::test_toybwr_suite_passes_in_own_process`, which runs `toybwr/tests` (`1 failed, 367 passed, 2 skipped`); the failing test there is the V-13 (b) known exception (F-0287). No test skips for M4.3 or M4.4; the two skips are the GA-glue problem triples of `toybwr/tests/test_regression.py` |
+| `python -c "from ssga import PROBLEMS, run; ..."` (T1) | exit 0, 0.2 s; prints the result dictionary (`best_c` 0.00236...) |
+| `python -c "from ssga import run; from ssga.bwr_toy import BWR_PROBLEMS; ..."` (BWR-cost) | exit 0, 34 s; prints the result dictionary (`best_c` 0.0, `s_acc` 28.8) |
+| `python benchmarks/run_reference_ga.py --seed 0` (with `--out` to a scratch folder) | exit 0, 67 s; `run_seed0.json` has top-level `model_version` = `bwr-toy-1.0.0+data.45cbb63666ac`; `run_seed0.txt` and standard output both end with `model: bwr-toy-1.0.0+data.45cbb63666ac` |
+
+I did not run `python benchmarks/run_cpga.py --seeds 0 1 2 3 4` (five seeds; no M4.4 text in it).
 
 ## 4. Checks still open
 
