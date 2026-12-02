@@ -198,15 +198,100 @@ def test_one_dimensional_input_is_a_batch_of_one(m240):
     assert r["L_efpd"].shape == (1,)
 
 
+DIAG_SKIP = ("the diagnostic keys n_solve_unconverged and search_converged are 1.0.0 items "
+             "(SPEC-TECH-001 3.4) that arrive at M4.4")
+#: The loadings of SPEC-TECH-001 7.1 (the lock's cases): core, loading seed, random loadings.
+LOCK_LOADINGS = ((240, 1240, 20), (560, 1560, 10), (764, 1764, 10))
+#: The control variants of 7.1 on the 240 core.
+LOCK_CTL = (("mode", "sequence"), ("rank_by", "power"), ("rank_by", "kinf"), ("enabled", False), ("pc", False))
+
+
+def _diag(r):
+    """Skip (naming M4.4) when the result has no diagnostic keys; else return them as arrays."""
+    if "n_solve_unconverged" not in r:
+        pytest.skip(DIAG_SKIP)
+    return r["n_solve_unconverged"], r["search_converged"]
+
+
 def test_diagnostic_keys_when_present(batch):
     """B-6.5, B-10.5, TP-35 (from 1.0.0): the diagnostic keys report no unconverged solve or search on
     ordinary loadings."""
     _, r = batch
-    if "n_solve_unconverged" not in r:
-        pytest.skip("the diagnostic keys n_solve_unconverged and search_converged are 1.0.0 items "
-                    "(SPEC-TECH-001 3.4) that arrive at M4.4")
-    assert np.all(np.asarray(r["n_solve_unconverged"]) == 0)
-    assert np.all(np.asarray(r["search_converged"]))
+    n, sc = _diag(r)
+    assert np.all(np.asarray(n) == 0)
+    assert np.all(np.asarray(sc))
+
+
+def test_diagnostic_dtypes_and_shapes(m240, batch):
+    """3.4, SPEC-COMP-M4.4-STAMP 5: ``n_solve_unconverged`` is int64 of shape (P,); ``search_converged``
+    is bool of shape (P, S+1), S+1 = ``cycle.n_steps`` + 1 states (the shape of ``keff``)."""
+    pat, r = batch
+    n, sc = _diag(r)
+    assert isinstance(n, np.ndarray) and n.dtype == np.int64 and n.shape == (len(pat),)
+    assert isinstance(sc, np.ndarray) and sc.dtype == np.bool_ and sc.shape == r["keff"].shape
+    assert sc.shape == (len(pat), m240.data["cycle"]["n_steps"] + 1)
+
+
+@pytest.mark.parametrize("size, seed, n_rand", LOCK_LOADINGS)
+def test_diagnostics_on_lock_loadings(size, seed, n_rand):
+    """SPEC-COMP-M4.4-STAMP 9 item 4: on the 7.1 loadings of each core (reference pattern, then the
+    lock's random loadings), ``n_solve_unconverged`` is all 0 and ``search_converged`` all True. The
+    counts are printed for the record."""
+    m = _model(size)
+    pat = np.vstack([m.reference_pattern[None], m.decode(np.random.default_rng(seed).random((n_rand, m.n_cand)))])
+    n, sc = _diag(m.evaluate_patterns(pat))
+    print(f"c{size}: n_solve_unconverged sum {int(np.sum(n))}; search_converged False {int(np.sum(~sc))}")
+    assert np.all(n == 0) and np.all(sc)
+
+
+@pytest.mark.parametrize("key, value", LOCK_CTL)
+def test_diagnostics_on_lock_control_variants(key, value):
+    """SPEC-COMP-M4.4-STAMP 9 item 4: the same on the 7.1 control variants of the 240 core."""
+    m = _model(240)
+    m.ctl[key] = value
+    pat = np.vstack([m.reference_pattern[None], m.decode(np.random.default_rng(1240).random((20, m.n_cand)))])
+    n, sc = _diag(m.evaluate_patterns(pat))
+    print(f"c240 {key}={value}: n_solve_unconverged sum {int(np.sum(n))}; "
+          f"search_converged False {int(np.sum(~sc))}")
+    assert np.all(n == 0) and np.all(sc)
+
+
+def test_search_converged_false_when_search_is_cut_short():
+    """3.4, SPEC-COMP-M4.4-STAMP 5: with the rod search limited to one iteration (``ctl["max_iter"]`` =
+    1), some state of the reference loading needs rods and ends outside ``search_tol_dk`` of
+    ``k_crit``, so ``search_converged`` has a False there; and it is False exactly where neither rule
+    of 5 holds, computed here from ``keff`` and ``keff_rod``."""
+    m = _model(240)
+    m.ctl["max_iter"] = 1
+    pat = np.vstack([m.reference_pattern[None], m.decode(np.random.default_rng(21).random((7, m.n_cand)))])
+    r = m.evaluate_patterns(pat)
+    _, sc = _diag(r)
+    kc, tol = m.ctl["k_crit"], m.ctl["search_tol_dk"]
+    expect = (r["keff"] <= kc + tol) | (np.abs(r["keff_rod"] - kc) <= tol)
+    assert np.array_equal(sc, expect)
+    assert not np.all(sc), "max_iter 1 left every search converged; the test does not reach the False case"
+
+
+def test_search_converged_all_true_when_control_disabled():
+    """3.4, SPEC-COMP-M4.4-STAMP 5: with control disabled no search runs, and ``search_converged`` is all
+    True, even with keff above ``k_crit``."""
+    m = _model(240)
+    m.ctl["enabled"] = False
+    pat = np.vstack([m.reference_pattern[None], m.decode(np.random.default_rng(22).random((5, m.n_cand)))])
+    r = m.evaluate_patterns(pat)
+    n, sc = _diag(r)
+    assert np.all(sc) and np.all(n == 0)
+
+
+def test_diagnostics_cost_nothing_else(batch, m240):
+    """SPEC-COMP-M4.4-STAMP 5: the two keys change no other key: every other key of the batch result is
+    the v0 key set plus ``model_version``, and the evaluation repeats bit for bit."""
+    pat, r = batch
+    _diag(r)
+    assert set(r) - V0_KEYS == {"n_solve_unconverged", "search_converged", "model_version"}
+    r2 = m240.evaluate_patterns(pat)
+    for k in V0_KEYS:
+        assert r[k].tobytes() == r2[k].tobytes(), k
 
 
 # --------------------------------------------------------------- batch, determinism, no state

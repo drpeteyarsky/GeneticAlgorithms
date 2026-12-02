@@ -27,7 +27,9 @@ Two groups of tests live here.
                                            of each solve type; v0's one documented miss (764 core,
                                            set index 330, hot rodded) is the known exception
                                            (decision #14)
-   V-13 (b)   adversarial set (6.6)        the seam ``ToyBWR._solve``: from M4.4 (skips until then)
+   V-13 (b)   adversarial set (6.6)        the seam ``ToyBWR._solve`` on the (a) subset, flat and
+                                           warm; with the seam identity test (STAMP 9 item 3);
+                                           from M4.4 (skips until then)
    V-14 (a)   --                           ``solve_core`` 3D vs 2D, 20 maps per core
    =========  ===========================  ===========================================================
 
@@ -46,8 +48,6 @@ import os
 
 import numpy as np
 import pytest
-import scipy.linalg
-from scipy.optimize import brentq
 
 import toybwr
 import toybwr.model
@@ -79,7 +79,7 @@ def _k_eig(kmap, params):
     mask = np.isfinite(kmap)
     A, _ = toybwr.build_operator(mask, params)
     K = np.diag(kmap[mask])
-    w, v = scipy.linalg.eig(K, A)            # K phi = k A phi
+    w, v = np.linalg.eig(np.linalg.solve(A, K))   # K phi = k A phi, as A^-1 K phi = k phi (numpy only)
     i = int(np.argmax(w.real))
     phi = np.abs(v[:, i].real)
     pw = phi * kmap[mask]
@@ -298,6 +298,30 @@ def _gamma(albedo):
     return (1.0 - albedo) / (2.0 * (1.0 + albedo))
 
 
+def _bisect(f, a, b):
+    """Root of ``f`` in [a, b] by bisection to the last bit (numpy-free scalar code; the fast set uses no
+    scipy, SPEC-COMP-M4.2-VERIF 4).
+
+    Raises:
+        ValueError: if ``f(a)`` and ``f(b)`` have the same sign.
+    """
+    fa = f(a)
+    if fa * f(b) > 0:
+        raise ValueError("no sign change in the bracket")
+    for _ in range(200):
+        c = 0.5 * (a + b)
+        if c <= a or c >= b:
+            break
+        fc = f(c)
+        if fc == 0.0:
+            return c
+        if (fc < 0) == (fa < 0):
+            a, fa = c, fc
+        else:
+            b = c
+    return 0.5 * (a + b)
+
+
 def _analytic_k(state, N, albedo, kinf=KINF):
     """Analytic k of a uniform N x N quarter core with mirrors at x = 0, y = 0 (CALC-001 Method 1).
 
@@ -314,15 +338,14 @@ def _analytic_k(state, N, albedo, kinf=KINF):
         float: the analytic k (k-inf itself for albedo 1).
 
     Raises:
-        ValueError: from ``brentq`` if the bracket holds no root (not expected for albedo in [0, 1)).
+        ValueError: from ``_bisect`` if the bracket holds no root (not expected for albedo in [0, 1)).
     """
     D, sa = _const(state)
     g = _gamma(albedo)
     if g == 0.0:
         return kinf
     X = N * H
-    B = brentq(lambda b: D * b * math.tan(b * X) - g, 1e-12, math.pi / (2 * X) - 1e-12,
-               xtol=1e-16, rtol=4 * np.finfo(float).eps)
+    B = _bisect(lambda b: D * b * math.tan(b * X) - g, 1e-12, math.pi / (2 * X) - 1e-12)
     return kinf / (1.0 + D / sa * 2.0 * B * B)
 
 
@@ -766,14 +789,35 @@ def _state0_maps(m, pat):
     return {"hot_aro": aro, "hot_rod": rod, "cold": cold}
 
 
+#: Labels of the fast V-13 loadings in the stored set (SPEC-COMP-M4.2-VERIF 5): the first loading of
+#: each DR search, that is the largest DR of each solve type. On the 764 core ``search:hot_rod[0]`` is
+#: set index 330, the known exception.
+V13_LABELS = ("search:hot_aro[0]", "search:hot_rod[0]", "search:cold[0]")
+
+
+def _v13_picks(core):
+    """Set indexes of the ``V13_LABELS`` loadings of one core, in label order."""
+    with np.load(ADVERSARIAL) as z:
+        labels = [str(x) for x in z[f"{core}/label"]]
+    return [labels.index(lab) for lab in V13_LABELS]
+
+
+def _hot_worth_is_v0():
+    """True while the stored hot rodded DRs apply: the model is v0 or MAJOR version 1. From
+    ``2.0.0-dev.1`` the hot worth changes the hot rodded maps (SPEC-COMP-M4.2-VERIF 5, assertion 4)."""
+    v = getattr(toybwr, "MODEL_VERSION", None)
+    return v is None or v.split(".")[0] == "1"
+
+
 @pytest.mark.parametrize("core, name, size", CORES)
 def test_v13a_fast_subset_of_adversarial_set(models, core, name, size):
-    """V-13 (a), fast subset (6.4, 6.6; TP-36): on each core, the loadings of the stored adversarial
-    set with the largest v0 DR for each solve type (hot ARO, hot rodded, cold stuck rod).
+    """V-13 (a), fast subset (6.4, 6.6; TP-36; SPEC-COMP-M4.2-VERIF 5): on each core, the loadings
+    ``search:hot_aro[0]``, ``search:hot_rod[0]`` and ``search:cold[0]`` of the stored adversarial set
+    (the largest v0 DR of each solve type).
 
     For each loading's state-0 maps (hot ARO, hot rodded, both cold stuck-rod maps):
     - the DR computed here equals the stored ``v0_dr`` / ``v0_dr_cold_maps`` (1e-12), so the maps are
-      the code's own;
+      the code's own (hot rodded only at v0 and 1.x: the hot worth changes those maps at 2.0.0-dev.1);
     - the public ``power_iteration`` with beta_hot or beta_cold, tol 1e-6, against plain tol 1e-12
       with a cap of 1,000,000 iterations: |dk| <= 1e-6, max |dphi| <= 1e-4, and fewer than 5000
       iterations; a plain reference at its cap makes the check invalid (a failure here);
@@ -783,7 +827,7 @@ def test_v13a_fast_subset_of_adversarial_set(models, core, name, size):
     m = models[core]
     with np.load(ADVERSARIAL) as z:
         pats, v0_dr, v0_cold = z[f"{core}/patterns"], z[f"{core}/v0_dr"], z[f"{core}/v0_dr_cold_maps"]
-    picks = sorted(set(int(i) for i in np.argmax(v0_dr, axis=0)))
+    picks = _v13_picks(core)
     failures = []
     for i in picks:
         maps = _state0_maps(m, pats[i])
@@ -792,7 +836,8 @@ def test_v13a_fast_subset_of_adversarial_set(models, core, name, size):
         for typ, kin, dr_stored in cases:
             Ainv, beta = (m.Ainv_cold, m.beta_cold) if typ == "cold" else (m.Ainv_hot, m.beta_hot)
             dr = _dominance_ratio(Ainv, kin)
-            assert abs(dr - dr_stored) <= 1e-12, (core, i, typ, dr, dr_stored)
+            if typ != "hot_rod" or _hot_worth_is_v0():
+                assert abs(dr - dr_stored) <= 1e-12, (core, i, typ, dr, dr_stored)
             kc, pc, it = _solve_counted(Ainv, kin, tol=GA_TOL, max_iter=GA_CAP, beta=beta)
             kp, pp, it_ref = _solve_counted(Ainv, kin, tol=1e-12, max_iter=REF_CAP)
             assert it_ref < REF_CAP, f"V-13 invalid: plain reference at its cap ({core}, {i}, {typ})"
@@ -805,15 +850,180 @@ def test_v13a_fast_subset_of_adversarial_set(models, core, name, size):
     assert not failures, f"V-13 (a) failures on {core} (6.6: a finding with owner customer): {failures}"
 
 
-def test_v13b_seam_fast_subset():
-    """V-13 (b) (6.4, 10.1): the seam ``toybwr.ToyBWR._solve`` with the method of the version under
-    test, hot and cold, with and without warm starts, on the fast subset above. The seam lands at
-    M4.4 (SPEC-TECH-001 2.4); until then this skips. Once ``_solve`` exists the test fails until its
-    body is written from the M4.4 component note (T-M4.4-6), so the skip cannot turn silently into a
-    pass."""
-    if not hasattr(toybwr.ToyBWR, "_solve"):
-        pytest.skip("the solver seam ToyBWR._solve arrives at M4.4 (SPEC-TECH-001 2.4, 6.4 V-13 (b))")
-    pytest.fail("ToyBWR._solve exists: write the V-13 (b) body from the M4.4 component note (T-M4.4-6)")
+SEAM_SKIP = "the solver seam ToyBWR._solve arrives at M4.4 (SPEC-TECH-001 2.4; SPEC-COMP-M4.4-STAMP 8, commit 2)"
+
+
+def _seam_inputs(m, size):
+    """Hot and cold k-inf maps (76, n_pos) of the reference loading plus 75 random loadings
+    (``default_rng(7500 + size)``) at BOC, and a warm start for each: the flux of the other state's
+    plain solve (a realistic, non-flat start)."""
+    keys = np.random.default_rng(7500 + size).random((75, m.n_cand))
+    pat = np.vstack([m.reference_pattern[None], m.decode(keys)])
+    t, E0 = m.cand_type[pat], m.cand_E0[pat]
+    hot, cold = m.kinf_hot(t, E0), m.kinf_cold(t, E0)
+    _, warm_hot = toybwr.power_iteration(m.Ainv_cold, cold, tol=1e-6, beta=m.beta_cold)
+    _, warm_cold = toybwr.power_iteration(m.Ainv_hot, hot, tol=1e-6, beta=m.beta_hot)
+    return {"hot": (hot, warm_hot), "cold": (cold, warm_cold)}
+
+
+@pytest.mark.parametrize("core, name, size", CORES)
+def test_seam_identity(models, core, name, size):
+    """SPEC-TECH-001 2.4, SPEC-COMP-M4.4-STAMP 4.1, 4.2 and 9 item 3: with method ``"cheb-v0"``,
+    ``m._solve(which, kin, phi0)`` equals ``power_iteration(Ainv, kin, phi0=phi0, tol=1e-6, beta=beta)``
+    of the matching state under ``np.array_equal``, for the reference loading and 75 random loadings,
+    hot and cold, flat and warm started. Also: the default method is ``"cheb-v0"``, and an unknown
+    method raises ``ValueError`` naming the known ones."""
+    m = models[core]
+    if not hasattr(type(m), "_solve"):
+        pytest.skip(SEAM_SKIP)
+    assert m._solver == "cheb-v0"
+    for which, (kin, warm) in _seam_inputs(m, size).items():
+        Ainv, beta = (m.Ainv_hot, m.beta_hot) if which == "hot" else (m.Ainv_cold, m.beta_cold)
+        for phi0 in (None, warm):
+            k1, f1 = m._solve(which, kin, phi0)
+            k2, f2 = toybwr.power_iteration(Ainv, kin, phi0=phi0, tol=1e-6, beta=beta)
+            assert np.array_equal(k1, k2) and np.array_equal(f1, f2), (core, which, phi0 is None)
+            assert k1.shape == (len(kin),) and f1.shape == kin.shape
+    m2 = toybwr.ToyBWR(os.path.join(os.path.dirname(toybwr.DATA_PATH), name))
+    m2._solver = "no-such-method"
+    with pytest.raises(ValueError) as e:
+        m2._solve("hot", m2.kinf_hot(m2.cand_type[m2.reference_pattern], m2.cand_E0[m2.reference_pattern])[None])
+    assert "cheb-v0" in str(e.value)
+
+
+def test_seam_carries_every_call_site(models):
+    """SPEC-COMP-M4.4-STAMP 4.3, 4.5: one evaluation of one loading goes through the seam only: a
+    recorder on the instance sees hot and cold solves, and with the seam recorded no call of the public
+    ``power_iteration`` happens during ``evaluate_patterns`` (``solve_core`` and the importance solve
+    are not on that path)."""
+    m = toybwr.ToyBWR()
+    if not hasattr(type(m), "_solve"):
+        pytest.skip(SEAM_SKIP)
+    seen, real = [], m._solve
+
+    def recorder(which, kin, phi0=None, tol=1e-6, **kw):
+        """Record the state and pass the call on."""
+        seen.append(which)
+        return real(which, kin, phi0, tol, **kw)
+
+    m._solve = recorder
+    calls = []
+    orig = toybwr.model.power_iteration
+
+    def counting(*a, **k):
+        """Count a call of the public solver and pass it on."""
+        calls.append(1)
+        return orig(*a, **k)
+
+    toybwr.model.power_iteration = counting
+    try:
+        r = m.evaluate_patterns(m.reference_pattern[None])
+    finally:
+        toybwr.model.power_iteration = orig
+        del m._solve
+    assert "hot" in seen and "cold" in seen and calls == []
+    r0 = toybwr.ToyBWR().evaluate_patterns(m.reference_pattern[None])
+    assert r["L_efpd"].tobytes() == r0["L_efpd"].tobytes()
+
+
+#: The known exception's bound for the fast V-13 (b) (SPEC-COMP-M4.2-VERIF 5 assertion 2): the recorded
+#: miss, max |dphi| 1.008e-4 (F-0143, decision #14), for v0's method only.
+V13B_KNOWN_BOUND = 1.008e-4
+
+
+def _exact(Ainv, kin):
+    """Exact k-eff and flux (mean 1) of one map from ``numpy.linalg.eigh`` of K^1/2 A^-1 K^1/2, and the
+    DR (SPEC-COMP-M4.2-VERIF 5, "Oracle")."""
+    sq = np.sqrt(kin)
+    w, v = np.linalg.eigh(sq[:, None] * Ainv * sq[None, :])
+    phi = np.abs(v[:, -1] / sq)
+    return w[-1], phi / phi.mean(), w[-2] / w[-1]
+
+
+@pytest.mark.parametrize("core, name, size", CORES)
+def test_v13b_seam_fast_subset(models, core, name, size):
+    """V-13 (b) (6.4, 10.1; SPEC-COMP-M4.2-VERIF 5): the seam ``ToyBWR._solve`` on the fast V-13
+    loadings of each core (``V13_LABELS``) and the core's reference loading, each evaluated alone with a
+    recorder on the instance's ``_solve`` (SPEC-COMP-M4.4-STAMP 4.5).
+
+    - (b) warm: the recorded GA-path calls, with their warm starts: every call made during the state-0
+      critical search and the state-0 cold stuck-rod solves of the adversarial loadings, and every call
+      of the reference loading.
+    - (b) flat: the state-0 maps again through ``m._solve(which, kin)``; on ``cheb-v0`` they equal
+      ``power_iteration`` with beta and tol 1e-6 bit for bit.
+    - Oracle: the exact solution from ``numpy.linalg.eigh``. Every solve: |dk| <= 1e-6 and max |dphi|
+      <= 1e-4, except the state-0 hot rodded solves of the 764 core's set index 330 under ``cheb-v0``,
+      which may reach 1.008e-4 (decision #14). A new method gets no exception.
+    - ``n_solve_unconverged`` of each evaluation is 0; the DRs equal the stored ``v0_dr`` (hot rodded
+      only at v0 and 1.x).
+    """
+    m = models[core]
+    if not hasattr(type(m), "_solve"):
+        pytest.skip("needs the M4.4 seam ToyBWR._solve (SPEC-TECH-001 2.4; SPEC-COMP-M4.2-VERIF 5)")
+    with np.load(ADVERSARIAL) as z:
+        pats, v0_dr = z[f"{core}/patterns"], z[f"{core}/v0_dr"]
+    old_style = m._solver == "cheb-v0"
+    failures = []
+
+    def judge(tag, which, kin, k, phi, exception=False):
+        """Compare one solved row with the exact solution and record a failure."""
+        Ainv = m.Ainv_cold if which == "cold" else m.Ainv_hot
+        ke, pe, _ = _exact(Ainv, kin)
+        dk, dphi = abs(float(k) - ke), float(np.abs(phi - pe).max())
+        limit = V13B_KNOWN_BOUND if (exception and old_style) else V13_DPHI
+        if dk > V13_DK or dphi > limit:
+            failures.append((tag, which, dk, dphi))
+        return dk, dphi
+
+    for i in _v13_picks(core) + [None]:
+        pat = m.reference_pattern if i is None else pats[i]
+        known = (core, i) == V13_KNOWN_MISS[:2]
+        calls, in_search = [], [0]
+        real_solve, real_search = m._solve, type(m).critical_search
+
+        def recorder(which, kin, phi0=None, tol=1e-6, **kw):
+            """Pass the call through; keep inputs, outputs and whether the first search was running."""
+            k, phi = real_solve(which, kin, phi0, tol, **kw)
+            calls.append((which, np.array(kin), np.array(k), np.array(phi), in_search[0] == 1))
+            return k, phi
+
+        def search(kin, *a, **kw):
+            """Mark the calls made during the first critical search (state 0)."""
+            in_search[0] += 1
+            try:
+                return real_search(m, kin, *a, **kw)
+            finally:
+                if in_search[0] == 1:
+                    in_search[0] = 2
+
+        m._solve, m.critical_search = recorder, search
+        try:
+            r = m.evaluate_patterns(pat[None])
+        finally:
+            del m._solve, m.critical_search
+        assert np.all(np.asarray(r["n_solve_unconverged"]) == 0), (core, i)
+        maps = _state0_maps(m, pat)
+        cold0 = maps["cold"]
+        for n_call, (which, kin, k, phi, state0_search) in enumerate(calls):
+            for row in range(len(kin)):
+                is_cold0 = which == "cold" and any(np.array_equal(kin[row], c) for c in cold0)
+                if i is None or state0_search or is_cold0:
+                    judge(f"warm {core} {i} call {n_call}", which, kin[row], k[row], phi[row],
+                          exception=known and state0_search)
+        flat = [("hot_aro", "hot", maps["hot_aro"]), ("hot_rod", "hot", maps["hot_rod"]),
+                ("cold", "cold", cold0[0]), ("cold", "cold", cold0[1])]
+        for typ, which, kin in flat:
+            k, phi = m._solve(which, kin[None])
+            if old_style:
+                Ainv, beta = (m.Ainv_cold, m.beta_cold) if which == "cold" else (m.Ainv_hot, m.beta_hot)
+                k2, phi2 = toybwr.power_iteration(Ainv, kin[None], tol=1e-6, beta=beta)
+                assert np.array_equal(k, k2) and np.array_equal(phi, phi2), (core, i, typ)
+            dk, dphi = judge(f"flat {core} {i} {typ}", which, kin, k[0], phi[0], exception=known and typ == "hot_rod")
+            _, _, dr = _exact(m.Ainv_cold if which == "cold" else m.Ainv_hot, kin)
+            if i is not None and typ != "cold" and (typ == "hot_aro" or _hot_worth_is_v0()):
+                assert abs(dr - v0_dr[i, 0 if typ == "hot_aro" else 1]) <= 1e-12, (core, i, typ, dr)
+            print(f"V-13(b) flat {core} {i} {typ}: DR {dr:.5f}; |dk| {dk:.2e}; |dphi| {dphi:.3e}")
+    assert not failures, f"V-13 (b) failures on {core} (6.6: a finding with owner customer): {failures}"
 
 
 # --------------------------------------------------------------- V-14 (a)

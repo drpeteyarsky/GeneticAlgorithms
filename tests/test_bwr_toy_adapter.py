@@ -400,7 +400,8 @@ def _error_lines(err):
 def test_cli_wrong_keys_value_error(tmp_path):
     """9.7 and 9.4 row exception type names, ``ValueError`` case (F-0173 item 2): a ``--keys`` file with
     the wrong number of columns gives the same ``error: ValueError: ...`` line, no standard output and
-    exit code 2 from both commands."""
+    exit code 2 from both commands. From M4.3 the type name in the line is ``ToyBWRInputError`` (a
+    ``ValueError``; SPEC-TECH-001 4.4, SPEC-COMP-M4.3-CHECKS 6), with the v0 wording after it."""
     keys = tmp_path / "wrong_columns.csv"
     keys.write_text("0.1,0.2,0.3\n0.4,0.5,0.6\n")
     rc1, out1, err1 = _cli("ssga.bwr_toy", ["--keys", str(keys)])
@@ -408,7 +409,9 @@ def test_cli_wrong_keys_value_error(tmp_path):
     assert rc1 == rc2 == 2
     assert out1 == out2 == b""
     e1, e2 = _error_lines(err1), _error_lines(err2)
-    assert e1 == e2 and len(e1) == 1 and e1[0].startswith("error: ValueError: "), (e1, e2)
+    kind = "ToyBWRInputError" if hasattr(toybwr, "ToyBWRInputError") else "ValueError"
+    assert e1 == e2 and len(e1) == 1 and e1[0].startswith(f"error: {kind}: "), (e1, e2)
+    assert e1[0].endswith("each key row needs 78 values; got shape (2, 3)"), e1
 
 
 def _help_lists(option):
@@ -496,3 +499,152 @@ def test_47_ga_side_inputs_are_accepted():
     r1 = m.evaluate_loading(T[:1], E0[:1], fresh=FR[:1])
     assert r1["L_efpd"].shape == (1,) and np.isclose(r1["L_efpd"][0], r["L_efpd"][0], rtol=1e-12, atol=0)
     assert m.kinf_hot(T[0], E0[0]).shape == (m.n_pos,)
+
+
+# ---------------------------------------------------------------- version stamp through the adapter (M4.4)
+
+STAMP_SKIP = ("the version stamp arrives at M4.4 (SPEC-TECH-001 5.2, 9.3 item 3; "
+              "SPEC-COMP-M4.4-STAMP 8, commit {})")
+
+
+def test_52_identifier_table_through_both_names():
+    """5.2 table "What each name reports" (SPEC-COMP-M4.4-STAMP 3.5): ``toybwr.ToyBWR()``,
+    ``ssga.bwr_toy.ToyBWR()``, ``ssga.bwr_toy.model()`` and ``ToyBWR(ssga.bwr_toy.DATA_PATH)`` give the
+    same ``data_sha256``, ``version`` and ``data_is_released`` (True); ``data_path`` is the file in
+    ``toybwr/data/`` for the first two and in ``ssga/data/`` for the last two."""
+    if not hasattr(toybwr, "MODEL_VERSION"):
+        pytest.skip(STAMP_SKIP.format(1))
+    built = {"toybwr.ToyBWR()": toybwr.ToyBWR(), "ssga.bwr_toy.ToyBWR()": b.ToyBWR(),
+             "ssga.bwr_toy.model()": b.model(), "ToyBWR(ssga.bwr_toy.DATA_PATH)": toybwr.ToyBWR(b.DATA_PATH)}
+    ref = built["toybwr.ToyBWR()"]
+    assert ref.data_is_released is True
+    for label, m in built.items():
+        assert (m.data_sha256, m.version, m.data_is_released) == (ref.data_sha256, ref.version, True), label
+    tdir, sdir = os.path.join(ROOT, "toybwr", "data"), os.path.join(ROOT, "ssga", "data")
+    for label, folder in (("toybwr.ToyBWR()", tdir), ("ssga.bwr_toy.ToyBWR()", tdir),
+                          ("ssga.bwr_toy.model()", sdir), ("ToyBWR(ssga.bwr_toy.DATA_PATH)", sdir)):
+        assert os.path.samefile(built[label].data_path, os.path.join(folder, "bwr_toy_data.json")), label
+
+
+@pytest.mark.parametrize("name", DATA_NAMES)
+def test_52_version_commands_agree(name):
+    """5.2 CLI rows: ``python -m toybwr --version`` and ``python -m ssga.bwr_toy --version`` print the same
+    identifier, equal to ``ToyBWR(<file>).version``, for each file in either folder; exit code 0."""
+    if not hasattr(toybwr, "MODEL_VERSION"):
+        pytest.skip(STAMP_SKIP.format(1))
+    want = toybwr.ToyBWR(os.path.join(ROOT, "toybwr", "data", name)).version
+    for folder in ("toybwr", "ssga"):
+        path = os.path.join(ROOT, folder, "data", name)
+        for module in ("toybwr", "ssga.bwr_toy"):
+            rc, out, err = _cli(module, ["--version", "--data", path])
+            assert rc == 0 and out.decode() == want + "\n", (module, folder, err[-400:])
+
+
+def test_52_model_line_through_both_commands():
+    """5.2 CLI row "table runs of either command": ``model: <identifier>`` on standard error, the same
+    through both commands, and nothing of it on standard output."""
+    if not hasattr(toybwr, "MODEL_VERSION"):
+        pytest.skip(STAMP_SKIP.format(1))
+    want = f"model: {b.model().version}"
+    for module in ("toybwr", "ssga.bwr_toy"):
+        rc, out, err = _cli(module, ["--random", "2", "--seed", "0"])
+        assert rc == 0 and [ln for ln in err.splitlines() if ln.startswith("model:")] == [want], module
+        assert b"model:" not in out
+
+
+def test_row_problem_model_version():
+    """5.7, SPEC-COMP-M4.4-STAMP 6.2 and 6.3 item 5: each BWR ``Problem`` has ``model_version`` equal to
+    ``ssga.bwr_toy.model().version``, as an instance attribute (not a dataclass field, so ``repr``,
+    ``==`` and the field list are unchanged, and it survives a pickle); T1 to T4 have no such
+    attribute."""
+    if getattr(b.BWR_PROBLEMS["BWR-cost"], "model_version", None) is None:
+        pytest.skip(STAMP_SKIP.format(3))
+    import dataclasses
+    for name, p in b.BWR_PROBLEMS.items():
+        assert p.model_version == b.model().version, name
+        assert "model_version" in vars(p)
+        if dataclasses.is_dataclass(p):
+            assert "model_version" not in {f.name for f in dataclasses.fields(p)}
+            assert "model_version" not in repr(p)
+        assert pickle.loads(pickle.dumps(p)).model_version == p.model_version
+    for name in ("T1", "T2", "T3", "T4"):
+        assert not hasattr(ssga.problems.PROBLEMS[name], "model_version"), name
+
+
+# ---------------------------------------------------------------- lock reader, GA side (M4.4 commit 4)
+
+def _lock():
+    """The GA-side lock module, or skip (naming M4.4 commit 4) while it has no ``_baseline_tag``."""
+    sys.path.insert(0, os.path.join(ROOT, "tests"))
+    import test_bwr_toy_regression as lock
+    if not hasattr(lock, "_baseline_tag"):
+        pytest.skip(STAMP_SKIP.format(4) + ": baseline selection and F-0266 in the lock")
+    return lock
+
+
+def _fake_baseline(folder, v):
+    """Create empty ``bwr_toy_regression_baseline_<v>.npz`` and ``.json`` in ``folder``."""
+    for ext in (".npz", ".json"):
+        open(os.path.join(str(folder), f"bwr_toy_regression_baseline_{v}{ext}"), "w").close()
+
+
+@pytest.mark.parametrize("v, files, tag", [(None, [], "v0"), ("1.0.0", [], "v0"), ("1.3.0", [], "v0"),
+                                           ("1.0.0", ["1.0.0"], "1.0.0"),
+                                           ("2.0.0-dev.1", ["2.0.0-dev.1"], "2.0.0-dev.1")])
+def test_lock_baseline_tag(tmp_path, v, files, tag):
+    """7.6, SPEC-COMP-M4.4-STAMP 7.1 and 7.2: the GA-side reader's copy of ``_baseline_tag`` gives the
+    same tags as the rule (the model-side copy is tested in ``toybwr/tests/test_version.py``)."""
+    lock = _lock()
+    for f in files:
+        _fake_baseline(tmp_path, f)
+    assert lock._baseline_tag(v, str(tmp_path)) == tag
+
+
+@pytest.mark.parametrize("v", ["2.5.0", "3.0.0"])
+def test_lock_baseline_tag_fails_without_file(tmp_path, v):
+    """SPEC-COMP-M4.4-STAMP 7.1 step 5, GA-side copy: the exact failure message, no fallback to v0."""
+    lock = _lock()
+    with pytest.raises(BaseException) as e:
+        lock._baseline_tag(v, str(tmp_path))
+    assert (f"no regression baseline for model version {v}: generate toybwr/tests/data/"
+            f"bwr_toy_regression_baseline_{v}.npz and .json with tests/make_bwr_regression_baseline.py "
+            f"(SPEC-TECH-001 7.6)") in str(e.value)
+
+
+def test_lock_running_version_uses_v0_at_1_x():
+    """7.6: the GA-side reader, given ``ssga.bwr_toy.MODEL_VERSION`` and the committed data folder,
+    selects ``v0`` at 1.x."""
+    lock = _lock()
+    v = getattr(b, "MODEL_VERSION", None)
+    if v is not None and int(v.split(".")[0]) != 1:
+        pytest.skip("at 2.x the tag is the version's own baseline")
+    assert lock._baseline_tag(v, os.path.join(ROOT, "toybwr", "tests", "data")) == "v0"
+
+
+@pytest.mark.parametrize("a, c, want", [
+    ([1.0, 2.0], [1.0, 2.0], 0.0),                 # equal finite
+    ([np.inf, 1.0], [np.inf, 1.0], 0.0),           # equal +inf
+    ([-np.inf, 1.0], [-np.inf, 1.0], 0.0),         # equal -inf
+    ([np.inf, 1.0], [-np.inf, 1.0], np.inf),       # opposite infinities
+    ([np.inf, 1.0], [5.0, 1.0], np.inf),           # infinity against finite
+    ([1.0, 2.0], [1.0, 2.5], 0.5),                 # an ordinary difference
+])
+def test_lock_comparison_f0266(a, c, want):
+    """F-0266 (SPEC-COMP-M4.4-STAMP 7.3 item 2): the lock's comparison helper ``largest_difference``
+    gives 0 for equal values, equal infinities of either sign included, and an infinite difference for
+    opposite infinities and for an infinity against a finite value."""
+    lock = _lock()
+    d, _ = lock.largest_difference(np.array(a), np.array(c))
+    assert d == want
+
+
+def test_lock_cites_no_v5():
+    """F-0266 item 1 (SPEC-COMP-M4.4-STAMP 7.3): neither lock reader cites "SPEC-TECH-001 v5"; both cite
+    7.3, 7.4 and 7.6."""
+    _lock()
+    for path in (os.path.join(ROOT, "tests", "test_bwr_toy_regression.py"),
+                 os.path.join(ROOT, "toybwr", "tests", "test_regression.py")):
+        with open(path, encoding="utf-8") as f:
+            text = f.read()
+        assert "SPEC-TECH-001 v5" not in text, path
+        assert "7.6" in text, path
