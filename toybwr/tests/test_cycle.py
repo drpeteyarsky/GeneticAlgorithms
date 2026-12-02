@@ -244,6 +244,38 @@ def test_diagnostics_on_lock_loadings(size, seed, n_rand):
     assert np.all(n == 0) and np.all(sc)
 
 
+SOLVER_TABLE_SKIP = ("the solver table toybwr.model._SOLVERS arrives with the seam at M4.4 "
+                     "(SPEC-COMP-M4.4-STAMP 4.1, 4.5; commit 2)")
+
+
+@pytest.mark.parametrize("size, seed, n_rand", LOCK_LOADINGS)
+def test_n_solve_unconverged_counts_solves_at_the_cap(monkeypatch, size, seed, n_rand):
+    """TP-35, SPEC-COMP-M4.4-STAMP 4.4, 4.5 and 9 item 10 (v1.1; F-0281 item 3): the positive test of
+    ``n_solve_unconverged``, through the private test lever.
+
+    A test-only entry of ``toybwr.model._SOLVERS`` runs the ``"cheb-v0"`` arithmetic with a cap of one
+    iteration, and one fresh instance's ``_solver`` is set to it. One iteration from a flat start cannot
+    meet tol 1e-6, so on the 7.1 loadings every loading has at least one solve at its cap: the count is
+    above 0 for every loading, int64 of shape (P,). No other output is asserted (it rests on unconverged
+    solves, which is the point). A second fresh instance on ``"cheb-v0"`` gives 0 on the same loadings.
+    The lever is private, as 4.5 says; it is not a user interface."""
+    import functools
+
+    import toybwr.model as tm
+    if not hasattr(tm, "_SOLVERS"):
+        pytest.skip(SOLVER_TABLE_SKIP)
+    monkeypatch.setitem(tm._SOLVERS, "test-cap-1", functools.partial(tm._SOLVERS["cheb-v0"], max_iter=1))
+    m = _model(size)
+    pat = np.vstack([m.reference_pattern[None], m.decode(np.random.default_rng(seed).random((n_rand, m.n_cand)))])
+    m._solver = "test-cap-1"
+    n, _ = _diag(m.evaluate_patterns(pat))
+    print(f"c{size}, cap 1: n_solve_unconverged per loading min {int(n.min())}, max {int(n.max())}")
+    assert isinstance(n, np.ndarray) and n.dtype == np.int64 and n.shape == (len(pat),)
+    assert np.all(n > 0), n
+    n0, _ = _diag(_model(size).evaluate_patterns(pat))
+    assert np.all(n0 == 0)
+
+
 @pytest.mark.parametrize("key, value", LOCK_CTL)
 def test_diagnostics_on_lock_control_variants(key, value):
     """SPEC-COMP-M4.4-STAMP 9 item 4: the same on the 7.1 control variants of the 240 core."""

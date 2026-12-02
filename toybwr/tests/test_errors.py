@@ -11,10 +11,10 @@ How messages are checked
       argument), the key or argument, and the bad value (``parts``).
     - Where a v0 message is kept (4.1, note 3), the test checks that the v0 wording appears in the
       message unchanged (``kept``). The v0 wording was read from the running v0 code on the branch.
-    - Section 4.3's examples for ``encode``, ``evaluate_patterns`` and ``evaluate_loading`` show the
-      function context without the ``[<data file>]`` part that 4.1 and the ``decode`` example show
-      (F-0281 item 2). Those tests accept either form: the message starts with the function context
-      and ends with the example's text.
+    - Every evaluation-time message of a ``ToyBWR`` method (E-E01 to E-E07) has the context form
+      ``ToyBWR.<method>(<argument>) [<data file>]: ...`` (SPEC-TECH-001 v7.5 4.1 and 4.3, "Context
+      form"; F-0281 item 2). The tests check the 4.3 examples word for word, and every other case's
+      context in that exact form (``_context``).
 
 When these tests run
     The checks arrive with ``toybwr/checks.py`` at M4.3. Until ``toybwr.ToyBWRInputError`` exists every
@@ -315,9 +315,21 @@ def _raises(call, *args, **kw):
 
 
 def _context_and_tail(msg, context, tail):
-    """Assert ``msg`` starts with ``context`` (with or without `` [<data file>]``) and ends with ``tail``."""
+    """Assert ``msg`` starts with ``context`` and ends with ``tail`` (module-level functions, E-E08 to
+    E-E10, whose context has no data file)."""
     assert msg.startswith(context), msg
     assert msg.endswith(tail), msg
+
+
+#: The data file of the shared 240-core model, as it appears in the context (4.1).
+CTX_FILE = "[bwr_toy_data.json]"
+
+
+def _context(msg, method, *arguments):
+    """Assert ``msg`` starts with the v7.5 4.3 context form ``ToyBWR.<method>(<argument>) [<data
+    file>]: `` for one of ``arguments`` (SPEC-TECH-001 v7.5 4.3, "Context form"; F-0281 item 2)."""
+    heads = [f"ToyBWR.{method}({a}) {CTX_FILE}: " for a in arguments]
+    assert any(msg.startswith(h) for h in heads), (heads, msg)
 
 
 # --------------------------------------------------------------- E-E01, E-E02: decode
@@ -361,11 +373,11 @@ def test_ee02_keys_outside_unit_interval_are_allowed(m):
 # --------------------------------------------------------------- E-E03: encode
 
 def test_ee03_encode_duplicate(m):
-    """E-E03: a pattern with candidate 12 twice ends with the 4.3 example text."""
+    """E-E03: a pattern with candidate 12 twice gives the 4.3 example message word for word (v7.5)."""
     pat = m.reference_pattern.copy()
     i, j = 0, 1
     pat[i], pat[j] = 12, 12
-    _context_and_tail(_raises(m.encode, pat), "ToyBWR.encode(pattern)", "candidate 12 appears twice")
+    assert _raises(m.encode, pat) == "ToyBWR.encode(pattern) [bwr_toy_data.json]: candidate 12 appears twice"
 
 
 @pytest.mark.parametrize("bad", ["short", "out_of_range", "negative", "float"])
@@ -375,19 +387,20 @@ def test_ee03_encode_bad_pattern(m, bad):
     pat = m.reference_pattern.copy()
     arg = {"short": pat[:-1], "out_of_range": np.where(np.arange(60) == 4, 78, pat),
            "negative": np.where(np.arange(60) == 4, -1, pat), "float": pat.astype(float) + 0.5}[bad]
-    assert _raises(m.encode, arg).startswith("ToyBWR.encode(pattern)")
+    _context(_raises(m.encode, arg), "encode", "pattern")
 
 
 # --------------------------------------------------------------- E-E04: evaluate_patterns
 
 def test_ee04_duplicate_candidate_in_a_loading(m):
-    """E-E04, B-9.7, TP-26: loading 3 that loads one candidate at positions 7 and 22 ends with the 4.3
+    """E-E04, B-9.7, TP-26: loading 3 that loads one candidate at positions 7 and 22 gives the 4.3
     example form, naming the loading, the candidate and both positions."""
     pat = np.tile(m.reference_pattern, (4, 1))
     c = int(next(i for i in range(78) if i not in set(m.reference_pattern.tolist())))
     pat[3, 7] = pat[3, 22] = c
     msg = _raises(m.evaluate_patterns, pat)
-    _context_and_tail(msg, "ToyBWR.evaluate_patterns(pat)", f"loading 3 loads candidate {c} at positions 7 and 22")
+    assert msg == (f"ToyBWR.evaluate_patterns(pat) [bwr_toy_data.json]: loading 3 loads candidate {c} at "
+                   "positions 7 and 22"), msg
 
 
 @pytest.mark.parametrize("bad", ["float", "short", "out_of_range", "negative", "empty", "3d"])
@@ -398,7 +411,7 @@ def test_ee04_bad_patterns(m, bad):
     arg = {"float": pat.astype(float), "short": pat[:, :-1], "out_of_range": np.where(pat == pat[0, 0], 78, pat),
            "negative": np.where(pat == pat[0, 0], -1, pat), "empty": pat[:0], "3d": pat[None]}[bad]
     msg = _raises(m.evaluate_patterns, arg)
-    assert msg.startswith("ToyBWR.evaluate_patterns(pat)"), msg
+    _context(msg, "evaluate_patterns", "pat")
     if bad == "empty":
         assert "at least one loading is needed" in msg
 
@@ -412,11 +425,11 @@ def _loading(m, P=1):
 
 
 def test_ee05_negative_fuel_type(m):
-    """E-E05, B-9.8: a fuel type of -1 at loading 0, position 5 ends with the 4.3 example text."""
+    """E-E05, B-9.8: a fuel type of -1 at loading 0, position 5 gives the 4.3 example message word for word (v7.5)."""
     t, E0 = _loading(m, 2)
     t[0, 5] = -1
-    _context_and_tail(_raises(m.evaluate_loading, t, E0), "ToyBWR.evaluate_loading(t)",
-                      "fuel-type index must be 0..1 (A, B); got -1 at loading 0, position 5")
+    assert _raises(m.evaluate_loading, t, E0) == ("ToyBWR.evaluate_loading(t) [bwr_toy_data.json]: fuel-type "
+                                                  "index must be 0..1 (A, B); got -1 at loading 0, position 5")
 
 
 @pytest.mark.parametrize("bad", ["too_large", "not_whole", "shape", "empty"])
@@ -434,7 +447,7 @@ def test_ee05_bad_fuel_types(m, bad):
     else:
         t, E0 = t[:0], E0[:0]
     msg = _raises(m.evaluate_loading, t, E0)
-    assert msg.startswith("ToyBWR.evaluate_loading"), msg
+    _context(msg, "evaluate_loading", *(("t", "E0") if bad == "shape" else ("t",)))
     if bad == "empty":
         assert "at least one loading is needed" in msg
 
@@ -456,10 +469,8 @@ def test_ee06_mwd_hint(m):
     t[2, 0] = 0                                      # type A
     E0[2, 0] = 15000.0
     msg = _raises(m.evaluate_loading, t, E0)
-    assert msg.startswith("ToyBWR.evaluate_loading(E0)"), msg
-    for part in ("exposure 15000", "at loading 2, position 0", "non-positive k-inf for type A",
-                 "exposures are in GWd/t (was MWd/t passed?)"):
-        assert part in msg, (part, msg)
+    assert msg == ("ToyBWR.evaluate_loading(E0) [bwr_toy_data.json]: exposure 15000 GWd/t at loading 2, "
+                   "position 0 gives non-positive k-inf for type A; exposures are in GWd/t (was MWd/t passed?)"), msg
 
 
 def test_ee06_no_hint_below_1000(m):
@@ -468,6 +479,7 @@ def test_ee06_no_hint_below_1000(m):
     t, E0 = _loading(m)
     t[0, 0], E0[0, 0] = 0, 200.0
     msg = _raises(m.evaluate_loading, t, E0)
+    _context(msg, "evaluate_loading", "E0")
     assert "at loading 0, position 0" in msg and "MWd/t" not in msg, msg
 
 
@@ -480,16 +492,16 @@ def test_ee06_bad_exposures(m, bad):
         E0 = E0[:1]
     else:
         E0[1, 3] = {"negative": -1.0, "nan": np.nan, "inf": np.inf}[bad]
-    assert _raises(m.evaluate_loading, t, E0).startswith("ToyBWR.evaluate_loading"), bad
+    _context(_raises(m.evaluate_loading, t, E0), "evaluate_loading", "E0")
 
 
 def test_ee07_fresh_shape(m):
-    """E-E07: a 1D ``fresh`` with a (4, 60) ``t`` ends with the 4.3 example text (note 5: still an
+    """E-E07: a 1D ``fresh`` with a (4, 60) ``t`` gives the 4.3 example message word for word (note 5: still an
     error, the batch-of-one rule is all or nothing per call)."""
     t, E0 = _loading(m, 4)
     fresh = np.zeros(60, bool)
     msg = _raises(m.evaluate_loading, t, E0, fresh=fresh)
-    assert msg.endswith("fresh must have shape (4, 60); got (60,)"), msg
+    assert msg == "ToyBWR.evaluate_loading(fresh) [bwr_toy_data.json]: fresh must have shape (4, 60); got (60,)", msg
 
 
 @pytest.mark.parametrize("bad", ["cost_shape", "cost_nan", "n_fresh_shape", "n_fresh_inf"])
@@ -498,7 +510,7 @@ def test_ee07_bad_cost_and_count(m, bad):
     t, E0 = _loading(m, 2)
     kw = {"cost_shape": dict(cost=np.zeros(3)), "cost_nan": dict(cost=np.array([1.0, np.nan])),
           "n_fresh_shape": dict(n_fresh=np.zeros((2, 1))), "n_fresh_inf": dict(n_fresh=np.array([1.0, np.inf]))}[bad]
-    assert _raises(m.evaluate_loading, t, E0, **kw).startswith("ToyBWR.evaluate_loading"), bad
+    _context(_raises(m.evaluate_loading, t, E0, **kw), "evaluate_loading", bad.split("_shape")[0].split("_nan")[0].split("_inf")[0])
 
 
 # --------------------------------------------------------------- E-E08: solve_core
