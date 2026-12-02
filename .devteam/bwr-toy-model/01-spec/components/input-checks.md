@@ -3,14 +3,23 @@ id: SPEC-COMP-M4.3-CHECKS
 type: component
 author_role: architect
 milestone: M4.3
-version: 1
+version: 1.1
 status: in-review
 owner: team
-inputs: ["D-0019 (T-M4.3-2)", "SPEC-TECH-001 (v7.4: 3, 4, 9.2, 9.3, 10, 11.1, 11.2, 11.3, 11.6, 11.6.1)", "SPEC-COMP-M4.10-SPLIT (v1)", "SPEC-COMP-M4.1-LOCK (v1.1)", "CALC-011 (v3.1: recorded outputs of item 1, item 3, Step 7 and S3 step 5)", "log/decisions.md (rows 13, 16)", "repository /home/user/ga at commit 2de313f9 (read only): ssga/bwr_toy.py"]
+inputs: ["D-0020 (the Team Lead's rulings on F-0279 and on the WT-d length, option (b))", "findings/F-0279", "CALC-004 (v1)", "SPEC-TECH-001 (v7.5)", "D-0019 (T-M4.3-2)", "SPEC-TECH-001 (v7.4: 3, 4, 9.2, 9.3, 10, 11.1, 11.2, 11.3, 11.6, 11.6.1)", "SPEC-COMP-M4.10-SPLIT (v1)", "SPEC-COMP-M4.1-LOCK (v1.1)", "CALC-011 (v3.1: recorded outputs of item 1, item 3, Step 7 and S3 step 5)", "log/decisions.md (rows 13, 16)", "repository /home/user/ga at commit 2de313f9 (read only): ssga/bwr_toy.py"]
 visible_to: [team-lead, architect, engineer, test-engineer, qa-reviewer, writer, release-manager]
 ---
 
 # Component note: input checks and their timing (T-M4.3-2)
+
+## 0. Change note
+
+**v1.1 (dispatch D-0020, 2026-12-02).** I wrote in the Team Lead's D-0020 rulings on WT-d and on F-0279. No rule, number, series count or pass rule changes; SPEC-TECH-001 v7.5 carries the same rulings.
+
+| Section | Change | Basis |
+|---|---|---|
+| 8.1, 8.3, 8.5 | **WT-d holds the judged rows only** (the nine paired configurations and the checks-alone row; 1307 s, 21.8 minutes planned). **The nine information configurations run in a new window, WT-d2, straight after** (422 s, 7.0 minutes planned). The v1 options stay as a record | Team Lead's ruling, option (b) (D-0020); CALC-004 v1 |
+| 9 | Item 4 names the chosen plan. New item 5: in the M4.3 checks commit, the rebinding test patches `toybwr.model._power_iteration` | F-0279; Team Lead's ruling (D-0020) |
 
 ## 1. What this note is
 
@@ -125,7 +134,8 @@ Every existing check moves out of `_validate` into `check_data` except E-L13 to 
 | Window | CALC-004 | Reference (R) | Version under test (C) | What is judged |
 |---|---|---|---|---|
 | WT-b | v1, T-M4.3-3 | main before hardening (pre-check only) | the team-branch build with the M4.3 checks | the checks-alone row only (8.4), on C alone |
-| WT-d | v2, T-M4.4-8 | main before hardening | the hardened 1.0.0 | every judged row of 11.2's table: the paired cost ratio ≤ 1.10 (8.2) and the checks-alone row (8.4) |
+| WT-d | v2, T-M4.4-8 | main before hardening | the hardened 1.0.0 | every judged row of 11.2's table: the paired cost ratio ≤ 1.10 (8.2) and the checks-alone row (8.4). From v1.1 it holds these judged rows only (8.5) |
+| WT-d2 (v1.1) | v2, T-M4.4-8 | main before hardening | the hardened 1.0.0 | nothing: the nine information configurations of 8.3, straight after WT-d |
 
 **WT-b times the checks on one version only.** The 10% budget is judged once, on the whole hardening, in WT-d. Timing the paired grid in WT-b as well would double the machine time and judge nothing that WT-d does not judge again. So, as 11.3 "The M4 standing pre-check" allows, WT-b's pre-check runs the M4.3 build as the version under test against main, and the window itself times that build alone.
 
@@ -157,7 +167,10 @@ At gap 0.10 the floor k = 3 with n_s = n_rule is enough everywhere, so the borro
 
 **CALC-004 recomputes this table in code before it times** (11.1 rule 2b), from CALC-011's recorded outputs and CALC-002's medians, and states which configuration each row borrowed q_r from. If its numbers differ from mine, its numbers hold.
 
-### 8.3 Information configurations of WT-d (one series each)
+### 8.3 Information configurations, in window WT-d2 (one series each)
+
+From v1.1 these run in their own window, WT-d2, straight after WT-d (8.5).
+
 
 `evaluate_patterns` at P = 1, 10 and 300 on each core, reported, not judged (11.2). Each runs one series at n_rule pairs: about 23 s each at P = 1 and 10, and 24 s, 86 s and 175 s at P = 300 on the 240, 560 and 764 cores. In all, 422 s.
 
@@ -178,11 +191,14 @@ This row is not a paired ratio of two versions. It is the share of one evaluatio
 | Window | Holds | Planned time |
 |---|---|---|
 | WT-b | the checks-alone row on the M4.3 build (8.4) | **362 s (6.0 minutes)** |
-| WT-d | the nine judged paired configurations (945 s), the nine information configurations (422 s) and the checks-alone row on 1.0.0 (362 s) | **1730 s (28.8 minutes)** |
+| WT-d | the nine judged paired configurations (945 s) and the checks-alone row on 1.0.0 (362 s) | **1307 s (21.8 minutes)** |
+| WT-d2 (v1.1) | the nine information configurations (422 s), straight after WT-d, with no other computation between | **422 s (7.0 minutes)** |
 
-The pre-check of each window runs in its own short window just before and is not counted (11.3).
+The pre-check of each window runs in its own short window just before and is not counted (11.3). WT-d2 holds no judged timing, so it has no pre-check of its own.
 
-**WT-d's planned time exceeds the 20-minute notebook budget of 11.2.** By about 9 minutes. The judged rows alone (945 s + 362 s = 1307 s, 21.8 minutes) also exceed it. The plan uses CALC-002's medians; CALC-011's session ran v0 10% to 20% faster, so the real time may be about 15% lower, still above 20 minutes. As the assignment asks, I say so here; the Team Lead decides before WT-d. Options I see, with their planned times:
+**The Team Lead's ruling (v1.1, D-0020): option (b) below.** WT-d holds the judged rows only, and the information configurations run in WT-d2. The planned times use CALC-002's medians. WT-b ran in 251 s against its planned 362 s, 69% of plan (CALC-004 v1, Conclusions item 5). So WT-d should come in at about 15 to 18 minutes, inside the 20-minute budget. If it does not, CALC-004 v2 says so; no further ruling is needed.
+
+*The v1 text, kept as a record.* **WT-d's planned time exceeds the 20-minute notebook budget of 11.2.** By about 9 minutes. The judged rows alone (945 s + 362 s = 1307 s, 21.8 minutes) also exceed it. The plan uses CALC-002's medians; CALC-011's session ran v0 10% to 20% faster, so the real time may be about 15% lower, still above 20 minutes. As the assignment asks, I say so here; the Team Lead decides before WT-d. Options I see, with their planned times:
 - (a) Run WT-d as planned: 28.8 minutes.
 - (b) Move the nine information configurations to a separate window after WT-d. Each information series is paired inside itself, so it can run in its own window (11.1 rule 5): WT-d 21.8 minutes, plus 7.0 minutes later.
 - (c) As (b), and judge the checks-alone row in WT-d at P = 75 only (P = 100 then information): WT-d 18.5 minutes.
@@ -198,7 +214,8 @@ The assignment points to the done-when of PLAN-TASKS-001 v6.2. I was not given t
 1. Every rule of section 4 is in place as sections 3, 4 and 6 say, and `test_errors.py` covers each one with its message.
 2. Section 5's table holds, and its tests pass.
 3. The 4.7 confirmation tests pass; the four existing test files pass unchanged; the lock passes 19 of 19, and the B0 bit-identity check of M3.5 still gives 200 of 200 arrays.
-4. CALC-004 v1 (WT-b) passes the checks-alone row at every configuration, after its own recomputation of the counts of 8.2 and 8.4. WT-d runs on the plan the Team Lead chooses under 8.5.
+4. CALC-004 v1 (WT-b) passes the checks-alone row at every configuration, after its own recomputation of the counts of 8.2 and 8.4. WT-d runs on the plan the Team Lead chose under 8.5 (option (b), D-0020): the judged rows in WT-d, then the information configurations in WT-d2.
+5. **The rebinding test follows the unchecked core (v1.1, F-0279).** In the M4.3 checks commit, `tests/test_bwr_toy_adapter.py::test_rebinding_through_adapter_does_not_reach_model` patches `toybwr.model._power_iteration`, the name the model calls after section 4, instead of `toybwr.model.power_iteration`. It keeps its two assertions. Until it changes, it fails, and `python -m pytest tests` does not pass (SPEC-TECH-001 9.5). At M4.4 it changes again (SPEC-COMP-M4.4-STAMP 9).
 
 ## 10. Riskiest assumption
 
@@ -290,5 +307,6 @@ info = sum(FIXED + (R := r_est(c, P)) * 2.1 * (1 + max(7, math.ceil(10 / R)))
 chk = sum(3 * (FIXED + (R := r_est(c, P) * C_OVER_R) + max(7, math.ceil(10 / R)) * R * 1.05)
           for c in (240, 560, 764) for P in (75, 100))
 print(f"judged {judged:.0f} s, information {info:.0f} s, checks-alone {chk:.0f} s")
-print(f"WT-b {chk:.0f} s; WT-d {judged + info + chk:.0f} s")
+print(f"WT-b {chk:.0f} s; WT-d {judged + info + chk:.0f} s (v1, all rows)")
+print(f"v1.1: WT-d {judged + chk:.0f} s ({(judged + chk) / 60:.1f} min), WT-d2 {info:.0f} s ({info / 60:.1f} min)")
 ```

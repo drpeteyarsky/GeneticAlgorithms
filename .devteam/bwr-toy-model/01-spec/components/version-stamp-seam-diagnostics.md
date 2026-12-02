@@ -3,14 +3,26 @@ id: SPEC-COMP-M4.4-STAMP
 type: component
 author_role: architect
 milestone: M4.4
-version: 1
+version: 1.1
 status: in-review
 owner: team
-inputs: ["D-0019 (T-M4.4-2)", "SPEC-TECH-001 (v7.4: 2.4, 3, 4, 5, 9.2, 9.3, 7.6, 10)", "SPEC-COMP-M4.10-SPLIT (v1)", "SPEC-COMP-M4.1-LOCK (v1.1)", "findings/F-0266 (as the D-0019 assignment quotes it; the file itself was not visible to my role)", "log/decisions.md (rows 12, 13, 14, 16)", "repository /home/user/ga at commit 2de313f9 (read only): ssga/bwr_toy.py, ssga/metrics.py, ssga/algorithms.py, ssga/problems.py, benchmarks/run_benchmark.py, benchmarks/run_bwr_benchmark.py, benchmarks/analyze.py, benchmarks/run_reference_ga.py, tests/*.py"]
+inputs: ["D-0020 (the Team Lead's rulings on F-0279 and F-0281)", "findings/F-0279", "findings/F-0281", "SPEC-TECH-001 (v7.5)", "D-0019 (T-M4.4-2)", "SPEC-TECH-001 (v7.4: 2.4, 3, 4, 5, 9.2, 9.3, 7.6, 10)", "SPEC-COMP-M4.10-SPLIT (v1)", "SPEC-COMP-M4.1-LOCK (v1.1)", "findings/F-0266 (as the D-0019 assignment quotes it; the file itself was not visible to my role)", "log/decisions.md (rows 12, 13, 14, 16)", "repository /home/user/ga at commit 2de313f9 (read only): ssga/bwr_toy.py, ssga/metrics.py, ssga/algorithms.py, ssga/problems.py, benchmarks/run_benchmark.py, benchmarks/run_bwr_benchmark.py, benchmarks/analyze.py, benchmarks/run_reference_ga.py, tests/*.py"]
 visible_to: [team-lead, architect, engineer, test-engineer, qa-reviewer, writer, release-manager]
 ---
 
 # Component note: version stamp, solver seam and diagnostics (T-M4.4-2)
+
+## 0. Change note
+
+**v1.1 (dispatch D-0020, 2026-12-02).** I wrote in the Team Lead's D-0020 rulings on F-0279 and F-0281. No behaviour, number or design changes; SPEC-TECH-001 v7.5 carries the same rulings.
+
+| Section | Change | Basis |
+|---|---|---|
+| 4.1 | The private table of methods is named `_SOLVERS`, and the call form of its entries is fixed, so that a test can add one | F-0279, F-0281 item 3 |
+| 4.4, 4.5 | The test lever for `n_solve_unconverged`: a test sets the instance's `_solver` to a method that stops after one iteration | F-0281 item 3; Team Lead's ruling (D-0020) |
+| 6.3 item 1 | Population 6, not 4, with the reason | F-0281 item 1; Team Lead's ruling (D-0020) |
+| 7.3 item 2 | Corrected: today NaN on both sides counts as equal and NaN on one side fails; F-0266 keeps both | F-0281 item 4; Team Lead's ruling (D-0020) |
+| 9 | Items 9 and 10 added: the rebinding test at the seam commit, and the positive test of `n_solve_unconverged` | F-0279, F-0281 item 3 |
 
 ## 1. What this note is
 
@@ -121,7 +133,8 @@ ToyBWR._solve(which, kin, phi0=None, tol=1e-6, *, rows=None)  ->  (keff (P,), ph
 - `kin`: (P, n_pos) float, the nodal k-inf of the rows to solve. `phi0`: optional (P, n_pos) warm start of the same rows.
 - Returns k-eff (P,) and a flux normalised to mean 1 per row, exactly as `power_iteration` does.
 - `rows` (keyword only, private): an int array (P,) that maps the rows of this call to the rows of the evaluation, used only to count solves at their cap (4.4). `None` means rows 0 to P − 1. This is the one addition to the 2.4 signature. It is private and keyword only, so the positional contract of 2.4 is unchanged.
-- The method is chosen by the private module constant `_SOLVER = "cheb-v0"` in `toybwr/model.py`. `__init__` copies it to `self._solver`, so a test or notebook can switch one instance. `_solve` looks the name up in a private table `{"cheb-v0": <function>}`; an unknown name raises `ValueError` that lists the known names.
+- The method is chosen by the private module constant `_SOLVER = "cheb-v0"` in `toybwr/model.py`. `__init__` copies it to `self._solver`, so a test or notebook can switch one instance. At each call, `_solve` looks the name up in the private module table `_SOLVERS = {"cheb-v0": <function>}` in `toybwr/model.py` (v1.1: named, F-0279); an unknown name raises `ValueError` that lists the known names. Because the lookup happens at each call, a patch of `toybwr.ToyBWR._solve` or of `toybwr.model._SOLVERS["cheb-v0"]` reaches every seam call site (SPEC-TECH-001 9.5).
+- **The call form of a table entry (v1.1, F-0281 item 3).** Each entry is called as `f(Ainv, kin, phi0, tol, beta)` and returns `(keff, phi, at_cap)`, where `at_cap` is a bool (P,) array that marks the rows at their cap by the rule of 4.4 (all False when the solve stopped on its stop test). `_solve` picks `Ainv` and `beta` by `which`, calls the entry, and does the counting of 4.4 itself. The `"cheb-v0"` entry is the private copy of 4.2 with its cap as a keyword argument, `max_iter=5000` by default. If the build already uses another call form, it may keep it, as long as a test can add an entry that runs the `"cheb-v0"` arithmetic with a smaller cap and reports its rows at the cap the same way (4.5).
 - `_solve` has no input checks (it is on the hot path, 4.5 of the spec).
 
 ### 4.2 Method `"cheb-v0"`
@@ -144,11 +157,20 @@ No public signature changes. Not through the seam, and unchanged: public `power_
 - **A row is at its cap** when the solve stopped because it reached `max_iter`, not because the stop test held, **and** that row's own last flux change, `abs(x - xold).max(axis=1) * n`, is not below `tol`. The stop test of v0 is over the whole batch, so a batch can reach its cap while some of its rows have already converged; those rows are not counted.
 - **The count.** `_evaluate_loading` (the unchecked core of `evaluate_loading`, SPEC-COMP-M4.3-CHECKS 4) sets `self._cap_count = np.zeros(P, np.int64)` at the start of each evaluation and sets it back to `None` in a `finally` block at the end. While it is not `None`, `_solve` adds 1 at `rows[at_cap]` (with `np.add.at`). When it is `None`, for example when a test calls `haling_shape` directly, nothing is counted.
 - The per-row test runs only when a solve reaches its cap, so a normal evaluation pays one comparison per solve.
+- **No public input reaches the cap** (F-0281 item 3): no shipped or test loading needs 5000 iterations. So the count has a positive test only through the private lever of 4.5.
 - *Assumption.* One `ToyBWR` instance is not used by two threads at once. The GA harness uses processes, not threads (3.11 of the spec). The class docstring says so.
 
 ### 4.5 Instrumenting the seam
 
 Notebooks and tests instrument the seam by wrapping it on the instance (`m._solve = recorder(m._solve)`), because the call sites call `self._solve`, or on the class `toybwr.ToyBWR`. Rebinding a name on `ssga.bwr_toy` does not reach the model (9.5). CALC-006 v3 and v4 (V-13 (b)), CALC-009 (7.7 item 9) and CALC-012 reruns use this.
+
+**The test lever for `n_solve_unconverged` (v1.1; F-0281 item 3, the Team Lead's ruling in D-0020).** A test sets the instance's `_solver` to a method that stops after one iteration. In `toybwr/tests/test_cycle.py`:
+1. Add a test-only entry to the table for the length of the test, for example `monkeypatch.setitem(toybwr.model._SOLVERS, "test-cap-1", functools.partial(toybwr.model._SOLVERS["cheb-v0"], max_iter=1))`, and set `m._solver = "test-cap-1"` on one fresh instance.
+2. Evaluate the 7.1 loadings through `evaluate_patterns`. One iteration from a flat start cannot meet tol 1e-6, so every loading has at least one solve at its cap.
+3. Assert that `r["n_solve_unconverged"]` is greater than 0 for every loading, with dtype int64 and shape (P,). Do not assert any other output: the numbers rest on unconverged solves, which is the point.
+4. On a second fresh instance with `"cheb-v0"`, the same loadings give 0 (the existing check).
+
+This is private, like every other use of this section. It is not a user interface, and the user guide does not mention it.
 
 ### 4.6 What a later method must keep
 
@@ -195,7 +217,7 @@ Every change is additive. `ssga/reference_ga.py`, `ssga/problems.py` and `ssga/a
 
 ### 6.3 Tests: `tests/test_saved_results_stamp.py` (budget 5 s, SPEC-COMP-M4.1-LOCK 4.2)
 
-1. `run_benchmark.job(("BWR-cost", "GA", 0, 4, 1, None))` gives a row whose `model_version` equals `ssga.bwr_toy.model().version`; `job(("T1", "GA", 0, 4, 1, None))` gives a row without the key.
+1. `run_benchmark.job(("BWR-cost", "GA", 0, 6, 1, None))` gives a row whose `model_version` equals `ssga.bwr_toy.model().version`; `job(("T1", "GA", 0, 6, 1, None))` gives a row without the key. *Why population 6 (v1.1, F-0281 item 1):* on v0, the GA with population 4 and one generation sends an empty batch to the model on BWR-cost and stops with a `ValueError` (zero-size array), before any stamp code runs. That comes from GA code, which is outside this project (B-0.4).
 2. `analyze.main` on a small synthetic raw file with no stamps writes the same `results.md` text as the code at `2de313f9` does on that file, plus `model_versions.json` with `"not recorded"`. The test builds the file in a temporary folder and keeps the expected text as a literal.
 3. `analyze.main` on a raw file with two identifiers for one problem exits with code 2 and the 5.7 message; with `--allow-mixed-models` it writes the warning line at the top of `results.md`.
 4. `run_reference_ga.main(["--pop", "2", "--gen", "0", "--cycles", "2", "--out", <tmp>])` writes `run_seed0.json` with `model_version` equal to `ToyBWR(<default data>).version`, and the text file ends with the `model:` line.
@@ -228,17 +250,19 @@ One small private function, `_baseline_tag(model_version, data_dir)`, written on
 F-0266 came from the QA review of the lock. Its file was not visible to my role; I use its content as the D-0019 assignment states it.
 
 1. **The spec citation.** The lock's module docstring and its tolerance comment cite "SPEC-TECH-001 v5". Replace both with the sections they rely on, **SPEC-TECH-001 7.3, 7.4 and 7.6**, and the spec version current when the commit lands (v7.4 when I write this). Do not cite v5 anywhere in the lock. The same applies to `toybwr/tests/test_regression.py` if it carries the same citation.
-2. **Equal values give a difference of 0, equal infinities included.** Today the comparison takes `abs(a - b)`; for two equal infinities that is `inf - inf = NaN`, and `NaN <= tol` is False, so two identical arrays can fail. The difference becomes:
+2. **Equal values give a difference of 0, equal infinities included.** The comparison helper is `largest_difference` in `tests/test_bwr_toy_regression.py`. Today it takes `abs(a - b)`, counts NaN on both sides as equal (difference 0), and turns any other NaN difference into an infinite one, so NaN on one side fails. Its one gap: for two equal infinities, `inf - inf` is NaN, which the helper turns into an infinite difference, so two identical arrays can fail. The difference becomes:
 
    ```
    with np.errstate(invalid="ignore"):
-       d = np.where(a == b, 0.0, np.abs(a - b))
+       same = (a == b) | (np.isnan(a) & np.isnan(b))
+       d = np.where(same, 0.0, np.abs(a - b))
+       d = np.where(np.isnan(d), np.inf, d)
    ```
 
    - Equal values, including `+inf` with `+inf` and `-inf` with `-inf`, give 0, so they pass at any tolerance, exact keys included.
    - `+inf` against `-inf`, or an infinity against a finite value, gives `inf`, so it fails with the B-5.7 message.
-   - NaN is not part of the ruling. A NaN on either side still gives NaN and fails, as today. If B0 holds NaN where both sides should agree, the Test Engineer raises a finding.
-   - A unit test of the comparison helper covers the four cases: equal finite, equal infinities of each sign, opposite infinities, infinity against finite.
+   - **NaN (corrected in v1.1, F-0281 item 4).** Today NaN on both sides counts as equal, and NaN on one side fails. F-0266 keeps both. v1 said wrongly that a NaN on either side gives NaN and fails.
+   - A unit test of the comparison helper covers the four cases of the ruling: equal finite, equal infinities of each sign, opposite infinities, infinity against finite. It also covers the two NaN cases (both sides: passes; one side: fails), so the rule that F-0266 keeps is tested.
    - It changes no verdict on B0's current numbers unless B0 holds infinities; the lock must still pass 19 of 19.
 
 I did not read the lock file (it is on the team branch, not in my inputs). The Engineer applies items 1 and 2 at the places F-0266 names.
@@ -263,7 +287,9 @@ The assignment points to the done-when of PLAN-TASKS-001 v6.2. I was not given t
 5. The identifier table of 5.2 holds through both names and both commands (3.5).
 6. `tests/test_saved_results_stamp.py` passes (6.3).
 7. `toybwr/tests/test_version.py` passes, including the baseline rule of 7.1.
-8. CALC-004 v2 (window WT-d) times the hardened 1.0.0 with the stamp and the diagnostics in place (SPEC-COMP-M4.3-CHECKS 8).
+8. CALC-004 v2 (window WT-d, with the information series in WT-d2) times the hardened 1.0.0 with the stamp and the diagnostics in place (SPEC-COMP-M4.3-CHECKS 8).
+9. **The rebinding test follows the seam (v1.1, F-0279).** In the seam commit (commit 2 of section 8), `tests/test_bwr_toy_adapter.py::test_rebinding_through_adapter_does_not_reach_model` patches a name the seam looks up at each call: the class attribute `toybwr.ToyBWR._solve`, or `toybwr.model._SOLVERS["cheb-v0"]` (4.1, 4.5). It keeps its two assertions. Until it changes, it fails and item 1 is not met (SPEC-TECH-001 9.5).
+10. **`n_solve_unconverged` has a positive test (v1.1, F-0281 item 3):** the lever of 4.5 in `toybwr/tests/test_cycle.py` gives a count above 0 for every loading.
 
 ## 10. Riskiest assumption
 
@@ -287,3 +313,4 @@ That the seam's private copy of the arithmetic, and the bookkeeping beside it, g
 - **Iteration cap:** the largest number of iterations one solve may make (5000 on the GA path).
 - **Unconverged solve:** a solve that stopped at its iteration cap while its own flux change was still at or above the tolerance.
 - **Baseline tag:** the version name in a regression baseline file name; the lock picks it from the running model version.
+- **Test lever:** a private hook that lets a test reach a state that no public input reaches, such as a solve at its iteration cap.

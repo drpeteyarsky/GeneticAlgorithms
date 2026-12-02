@@ -3,14 +3,22 @@ id: SPEC-COMP-M4.2-VERIF
 type: component
 author_role: architect
 milestone: M4.2
-version: 1
+version: 1.1
 status: in-review
 owner: team
-inputs: ["D-0019 (T-M4.2-2)", "SPEC-TECH-001 (v7.4: 2.4, 6, 10)", "SPEC-COMP-M4.1-LOCK (v1.1: 4)", "SPEC-COMP-M4.4-STAMP (v1)", "CALC-006 (v2)", "log/decisions.md (rows 14, 16)"]
+inputs: ["D-0020 (the Team Lead's ruling on F-0281 item 5)", "findings/F-0281", "SPEC-TECH-001 (v7.5)", "D-0019 (T-M4.2-2)", "SPEC-TECH-001 (v7.4: 2.4, 6, 10)", "SPEC-COMP-M4.1-LOCK (v1.1: 4)", "SPEC-COMP-M4.4-STAMP (v1)", "CALC-006 (v2)", "log/decisions.md (rows 14, 16)"]
 visible_to: [team-lead, architect, engineer, test-engineer, qa-reviewer, writer, researcher]
 ---
 
 # Component note: diffusion solve verification, fast and slow (T-M4.2-2)
+
+## 0. Change note
+
+**v1.1 (dispatch D-0020, 2026-12-02).** I wrote in the Team Lead's D-0020 ruling on F-0281 item 5. No pass rule, tolerance or mesh limit changes.
+
+| Section | Change | Basis |
+|---|---|---|
+| 5, 8 | The fast V-13 takes **the first loading of each search, plus the top stored DR loading of each type where it differs**. v1 said the first loadings were always the top-DR ones; that is false for the cold column on the 560 and 764 cores, so the fast set gains one loading on each of those cores | F-0281 item 5; Team Lead's ruling (D-0020) |
 
 ## 1. What this note is
 
@@ -83,7 +91,11 @@ The fast set keeps a check whole wherever its meshes fit within 1,024 nodes. It 
 
 ## 5. The fast V-13 (in `test_physics.py`)
 
-**Loadings, per core.** From the stored adversarial set (`toybwr/tests/data/bwr_toy_adversarial_set.npz`, keys `{core}/patterns`, `{core}/label`, `{core}/kind`, `{core}/v0_dr`), I take the first loading of each of the three searches: `search:hot_aro[0]`, `search:hot_rod[0]` and `search:cold[0]`. These are the loadings with the largest DR of each solve type. I add the core's reference loading. On the 764 core, `search:hot_rod[0]` is set index 330, the known exception.
+**Loadings, per core.** From the stored adversarial set (`toybwr/tests/data/bwr_toy_adversarial_set.npz`, keys `{core}/patterns`, `{core}/label`, `{core}/kind`, `{core}/v0_dr`), I take **the first loading of each search, plus the top stored DR loading of each type where it differs** (v1.1, F-0281 item 5):
+- the first loading of each of the three searches: `search:hot_aro[0]`, `search:hot_rod[0]` and `search:cold[0]`;
+- for each solve type (hot ARO, hot rodded, cold), the loading of the whole set with the largest stored `v0_dr` of that type, if it is not already one of the three. The test finds it from `{core}/v0_dr` at run time, so it needs no list of indexes.
+
+The first loading of a search is not always the top-DR loading of its type. On the stored set it is for the hot columns of all three cores and the cold column of the 240 core. It is not for the cold column of the 560 and 764 cores, where the largest stored cold DR belongs to a `search:hot_aro` loading (560: `search:hot_aro[6]`, 0.996959 against 0.996696 for `search:cold[0]`; 764: `search:hot_aro[3]`, 0.997870 against 0.997838; as F-0281 reports them). So the rule adds one loading on each of those two cores. I add the core's reference loading. On the 764 core, `search:hot_rod[0]` is set index 330, the known exception.
 
 **What is solved.** Each loading is evaluated alone (`evaluate_patterns`, P = 1, shipped settings) while a recorder wraps the instance's `_solve`. The recorder passes every call through unchanged (SPEC-COMP-M4.4-STAMP 4.5).
 
@@ -140,7 +152,7 @@ The assignment points to the done-when of PLAN-TASKS-001 v6.2. I was not given t
 
 ## 8. Riskiest assumption
 
-That four loadings per core catch, in the suite, what the full 370 catch in the notebook. The argument is that V-13 fails where the DR is highest, and the fast set holds the top-DR loading of each solve type, the known exception included. CALC-006 v2 supports it: the one failing map is the top hot rodded loading of the 764 core. CALC-006 v3 tests it again. If v3 or v4 finds a failing map that the fast set does not hold, the Test Engineer adds that loading to the fast set.
+That four or five loadings per core catch, in the suite, what the full 370 catch in the notebook. The argument is that V-13 fails where the DR is highest, and the fast set holds the first loading of each search, plus the top stored DR loading of each type where it differs (v1.1, F-0281 item 5). So it holds the top-DR loading of each solve type, the known exception included. CALC-006 v2 supports it: the one failing map is the top hot rodded loading of the 764 core. CALC-006 v3 tests it again. If v3 or v4 finds a failing map that the fast set does not hold, the Test Engineer adds that loading to the fast set.
 
 ## 9. For the Writer
 
