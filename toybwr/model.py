@@ -302,9 +302,13 @@ class ToyBWR:
 
     # -- encoding -----------------------------------------------------------
     def decode(self, keys):
-        """Random keys (P, n_cand) -> loading patterns (P, n_pos) of candidate ids per position.
+        """Decode the real vectors ``keys`` (P, n_cand) into loading patterns (P, n_pos) of candidate ids per position.
 
-        The candidate with the smallest key goes to the first position of the
+        The input is an encoding of a loading as a real vector, for optimizers that search a
+        continuous space: one value in [0, 1] per candidate bundle.  P is the number of loadings
+        in the batch, 1 or more.
+
+        The candidate with the smallest value goes to the first position of the
         fixed centre-outward order, and so on; the remaining candidates are not loaded.
         """
         ranked = np.argsort(keys, axis=1, kind="stable")[:, : self.n_pos]
@@ -313,7 +317,11 @@ class ToyBWR:
         return pat
 
     def encode(self, pattern):
-        """Loading pattern (n_pos,) of candidate ids -> one key vector (n_cand,) that decodes to it."""
+        """Encode a loading pattern (n_pos,) of candidate ids as a real vector (n_cand,) that decodes to it.
+
+        The result is an encoding of a loading as a real vector, for optimizers that search a
+        continuous space; ``decode`` maps it back to the same pattern.
+        """
         keys = np.full(self.n_cand, 0.99)
         unused = np.setdiff1d(np.arange(self.n_cand), pattern)
         keys[unused] = np.linspace(0.6, 0.99, len(unused))
@@ -321,7 +329,12 @@ class ToyBWR:
         return keys
 
     def reference_keys(self):
-        """One key vector (n_cand,) that decodes to the reference loading pattern of the data file."""
+        """Return the reference loading pattern of the data file as a real vector (n_cand,).
+
+        The result is an encoding of a loading as a real vector, for optimizers that search a
+        continuous space (see ``encode``); ``decode`` maps it back to the reference pattern.
+        Raises ValueError if the data file has no reference_pattern.
+        """
         if self.reference_pattern is None:
             raise ValueError("the data file has no reference_pattern")
         return self.encode(self.reference_pattern)
@@ -347,6 +360,7 @@ class ToyBWR:
         hottest cell's power (p in (0, 1]) and the cell fraction is clip((p - 1 + x) / width, 0, 1):
         x sets a power ceiling, and every cell above it is rodded in proportion to its excess, so the
         hottest cells are rodded first and deepest.  Returns (P, n_pos).
+        P is the number of loadings in the batch, 1 or more.
         """
         if self.ctl["mode"] == "sequence":
             f = np.clip(x[:, None] - rank, 0.0, 1.0)
@@ -360,6 +374,7 @@ class ToyBWR:
         The Haling shape is the power shape that, held constant over the whole cycle, reproduces
         itself as the all-rods-out shape at the end of the cycle (target exposure): p = shape of
         k-inf(E0 + p * E_target).  Found by damped fixed-point iteration from a flat shape.
+        P is the number of loadings in the batch, 1 or more.
         """
         p = np.ones_like(E0, dtype=float)
         phi = None
@@ -386,6 +401,7 @@ class ToyBWR:
         x0 (P,) is the starting guess (the previous state's x); phi0 an optional warm-start flux.
         Returns (x (P,), keff (P,), phi (P, n_pos), f_node (P, n_pos)); patterns that need no
         rods get x = 0 and the all-rods-out solution.
+        P is the number of loadings in the batch, 1 or more.
         """
         ctl = self.ctl
         kc, W, tol = ctl["k_crit"], ctl["rod_worth_hot_dk_inf"], ctl["search_tol_dk"]
@@ -456,6 +472,7 @@ class ToyBWR:
         equal the all-rods-out ones.
         Returns (keff_aro, phi_aro, x, keff_rod, phi_rod, rpf) with rpf the rodded power shape
         (mean 1), the shape used for depletion and the bundle power limit.
+        P is the number of loadings in the batch, 1 or more.
         """
         k_aro, phi = power_iteration(self.Ainv_hot, kin, phi0=phi0, tol=1e-6, beta=self.beta_hot)
         if not self.ctl["enabled"]:
@@ -470,7 +487,8 @@ class ToyBWR:
         """Run the cycle model for loading patterns pat (P, n_pos) of candidate ids.  Returns a dict of results.
 
         Looks up each candidate's fuel type, BOC exposure and fresh-fuel cost and calls
-        ``evaluate_loading``; see there for the keys.
+        ``evaluate_loading``; see there for the keys.  P is the number of loadings in the batch,
+        1 or more.
         """
         pat = np.atleast_2d(pat)
         return self.evaluate_loading(self.cand_type[pat], self.cand_E0[pat],
@@ -479,6 +497,7 @@ class ToyBWR:
     def evaluate_loading(self, t, E0, fresh=None, cost=None, n_fresh=None):
         """Run the cycle model for loadings given per position.  Returns a dict of results.
 
+        P is the number of loadings in the batch, 1 or more.
         t:  (P, n_pos) fuel-type index per position (index into ``self.types``).
         E0: (P, n_pos) BOC exposure per position (GWd/t).
         fresh: optional (P, n_pos) bool, True where the bundle is fresh; used for the fresh-fuel cost
@@ -571,7 +590,7 @@ class ToyBWR:
         The core-average gain over one depletion step is dE (the rodded shapes have mean 1), so the
         target lies a fixed fraction of the way between two states; the nodal exposures are
         interpolated linearly between those states (or extrapolated with the last step if the
-        target lies past the last state).
+        target lies past the last state).  P is the number of loadings in the batch, 1 or more.
         """
         S = E_states.shape[1] - 1
         j = min(int(np.floor(self.target_E / self.dE + 1e-12)), S - 1)

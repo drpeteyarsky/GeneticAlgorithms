@@ -13,7 +13,7 @@ Public names (each is the object defined in ``toybwr.model`` or ``toybwr.cli``):
 
 The 1.0.0 names (``ToyBWRInputError``, ``core_data_path``, ``MODEL_VERSION``, ``__version__``,
 ``RELEASED_DATA_SHA256``, ``data_sha256``) arrive with ``toybwr/checks.py`` and
-``toybwr/version.py`` at M4.3 and M4.4 (SPEC-TECH-001 9.3 item 3); this prototype does not have them.
+``toybwr/version.py`` at M4.3 and M4.4 (SPEC-TECH-001 9.3 item 3); this version of the package does not have them yet.
 
 To change or instrument the model, patch the name where it is defined, ``toybwr.model.<name>``
 (SPEC-TECH-001 9.5).
