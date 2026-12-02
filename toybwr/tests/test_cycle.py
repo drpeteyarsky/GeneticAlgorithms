@@ -7,7 +7,7 @@ tests check relations that must hold for any loading. Each test names the B-item
 
 Assumptions
     The relations come from the public docstrings of ``ToyBWR`` (``evaluate_loading`` lists the keys)
-    and the data-file fields. 1.0.0 items (1D input, F-0022 A, at M4.3; diagnostic keys at M4.x) are
+    and the data-file fields. 1.0.0 items (1D input, F-0022 A, at M4.3; diagnostic keys at M4.4) are
     checked when the model has them and skipped, naming the milestone, until then.
 """
 import os
@@ -203,7 +203,8 @@ def test_diagnostic_keys_when_present(batch):
     ordinary loadings."""
     _, r = batch
     if "n_solve_unconverged" not in r:
-        pytest.skip("the diagnostic keys are 1.0.0 items (SPEC-TECH-001 3.4); not yet on the branch")
+        pytest.skip("the diagnostic keys n_solve_unconverged and search_converged are 1.0.0 items "
+                    "(SPEC-TECH-001 3.4) that arrive at M4.4")
     assert np.all(np.asarray(r["n_solve_unconverged"]) == 0)
     assert np.all(np.asarray(r["search_converged"]))
 

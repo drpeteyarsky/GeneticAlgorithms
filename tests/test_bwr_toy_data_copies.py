@@ -4,6 +4,7 @@ The canonical data files live in ``toybwr/data/``; ``ssga/data/`` holds byte-ide
 every frozen ``ssga/data/...`` path keeps working. This test fails, naming both files, on any byte
 difference. The hash check against ``RELEASED_DATA_SHA256`` arrives with ``toybwr/version.py`` at M4.4.
 """
+import json
 import os
 import sys
 
@@ -43,12 +44,21 @@ def test_message_names_both_files():
 
 def test_released_hashes():
     """SPEC-TECH-001 9.2, from M4.4: each of the six files hashes (``data_sha256``, 5.3) to
-    ``RELEASED_DATA_SHA256[name]`` (F-0173 item 1). The check runs as soon as ``toybwr`` has both
-    names; until then it skips, naming the M4.4 task that brings them."""
+    ``RELEASED_DATA_SHA256[name]`` (F-0173 item 1).
+
+    ``data_sha256`` takes a loaded data dict, not a path (SPEC-TECH-001 3.1, 5.3; F-0278 item 3), so
+    each file is read with ``json.load`` and the dict is passed. The check runs as soon as ``toybwr``
+    has both names; until then it skips, naming the M4.4 task that brings them.
+
+    Raises:
+        AssertionError: naming the file whose hash is not the released one.
+    """
     if not (hasattr(toybwr, "RELEASED_DATA_SHA256") and hasattr(toybwr, "data_sha256")):
         pytest.skip("RELEASED_DATA_SHA256 and data_sha256 arrive with toybwr/version.py at M4.4 "
                     "(SPEC-TECH-001 9.3 item 3)")
     for folder in (os.path.dirname(b.DATA_PATH), os.path.dirname(toybwr.DATA_PATH)):
         for name in NAMES:
             p = os.path.join(folder, name)
-            assert toybwr.data_sha256(p) == toybwr.RELEASED_DATA_SHA256[name], p
+            with open(p, encoding="utf-8") as f:
+                data = json.load(f)
+            assert toybwr.data_sha256(data) == toybwr.RELEASED_DATA_SHA256[name], p
