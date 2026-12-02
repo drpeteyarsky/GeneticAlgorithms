@@ -431,9 +431,10 @@ def _baseline_cli():
     Raises:
         LookupError: a version with no baseline of its own (from ``_baseline_tag``).
         AssertionError: the chosen file is missing.
+
+    The lock module comes from ``_lock()`` (F-0302 item 5), so ``sys.path`` is not extended again here.
     """
-    sys.path.insert(0, os.path.join(ROOT, "tests"))
-    import test_bwr_toy_regression as lock
+    lock = _lock()
     data = os.path.join(ROOT, "toybwr", "tests", "data")
     tag = lock._baseline_tag(getattr(b, "MODEL_VERSION", None), data)
     path = os.path.join(data, f"bwr_toy_regression_baseline_{tag}.json")
@@ -446,14 +447,16 @@ def _baseline_cli():
 def test_cli_baseline_follows_running_version():
     """F-0304 (b) regression test (SPEC-TECH-001 7.6): ``_baseline_cli`` reads the baseline that the
     running ``MODEL_VERSION`` selects: ``v0`` with no version or at MAJOR 1, the version's own file
-    otherwise. Where that is not B0, its text is not B0's for every core, so the CLI comparison really
-    follows the version (at ``2.0.0-dev.1`` the hot worth changes the table)."""
+    otherwise. Where that is not B0, each core's text differs from B0's, so the CLI comparison really
+    follows the version (at ``2.0.0-dev.1`` the hot worth changes the table). The model side's test of
+    this name makes the same check (F-0302 item 5)."""
     v = getattr(b, "MODEL_VERSION", None)
     tag, want = _baseline_cli()
     assert tag == ("v0" if v is None or v.split(".")[0] == "1" else v)
     assert set(want) == set(DATA_NAMES)
     if tag != "v0":
-        assert want != _b0_cli()
+        b0 = _b0_cli()
+        assert all(want[name] != b0[name] for name in DATA_NAMES), f"_{tag} holds B0's command-line text"
 
 
 def _error_lines(err):
@@ -638,8 +641,12 @@ def test_row_problem_model_version():
 # ---------------------------------------------------------------- lock reader, GA side (M4.4 commit 4)
 
 def _lock():
-    """The GA-side lock module, or skip (naming M4.4 commit 4) while it has no ``_baseline_tag``."""
-    sys.path.insert(0, os.path.join(ROOT, "tests"))
+    """The GA-side lock module, or skip (naming M4.4 commit 4) while it has no ``_baseline_tag``.
+
+    ``tests/`` is put on ``sys.path`` once, not on every call (F-0302 item 5)."""
+    tests_dir = os.path.join(ROOT, "tests")
+    if tests_dir not in sys.path:
+        sys.path.insert(0, tests_dir)
     import test_bwr_toy_regression as lock
     if not hasattr(lock, "_baseline_tag"):
         pytest.skip(STAMP_SKIP.format(4) + ": baseline selection and F-0266 in the lock")

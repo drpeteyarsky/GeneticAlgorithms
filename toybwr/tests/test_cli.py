@@ -11,8 +11,14 @@ selects (SPEC-TECH-001 7.6, the rule of ``test_regression._baseline_tag``): B0 (
 Lead's D-0023 ruling). Before F-0304 they read the B0 text directly, so they failed on every
 number-moving step.
 
+The baseline is looked up when a test uses it, not at import (F-0302 item 4). On a version with no
+baseline of its own, such as commit A of a number-moving step (SPEC-COMP-M4.5-HOTWORTH 4), only the
+tests that compare with the baseline fail, each with the rule-5 message of ``_baseline_tag``
+(SPEC-COMP-M4.4-STAMP 7.1); the other tests of this module still run.
+
 Assumptions: one BLAS thread (``conftest.py``), as for the baseline texts.
 """
+import functools
 import json
 import os
 import subprocess
@@ -23,18 +29,49 @@ import pytest
 
 import toybwr
 import toybwr.cli
-from toybwr.tests.test_regression import _baseline_tag
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 PARENT = os.path.dirname(os.path.dirname(HERE))
 DATA_DIR = os.path.dirname(toybwr.DATA_PATH)
 FILES = ("bwr_toy_data.json", "bwr_toy_data_560.json", "bwr_toy_data_764.json")
 HEADER = "pattern  L_EFPD  shortfall  n_fresh  cost_M$  PBPR    RPFmax   SDM     cv"
-#: The tag of the running version's baseline (7.6; F-0304 (b)).
-BASELINE_TAG = _baseline_tag(getattr(toybwr, "MODEL_VERSION", None), os.path.join(HERE, "data"))
-with open(os.path.join(HERE, "data", f"bwr_toy_regression_baseline_{BASELINE_TAG}.json"), encoding="utf-8") as _f:
-    #: CLI text of ``--random 5 --seed 0`` per data-file base name, from the running version's baseline.
-    BASELINE_CLI = {rec["argv"][-1]: rec["stdout"] for rec in json.load(_f)["cli"].values()}
+
+
+def _cli_text(tag):
+    """CLI text of ``--random 5 --seed 0`` per data-file base name, from the baseline ``tag``.
+
+    Raises:
+        OSError: the baseline's ``.json`` is missing. KeyError: it holds no ``cli`` record.
+    """
+    with open(os.path.join(HERE, "data", f"bwr_toy_regression_baseline_{tag}.json"), encoding="utf-8") as f:
+        return {rec["argv"][-1]: rec["stdout"] for rec in json.load(f)["cli"].values()}
+
+
+@functools.lru_cache(maxsize=None)
+def _running_baseline():
+    """The running version's baseline tag and its CLI text (7.6; F-0304 (b)), read at first use.
+
+    Returns:
+        (tag, {data-file base name: stdout text}).
+
+    Raises:
+        LookupError: the running version has no baseline of its own (rule 5 of SPEC-COMP-M4.4-STAMP
+            7.1), from ``_baseline_tag``. The model-side lock module raises it on import, so it is
+            imported here and not at the top of this module (F-0302 item 4).
+    """
+    from toybwr.tests.test_regression import _baseline_tag
+    tag = _baseline_tag(getattr(toybwr, "MODEL_VERSION", None), os.path.join(HERE, "data"))
+    return tag, _cli_text(tag)
+
+
+def _baseline():
+    """``_running_baseline()`` inside a test: a version with no baseline fails that test only, with the
+    rule-5 message (F-0302 item 4)."""
+    try:
+        return _running_baseline()
+    except LookupError as e:
+        message = str(e)
+    pytest.fail(message, pytrace=False)   # outside ``except``, so the report shows the message once
 
 
 def run(argv, capsys):
@@ -52,10 +89,11 @@ def _error_line(err):
 @pytest.mark.parametrize("name", FILES)
 def test_random_table_equals_version_baseline(name, capsys):
     """B-3.1, B-3.2, TP-20; F-0304 (b): ``--random 5 --seed 0 --data <core>`` prints the table of the
-    running version's baseline (``BASELINE_TAG``; B0 on v0 and 1.x), exit 0."""
+    running version's baseline (``_baseline``; B0 on v0 and 1.x), exit 0."""
+    tag, want = _baseline()
     rc, out, _ = run(["--random", "5", "--seed", "0", "--data", os.path.join(DATA_DIR, name)], capsys)
     assert rc == 0
-    assert out == BASELINE_CLI[name], f"differs from the _{BASELINE_TAG} baseline text"
+    assert out == want[name], f"differs from the _{tag} baseline text"
     lines = out.splitlines()
     assert lines[0] == HEADER and len(lines) == 6
 
@@ -63,10 +101,29 @@ def test_random_table_equals_version_baseline(name, capsys):
 def test_cli_baseline_follows_running_version():
     """F-0304 (b) regression test (SPEC-TECH-001 7.6): the table tests read the baseline that the
     running ``toybwr.MODEL_VERSION`` selects: ``v0`` with no version or at MAJOR 1, the version's own
-    file otherwise; that file holds the text for all three cores."""
+    file otherwise; that file holds the text for all three cores. Where it is not B0, each core's text
+    differs from B0's, so a step baseline that held B0's text would fail here (F-0302 item 5; the same
+    check as the GA side's test of this name)."""
     v = getattr(toybwr, "MODEL_VERSION", None)
-    assert BASELINE_TAG == ("v0" if v is None or v.split(".")[0] == "1" else v)
-    assert set(BASELINE_CLI) == set(FILES)
+    tag, want = _baseline()
+    assert tag == ("v0" if v is None or v.split(".")[0] == "1" else v)
+    assert set(want) == set(FILES)
+    if tag != "v0":
+        b0 = _cli_text("v0")
+        assert all(want[name] != b0[name] for name in FILES), f"_{tag} holds B0's command-line text"
+
+
+def test_baseline_lookup_is_lazy(monkeypatch):
+    """F-0302 item 4 regression test: the module imports on a version with no baseline of its own
+    (commit A of a number-moving step), and a baseline test then fails with the rule-5 message, not
+    at collection. Checked with a version string that has no files."""
+    monkeypatch.setattr(toybwr, "MODEL_VERSION", "9.0.0-no-such-baseline", raising=False)
+    _running_baseline.cache_clear()
+    try:
+        with pytest.raises(pytest.fail.Exception, match="no regression baseline for model version 9.0.0"):
+            _baseline()
+    finally:
+        _running_baseline.cache_clear()
 
 
 def test_no_data_uses_model_file(capsys):
@@ -136,11 +193,12 @@ def _env():
 
 def test_module_entry_point(tmp_path):
     """B-3.8, TP-23; F-0304 (b): ``python -m toybwr --random 5 --seed 0`` from another folder prints the
-    running version's baseline table (``BASELINE_TAG``) for the 240 core and exits 0; a missing
+    running version's baseline table (``_baseline``) for the 240 core and exits 0; a missing
     ``--data`` file exits 2 with one ``error:`` line."""
+    tag, want = _baseline()
     p = subprocess.run([sys.executable, "-m", "toybwr", "--random", "5", "--seed", "0"], cwd=str(tmp_path),
                        env=_env(), capture_output=True, text=True, timeout=600)
-    assert p.returncode == 0 and p.stdout == BASELINE_CLI["bwr_toy_data.json"], p.stderr[-800:]
+    assert p.returncode == 0 and p.stdout == want["bwr_toy_data.json"], (tag, p.stderr[-800:])
     p = subprocess.run([sys.executable, "-m", "toybwr", "--data", str(tmp_path / "x.json")], cwd=str(tmp_path),
                        env=_env(), capture_output=True, text=True, timeout=600)
     assert p.returncode == 2 and p.stdout == "" and len(_error_line(p.stderr)) == 1
