@@ -2,6 +2,33 @@
 
 This file records the revisions of `bwr-toy-manual.md` in this folder. It is not part of the manual and is not built into the PDF.
 
+## Docs fixes of D-0027 (T-M5-5; findings F-0332 and F-0333 B-1 to B-8; Appendix G project lead)
+
+- **Base:** the Liaison's voiced manual and user guide (voice pass D-0026), and `docs/bwr-toy/readme-rows.md` v1.
+- **Author:** Technical Writer.
+- **Inputs:** F-0333 (Team Lead's rulings); reviews/BETA-WALK-M5; voice-pass-notes item 18; the Engineer's confirmation, relayed by the Liaison, that the base core's reference `L_efpd` on `c477d3b` prints as `[728.11005825]`.
+- **Status:** draft. `bwr-toy-manual.pdf` is not rebuilt by this revision. Every PENDING mark and every decision #17 passage is unchanged. New prose follows the voice pass: "the developers" and active voice in the manual; "you" and imperatives in the guide.
+- **F-0332** uses the Test Engineer's note `build/notes/F-0332-lock-messages.md` (NOTE-F-0332-LOCK-MESSAGES v1, in review), which landed during this dispatch.
+
+| File and where | Change | Item |
+|---|---|---|
+| readme-rows.md, Quick Start | The "whole block" ends with `python benchmarks/run_cpga.py --seeds 0 1 2 3 4`, as in the README at `c477d3b`. I did not see the README, so I took the line from the Beta Tester's report, and its place at the end is assumed. | B-1 |
+| readme-rows.md, Contents table | New instruction: in the `docs/bwr-toy/report.md` row, write "coarse-mesh finite-difference diffusion solution" instead of "nodal solution". I could not see `report.md`, so I used the term the manual (4.4) and the guide use. | B-5 |
+| Guide 15.2; 12 "Things to keep in mind"; batch rows of Appendices A, C and E | On the 764-assembly core, `E_states` (up to 3.6 × 10⁻³ GWd/t) and `E_target` (up to 1.4 × 10⁻³ GWd/t) go beyond their limit of 1 × 10⁻³ GWd/t. These are the values in the manual's 12.2 and Table 12-2. The 15.2 steps now cover exposures as well. | B-2 |
+| Guide Appendix E, Common mistakes, first row | `[701.]` (the 1.0.0 value) becomes `[728.11005825]`, the plain print on 2.0.0, which the Engineer confirmed. The row is not a rounding example, so I used the unrounded print. The rest of Appendix E quotes no other output values, and the steps refer to section 10, whose outputs the Beta Tester saw match. | B-3 |
+| Guide 8, key-file example | The block starts with `import numpy as np`. | B-4 |
+| Guide 9, Run the whole test suite, step 2 | One sentence: the model's own tests run inside `tests/test_toybwr_suite.py`, so `python -m pytest tests` reports 199 tests and `python -m pytest toybwr/tests` reports 405. The counts come from BETA-WALK-M5 (198 + 1 and 397 + 8 on `c477d3b`), because TEST-RESULTS-2.0.0 was not visible to me. | B-6 |
+| Manual 5 (How to read the tables; rows 5, 8, 12, 14), 12.3 Sources, E.2, E.4, F.5, G.1, G.2, G.4 intro, Appendix H "Calculation notebook" | Internal record ids are removed from the body. Each place now cites the published R-numbered sources the record rests on, or says that the figure is the developers' own work. A new **G.5 "Provenance: team records"** lists RES-LIT-001, RES-LIT-002 v4.3, RES-REV-M4.7-001 add. 01, RES-BEN-001, CALC-001, CALC-005 v2 Part B, CALC-006 v4 and CALC-007 v5. It marks them as team records not shipped with the code and says where each one is used. `build/calcs/` is no longer named. Two new R-pairings are my reading: G.2 "(the developers' reading of R18, R19 and R36)" for the flux-dependent nodal and CMFD coupling, and E.4 "(R15, R25; Section E.3)" for the cold D. | B-7 |
+| Guide Appendix G (glossary), "Calculation notebook" | Same definition as the manual, pointing to the manual's G.5. No CALC id. | B-7 |
+| Guide 13.2 | One sentence: `ssga.bwr_toy.model` is a function, called as `ssga.bwr_toy.model()`, and `toybwr.model` is the module `toybwr/model.py`, which cannot be called. On the `toybwr` side, a model is built with `toybwr.ToyBWR()`. | B-8 |
+| Guide 9, new subsection "Messages of the model-only run" (before "Other lock messages"); pointer in "Run only the model's own tests"; Appendix D step 3 and a new common-mistakes row; glossary entries "B0 (in lock messages)", "Bit-identical" and "BLAS thread" | The subsection explains the two lock messages that `python -m pytest toybwr/tests` prints: "not bit-identical to B0 (...BLAS...)" and "differs from the _2.0.0 baseline text". Both are bit-identity checks with no tolerance. B0 is the `_2.0.0` baseline. On an unchanged installation the run passes, because the tests pin one BLAS thread, and its two skips ("SPEC-TECH-001 7.3") are expected. The steps say to read the data-file line first, then the numpy and BLAS settings, then the code. I did not add a model-only route to the reproducibility limits. That gap is a product question, raised as F-0335. | F-0332 |
+| Manual G.2 (twice) and G.3 | "Pete" becomes "the project lead" as decision-maker. The Liaison lists this for Pete at sign-off. | TL ruling D-0027; voice-pass note 18 |
+| Guide frontmatter and draft notes; readme-rows frontmatter and notes | Guide v3 and readme-rows v2, each with a short record of this revision. | — |
+
+**Not checked by me against the running product.** The repository was not among my inputs, so I ran no example. B-4 and B-8 are as the Beta Tester observed them. B-3 is as the Engineer confirmed it.
+
+**Still marked:** PENDING (decision #17) in manual 12.1 and guide 15.1; PENDING (figure, T-M4.8-7) on Figures 2 and 3.
+
 ## Rulings of D-0025 (findings F-0313, F-0310 item 1)
 
 - **Base:** the D-0024 revision below.

@@ -3,15 +3,16 @@ id: DOCS-USER-GUIDE
 type: docs
 author_role: writer
 milestone: M4
-version: 2
+version: 3
 status: draft
 owner: team
-inputs: ["D-0024 (Writer task items 1 to 3: F-0307 items 3 and 4; T-M4.8-7)", "CALC-014 (v1)", "CALC-009 (v1.1, Step 8)", "CALC-006 (v4.4)", "SPEC-TECH-001 (v7.9: 6.6.1)", "findings/F-0307 (items 3 and 4)", "DOCS-GLOSSARY (v2)", "docs/bwr-toy/manual/bwr-toy-manual.md (workspace copy of D-0023: sections 8.3, 8.4, 12)", "D-0022 (Writer task item 2: T-M4.8-5)", "SPEC-COMP-M4.8-DOCS (v1: sections 2 to 7)", "SPEC-BEH-001 (v5 draft: sections 3 to 17)", "SPEC-TECH-001 (v7.6: 3, 9.5, 9.11, 12, 13)", "DOCS-FRAG-M4.1-health-check (v5)", "DOCS-FRAG-M4.2-coarse-mesh-error (v2)", "DOCS-FRAG-M4.3-errors (v3)", "DOCS-FRAG-M4.4-version (v2)", "DOCS-FRAG-M4.7-provenance-and-rationale (v5: Part 2, Part 5.2)", "DOCS-FRAG-M4.8-batch-dependence (v3)", "DOCS-FRAG-M4.8-UC-001 (v1)", "DOCS-FRAG-M4.10-package (v4)", "DOCS-FRAG-M4.5-hot-worth (v1)", "DOCS-GLOSSARY (v1)", "TEST-RES-DOC-CHECKS (v3)", F-0024, F-0292, F-0294, "docs/bwr-toy/manual/bwr-toy-manual.md (Tables 6 and 7, as of the repository head)"]
+inputs: ["D-0027 (T-M5-5: F-0332; F-0333 items B-2 to B-4, B-6 to B-8)", "build/notes/F-0332-lock-messages.md (NOTE-F-0332-LOCK-MESSAGES v1)", "reviews/BETA-WALK-M5 (test counts)", "D-0024 (Writer task items 1 to 3: F-0307 items 3 and 4; T-M4.8-7)", "CALC-014 (v1)", "CALC-009 (v1.1, Step 8)", "CALC-006 (v4.4)", "SPEC-TECH-001 (v7.9: 6.6.1)", "findings/F-0307 (items 3 and 4)", "DOCS-GLOSSARY (v2)", "docs/bwr-toy/manual/bwr-toy-manual.md (workspace copy of D-0023: sections 8.3, 8.4, 12)", "D-0022 (Writer task item 2: T-M4.8-5)", "SPEC-COMP-M4.8-DOCS (v1: sections 2 to 7)", "SPEC-BEH-001 (v5 draft: sections 3 to 17)", "SPEC-TECH-001 (v7.6: 3, 9.5, 9.11, 12, 13)", "DOCS-FRAG-M4.1-health-check (v5)", "DOCS-FRAG-M4.2-coarse-mesh-error (v2)", "DOCS-FRAG-M4.3-errors (v3)", "DOCS-FRAG-M4.4-version (v2)", "DOCS-FRAG-M4.7-provenance-and-rationale (v5: Part 2, Part 5.2)", "DOCS-FRAG-M4.8-batch-dependence (v3)", "DOCS-FRAG-M4.8-UC-001 (v1)", "DOCS-FRAG-M4.10-package (v4)", "DOCS-FRAG-M4.5-hot-worth (v1)", "DOCS-GLOSSARY (v1)", "TEST-RES-DOC-CHECKS (v3)", F-0024, F-0292, F-0294, "docs/bwr-toy/manual/bwr-toy-manual.md (Tables 6 and 7, as of the repository head)"]
 visible_to: [team-lead, liaison, architect, planner, engineer, test-engineer, qa-reviewer, writer, researcher, beta-tester, release-manager]
 ---
 
 > **Draft notes (v2, D-0024; v1, D-0022, T-M4.8-5). Remove this box before release, together with every PENDING mark once it is cleared.**
 >
+> - **v3 (D-0027, F-0333).** Fixes to the voiced text: the 764 exposures in 15.2, section 12 and the batch rows of Appendices A, C and E (B-2); `[728.11005825]` in Appendix E (B-3); `import numpy as np` in section 8 (B-4); the 199 and 405 test counts in section 9 (B-6); "Calculation notebook" in Appendix G (B-7); the two `model` names in 13.2 (B-8). F-0332: new subsection "Messages of the model-only run" in section 9, from the Test Engineer's note, with pointers from "Run only the model's own tests" and Appendix D (step 3 and a new common-mistakes row), and glossary entries "B0 (in lock messages)", "Bit-identical" and "BLAS thread". The manual's CHANGES.md lists each change.
 > - **v2 (D-0024, F-0307 items 3 and 4).** Sections 14 and 15 are cut down to pointers into the manual (sections 8.3, 8.4 and 12), so that Tables 6 and 7 and the Known limits have one copy. Each subsection keeps its number, so the cross-references of sections 3, 12 and Appendices A, C and E still resolve. Section 15.1 now gives the 2.0.0 figures, as the manual does. Appendix G is the glossary v2: "Guarded copy" is marked (GA code), "Batch (P)" no longer uses a GA word, and the nine entries of the manual's glossary are added. No code example changed.
 > - **Structure.** I followed SPEC-COMP-M4.8-DOCS: the user guide is its own file, at the Architect's path. Sections 1 to 13 follow the outline of its section 3; the use-case appendices follow (Appendices A to F), then the glossary appendix (Appendix G). Sections 1 to 12 use no GA words; section 13, "From GA code", and Appendix A step 7 may. The assignment also asked for Tables 6 and 7, the flux-error statement and the batch-dependence statement, which the component note places in the manual. In v1 they were here as section 14 ("Interface tables") and section 15 ("Known limits"). The manual now holds them (D-0023), and in v2 sections 14 and 15 point to it. The README rows are in `docs/bwr-toy/readme-rows.md`.
 > - **Gate.** The assignment says to write this after the T-M4.8-4 proceed. That proceed was not among my inputs. I wrote it now, as a draft, and checked every code example myself (next item). The Test Engineer's run of Appendix A (T-M4.8-3) is still the formal check.
@@ -583,6 +584,8 @@ For example:
 To make a key file from Python, for example two random loadings of the 240-assembly core:
 
 ```python
+import numpy as np
+
 np.savetxt("keys.csv", np.random.default_rng(1).random((2, 78)), delimiter=",")
 ```
 
@@ -644,7 +647,7 @@ In either case, do step 2 and run the suite again.
    python -m pytest tests
    ```
 
-2. Wait for it to finish.  It runs both the GA code's tests and the model's own tests.  It should take no more than five minutes on one processor core of a laptop.
+2. Wait for it to finish.  It runs both the GA code's tests and the model's own tests.  The model's own tests run inside one test of this suite, `tests/test_toybwr_suite.py`, so the counts differ: on version 2.0.0, `python -m pytest tests` reports 199 tests, and `python -m pytest toybwr/tests` alone reports 405.  It should take no more than five minutes on one processor core of a laptop.
 3. Read the last line.  If every test passed, it shows only passed and skipped tests, in the form `N passed, M skipped in T s`, and no failures or errors.  The counts and the time depend on the repository and your machine.  Your model is healthy and you can start your comparison.
 
 If any test fails, `pytest` prints the name of each failed test and its message above the last line.  See [Read the lock messages](#read-the-lock-messages) below.
@@ -667,7 +670,7 @@ If you use the model without the GA code, or the GA code cannot be imported on y
 python -m pytest toybwr/tests
 ```
 
-These tests pass even where the GA code cannot be imported.
+These tests pass even where the GA code cannot be imported.  If they fail, see [Messages of the model-only run](#messages-of-the-model-only-run) below.
 
 ## Read the lock messages
 
@@ -767,6 +770,37 @@ The lock is much tighter than the model's reproducibility limits.  Therefore, th
 
 If you cannot use the baseline's numpy version, compare each `<d>` in the messages with the reproducibility limit in the table.  If every difference is within its limit, your numbers are within the model's stated limits.  However, even then, compare only results that you made on the same installation, and do not mix them with results made on the baseline installation.
 
+### Messages of the model-only run
+
+`python -m pytest toybwr/tests` checks the model against the regression baseline with its own lock tests.  Besides the data-file message above, which there reads `... differs from the released data file used for the baseline _2.0.0; ...`, these tests give two messages of their own.  Both come from **bit-identical** checks: the output must have the same data type, shape and raw bytes as the baseline, with no tolerance.  Therefore, these messages give no difference `<d>` and no lock tolerance.
+
+**Not bit-identical to B0.**  What you see, for example:
+
+```
+c240_base/keff: not bit-identical to B0 (numpy 2.5.3 for B0, 2.5.3 now; B0 used one BLAS thread, OPENBLAS_NUM_THREADS=1 now)
+```
+
+What it means: the test computed one stored case again (here `c240_base`), and the named output (here `keff`) is not bit-identical to the stored baseline.  **B0** in these messages is the stored baseline that the model's own tests compare with; for version 2.0.0 it is the `_2.0.0` baseline.  The part in parentheses gives the numpy version and the **BLAS thread** setting of the baseline and of your run, so that you can see whether your setup could explain the change.  A BLAS thread is a worker thread of the linear-algebra library that numpy and scipy use; with more than one, the order of additions can change, and so can the last bits of a result.
+
+**Differs from the baseline text.**  What you see:
+
+```
+AssertionError: differs from the _2.0.0 baseline text
+```
+
+What it means: the test ran the command line `python -m toybwr` for one core (240, 560 or 764), and the printed text is not the same as the text stored with the baseline.
+
+**The run still passes on an unchanged installation.**  The model's tests pin one BLAS thread; the report header shows `toybwr tests: one BLAS thread`.  Therefore, with the baseline's numpy version, the model repeats its numbers bit for bit, and these checks pass.  Two lock tests are skipped, with a reason that names "SPEC-TECH-001 7.3", a reference to the developers' internal design document.  They check the GA code's problems, which the whole suite checks, so these skips are expected and are not failures.
+
+**What to do.**
+
+1. Look for the data-file line, `... differs from the released data file used for the baseline _2.0.0; ...`.  If it is there, it names the cause, and the "not bit-identical" and "baseline text" lines follow from it.  Restore the named file, as in "A released data file was changed".
+2. If there is no data-file line, read the part in parentheses.  If the two numpy versions differ, install the baseline's version, for example `python -m pip install numpy==2.5.3`, using the version from your message.
+3. If the numpy versions are the same, check that you have not changed the model's code: in a git checkout, `git status` shows any changed file.  Restore it.
+4. Run `python -m pytest toybwr/tests` again, and check that it shows only passed and skipped tests.
+
+A "not bit-identical" line alone does not tell you whether your numbers are within the model's reproducibility limits.  If you have the GA code, run `python -m pytest tests`: its lock compares each output with a tolerance and gives each difference `<d>` (see "Your numbers differ from the released numbers").
+
 ### Other lock messages
 
 These messages mean that a run's results no longer have the form the baseline expects.  They should not appear on an unchanged checkout.
@@ -864,7 +898,7 @@ bwr_margin = (r["shortfall"], r["pbpr"], r["cv"])
 
 - Check the diagnostic keys after each evaluation (section 5.2).
 - Save `result["model_version"]` with your results (section 6).
-- A loading's power-shape results, and so `pbpr` and `cv`, can differ slightly with the other loadings in its batch.  However, on the 560- and 764-assembly cores this goes beyond the model's reproducibility limits.  See "Batch dependence" (section 15.2).
+- A loading's power-shape results, and so `pbpr` and `cv`, can differ slightly with the other loadings in its batch.  However, on the 560- and 764-assembly cores this goes beyond the model's reproducibility limits, and on the 764-assembly core the exposures `E_states` and `E_target` also go beyond their limit.  See "Batch dependence" (section 15.2).
 
 # 13. From GA code
 
@@ -894,6 +928,8 @@ These parts belong to the GA code and are not in `toybwr`:
 - the two ready-made problems, "BWR-cost" and "BWR-margin";
 - `register`, which adds them to the problem registry;
 - `model()`, the shared model the problems use.  It is built from `ssga/data/bwr_toy_data.json`, the 240-assembly core.
+
+The two names `model` are different kinds of thing: `ssga.bwr_toy.model` is a function, which you call as `ssga.bwr_toy.model()` to get the shared model, while `toybwr.model` is the module `toybwr/model.py` (section 13.4), which you cannot call; on the `toybwr` side, you build a model with `toybwr.ToyBWR()`.
 
 ## 13.3 The old data paths still work
 
@@ -1060,14 +1096,14 @@ For comparing loadings and optimizers on this model, you need do nothing: the sa
 
 ## 15.2 Batch dependence: results can shift slightly with the other loadings in a batch
 
-A loading's power-shape results (`rpf_states`, `pbpr`, `rpf_max`, `violations` and `cv`) can differ slightly with the other loadings in the same batch call.  However, on the 560- and 764-assembly cores this goes beyond the model's reproducibility limits.  k-eff, cycle length, costs and rankings do not change at the measured level.
+A loading's power-shape results (`rpf_states`, `pbpr`, `rpf_max`, `violations` and `cv`) can differ slightly with the other loadings in the same batch call.  However, on the 560- and 764-assembly cores this goes beyond the model's reproducibility limits.  On the 764-assembly core, the exposures also go beyond their limit of 1 × 10⁻³ GWd/t: up to 3.6 × 10⁻³ GWd/t on `E_states` and 1.4 × 10⁻³ GWd/t on `E_target`.  k-eff, cycle length, costs and rankings do not change at the measured level.
 
 What you should do:
 
 1. Compare loadings only with other loadings scored the same way.
-2. If exact power-shape values matter, for example for your final candidates, rescore those loadings one at a time, with one loading per call.
+2. If exact power-shape values or exposures matter, for example for your final candidates, rescore those loadings one at a time, with one loading per call.
 
-You should then see power-shape values that do not depend on any other loading.  See the manual, section 12.2, for the measured sizes.
+You should then see power-shape values and exposures that do not depend on any other loading.  See the manual, section 12.2, for the measured sizes.
 
 ## 15.3 How close the solve is to an exact diffusion answer
 
@@ -1229,7 +1265,7 @@ You should see `(1,)`.
 | `ToyBWR.evaluate_patterns(pat) [bwr_toy_data.json]: loading 3 loads candidate 12 at positions 7 and 22` | A loading uses the same candidate twice. | Use each candidate at most once per loading. `decode` always gives valid loadings. |
 | `ToyBWR.evaluate_loading(E0) [bwr_toy_data.json]: exposure 15000 GWd/t at loading 2, position 0 gives non-positive k-inf for type A; exposures are in GWd/t (was MWd/t passed?)` | Exposures were given in MWd/t. | Divide by 1000; exposures are in GWd/t. |
 | `n_solve_unconverged` above 0, or a `False` in `search_converged` | A solve or rod search for that loading did not converge. | Treat that loading's numbers with care; see section 5. |
-| A loading's power-shape numbers differ slightly between two runs with different batches | The batch effect (section 15.2). | Compare loadings scored the same way; rescore final candidates one at a time. |
+| A loading's power-shape numbers, or on the 764-assembly core its exposures, differ slightly between two runs with different batches | The batch effect (section 15.2). | Compare loadings scored the same way; rescore final candidates one at a time. |
 | Results from two runs carry different `model_version` values | They come from different model versions or data. | Do not compare them together; rerun the older results on the current version. |
 | `No module named toybwr` | Python was not started in the repository root. | Change to the repository root and start again. |
 
@@ -1330,7 +1366,7 @@ Results sized for the larger core: 182 candidates and 140 positions for 560 asse
 |---|---|---|
 | `ToyBWR.decode(keys) [bwr_toy_data_560.json]: keys must have shape (P, 182); got (3, 78)` | The keys were sized for the 240-assembly core. | Use `m.n_cand` for the number of keys. |
 | `core_data_path(n_assemblies): n_assemblies must be 240, 560 or 764; got 300` | No core of that size is released. | Use 240, 560 or 764. |
-| Power-shape results shift slightly between batches | The batch effect is larger on these cores (section 15.2). | Compare loadings scored the same way; rescore final candidates one at a time. |
+| Power-shape results, and on the 764-assembly core the exposures, shift slightly between batches | The batch effect is larger on these cores (section 15.2). | Compare loadings scored the same way; rescore final candidates one at a time. |
 | Results of two cores mixed in one comparison | Different cores give different identifiers. | Compare results of one core at a time. |
 
 # Appendix D. UC-004: Confirm the model is healthy before a comparison
@@ -1353,7 +1389,7 @@ Before you compare optimizers, or new results with old ones, you want to know th
    ```
 
 2. Read the last line.  You should see only passed and skipped tests, and no failures or errors.
-3. If you use the model without the GA code, run `python -m pytest toybwr/tests` instead.
+3. If you use the model without the GA code, run `python -m pytest toybwr/tests` instead.  Its lock messages are listed in section 9, "Messages of the model-only run".
 4. Read the version identifier of the model you will use: `python -m toybwr --version`.  Check that `m.data_is_released` is `True` for each model you build.
 
 ## Expected result
@@ -1367,6 +1403,7 @@ Every test passes.  Your results will carry the released identifier, without `.l
 | `... differs from the released data file used for the baseline ...` | A released data file was changed. | Restore it (section 9, "A released data file was changed"). |
 | `ssga/data/<file> differs from toybwr/data/<file> (the canonical file) ...` | The two copies of a data file differ. | Restore the released copy of each named file (section 9, "The two copies of a data file differ"). |
 | `... largest difference <d> exceeds the lock tolerance <t>; numpy <a> for the baseline, numpy <b> for this run` | Your numpy version differs from the baseline's, or the code was changed. | Install the baseline's numpy version, or restore the code (section 9, "Your numbers differ from the released numbers"). |
+| `<case>/<key>: not bit-identical to B0 (...)` or `differs from the _2.0.0 baseline text`, from `python -m pytest toybwr/tests` | A data file was changed, or your numpy version or code differs from the baseline's. | Look first for the data-file line; then follow section 9, "Messages of the model-only run". |
 | `Interrupted: N errors during collection` | numpy is not installed. | Run `python -m pip install -r requirements.txt`. |
 
 # Appendix E. UC-005: Inspect one design in detail
@@ -1395,10 +1432,10 @@ For each state: hot all-rods-out k-eff, rodded k-eff, rod-search parameter, rodd
 
 | What you see | Why | What to do |
 |---|---|---|
-| Results have a leading dimension of 1, for example `r["L_efpd"]` is `[701.]` | A single loading is a batch of one; results keep the batch axis. | Index with `[0]`, for example `r["L_efpd"][0]`. |
+| Results have a leading dimension of 1, for example `r["L_efpd"]` is `[728.11005825]` | A single loading is a batch of one; results keep the batch axis. | Index with `[0]`, for example `r["L_efpd"][0]`. |
 | A map looks scrambled | The per-position results are in the order of `m.nodes`, not row by row of a square. | Place them with `m.nodes`, as in section 10, step 4. |
 | `p_haling` is `None` | The data file's rods are not ranked by the Haling target (`control.rank_by`). | Use a released data file, or another map. |
-| The power shape differs slightly from the same loading inside a batch | The batch effect (section 15.2). | For one design, use the batch-of-one numbers. |
+| The power shape or, on the 764-assembly core, the exposures differ slightly from the same loading inside a batch | The batch effect (section 15.2). | For one design, use the batch-of-one numbers. |
 
 # Appendix F. UC-006: Find where a model input comes from
 
@@ -1434,13 +1471,16 @@ Terms marked **(GA code)** concern only the GA code's way in to the model.  They
 | Adapter (`ssga.bwr_toy`) (GA code) | The GA-side module through which GA code reaches the model. It holds no model code of its own: it hands GA code the model's objects under their old names, and it holds the GA glue. | `ssga.bwr_toy.ToyBWR is toybwr.ToyBWR` gives `True`. |
 | Albedo (α) | The fraction of neutrons leaving the core at its edge that are sent back in. 1 is a perfect mirror; 0 sends nothing back. | The model uses 0.85. |
 | All-rods-out (ARO) | The state of the core with every control blade withdrawn. | The hot ARO k-eff decides the cycle length. |
+| B0 (in lock messages) | The stored baseline that the model's own lock tests compare with. For version 2.0.0 it is the `_2.0.0` baseline. | `not bit-identical to B0` |
 | Batch dependence (batch effect) | A loading's results changing slightly with the other loadings evaluated in the same call. | Up to about 3 × 10⁻³ on relative powers on the 764-assembly core (see "Known limits"). |
 | Batch of one | A single loading passed as a one-dimensional array and treated as a batch with one row. Results keep the batch axis. | `m.decode(keys[0])` gives shape (1, 60). |
 | Batch (P) | The loadings you pass to the model in one call. P is the number of loadings in a batch, 1 or more. | P = 1 for an optimizer that scores one loading at a time. |
 | Before/after report | The comparison of old and new model outputs that the customer receives for each approved change that moves numbers. | |
 | Beginning of cycle (BOC) | The first depletion state of a cycle, before any fuel is burned in that cycle. | State 0 of `rpf_states`. |
+| Bit-identical | The same data type, shape and raw bytes. No tolerance is allowed. | The model-only lock checks each stored output for this. |
 | Blade worth (hot, cold) | How much a fully inserted control blade lowers the k-inf of the assemblies next to it, as a Δk on k-inf. "Hot" is at operating conditions (about 45% void); "cold" is at shutdown. | Hot 0.22; cold 0.16. |
-| Calculation notebook | A rerunnable record of a calculation, kept in `build/calcs/`, that anyone can rerun to get the same numbers. | CALC-005 reproduces the hot blade worth. |
+| BLAS thread | A worker thread of the linear-algebra library that numpy and scipy use. With more than one thread, the order of additions can change, and so can the last bits of a result. | The model's tests pin one BLAS thread. |
+| Calculation notebook | A rerunnable record of a calculation, from which the same numbers can be obtained again. The developers' notebooks are team records and are not shipped with the code; the manual's Appendix G.5 lists the ones it rests on. | The developers' notebook that reproduces the hot blade worth of 0.22. |
 | Candidate | One bundle of the inventory that the model can load into the core. | The 240-assembly core has 78 candidates for 60 positions. |
 | Chebyshev acceleration | A way of combining successive power-iteration results so that the solve converges in far fewer steps. It needs an upper bound on the dominance ratio. | |
 | CMFD (in this project) | Short for coarse-mesh finite difference. Here it means only the model's plain coarse-mesh finite-difference diffusion solve. It is not the CMFD acceleration method of Smith (1983). | |
