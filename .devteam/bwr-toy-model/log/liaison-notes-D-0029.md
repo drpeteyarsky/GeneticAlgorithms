@@ -10,3 +10,4 @@
 - Writer D-0028 second hand-back: F-0335 docs done (section 9, App D, glossary; old guide text quoted wrong message), F-0341 report.md 4 places. New F-0345 (report.md line 164 points to .quickdev/bwr-toy/bundle/ - ships?) -> TL. TL items: section 9 table vs F-0343 (solve_core limits); glossary 'reproducibility limit' wording. Launched Beta (F-0348) for F-0339/F-0341.
 - Engineer: F-0347 fixed CALC-004 v3.2 (text only); F-0342 follow-up note. QA to confirm F-0347/F-0342 with F-0335 later.
 - TE D-0028 item 2: F-0335 review passes (no pass rule change; single source; counts match; 15 edge tests). New F-0344 (TL): residual internal terms in model-only messages (test_isolation.py:63 'check 1' every run; test_regression.py:72/93, conftest.py:60; problem-case skip points to GA-side file). Waiting: Beta D-0028.
+- Beta D-0028: F-0339, F-0341 closed. Later: F-0335 messages on commit; rebuilt PDF check. Cycle 2 done; returns to TL.
