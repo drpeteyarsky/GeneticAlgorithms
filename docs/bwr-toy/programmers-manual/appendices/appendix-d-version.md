@@ -1,10 +1,10 @@
 # Appendix D. `toybwr/version.py`
 
-- Version 2.1.0, commit `517b1d2` (`517b1d25e3184fc943817240bf1b6d7611914ed1`).
+- Version 2.1.0, commit `c3b975a` (`c3b975a26c0c4b2bae5da761a1bc9027dd80c9f7`).
 - SHA-256 of the whole file `toybwr/version.py` at the commit: `741ea46bc33617bbd2dafda0e9a8be5089f39c20a7a3d35d0ffb4c1312de1e71`.
 - Lines 1 to 77 of 77.
 
-This listing is exact for version 2.1.0 (commit `517b1d2`).  It is generated from that commit by `make_listings.py` and is regenerated for any later version; do not edit it by hand.  Comments in the source cite the developers' internal design records by identifier; those records are not part of this document.
+This listing is exact for version 2.1.0 (commit `c3b975a`).  It is generated from that commit by `make_listings.py` and is regenerated for any later version; do not edit it by hand.  Comments in the source cite the developers' internal design records by identifier; those records are not part of this document.
 
 ````{.listing}
  1  """Version stamp of the toy BWR model (SPEC-TECH-001 5; SPEC-COMP-M4.4-STAMP 3).

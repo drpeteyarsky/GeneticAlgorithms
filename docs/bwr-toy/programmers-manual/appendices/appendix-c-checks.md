@@ -1,10 +1,10 @@
 # Appendix C. `toybwr/checks.py`
 
-- Version 2.1.0, commit `517b1d2` (`517b1d25e3184fc943817240bf1b6d7611914ed1`).
-- SHA-256 of the whole file `toybwr/checks.py` at the commit: `60e5211fee3b789bcb572ee30093bfa36e998de6836bc8625500006a3ce51076`.
-- Lines 1 to 949 of 949.
+- Version 2.1.0, commit `c3b975a` (`c3b975a26c0c4b2bae5da761a1bc9027dd80c9f7`).
+- SHA-256 of the whole file `toybwr/checks.py` at the commit: `ef52389b8f0eed6db1dcdffb763fe0e97e4e11130ca9d6c550d0ddc67008096f`.
+- Lines 1 to 960 of 960.
 
-This listing is exact for version 2.1.0 (commit `517b1d2`).  It is generated from that commit by `make_listings.py` and is regenerated for any later version; do not edit it by hand.  Comments in the source cite the developers' internal design records by identifier; those records are not part of this document.
+This listing is exact for version 2.1.0 (commit `c3b975a`).  It is generated from that commit by `make_listings.py` and is regenerated for any later version; do not edit it by hand.  Comments in the source cite the developers' internal design records by identifier; those records are not part of this document.
 
 ````{.listing}
   1  """Input checks of the toy BWR model (SPEC-TECH-001 4; SPEC-COMP-M4.3-CHECKS 3 to 6).
@@ -535,425 +535,436 @@ This listing is exact for version 2.1.0 (commit `517b1d2`).  It is generated fro
 526          every fuel type of the file) and sorted.
 527  
 528      Raises:
-529          ToyBWRInputError: a wrong kind, a str other than "all", a non-str element, an empty list, a
-530              name given twice, an unknown name, or a file whose inventory has no fresh entry (3.3 table).
-531      """
-532      if fresh_types is None:
-533          return None
-534      ctx = f"ToyBWR(fresh_types) [{name}]"
-535      ft = d["fuel_types"]
-536      kinds = "fresh_types must be None, 'all' or a list of fuel-type names"
-537      if isinstance(fresh_types, str):
-538          if fresh_types != "all":
-539              _fail(ctx, f"{kinds}; got {fresh_types!r} (put one name in a list: [{fresh_types!r}])")
-540          sel = sorted(ft)
-541      elif isinstance(fresh_types, (list, tuple)):
-542          if not fresh_types:
-543              _fail(ctx, f"fresh_types must name at least one fuel type; got {list(fresh_types)!r}")
-544          seen = set()
-545          for i, t in enumerate(fresh_types):
-546              if not isinstance(t, str):
-547                  _fail(ctx, f"fresh_types[{i}] must be a fuel-type name (str); got {_r(t)}")
-548              if t not in ft:
-549                  _fail(ctx, f"fresh_types[{i}] {t!r} is not a fuel type of this data file "
-550                             f"(defined: {', '.join(sorted(ft))})")
-551              if t in seen:
-552                  _fail(ctx, f"fresh_types names {t!r} twice")
-553              seen.add(t)
-554          sel = sorted(str(t) for t in fresh_types)
-555      else:
-556          _fail(ctx, f"{kinds}; got {_r(fresh_types)}")
-557      if not any(e["batch"] == "fresh" for e in d["inventory"]):
-558          _fail(ctx, "fresh_types needs at least one fresh entry in the inventory to set the number of fresh "
-559                     "candidates per type; this data file has none")
-560      return sel
-561  
-562  
-563  # ----------------------------------------------------------------------------
-564  # Evaluation-time rules (SPEC-TECH-001 4.3)
-565  # ----------------------------------------------------------------------------
-566  
-567  def _numeric(a, ctx, what):
-568      """Return ``a`` as an array; raise unless its dtype is an int or float type (bool is refused).
-569  
-570      Args:
-571          a: the argument as given (array-like).
-572          ctx: the message context.
-573          what: the argument's name in the message.
-574  
-575      Returns:
-576          ``np.asarray(a)`` (no copy when ``a`` already is an array).
+529          ToyBWRInputError: a wrong kind, a str other than "all" (with a hint when it is "all" in
+530              another letter case), a non-str element, an empty list, a name given twice, an unknown
+531              name (with a hint when it is the only name and reads "all" in any letter case, F-0564),
+532              or a file whose inventory has no fresh entry (3.3 table).
+533      """
+534      if fresh_types is None:
+535          return None
+536      ctx = f"ToyBWR(fresh_types) [{name}]"
+537      ft = d["fuel_types"]
+538      kinds = "fresh_types must be None, 'all' or a list of fuel-type names"
+539      if isinstance(fresh_types, str):
+540          if fresh_types.casefold() == "all" and fresh_types != "all":   # F-0564: "ALL", "All"
+541              _fail(ctx, f"{kinds}; got {fresh_types!r} (did you mean 'all'?)")
+542          if fresh_types != "all":
+543              _fail(ctx, f"{kinds}; got {fresh_types!r} (put one name in a list: [{fresh_types!r}])")
+544          sel = sorted(ft)
+545      elif isinstance(fresh_types, (list, tuple)):
+546          if not fresh_types:
+547              _fail(ctx, f"fresh_types must name at least one fuel type; got {list(fresh_types)!r}")
+548          seen = set()
+549          for i, t in enumerate(fresh_types):
+550              if not isinstance(t, str):
+551                  _fail(ctx, f"fresh_types[{i}] must be a fuel-type name (str); got {_r(t)}")
+552              if t not in ft:
+553                  # F-0564: a lone undefined name that reads "all" (what --fresh-types ALL passes) gets a
+554                  # hint; in a longer list "all" cannot be combined with names, so the full list stays
+555                  if len(fresh_types) == 1 and t.casefold() == "all":
+556                      if t == "all":
+557                          _fail(ctx, f"fresh_types[0] {t!r} is not a fuel type of this data file; "
+558                                     "give 'all' on its own, not in a list")
+559                      _fail(ctx, f"fresh_types[0] {t!r} is not a fuel type of this data file; did you mean 'all'?")
+560                  _fail(ctx, f"fresh_types[{i}] {t!r} is not a fuel type of this data file "
+561                             f"(defined: {', '.join(sorted(ft))})")
+562              if t in seen:
+563                  _fail(ctx, f"fresh_types names {t!r} twice")
+564              seen.add(t)
+565          sel = sorted(str(t) for t in fresh_types)
+566      else:
+567          _fail(ctx, f"{kinds}; got {_r(fresh_types)}")
+568      if not any(e["batch"] == "fresh" for e in d["inventory"]):
+569          _fail(ctx, "fresh_types needs at least one fresh entry in the inventory to set the number of fresh "
+570                     "candidates per type; this data file has none")
+571      return sel
+572  
+573  
+574  # ----------------------------------------------------------------------------
+575  # Evaluation-time rules (SPEC-TECH-001 4.3)
+576  # ----------------------------------------------------------------------------
 577  
-578      Raises:
-579          ToyBWRInputError: ``<ctx>: <what> must be numbers; got dtype <dtype>``.
-580      """
-581      a = np.asarray(a)
-582      if a.dtype.kind not in "iuf":
-583          _fail(ctx, f"{what} must be numbers; got dtype {a.dtype}")
-584      return a
+578  def _numeric(a, ctx, what):
+579      """Return ``a`` as an array; raise unless its dtype is an int or float type (bool is refused).
+580  
+581      Args:
+582          a: the argument as given (array-like).
+583          ctx: the message context.
+584          what: the argument's name in the message.
 585  
-586  
-587  def _batch(a, width, ctx, what):
-588      """Return ``a`` as a (P, width) batch; a 1D array of length ``width`` is a batch of one (F-0022 A).
-589  
-590      P is the number of loadings (rows) in the batch.
-591  
-592      Args:
-593          a: an array.
-594          width: the required length of each row (n_cand or n_pos).
-595          ctx: the message context.
-596          what: the argument's name in the message.
+586      Returns:
+587          ``np.asarray(a)`` (no copy when ``a`` already is an array).
+588  
+589      Raises:
+590          ToyBWRInputError: ``<ctx>: <what> must be numbers; got dtype <dtype>``.
+591      """
+592      a = np.asarray(a)
+593      if a.dtype.kind not in "iuf":
+594          _fail(ctx, f"{what} must be numbers; got dtype {a.dtype}")
+595      return a
+596  
 597  
-598      Returns:
-599          ``a`` itself when it is 2D, else a (1, width) view of it.
+598  def _batch(a, width, ctx, what):
+599      """Return ``a`` as a (P, width) batch; a 1D array of length ``width`` is a batch of one (F-0022 A).
 600  
-601      Raises:
-602          ToyBWRInputError: for any other shape, and for P = 0 ("at least one loading is needed").
-603      """
-604      if a.ndim == 1 and a.shape[0] == width:
-605          return a[None, :]
-606      if a.ndim != 2 or a.shape[1] != width:
-607          _fail(ctx, f"{what} must have shape (P, {width}) or ({width},); got {_shape(a)}")
-608      if a.shape[0] == 0:
-609          _fail(ctx, f"at least one loading is needed; got shape {_shape(a)}")
-610      return a
+601      P is the number of loadings (rows) in the batch.
+602  
+603      Args:
+604          a: an array.
+605          width: the required length of each row (n_cand or n_pos).
+606          ctx: the message context.
+607          what: the argument's name in the message.
+608  
+609      Returns:
+610          ``a`` itself when it is 2D, else a (1, width) view of it.
 611  
-612  
-613  def _first(mask):
-614      """The index tuple of the first True of a bool array (row-major order)."""
-615      return np.unravel_index(int(np.argmax(mask)), mask.shape)
-616  
-617  
-618  def as_keys(keys, n_cand, ctx):
-619      """E-E01, E-E02: check the keys given to ``decode``.
-620  
-621      Args:
-622          keys: (P, n_cand) or (n_cand,) numbers; values outside [0, 1] are allowed (E-E02, B-9.11).
-623          n_cand: the number of candidates.
-624          ctx: the message context, e.g. ``ToyBWR.decode(keys) [bwr_toy_data.json]``.
-625  
-626      Returns:
-627          A float (P, n_cand) array (no copy when the input already is one).
+612      Raises:
+613          ToyBWRInputError: for any other shape, and for P = 0 ("at least one loading is needed").
+614      """
+615      if a.ndim == 1 and a.shape[0] == width:
+616          return a[None, :]
+617      if a.ndim != 2 or a.shape[1] != width:
+618          _fail(ctx, f"{what} must have shape (P, {width}) or ({width},); got {_shape(a)}")
+619      if a.shape[0] == 0:
+620          _fail(ctx, f"at least one loading is needed; got shape {_shape(a)}")
+621      return a
+622  
+623  
+624  def _first(mask):
+625      """The index tuple of the first True of a bool array (row-major order)."""
+626      return np.unravel_index(int(np.argmax(mask)), mask.shape)
+627  
 628  
-629      Raises:
-630          ToyBWRInputError: non-numeric, wrong shape, P = 0, or a value that is not finite.
-631      """
-632      a = _numeric(keys, ctx, "keys")
-633      if a.ndim != 1 and not (a.ndim == 2 and a.shape[1] == n_cand):
-634          _fail(ctx, f"keys must have shape (P, {n_cand}); got {_shape(a)}")
-635      a = _batch(a, n_cand, ctx, "keys")
-636      a = np.asarray(a, float)
-637      fin = np.isfinite(a)
-638      if not fin.all():
-639          i, j = _first(~fin)
-640          _fail(ctx, f"keys must be finite; got {_r(a[i, j])} at loading {i}, candidate {j}")
-641      return a
-642  
-643  
-644  def as_pattern(pattern, n_pos, n_cand, ctx):
-645      """E-E03: check the loading pattern given to ``encode``.
-646  
-647      Args:
-648          pattern: (n_pos,) integer candidate ids.
-649          n_pos, n_cand: core positions and candidates.
-650          ctx: the message context.
-651  
-652      Returns:
-653          The pattern as an integer (n_pos,) array.
+629  def as_keys(keys, n_cand, ctx):
+630      """E-E01, E-E02: check the keys given to ``decode``.
+631  
+632      Args:
+633          keys: (P, n_cand) or (n_cand,) numbers; values outside [0, 1] are allowed (E-E02, B-9.11).
+634          n_cand: the number of candidates.
+635          ctx: the message context, e.g. ``ToyBWR.decode(keys) [bwr_toy_data.json]``.
+636  
+637      Returns:
+638          A float (P, n_cand) array (no copy when the input already is one).
+639  
+640      Raises:
+641          ToyBWRInputError: non-numeric, wrong shape, P = 0, or a value that is not finite.
+642      """
+643      a = _numeric(keys, ctx, "keys")
+644      if a.ndim != 1 and not (a.ndim == 2 and a.shape[1] == n_cand):
+645          _fail(ctx, f"keys must have shape (P, {n_cand}); got {_shape(a)}")
+646      a = _batch(a, n_cand, ctx, "keys")
+647      a = np.asarray(a, float)
+648      fin = np.isfinite(a)
+649      if not fin.all():
+650          i, j = _first(~fin)
+651          _fail(ctx, f"keys must be finite; got {_r(a[i, j])} at loading {i}, candidate {j}")
+652      return a
+653  
 654  
-655      Raises:
-656          ToyBWRInputError: not integer, wrong shape, an id outside 0..n_cand-1, or an id twice.
-657      """
-658      p = np.asarray(pattern)
-659      if p.dtype.kind not in "iu":
-660          _fail(ctx, f"pattern must be integer candidate ids; got dtype {p.dtype}")
-661      if p.shape != (n_pos,):
-662          _fail(ctx, f"pattern must have shape ({n_pos},); got {_shape(p)}")
-663      bad = (p < 0) | (p >= n_cand)
-664      if bad.any():
-665          k = int(np.argmax(bad))
-666          _fail(ctx, f"candidate ids must be 0..{n_cand - 1}; got {int(p[k])} at position {k}")
-667      s = np.sort(p)
-668      dup = s[1:] == s[:-1]
-669      if dup.any():
-670          _fail(ctx, f"candidate {int(s[1:][dup][0])} appears twice")
-671      return p
-672  
-673  
-674  def _ids_list(pos):
-675      """'7 and 22', or '7, 22 and 30' for the positions of a repeated candidate."""
-676      pos = [str(int(x)) for x in pos]
-677      return pos[0] if len(pos) == 1 else ", ".join(pos[:-1]) + " and " + pos[-1]
-678  
-679  
-680  def as_patterns(pat, n_pos, n_cand, ctx):
-681      """E-E04: check the loading patterns given to ``evaluate_patterns``.
-682  
-683      Args:
-684          pat: (P, n_pos) or (n_pos,) integer candidate ids.
-685          n_pos, n_cand: core positions and candidates.
-686          ctx: the message context.
-687  
-688      Returns:
-689          An integer (P, n_pos) array (no copy when the input already is one).
+655  def as_pattern(pattern, n_pos, n_cand, ctx):
+656      """E-E03: check the loading pattern given to ``encode``.
+657  
+658      Args:
+659          pattern: (n_pos,) integer candidate ids.
+660          n_pos, n_cand: core positions and candidates.
+661          ctx: the message context.
+662  
+663      Returns:
+664          The pattern as an integer (n_pos,) array.
+665  
+666      Raises:
+667          ToyBWRInputError: not integer, wrong shape, an id outside 0..n_cand-1, or an id twice.
+668      """
+669      p = np.asarray(pattern)
+670      if p.dtype.kind not in "iu":
+671          _fail(ctx, f"pattern must be integer candidate ids; got dtype {p.dtype}")
+672      if p.shape != (n_pos,):
+673          _fail(ctx, f"pattern must have shape ({n_pos},); got {_shape(p)}")
+674      bad = (p < 0) | (p >= n_cand)
+675      if bad.any():
+676          k = int(np.argmax(bad))
+677          _fail(ctx, f"candidate ids must be 0..{n_cand - 1}; got {int(p[k])} at position {k}")
+678      s = np.sort(p)
+679      dup = s[1:] == s[:-1]
+680      if dup.any():
+681          _fail(ctx, f"candidate {int(s[1:][dup][0])} appears twice")
+682      return p
+683  
+684  
+685  def _ids_list(pos):
+686      """'7 and 22', or '7, 22 and 30' for the positions of a repeated candidate."""
+687      pos = [str(int(x)) for x in pos]
+688      return pos[0] if len(pos) == 1 else ", ".join(pos[:-1]) + " and " + pos[-1]
+689  
 690  
-691      Raises:
-692          ToyBWRInputError: not integer, wrong shape, P = 0, an id outside 0..n_cand-1, or a candidate
-693              loaded twice in one loading (one row-wise sort finds it).
-694      """
-695      p = np.asarray(pat)
-696      if p.dtype.kind not in "iu":
-697          _fail(ctx, f"pat must be integer candidate ids; got dtype {p.dtype}")
-698      p = _batch(p, n_pos, ctx, "pat")
-699      bad = (p < 0) | (p >= n_cand)
-700      if bad.any():
-701          i, j = _first(bad)
-702          _fail(ctx, f"candidate ids must be 0..{n_cand - 1}; got {int(p[i, j])} at loading {i}, position {j}")
-703      s = np.sort(p, axis=1)
-704      dup = s[:, 1:] == s[:, :-1]
-705      if dup.any():
-706          i = int(np.argmax(dup.any(axis=1)))
-707          c = int(s[i, 1:][dup[i]][0])
-708          _fail(ctx, f"loading {i} loads candidate {c} at positions {_ids_list(np.flatnonzero(p[i] == c))}")
-709      return p
-710  
-711  
-712  def as_loading(t, E0, fresh, cost, n_fresh, *, n_pos, types, kinf_hot, kinf_cold, ctx, fresh_types=None):
-713      """E-E05 to E-E07, and E-E12: check the loadings given to ``evaluate_loading``.
-714  
-715      A batch of one (F-0022 A): ``t`` and ``E0`` both of shape (n_pos,), ``fresh`` (n_pos,), and
-716      ``cost`` and ``n_fresh`` scalars or shape (1,). The rule is all or nothing per call: a 1D
-717      ``fresh`` with a 2D ``t`` is a shape error.
-718  
-719      Args:
-720          t: fuel-type indexes, integer (or float with whole values), (P, n_pos) or (n_pos,).
-721          E0: BOC exposures in GWd/t, the shape of ``t``.
-722          fresh: None or a bool-like array of the shape of ``t``.
-723          cost, n_fresh: None or finite values of shape (P,).
-724          n_pos: core positions.
-725          types: the fuel-type names, in index order.
-726          kinf_hot, kinf_cold: the model's k-inf functions ``(t, E) -> k``, for the E-E06 rule.
-727          ctx: a function ``arg -> context string`` (the context names the argument).
-728          fresh_types: keyword only; None, or the fresh types of a problem built with a selection.
-729              When given with ``fresh``, every position marked fresh must hold one of them (E-E12,
-730              SPEC-COMP-MC01-FUELLIB 3.4). None runs no such check, as before 2.1.0.
-731  
-732      Returns:
-733          ``(t, E0, fresh, cost, n_fresh)`` in batch form: t int (P, n_pos), E0 float (P, n_pos),
-734          fresh bool (P, n_pos) or None, cost and n_fresh (P,) arrays or None.
-735  
-736      Raises:
-737          ToyBWRInputError: at the first rule broken, naming the argument, the loading and position.
-738      """
-739      n_types = len(types)
-740      # E-E05: fuel types
-741      ta = np.asarray(t)
-742      if ta.dtype.kind == "f":
-743          whole = np.isfinite(ta) & (ta == np.floor(ta))
-744          if whole.all():
-745              ta = ta.astype(np.int64)            # whole values are accepted (note 4, E-E05)
-746          else:
-747              # Batch form first, so the message can name loading and position (4.1 "got <value>");
-748              # an array of another shape stops here with the shape message instead.
-749              tb = _batch(ta, n_pos, ctx("t"), "t")
-750              i, j = _first(~whole.reshape(tb.shape))
-751              _fail(ctx("t"), f"fuel-type indexes must be whole numbers; got {_r(tb[i, j])} at loading {i}, "
-752                              f"position {j}")
-753      elif ta.dtype.kind not in "iu":
-754          _fail(ctx("t"), f"fuel-type indexes must be integers; got dtype {ta.dtype}")
-755      one = ta.ndim == 1
-756      ta = _batch(ta, n_pos, ctx("t"), "t")
-757      P = ta.shape[0]
-758      bad = (ta < 0) | (ta >= n_types)
-759      if bad.any():
-760          i, j = _first(bad)
-761          _fail(ctx("t"), f"fuel-type index must be 0..{n_types - 1} ({', '.join(types)}); got {int(ta[i, j])} "
-762                          f"at loading {i}, position {j}")
-763      # E-E06: exposures
-764      Ea = _numeric(E0, ctx("E0"), "E0")
-765      want = (n_pos,) if one else (P, n_pos)
-766      if Ea.shape != want:
-767          _fail(ctx("E0"), f"E0 must have shape {want} (the shape of t); got {_shape(Ea)}")
-768      Ea = np.asarray(Ea, float).reshape(P, n_pos)
-769      fin = np.isfinite(Ea)
-770      if not fin.all():
-771          i, j = _first(~fin)
-772          _fail(ctx("E0"), f"exposures must be finite; got {_r(Ea[i, j])} at loading {i}, position {j}")
-773      neg = Ea < 0
-774      if neg.any():
-775          i, j = _first(neg)
-776          _fail(ctx("E0"), f"exposures must be >= 0 GWd/t; got {Ea[i, j]:g} at loading {i}, position {j}")
-777      nonpos = (kinf_hot(ta, Ea) <= 0) | (kinf_cold(ta, Ea) <= 0)
-778      if nonpos.any():
-779          i, j = _first(nonpos)
-780          v = Ea[i, j]
-781          hint = "; exposures are in GWd/t (was MWd/t passed?)" if v > 1000 else ""
-782          _fail(ctx("E0"), f"exposure {v:g} GWd/t at loading {i}, position {j} gives non-positive k-inf for type "
-783                           f"{types[ta[i, j]]}{hint}")
-784      # E-E07: fresh mask, cost and fresh count
-785      fr = None
-786      if fresh is not None:
-787          fa = np.asarray(fresh)
-788          if fa.shape != want:
-789              _fail(ctx("fresh"), f"fresh must have shape {want}; got {_shape(fa)}")
-790          if fa.dtype.kind != "b":
-791              if fa.dtype.kind not in "iuf" or not np.all((fa == 0) | (fa == 1)):
-792                  _fail(ctx("fresh"), f"fresh must be bool (or 0 and 1); got dtype {fa.dtype}")
-793          fr = np.asarray(fa, bool).reshape(P, n_pos)
-794          if fresh_types is not None:
-795              # E-E12: a fresh position must hold a fresh type of this problem
-796              allowed = np.array([n in fresh_types for n in types])
-797              badf = fr & ~allowed[ta]
-798              if badf.any():
-799                  i, j = _first(badf)
-800                  _fail(ctx("fresh"), f"loading {i}, position {j} is marked fresh with type {types[ta[i, j]]}, which is "
-801                                      f"not a fresh type of this problem (fresh types: {', '.join(fresh_types)})")
-802      out = []
-803      for name, v in (("cost", cost), ("n_fresh", n_fresh)):
-804          if v is None:
-805              out.append(None)
-806              continue
-807          va = np.asarray(v)
-808          if not (va.shape == (P,) or (one and va.shape == ())):
-809              _fail(ctx(name), f"{name} must have shape ({P},); got {_shape(va)}")
-810          if va.dtype.kind not in "iuf" or not np.all(np.isfinite(va)):
-811              _fail(ctx(name), f"{name} must be finite numbers; got {_r(va.tolist())}")
-812          out.append(va.reshape(P))
-813      return ta, Ea, fr, out[0], out[1]
-814  
-815  
-816  def _check_params(params, ctx):
-817      """E-E10 on a parameter dict: ``D``, ``sigma_a``, ``h`` > 0, 0 <= ``albedo`` <= 1, ``symmetry``.
-818  
-819      Args:
-820          params: the dict given to ``build_operator`` or ``solve_core``; ``symmetry`` is optional
-821              (default "quarter").
-822          ctx: the message context, for example ``build_operator(params)``.
-823  
-824      Returns:
-825          None.
+691  def as_patterns(pat, n_pos, n_cand, ctx):
+692      """E-E04: check the loading patterns given to ``evaluate_patterns``.
+693  
+694      Args:
+695          pat: (P, n_pos) or (n_pos,) integer candidate ids.
+696          n_pos, n_cand: core positions and candidates.
+697          ctx: the message context.
+698  
+699      Returns:
+700          An integer (P, n_pos) array (no copy when the input already is one).
+701  
+702      Raises:
+703          ToyBWRInputError: not integer, wrong shape, P = 0, an id outside 0..n_cand-1, or a candidate
+704              loaded twice in one loading (one row-wise sort finds it).
+705      """
+706      p = np.asarray(pat)
+707      if p.dtype.kind not in "iu":
+708          _fail(ctx, f"pat must be integer candidate ids; got dtype {p.dtype}")
+709      p = _batch(p, n_pos, ctx, "pat")
+710      bad = (p < 0) | (p >= n_cand)
+711      if bad.any():
+712          i, j = _first(bad)
+713          _fail(ctx, f"candidate ids must be 0..{n_cand - 1}; got {int(p[i, j])} at loading {i}, position {j}")
+714      s = np.sort(p, axis=1)
+715      dup = s[:, 1:] == s[:, :-1]
+716      if dup.any():
+717          i = int(np.argmax(dup.any(axis=1)))
+718          c = int(s[i, 1:][dup[i]][0])
+719          _fail(ctx, f"loading {i} loads candidate {c} at positions {_ids_list(np.flatnonzero(p[i] == c))}")
+720      return p
+721  
+722  
+723  def as_loading(t, E0, fresh, cost, n_fresh, *, n_pos, types, kinf_hot, kinf_cold, ctx, fresh_types=None):
+724      """E-E05 to E-E07, and E-E12: check the loadings given to ``evaluate_loading``.
+725  
+726      A batch of one (F-0022 A): ``t`` and ``E0`` both of shape (n_pos,), ``fresh`` (n_pos,), and
+727      ``cost`` and ``n_fresh`` scalars or shape (1,). The rule is all or nothing per call: a 1D
+728      ``fresh`` with a 2D ``t`` is a shape error.
+729  
+730      Args:
+731          t: fuel-type indexes, integer (or float with whole values), (P, n_pos) or (n_pos,).
+732          E0: BOC exposures in GWd/t, the shape of ``t``.
+733          fresh: None or a bool-like array of the shape of ``t``.
+734          cost, n_fresh: None or finite values of shape (P,).
+735          n_pos: core positions.
+736          types: the fuel-type names, in index order.
+737          kinf_hot, kinf_cold: the model's k-inf functions ``(t, E) -> k``, for the E-E06 rule.
+738          ctx: a function ``arg -> context string`` (the context names the argument).
+739          fresh_types: keyword only; None, or the fresh types of a problem built with a selection.
+740              When given with ``fresh``, every position marked fresh must hold one of them (E-E12,
+741              SPEC-COMP-MC01-FUELLIB 3.4). None runs no such check, as before 2.1.0.
+742  
+743      Returns:
+744          ``(t, E0, fresh, cost, n_fresh)`` in batch form: t int (P, n_pos), E0 float (P, n_pos),
+745          fresh bool (P, n_pos) or None, cost and n_fresh (P,) arrays or None.
+746  
+747      Raises:
+748          ToyBWRInputError: at the first rule broken, naming the argument, the loading and position.
+749      """
+750      n_types = len(types)
+751      # E-E05: fuel types
+752      ta = np.asarray(t)
+753      if ta.dtype.kind == "f":
+754          whole = np.isfinite(ta) & (ta == np.floor(ta))
+755          if whole.all():
+756              ta = ta.astype(np.int64)            # whole values are accepted (note 4, E-E05)
+757          else:
+758              # Batch form first, so the message can name loading and position (4.1 "got <value>");
+759              # an array of another shape stops here with the shape message instead.
+760              tb = _batch(ta, n_pos, ctx("t"), "t")
+761              i, j = _first(~whole.reshape(tb.shape))
+762              _fail(ctx("t"), f"fuel-type indexes must be whole numbers; got {_r(tb[i, j])} at loading {i}, "
+763                              f"position {j}")
+764      elif ta.dtype.kind not in "iu":
+765          _fail(ctx("t"), f"fuel-type indexes must be integers; got dtype {ta.dtype}")
+766      one = ta.ndim == 1
+767      ta = _batch(ta, n_pos, ctx("t"), "t")
+768      P = ta.shape[0]
+769      bad = (ta < 0) | (ta >= n_types)
+770      if bad.any():
+771          i, j = _first(bad)
+772          _fail(ctx("t"), f"fuel-type index must be 0..{n_types - 1} ({', '.join(types)}); got {int(ta[i, j])} "
+773                          f"at loading {i}, position {j}")
+774      # E-E06: exposures
+775      Ea = _numeric(E0, ctx("E0"), "E0")
+776      want = (n_pos,) if one else (P, n_pos)
+777      if Ea.shape != want:
+778          _fail(ctx("E0"), f"E0 must have shape {want} (the shape of t); got {_shape(Ea)}")
+779      Ea = np.asarray(Ea, float).reshape(P, n_pos)
+780      fin = np.isfinite(Ea)
+781      if not fin.all():
+782          i, j = _first(~fin)
+783          _fail(ctx("E0"), f"exposures must be finite; got {_r(Ea[i, j])} at loading {i}, position {j}")
+784      neg = Ea < 0
+785      if neg.any():
+786          i, j = _first(neg)
+787          _fail(ctx("E0"), f"exposures must be >= 0 GWd/t; got {Ea[i, j]:g} at loading {i}, position {j}")
+788      nonpos = (kinf_hot(ta, Ea) <= 0) | (kinf_cold(ta, Ea) <= 0)
+789      if nonpos.any():
+790          i, j = _first(nonpos)
+791          v = Ea[i, j]
+792          hint = "; exposures are in GWd/t (was MWd/t passed?)" if v > 1000 else ""
+793          _fail(ctx("E0"), f"exposure {v:g} GWd/t at loading {i}, position {j} gives non-positive k-inf for type "
+794                           f"{types[ta[i, j]]}{hint}")
+795      # E-E07: fresh mask, cost and fresh count
+796      fr = None
+797      if fresh is not None:
+798          fa = np.asarray(fresh)
+799          if fa.shape != want:
+800              _fail(ctx("fresh"), f"fresh must have shape {want}; got {_shape(fa)}")
+801          if fa.dtype.kind != "b":
+802              if fa.dtype.kind not in "iuf" or not np.all((fa == 0) | (fa == 1)):
+803                  _fail(ctx("fresh"), f"fresh must be bool (or 0 and 1); got dtype {fa.dtype}")
+804          fr = np.asarray(fa, bool).reshape(P, n_pos)
+805          if fresh_types is not None:
+806              # E-E12: a fresh position must hold a fresh type of this problem
+807              allowed = np.array([n in fresh_types for n in types])
+808              badf = fr & ~allowed[ta]
+809              if badf.any():
+810                  i, j = _first(badf)
+811                  _fail(ctx("fresh"), f"loading {i}, position {j} is marked fresh with type {types[ta[i, j]]}, which is "
+812                                      f"not a fresh type of this problem (fresh types: {', '.join(fresh_types)})")
+813      out = []
+814      for name, v in (("cost", cost), ("n_fresh", n_fresh)):
+815          if v is None:
+816              out.append(None)
+817              continue
+818          va = np.asarray(v)
+819          if not (va.shape == (P,) or (one and va.shape == ())):
+820              _fail(ctx(name), f"{name} must have shape ({P},); got {_shape(va)}")
+821          if va.dtype.kind not in "iuf" or not np.all(np.isfinite(va)):
+822              _fail(ctx(name), f"{name} must be finite numbers; got {_r(va.tolist())}")
+823          out.append(va.reshape(P))
+824      return ta, Ea, fr, out[0], out[1]
+825  
 826  
-827      Raises:
-828          ToyBWRInputError: ``params`` is not a dict, a key is missing, or a value breaks its rule.
-829      """
-830      if not isinstance(params, dict):
-831          _fail(ctx, f"params must be a dict; got {type(params).__name__}")
-832      for k in ("D", "sigma_a", "h"):
-833          if k not in params:
-834              _fail(ctx, f"params must have the key {_r(k)}")
-835          if not _is_number(params[k]) or params[k] <= 0:
-836              _fail(ctx, f"{k} must be a finite number > 0; got {_r(params[k])}")
-837      if "albedo" not in params:
-838          _fail(ctx, "params must have the key 'albedo'")
-839      a = params["albedo"]
-840      if not _is_number(a) or not 0 <= a <= 1:
-841          _fail(ctx, f"albedo must be in [0, 1]; got {_r(a)}")
-842      sym = params.get("symmetry", "quarter")
-843      if sym not in ("quarter", "none"):
-844          _fail(ctx, f"symmetry must be 'quarter' or 'none'; got {_r(sym)}")
-845  
-846  
-847  def check_operator(mask, params):
-848      """E-E10: check the inputs of ``build_operator``.
-849  
-850      Args:
-851          mask: 2D bool array with at least one True.
-852          params: dict with ``D``, ``sigma_a``, ``h`` (> 0), ``albedo`` (0 to 1), optional ``symmetry``.
-853  
-854      Raises:
-855          ToyBWRInputError: naming ``build_operator(mask)`` or ``build_operator(params)``.
-856      """
-857      m = np.asarray(mask)
-858      if m.dtype.kind != "b" or m.ndim != 2:
-859          _fail("build_operator(mask)", f"mask must be a 2D bool array; got dtype {m.dtype}, shape {_shape(m)}")
-860      if not m.any():
-861          _fail("build_operator(mask)", "mask must hold at least one fuel node (True); got none")
-862      _check_params(params, "build_operator(params)")
-863  
+827  def _check_params(params, ctx):
+828      """E-E10 on a parameter dict: ``D``, ``sigma_a``, ``h`` > 0, 0 <= ``albedo`` <= 1, ``symmetry``.
+829  
+830      Args:
+831          params: the dict given to ``build_operator`` or ``solve_core``; ``symmetry`` is optional
+832              (default "quarter").
+833          ctx: the message context, for example ``build_operator(params)``.
+834  
+835      Returns:
+836          None.
+837  
+838      Raises:
+839          ToyBWRInputError: ``params`` is not a dict, a key is missing, or a value breaks its rule.
+840      """
+841      if not isinstance(params, dict):
+842          _fail(ctx, f"params must be a dict; got {type(params).__name__}")
+843      for k in ("D", "sigma_a", "h"):
+844          if k not in params:
+845              _fail(ctx, f"params must have the key {_r(k)}")
+846          if not _is_number(params[k]) or params[k] <= 0:
+847              _fail(ctx, f"{k} must be a finite number > 0; got {_r(params[k])}")
+848      if "albedo" not in params:
+849          _fail(ctx, "params must have the key 'albedo'")
+850      a = params["albedo"]
+851      if not _is_number(a) or not 0 <= a <= 1:
+852          _fail(ctx, f"albedo must be in [0, 1]; got {_r(a)}")
+853      sym = params.get("symmetry", "quarter")
+854      if sym not in ("quarter", "none"):
+855          _fail(ctx, f"symmetry must be 'quarter' or 'none'; got {_r(sym)}")
+856  
+857  
+858  def check_operator(mask, params):
+859      """E-E10: check the inputs of ``build_operator``.
+860  
+861      Args:
+862          mask: 2D bool array with at least one True.
+863          params: dict with ``D``, ``sigma_a``, ``h`` (> 0), ``albedo`` (0 to 1), optional ``symmetry``.
 864  
-865  def check_solve_core(kinf_map, params, tol):
-866      """E-E08: check the inputs of ``solve_core``.
-867  
-868      Args:
-869          kinf_map: (nx, ny) or (P, nx, ny) nodal k-inf, NaN where there is no fuel.
-870          params: as for ``build_operator`` (E-E10).
-871          tol: the stop tolerance, > 0.
-872  
-873      Returns:
-874          The maps as a float array of the given shape.
+865      Raises:
+866          ToyBWRInputError: naming ``build_operator(mask)`` or ``build_operator(params)``.
+867      """
+868      m = np.asarray(mask)
+869      if m.dtype.kind != "b" or m.ndim != 2:
+870          _fail("build_operator(mask)", f"mask must be a 2D bool array; got dtype {m.dtype}, shape {_shape(m)}")
+871      if not m.any():
+872          _fail("build_operator(mask)", "mask must hold at least one fuel node (True); got none")
+873      _check_params(params, "build_operator(params)")
+874  
 875  
-876      Raises:
-877          ToyBWRInputError: wrong dimensions, no fuel, an infinity, k-inf <= 0, NaN layouts that differ
-878              between maps, bad params, or tol <= 0.
-879      """
-880      K = _numeric(kinf_map, "solve_core(kinf_map)", "kinf_map")
-881      if K.ndim not in (2, 3):
-882          _fail("solve_core(kinf_map)", f"kinf_map must be 2D (nx, ny) or 3D (P, nx, ny); got shape {_shape(K)}")
-883      K = np.asarray(K, float)
-884      K3 = K[None] if K.ndim == 2 else K
-885      if K3.shape[0] == 0:
-886          _fail("solve_core(kinf_map)", f"at least one map is needed; got shape {_shape(K)}")
-887      if np.isinf(K3).any():
-888          p, i, j = _first(np.isinf(K3))
-889          _fail("solve_core(kinf_map)", f"k-inf must not be infinite; got {_r(K3[p, i, j])} in map {p} at ({i}, {j})")
-890      fuel = ~np.isnan(K3[0])
-891      if not fuel.any():
-892          _fail("solve_core(kinf_map)", "kinf_map must hold at least one fuel node (a finite value); got none")
-893      for p in range(1, K3.shape[0]):
-894          diff = np.isnan(K3[p]) != ~fuel
-895          if diff.any():
-896              i, j = _first(diff)
-897              if fuel[i, j]:
-898                  _fail("solve_core(kinf_map)", f"map {p} has NaN at fuel position ({i}, {j}) of map 0")
-899              _fail("solve_core(kinf_map)", f"map {p} has a value at ({i}, {j}), where map 0 has no fuel")
-900      low = fuel[None] & (K3 <= 0)
-901      if low.any():
-902          p, i, j = _first(low)
-903          _fail("solve_core(kinf_map)", f"fuel k-inf must be > 0; got {_r(K3[p, i, j])} in map {p} at ({i}, {j})")
-904      _check_params(params, "solve_core(params)")
-905      if not _is_number(tol) or tol <= 0:
-906          _fail("solve_core(tol)", f"tol must be a finite number > 0; got {_r(tol)}")
-907      return K
-908  
-909  
-910  def check_power_iteration(Ainv, kinf, phi0, tol, max_iter, beta):
-911      """E-E09: check the inputs of ``power_iteration``.
-912  
-913      Args:
-914          Ainv: square 2D numeric array (n, n).
-915          kinf: (P, n) or (n,) k-inf, finite and > 0.
-916          phi0: None, or (P, n) with positive row sums (P = 1 for a 1D ``kinf``).
-917          tol: > 0.  max_iter: an integer >= 1.  beta: None or 0 <= beta < 1.
-918  
-919      Raises:
-920          ToyBWRInputError: naming ``power_iteration(<argument>)``.
-921      """
-922      A = _numeric(Ainv, "power_iteration(Ainv)", "Ainv")
-923      if A.ndim != 2 or A.shape[0] != A.shape[1] or A.shape[0] == 0:
-924          _fail("power_iteration(Ainv)", f"Ainv must be a square 2D array; got shape {_shape(A)}")
-925      n = A.shape[0]
-926      k = _numeric(kinf, "power_iteration(kinf)", "kinf")
-927      if k.ndim not in (1, 2):
-928          _fail("power_iteration(kinf)", f"kinf must have shape (P, {n}) or ({n},); got {_shape(k)}")
-929      if k.shape[-1] != n:
-930          _fail("power_iteration(kinf)", f"last dimension must be {n} to match Ainv; got {k.shape[-1]}")
-931      k2 = k.reshape(-1, n)
-932      if k2.shape[0] == 0:
-933          _fail("power_iteration(kinf)", f"at least one row is needed; got shape {_shape(k)}")
-934      if not np.all(np.isfinite(k2)) or not np.all(k2 > 0):
-935          i, j = _first(~(np.isfinite(k2) & (k2 > 0)))
-936          _fail("power_iteration(kinf)", f"kinf must be finite and > 0; got {_r(k2[i, j])} at row {i}, node {j}")
-937      if phi0 is not None:
-938          p = _numeric(phi0, "power_iteration(phi0)", "phi0")
-939          if p.shape != k2.shape:
-940              _fail("power_iteration(phi0)", f"phi0 must have shape {k2.shape}; got {_shape(p)}")
-941          s = p.sum(axis=1)
-942          if not np.all(np.isfinite(p)) or not np.all(s > 0):
-943              _fail("power_iteration(phi0)", "phi0 must be finite with a positive sum in every row")
-944      if not _is_number(tol) or tol <= 0:
-945          _fail("power_iteration(tol)", f"tol must be a finite number > 0; got {_r(tol)}")
-946      if not _is_int(max_iter) or max_iter < 1:
-947          _fail("power_iteration(max_iter)", f"max_iter must be an integer >= 1; got {_r(max_iter)}")
-948      if beta is not None and (not _is_number(beta) or not 0 <= beta < 1):
-949          _fail("power_iteration(beta)", f"beta must be None or in [0, 1); got {_r(beta)}")
+876  def check_solve_core(kinf_map, params, tol):
+877      """E-E08: check the inputs of ``solve_core``.
+878  
+879      Args:
+880          kinf_map: (nx, ny) or (P, nx, ny) nodal k-inf, NaN where there is no fuel.
+881          params: as for ``build_operator`` (E-E10).
+882          tol: the stop tolerance, > 0.
+883  
+884      Returns:
+885          The maps as a float array of the given shape.
+886  
+887      Raises:
+888          ToyBWRInputError: wrong dimensions, no fuel, an infinity, k-inf <= 0, NaN layouts that differ
+889              between maps, bad params, or tol <= 0.
+890      """
+891      K = _numeric(kinf_map, "solve_core(kinf_map)", "kinf_map")
+892      if K.ndim not in (2, 3):
+893          _fail("solve_core(kinf_map)", f"kinf_map must be 2D (nx, ny) or 3D (P, nx, ny); got shape {_shape(K)}")
+894      K = np.asarray(K, float)
+895      K3 = K[None] if K.ndim == 2 else K
+896      if K3.shape[0] == 0:
+897          _fail("solve_core(kinf_map)", f"at least one map is needed; got shape {_shape(K)}")
+898      if np.isinf(K3).any():
+899          p, i, j = _first(np.isinf(K3))
+900          _fail("solve_core(kinf_map)", f"k-inf must not be infinite; got {_r(K3[p, i, j])} in map {p} at ({i}, {j})")
+901      fuel = ~np.isnan(K3[0])
+902      if not fuel.any():
+903          _fail("solve_core(kinf_map)", "kinf_map must hold at least one fuel node (a finite value); got none")
+904      for p in range(1, K3.shape[0]):
+905          diff = np.isnan(K3[p]) != ~fuel
+906          if diff.any():
+907              i, j = _first(diff)
+908              if fuel[i, j]:
+909                  _fail("solve_core(kinf_map)", f"map {p} has NaN at fuel position ({i}, {j}) of map 0")
+910              _fail("solve_core(kinf_map)", f"map {p} has a value at ({i}, {j}), where map 0 has no fuel")
+911      low = fuel[None] & (K3 <= 0)
+912      if low.any():
+913          p, i, j = _first(low)
+914          _fail("solve_core(kinf_map)", f"fuel k-inf must be > 0; got {_r(K3[p, i, j])} in map {p} at ({i}, {j})")
+915      _check_params(params, "solve_core(params)")
+916      if not _is_number(tol) or tol <= 0:
+917          _fail("solve_core(tol)", f"tol must be a finite number > 0; got {_r(tol)}")
+918      return K
+919  
+920  
+921  def check_power_iteration(Ainv, kinf, phi0, tol, max_iter, beta):
+922      """E-E09: check the inputs of ``power_iteration``.
+923  
+924      Args:
+925          Ainv: square 2D numeric array (n, n).
+926          kinf: (P, n) or (n,) k-inf, finite and > 0.
+927          phi0: None, or (P, n) with positive row sums (P = 1 for a 1D ``kinf``).
+928          tol: > 0.  max_iter: an integer >= 1.  beta: None or 0 <= beta < 1.
+929  
+930      Raises:
+931          ToyBWRInputError: naming ``power_iteration(<argument>)``.
+932      """
+933      A = _numeric(Ainv, "power_iteration(Ainv)", "Ainv")
+934      if A.ndim != 2 or A.shape[0] != A.shape[1] or A.shape[0] == 0:
+935          _fail("power_iteration(Ainv)", f"Ainv must be a square 2D array; got shape {_shape(A)}")
+936      n = A.shape[0]
+937      k = _numeric(kinf, "power_iteration(kinf)", "kinf")
+938      if k.ndim not in (1, 2):
+939          _fail("power_iteration(kinf)", f"kinf must have shape (P, {n}) or ({n},); got {_shape(k)}")
+940      if k.shape[-1] != n:
+941          _fail("power_iteration(kinf)", f"last dimension must be {n} to match Ainv; got {k.shape[-1]}")
+942      k2 = k.reshape(-1, n)
+943      if k2.shape[0] == 0:
+944          _fail("power_iteration(kinf)", f"at least one row is needed; got shape {_shape(k)}")
+945      if not np.all(np.isfinite(k2)) or not np.all(k2 > 0):
+946          i, j = _first(~(np.isfinite(k2) & (k2 > 0)))
+947          _fail("power_iteration(kinf)", f"kinf must be finite and > 0; got {_r(k2[i, j])} at row {i}, node {j}")
+948      if phi0 is not None:
+949          p = _numeric(phi0, "power_iteration(phi0)", "phi0")
+950          if p.shape != k2.shape:
+951              _fail("power_iteration(phi0)", f"phi0 must have shape {k2.shape}; got {_shape(p)}")
+952          s = p.sum(axis=1)
+953          if not np.all(np.isfinite(p)) or not np.all(s > 0):
+954              _fail("power_iteration(phi0)", "phi0 must be finite with a positive sum in every row")
+955      if not _is_number(tol) or tol <= 0:
+956          _fail("power_iteration(tol)", f"tol must be a finite number > 0; got {_r(tol)}")
+957      if not _is_int(max_iter) or max_iter < 1:
+958          _fail("power_iteration(max_iter)", f"max_iter must be an integer >= 1; got {_r(max_iter)}")
+959      if beta is not None and (not _is_number(beta) or not 0 <= beta < 1):
+960          _fail("power_iteration(beta)", f"beta must be None or in [0, 1); got {_r(beta)}")
 ````

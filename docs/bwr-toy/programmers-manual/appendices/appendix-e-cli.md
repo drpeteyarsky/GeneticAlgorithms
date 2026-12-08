@@ -1,10 +1,10 @@
 # Appendix E. `toybwr/cli.py`
 
-- Version 2.1.0, commit `517b1d2` (`517b1d25e3184fc943817240bf1b6d7611914ed1`).
+- Version 2.1.0, commit `c3b975a` (`c3b975a26c0c4b2bae5da761a1bc9027dd80c9f7`).
 - SHA-256 of the whole file `toybwr/cli.py` at the commit: `9a5effaaf071ee1412cca1f9019a295d4f9a68e8bedc28fb02744f7e11d67222`.
 - Lines 1 to 104 of 104.
 
-This listing is exact for version 2.1.0 (commit `517b1d2`).  It is generated from that commit by `make_listings.py` and is regenerated for any later version; do not edit it by hand.  Comments in the source cite the developers' internal design records by identifier; those records are not part of this document.
+This listing is exact for version 2.1.0 (commit `c3b975a`).  It is generated from that commit by `make_listings.py` and is regenerated for any later version; do not edit it by hand.  Comments in the source cite the developers' internal design records by identifier; those records are not part of this document.
 
 ````{.listing}
   1  """Command line of the toy BWR model: ``python -m toybwr`` (SPEC-TECH-001 3.6, 9.7).

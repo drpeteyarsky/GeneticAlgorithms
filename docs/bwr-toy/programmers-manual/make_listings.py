@@ -1,4 +1,4 @@
-"""Write the source appendices (listings) of the programmer's manual, and its symbol table, from commit 517b1d2.
+"""Write the source appendices (listings) of the programmer's manual, and its symbol table, from commit c3b975a.
 
 The commit is version 2.1.0 of ``toybwr``.
 
@@ -46,12 +46,12 @@ OUT_DIR = os.path.join(HERE, "appendices")
 TABLE = os.path.join(OUT_DIR, "symbol-table.md")
 
 VERSION = "2.1.0"
-COMMIT = "517b1d25e3184fc943817240bf1b6d7611914ed1"
+COMMIT = "c3b975a26c0c4b2bae5da761a1bc9027dd80c9f7"
 
 # SHA-256 of each module at the commit (git show <COMMIT>:toybwr/<file>)
 FILE_SHA256 = {
-    "model.py": "953590a2eeec988d4d4b985de26878cf18a82cc3cfd131412d36e68093e38a55",
-    "checks.py": "60e5211fee3b789bcb572ee30093bfa36e998de6836bc8625500006a3ce51076",
+    "model.py": "f71f28653be8eb38e18749f2faf049b4aeb32dbfc62dce71a05a26656d80d50a",
+    "checks.py": "ef52389b8f0eed6db1dcdffb763fe0e97e4e11130ca9d6c550d0ddc67008096f",
     "version.py": "741ea46bc33617bbd2dafda0e9a8be5089f39c20a7a3d35d0ffb4c1312de1e71",
     "cli.py": "9a5effaaf071ee1412cca1f9019a295d4f9a68e8bedc28fb02744f7e11d67222",
     "__init__.py": "a0e59fa481f8b86a50aace530b0635979520512220007cd591d5c4324a5c2c90",
@@ -60,17 +60,17 @@ FILE_SHA256 = {
 
 # (letter, file, first line, last line, file-name part, what the part holds: only for a split file)
 APPENDICES = [
-    ("A", "model.py", 1, 327, "model-functions",
+    ("A", "model.py", 1, 332, "model-functions",
      "The module text, the data paths, the physics functions and the solver seam."),
-    ("B", "model.py", 328, 1007, "model-toybwr", "The class `ToyBWR`, from the banner comment before it to the end of the file."),
-    ("C", "checks.py", 1, 949, "checks", None),
+    ("B", "model.py", 333, 1020, "model-toybwr", "The class `ToyBWR`, from the banner comment before it to the end of the file."),
+    ("C", "checks.py", 1, 960, "checks", None),
     ("D", "version.py", 1, 77, "version", None),
     ("E", "cli.py", 1, 104, "cli", None),
     ("F", "__init__.py", 1, 30, "init", None),
     ("G", "__main__.py", 1, 6, "main", None),
 ]
 
-EXACT = ("This listing is exact for version 2.1.0 (commit `517b1d2`).  It is generated from that commit by "
+EXACT = ("This listing is exact for version 2.1.0 (commit `c3b975a`).  It is generated from that commit by "
          "`make_listings.py` and is "
          "regenerated for any later version; do not edit it by hand.")
 NOTE = ("Comments in the source cite the developers' internal design records by identifier; those records are not "
