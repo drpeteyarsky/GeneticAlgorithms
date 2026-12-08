@@ -3,10 +3,10 @@ id: REL-NOTES-2.0.0
 type: release-notes
 author_role: release-manager
 milestone: M6
-version: 2.2
+version: 2.3
 status: in-review
 owner: team
-inputs: [D-0036 (T-M6-2b), D-0034, "log/decisions.md rows 17 to 20", 01-spec/behaviour.md v5.6, 01-spec/components/control-cells.md v1.2, build/calcs/CALC-014 v2, build/calcs/CALC-015 v1.1, build/calcs/CALC-012 v5, build/calcs/CALC-006 v5, tests/T2-bit-identity-D-0036.md, release/team-branch.md v5.2, "docs/ (workspace, Writer's D-0036 pass)", release/release-notes.md v1, findings/F-0355.md, findings/F-0362.md, "toybwr-hardening at dbafa59 (tag 2.0.0)", "D-0038 (T-M6-2c)", "log/decisions.md rows 21 and 22", "docs commit 3 d614576", build/logs/D-0038-eng/docs-commit-3.txt, "docs commit 4 7a5a22f"]
+inputs: [D-0036 (T-M6-2b), D-0034, "log/decisions.md rows 17 to 20", 01-spec/behaviour.md v5.6, 01-spec/components/control-cells.md v1.2, build/calcs/CALC-014 v2, build/calcs/CALC-015 v1.1, build/calcs/CALC-012 v5, build/calcs/CALC-006 v5, tests/T2-bit-identity-D-0036.md, release/team-branch.md v5.2, "docs/ (workspace, Writer's D-0036 pass)", release/release-notes.md v1, findings/F-0355.md, findings/F-0362.md, "toybwr-hardening at dbafa59 (tag 2.0.0)", "D-0038 (T-M6-2c)", "log/decisions.md rows 21 and 22", "docs commit 3 d614576", build/logs/D-0038-eng/docs-commit-3.txt, "docs commit 4 7a5a22f", findings/F-0400.md]
 visible_to: [team-lead, liaison, release-manager, writer, qa-reviewer, beta-tester, engineer, test-engineer, architect, customer]
 ---
 
@@ -169,6 +169,7 @@ None of these items changes a number or a pass rule.  They are planned for a lat
 2. **The data-copy message cites an internal document.**  `tests/test_bwr_toy_data_copies.py:21` ends with "(SPEC-TECH-001 5.5)".  You see it only if the two copies of a data file differ.  The guide's Section 9, "The two copies of a data file differ", tells you what to do.
 3. **Some test names and descriptions say "B0".**  B0 is the baseline of the model before 2.0.0, stored as `_v0`.  The glossary defines it.  Examples are `test_b0_kept_unchanged` and `test_b0_metadata_has_no_step_fields`.
 4. **The presentation shows the old control cells.**  The slides, narration and video under `docs/bwr-toy/presentation/` describe the model before 2.0.0, with the old cell layout and old numbers.  Its `README.md` says so.  For the model as it is now, use the manual.
+5. **The manual's PDF has no bookmarks.**  To find a section in `docs/bwr-toy/manual/bwr-toy-manual.pdf`, use its table of contents or its internal links.  The programmer's manual's PDF has bookmarks.
 
 ## Version history
 

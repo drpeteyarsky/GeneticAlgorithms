@@ -3,10 +3,10 @@ id: REL-MANIFEST-2.0.0
 type: manifest
 author_role: release-manager
 milestone: M6
-version: 2.4
+version: 2.4.1
 status: in-review
 owner: team
-inputs: [D-0036 (T-M6-2b), D-0034, D-0033, release/M7-release-plan.md v1.4, release/team-branch.md v5.5, release/release-notes.md v2.2, tests/T2-bit-identity-D-0036.md, tests/TEST-RESULTS-2.0.0.md v3, reviews/QA-REVIEW-M4.13.md, reviews/QA-REVIEW-M4.9b.md, "findings/ (all)", "build/calcs/ (CALC-006 v5, CALC-012 v5, CALC-014 v2, CALC-015 v1.1, CALC-016)", "docs/ (workspace, Writer's D-0036 pass)", 01-spec/behaviour.md v5.6, 01-spec/components/control-cells.md v1.2, 02-plan/team.md, release/manifest.md v1.1, "toybwr-hardening at dbafa59 (tag 2.0.0)", "docs commit 4416000 (T-M4.8b-13)", "CALC-014 v2.1", "findings/F-0382 (Team Lead rulings)", "follow-up docs commit 74b4848", build/logs/D-0036-eng/docs-commit-2.txt, reviews/QA-REVIEW-M4.9b.md v2, reviews/QA-REVIEW-M4.8b-docs.md v1.1, reviews/QA-REVIEW-M4.14.md, reviews/BETA-WALK-M5b.md, "D-0038 (T-M6-2c)", "log/decisions.md rows 21 and 22", "docs commit 3 d614576", build/logs/D-0038-eng/docs-commit-3.txt, findings/F-0400.md, "docs commit 4 7a5a22f", build/logs/D-0038-eng/docs-commit-4.txt, reviews/QA-REVIEW-M4.14.md v1.1, reviews/QA-REVIEW-M4.8b-docs.md v1.2, findings/F-0394.md]
+inputs: [D-0036 (T-M6-2b), D-0034, D-0033, release/M7-release-plan.md v1.4, release/team-branch.md v5.5, release/release-notes.md v2.3, tests/T2-bit-identity-D-0036.md, tests/TEST-RESULTS-2.0.0.md v3, reviews/QA-REVIEW-M4.13.md, reviews/QA-REVIEW-M4.9b.md, "findings/ (all)", "build/calcs/ (CALC-006 v5, CALC-012 v5, CALC-014 v2, CALC-015 v1.1, CALC-016)", "docs/ (workspace, Writer's D-0036 pass)", 01-spec/behaviour.md v5.6, 01-spec/components/control-cells.md v1.2, 02-plan/team.md, release/manifest.md v1.1, "toybwr-hardening at dbafa59 (tag 2.0.0)", "docs commit 4416000 (T-M4.8b-13)", "CALC-014 v2.1", "findings/F-0382 (Team Lead rulings)", "follow-up docs commit 74b4848", build/logs/D-0036-eng/docs-commit-2.txt, reviews/QA-REVIEW-M4.9b.md v2, reviews/QA-REVIEW-M4.8b-docs.md v1.1, reviews/QA-REVIEW-M4.14.md, reviews/BETA-WALK-M5b.md, "D-0038 (T-M6-2c)", "log/decisions.md rows 21 and 22", "docs commit 3 d614576", build/logs/D-0038-eng/docs-commit-3.txt, findings/F-0400.md, "docs commit 4 7a5a22f", build/logs/D-0038-eng/docs-commit-4.txt, reviews/QA-REVIEW-M4.14.md v1.1, reviews/QA-REVIEW-M4.8b-docs.md v1.2, findings/F-0394.md, reviews/QA-REVIEW-M4.14.md v1.2, "D-0038 acceptance record", release/release-notes.md v2.3]
 visible_to: [team-lead, liaison, release-manager, qa-reviewer]
 ---
 
@@ -22,12 +22,9 @@ I assembled this manifest at T-M6-2b (D-0036) for the toy BWR model 2.0.0, now w
 
 *v2.4 (2026-12-08): on the new head `7a5a22f`, docs commit 4 (the F-0400 fix: clickable citations and bookmarks in the programmer's manual PDF).  Records QA's D-0038 passes on `d614576`.*
 
-**Verdict (v2.4): ready, pending the M7 sign-off, once two confirmations land** (F-0394, still open):
+*v2.4.1 (2026-12-08): both conditions of v2.4 have landed.  F-0400 is closed by its finder, and QA confirmed `7a5a22f` (QA-REVIEW-M4.14 v1.2: 326 citation links, all resolving, no `.md` link, 28 bookmarks).  The Team Lead accepted D-0038 on `7a5a22f` and held the M5→M6 gate again.  I closed F-0394.  Bookmarks for the user manual's PDF go to the follow-up list (section 6, item 5).*
 
-- **F-0400** is closed by the Writer.  It is open as I write.  Docs commit 4 fixes its main item in the programmer's manual PDF (3.5).  Its finder also noted that the user manual's PDF has no bookmarks, and I count 0 there at `7a5a22f`; the closure should say whether that part is fixed, deferred or out of scope.
-- **QA confirms `7a5a22f`.**  QA's D-0038 reviews pass on `d614576`: QA-REVIEW-M4.14 v1.1 and QA-REVIEW-M4.8b-docs v1.2.  QA is checking docs commit 4 now.
-
-When both are recorded, I close F-0394 and the verdict is "ready, pending the M7 sign-off" with no condition.  Everything else holds at `7a5a22f`: the validity rule, both suites, both lock readers, the listings, the citations and the branch checks (3.5).  Pete's sign-off (item 12) is the last step.  The Liaison brings it to him (T-M7-1b), and F-0144 closes with it.  I deliver only after the Liaison confirms it.
+**Verdict (v2.4.1): ready, pending the M7 sign-off.**  Every checklist item passes except item 12, Pete's sign-off.  The Liaison brings the card to Pete (T-M7-1b), and F-0144 closes with it.  The only other findings not closed are F-0146 and F-0355, deferred by the Team Lead's ruling.  I deliver only after the Liaison confirms the sign-off.
 
 ## 1. What is released
 
@@ -259,7 +256,7 @@ Docs commit 4 is `7a5a22ff3bc87d3743f911ad1d74ae996d3fdcab` ("Docs commit 4 (F-0
 - **No secrets:** none found in `README.md` or the shipped docs.
 - **Branch:** 53 commits since `2de313f9`, no merge; no `.devteam` on the branch; nothing pushed; CPGA refs at `8f657667efee7e564e8d437bc19a70f54c65aa90`; `main` at `2de313f9`; tag `2.0.0` still on `dbafa59`.
 
-**Not changed by docs commit 4.**  Two of F-0400's polish items are not in the commit.  The user manual's PDF has no bookmarks.  The listings still print the code's internal ids (for example "SPEC-TECH-001 4.3") with no note that they are the developers' references.  The Writer's closure of F-0400 should rule on both.
+**F-0400's other points.**  The internal-ids note is in: each appendix header carries the generated line "Comments in the source cite the developers' internal design records by identifier; those records are not part of this document.", and the programmer's manual's Section 1 has a matching sentence (QA-REVIEW-M4.14 v1.1, item 6).  The user manual's PDF has no bookmarks.  It never had them, so nothing has regressed, and D-0038 covered only the programmer's manual.  It goes to the follow-up list (section 6, item 5).
 
 **Shipped-file count at the final head:** 79 files outside `.devteam/` (`git diff --name-status 2de313f9..7a5a22f`), the same 79 as at `d614576`.
 
@@ -267,12 +264,12 @@ Docs commit 4 is `7a5a22ff3bc87d3743f911ad1d74ae996d3fdcab` ("Docs commit 4 (F-0
 
 | # | Item | Result | Evidence |
 |---|---|---|---|
-| 1 | No open findings; nothing deferred without a logged decision | **open: F-0400 and F-0394**, apart from F-0144 | Not `closed` on 2026-12-08: **F-0400** (Beta Tester, minor; fixed by docs commit 4, being closed by the Writer); **F-0394** (mine, closes when F-0400 and QA's confirmation of `7a5a22f` land); **F-0144** (escalated, customer-owned; closes at Pete's sign-off) and **F-0146** and **F-0355** (deferred by the Team Lead's ruling; F-0355 is follow-up item 1).  F-0377, F-0378, F-0381, F-0382, F-0387, F-0390, F-0392 and F-0393 are closed (I read each status line). |
+| 1 | No open findings; nothing deferred without a logged decision | pass, apart from F-0144 | Not `closed` on 2026-12-08: **F-0144** (escalated, customer-owned; closes at Pete's sign-off); **F-0146** and **F-0355** (deferred by the Team Lead's ruling; F-0355 is follow-up item 1).  F-0400 is closed by its finder.  F-0394 is closed (v2.4.1).  The Team Lead's D-0038 sweep lists the same set. |
 | 2 | All tests pass | pass | On a clean export of the final head `7a5a22f`, no `BWR_*` set: `toybwr/tests` 406 passed, 8 skipped; `tests` 228 passed, 1 skipped; both lock readers select `_2.0.0` and pass in separate processes (18 passed and 2 skipped; 19 passed).  The same counts as at the tag `dbafa59`, at every docs commit and in the Test Engineer's T2 record.  `_2.0.0` is bit-identical to `_2.0.0-dev.2` in all 218 arrays (`tests/T2-bit-identity-D-0036.md`).  WT-g on T2: TEST-RESULTS-2.0.0 v3. |
-| 3 | QA verdicts are pass | pass on `d614576`; **`7a5a22f` being confirmed** | QA-REVIEW-M4.13: pass with fixes, and the fixes (F-0387) are closed.  QA-REVIEW-M4.9b v2: **pass**.  QA-REVIEW-M4.8b-docs v1.2: **pass** on `d614576`.  QA-REVIEW-M4.14 v1.1: **pass** on `d614576`, the source appendices and citations of decision #22.  QA is confirming docs commit 4 now (F-0394). |
-| 4 | Beta and appendix walkthroughs confirmed | pass, with the M7 confirmation still to come | BETA-WALK-M5b: UC-001 to UC-006 all succeed on `4416000`; F-0381 is fixed and closed.  The Beta Tester's D-0038 read of the programmer's manual PDF raised F-0400.  Docs commit 4 fixes it, and the Writer is closing it (F-0394).  The customer's appendix confirmation comes with the M7 card (T-M7-1b). |
+| 3 | QA verdicts are pass | pass | QA-REVIEW-M4.13: pass with fixes, and the fixes (F-0387) are closed.  QA-REVIEW-M4.9b v2: **pass**.  QA-REVIEW-M4.8b-docs v1.2: **pass** on `d614576`; docs commit 4 touches only the programmer's manual.  QA-REVIEW-M4.14 v1.2: **pass** on `7a5a22f` (326 citation links, all resolving, no `.md` link, 28 bookmarks).  The Team Lead accepted M4.8b and M4.14 on `7a5a22f` (D-0038). |
+| 4 | Beta and appendix walkthroughs confirmed | pass, with the M7 confirmation still to come | BETA-WALK-M5b: UC-001 to UC-006 all succeed on `4416000`; F-0381 is fixed and closed.  The Beta Tester's D-0038 read of the programmer's manual raised F-0400.  Docs commit 4 fixes it, and its finder closed it.  The customer's appendix confirmation comes with the M7 card (T-M7-1b). |
 | 5 | Team matches `02-plan/team.md`; omitted roles covered | pass | All eleven roles are on the team; none is omitted. |
-| 6 | Docs match the delivered version | pass on `d614576`; **`7a5a22f` being confirmed** | QA-REVIEW-M4.8b-docs v1.2 and QA-REVIEW-M4.14 v1.1 pass on `d614576`, including the cross-references of decision #21 and the listings and citations of decision #22.  On `7a5a22f`, the listings equal the generator's output from the tag and all 326 citations check (3.5).  No PENDING mark or team header ships.  The release notes v2.2 cite the restructured manual's numbers and describe the clickable PDF. |
+| 6 | Docs match the delivered version | pass | QA-REVIEW-M4.8b-docs v1.2 and QA-REVIEW-M4.14 v1.2 pass, the latter on `7a5a22f`.  The listings equal the generator's output from the tag, and all 326 citations check (3.5).  Each appendix header, and Section 1 of the programmer's manual, says that the internal ids in source comments are the developers' records (QA-REVIEW-M4.14 v1.1, item 6).  No PENDING mark or team header ships.  The release notes v2.3 cite the restructured manual's numbers. |
 | 7 | **Glossary appendix included** | pass | Manual Appendix H and user guide Appendix G (also in the PDF); `docs/glossary.md` ships.  CELLS v1.2 14 proposes "bladed cell", "unrodded node" and "stuck rod (symmetric set)". |
 | 8 | **Calculation notebooks included** as supporting material, QA-reproduced ones marked | pass | In the team record, `build/calcs/` (section 5). |
 | 9 | **Literature review included**, QA-verified citations marked | pass | In the team record, `research/` (section 5).  Unchanged from v1.1. |
@@ -314,12 +311,13 @@ Docs commit 4 is `7a5a22ff3bc87d3743f911ad1d74ae996d3fdcab` ("Docs commit 4 (F-0
 | 2. The data-copy message ends "(SPEC-TECH-001 5.5)" | D-0031 B4 | `tests/test_bwr_toy_data_copies.py:21` |
 | 3. Test names and docstrings say "B0" | F-0362 item b (D-0032) | e.g. `toybwr/tests/test_step_baseline_metadata.py:108`, `:114`; `tests/test_bwr_toy_adapter.py`; the glossary defines B0 |
 | 4. The presentation shows the old control cells and old numbers | D-0036 (coordinator, Phase D step 3) | `docs/bwr-toy/presentation/` (slides, narration, figures, video).  Its `README.md` carries the note.  Whether to rebuild them is Pete's call, after this pull request |
+| 5. The user manual's PDF has no bookmarks | F-0400 (closed; the Team Lead's coordinator note, 2026-12-08) | `docs/bwr-toy/manual/bwr-toy-manual.pdf`, `docs/bwr-toy/manual/build_pdf.py`.  The programmer's manual's PDF has them (28) |
 
 v1.1's Figure 3 item is dropped: Figure 3 is redrawn with a distinct k = 1.000 line (T-M4.8b-12).
 
 ## 7. Before delivery (T-M7-2)
 
-1. *(Done in v2.2 and v2.3: findings, docs commits, QA and Beta verdicts and the final-head checks are recorded above.)*  QA's D-0038 reviews of `d614576` are recorded (v2.4).  Record F-0400's closure and QA's confirmation of `7a5a22f`, then close F-0394.
+1. *(Done in v2.2 and v2.3: findings, docs commits, QA and Beta verdicts and the final-head checks are recorded above.)*  QA's D-0038 reviews, F-0400's closure and QA's confirmation of `7a5a22f` are recorded, and F-0394 is closed (v2.4.1).
 2. Get the Liaison's confirmation of Pete's M7 sign-off (item 12), and of the corrected CPGA notice (T-M4.12b-13).  F-0144 closes at the sign-off.
 3. Recheck that the head is still `7a5a22f`, that the tag `2.0.0` is still on `dbafa59`, and that the CPGA refs are still `8f657667…`.
 4. Follow M7 plan v1.4 sections 3 and 4: merge `--no-ff`, trim the record, verify, push `claude/project-thread-grcbyg`, open the PR with base `main`.  The merge message lists the internal tags `1.0.0`, `2.0.0-dev.1`, `2.0.0-dev.2` and `2.0.0`.  If the tags cannot be pushed, the release notes' version table gives the tag commit by hash.
