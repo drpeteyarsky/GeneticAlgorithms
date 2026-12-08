@@ -3,16 +3,26 @@ id: REL-MANIFEST-2.0.0
 type: manifest
 author_role: release-manager
 milestone: M6
-version: 1.1
+version: 2
 status: in-review
 owner: team
-inputs: [D-0033 (F-0326 sweep; M5→M6 gate), D-0031 v1.1 B4 (T-M6-2), D-0032, release/M7-release-plan.md v1.4, release/team-branch.md v5, release/release-notes.md v1, findings/ (all), findings/F-0355.md, findings/F-0362.md, reviews/QA-REVIEW-M4.8-docs.md v1.2, reviews/QA-REVIEW-M4.9.md, reviews/QA-REVIEW-M5.md, reviews/QA-RERUN-*.md, reviews/BETA-WALK-M5.md, tests/TEST-RESULTS-2.0.0.md v2, 02-plan/team.md, "toybwr-hardening at 25ca531"]
+inputs: [D-0036 (T-M6-2b), D-0034, D-0033, release/M7-release-plan.md v1.4, release/team-branch.md v5.2, release/release-notes.md v2, tests/T2-bit-identity-D-0036.md, tests/TEST-RESULTS-2.0.0.md v3, reviews/QA-REVIEW-M4.13.md, reviews/QA-REVIEW-M4.9b.md, "findings/ (all)", "build/calcs/ (CALC-006 v5, CALC-012 v5, CALC-014 v2, CALC-015 v1.1, CALC-016)", "docs/ (workspace, Writer's D-0036 pass)", 01-spec/behaviour.md v5.6, 01-spec/components/control-cells.md v1.2, 02-plan/team.md, release/manifest.md v1.1, "toybwr-hardening at dbafa59 (tag 2.0.0)"]
 visible_to: [team-lead, liaison, release-manager, qa-reviewer]
 ---
 
 # Release manifest 2.0.0
 
-I assembled this manifest at T-M6-2 for the toy BWR model 2.0.0, on the branch head I recorded in T-M4.9-8. **Verdict (v1.1, after the D-0033 sweep): ready except for the customer's M7 sign-off.** The open-findings item is now met (section 4, item 1). v1 recorded it as failed and raised F-0326; F-0326 is closed.
+I assembled this manifest at T-M6-2b (D-0036) for the toy BWR model 2.0.0, now with the control-cell correction (decisions #18 to #20).  It replaces v1.1, which described the first 2.0.0 build at `c477d3b`.
+
+**Verdict (v2): not ready yet.**  The product commits and the tag are in place, and both suites pass at the tag.  These items are still open, each with a task already dispatched in D-0036:
+
+- the docs commit (T-M4.8b-13), after the Liaison's voice pass;
+- QA's docs and programmer's-manual reviews (T-M4.8b-8, T-M4.14-5) and the Beta Tester's walk (T-M5b-1, T-M4.14-6);
+- the pending CALC-004 v4 checks-alone row (QA-REVIEW-M4.9b);
+- five open findings (section 4, item 1);
+- the customer's M7 sign-off.
+
+I recheck every item at the RM sweep (T-M5b-7) and again before T-M7-2.
 
 ## 1. What is released
 
@@ -20,29 +30,40 @@ I assembled this manifest at T-M6-2 for the toy BWR model 2.0.0, on the branch h
 |---|---|
 | Product | Toy BWR core model, package `toybwr`, with the GA-side name `ssga.bwr_toy` |
 | Version | `2.0.0` (`MODEL_VERSION`) |
-| Identifiers | 240: `bwr-toy-2.0.0+data.4b40e548443b`; 560: `bwr-toy-2.0.0+data.563ac062b072`; 764: `bwr-toy-2.0.0+data.7aee4f6596df` |
+| Identifiers | 240: `bwr-toy-2.0.0+data.4b40e548443b`; 560: `bwr-toy-2.0.0+data.563ac062b072`; 764: `bwr-toy-2.0.0+data.7aee4f6596df` (unchanged from the first build: no data value changed) |
 | Package type | Codebase: repository-ready, delivered as one pull request into `main` (M7 plan v1.4) |
 | Repository | `/home/user/ga`, worktree `/home/user/ga-team` |
 | Branch | `toybwr-hardening` (local, not pushed) |
 | Base | `2de313f9fd1ecc6d00c83d6e9f746afc47066b52` (`main`) |
-| Recorded head | `25ca531a8f428779c6bd8abd68ec02d0d6eaa183` (docs commit 2) |
-| Release notes | `release/release-notes.md` |
+| Release commit (tag `2.0.0`) | `dbafa5964614b95a5d227829987c99d0d2407fb8` (T2) |
+| Recorded head | `dbafa59`; the docs commit (T-M4.8b-13) comes next |
+| Release notes | `release/release-notes.md` v2 |
+| Branch record | `release/team-branch.md` v5.2 |
+
+**Number-moving changes against v0:** the hot blade worth 0.16 → 0.22 (decisions #3, #16) and the control cells (decisions #18 to #20).  CALC-014 v2 shows that these two steps account for the whole change (36 of 36 bounds hold).
 
 ## 2. Tags
 
-All three are annotated and local. None is pushed. The M7 merge keeps each tagged commit reachable from the pull request.
+All four are annotated and local.  None is pushed.  The M7 merge keeps each tagged commit reachable from the pull request.
 
 | Tag | Tag object | Commit | Meaning |
 |---|---|---|---|
 | `1.0.0` | `7e0fab1f64fe18acf159b8994f67e67c9153f5cd` | `b1f1c6fd047d3b11602bd79b6fbed5920bac714e` | Internal step: hardening, no number moved |
 | `2.0.0-dev.1` | `eb103bce542e1cda77f1165ee708e62cb12d007f` | `94cc5e7c3b4a660799ec6c70835f0b0027705ba5` | Internal step: hot worth 0.22 |
-| `2.0.0` | `0c7390d60ecc282feebb0182a8fea927fc247c90` | `c477d3b769c110826707e58f1c3e891a25f1bb75` | **The release** |
+| `2.0.0-dev.2` | `fe2e536ac59356362ade41896ca0e6da2aa0e8f7` | `bd7a8107cf139d6f5fe258f352f919afd15e2013` | Internal step: corrected control cells |
+| `2.0.0` | `40c85f21889bb37e4d1f63ab21a8f2b65e76591e` | `dbafa5964614b95a5d227829987c99d0d2407fb8` | **The release** (moved from `c477d3b` on 2026-12-08) |
 
-The six commits after `2.0.0` (`d90131e`, `f729ca8`, `ebc0cc7`, `dd78c52`, `cdbb624`, `25ca531`) touch only tests, `benchmarks/analyze.py`, `docs/` and `README.md`. No model file, data file or baseline changes after the tag (`release/team-branch.md`, "Ready state").
+**Validity rule after T2** (D-0036 T-M4.12b-14; `release/team-branch.md` v5.2): after `dbafa59`, only `toybwr/tests/`, `tests/`, `benchmarks/analyze.py`, `docs/` and `README.md` may change.  At `dbafa59` nothing has changed yet.
+
+**Superseded build.**  The first 2.0.0 build (`c477d3b`) carries the same identifier string as the release.  None of its results was released.  Team records made on it do not stand for 2.0.0.
 
 ## 3. Shipped files
 
-These are the 59 files that the pull request changes outside `.devteam/` (`git diff --name-status 2de313f9..25ca531`): 42 added and 17 changed. The `.devteam/bwr-toy-model/` team record travels separately on the PR branch (M7 plan v1.4 section 4).
+### 3.1 At the tag
+
+These are the 63 files that the pull request changes outside `.devteam/` at `dbafa59` (`git diff --name-status 2de313f9..dbafa59`): 45 added and 18 changed.  The `.devteam/bwr-toy-model/` team record travels separately on the PR branch (M7 plan v1.4 section 4).
+
+Against v1.1's list of 59, four files are new: `ssga/reference_ga.py` (docstrings only, `45b12b1`), the step baseline pair `_2.0.0-dev.2` (`.npz`, `.json`) and `toybwr/tests/test_control_cells.py`.  `toybwr/model.py`, the `_2.0.0` baseline pair, `test_cycle.py`, `test_physics.py` and `test_final_baseline_metadata.py` have new content.
 
 | File | Change |
 |---|---|
@@ -65,6 +86,7 @@ These are the 59 files that the pull request changes outside `.devteam/` (`git d
 | `ssga/data/bwr_toy_data.json` | changed |
 | `ssga/data/bwr_toy_data_560.json` | changed |
 | `ssga/data/bwr_toy_data_764.json` | changed |
+| `ssga/reference_ga.py` | changed |
 | `tests/make_bwr_adversarial_set.py` | added |
 | `tests/make_bwr_regression_baseline.py` | added |
 | `tests/test_bwr_toy_adapter.py` | added |
@@ -88,6 +110,8 @@ These are the 59 files that the pull request changes outside `.devteam/` (`git d
 | `toybwr/tests/data/bwr_toy_batch_set.json` | added |
 | `toybwr/tests/data/bwr_toy_regression_baseline_2.0.0-dev.1.json` | added |
 | `toybwr/tests/data/bwr_toy_regression_baseline_2.0.0-dev.1.npz` | added |
+| `toybwr/tests/data/bwr_toy_regression_baseline_2.0.0-dev.2.json` | added |
+| `toybwr/tests/data/bwr_toy_regression_baseline_2.0.0-dev.2.npz` | added |
 | `toybwr/tests/data/bwr_toy_regression_baseline_2.0.0.json` | added |
 | `toybwr/tests/data/bwr_toy_regression_baseline_2.0.0.npz` | added |
 | `toybwr/tests/data/bwr_toy_regression_baseline_v0.json` | added |
@@ -95,6 +119,7 @@ These are the 59 files that the pull request changes outside `.devteam/` (`git d
 | `toybwr/tests/lock_limits.py` | added |
 | `toybwr/tests/test_batch_dependence.py` | added |
 | `toybwr/tests/test_cli.py` | added |
+| `toybwr/tests/test_control_cells.py` | added |
 | `toybwr/tests/test_cycle.py` | added |
 | `toybwr/tests/test_data_files.py` | added |
 | `toybwr/tests/test_errors.py` | added |
@@ -108,68 +133,97 @@ These are the 59 files that the pull request changes outside `.devteam/` (`git d
 
 **Main groups:**
 - **Model:** `toybwr/`: six modules and the three data files.
-- **GA side:** `ssga/bwr_toy.py` (shim) and the three `ssga/data/` copies.
-- **Tests:** 22 files under `toybwr/tests/`, including the six baseline files and the two stored test sets, and 9 under `tests/`, including the two generators.
+- **GA side:** `ssga/bwr_toy.py` (shim), `ssga/reference_ga.py` (docstrings only) and the three `ssga/data/` copies.
+- **Tests:** 25 files under `toybwr/tests/`, including the eight baseline files and the two stored test sets, and 9 under `tests/`, including the two generators.
 - **Scripts:** `benchmarks/analyze.py`, `benchmarks/run_benchmark.py`, `benchmarks/run_reference_ga.py`.
-- **Documentation:** the manual (Markdown, PDF, build script, CSS, figure scripts and figures), the user guide, `docs/bwr-toy/report.md`, `docs/glossary.md` and `README.md`.
+- **Documentation at the tag:** the manual of the first build (Markdown, PDF, build script, CSS, figure scripts and figures), the user guide, `docs/bwr-toy/report.md`, `docs/glossary.md` and `README.md`.  The docs commit replaces them (3.2).
+
+### 3.2 Expected in the docs commit (T-M4.8b-13)
+
+The Writer has finished; the files are in the workspace under `docs/`, with no PENDING mark.  The docs commit is docs only.  I list the files from the workspace as it stands; I check the commit itself against this list at the sweep.
+
+| File | Change against `dbafa59` |
+|---|---|
+| `docs/bwr-toy/manual/bwr-toy-manual.md` and `.pdf` | changed (rebuilt PDF) |
+| `docs/bwr-toy/manual/figures/fig-geometry.png` (Figure 1) | changed: bladed cells and never-rodded nodes marked |
+| `docs/bwr-toy/manual/figures/fig-kinf-and-power.png` (Figure 2) | changed |
+| `docs/bwr-toy/manual/figures/fig-cycle-history.png` (Figure 3) | changed: the k = 1.000 line is now dark and labelled |
+| `docs/bwr-toy/manual/figures/fig-variants.png` (Figure 4) | changed; **still being redrawn** (F-0390) |
+| `docs/bwr-toy/manual/make_figures.py`, `make_variants.py` | changed (the figure scripts) |
+| `docs/bwr-toy/programmers-manual/bwr-toy-programmers-manual.md` | **added**: the programmer's manual (T-M4.14) |
+| `docs/bwr-toy/user-guide/bwr-toy-user-guide.md` | changed |
+| `docs/bwr-toy/presentation/README.md` | changed: a note at the top says the slides and video show the model before 2.0.0 |
+| `docs/bwr-toy/report.md` | changed |
+| `docs/glossary.md` | changed |
+| `README.md` | changed (the rows in `docs/bwr-toy/readme-rows.md`) |
+
+**Not to ship** (team files in the workspace `docs/` folder): `docs/bwr-toy/manual/CHANGES.md`, `docs/bwr-toy/programmers-manual/CHANGES.md` (a team change note that cites dispatches and a PENDING mark), `docs/bwr-toy/voice-pass-notes.md`, `docs/bwr-toy/readme-rows.md`, and `docs/bwr-toy/manual/__pycache__/`.  The team headers are stripped from the shipped files.
+
+The presentation's slides, narration, figures and video stay as they are on `main` (section 6, item 4).
 
 ## 4. Release checklist (B10)
 
 | # | Item | Result | Evidence |
 |---|---|---|---|
-| 1 | No open findings; nothing deferred without a logged decision | pass (v1.1), apart from F-0144 and the two deferrals | After the D-0033 sweep, three findings are not `closed`. **F-0144** (escalated, customer-owned) closes at Pete's sign-off. **F-0146** (deferred) is deferred by the Team Lead's ruling and recorded in the lessons appendix. **F-0355** (deferred) is deferred by the Team Lead's ruling and is item 1 of the release notes' follow-up list. F-0266 was closed outright by QA. F-0326 is closed. *(v1: FAIL, 26 not closed; raised as F-0326.)* |
-| 2 | All tests pass | pass | On a clean export of the head `25ca531`: `toybwr/tests` 397 passed, 8 skipped; `tests` 228 passed, 1 skipped; both lock readers pass in separate processes (18 passed and 2 skipped; 19 passed). These match the Test Engineer's run on `cdbb624` (TEST-RESULTS-2.0.0 v2, section K). All skips are version-gated and named in `release/team-branch.md`. |
-| 3 | QA verdicts are pass | pass | QA-REVIEW-M4.8-docs v1.2: **pass** on `25ca531`. QA-REVIEW-M4.9: pass with fixes (fixes text only, done in INTEG v2). QA-REVIEW-M5: pass with fixes. QA-RERUN-CALC-014: pass. Each "with fixes" was followed by the fix dispatch the Team Lead recorded. |
-| 4 | Beta and appendix walkthroughs confirmed | pass, with the M7 confirmation still to come | BETA-WALK-M5 v4; the Beta Tester confirmed F-0335, F-0351, F-0361 and every F-0362 item on `25ca531`. The customer's appendix confirmation comes with the M7 card (T-M7-1). |
+| 1 | No open findings; nothing deferred without a logged decision | **open** | Not `closed` on 2026-12-08: **F-0144** (escalated, customer-owned; closes at Pete's sign-off); **F-0146** and **F-0355** (deferred by the Team Lead's ruling; F-0355 is follow-up item 1); **F-0377** and **F-0378** (decided by decision #20; F-0377 handed to QA for confirmation); **F-0387** (four items ruled in D-0036; QA confirms each); **F-0390** (Figure 4 redraw, in progress); **F-0392** (CALC-004 v4 header).  Each is in a D-0036 task.  I raise F-0382 for two CALC-014 v2 record items. |
+| 2 | All tests pass | pass at the tag | On a clean export of `dbafa59`, no `BWR_*` set: `toybwr/tests` 406 passed, 8 skipped; `tests` 228 passed, 1 skipped; both lock readers select `_2.0.0` and pass in separate processes (18 passed and 2 skipped; 19 passed).  These match the Test Engineer's T2 record.  `_2.0.0` is bit-identical to `_2.0.0-dev.2` in all 218 arrays (`tests/T2-bit-identity-D-0036.md`).  WT-g on T2: TEST-RESULTS-2.0.0 v3.  I rerun the suite on the docs-commit head. |
+| 3 | QA verdicts are pass | **open** | QA-REVIEW-M4.13: pass with fixes (the fixes are F-0387, ruled in D-0036).  QA-REVIEW-M4.9b: pass with fixes, with the CALC-004 v4 checks-alone row **pending**.  QA-REVIEW-M4.8b-docs and QA-REVIEW-M4.14 (T-M4.8b-8, T-M4.14-5): not yet written; they follow the docs commit. |
+| 4 | Beta and appendix walkthroughs confirmed | **open** | BETA-WALK-M5b (T-M5b-1, T-M4.14-6) follows the docs commit.  BETA-WALK-M5 v4 is the record for the first build.  The customer's appendix confirmation comes with the M7 card (T-M7-1b). |
 | 5 | Team matches `02-plan/team.md`; omitted roles covered | pass | All eleven roles are on the team; none is omitted. |
-| 6 | Docs match the delivered version | pass | QA T-M4.8-8 on `25ca531`: names, keys, defaults and numbers match the code; no PENDING mark, team header or internal decision id remains in the public docs. My search of the manual, guide, glossary, report and README at `25ca531` finds no "PENDING". |
-| 7 | **Glossary appendix included** | pass | Manual Appendix H and user guide Appendix G (also in the PDF); `docs/glossary.md` ships. |
+| 6 | Docs match the delivered version | **open** | Writer's pass done; no PENDING mark in the workspace docs (my search of the manual, guide, programmer's manual, report, glossary, README rows and presentation README finds none).  My spot check of the manual against the calcs agrees: the reference loading's 717 EFPD and SDM +0.0141 / +0.0212 / +0.0234 Δk (CALC-014 v2, and `python -m toybwr --reference` at `dbafa59`); the five-map Table 12-1 (CALC-006 v5); the batch-effect values of 12.2 (CALC-012 v5); 22 / 44 / 62 cells with 17 / 39 / 52 bladed (the model at `dbafa59`).  QA's full check comes after the docs commit. |
+| 7 | **Glossary appendix included** | pass (to confirm on the docs commit) | Manual Appendix H and user guide Appendix G (also in the PDF); `docs/glossary.md` ships.  CELLS v1.2 14 proposes "bladed cell", "unrodded node" and "stuck rod (symmetric set)". |
 | 8 | **Calculation notebooks included** as supporting material, QA-reproduced ones marked | pass | In the team record, `build/calcs/` (section 5). |
-| 9 | **Literature review included**, QA-verified citations marked | pass | In the team record, `research/` (section 5). |
-| 10 | Docstrings present (per QA) | pass | QA-REVIEW-M4.10 (F-0278, closed), QA-REVIEW-M4.3-M4.4 and QA-REVIEW-M5 check the docstrings of the model, CLI, checks and the scripts. |
-| 11 | No secrets or test credentials in the package | pass | A search of the 59 shipped files at `25ca531` for keys, tokens, passwords and private-key headers finds nothing. |
-| 12 | Customer sign-off (M7) | **waiting** | The Liaison brings the M7 package and the sign-off card to the customer (T-M7-1). I deliver only after the Liaison confirms sign-off. |
-| 13 | Branch ready (T-M4.9-8) | pass | `release/team-branch.md` v5: clean history, three tags, all baselines, no `.devteam` on the branch, permitted paths after the tag, validity rule holds. |
+| 9 | **Literature review included**, QA-verified citations marked | pass | In the team record, `research/` (section 5).  Unchanged from v1.1. |
+| 10 | Docstrings present (per QA) | pass, to confirm | As v1.1 for the code of the first build.  The new code in `toybwr/model.py` and the `reference_ga.py` docstrings were reviewed in QA-REVIEW-M4.13; F-0387 (d) is confirmed by QA in P2f. |
+| 11 | No secrets or test credentials in the package | pass at the tag | A search of the 63 shipped files at `dbafa59` and of the workspace docs for keys, tokens, passwords and private-key headers finds nothing.  I repeat it on the docs commit. |
+| 12 | Customer sign-off (M7) | **waiting** | The Liaison brings the M7 package and the card to Pete (T-M7-1b).  I deliver only after the Liaison confirms sign-off. |
+| 13 | Branch ready | pass at the tag | `release/team-branch.md` v5.2: linear history (49 commits, no merge), four annotated tags, all baselines present, no `.devteam` on the branch, nothing pushed, CPGA refs at `8f657667…`. |
 
 ## 5. Supporting material (in the team record, `.devteam/bwr-toy-model/`)
 
-**Calculation notebooks (`build/calcs/`).** "QA-reproduced" means QA reran the notebook and recorded the result.
+**Calculation notebooks (`build/calcs/`).**  "QA-reproduced" means QA reran the notebook and recorded the result.
 
 | Notebook | QA-reproduced |
 |---|---|
 | CALC-001 benchmark expected values | no |
 | CALC-002 solver cost profile | no |
 | CALC-003 regression noise floor | **yes** (QA-RERUN-CALC-003) |
-| CALC-004 timing overhead | no rerun; QA recomputed every WT-h reading from the raw file (QA-REVIEW-M4.9) |
+| CALC-004 timing overhead (v4 on T2) | no rerun; QA recomputed the WT-h readings (QA-REVIEW-M4.9b).  The checks-alone row is pending |
 | CALC-005 research addendum checks | **yes** (QA-RERUN-CALC-005) |
-| CALC-006 diffusion verification | **yes** (QA-RERUN-CALC-006, -v2, -v4; QA-REVIEW-M5 reran v4.5 on `c477d3b`, 165 of 165 checks) |
+| CALC-006 diffusion verification (v5, on `2.0.0-dev.2`) | earlier versions **yes** (QA-RERUN-CALC-006, -v2, -v4; QA-REVIEW-M5).  v5 was run by the Test Engineer; QA read it and checked its records against CELLS 8 (QA-REVIEW-M4.13 5.3) |
 | CALC-007 solver candidates | **yes** (QA-RERUN-CALC-007) |
-| CALC-008 class S derived limits | **yes** (QA-RERUN-CALC-008-v1, -v2) |
+| CALC-008 class S derived limits | **yes** (QA-RERUN-CALC-008-v1, -v2).  It does not apply to the control-cell step: no solve method changed (CELLS 10) |
 | CALC-009 before and after hot worth | **yes** (QA-RERUN-CALC-009) |
 | CALC-011 timing calibration | **yes** (QA-RERUN-CALC-011) |
-| CALC-012 batch dependence | **yes** (QA-RERUN-CALC-012, -v2) |
-| CALC-014 final version report | **yes** (QA-RERUN-CALC-014). Its inputs did not change after the tag, so QA cites it without a rerun (D-0031 B3 item 3). |
+| CALC-012 batch dependence (v5, on `2.0.0-dev.2`) | earlier versions **yes** (QA-RERUN-CALC-012, -v2).  v5 was run by the Test Engineer; QA read it (QA-REVIEW-M4.13 5.4).  CALC-014 v2 reruns its measurement and agrees |
+| CALC-014 final version report (v2) | **yes** (QA-REVIEW-M4.13 5.2).  Its item 11 still reads PENDING; the T2 record shows the check (F-0382) |
+| CALC-015 before and after control cells (v1; v1.1 for F-0387 (a)) | v1 **yes** (QA-REVIEW-M4.13 5.1).  QA confirms v1.1 under F-0387 |
+| CALC-016 control-cell prototype impact | no; it is the prototype record.  CALC-015 repeats its reference rows (30 of 30) |
 
-**Literature review (`research/`).** `literature-review.md`, `literature-addendum-01.md`, `benchmarks.md`, `RES-REV-M4.7-001.md` and its addendum, `RES-PROV-SRC-001.md` and `RES-CIT-CHECK-D-0028.md`. QA citation checks: QA-CIT-001 to QA-CIT-004 (verdicts pass or pass with fixes).
+**Literature review (`research/`).**  `literature-review.md`, `literature-addendum-01.md`, `benchmarks.md`, `RES-REV-M4.7-001.md` and its addendum, `RES-PROV-SRC-001.md` and `RES-CIT-CHECK-D-0028.md`.  QA citation checks: QA-CIT-001 to QA-CIT-004 (verdicts pass or pass with fixes).
 
 ## 6. Follow-up list (in the release notes)
 
 | Item | Source | Where |
 |---|---|---|
-| Four test failure messages that name internal check ids | F-0355 (deferred past 2.0.0 by the Team Lead) | `toybwr/tests/test_physics.py:985`, `:992`, `:1203`; `toybwr/tests/test_batch_dependence.py:75` |
-| The data-copy message ends "(SPEC-TECH-001 5.5)" | D-0031 B4 | `tests/test_bwr_toy_data_copies.py:20` |
-| Test names and docstrings say "B0" | F-0362 item b (D-0032) | e.g. `toybwr/tests/test_step_baseline_metadata.py:108`, `:114`; `tests/test_bwr_toy_adapter.py:411`; the glossary defines B0 |
-| Figure 3's line at k = 1.000 looks like a gridline (polish) | F-0362, Beta Tester's note | `docs/bwr-toy/manual/make_figures.py`, `figures/fig-cycle-history.png` |
+| 1. Four test failure messages that name internal check ids | F-0355 (deferred past 2.0.0 by the Team Lead) | `toybwr/tests/test_physics.py:1015`, `:1022`, `:1233`; `toybwr/tests/test_batch_dependence.py:75` (line numbers at `dbafa59`) |
+| 2. The data-copy message ends "(SPEC-TECH-001 5.5)" | D-0031 B4 | `tests/test_bwr_toy_data_copies.py:21` |
+| 3. Test names and docstrings say "B0" | F-0362 item b (D-0032) | e.g. `toybwr/tests/test_step_baseline_metadata.py:108`, `:114`; `tests/test_bwr_toy_adapter.py`; the glossary defines B0 |
+| 4. The presentation shows the old control cells and old numbers | D-0036 (coordinator, Phase D step 3) | `docs/bwr-toy/presentation/` (slides, narration, figures, video).  Its `README.md` carries the note.  Whether to rebuild them is Pete's call, after this pull request |
+
+v1.1's Figure 3 item is dropped: Figure 3 is redrawn with a distinct k = 1.000 line (T-M4.8b-12).
 
 ## 7. Before delivery (T-M7-2)
 
-1. *(Done in v1.1: the D-0033 sweep left only F-0144, F-0146 and F-0355, each ruled.)*
-2. Get the Liaison's confirmation of the customer's M7 sign-off (item 12).
-3. Recheck that the head is still `25ca531`, and that the CPGA refs are still `8f657667…`.
-4. Follow M7 plan v1.4 sections 3 and 4: merge `--no-ff`, trim the record, verify, push `claude/project-thread-grcbyg`, open the PR with base `main`. If the tags cannot be pushed, the release notes' version table already gives the tag commit by hash.
+1. Close or rule every finding in section 4, item 1, at the RM sweep (T-M5b-7).
+2. Check the docs commit against section 3.2, and that it changes only `docs/` and `README.md` (the validity rule after T2).  Rerun the suite and both lock readers on that head.
+3. Record QA's docs and programmer's-manual verdicts, the Beta Tester's walk and the CALC-004 v4 checks-alone row.
+4. Get the Liaison's confirmation of Pete's M7 sign-off (item 12), and of the corrected CPGA notice (T-M4.12b-13).
+5. Recheck that the tag `2.0.0` is still on `dbafa59` and that the CPGA refs are still `8f657667…`.
+6. Follow M7 plan v1.4 sections 3 and 4: merge `--no-ff`, trim the record, verify, push `claude/project-thread-grcbyg`, open the PR with base `main`.  The merge message lists the internal tags `1.0.0`, `2.0.0-dev.1`, `2.0.0-dev.2` and `2.0.0`.  If the tags cannot be pushed, the release notes' version table gives the tag commit by hash.
 
-## 8. Gates (v1.1)
+## 8. Gates
 
-- **M4→M5 gate (T-M4.9-10):** held by the Team Lead in D-0033.
-- **M5→M6 gate (T-M5-7):** held under D-0033. Its condition is that the F-0326 sweep returns with only the customer-owned F-0144 and the deferred F-0146 left. The sweep returned those two plus F-0355, which is deferred by the Team Lead's ruling and confirmed by its finder; I have reported this to the Team Lead in F-0326. D-0033 says the gate need not go back to the Team Lead before the card to Pete.
-- **M7:** waits on Pete's sign-off (T-M7-1). T-M7-2 runs only after the Liaison records it.
+- **M4→M5 gate:** the Team Lead holds it until the returns of M4.12b, M4.9b, M4.8b and M4.14 (D-0036 notes 4).
+- **M5→M6 gate (T-M5b-7):** after the rework and my sweep.
+- **M7:** waits on Pete's sign-off (T-M7-1b).  T-M7-2 runs only after the Liaison records it.
