@@ -1,0 +1,195 @@
+0. Toy model of every run and pair file: bwr-toy-2.0.0+data.4b40e548443b
+
+(a) CONVERGED EQUILIBRIUM CYCLE OF EACH SEED'S BEST DESIGN (cycle 8)
+GA         seed        F    EFPD    PBPR      SDM   cost  fresh(A/B)  once twice  resid_max  -100f_k  -160f_pbpr  -160f_sdm  +f_eoc  -0.2f_cost
+CPGA          0  798.894   430.4  0.9973 +0.05450   24.0    20 (10/10)    20    20     0.3419   -1.634      -0.000     -0.000   0.694      -0.167
+reference     0  798.835   429.2  0.9886 +0.04841   24.0    20 (10/10)    20    20     0.0269   -1.690      -0.000     -0.000   0.692      -0.167
+CPGA          1  799.683   510.5  0.9997 +0.03680   26.0    22 ( 9/13)    22    16     0.2999   -0.960      -0.000     -0.000   0.823      -0.181
+reference     1  799.175   454.8  0.9876 +0.03048   24.2    20 (11/ 9)    20    20     0.0691   -1.391      -0.000     -0.000   0.733      -0.168
+CPGA          2  799.583   513.7  1.0067 +0.04299   25.3    21 (11/10)    21    18     0.2653   -0.936      -0.134     -0.000   0.828      -0.176
+reference     2  798.944   431.7  0.9894 +0.04505   24.0    20 (10/10)    20    20     0.0392   -1.585      -0.000     -0.000   0.696      -0.167
+CPGA          3  798.445   525.0  1.0691 +0.03807   26.2    22 (10/12)    22    16     0.1741   -0.838      -1.382     -0.000   0.847      -0.182
+reference     3  799.444   501.6  1.0081 +0.03711   28.4    24 (10/14)    18    18     0.1089   -1.006      -0.162     -0.000   0.809      -0.197
+CPGA          4  798.924   524.7  1.0453 +0.03585   25.5    21 (12/ 9)    21    18     0.1522   -0.840      -0.905     -0.000   0.846      -0.177
+reference     4  799.453   518.0  1.0097 +0.03245   26.6    22 (12/10)    19    19     0.0144   -0.878      -0.320     -0.000   0.835      -0.185
+CPGA       mean  799.106   500.8  1.0236 +0.04164   25.4  21.2
+reference  mean  799.170   467.0  0.9967 +0.03870   25.4  21.2
+
+Last-cycle loading maps (quarter core, row 0 on the symmetry plane at top, column 0 on the left; f/o/t = fresh/once/twice; fresh shows design A/B, burned shows BOC exposure GWd/t)
+
+seed 0:  CPGA                                                       reference GA
+          o20.7  f   B  t33.3  f   B  o23.0  f   A  o21.4  f   A  t41.6    o22.3  f   B  o24.4  f   B  o18.3  t33.7  o16.6  t42.3  t32.3 
+          f   B  o23.6  f   B  o21.8  o15.5  o24.0  o17.5  o15.8  t36.6    f   B  o24.1  f   A  o26.4  f   B  f   A  o14.2  t30.6  t33.3 
+          o25.8  f   B  o23.4  f   A  t37.1  f   A  o14.2  t41.5    .      o25.4  f   A  o21.6  f   B  t39.5  f   B  t36.1  t41.7    .   
+          f   B  o23.8  f   B  o20.1  t38.6  o15.0  t41.6  t28.2    .      f   B  o 9.8  f   B  o17.7  f   A  f   A  o21.6  t39.7    .   
+          o14.3  f   A  o21.9  t43.1  o25.6  f   B  t45.5    .      .      o19.7  o25.7  t40.1  o23.0  o22.7  t44.3  t43.4    .      .   
+          t36.1  f   A  t46.3  f   B  f   A  o23.6  t34.4    .      .      o18.2  o24.8  t38.8  o21.5  o22.5  f   A  t38.7    .      .   
+          f   A  f   A  o21.6  f   B  t41.0  t29.0    .      .      .      f   B  f   A  f   A  f   A  t47.8  t37.2    .      .      .   
+          t37.3  f   A  t39.6  t39.7    .      .      .      .      .      f   B  f   A  t36.5  t36.6    .      .      .      .      .   
+          t31.3  t39.7    .      .      .      .      .      .      .      t45.5  t43.5    .      .      .      .      .      .      .   
+
+seed 1:  CPGA                                                       reference GA
+          t40.5  f   B  o20.3  f   A  o19.3  f   A  t33.7  f   A  t40.9    o26.0  f   B  o14.9  f   A  t37.3  t42.6  f   A  f   B  t41.2 
+          f   B  o22.1  f   B  o18.0  o19.7  o22.8  f   B  o23.2  t38.0    f   B  o21.0  f   B  o17.1  o22.6  f   A  o14.9  f   A  t29.5 
+          o23.0  f   B  o23.6  f   B  o14.7  f   B  f   A  t27.0    .      o25.3  f   A  o20.4  f   A  o26.6  t41.2  o19.6  t43.8    .   
+          f   B  o20.3  f   B  o17.8  f   B  f   B  o21.8  t40.0    .      f   B  o20.5  f   B  o23.5  t33.8  f   B  o23.3  t33.0    .   
+          o22.4  f   A  o22.9  f   A  o23.3  f   A  t34.5    .      .      o24.0  t45.4  f   B  o16.4  t39.5  t43.0  t35.8    .      .   
+          f   B  f   B  t30.2  o21.9  o21.1  o14.3  t39.1    .      .      o20.8  t40.6  o25.2  o24.7  o17.6  o13.5  t44.0    .      .   
+          t36.6  f   A  o21.7  o17.7  t38.0  t37.6    .      .      .      f   A  f   A  f   A  f   B  t44.4  t32.4    .      .      .   
+          f   A  o18.5  t38.2  t36.1    .      .      .      .      .      f   A  f   A  t33.3  t42.8    .      .      .      .      .   
+          t36.3  t39.2    .      .      .      .      .      .      .      t22.2  t37.9    .      .      .      .      .      .      .   
+
+seed 2:  CPGA                                                       reference GA
+          t40.2  f   B  t35.8  f   B  o24.7  f   A  o23.7  f   A  t42.5    o23.4  f   B  o22.8  f   B  o25.4  t39.1  f   A  f   A  t41.3 
+          f   B  o17.4  f   B  o18.2  t38.9  o21.8  o25.3  f   B  t36.4    f   B  o21.9  f   A  o16.3  o22.8  f   B  o14.6  f   A  t33.7 
+          o19.6  f   B  o20.8  f   A  o23.3  f   A  o20.6  t42.3    .      o23.1  f   B  o11.9  f   B  t37.1  o22.9  t27.8  t42.4    .   
+          f   A  f   A  f   B  o23.1  f   A  t38.8  o23.1  t38.1    .      f   A  o19.3  f   B  o20.0  o25.6  t36.8  f   B  t45.0    .   
+          o21.0  o21.2  o12.7  f   B  o14.1  f   A  t35.4    .      .      o25.7  t40.9  t40.1  f   B  t36.1  f   A  t45.1    .      .   
+          o17.1  o20.6  f   B  f   A  f   B  o18.0  t31.8    .      .      t35.2  f   A  o16.7  o22.6  o13.2  o20.5  t43.8    .      .   
+          f   A  o22.2  t40.0  t39.7  t36.4  t42.6    .      .      .      f   A  f   B  f   A  o21.2  t32.7  t37.8    .      .      .   
+          f   A  o17.9  t34.1  t35.3    .      .      .      .      .      o18.7  f   A  t39.3  t31.0    .      .      .      .      .   
+          t40.2  t30.2    .      .      .      .      .      .      .      t33.4  t39.3    .      .      .      .      .      .      .   
+
+seed 3:  CPGA                                                       reference GA
+          t37.4  f   B  o18.4  f   A  o14.6  f   B  t35.5  f   A  t36.1    o23.1  f   B  o23.4  f   B  t33.3  f   A  o21.9  o14.3  t37.3 
+          f   A  t30.1  f   A  o22.6  f   A  o21.6  f   B  o14.7  t38.6    f   B  o23.4  f   B  o21.8  f   A  t36.6  f   A  f   B  t37.8 
+          o22.1  f   B  o18.6  f   B  o19.6  o18.4  o22.0  t35.3    .      o22.8  f   A  o19.7  f   B  t36.1  f   A  f   A  t38.4    .   
+          f   A  o20.4  f   B  t36.5  f   A  o13.8  f   A  t32.5    .      f   B  o16.3  f   B  o22.8  o12.7  f   A  f   A  t39.5    .   
+          o23.9  f   B  o24.9  f   B  o22.7  o22.3  t43.9    .      .      f   B  o19.4  o20.5  t40.4  t35.4  f   B  t31.4    .      .   
+          o20.1  o22.1  f   B  f   B  o15.8  o21.7  t37.7    .      .      t40.3  f   B  f   A  o21.0  f   B  f   B  t37.0    .      .   
+          o17.5  f   A  f   B  f   B  t31.9  t43.6    .      .      .      o20.5  o16.2  o23.2  f   B  t27.9  t42.3    .      .      .   
+          f   A  o21.7  t33.2  t41.7    .      .      .      .      .      f   A  o19.5  t39.2  t43.4    .      .      .      .      .   
+          t38.0  t38.3    .      .      .      .      .      .      .      t30.5  t42.5    .      .      .      .      .      .      .   
+
+seed 4:  CPGA                                                       reference GA
+          o18.5  f   B  o22.5  f   A  o23.5  f   A  o21.0  f   A  t37.9    o23.3  f   B  o23.2  f   B  f   B  o18.8  f   A  f   A  t39.0 
+          f   B  o18.2  f   B  o14.0  f   B  o20.5  f   A  o24.1  t33.8    f   B  o24.9  f   A  o21.8  t34.1  f   A  t38.6  f   A  t36.0 
+          o22.4  f   B  o20.3  f   A  o17.4  f   B  t30.1  t44.5    .      o23.5  f   B  o17.3  f   A  t36.4  t41.7  f   A  t36.4    .   
+          f   B  o24.7  f   B  o14.2  t39.2  o24.4  f   A  t40.0    .      f   B  o17.3  f   B  o12.6  o16.7  f   A  f   B  t38.1    .   
+          o12.2  f   B  o20.9  o22.0  t38.3  f   A  t36.7    .      .      f   B  t37.7  t33.7  f   B  o14.9  o20.1  t34.3    .      .   
+          t37.7  t37.8  o15.2  t34.0  o15.8  f   A  t35.2    .      .      o24.3  t38.9  f   A  o21.7  o20.7  o16.2  t30.4    .      .   
+          f   A  f   A  o19.5  f   A  t35.3  t35.4    .      .      .      o15.5  f   A  f   A  o22.4  t38.7  t43.3    .      .      .   
+          f   A  o19.7  t40.2  t37.8    .      .      .      .      .      o19.4  f   A  t30.1  t38.1    .      .      .      .      .   
+          t34.2  t32.2    .      .      .      .      .      .      .      t43.3  t28.9    .      .      .      .      .      .      .   
+
+(b) BEST AND MEAN FITNESS AGAINST GENERATION (average over the 5 seeds; per-seed values in fitness_vs_generation.csv)
+gen   CPGA best  CPGA mean  CPGA evals   ref best   ref mean  ref evals
+  0    797.588    787.213          75    796.802    783.204         75
+  5    798.733    785.218         372    797.595    784.958        379
+ 10    798.883    783.839         657    798.449    784.781        688
+ 15    798.883    785.426         954    798.647    785.591        990
+ 20    799.014    786.138        1245    798.823    785.144       1293
+ 25    799.014    785.465        1532    798.854    785.951       1598
+ 30    799.014    786.298        1827    798.894    787.248       1907
+ 35    799.015    786.350        2116    798.958    787.920       2211
+ 40    799.015    786.703        2403    799.061    787.256       2508
+ 45    799.015    787.196        2698    799.061    786.312       2809
+ 50    799.015    788.049        2992    799.061    787.369       3116
+ 55    799.015    787.340        3270    799.061    786.803       3412
+ 60    799.093    787.395        3548    799.061    788.489       3717
+ 65    799.093    787.637        3837    799.121    789.009       4012
+ 70    799.106    787.848        4120    799.159    789.389       4317
+ 75    799.106    787.841        4401    799.170    789.731       4613
+
+S5. LOCALITY: parent-child pairs (crossed and/or mutated children; elite and pure copies left out). dist = locations whose equilibrium contents differ from the nearer parent; |dF| to that parent.
+
+CPGA: pairs by generation block (all seeds)
+  gens     kind        n   dist=0  median dist  mean dist  median|dF|  mean|dF|  frac|dF|<0.1  Spearman(dist,|dF|)
+   1-15  mut only     195     0.76          0.0       1.99      0.0000     0.789          0.78                0.989
+   1-15  crossed     4518     0.04         30.0      27.52      3.8060     6.468          0.07                0.319
+  16-30  mut only     225     0.59          0.0       3.64      0.0000     1.388          0.65                0.971
+  16-30  crossed     4524     0.05         26.0      23.99      3.5489     6.095          0.08                0.398
+  31-45  mut only     186     0.66          0.0       2.95      0.0000     1.504          0.71                0.975
+  31-45  crossed     4496     0.04         26.0      24.29      3.4030     5.889          0.07                0.340
+  46-60  mut only     249     0.64          0.0       2.69      0.0000     0.728          0.68                0.970
+  46-60  crossed     4398     0.05         26.0      23.56      3.4183     5.500          0.07                0.366
+  61-75  mut only     228     0.71          0.0       2.25      0.0000     1.166          0.76                0.986
+  61-75  crossed     4444     0.05         25.0      23.16      3.0977     5.129          0.08                0.395
+CPGA: |dF| by phenotype distance (all generations, crossed or mutated, dist > 0)
+  dist       n   median|dF|  mean|dF|  frac|dF|<0.1  frac|dF|<1
+   1- 2    398       0.0788     0.316          0.58        0.94
+   3- 5    526       0.5367     1.742          0.19        0.65
+   6-10   1121       1.5839     3.092          0.06        0.38
+  11-20   3944       2.7939     4.864          0.02        0.22
+  21-60  15758       4.4388     6.838          0.01        0.13
+  generations 46-75, dist 1-5: n 394, frac |dF| < 0.1 = 0.35
+
+reference: pairs by generation block (all seeds)
+  gens     kind        n   dist=0  median dist  mean dist  median|dF|  mean|dF|  frac|dF|<0.1  Spearman(dist,|dF|)
+   1-15  mut only     247     0.16          5.0      10.05      0.9154     2.452          0.24                0.620
+   1-15  crossed     4410     0.06         18.0      18.71      2.2382     4.005          0.09                0.401
+  16-30  mut only     215     0.22          4.0       8.89      0.7026     2.123          0.28                0.668
+  16-30  crossed     4442     0.09         14.0      16.46      2.0538     3.852          0.12                0.495
+  31-45  mut only     230     0.17          7.0      11.22      0.9129     2.119          0.23                0.636
+  31-45  crossed     4410     0.12          9.0      13.31      1.6824     3.214          0.15                0.520
+  46-60  mut only     224     0.21          8.0      10.88      1.2390     3.441          0.25                0.688
+  46-60  crossed     4440     0.12          9.0      13.08      1.7344     3.367          0.15                0.529
+  61-75  mut only     233     0.14          4.0      10.13      0.8695     2.921          0.21                0.602
+  61-75  crossed     4436     0.14          9.0      12.45      1.4554     3.259          0.18                0.555
+reference: |dF| by phenotype distance (all generations, crossed or mutated, dist > 0)
+  dist       n   median|dF|  mean|dF|  frac|dF|<0.1  frac|dF|<1
+   1- 2   2412       0.9455     1.593          0.10        0.51
+   3- 5   2702       1.5172     2.455          0.05        0.36
+   6-10   3472       1.9588     3.166          0.04        0.30
+  11-20   4705       2.3423     3.845          0.03        0.26
+  21-60   7395       3.2531     5.651          0.02        0.18
+  generations 46-75, dist 1-5: n 2379, frac |dF| < 0.1 = 0.07
+
+S6. D_MAX FREEZE DATA
+Frozen D_max sweep, seed 0 (75 x 75): best design's fresh count, F, EFPD
+  D_max 0.5: fresh  22  F  799.590  EFPD  517.3  poor-match discharges  9
+  D_max   1: fresh  21  F  799.036  EFPD  507.7  poor-match discharges  5
+  D_max   2: fresh  20  F  798.894  EFPD  430.4  poor-match discharges  0
+  D_max   3: fresh  20  F  799.004  EFPD  434.1  poor-match discharges  0
+  D_max   4: fresh  21  F  799.401  EFPD  479.7  poor-match discharges  4
+Best design's fresh count by generation, D_max = 2 (every 5th generation; the reference GA's best designs have 20-21)
+  seed 0: 21 20 20 20 20 20 20 20 20 20 20 20 20 20 20 20   final 20
+  seed 1: 21 22 22 22 22 22 22 22 22 22 22 22 22 22 22 22   final 22
+  seed 2: 21 22 21 21 21 21 21 21 21 21 21 21 21 21 21 21   final 21
+  seed 3: 21 22 22 22 22 22 22 22 22 22 22 22 22 22 22 22   final 22
+  seed 4: 20 20 20 20 20 20 20 20 20 20 20 20 20 20 21 21   final 21
+  population mean fresh count, generation 0 / 75: 21.0 / 20.2, 21.1 / 20.6, 21.0 / 20.4, 21.3 / 20.4, 21.0 / 20.1
+
+UNFROZEN D_MAX ARM (D_max evolves in [0.5, 4] pitches; seeds 0-4, 75 x 75; separate from the frozen runs)
+seed   unfrozen: F       EFPD  PBPR    cost fresh(A/B) D_max | frozen D_max=2: F   EFPD fresh | reference: F   EFPD fresh
+   0          799.153     452.8 0.9877  24.2   20 (11/ 9)  2.86 |          798.894  430.4    20 |      798.835  429.2    20
+   1          799.171     503.8 1.0244  25.3   21 (11/10)  1.59 |          799.683  510.5    22 |      799.175  454.8    20
+   2          798.830     513.5 1.0395  25.8   22 ( 8/14)  1.71 |          799.583  513.7    21 |      798.944  431.7    20
+   3          798.918     437.0 1.0003  24.2   20 (11/ 9)  1.70 |          798.445  525.0    22 |      799.444  501.6    24
+   4          799.770     519.8 0.9995  25.3   21 (11/10)  1.85 |          798.924  524.7    21 |      799.453  518.0    22
+  unfrozen F           mean   799.168  min   798.830  max   799.770
+  unfrozen EFPD        mean   485.381  min   437.020  max   519.815
+  unfrozen fresh       mean    20.800  min    20.000  max    22.000
+  unfrozen final D_max mean     1.940  min     1.590  max     2.858
+  F unfrozen - frozen by seed: +0.259, -0.512, -0.753, +0.473, +0.847
+Best genome's D_max by generation, unfrozen arm (every 5th generation, pitches; last value = generation 75)
+  seed 0: 0.74 3.40 3.40 3.40 3.40 3.40 3.40 3.40 3.40 3.40 2.90 2.90 2.90 2.86 2.86 2.86   final 2.86   (population mean g0/g75: 2.02/2.79)
+  seed 1: 1.51 1.51 1.51 1.51 1.59 1.59 1.59 1.59 1.59 1.59 1.59 1.59 1.59 1.59 1.59 1.59   final 1.59   (population mean g0/g75: 2.15/1.83)
+  seed 2: 0.96 0.96 0.96 0.96 0.96 1.65 1.65 1.65 1.65 1.71 1.71 1.71 1.71 1.71 1.71 1.71   final 1.71   (population mean g0/g75: 2.24/1.70)
+  seed 3: 0.96 0.96 0.96 0.96 0.96 0.96 1.74 1.74 1.74 1.74 1.74 1.74 1.74 1.70 1.70 1.70   final 1.70   (population mean g0/g75: 2.17/1.70)
+  seed 4: 0.55 2.07 1.79 1.78 1.78 1.78 1.80 1.80 1.80 1.80 1.85 1.85 1.85 1.85 1.85 1.85   final 1.85   (population mean g0/g75: 2.10/1.95)
+Best design's fresh count by generation, unfrozen arm (every 5th generation)
+  seed 0: 21 20 20 20 20 20 20 20 20 20 20 20 20 20 20 20   final 20
+  seed 1: 21 21 21 21 21 21 21 21 21 21 21 21 21 21 21 21   final 21
+  seed 2: 20 20 20 20 20 20 20 20 20 22 22 22 22 22 22 22   final 22
+  seed 3: 20 20 20 20 20 20 21 21 21 21 21 21 21 20 20 20   final 20
+  seed 4: 21 20 21 21 21 21 21 21 21 21 21 21 21 21 21 21   final 21
+Run time (s) / distinct evaluations: 105 / 4537, 90 / 4398, 89 / 4238, 93 / 4301, 91 / 4345
+
+S7. EVALUATIONS TO REACH A TARGET FITNESS (distinct genomes for the reference GA, distinct phenotypes for the CPGA; generation in brackets; '-' = not reached)
+seed  CPGA F>=799      ref F>=799       CPGA F>=799.27   ref F>=799.27    CPGA F>=800      ref F>=800     
+   0                  -                  -                  -                  -                  -                  -
+   1            361 (5)          2292 (37)            361 (5)                  -                  -                  -
+   2            556 (8)                  -            556 (8)                  -                  -                  -
+   3                  -          2081 (33)                  -          3916 (64)                  -                  -
+   4                  -          1232 (19)                  -          2388 (38)                  -                  -
+Run time per run (s) and distinct evaluations: CPGA 93 / 4482, 92 / 4403, 88 / 4350, 87 / 4371, 91 / 4400;  reference GA 74 / 4635, 73 / 4568, 78 / 4660, 72 / 4560, 73 / 4643
+
+CPGA diagnostics (spec Section 6 item 5)
+seed  mean snap (best)  forced  off-core  poor  repairs chain/loop  adjacency fallbacks  adjacent once pairs  pop mean snap g0/g75  children with an unexpressed design expressed
+   0             0.000      12         0     0         11/0                           3                    7       0.001/0.003              75.1% (mean 2.52 locations)
+   1             0.000      12         1     7          3/0                           1                    9       0.000/0.000              72.6% (mean 2.32 locations)
+   2             0.000      12         2     3          3/0                           0                   11       0.001/0.000              70.7% (mean 2.25 locations)
+   3             0.000      12         1     9          0/0                           0                   12       0.004/0.000              72.6% (mean 2.32 locations)
+   4             0.000      12         1     3          6/1                           4                    4       0.000/0.000              74.7% (mean 2.48 locations)
+Reference GA best designs: adjacent once pairs are not counted by the reference decoder; see maps above.

@@ -1,6 +1,6 @@
 # Specification: The Correlated Phenotype Genetic Algorithm (CPGA) on the Toy BWR Model
 
-Status: approved by Pete (2026-11-30); revision 2 approved by Pete (2026-12-08) adds the twice-burned periphery (Region 2) to the CPGA decoder and moves both GAs to toy model 2.0.0.
+Status: approved by Pete (2026-11-30); revision 2 approved by Pete (2026-12-08) adds the twice-burned periphery (Region 2) to the CPGA decoder and moves both GAs to toy model 2.0.0; revision 3 approved by Pete (2026-12-08) makes every mutation change the loading (Section 5.2).
 
 ## 1. Summary
 
@@ -131,6 +131,15 @@ Mutation perturbs one randomly chosen expressed part of one gene of the decoded 
 Because D_max is global, a small change can move several marginal bundles from kept to discharged at once, so its effect on fitness is expected to be steppier than that of a single move, although it remains monotone.
 
 Values are clipped to their bounds.  Unexpressed parts (the fresh design at a location that holds burned fuel, and the move of a force-discharged bundle) are never mutated.  These standard deviations are starting values; small perturbations keep the correlation between gene change and phenotype change, which is the point of the CPGA.
+
+Revision 3 (approved by Pete, 2026-12-08) makes every mutation meaningful.  In the revision 2 runs, 59% to 76% of the mutation-only children were identical to their parent, because the written-back genes sit exactly on a core location or a fresh design, and a small step usually snaps back to the same loading.  A fresh-design mutation was silent in every trial: designs A and B sit at opposite corners of the (u, d) box, so a step of 0.25 of the range almost never crosses the midpoint, and a step outward is clipped.  Raising the steps did not help much (a move was still silent in 41% of trials with a step of 3 pitches and 45°).  Therefore, the CPGA now uses a never-silent mutation:
+
+* a move keeps the Gaussian step above, but the step is redrawn until the decoded loading differs from the parent's, up to 20 draws;
+* a fresh design switches to the nearest other design (with designs A and B, the other one);
+* D_max (when unfrozen) keeps its Gaussian step, redrawn in the same way;
+* if a part cannot change the loading in 20 draws, another expressed part is chosen at random, up to 10 parts.
+
+The step stays small, so a move still sends the bundle to a nearby location, but every mutation now changes the core.  The original single-step mutation is kept as an option (`--mutation gaussian`) for comparison.
 
 ### 5.3 Initial Population
 
