@@ -1,0 +1,44 @@
+gatool comparison, seeds [0, 1, 2, 3, 4, 5, 6, 7, 8, 9]; model bwr-toy-2.0.0+data.4b40e548443b
+Reported design: best of the hall of fame; with SS the most appealing of the top_k_final fittest of the final generation.  F_ref = reference GA fitness (default table, per-core normalizations).
+Configurations: cp+ss+spe = cp+ss+spe (10 seeds); Reference GA = stored (10 seeds); CPGA = stored (10 seeds); SSGA = stored (10 seeds); SPECPGA = stored (10 seeds)
+
+GA                           F_ref            L_efpd              cost              pbpr               sdm           n_fresh               n_A               n_B    M$/100 EFPD
+cp+ss+spe          799.884+- 2.412   830.427+-51.825    28.340+- 0.548     1.052+- 0.112     0.011+- 0.002    21.800+- 0.422    21.800+- 0.422     0.000+- 0.000    3.422+-0.165
+Reference GA       799.236+- 0.277   470.523+-35.126    25.030+- 1.447     0.998+- 0.010     0.039+- 0.007    20.700+- 1.337    11.300+- 1.418     9.400+- 2.119    5.331+-0.261
+CPGA               799.234+- 0.310   486.448+-33.305    24.940+- 0.677     1.005+- 0.018     0.045+- 0.006    20.800+- 0.789    10.300+- 2.312    10.500+- 2.877    5.143+-0.271
+SSGA               799.651+- 0.267   521.661+- 4.805    25.790+- 1.241     1.007+- 0.013     0.034+- 0.003    21.100+- 1.287    12.900+- 1.729     8.200+- 2.700    4.944+-0.231
+SPECPGA            800.053+- 0.587   765.790+-90.232    28.020+- 1.121     1.041+- 0.043     0.014+- 0.007    21.600+- 0.843    21.300+- 1.059     0.300+- 0.483    3.694+-0.335
+
+Thermal limit and criticality of the reported designs (over the limit = PBPR above 1.0 in some state up to the target):
+  cp+ss+spe        designs over the limit 5 of 10; max PBPR 1.265; mean f_k 0.0001 (F penalty 0.01); mean 160 f_pbpr 1.24; mean F_ref of designs within the limit 801.167
+  Reference GA     designs over the limit 4 of 10; max PBPR 1.010; mean f_k 0.0126 (F penalty 1.26); mean 160 f_pbpr 0.09; mean F_ref of designs within the limit 799.159
+  CPGA             designs over the limit 6 of 10; max PBPR 1.027; mean f_k 0.0116 (F penalty 1.16); mean 160 f_pbpr 0.22; mean F_ref of designs within the limit 799.377
+  SSGA             designs over the limit 5 of 10; max PBPR 1.029; mean f_k 0.0085 (F penalty 0.85); mean 160 f_pbpr 0.16; mean F_ref of designs within the limit 799.841
+  SPECPGA          designs over the limit 7 of 10; max PBPR 1.103; mean f_k 0.0007 (F penalty 0.07); mean 160 f_pbpr 0.92; mean F_ref of designs within the limit 800.685
+
+Welch t of each configuration against cp+ss+spe (|t| > 2.1 is roughly significant at 5% for 10 vs 10 seeds):
+  Reference GA    F_ref -0.84   L_efpd -18.18   cost -6.77   pbpr -1.52   sdm +11.84   M$/100 EFPD +19.53
+  CPGA            F_ref -0.84   L_efpd -17.66   cost -12.34   pbpr -1.30   sdm +17.98   M$/100 EFPD +17.15
+  SSGA            F_ref -0.30   L_efpd -18.76   cost -5.94   pbpr -1.25   sdm +18.99   M$/100 EFPD +16.92
+  SPECPGA         F_ref +0.22   L_efpd -1.96   cost -0.81   pbpr -0.29   sdm +1.46   M$/100 EFPD +2.31
+
+Mean best F_ref by generation        0       10       20       24       25       26       30       40       50       60       75
+  cp+ss+spe         797.057  798.869  799.268  799.368  799.645  799.664  799.750  800.009  800.263  800.303  800.330
+  Reference GA      796.965  798.403  798.774  798.794  798.794  798.802  798.828  798.944  798.970  799.134  799.236
+  CPGA              797.940  798.769  798.889  798.916  798.946  798.947  798.954  799.124  799.137  799.152  799.234
+  SSGA              796.965  798.883  799.205  799.262  799.305  799.305  799.352  799.579  799.690  799.782  799.796
+  SPECPGA           797.057  798.501  798.824  798.966  799.054  799.330  799.498  799.688  799.702  799.886  800.053
+
+Per seed (F_ref, EFPD, cost):
+  seed 0: cp+ss+sp 801.028 865.4 28.6 | Referenc 798.835 429.2 24.0 | CPGA     799.164 511.4 25.3 | SSGA     799.801 520.8 24.8 | SPECPGA  800.108 824.7 28.6
+  seed 1: cp+ss+sp 800.406 796.0 28.6 | Referenc 799.175 454.8 24.2 | CPGA     799.751 517.1 26.2 | SSGA     799.845 526.1 24.8 | SPECPGA  799.947 787.0 28.6
+  seed 2: cp+ss+sp 801.127 870.7 28.6 | Referenc 798.944 431.7 24.0 | CPGA     799.361 498.9 25.6 | SSGA     799.213 518.7 25.7 | SPECPGA  800.441 595.3 25.8
+  seed 3: cp+ss+sp 801.210 880.4 28.6 | Referenc 799.444 501.6 28.4 | CPGA     798.976 443.5 24.2 | SSGA     799.865 527.7 28.1 | SPECPGA  799.054 824.1 28.6
+  seed 4: cp+ss+sp 795.677 738.4 27.3 | Referenc 799.453 518.0 26.6 | CPGA     799.083 465.7 24.2 | SSGA     799.382 519.1 26.6 | SPECPGA  800.536 613.5 26.0
+  seed 5: cp+ss+sp 795.002 752.2 27.3 | Referenc 798.975 433.3 24.0 | CPGA     798.936 517.5 24.8 | SSGA     799.722 511.8 26.0 | SPECPGA  799.270 787.3 28.4
+  seed 6: cp+ss+sp 801.131 829.3 28.6 | Referenc 799.079 460.0 24.2 | CPGA     799.402 469.3 24.4 | SSGA     799.759 520.5 24.8 | SPECPGA  800.042 875.9 28.6
+  seed 7: cp+ss+sp 801.151 839.7 28.6 | Referenc 799.431 506.8 24.8 | CPGA     798.754 426.0 24.3 | SSGA     799.815 520.2 24.8 | SPECPGA  799.885 776.8 28.6
+  seed 8: cp+ss+sp 800.889 851.7 28.6 | Referenc 799.698 509.4 25.5 | CPGA     799.603 497.9 25.1 | SSGA     799.231 525.5 27.5 | SPECPGA  801.079 794.9 28.6
+  seed 9: cp+ss+sp 801.217 880.4 28.6 | Referenc 799.327 460.4 24.6 | CPGA     799.313 517.1 25.3 | SSGA     799.877 526.1 24.8 | SPECPGA  800.171 778.3 28.4
+
+model: bwr-toy-2.0.0+data.4b40e548443b

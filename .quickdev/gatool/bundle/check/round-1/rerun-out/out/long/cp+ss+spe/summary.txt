@@ -1,0 +1,21 @@
+gatool summary: variant cp+ss+spe, core 240, seeds [0, 1, 2, 3, 4, 5, 6, 7, 8, 9], model bwr-toy-2.0.0+data.4b40e548443b, config hash 3ea2947ceb44bc5a, wall time 386.9 s
+seed    F_ref        F    PBPR      SDM    EFPD   cost  fresh by type   valid  time_s
+   0  801.028  801.226  1.0077 +0.01007   865.4  28.60  {'A': 22, 'B': 0}  True   119.6
+   1  800.406  800.605  1.0332 +0.01039   796.0  28.60  {'A': 22, 'B': 0}  True   128.3
+   2  801.127  801.326  0.9864 +0.01000   870.7  28.60  {'A': 22, 'B': 0}  True   118.0
+   3  801.210  801.409  0.9982 +0.01138   880.4  28.60  {'A': 22, 'B': 0}  True   123.5
+   4  795.677  795.866  1.2654 +0.01028   738.4  27.30  {'A': 21, 'B': 0}  True   133.9
+   5  795.002  795.192  1.2565 +0.01609   752.2  27.30  {'A': 21, 'B': 0}  True   129.3
+   6  801.131  801.329  0.9701 +0.01093   829.3  28.60  {'A': 22, 'B': 0}  True   116.7
+   7  801.151  801.350  0.9915 +0.01247   839.7  28.60  {'A': 22, 'B': 0}  True   116.8
+   8  800.889  801.088  1.0132 +0.01096   851.7  28.60  {'A': 22, 'B': 0}  True   145.3
+   9  801.217  801.416  0.9933 +0.01110   880.4  28.60  {'A': 22, 'B': 0}  True   108.3
+F_ref   mean  799.8838  std   2.4122  min  795.0021  max  801.2170
+F       mean  800.0806  std   2.4159  min  795.1917  max  801.4156
+pbpr    mean    1.0516  std   0.1116  min    0.9701  max    1.2654
+sdm     mean    0.0114  std   0.0018  min    0.0100  max    0.0161
+L_efpd  mean  830.4267  std  51.8247  min  738.3520  max  880.4348
+cost    mean   28.3400  std   0.5481  min   27.3000  max   28.6000
+n_fresh mean   21.8000  std   0.4216  min   21.0000  max   22.0000
+designs over the PBPR limit 5 of 10; max PBPR 1.2654; mean F_ref within the limit 801.1672
+warning W1: cp+ss+spe has no stored results on this core (bwr-toy-2.0.0+data.4b40e548443b)

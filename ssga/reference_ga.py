@@ -73,8 +73,12 @@ class Layout:
     supplies (dicts of type, E, id arrays ordered by candidate number); cells (n_pos,) control cell.
     """
 
-    def __init__(self, m):
-        """Build the layout for ToyBWR ``m`` from its reference pattern and node grid."""
+    def __init__(self, m, checkerboard=True, twice_burned_periphery=True):
+        """Build the layout for ToyBWR ``m`` from its reference pattern and node grid.
+
+        checkerboard / twice_burned_periphery (optional, default True, the module's behaviour): with
+        False, the central 4 x 4 block (Regions 0 and 1) or the twice-burned periphery (Region 2) joins
+        Region 3 (gatool heuristic switches)."""
         self.m = m
         n = m.n_pos
         if m.reference_pattern is None:
@@ -84,14 +88,17 @@ class Layout:
                              f"(0, {m.n_steps * m.dE:.2f}] GWd/t")
         ref_batch = m.cand_batch[m.reference_pattern]
         region = np.full(n, 3)
-        region[ref_batch == "twice"] = 2
+        if twice_burned_periphery:
+            region[ref_batch == "twice"] = 2
         centre = (m.nodes[:, 0] < CENTRE) & (m.nodes[:, 1] < CENTRE)
-        if np.any(centre & (region == 2)):
-            raise ValueError("the central block overlaps the twice-burned periphery")
-        region[centre & (ref_batch == "fresh")] = 0
-        region[centre & (ref_batch == "once")] = 1
-        if (region == 0).sum() + (region == 1).sum() != CENTRE * CENTRE:
-            raise ValueError("the reference pattern's centre block is not a fresh/once checkerboard")
+        if checkerboard:
+            if np.any(centre & (region == 2)):
+                raise ValueError("the central block overlaps the twice-burned periphery")
+            region[centre & (ref_batch == "fresh")] = 0
+            region[centre & (ref_batch == "once")] = 1
+            if (region == 0).sum() + (region == 1).sum() != CENTRE * CENTRE:
+                raise ValueError("the reference pattern's centre block is not a fresh/once checkerboard")
+        self.checkerboard, self.twice_burned_periphery = bool(checkerboard), bool(twice_burned_periphery)
         self.region = region
         self.fixed = np.where(region < 3, region, -1)
         self.r3 = np.flatnonzero(region == 3)
@@ -105,6 +112,7 @@ class Layout:
         self.L1 = max(len(once_ids), n - self.n_r[1])
         self.L2 = max(len(twice_ids), n - self.n_r[0])
         self.L = {0: self.Lf, 1: self.L1, 2: self.L2}
+        self.cap1, self.cap2 = len(once_ids), len(twice_ids)     # cycle-1 supplies (fixed_batch_map rule 3)
         self.cells = m.cell
         self.n_types = len(m.types)
 
@@ -227,11 +235,16 @@ def fixed_batch_map(lay, g):
       1. if n2 > n1: the last Region 3 twice-burned position in scan order becomes once-burned;
          if Region 3 has no twice-burned position, the last Region 3 fresh position becomes
          once-burned instead;
-      2. else if n1 > nf: the last Region 3 once-burned position in scan order becomes fresh.
+      2. else if n1 > nf: the last Region 3 once-burned position in scan order becomes fresh;
+      3. else if n1 or n2 exceeds the cycle-1 supply (lay.cap1, lay.cap2): the last Region 3
+         once-burned position becomes fresh, or the last Region 3 twice-burned one once-burned.
+         Rule 3 never fires with the twice-burned periphery on (the counts above cap n1 and n2 at
+         the supply); it keeps cycle 1 loadable when a gatool heuristic switch removes Region 2.
     Regions 0-2 never change.  Returns (batch map (n_pos,), number of single-position changes).
     """
     b = nominal_batch(lay, g)
     r3 = lay.r3
+    cap1, cap2 = getattr(lay, "cap1", None), getattr(lay, "cap2", None)
     changes = 0
     while True:
         n = np.bincount(b, minlength=3)
@@ -242,6 +255,10 @@ def fixed_batch_map(lay, g):
             b[src[-1]] = 1
         elif n[1] > n[0]:
             b[r3[b[r3] == 1][-1]] = 0
+        elif cap1 is not None and n[1] > cap1:
+            b[r3[b[r3] == 1][-1]] = 0
+        elif cap2 is not None and n[2] > cap2:
+            b[r3[b[r3] == 2][-1]] = 1
         else:
             return b, changes
         changes += 1
@@ -378,6 +395,7 @@ def evaluate_population(lay, genomes, n_cycles=N_CYCLES, keep_loadings=False, re
                  cost=float(r["cost"][i]), n_fresh=int((b == 0).sum()), n_once=int((b == 1).sum()),
                  n_twice=int((b == 2).sum()), n_A=int(((b == 0) & (loads[i]["type"] == 0)).sum()),
                  n_B=int(((b == 0) & (loads[i]["type"] == 1)).sum()),
+                 n_fresh_by_type=np.bincount(loads[i]["type"][b == 0], minlength=lay.n_types).tolist(),
                  n_repair=int(maps[i][1]), relax=bool(relax),
                  resid_max=float(np.abs(boc[i] - boc_prev[i]).max()) if boc_prev is not None else float("nan"),
                  resid_mean=float(np.abs(boc[i] - boc_prev[i]).mean()) if boc_prev is not None else float("nan"),

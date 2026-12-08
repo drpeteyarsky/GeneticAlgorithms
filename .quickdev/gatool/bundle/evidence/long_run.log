@@ -1,0 +1,176 @@
+gatool summary: variant cp+spe, core 240, seeds [0, 1, 2, 3, 4, 5, 6, 7, 8, 9], model bwr-toy-2.0.0+data.4b40e548443b, config hash 13ec000a41571631, wall time 393.3 s
+seed    F_ref        F    PBPR      SDM    EFPD   cost  fresh by type   valid  time_s
+   0  800.108  800.108  1.0507 +0.01092   824.7  28.60  {'A': 22, 'B': 0}  True   130.0
+   1  799.947  799.947  1.0532 +0.01051   787.0  28.60  {'A': 22, 'B': 0}  True   132.9
+   2  800.441  800.441  0.9796 +0.02943   595.3  25.80  {'A': 19, 'B': 1}  True   130.4
+   3  799.054  799.054  1.1029 +0.01210   824.1  28.60  {'A': 22, 'B': 0}  True   129.6
+   4  800.536  800.536  0.9898 +0.02292   613.5  26.00  {'A': 20, 'B': 0}  True   133.0
+   5  799.270  799.270  1.0893 +0.01016   787.3  28.40  {'A': 21, 'B': 1}  True   131.8
+   6  800.042  800.042  1.0577 +0.01061   875.9  28.60  {'A': 22, 'B': 0}  True   125.9
+   7  799.885  799.885  1.0575 +0.01514   776.8  28.60  {'A': 22, 'B': 0}  True   133.8
+   8  801.079  801.079  0.9806 +0.01234   794.9  28.60  {'A': 22, 'B': 0}  True   131.4
+   9  800.171  800.171  1.0441 +0.01075   778.3  28.40  {'A': 21, 'B': 1}  True   130.0
+F_ref   mean  800.0533  std   0.5872  min  799.0541  max  801.0786
+F       mean  800.0533  std   0.5872  min  799.0541  max  801.0786
+pbpr    mean    1.0405  std   0.0435  min    0.9796  max    1.1029
+sdm     mean    0.0145  std   0.0065  min    0.0102  max    0.0294
+L_efpd  mean  765.7899  std  90.2324  min  595.3264  max  875.9374
+cost    mean   28.0200  std   1.1213  min   25.8000  max   28.6000
+n_fresh mean   21.6000  std   0.8433  min   20.0000  max   22.0000
+designs over the PBPR limit 7 of 10; max PBPR 1.1029; mean F_ref within the limit 800.6852
+warning W1: cp+ss+spe has no stored results on this core (bwr-toy-2.0.0+data.4b40e548443b)
+gatool summary: variant cp+ss+spe, core 240, seeds [0, 1, 2, 3, 4, 5, 6, 7, 8, 9], model bwr-toy-2.0.0+data.4b40e548443b, config hash 3ea2947ceb44bc5a, wall time 373.3 s
+seed    F_ref        F    PBPR      SDM    EFPD   cost  fresh by type   valid  time_s
+   0  801.028  801.226  1.0077 +0.01007   865.4  28.60  {'A': 22, 'B': 0}  True   110.3
+   1  800.406  800.605  1.0332 +0.01039   796.0  28.60  {'A': 22, 'B': 0}  True   120.0
+   2  801.127  801.326  0.9864 +0.01000   870.7  28.60  {'A': 22, 'B': 0}  True   107.7
+   3  801.210  801.409  0.9982 +0.01138   880.4  28.60  {'A': 22, 'B': 0}  True   111.7
+   4  795.677  795.866  1.2654 +0.01028   738.4  27.30  {'A': 21, 'B': 0}  True   130.1
+   5  795.002  795.192  1.2565 +0.01609   752.2  27.30  {'A': 21, 'B': 0}  True   124.9
+   6  801.131  801.329  0.9701 +0.01093   829.3  28.60  {'A': 22, 'B': 0}  True   112.7
+   7  801.151  801.350  0.9915 +0.01247   839.7  28.60  {'A': 22, 'B': 0}  True   113.3
+   8  800.889  801.088  1.0132 +0.01096   851.7  28.60  {'A': 22, 'B': 0}  True   147.5
+   9  801.217  801.416  0.9933 +0.01110   880.4  28.60  {'A': 22, 'B': 0}  True   107.4
+F_ref   mean  799.8838  std   2.4122  min  795.0021  max  801.2170
+F       mean  800.0806  std   2.4159  min  795.1917  max  801.4156
+pbpr    mean    1.0516  std   0.1116  min    0.9701  max    1.2654
+sdm     mean    0.0114  std   0.0018  min    0.0100  max    0.0161
+L_efpd  mean  830.4267  std  51.8247  min  738.3520  max  880.4348
+cost    mean   28.3400  std   0.5481  min   27.3000  max   28.6000
+n_fresh mean   21.8000  std   0.4216  min   21.0000  max   22.0000
+designs over the PBPR limit 5 of 10; max PBPR 1.2654; mean F_ref within the limit 801.1672
+warning W1: cp+ss+spe has no stored results on this core (bwr-toy-2.0.0+data.4b40e548443b)
+gatool summary: variant cp, core 240, seeds [0, 1, 2, 3, 4, 5, 6, 7, 8, 9], model bwr-toy-2.0.0+data.4b40e548443b, config hash e0c53818035d9495, wall time 365.0 s
+seed    F_ref        F    PBPR      SDM    EFPD   cost  fresh by type   valid  time_s
+   0  799.164  799.164  1.0271 +0.04114   511.4  25.30  {'A': 11, 'B': 10}  True   126.8
+   1  799.751  799.751  0.9973 +0.04165   517.1  26.20  {'A': 10, 'B': 12}  True   124.2
+   2  799.361  799.361  1.0055 +0.04089   498.9  25.60  {'A': 7, 'B': 15}  True   127.8
+   3  798.976  798.976  1.0031 +0.04642   443.5  24.20  {'A': 11, 'B': 9}  True   126.6
+   4  799.083  799.083  1.0097 +0.05276   465.7  24.20  {'A': 11, 'B': 9}  True   120.5
+   5  798.936  798.936  1.0252 +0.04021   517.5  24.80  {'A': 14, 'B': 6}  True   121.4
+   6  799.402  799.402  0.9674 +0.05299   469.3  24.40  {'A': 12, 'B': 8}  True   119.3
+   7  798.754  798.754  0.9985 +0.05404   426.0  24.30  {'A': 6, 'B': 15}  True   118.4
+   8  799.603  799.603  0.9956 +0.04263   497.9  25.10  {'A': 10, 'B': 11}  True   117.4
+   9  799.313  799.313  1.0224 +0.04118   517.1  25.30  {'A': 11, 'B': 10}  True   117.6
+F_ref   mean  799.2342  std   0.3103  min  798.7542  max  799.7506
+F       mean  799.2342  std   0.3103  min  798.7542  max  799.7506
+pbpr    mean    1.0052  std   0.0177  min    0.9674  max    1.0271
+sdm     mean    0.0454  std   0.0057  min    0.0402  max    0.0540
+L_efpd  mean  486.4485  std  33.3051  min  425.9522  max  517.5369
+cost    mean   24.9400  std   0.6769  min   24.2000  max   26.2000
+n_fresh mean   20.8000  std   0.7888  min   20.0000  max   22.0000
+designs over the PBPR limit 6 of 10; max PBPR 1.0271; mean F_ref within the limit 799.3773
+gatool summary: variant ref, core 240, seeds [0, 1, 2, 3, 4, 5, 6, 7, 8, 9], model bwr-toy-2.0.0+data.4b40e548443b, config hash 5a407d055c5a2f71, wall time 266.6 s
+seed    F_ref        F    PBPR      SDM    EFPD   cost  fresh by type   valid  time_s
+   0  798.835  798.835  0.9886 +0.04841   429.2  24.00  {'A': 10, 'B': 10}  True    88.8
+   1  799.175  799.175  0.9876 +0.03048   454.8  24.20  {'A': 11, 'B': 9}  True    90.5
+   2  798.944  798.944  0.9894 +0.04505   431.7  24.00  {'A': 10, 'B': 10}  True    92.8
+   3  799.444  799.444  1.0081 +0.03711   501.6  28.40  {'A': 10, 'B': 14}  True    86.4
+   4  799.453  799.453  1.0097 +0.03245   518.0  26.60  {'A': 12, 'B': 10}  True    88.4
+   5  798.975  798.975  0.9827 +0.05188   433.3  24.00  {'A': 10, 'B': 10}  True    86.3
+   6  799.079  799.079  1.0083 +0.03849   460.0  24.20  {'A': 11, 'B': 9}  True    85.6
+   7  799.431  799.431  1.0085 +0.03441   506.8  24.80  {'A': 14, 'B': 6}  True    87.1
+   8  799.698  799.698  0.9946 +0.03418   509.4  25.50  {'A': 12, 'B': 9}  True    87.5
+   9  799.327  799.327  0.9990 +0.03704   460.4  24.60  {'A': 13, 'B': 7}  True    90.0
+F_ref   mean  799.2361  std   0.2774  min  798.8355  max  799.6984
+F       mean  799.2361  std   0.2774  min  798.8355  max  799.6984
+pbpr    mean    0.9976  std   0.0104  min    0.9827  max    1.0097
+sdm     mean    0.0390  std   0.0071  min    0.0305  max    0.0519
+L_efpd  mean  470.5227  std  35.1262  min  429.2051  max  517.9682
+cost    mean   25.0300  std   1.4469  min   24.0000  max   28.4000
+n_fresh mean   20.7000  std   1.3375  min   20.0000  max   24.0000
+designs over the PBPR limit 4 of 10; max PBPR 1.0097; mean F_ref within the limit 799.1592
+gatool summary: variant ss, core 240, seeds [0, 1, 2, 3, 4, 5, 6, 7, 8, 9], model bwr-toy-2.0.0+data.4b40e548443b, config hash 0881248c1debaa3c, wall time 217.5 s
+seed    F_ref        F    PBPR      SDM    EFPD   cost  fresh by type   valid  time_s
+   0  799.801  799.973  0.9981 +0.03363   520.8  24.80  {'A': 14, 'B': 6}  True    69.9
+   1  799.845  800.017  0.9988 +0.03493   526.1  24.80  {'A': 14, 'B': 6}  True    71.7
+   2  799.213  799.391  1.0283 +0.04105   518.7  25.70  {'A': 13, 'B': 8}  True    75.9
+   3  799.865  800.061  0.9959 +0.03300   527.7  28.10  {'A': 14, 'B': 9}  True    70.1
+   4  799.382  799.567  1.0196 +0.03477   519.1  26.60  {'A': 12, 'B': 10}  True    77.4
+   5  799.722  799.903  1.0000 +0.03099   511.8  26.00  {'A': 9, 'B': 13}  True    66.6
+   6  799.759  799.931  1.0028 +0.03500   520.5  24.80  {'A': 14, 'B': 6}  True    69.9
+   7  799.815  799.987  0.9999 +0.03647   520.2  24.80  {'A': 14, 'B': 6}  True    70.8
+   8  799.231  799.422  1.0290 +0.03054   525.5  27.50  {'A': 11, 'B': 12}  True    77.6
+   9  799.877  800.049  0.9977 +0.02977   526.1  24.80  {'A': 14, 'B': 6}  True    74.4
+F_ref   mean  799.6510  std   0.2670  min  799.2130  max  799.8772
+F       mean  799.8301  std   0.2636  min  799.3914  max  800.0606
+pbpr    mean    1.0070  std   0.0132  min    0.9959  max    1.0290
+sdm     mean    0.0340  std   0.0033  min    0.0298  max    0.0410
+L_efpd  mean  521.6614  std   4.8048  min  511.8344  max  527.7249
+cost    mean   25.7900  std   1.2414  min   24.8000  max   28.1000
+n_fresh mean   21.1000  std   1.2867  min   20.0000  max   23.0000
+designs over the PBPR limit 5 of 10; max PBPR 1.0290; mean F_ref within the limit 799.8407
+gatool summary: variant af, core 240, seeds [0, 1, 2, 3, 4], model bwr-toy-2.0.0+data.4b40e548443b, config hash 9bf33621c5523ac4, wall time 177.1 s
+seed    F_ref        F    PBPR      SDM    EFPD   cost  fresh by type   valid  time_s
+   0  798.835  799.159  0.9857 +0.04717   431.2  23.80  {'A': 9, 'B': 11}  True    88.7
+   1  799.781  800.008  0.9989 +0.03099   516.2  24.80  {'A': 14, 'B': 6}  True    90.9
+   2  798.855  799.170  0.9875 +0.04526   428.8  24.70  {'A': 8, 'B': 13}  True    90.5
+   3  799.052  799.377  0.9946 +0.04943   442.0  24.00  {'A': 10, 'B': 10}  True    87.0
+   4  798.720  799.049  0.9962 +0.05095   421.0  25.80  {'A': 8, 'B': 14}  True    89.1
+F_ref   mean  799.0485  std   0.4264  min  798.7196  max  799.7807
+F       mean  799.3526  std   0.3851  min  799.0490  max  800.0080
+pbpr    mean    0.9926  std   0.0057  min    0.9857  max    0.9989
+sdm     mean    0.0448  std   0.0080  min    0.0310  max    0.0509
+L_efpd  mean  447.8711  std  38.9465  min  421.0339  max  516.2341
+cost    mean   24.6200  std   0.7887  min   23.8000  max   25.8000
+n_fresh mean   20.6000  std   0.8944  min   20.0000  max   22.0000
+designs over the PBPR limit 0 of 5; max PBPR 0.9989; mean F_ref within the limit 799.0485
+gatool comparison, seeds [0, 1, 2, 3, 4, 5, 6, 7, 8, 9]; model bwr-toy-2.0.0+data.4b40e548443b
+Reported design: best of the hall of fame; with SS the most appealing of the top_k_final fittest of the final generation.  F_ref = reference GA fitness (default table, per-core normalizations).
+Configurations: cp+ss+spe = cp+ss+spe (10 seeds); Reference GA = stored (10 seeds); CPGA = stored (10 seeds); SSGA = stored (10 seeds); SPECPGA = stored (10 seeds)
+
+GA                           F_ref            L_efpd              cost              pbpr               sdm           n_fresh               n_A               n_B    M$/100 EFPD
+cp+ss+spe          799.884+- 2.412   830.427+-51.825    28.340+- 0.548     1.052+- 0.112     0.011+- 0.002    21.800+- 0.422    21.800+- 0.422     0.000+- 0.000    3.422+-0.165
+Reference GA       799.236+- 0.277   470.523+-35.126    25.030+- 1.447     0.998+- 0.010     0.039+- 0.007    20.700+- 1.337    11.300+- 1.418     9.400+- 2.119    5.331+-0.261
+CPGA               799.234+- 0.310   486.448+-33.305    24.940+- 0.677     1.005+- 0.018     0.045+- 0.006    20.800+- 0.789    10.300+- 2.312    10.500+- 2.877    5.143+-0.271
+SSGA               799.651+- 0.267   521.661+- 4.805    25.790+- 1.241     1.007+- 0.013     0.034+- 0.003    21.100+- 1.287    12.900+- 1.729     8.200+- 2.700    4.944+-0.231
+SPECPGA            800.053+- 0.587   765.790+-90.232    28.020+- 1.121     1.041+- 0.043     0.014+- 0.007    21.600+- 0.843    21.300+- 1.059     0.300+- 0.483    3.694+-0.335
+
+Thermal limit and criticality of the reported designs (over the limit = PBPR above 1.0 in some state up to the target):
+  cp+ss+spe        designs over the limit 5 of 10; max PBPR 1.265; mean f_k 0.0001 (F penalty 0.01); mean 160 f_pbpr 1.24; mean F_ref of designs within the limit 801.167
+  Reference GA     designs over the limit 4 of 10; max PBPR 1.010; mean f_k 0.0126 (F penalty 1.26); mean 160 f_pbpr 0.09; mean F_ref of designs within the limit 799.159
+  CPGA             designs over the limit 6 of 10; max PBPR 1.027; mean f_k 0.0116 (F penalty 1.16); mean 160 f_pbpr 0.22; mean F_ref of designs within the limit 799.377
+  SSGA             designs over the limit 5 of 10; max PBPR 1.029; mean f_k 0.0085 (F penalty 0.85); mean 160 f_pbpr 0.16; mean F_ref of designs within the limit 799.841
+  SPECPGA          designs over the limit 7 of 10; max PBPR 1.103; mean f_k 0.0007 (F penalty 0.07); mean 160 f_pbpr 0.92; mean F_ref of designs within the limit 800.685
+
+Welch t of each configuration against cp+ss+spe (|t| > 2.1 is roughly significant at 5% for 10 vs 10 seeds):
+  Reference GA    F_ref -0.84   L_efpd -18.18   cost -6.77   pbpr -1.52   sdm +11.84   M$/100 EFPD +19.53
+  CPGA            F_ref -0.84   L_efpd -17.66   cost -12.34   pbpr -1.30   sdm +17.98   M$/100 EFPD +17.15
+  SSGA            F_ref -0.30   L_efpd -18.76   cost -5.94   pbpr -1.25   sdm +18.99   M$/100 EFPD +16.92
+  SPECPGA         F_ref +0.22   L_efpd -1.96   cost -0.81   pbpr -0.29   sdm +1.46   M$/100 EFPD +2.31
+
+Mean best F_ref by generation        0       10       20       24       25       26       30       40       50       60       75
+  cp+ss+spe         797.057  798.869  799.268  799.368  799.645  799.664  799.750  800.009  800.263  800.303  800.330
+  Reference GA      796.965  798.403  798.774  798.794  798.794  798.802  798.828  798.944  798.970  799.134  799.236
+  CPGA              797.940  798.769  798.889  798.916  798.946  798.947  798.954  799.124  799.137  799.152  799.234
+  SSGA              796.965  798.883  799.205  799.262  799.305  799.305  799.352  799.579  799.690  799.782  799.796
+  SPECPGA           797.057  798.501  798.824  798.966  799.054  799.330  799.498  799.688  799.702  799.886  800.053
+
+Per seed (F_ref, EFPD, cost):
+  seed 0: cp+ss+sp 801.028 865.4 28.6 | Referenc 798.835 429.2 24.0 | CPGA     799.164 511.4 25.3 | SSGA     799.801 520.8 24.8 | SPECPGA  800.108 824.7 28.6
+  seed 1: cp+ss+sp 800.406 796.0 28.6 | Referenc 799.175 454.8 24.2 | CPGA     799.751 517.1 26.2 | SSGA     799.845 526.1 24.8 | SPECPGA  799.947 787.0 28.6
+  seed 2: cp+ss+sp 801.127 870.7 28.6 | Referenc 798.944 431.7 24.0 | CPGA     799.361 498.9 25.6 | SSGA     799.213 518.7 25.7 | SPECPGA  800.441 595.3 25.8
+  seed 3: cp+ss+sp 801.210 880.4 28.6 | Referenc 799.444 501.6 28.4 | CPGA     798.976 443.5 24.2 | SSGA     799.865 527.7 28.1 | SPECPGA  799.054 824.1 28.6
+  seed 4: cp+ss+sp 795.677 738.4 27.3 | Referenc 799.453 518.0 26.6 | CPGA     799.083 465.7 24.2 | SSGA     799.382 519.1 26.6 | SPECPGA  800.536 613.5 26.0
+  seed 5: cp+ss+sp 795.002 752.2 27.3 | Referenc 798.975 433.3 24.0 | CPGA     798.936 517.5 24.8 | SSGA     799.722 511.8 26.0 | SPECPGA  799.270 787.3 28.4
+  seed 6: cp+ss+sp 801.131 829.3 28.6 | Referenc 799.079 460.0 24.2 | CPGA     799.402 469.3 24.4 | SSGA     799.759 520.5 24.8 | SPECPGA  800.042 875.9 28.6
+  seed 7: cp+ss+sp 801.151 839.7 28.6 | Referenc 799.431 506.8 24.8 | CPGA     798.754 426.0 24.3 | SSGA     799.815 520.2 24.8 | SPECPGA  799.885 776.8 28.6
+  seed 8: cp+ss+sp 800.889 851.7 28.6 | Referenc 799.698 509.4 25.5 | CPGA     799.603 497.9 25.1 | SSGA     799.231 525.5 27.5 | SPECPGA  801.079 794.9 28.6
+  seed 9: cp+ss+sp 801.217 880.4 28.6 | Referenc 799.327 460.4 24.6 | CPGA     799.313 517.1 25.3 | SSGA     799.877 526.1 24.8 | SPECPGA  800.171 778.3 28.4
+
+model: bwr-toy-2.0.0+data.4b40e548443b
+
+note: matplotlib is not installed; fitness_vs_generation.png not written
+Preset match: gatool presets vs stored 240-core results (Welch t, pass |t| < 2.1 for each figure)
+preset            seeds    F_ref   L_efpd     cost     pbpr      sdm   same seeds   gens 10/25/50/75 in 2 SE   pass
+reference    10 vs 10      +0.00    +0.00    +0.00    +0.00    +0.00   10 of 10            y/y/y/y             PASS
+cpga         10 vs 10      +0.00    +0.00    +0.00    +0.00    +0.00   10 of 10            y/y/y/y             PASS
+afga          5 vs 5       +0.00    +0.00    +0.00    +0.00    +0.00    5 of 5             y/y/y/y             PASS
+ssga         10 vs 10      +0.00    +0.00    +0.00    +0.00    +0.00   10 of 10            y/y/y/y             PASS
+specpga      10 vs 10      +0.00    +0.00    +0.00    +0.00    +0.00   10 of 10            y/y/y/y             PASS
+Overall: every preset passes
+
+
+real	29m54.032s
+user	95m24.139s
+sys	0m2.722s

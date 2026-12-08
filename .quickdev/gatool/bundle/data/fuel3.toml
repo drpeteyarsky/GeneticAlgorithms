@@ -1,0 +1,4 @@
+# Descriptors of the synthetic fuel type C (data/bwr_toy_data_3types.json); A and B are gatool's defaults.
+[fuel.C]
+u235_wt = 3.9
+n_gd = 6

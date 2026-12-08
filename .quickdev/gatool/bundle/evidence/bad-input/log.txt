@@ -1,0 +1,128 @@
+$ python3 -m gatool run evidence/bad-input/inputs/missing.toml --out evidence/bad-input/out/a
+error: FileNotFoundError: [Errno 2] No such file or directory: 'evidence/bad-input/inputs/missing.toml'
+exit: 2
+
+$ python3 -m gatool run evidence/bad-input/inputs/malformed.toml --out evidence/bad-input/out/b
+error: TOMLDecodeError: Expected ']' at the end of a table declaration (at line 3, column 4)
+exit: 2
+
+$ python3 -m gatool run evidence/bad-input/inputs/unknown_section.toml --out evidence/bad-input/out/c
+error E6: unknown section or parameter gaa.pop_size
+warning W3: differs from the verified/preset configuration in gaa.pop_size: results are not comparable with the verified baseline without a rerun of it
+exit: 2
+
+$ python3 -m gatool run --set ga.pop_size="ten" --out evidence/bad-input/out/d
+error E7: ga.pop_size = 'ten' is out of range (>= 4)
+warning W3: differs from the verified/preset configuration in ga.pop_size: results are not comparable with the verified baseline without a rerun of it
+exit: 2
+
+$ python3 -m gatool run --set ga.p_mut=1.5 --set ga.n_cycles=1 --set ss.k_mate=2 --out evidence/bad-input/out/e
+error E6: ss.k_mate is a parameter of 'ss', which this variant (ref) does not use
+error E7: ga.p_mut = 1.5 is out of range (in [0, 1])
+error E7: ga.n_cycles = 1 is out of range (>= 2)
+warning W3: differs from the verified/preset configuration in ga.n_cycles, ga.p_mut, ss.k_mate: results are not comparable with the verified baseline without a rerun of it
+exit: 2
+
+$ python3 -m gatool run --seeds 0,-1 --out evidence/bad-input/out/e2
+error: ValueError: --seeds '0,-1': give integers >= 0 and ranges, for example 0-4,7
+exit: 2
+
+$ python3 -m gatool run --seeds a-b --out evidence/bad-input/out/f
+error: ValueError: --seeds 'a-b': give integers >= 0 and ranges, for example 0-4,7
+exit: 2
+
+$ python3 -m gatool run --variant cp+zz --out evidence/bad-input/out/g
+error E7: run.variant: unknown variant 'cp+zz': use 'ref', tokens ('cp', 'af', 'ss', 'spe') joined with '+', or a preset ('reference', 'cpga', 'afga', 'ssga', 'specpga')
+exit: 2
+
+$ python3 -m gatool run --core 300 --out evidence/bad-input/out/h
+error E7: run.core = 300 is out of range (240, 560 or 764)
+exit: 2
+
+$ python3 -m gatool run --data evidence/bad-input/inputs/no_such_data.json --out evidence/bad-input/out/i
+error E8: data file /home/user/GeneticAlgorithms/.quickdev/gatool/bundle/evidence/bad-input/inputs/no_such_data.json cannot be loaded: FileNotFoundError: [Errno 2] No such file or directory: '/home/user/GeneticAlgorithms/.quickdev/gatool/bundle/evidence/bad-input/inputs/no_such_data.json'
+exit: 2
+
+$ python3 -m gatool run --data evidence/bad-input/inputs/empty_data.json --out evidence/bad-input/out/j
+error E8: data file /home/user/GeneticAlgorithms/.quickdev/gatool/bundle/evidence/bad-input/inputs/empty_data.json cannot be loaded: ToyBWRInputError: empty_data.json: not valid JSON at line 1 column 1 (Expecting value)
+exit: 2
+
+$ python3 -m gatool run --variant cp --data evidence/bad-input/inputs/data_missing_type_B.json --set ga.pop_size=10 --set ga.n_gen=2 --set ga.n_cycles=2 --seeds 0 --out evidence/bad-input/out/k
+error E8: data file /home/user/GeneticAlgorithms/.quickdev/gatool/bundle/evidence/bad-input/inputs/data_missing_type_B.json cannot be loaded: ToyBWRInputError: data_missing_type_B.json: inventory[15].type 'B' is not a defined fuel type (defined: A)
+warning W3: differs from the verified/preset configuration in ga.n_cycles, ga.n_gen, ga.pop_size: results are not comparable with the verified baseline without a rerun of it
+warning W4: 1 seed(s): the seed-to-seed scatter of F_ref (about 0.3 on the 240 core) is as large as most differences between GAs
+exit: 2
+
+$ python3 -m gatool run --variant cp --data data/bwr_toy_data_3types.json --set ga.pop_size=10 --set ga.n_gen=2 --set ga.n_cycles=2 --seeds 0 --out evidence/bad-input/out/l
+error E12: fuel type 'C' in the data file has no descriptors: add [fuel.C] u235_wt and n_gd
+warning W1: cp has no stored results on this core (bwr-toy-2.0.0+data.ed15c6101be6.local)
+warning W3: differs from the verified/preset configuration in ga.n_cycles, ga.n_gen, ga.pop_size: results are not comparable with the verified baseline without a rerun of it
+warning W4: 1 seed(s): the seed-to-seed scatter of F_ref (about 0.3 on the 240 core) is as large as most differences between GAs
+exit: 2
+
+$ python3 -m gatool run --variant ref --data data/bwr_toy_data_3types.json --set ga.pop_size=10 --set ga.n_gen=2 --set ga.n_cycles=2 --seeds 0 --out evidence/bad-input/out/l2
+warning W1: ref has no stored results on this core (bwr-toy-2.0.0+data.ed15c6101be6.local)
+warning W3: differs from the verified/preset configuration in ga.n_cycles, ga.n_gen, ga.pop_size: results are not comparable with the verified baseline without a rerun of it
+warning W4: 1 seed(s): the seed-to-seed scatter of F_ref (about 0.3 on the 240 core) is as large as most differences between GAs
+gatool summary: variant ref, core 240, seeds [0], model bwr-toy-2.0.0+data.ed15c6101be6.local, config hash 0716cb7fd3b7558e, wall time 0.4 s
+seed    F_ref        F    PBPR      SDM    EFPD   cost  fresh by type   valid  time_s
+   0  793.178  793.178  1.2513 +0.03914   535.5  24.60  {'A': 12, 'B': 6, 'C': 2}  True     0.3
+F_ref   mean  793.1778  std   0.0000  min  793.1778  max  793.1778
+F       mean  793.1778  std   0.0000  min  793.1778  max  793.1778
+pbpr    mean    1.2513  std   0.0000  min    1.2513  max    1.2513
+sdm     mean    0.0391  std   0.0000  min    0.0391  max    0.0391
+L_efpd  mean  535.5487  std   0.0000  min  535.5487  max  535.5487
+cost    mean   24.6000  std   0.0000  min   24.6000  max   24.6000
+n_fresh mean   20.0000  std   0.0000  min   20.0000  max   20.0000
+designs over the PBPR limit 1 of 1; max PBPR 1.2513; mean F_ref within the limit n/a
+warning W1: ref has no stored results on this core (bwr-toy-2.0.0+data.ed15c6101be6.local)
+warning W3: differs from the verified/preset configuration in ga.n_cycles, ga.n_gen, ga.pop_size: results are not comparable with the verified baseline without a rerun of it
+warning W4: 1 seed(s): the seed-to-seed scatter of F_ref (about 0.3 on the 240 core) is as large as most differences between GAs
+exit: 0
+
+$ python3 -m gatool run --variant cp --set ga.pop_size=10 --set ga.n_gen=2 --set ga.n_cycles=2 --seeds 0 --set spe.debuts=[2] --out evidence/bad-input/out/m
+error E6: spe.debuts is a parameter of 'spe', which this variant (cp) does not use
+warning W3: differs from the verified/preset configuration in ga.n_cycles, ga.n_gen, ga.pop_size, spe.debuts: results are not comparable with the verified baseline without a rerun of it
+warning W4: 1 seed(s): the seed-to-seed scatter of F_ref (about 0.3 on the 240 core) is as large as most differences between GAs
+exit: 2
+
+$ python3 -m gatool compare evidence/bad-input/inputs/no_such_folder
+error: evidence/bad-input/inputs/no_such_folder is not a folder
+exit: 2
+
+$ python3 -m gatool compare evidence/bad-input/inputs/emptyfolder
+error: evidence/bad-input/inputs/emptyfolder holds neither summary.json (gatool) nor multiseed_summary.json (stored run)
+exit: 2
+
+$ python3 -m gatool compare evidence/bad-input/inputs/corrupt_stored
+error: a run file cannot be read: JSONDecodeError: Expecting ',' delimiter: line 2 column 1 (char 24)
+exit: 2
+
+$ python3 -m gatool run --variant ref --core 560 --set ga.pop_size=10 --set ga.n_gen=2 --set ga.n_cycles=2 --seeds 0 --out evidence/bad-input/out/n560
+warning W1: ref has no stored results on this core (bwr-toy-2.0.0+data.563ac062b072)
+warning W3: differs from the verified/preset configuration in ga.n_cycles, ga.n_gen, ga.pop_size: results are not comparable with the verified baseline without a rerun of it
+warning W4: 1 seed(s): the seed-to-seed scatter of F_ref (about 0.3 on the 240 core) is as large as most differences between GAs
+gatool summary: variant ref, core 560, seeds [0], model bwr-toy-2.0.0+data.563ac062b072, config hash 1311fe241ca8e018, wall time 1.8 s
+seed    F_ref        F    PBPR      SDM    EFPD   cost  fresh by type   valid  time_s
+   0  730.773  730.773  2.2421 +0.03325   642.6  56.30  {'A': 23, 'B': 24}  True     1.3
+F_ref   mean  730.7730  std   0.0000  min  730.7730  max  730.7730
+F       mean  730.7730  std   0.0000  min  730.7730  max  730.7730
+pbpr    mean    2.2421  std   0.0000  min    2.2421  max    2.2421
+sdm     mean    0.0332  std   0.0000  min    0.0332  max    0.0332
+L_efpd  mean  642.6038  std   0.0000  min  642.6038  max  642.6038
+cost    mean   56.3000  std   0.0000  min   56.3000  max   56.3000
+n_fresh mean   47.0000  std   0.0000  min   47.0000  max   47.0000
+designs over the PBPR limit 1 of 1; max PBPR 2.2421; mean F_ref within the limit n/a
+warning W1: ref has no stored results on this core (bwr-toy-2.0.0+data.563ac062b072)
+warning W3: differs from the verified/preset configuration in ga.n_cycles, ga.n_gen, ga.pop_size: results are not comparable with the verified baseline without a rerun of it
+warning W4: 1 seed(s): the seed-to-seed scatter of F_ref (about 0.3 on the 240 core) is as large as most differences between GAs
+exit: 0
+
+$ python3 -m gatool compare data/stored/reference evidence/bad-input/out/l2
+error: refusing to compare runs with different toy model identifiers: reference: ['bwr-toy-2.0.0+data.4b40e548443b']; l2: ['bwr-toy-2.0.0+data.ed15c6101be6.local']
+exit: 2
+
+$ python3 -m gatool compare evidence/bad-input/out/n560 evidence/bad-input/out/l2
+error: refusing to compare runs with different toy model identifiers: n560: ['bwr-toy-2.0.0+data.563ac062b072']; l2: ['bwr-toy-2.0.0+data.ed15c6101be6.local']
+exit: 2
+

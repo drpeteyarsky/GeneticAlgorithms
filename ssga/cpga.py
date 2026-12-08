@@ -76,13 +76,23 @@ class CLayout:
     location centres in pitches / degrees; adj (n_pos, n_pos) face neighbours in the quarter core;
     interior (n_pos,) True inside the twice-burned periphery (not Region 2); region0 (n_pos,);
     ref_type, ref_E0, ref_E_eoc, ref_kinf, ref_age (n_pos,) the reference state; order (n_pos,)
-    snap order; ref_res (dict) the reference cycle's scalar results; design_ud (n_types, 2).
+    snap order; ref_res (dict) the reference cycle's scalar results; design_ud (n_types, 2);
+    u_b, d_b the fresh-gene bounds (min, max of each descriptor over the library); adj_zone (n_pos,)
+    where the no-adjacent-once-burned rule applies; sig_dr, sig_dth, sig_fresh, sig_dmax, mut_draws,
+    mut_parts, dr_init the operator settings (the module constants unless given).
     """
 
-    def __init__(self, m):
-        """Build the layout for ToyBWR ``m`` and deplete its reference pattern once."""
+    def __init__(self, m, checkerboard=True, twice_burned_periphery=True, no_adjacent_once=True,
+                 design_ud=None, **settings):
+        """Build the layout for ToyBWR ``m`` and deplete its reference pattern once.
+
+        Optional (gatool), each default giving the module's behaviour: checkerboard,
+        twice_burned_periphery (heuristic switches, passed to the reference GA Layout);
+        no_adjacent_once (False drops the no-adjacent-once-burned decoder rule); design_ud (dict
+        type -> (wt% U-235, Gd rods); default DESIGN_UD); settings: any of sig_dr, sig_dth,
+        sig_fresh, sig_dmax, mut_draws, mut_parts, dr_init (default the module constants)."""
         self.m = m
-        self.lay = R.Layout(m)
+        self.lay = R.Layout(m, checkerboard, twice_burned_periphery)
         n = m.n_pos
         ii, jj = m.nodes[:, 0], m.nodes[:, 1]
         self.x, self.y = ii + 0.5, jj + 0.5
@@ -92,7 +102,18 @@ class CLayout:
         self.interior = self.lay.region != 2
         self.region0 = self.lay.region == 0
         self.region2 = self.lay.region == 2
-        self.design_ud = np.array([DESIGN_UD[t] for t in m.types], float)
+        self.adj_zone = self.interior if no_adjacent_once else np.zeros(n, bool)
+        table = DESIGN_UD if design_ud is None else design_ud
+        self.design_ud = np.array([table[t] for t in m.types], float)
+        self.u_b = (float(self.design_ud[:, 0].min()), float(self.design_ud[:, 0].max()))
+        self.d_b = (float(self.design_ud[:, 1].min()), float(self.design_ud[:, 1].max()))
+        defaults = dict(sig_dr=SIG_DR, sig_dth=SIG_DTH, sig_fresh=SIG_FRESH, sig_dmax=SIG_DMAX,
+                        mut_draws=MUT_DRAWS, mut_parts=MUT_PARTS, dr_init=DR_INIT)
+        unknown = set(settings) - set(defaults)
+        if unknown:
+            raise TypeError(f"unknown CLayout settings {sorted(unknown)}")
+        for k, v in defaults.items():
+            setattr(self, k, settings.get(k, v))
         for t, (u, d) in zip(m.types, self.design_ud):
             lab = m.data["fuel_types"][t].get("label", "")
             if lab and not (f"{u:.1f} wt%" in lab and f"{int(d)} Gd" in lab):
@@ -134,6 +155,7 @@ def fold(r, th):
 def snap_design(cl, u, d):
     """Index of the fresh design nearest to (u, d), both scaled to the B-to-A range (ties go to the
     lower-cost design).  Works on scalars or arrays."""
+    U_B, D_B = cl.u_b, cl.d_b             # the library's descriptor ranges (module U_B, D_B for A and B)
     su = (np.asarray(u, float) - U_B[0]) / (U_B[1] - U_B[0])
     sd = (np.asarray(d, float) - D_B[0]) / (D_B[1] - D_B[0])
     s_des = np.stack([(cl.design_ud[:, 0] - U_B[0]) / (U_B[1] - U_B[0]),
@@ -179,8 +201,8 @@ def random_genome(cl, rng, dmax=DMAX_FROZEN, freeze=True):
     """Draw an initial genome (spec Section 5.3): dr in [-3, 3], dth, u, d uniform in their bounds;
     D_max the frozen value, or uniform in [0.5, 4] if not frozen.  Not yet decoded."""
     n = cl.n
-    return Genome(rng.uniform(-DR_INIT, DR_INIT, n), rng.uniform(*DTH_B, n), rng.uniform(*U_B, n),
-                  rng.uniform(*D_B, n), dmax if freeze else rng.uniform(*DMAX_B))
+    return Genome(rng.uniform(-cl.dr_init, cl.dr_init, n), rng.uniform(*DTH_B, n), rng.uniform(*cl.u_b, n),
+                  rng.uniform(*cl.d_b, n), dmax if freeze else rng.uniform(*DMAX_B))
 
 
 # ---------------------------------------------------------------------------------------------
@@ -241,7 +263,7 @@ def decode(cl, g, trace=None):
         else:
             if age != 2:
                 free &= ~cl.region2
-            cand = free & ~(blocked & cl.interior)
+            cand = free & ~(blocked & cl.adj_zone)
             if not cand.any():
                 cand = free
                 n_fb += 1
@@ -447,14 +469,15 @@ def mutate(cl, rng, g, freeze=True):
     parts = mutable_parts(cl, g, freeze)
     kind, k = parts[int(rng.integers(len(parts)))]
     h = Genome(g.dr, g.dth, g.u, g.d, g.dmax)
+    U_B, D_B = cl.u_b, cl.d_b
     if kind == "move":
-        h.dr[k] = np.clip(h.dr[k] + rng.normal(0, SIG_DR), *DR_B)
-        h.dth[k] = np.clip(h.dth[k] + rng.normal(0, SIG_DTH), *DTH_B)
+        h.dr[k] = np.clip(h.dr[k] + rng.normal(0, cl.sig_dr), *DR_B)
+        h.dth[k] = np.clip(h.dth[k] + rng.normal(0, cl.sig_dth), *DTH_B)
     elif kind == "fresh":
-        h.u[k] = np.clip(h.u[k] + rng.normal(0, SIG_FRESH * (U_B[1] - U_B[0])), *U_B)
-        h.d[k] = np.clip(h.d[k] + rng.normal(0, SIG_FRESH * (D_B[1] - D_B[0])), *D_B)
+        h.u[k] = np.clip(h.u[k] + rng.normal(0, cl.sig_fresh * (U_B[1] - U_B[0])), *U_B)
+        h.d[k] = np.clip(h.d[k] + rng.normal(0, cl.sig_fresh * (D_B[1] - D_B[0])), *D_B)
     else:
-        h.dmax = float(np.clip(h.dmax + rng.normal(0, SIG_DMAX), *DMAX_B))
+        h.dmax = float(np.clip(h.dmax + rng.normal(0, cl.sig_dmax), *DMAX_B))
     return h, (kind, k)
 
 
@@ -462,9 +485,10 @@ def _step(cl, rng, g, kind, k):
     """One never-silent mutation draw on part (kind, k) of decoded genome g: a Gaussian move or D_max
     step as in mutate, or, for a fresh location, the nearest other fresh design.  Returns a Genome."""
     h = Genome(g.dr, g.dth, g.u, g.d, g.dmax)
+    U_B, D_B = cl.u_b, cl.d_b
     if kind == "move":
-        h.dr[k] = np.clip(h.dr[k] + rng.normal(0, SIG_DR), *DR_B)
-        h.dth[k] = np.clip(h.dth[k] + rng.normal(0, SIG_DTH), *DTH_B)
+        h.dr[k] = np.clip(h.dr[k] + rng.normal(0, cl.sig_dr), *DR_B)
+        h.dth[k] = np.clip(h.dth[k] + rng.normal(0, cl.sig_dth), *DTH_B)
     elif kind == "fresh":
         cur = g.dec["design"][k]
         su = (cl.design_ud[:, 0] - U_B[0]) / (U_B[1] - U_B[0])
@@ -473,7 +497,7 @@ def _step(cl, rng, g, kind, k):
         dd[cur] = np.inf
         h.u[k], h.d[k] = cl.design_ud[int(np.argmin(dd))]
     else:
-        h.dmax = float(np.clip(h.dmax + rng.normal(0, SIG_DMAX), *DMAX_B))
+        h.dmax = float(np.clip(h.dmax + rng.normal(0, cl.sig_dmax), *DMAX_B))
     return h
 
 
@@ -484,11 +508,11 @@ def mutate_never_silent(cl, rng, g, freeze=True):
     part switches to the nearest other design, so it changes the loading at its first draw.
     Returns (expressed Genome, (kind, location, draws)); the loading is unchanged only if every try failed."""
     parts = mutable_parts(cl, g, freeze)
-    order = rng.permutation(len(parts))[:MUT_PARTS]
+    order = rng.permutation(len(parts))[:cl.mut_parts]
     draws = 0
     for i in order:
         kind, k = parts[int(i)]
-        for _ in range(1 if kind == "fresh" else MUT_DRAWS):
+        for _ in range(1 if kind == "fresh" else cl.mut_draws):
             draws += 1
             e = express(cl, _step(cl, rng, g, kind, k))
             if e.dec["key"] != g.dec["key"]:
@@ -499,7 +523,7 @@ def mutate_never_silent(cl, rng, g, freeze=True):
 # ---------------------------------------------------------------------------------------------
 # Equilibrium evaluation
 # ---------------------------------------------------------------------------------------------
-def evaluate_population(cl, genomes, n_cycles=N_CYCLES, keep_loadings=False):
+def evaluate_population(cl, genomes, n_cycles=N_CYCLES, keep_loadings=False, fitness=None):
     """Evaluate expressed genomes over n_cycles cycles, the whole population per cycle in one batch.
 
     Cycle 1 is the reference pattern (depleted once in CLayout).  In each later cycle every location
@@ -509,6 +533,9 @@ def evaluate_population(cl, genomes, n_cycles=N_CYCLES, keep_loadings=False):
     cycle (reference GA fitness_terms).  Returns one dict per genome with the reference GA's result
     keys plus the CPGA diagnostics (n_forced, n_offcore, n_poor, n_rep_chain, n_rep_loop, n_fallback,
     mean_snap, n_adj_once, n_trans_fresh, n_old) and, if keep_loadings, the per-cycle loadings.
+    fitness (optional, default None = the reference GA's fitness_terms): a callable fitness(m, r) with
+    the same return keys; any further (P,) arrays it returns are copied into each result as floats
+    (as in reference_ga.evaluate_population).  Each result also carries n_fresh_by_type.
     """
     m = cl.m
     P = len(genomes)
@@ -549,10 +576,12 @@ def evaluate_population(cl, genomes, n_cycles=N_CYCLES, keep_loadings=False):
             for i in range(P):
                 loads[i].append(dict(age=N0[i].copy(), type=T0[i].copy(), E0=E0[i].copy(), E_eoc=E[i].copy(),
                                      fresh=FR[i].copy()))
-    ft = R.fitness_terms(m, r)
+    ft = (fitness or R.fitness_terms)(m, r)
+    keys = ["F", "F_raw", "f_k", "f_pbpr", "f_sdm", "f_eoc", "f_cost"]
+    keys += [k for k in ft if k not in keys and k != "pbpr_states"]
     out = []
     for i, dec in enumerate(decs):
-        d = {k: float(ft[k][i]) for k in ("F", "F_raw", "f_k", "f_pbpr", "f_sdm", "f_eoc", "f_cost")}
+        d = {k: float(ft[k][i]) for k in keys}
         d["F_sel"] = max(d["F"], F_FLOOR)
         age = N[i]
         fr = age == 1
@@ -560,6 +589,7 @@ def evaluate_population(cl, genomes, n_cycles=N_CYCLES, keep_loadings=False):
         d.update(pbpr=float(r["pbpr"][i]), sdm=float(r["sdm"][i]), L_efpd=float(r["L_efpd"][i]),
                  cost=float(r["cost"][i]), n_fresh=int(fr.sum()), n_once=int((age == 2).sum()),
                  n_twice=int((age == 3).sum()), n_A=int((fr & (T[i] == 0)).sum()), n_B=int((fr & (T[i] == 1)).sum()),
+                 n_fresh_by_type=np.bincount(T[i][fr], minlength=len(m.types)).tolist(),
                  resid_max=float(np.abs(E_boc[i] - boc_prev[i]).max()) if n_cycles > 2 else float("nan"),
                  resid_mean=float(np.abs(E_boc[i] - boc_prev[i]).mean()) if n_cycles > 2 else float("nan"),
                  cyc_L_efpd=[h[i] for h in hist["L"]], cyc_pbpr=[h[i] for h in hist["pbpr"]],
@@ -583,9 +613,11 @@ class Evaluator:
     genomes that differ only in unexpressed genes share one evaluation; n_eval counts the distinct
     phenotypes evaluated."""
 
-    def __init__(self, cl, n_cycles=N_CYCLES):
-        """Store the layout and the cycle count; start an empty cache."""
+    def __init__(self, cl, n_cycles=N_CYCLES, fitness=None):
+        """Store the layout, the cycle count and the fitness (None = the reference GA's
+        fitness_terms); start an empty cache."""
         self.cl, self.n_cycles, self.cache, self.n_eval = cl, n_cycles, {}, 0
+        self.fitness = fitness
 
     def __call__(self, genomes):
         """Return the result dicts for genomes, evaluating the new phenotypes in one batch."""
@@ -596,7 +628,7 @@ class Evaluator:
                 new.append(g)
                 seen.add(k)
         if new:
-            for g, res in zip(new, evaluate_population(self.cl, new, self.n_cycles)):
+            for g, res in zip(new, evaluate_population(self.cl, new, self.n_cycles, fitness=self.fitness)):
                 self.cache[g.dec["key"]] = res
             self.n_eval += len(new)
         return [self.cache[k] for k in keys]

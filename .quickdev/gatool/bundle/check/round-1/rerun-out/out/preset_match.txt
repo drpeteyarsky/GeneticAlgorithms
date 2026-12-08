@@ -1,0 +1,8 @@
+Preset match: gatool presets vs stored 240-core results (Welch t, pass |t| < 2.1 for each figure)
+preset            seeds    F_ref   L_efpd     cost     pbpr      sdm   same seeds   gens 10/25/50/75 in 2 SE   pass
+reference    10 vs 10      +0.00    +0.00    +0.00    +0.00    +0.00   10 of 10            y/y/y/y             PASS
+cpga         10 vs 10      +0.00    +0.00    +0.00    +0.00    +0.00   10 of 10            y/y/y/y             PASS
+afga          5 vs 5       +0.00    +0.00    +0.00    +0.00    +0.00    5 of 5             y/y/y/y             PASS
+ssga         10 vs 10      +0.00    +0.00    +0.00    +0.00    +0.00   10 of 10            y/y/y/y             PASS
+specpga      10 vs 10      +0.00    +0.00    +0.00    +0.00    +0.00   10 of 10            y/y/y/y             PASS
+Overall: every preset passes

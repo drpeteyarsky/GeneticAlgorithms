@@ -1,0 +1,15 @@
+gatool 0.1.0-poc  variant ss  seed 2  core 240  model bwr-toy-2.0.0+data.4b40e548443b
+config hash 0881248c1debaa3c  verified combination: True  git 06e53ff799d1
+run time 93.8 s, distinct designs evaluated 4191
+
+REPORTED DESIGN
+  F_ref 799.2130  selection F 799.3914  appeal -1.0666
+  EFPD 518.7  cost 25.70 M$  PBPR 1.0283  SDM +0.04105  fresh 21 {'A': 13, 'B': 8}  valid loadings True
+  terms k -0.8785  pbpr -0.5667  sdm -0.0000  eoc +0.8366  cost -0.1785  cost_per_efpd -1.0666
+
+FITTEST DESIGN (hall-of-fame best)
+  F_ref 799.7385  selection F 799.9170  appeal -1.0800
+  EFPD 512.3  cost 25.70 M$  PBPR 0.9991  SDM +0.04113  fresh 21 {'A': 13, 'B': 8}  valid loadings True
+  terms k -0.9093  pbpr -0.0000  sdm -0.0000  eoc +0.8262  cost -0.1785  cost_per_efpd -1.0800
+
+best F_ref (of the selection-best design) every 5th generation: 798.054 798.638 798.708 798.894 799.042 799.042 799.042 799.042 799.068 799.076 799.691 799.691 799.739 799.739 799.739 799.739

@@ -1,0 +1,14 @@
+CPGA multi-seed summary: seeds [0, 1, 2, 3, 4], population 75, generations 75, cycles 8; wall time 188.5 s on 4 workers
+seed      F    PBPR      SDM    EFPD  cost  fresh once twice  resid_max  n_eval  time_s
+   0  799.164  1.0271 +0.04114   511.4  25.3    21   21    18     0.4081    4585    93.2
+   1  799.751  0.9973 +0.04165   517.1  26.2    22   22    16     0.1589    4538    94.6
+   2  799.361  1.0055 +0.04089   498.9  25.6    22   22    16     0.1886    4597    94.8
+   3  798.976  1.0031 +0.04642   443.5  24.2    20   20    20     0.3468    4601    94.7
+   4  799.083  1.0097 +0.05276   465.7  24.2    20   20    20     0.1972    4607    94.7
+F       mean  799.2668  std   0.3049  min  798.9760  max  799.7506
+pbpr    mean    1.0085  std   0.0113  min    0.9973  max    1.0271
+sdm     mean    0.0446  std   0.0051  min    0.0409  max    0.0528
+L_efpd  mean  487.3292  std  31.5769  min  443.5247  max  517.1310
+cost    mean   25.1000  std   0.8832  min   24.2000  max   26.2000
+n_fresh mean   21.0000  std   1.0000  min   20.0000  max   22.0000
+model: bwr-toy-2.0.0+data.4b40e548443b
