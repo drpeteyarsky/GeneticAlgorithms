@@ -497,7 +497,7 @@ Run the model's own tests from the repository root:
 python -m pytest toybwr/tests
 ```
 
-To run one file, give its path, for example `python -m pytest toybwr/tests/test_cycle.py`.  The tests import only `toybwr`: `conftest.py` stops the run if the GA package is already imported, and blocks its import for the rest of the run, so that a pass shows that the model stands alone.  The whole set takes about 45 seconds on version 2.1.0 (471 passed and 9 skipped).  The repository's own suite, `python -m pytest tests`, holds the GA-side lock and the adapter tests.
+To run one file, give its path, for example `python -m pytest toybwr/tests/test_cycle.py`.  The tests import only `toybwr`: `conftest.py` stops the run if the GA package is already imported, and blocks its import for the rest of the run, so that a pass shows that the model stands alone.  On version 2.1.0, the whole set gives 499 passed and 9 skipped, and it took about a minute and a quarter in one measured run on a shared 4-CPU machine with other jobs running.  The repository's own suite, `python -m pytest tests`, holds the GA-side lock and the adapter tests.
 
 Table: **Table 2.**  The files of `toybwr/tests/`.  The times are from one run of each file on version 2.0.0, on one core of a shared machine, except that of `test_fuel_library.py`, which is from version 2.1.0.
 
