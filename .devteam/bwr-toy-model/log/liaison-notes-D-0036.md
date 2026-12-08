@@ -1,0 +1,1 @@
+- 08:41Z D-0036: T2 dbafa59 (TE), tag 2.0.0 moved to dbafa59 (RM, REL-BRANCH v5.2), WT-g pass (TEST-RESULTS v3). T-M4.12b-13 corrected notice sent to CPGA thread (cell/n_cells values 240:17->22, 560:44, 764:62; cell_bladed new; reference_ga docstrings; identifier unchanged; rerun on pushed 2.0.0). Engineer running I-reruns/WT-h/WT-h2 then figures.
