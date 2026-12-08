@@ -2,7 +2,7 @@
 
 The purpose of this guide is to show you how to use the toy BWR core model, the Python package `toybwr`: how to build a model, score loadings, read every result with its unit, record the version, handle errors and check that the model is healthy.  Every step has code that runs as written.
 
-The guide is for anyone who drives the model from an optimizer: a GA, simulated annealing or any other search method.  Sections 1 to 12 apply to every optimizer.  Section 13, "From GA code", is for code that reaches the model through the GA code's module `ssga.bwr_toy`.  For the physics, the sources of every input and the research behind them, see the manual, `docs/bwr-toy/manual/bwr-toy-manual.md`.
+The guide is for anyone who drives the model from an optimizer: a GA, simulated annealing or any other search method.  Sections 1 to 12 apply to every optimizer.  Section 13, "From GA code", is for code that reaches the model through the GA code's module `ssga.bwr_toy`.  For the physics, the sources of every input and the research behind them, see the manual, `docs/bwr-toy/manual/bwr-toy-manual.md`.  To read, check or change the code itself, see the programmer's manual, `docs/bwr-toy/programmers-manual/bwr-toy-programmers-manual.md`.
 
 This guide describes model version **2.0.0**.
 
@@ -624,7 +624,7 @@ In either case, do step 2 and run the suite again.
    python -m pytest tests
    ```
 
-2. Wait for it to finish.  It runs both the GA code's tests and the model's own tests.  The model's own tests run inside one test of this suite, `tests/test_toybwr_suite.py`, so the counts differ: on version 2.0.0, `python -m pytest tests` reports 229 tests (228 passed and 1 skipped), and `python -m pytest toybwr/tests` alone reports 405 (397 passed and 8 skipped), with or without the GA code.  It should take no more than five minutes on one processor core of a laptop.
+2. Wait for it to finish.  It runs both the GA code's tests and the model's own tests.  The model's own tests run inside one test of this suite, `tests/test_toybwr_suite.py`, so the counts differ: on version 2.0.0, `python -m pytest tests` reports 229 tests (228 passed and 1 skipped), and `python -m pytest toybwr/tests` alone reports 414 (406 passed and 8 skipped), with or without the GA code.  It should take no more than five minutes on one processor core of a laptop.
 3. Read the last line.  If every test passed, it shows only passed and skipped tests, in the form `N passed, M skipped in T s`, and no failures or errors.  The counts and the time depend on the repository and your machine.  Your model is healthy and you can start your comparison.
 
 If any test fails, `pytest` prints the name of each failed test and its message above the last line.  See [Read the lock messages](#read-the-lock-messages) below.
@@ -918,7 +918,7 @@ bwr_margin = (r["shortfall"], r["pbpr"], r["cv"])
 
 - Check the diagnostic keys after each evaluation (section 5.2).
 - Save `result["model_version"]` with your results (section 6).
-- A loading's power-shape results, and so `pbpr` and `cv`, can differ slightly with the other loadings in its batch.  However, on the 560- and 764-assembly cores this goes beyond the model's reproducibility limits, and on the 764-assembly core the exposures `E_states` and `E_target` also go beyond their limit.  See "Batch dependence" (section 15.2).
+- A loading's power-shape results (`rpf_states` and `rpf_max`) can differ slightly with the other loadings in its batch.  On the 560- and 764-assembly cores this goes beyond the model's reproducibility limits, and on the 764-assembly core the exposures at each state (`E_states`) also go beyond their limit.  `pbpr`, `violations`, `cv` and `E_target` stay within their limits.  See "Batch dependence" (section 15.2).
 
 # 13. From GA code
 
@@ -1094,7 +1094,7 @@ Results scored before 2.0.0 carry no identifier, or an identifier of an internal
 
 ## 13.10 Control cells as crossover regions
 
-The reference GA and the CPGA cross over loadings by region: they exchange the candidates of one randomly chosen control cell between two parents.  They read the regions from the model, as `m.cell` (the control cell of each position) and `m.n_cells` (the number of cells in the quarter core).
+The reference GA crosses over loadings by region: it exchanges the genes of one randomly chosen control cell between two parents.  It reads the regions from the model, as `m.cell` (the control cell of each position) and `m.n_cells` (the number of cells in the quarter core).
 
 **Terms used in this subsection**
 
@@ -1103,7 +1103,7 @@ The reference GA and the CPGA cross over loadings by region: they exchange the c
 
 In version 2.0.0:
 
-- `m.cell` and `m.n_cells` cover every control cell, with or without a blade, so every position is in exactly one cell.  The base core has 22 cells.  The GA and the CPGA cross over on these cells, with no change to the GA code.
+- `m.cell` and `m.n_cells` cover every control cell, with or without a blade, so every position is in exactly one cell.  The base core has 22 cells.  The reference GA crosses over on these cells, bladed or not, with no change to the GA code.  The CPGA does not use the cells.
 - `m.cell_bladed` is new.  It gives, for each cell, `True` if the cell has a blade and `False` if it does not.  The base core has 17 bladed cells.
 
 For example:
@@ -1222,7 +1222,7 @@ You have an optimizer, for example a GA, that proposes loadings and needs a scor
    shortfall = r["shortfall"]   # EFPD below the 620 EFPD target; 0 if the cycle is long enough
    cost = r["cost"]             # fresh-fuel cost, million US dollars
    pbpr = r["pbpr"]             # peak bundle power ratio; the limit is 1
-   cv = r["cv"]                 # sum of the normalised violations; 0 means feasible
+   cv = r["cv"]                 # sum of the normalized violations; 0 means feasible
    feasible = cv == 0
    print(feasible.sum(), "of", len(cv), "loadings are feasible")
    ```
@@ -1534,7 +1534,7 @@ Terms marked **(GA code)** concern only the GA code's way in to the model.  They
 | Chebyshev acceleration | A way of combining successive power-iteration results so that the solve converges in far fewer steps. It needs an upper bound on the dominance ratio. | |
 | CMFD (in this project) | Short for coarse-mesh finite difference. Here it means only the model's plain coarse-mesh finite-difference diffusion solve. It is not the CMFD acceleration method of Smith (1983). | |
 | Coarse-mesh error | The difference between the model's answer with one node per assembly and the exact answer to the same diffusion equation. | About 81 pcm in k-eff on a two-zone test core; +57 to +84 pcm on the released cores' reference loadings. |
-| Coarse-mesh finite-difference diffusion solve | The model's way of finding k-eff and the power shape: one node per assembly, one energy group, two dimensions, neighbours coupled by a plain finite-difference term, no nodal correction. | |
+| Coarse-mesh finite-difference diffusion solve | The model's way of finding k-eff and the power shape: one node per assembly, one energy group, two dimensions, neighbors coupled by a plain finite-difference term, no nodal correction. | |
 | Constraint violation (cv) | The sum of the two normalized violations, of the bundle power limit and of the shutdown margin limit. 0 means both limits are met. | The result key `cv`. |
 | Context (of a message) | The first part of an error message, before the colon: the data file and key, or the function and argument, where the problem is. | `ToyBWR.decode(keys) [bwr_toy_data.json]` |
 | Control cell | The group of four assemblies around one cross-shaped control blade. The blades are centered on the core, so in the quarter core the center cell holds one node, a cell on a symmetry plane two, and an interior cell four. Near the core edge, a cell with fewer than four assemblies in the full core has no blade. In the model, each assembly of a rodded control cell takes the full blade worth. | 22 cells in the base core's quarter, 17 with a blade. |
@@ -1574,7 +1574,7 @@ Terms marked **(GA code)** concern only the GA code's way in to the model.  They
 | Load-time check | A check that runs once, when you build a model from a data file. | The JSON and missing-key checks. |
 | Lock tolerance | The largest difference the regression lock accepts for one output. It is much tighter than the reproducibility limit. | 1 × 10⁻⁷ on k-eff. |
 | Manual | The reference description of the model package `toybwr`, for any optimizer. | `docs/bwr-toy/manual/bwr-toy-manual.md` |
-| Map | One loading at one depletion state and rod position, as one solve sees it. Also the two-dimensional array of node values, such as flux or power, that the solve gives for it. | The eight maps of the 764-assembly core in the manual's Table 12-1. |
+| Map | One loading at one depletion state and rod position, as one solve sees it. Also the two-dimensional array of node values, such as flux or power, that the solve gives for it. | The five maps of the 764-assembly core in the manual's Table 12-1. |
 | Mesh refinement | Splitting each node into smaller ones to see how the answer changes as the mesh gets finer. | Halving the node size cuts the model's error to about a quarter. |
 | MFLCPR | Maximum fraction of limiting CPR: the operating limit divided by the bundle's CPR, at the most limiting bundle. 1.0 means at the limit. | 0.874 in a sample core edit. |
 | Migration area (M²) | The two-group counterpart of the diffusion area. It also counts the distance a neutron travels while slowing down. | 55 cm² for the IAEA benchmark fuel. |
@@ -1592,7 +1592,7 @@ Terms marked **(GA code)** concern only the GA code's way in to the model.  They
 | Power iteration | A solve that repeats a flux update until the flux stops changing. | |
 | Predictor-corrector depletion | Depleting each step with the mean of the power shapes at the start of the step and at a predicted end of the step. | The data key `control.pc`. |
 | Pre-release identifier | A version such as `2.0.0-dev.1` that sorts before `2.0.0` and is marked as not final. | |
-| Project lead | The person who owns the model's goals and decides its open questions, for example how the flux error of the eight maps is treated. The project's decision log records each decision. | The project lead accepted the measured flux errors of the eight maps. |
+| Project lead | The person who owns the model's goals and decides its open questions, for example how the flux error of the five maps of the manual's Table 12-1 is treated. The project's decision log records each decision. | The project lead accepted the measured flux errors of the five maps. |
 | Provenance table | The manual's table that gives, for each key model input, its value, its source and how strong the evidence is. | "Where the model inputs come from" |
 | Radial peaking factor (RPF) | The largest relative assembly power in the core. | The result key `rpf_max`. |
 | Rank flip | Two loadings whose order under an objective changes when they are scored in a batch instead of alone. | |
@@ -1606,7 +1606,7 @@ Terms marked **(GA code)** concern only the GA code's way in to the model.  They
 | Repository root | The top folder of the repository, the one that holds `toybwr/`. Run every command from there. | |
 | Reproducibility limit | The largest difference the model allows between a result and the released baseline for one output, for example on another installation. | 1 × 10⁻⁵ on k-eff. |
 | Richardson value | An estimate of the infinitely-fine-mesh answer, made by extrapolating from the answers on two meshes, one with nodes half the size of the other. | R(4, 8): from 4 × 4 and 8 × 8 nodes per assembly. |
-| Rod group | Two bladed control cells that are mirror images across the core diagonal, which the rod search always inserts together. | 10 rod groups in the 240-assembly core. |
+| Rod group | One bladed control cell on the core diagonal, or two bladed cells that are mirror images across it. The rod search always inserts the cells of a group together. | 10 rod groups in the 240-assembly core. |
 | Rod search | The search, at each depletion state, for the control-rod insertion that makes k-eff equal the critical value. | The result key `rod_x`. |
 | Round-off level | Differences no larger than the regression lock's tolerance, the size of floating-point rounding. | |
 | Shortfall | How far a loading's cycle length falls short of the 620 EFPD target; 0 if it reaches it. | The result key `shortfall`. |

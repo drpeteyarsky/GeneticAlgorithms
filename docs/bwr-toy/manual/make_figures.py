@@ -8,11 +8,11 @@ documents the model, not the optimizer code.  The model is the 240-assembly core
 ``toybwr/data/bwr_toy_data.json`` (``toybwr.DATA_PATH``), so the figures show the numbers of the
 running ``toybwr.MODEL_VERSION``; the identifier is printed first.
 
-Figure 1 draws the control cells from the model's own ``m.cell`` and ``m.cell_bladed`` (decision #18),
-never from a copy of the rule: the outline of each cell, the center cell, the cells on a symmetry
-plane and the interior cells with a blade, and the edge cells without a blade, whose assemblies are
-never rodded (hatched).  Figure 3 draws the line at k-eff = ``k_target`` (1.000) dark, thicker and on top
-with a label, so that it is not taken for a gridline.
+Figure 1 draws the control cells from the model's own ``m.cell`` and ``m.cell_bladed`` (the control
+cells of the manual, Section 4.1), never from a copy of the rule: the outline of each cell, the center
+cell, the cells on a symmetry plane and the interior cells with a blade, and the edge cells without a
+blade, whose assemblies are never rodded (hatched).  Figure 3 draws the line at k-eff = ``k_target``
+(1.000) dark, thicker and on top with a label, so that it is not taken for a gridline.
 
 Parameters: none (no command-line arguments).
 Returns: nothing; writes the three PNG files and prints to standard output.
@@ -44,19 +44,19 @@ fig, (ax, axr) = plt.subplots(1, 2, figsize=(7.4, 4.4))
 n = m.mask.shape[0]
 rank = np.empty(m.n_pos, int)
 rank[m.order] = np.arange(m.n_pos)
-# Control cells from the model itself (m.cell, m.cell_bladed; decision #18), never from a copy of the rule.
+# Control cells from the model itself (m.cell, m.cell_bladed; the manual, Section 4.1), never from a copy of the rule.
 cell, bladed = np.asarray(m.cell), np.asarray(m.cell_bladed, bool)
 size = np.bincount(cell, minlength=m.n_cells)          # quarter-core nodes per cell: 1, 2 or 4
 kind = np.where(~bladed, "none", np.where(size == 1, "center", np.where(size == 2, "plane", "interior")))
 CELL_STYLE = {"center": ("#8dbbf0", "center cell, bladed (1 node in the quarter core)"),
               "plane": ("#fbd3bd", "cell on a symmetry plane, bladed (2 nodes)"),
               "interior": ("#e8f1fc", "interior cell, bladed (4 nodes)"),
-              "none": ("#ececec", "edge cell without a blade: never rodded")}
+              "none": ("#d9d9d9", "edge cell without a blade: never rodded")}
 node_at = {(int(i), int(j)): k for k, (i, j) in enumerate(m.nodes)}
 for k, (i, j) in enumerate(m.nodes):
     kd = kind[cell[k]]
     ax.add_patch(plt.Rectangle((j, i), 1, 1, facecolor=CELL_STYLE[kd][0], edgecolor="white", lw=0.6,
-                               hatch="////" if kd == "none" else None))
+                               hatch="////" if kd == "none" else None, hatchcolor="#4d4d4d"))
     ax.text(j + 0.5, i + 0.5, str(rank[k] + 1), ha="center", va="center", fontsize=8,
             color=INK2 if kd == "none" else INK)
 # cell outlines: a thick edge wherever two neighbouring nodes lie in different cells, or at the core edge
@@ -68,7 +68,7 @@ for k, (i, j) in enumerate(m.nodes):
         if nb is None or cell[nb] != cell[k]:
             ax.plot(*seg, color=INK, lw=1.4, solid_capstyle="projecting")
 from matplotlib.patches import Patch  # noqa: E402
-handles = [Patch(facecolor=CELL_STYLE[kd][0], edgecolor=INK, lw=0.8, hatch="////" if kd == "none" else None,
+handles = [Patch(facecolor=CELL_STYLE[kd][0], edgecolor=INK, lw=0.8, hatch="////" if kd == "none" else None, hatchcolor="#4d4d4d",
                  label=CELL_STYLE[kd][1]) for kd in ("center", "plane", "interior", "none") if (kind == kd).any()]
 handles.append(plt.Line2D([], [], color=INK, lw=1.4, label="control-cell outline"))
 print("figure 1: %d cells (%d bladed), %d never-rodded nodes; cell sizes %s"
