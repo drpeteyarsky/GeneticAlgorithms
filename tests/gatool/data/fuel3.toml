@@ -1,4 +1,6 @@
 # Descriptors of the synthetic fuel type C (data/bwr_toy_data_3types.json); A and B are gatool's defaults.
+# shortcut: made-up three-type file, for tests of generality only (spec Section 6); M4.2 adds four-type and
+# three-descriptor files and moves these keys to the data file's descriptor names
 [fuel.C]
 u235_wt = 3.9
 n_gd = 6

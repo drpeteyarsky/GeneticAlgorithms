@@ -11,6 +11,10 @@ import numpy as np
 
 from .settings import DEFAULTS, FIGURES, SIGN
 
+# The one PBPR limit of gatool (runner, compare and the pbpr terms use it).  PBPR is the peak bundle
+# power divided by the data file's bundle_power_limit_MWt (figure_values), so the limit is 1 by
+# definition and already follows the data file; reading a second number from it would add nothing.
+PBPR_LIMIT = 1.0
 
 def norms(m):
     """Per-core normalizations: (reference cost in M$ per quarter core, target cycle length in EFPD).
@@ -18,7 +22,8 @@ def norms(m):
     The reference cost is the fresh-fuel cost of the data file's reference pattern; it is rounded to
     1e-9 M$ so that the 240 core gives exactly the 28.8 the existing modules use (the float sum is
     28.799999999999997)."""
-    # shortcut: rounding to 1e-9 M$ keeps bit-identical F on the 240 core; harmless for any real cost
+    # shortcut: the reference cost is rounded to 1e-9 M$ so the 240 core gives exactly 28.8 and the presets stay
+    # bit-identical; far below any real cost difference; drop it only if the presets are re-baselined
     cost_ref = round(float(m.cand_cost[m.reference_pattern].sum()), 9)
     return cost_ref, float(m.data["cycle"]["target_EFPD"])
 
@@ -40,8 +45,10 @@ def figure_values(m, r, cost_ref, target):
     f_eoc = r["L_efpd"] / target
     f_cost = r["cost"] / cost_ref
     return dict(f_k=f_k, pbpr_all=pbpr_all, ps=ps, sdm=r["sdm"], sdm_min=sdm_min, f_eoc=f_eoc, f_cost=f_cost,
-                f_pbpr=np.maximum(0.0, ps / 1.0 - 1.0).mean(axis=1),
+                f_pbpr=np.maximum(0.0, ps / PBPR_LIMIT - 1.0).mean(axis=1),
                 f_sdm=np.maximum(0.0, sdm_min - r["sdm"]) / sdm_min,
+                # shortcut: the appeal floor 1e-6 on f_eoc is the SSGA's own guard against division by zero
+                # (ssga_bwr.scores); keeps the ssga preset identical; change it only with a rerun of that preset
                 cost_per_efpd=f_cost / np.maximum(f_eoc, 1e-6))
 
 
@@ -54,7 +61,7 @@ def term(name, fig, v):
     form = fig["form"]
     if name == "pbpr":
         if form == "linear":
-            over = np.maximum(0.0, v["ps"] / 1.0 - 1.0)
+            over = np.maximum(0.0, v["ps"] / PBPR_LIMIT - 1.0)
             val = over.mean(axis=1) if fig.get("states", "mean") == "mean" else over.max(axis=1)
             return -fig["w"] * val, val
         lp = lam(2.0 - v["ps"], fig["x_c"])

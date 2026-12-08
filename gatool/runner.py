@@ -3,20 +3,29 @@
 Outputs (spec Section 8.2): run_seed<k>.json / .txt per seed and summary.json / summary.txt per
 configuration in the output folder.  Every file carries the resolved configuration, its hash, the
 toy model identifier, the core size, the gatool version, the git commit and the warnings.
+
+Files (technical spec Section 7.2): each is written to a temporary name <name>.tmp and moved into place
+with os.replace, the text file first and the JSON file last, so a stop at any instant leaves each seed
+complete, partial or absent (settings.seed_state).  JSON files are strict JSON (RFC 8259): a quantity
+with no value is written as null, never as NaN.  A seed whose process raises writes
+run_seed<k>.error.txt; the other seeds go on.  Warnings are printed once, by ``run``.
 """
 import glob
 import json
+import math
 import os
 import subprocess
+import sys
 import time
+import traceback
 
 import numpy as np
 
 from . import __version__
+from .fom import PBPR_LIMIT
 from .settings import (FIGURES, RELEASED_240_ID, VERIFIED_240, ConfigError, config_hash, data_path, default_out,
-                     resolve, validate)
+                     resolve, seed_state, validate)
 
-PBPR_LIMIT = 1.0          # shortcut: the PBPR limit is fixed at 1.0 (as in the spec); read it from the data file if a later model changes it
 SCALARS = ("F", "F_ref", "appeal", "pbpr", "sdm", "L_efpd", "cost", "n_fresh", "n_once", "n_twice", "f_k", "f_pbpr",
            "f_sdm", "f_eoc", "f_cost", "resid_max", "resid_mean")
 
@@ -35,13 +44,54 @@ def prepare(user, check_out=True):
 
 
 def git_commit():
-    """The repository's git commit (HEAD), or 'unknown'."""
+    """The repository's git commit (HEAD), with '-dirty' appended when gatool/ or ssga/ has uncommitted
+    changes (``git status --porcelain -- gatool ssga`` not empty), or 'unknown' outside a git checkout."""
+    root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
     try:
-        here = os.path.dirname(os.path.abspath(__file__))
-        return subprocess.run(["git", "-C", here, "rev-parse", "HEAD"], capture_output=True, text=True,
-                              timeout=10).stdout.strip() or "unknown"
+        head = subprocess.run(["git", "-C", root, "rev-parse", "HEAD"], capture_output=True, text=True,
+                              timeout=10).stdout.strip()
+        if not head:
+            return "unknown"
+        dirty = subprocess.run(["git", "-C", root, "status", "--porcelain", "--", "gatool", "ssga"],
+                               capture_output=True, text=True, timeout=10).stdout.strip()
+        return head + ("-dirty" if dirty else "")
     except (OSError, subprocess.SubprocessError):
         return "unknown"
+
+
+def _finite(x):
+    """Copy of a JSON-ready structure with every NaN or infinite float replaced by None (null), so the
+    file is strict JSON.  NaN marks a quantity with no value, for example the settling residual of a
+    run with too few cycles (F-0039).  Tuples become lists, as json writes them anyway."""
+    if isinstance(x, float):
+        return x if math.isfinite(x) else None
+    if isinstance(x, dict):
+        return {k: _finite(v) for k, v in x.items()}
+    if isinstance(x, (list, tuple)):
+        return [_finite(v) for v in x]
+    return x
+
+
+def _json(obj):
+    """Strict JSON text of obj (indent 1, as the run files have always been written)."""
+    return json.dumps(_finite(obj), indent=1, allow_nan=False)
+
+
+def _write_atomic(path, text):
+    """Write text to path through the temporary name <path>.tmp and os.replace (atomic on a local POSIX
+    file system), so a stop never leaves a half-written file under the real name.  Raises OSError if the
+    folder is not writable; the temporary file is removed in that case."""
+    tmp = path + ".tmp"
+    try:
+        with open(tmp, "w") as f:
+            f.write(text)
+            f.flush()
+            os.fsync(f.fileno())
+        os.replace(tmp, path)
+    except BaseException:
+        if os.path.exists(tmp):
+            os.remove(tmp)
+        raise
 
 
 def _design(model, comp, g, r_ga, ss):
@@ -50,6 +100,9 @@ def _design(model, comp, g, r_ga, ss):
     evaluated alone, as the module run scripts report their best design; the toy model's iterative
     solves make a batch result differ from it by up to about 1e-5 in F.  F_at_selection is the
     selection fitness the GA saw (batch evaluation)."""
+    # shortcut: the reported figures come from the design evaluated alone (up to 1e-5 in F from the batch
+    # value), like the module run scripts, so stored-result comparisons are like for like; F_at_selection keeps
+    # the GA's value; revisit only if the stored results are re-baselined
     rep, r = comp.report(g)
     d = {k: r[k] for k in SCALARS if k in r}
     d["F_at_selection"] = r_ga["F"]
@@ -88,8 +141,21 @@ def _text(rec):
 
 
 def _one(args):
-    """Run one seed in this process and write its run files.  Returns the summary row."""
-    cfg, seed, warns, meta, verbose = args
+    """Run one seed in this process and write its run files.  Returns the summary row, or, if the seed
+    raises any exception, writes the traceback to run_seed<k>.error.txt and returns dict(seed=k,
+    error=<one line>) so the other seeds go on (B-3.30).  Raises nothing but BaseException (a stop)."""
+    cfg, seed = args[0], args[1]
+    od = cfg["run"]["out"]
+    try:
+        return _seed(*args)
+    except Exception as e:
+        _write_atomic(os.path.join(od, f"run_seed{seed}.error.txt"), traceback.format_exc())
+        return dict(seed=seed, error=f"{type(e).__name__}: {e}")
+
+
+def _seed(cfg, seed, warns, meta, verbose):
+    """Run one seed and write run_seed<k>.txt, then run_seed<k>.json (the mark of a complete seed),
+    both atomically.  Returns the summary row."""
     from toybwr import ToyBWR
     from .loop import run_seed
     model = ToyBWR(data_path(cfg))
@@ -103,11 +169,9 @@ def _one(args):
                debut_draws=dict(mean=float(np.mean(out["debut_draws"])), max=int(max(out["debut_draws"])))
                if out["debut_draws"] else None)
     od = cfg["run"]["out"]
-    with open(os.path.join(od, f"run_seed{seed}.json"), "w") as f:
-        json.dump(rec, f, indent=1)
-    with open(os.path.join(od, f"run_seed{seed}.txt"), "w") as f:
-        f.write(_text(rec))
-    return _row(rec)
+    _write_atomic(os.path.join(od, f"run_seed{seed}.txt"), _text(rec))
+    _write_atomic(os.path.join(od, f"run_seed{seed}.json"), _json(rec))
+    return _row(_finite(rec))            # None for no value, as the summary reads it back
 
 
 def _row(rec):
@@ -129,7 +193,11 @@ def run(user, verbose=False):
 
     user: a user configuration dict (``gatool.config``) or an already resolved dict.  Raises
     ConfigError if validation fails.  Returns a list of summary rows, one per seed, and writes the run
-    files and the summary into run.out."""
+    files and the summary into run.out.  Prints each warning once (the command line does not print
+    them again, F-0027).  A seed that raised has the row dict(seed=k, error=...) and its traceback in
+    run_seed<k>.error.txt; ``run`` then prints the failed seeds to stderr and the command line ends
+    with exit code 1.  Before a seed runs, the files of a partial seed (settings.seed_state) are
+    removed; E9 has already refused a folder with a foreign or unreadable run file."""
     cfg, warns, model = prepare(user)
     od = cfg["run"]["out"]
     os.makedirs(od, exist_ok=True)
@@ -142,6 +210,16 @@ def run(user, verbose=False):
         print(f"warning {c}: {m}", flush=True)
     seeds = cfg["run"]["seeds"]
     t0 = time.perf_counter()
+    # shortcut: no lock against two runs writing into one folder at once (they could remove each other's
+    # files); the user guide forbids it; add a lock file if concurrent launches into one folder are needed
+    for s in seeds:
+        # shortcut: a complete seed is run again and overwritten; skipping it is resume (B-3.28), which waits for
+        # the customer's answers (M4.3)
+        if seed_state(od, s, meta["config_hash"], meta["model_version"]) == "partial":
+            base = os.path.join(od, f"run_seed{s}")
+            for fn in [base + ".json", base + ".txt", base + ".error.txt"] + glob.glob(glob.escape(base) + ".*.tmp"):
+                if os.path.exists(fn):
+                    os.remove(fn)          # this run's own leftovers only: E9 refused foreign files
     jobs = [(cfg, s, warns, meta, verbose) for s in seeds]
     workers = min(cfg["run"]["workers"], len(seeds))
     if workers > 1:
@@ -150,21 +228,40 @@ def run(user, verbose=False):
             rows = pool.map(_one, jobs, chunksize=1)
     else:
         rows = [_one(j) for j in jobs]
+    for r in rows:
+        if "error" not in r:               # a stale error file of an earlier failed run of this seed
+            fn = os.path.join(od, f"run_seed{r['seed']}.error.txt")
+            if os.path.exists(fn):
+                os.remove(fn)
     write_summary(od, time.perf_counter() - t0)
+    failed = [r for r in rows if "error" in r]
+    for r in failed:
+        print(f"error: seed {r['seed']} failed ({r['error']}); traceback in "
+              f"{os.path.join(od, 'run_seed%d.error.txt' % r['seed'])}",
+              file=sys.stderr, flush=True)
+    if failed:
+        print(f"error: seeds {[r['seed'] for r in failed]} failed; the summary covers the complete seeds only; "
+              "run the same command again to rerun them", file=sys.stderr, flush=True)
     return rows
 
 
 def write_summary(od, wall=None):
-    """Write summary.json and summary.txt over every run_seed*.json in folder od (all share one
-    configuration hash, E9).  Returns the summary dict."""
+    """Write summary.txt, then summary.json (both atomically, strict JSON) over every complete seed in
+    folder od: a run_seed<k>.json with its run_seed<k>.txt (all share one configuration hash and model,
+    E9).  Prints the summary without its warnings (``run`` has printed them).  Returns the summary dict,
+    or None (no file written) when the folder holds no complete seed."""
     recs = []
     for fn in sorted(glob.glob(os.path.join(od, "run_seed*.json")), key=lambda p: int(os.path.basename(p)[8:-5])):
-        with open(fn) as f:
-            recs.append(json.load(f))
+        if os.path.isfile(fn[:-5] + ".txt"):
+            with open(fn) as f:
+                recs.append(json.load(f))
+    if not recs:
+        print(f"no complete seed in {od}: no summary written", file=sys.stderr, flush=True)
+        return None
     rows = [_row(rec) for rec in recs]
     stats = {}
     for k in SCALARS + ("fittest_F_ref", "time_s"):
-        v = np.array([x[k] for x in rows if k in x], float)
+        v = np.array([x[k] for x in rows if x.get(k) is not None], float)     # None: no value (F-0039)
         if len(v):
             stats[k] = dict(mean=float(v.mean()), std=float(v.std(ddof=1)) if len(v) > 1 else 0.0,
                             min=float(v.min()), max=float(v.max()))
@@ -181,8 +278,6 @@ def write_summary(od, wall=None):
                 n_over_limit=sum(x["over_limit"] for x in rows), max_pbpr=max((x["pbpr"] for x in rows), default=None),
                 mean_F_ref_within_limit=float(np.mean(within)) if within else None,
                 all_valid=all(x["valid"] for x in rows), wall_time_s=wall)
-    with open(os.path.join(od, "summary.json"), "w") as f:
-        json.dump(summ, f, indent=1)
     lines = [f"gatool summary: variant {summ['variant']}, core {summ['core']}, seeds {summ['seeds']}, model "
              f"{summ['model_version']}, config hash {summ['config_hash']}"
              + (f", wall time {wall:.1f} s" if wall is not None else ""),
@@ -196,8 +291,8 @@ def write_summary(od, wall=None):
     lines.append(f"designs over the PBPR limit {summ['n_over_limit']} of {len(rows)}; max PBPR {summ['max_pbpr']:.4f}; "
                  f"mean F_ref within the limit "
                  + (f"{summ['mean_F_ref_within_limit']:.4f}" if within else "n/a"))
+    print("\n".join(lines), flush=True)        # without the warnings: run printed each once (F-0027)
     lines += [f"warning {c}: {m}" for c, m in (summ["warnings"] or [])]
-    with open(os.path.join(od, "summary.txt"), "w") as f:
-        f.write("\n".join(lines) + "\n")
-    print("\n".join(lines), flush=True)
+    _write_atomic(os.path.join(od, "summary.txt"), "\n".join(lines) + "\n")
+    _write_atomic(os.path.join(od, "summary.json"), _json(summ))
     return summ

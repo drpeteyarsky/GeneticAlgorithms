@@ -3,10 +3,12 @@
 A configuration is a nested dict of sections ([run], [ga], [heuristics], [fom], [fuel], [ref], [cp],
 [ss], [spe]).  The user gives only what changes (a TOML file, keyword arguments or --set overrides);
 ``resolve`` fills in the defaults, the preset and the variant tokens; ``validate`` lists every error
-(E1 to E12) and warning (W1 to W5) of the spec, Section 7, at once.
+(E1 to E12) and warning (W1 to W5) of the spec, Section 7, at once.  ``seed_state`` classifies one
+seed's files in an output folder (technical spec Section 7.1); E9 and the runner use it.
 """
 import copy
 import datetime
+import glob
 import hashlib
 import json
 import os
@@ -27,9 +29,13 @@ PRESETS = {                                              # spec Table 11
     "specpga": dict(variant="cp+spe"),
 }
 # combinations with stored 240-core results on toy model 2.0.0 (spec Table 2) and their stored seeds
+# shortcut: presets are checked against stored runs on the 240 core only, because stored results exist only
+# there (spec 9.1, 9.2); the 560 and 764 cores get the internal checks; add entries if stored runs appear
 VERIFIED_240 = {"ref": 10, "cp": 10, "af": 5, "ss": 10, "cp+spe": 10}
 RELEASED_240_ID = "bwr-toy-2.0.0+data.4b40e548443b"
 
+# shortcut: every default equals the existing module's constant (spec Section 5), the verified baseline;
+# change a default only together with a rerun of the presets against the stored results
 DEFAULTS = {
     "run": dict(variant="ref", seeds=list(range(10)), workers=1, out=None, core=240, data=None),
     "ga": dict(pop_size=75, n_gen=75, p_cross=0.8, p_mut=0.2, n_elite=1, n_hof=5, n_cycles=8),
@@ -155,9 +161,18 @@ def all_combinations():
 # User configuration: TOML, keyword arguments, --set overrides
 # ---------------------------------------------------------------------------------------------
 def load_toml(path):
-    """Read a TOML configuration file into a nested dict."""
-    with open(path, "rb") as f:
-        return tomllib.load(f)
+    """Read a TOML configuration file into a nested dict.
+
+    Raises ValueError with a message that names the file and the reason: the line and column of a
+    TOML syntax error (tomllib puts them in its message), or the operating system's reason when the
+    file cannot be opened."""
+    try:
+        with open(path, "rb") as f:
+            return tomllib.load(f)
+    except tomllib.TOMLDecodeError as e:
+        raise ValueError(f"configuration file {path} is not valid TOML: {e}") from None
+    except OSError as e:
+        raise ValueError(f"configuration file {path} cannot be read: {e.strerror or e}") from None
 
 
 def parse_set(item):
@@ -394,6 +409,8 @@ def validate(cfg, info, model=None):
             errors.append(("E7", f"ga.n_elite + the appeal elite ({ga['n_elite'] + 1}) must be <= pop_size - 1"))
 
     # E1, E3, E4
+    # shortcut: SPE exists only on the CP genome (E1); the spec reserves SPE on the reference genome for
+    # future work (spec Section 11); lift E1 when that genome gets gene groups
     if "spe" in info["tokens"] and "cp" not in info["tokens"]:
         errors.append(("E1", f"spe without cp ({variant_name(info['tokens'])}): the SPE slice is defined only on "
                              "the CP genome's gene groups (future work, spec Section 11)"))
@@ -441,23 +458,6 @@ def validate(cfg, info, model=None):
     if ss and not any(cfg["fom"][f].get("role") in ("appeal", "both") for f in FIGURES
                       if isinstance(cfg["fom"].get(f), dict)):
         errors.append(("E10", "ss with no figure in the appeal"))
-
-    # E9: output folder
-    out = cfg["run"].get("out")
-    if out and os.path.isdir(out):     # shortcut: E9 reads run_seed*.json only; a folder of other files is accepted
-        h = config_hash(cfg)
-        for fn in sorted(os.listdir(out)):
-            if fn.startswith("run_seed") and fn.endswith(".json"):
-                try:
-                    with open(os.path.join(out, fn)) as f:
-                        old = json.load(f)
-                except (OSError, ValueError):
-                    errors.append(("E9", f"{out}/{fn} cannot be read"))
-                    break
-                if old.get("config_hash") != h:
-                    errors.append(("E9", f"output folder {out} holds results of another configuration "
-                                         f"(hash {old.get('config_hash')} vs {h})"))
-                    break
 
     # E8, E12 and the model
     if model is None:
@@ -519,7 +519,66 @@ def validate(cfg, info, model=None):
                              "a figure uses the asym form but af is not named") +
                       f"; the run is named by the table: {variant_name(tokens)}"))
     cfg["run"]["variant"] = variant_name(tokens)
+
+    # E9: output folder.  Last, so the hash is taken from the final configuration (spe.frozen_design and the
+    # run name set above), the one the run files store (F-0013).  The folder is only read, never changed.
+    out = cfg["run"].get("out")
+    if out and os.path.isdir(out):
+        # shortcut: E9 reads run_seed*.json only, because only seed results carry a configuration; other files
+        # are rewritten (summary) or are not results; extend if another result file is ever added
+        h, mv = config_hash(cfg), (model.version if model is not None else None)
+        bad = {"foreign": [], "unreadable": []}
+        for fn in sorted(glob.glob(os.path.join(out, "run_seed*.json"))):
+            state = _json_state(fn, h, mv)
+            if state in bad:
+                bad[state].append(os.path.basename(fn))
+        if bad["foreign"]:
+            errors.append(("E9", f"output folder {out} holds results of another configuration or toy model "
+                                 f"({', '.join(bad['foreign'])}; this run: hash {h}, model {mv}); "
+                                 "use another --out folder"))
+        if bad["unreadable"]:
+            errors.append(("E9", f"output folder {out} holds run files that cannot be read "
+                                 f"({', '.join(bad['unreadable'])}); move them away or use another --out folder"))
     return errors, warns, model
+
+
+def _json_state(path, chash, model_version):
+    """State of one run_seed*.json file: 'unreadable' if it cannot be read or is not a JSON object,
+    'foreign' if it has another configuration hash or (when model_version is not None) another model
+    identifier, else 'own'.  Raises nothing."""
+    try:
+        with open(path) as f:
+            rec = json.load(f)
+    except (OSError, ValueError):          # ValueError covers JSON and text-decoding errors
+        return "unreadable"
+    if not isinstance(rec, dict):
+        return "unreadable"
+    if rec.get("config_hash") != chash or (model_version is not None and rec.get("model_version") != model_version):
+        return "foreign"
+    return "own"
+
+
+def seed_state(od, seed, chash, model_version):
+    """State of seed ``seed`` in output folder od (technical spec Section 7.1, with F-0023's case).
+
+    chash: this run's configuration hash; model_version: this run's toy model identifier.
+    Returns one of
+      'complete'   run_seed<k>.json belongs to this run and run_seed<k>.txt exists;
+      'foreign'    run_seed<k>.json has another hash or model identifier (E9; never deleted);
+      'unreadable' run_seed<k>.json exists but cannot be read as a JSON object (E9; never deleted);
+      'partial'    run_seed<k>.json belongs to this run but run_seed<k>.txt is missing, or there is no
+                   run_seed<k>.json but run_seed<k>.txt, a run_seed<k>.*.tmp or run_seed<k>.error.txt exists;
+      'absent'     none of these files.
+    Raises nothing."""
+    base = os.path.join(od, f"run_seed{seed}")
+    if os.path.exists(base + ".json"):
+        state = _json_state(base + ".json", chash, model_version)
+        if state != "own":
+            return state
+        return "complete" if os.path.isfile(base + ".txt") else "partial"
+    if os.path.exists(base + ".txt") or os.path.exists(base + ".error.txt") or glob.glob(glob.escape(base) + ".*.tmp"):
+        return "partial"
+    return "absent"
 
 
 _MISSING = object()

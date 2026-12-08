@@ -11,6 +11,10 @@ Each component wraps the existing module's code (``ssga.reference_ga``, ``ssga.c
     evaluate(pop)                          result dicts (cached)
     report(g)                              (genome dict, last-cycle loading map and a validity check,
                                            the design's result evaluated alone)
+
+``check_ref`` and ``check_cp`` are the loading-validity checkers (technical spec Section 3.4): they
+check every equilibrium cycle of a design against the decoder's rules and return the reasons it
+breaks them (an empty list for a valid design).
 """
 import numpy as np
 
@@ -73,20 +77,8 @@ class RefGenome:
         evaluated alone, as the module run scripts report their best design)."""
         res = R.evaluate_population(self.lay, [g], self.n_cycles, keep_loadings=True, relax=self.relax,
                                     fitness=self.fitness)[0]
-        ok, why = True, []
-        for c, ld in enumerate(res["loadings"]):
-            n = np.bincount(ld["batch"], minlength=3)
-            if not (n[2] <= n[1] <= n[0]):
-                ok = False
-                why.append(f"cycle {c + 1}: counts fresh/once/twice {n.tolist()}")
-            ids = ld["id"]
-            if len(set(ids.tolist())) != len(ids) or (ids < 0).any():
-                ok = False
-                why.append(f"cycle {c + 1}: a bundle is missing or loaded twice")
-            fixed = self.lay.fixed >= 0
-            if np.any(ld["batch"][fixed] != self.lay.fixed[fixed]):
-                ok = False
-                why.append(f"cycle {c + 1}: a fixed region changed batch")
+        why = check_ref(self.lay, res["loadings"])
+        ok = not why
         last = res["loadings"][-1]
         return dict(genome=g.as_dict(), loading=dict(batch=last["batch"].tolist(), type=last["type"].tolist(),
                                                       E0=np.round(last["E0"], 4).tolist()),
@@ -194,18 +186,8 @@ class CPGenome:
         cl = self.cl
         res = C.evaluate_population(cl, [g], self.n_cycles, keep_loadings=True, fitness=self.fitness)[0]
         dec = g.dec
-        ok, why = True, []
-        for c, ld in enumerate(res["loadings"]):
-            if ld["age"].min() < 1 or ld["age"].max() > 3:
-                ok = False
-                why.append(f"cycle {c + 2}: bundle age outside 1..3")
-        if cl.lay.checkerboard and np.any(~dec["fresh"][cl.region0]):
-            ok = False
-            why.append("a Region 0 location holds burned fuel")
-        if cl.lay.twice_burned_periphery and np.any(dec["age"][cl.region2] != 3):
-            ok = False
-            why.append("a Region 2 location holds no third-cycle bundle")
-        # shortcut: validity checks the age range and the Region 0 / Region 2 rules only, not every decoder rule
+        why = check_cp(cl, dec, res["loadings"])
+        ok = not why
         last = res["loadings"][-1]
         return dict(genome=g.as_dict(), loading=dict(age=last["age"].tolist(), type=last["type"].tolist(),
                                                       fresh=last["fresh"].tolist(), E0=np.round(last["E0"], 4).tolist()),
@@ -213,6 +195,83 @@ class CPGenome:
                              design=dec["design"].tolist(), age=dec["age"].tolist()),
                     region=cl.lay.region.tolist(), valid=ok, invalid_reasons=why,
                     repairs=repair_counts(dec), express_converged=bool(dec["converged"])), res
+
+
+def _fresh_type_ids(m):
+    """Indices in m.types of the fresh types of the problem (toybwr 2.0.0 has no m.fresh_types: every
+    type of its data file may be loaded fresh)."""
+    return [m.types.index(t) for t in getattr(m, "fresh_types", m.types)]
+
+
+def check_ref(lay, loadings):
+    """Reasons why the reference-genome loadings of one design (``loadings``: one dict per cycle, from
+    ``reference_ga.evaluate_population(..., keep_loadings=True)``) break the decoder's rules; empty if
+    none.  Checked in every cycle: batch counts twice <= once <= fresh; the fixed regions keep their
+    batch; each bundle is loaded once; once- and twice-burned bundles come from the right supply (cycle
+    1: the data file's inventory, lay.once0 / lay.twice0; later cycles: the previous cycle's fresh and
+    once-burned bundles); fresh bundles are of a fresh type of the problem.  Raises nothing."""
+    why = []
+    fixed = lay.fixed >= 0
+    fresh_ok = _fresh_type_ids(lay.m)
+    supply = (set(lay.once0["id"].tolist()), set(lay.twice0["id"].tolist()))
+    for c, ld in enumerate(loadings):
+        b, ids = ld["batch"], ld["id"]
+        n = np.bincount(b, minlength=3)
+        if not (n[2] <= n[1] <= n[0]):
+            why.append(f"cycle {c + 1}: counts fresh/once/twice {n.tolist()}")
+        if np.any(b[fixed] != lay.fixed[fixed]):
+            why.append(f"cycle {c + 1}: a fixed region changed batch")
+        if len(set(ids.tolist())) != len(ids) or (ids < 0).any():
+            why.append(f"cycle {c + 1}: a bundle is missing or loaded twice")
+        for k, name in ((1, "once"), (2, "twice")):
+            if not set(ids[b == k].tolist()) <= supply[k - 1]:
+                why.append(f"cycle {c + 1}: a {name}-burned bundle does not come from its supply")
+        if not np.isin(ld["type"][b == 0], fresh_ok).all():
+            why.append(f"cycle {c + 1}: a fresh bundle is not of a fresh type of the problem")
+        supply = (set(ids[b == 0].tolist()), set(ids[b == 1].tolist()))
+    return why
+
+
+def check_cp(cl, dec, loadings):
+    """Reasons why one CP design (decoded map ``dec`` and ``loadings``: one dict per cycle 2..N, from
+    ``cpga.evaluate_population(..., keep_loadings=True)``) breaks the decoder's rules; empty if none.
+
+    Checked on the map: each bundle goes to one location at most (each bundle loaded once); Region 0
+    locations are fresh and Region 2 locations hold third-cycle bundles when those heuristics are on.
+    Checked in every cycle: bundle ages 1 to 3; each burned bundle is the previous cycle's bundle of its
+    source location (cycle 1: the reference state), one cycle older, of the same type and with that
+    cycle's end-of-cycle exposure; fresh bundles have age 1, zero exposure and a fresh type of the
+    problem.  Raises nothing.
+
+    The no-adjacent-once-burned rule is a placement preference of the decoder (it yields when no other
+    location is free, and exact moves and repairs do not apply it), so it is not a validity condition;
+    the run record counts such pairs in n_adj_once (finding F-0042)."""
+    why = []
+    dest, pred = dec["dest"], dec["pred"]
+    moved = dest[dest >= 0]
+    if len(np.unique(moved)) != len(moved):
+        why.append("the map sends two bundles to one location")
+    if cl.lay.checkerboard and np.any(~dec["fresh"][cl.region0]):
+        why.append("a Region 0 location holds burned fuel")
+    if cl.lay.twice_burned_periphery and np.any(dec["age"][cl.region2] != 3):
+        why.append("a Region 2 location holds no third-cycle bundle")
+    fresh_ok = _fresh_type_ids(cl.m)
+    age0, type0, E0 = cl.ref_age, cl.ref_type, cl.ref_E_eoc
+    for c, ld in enumerate(loadings):
+        age, typ, e0, fr = ld["age"], ld["type"], ld["E0"], ld["fresh"]
+        if age.min() < 1 or age.max() > 3:
+            why.append(f"cycle {c + 2}: bundle age outside 1..3")
+        if np.any(pred[~fr] < 0):
+            why.append(f"cycle {c + 2}: a burned bundle at a location with no source in the map")
+        else:
+            src = pred[~fr]
+            if (np.any(age[~fr] != age0[src] + 1) or np.any(typ[~fr] != type0[src])
+                    or np.any(e0[~fr] != E0[src])):
+                why.append(f"cycle {c + 2}: a burned bundle is not its source location's bundle of the previous cycle")
+        if np.any(age[fr] != 1) or np.any(e0[fr] != 0.0) or not np.isin(typ[fr], fresh_ok).all():
+            why.append(f"cycle {c + 2}: a fresh bundle has an age, exposure or type it cannot have")
+        age0, type0, E0 = age, typ, ld["E_eoc"]
+    return why
 
 
 def repair_counts(dec):

@@ -74,6 +74,8 @@ def run_seed(cfg, model, seed, verbose=False):
         F, _, A = scores(res)
         i = int(np.argmax(F))
         b = res[i]
+        # shortcut: n_feasible uses the prototype's criterion f_pbpr = 0, f_sdm = 0 and f_k < 1e-3; the Delta-10 criterion
+        # (both Table 4 limits only) waits for the customer's check-in 1 and is built in M4.3
         h = dict(gen=gen, best_F=float(F[i]), mean_F=float(F.mean()), best_F_ref=float(max(r["F_ref"] for r in res)),
                  F_ref_of_best=b["F_ref"], n_feasible=int(sum(r["f_pbpr"] == 0 and r["f_sdm"] == 0 and r["f_k"] < 1e-3
                                                                for r in res)),
@@ -111,7 +113,8 @@ def run_seed(cfg, model, seed, verbose=False):
                 parents = [elite, sexy]
             n_new = P - len(new)
             for k in range(n_new):
-                # shortcut: with debut_parent = both, the first half (rounded up) comes from the fitness elite
+                # shortcut: with debut_parent = both, the first half (rounded up) comes from the fitness elite; the spec
+                # says "half" and an odd count needs a rule; the user guide states it (M4.6)
                 par = parents[0] if len(parents) == 1 or k < (n_new + 1) // 2 else parents[1]
                 g, nd = gen_c.debut(rng, pop[par], open_, taken, cfg["spe"]["debut_mode"])
                 taken.add(gen_c.key(g))

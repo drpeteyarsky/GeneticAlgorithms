@@ -12,11 +12,32 @@ import os
 
 import numpy as np
 
+from .fom import PBPR_LIMIT
+
 GENS = (0, 10, 20, 24, 25, 26, 30, 40, 50, 60, 75)   # shortcut: generation columns fixed to the stored comparison's; make configurable for other n_gen
 
 
 class CompareError(Exception):
-    """The runs cannot be compared (mixed model identifiers, missing files)."""
+    """The runs cannot be compared (mixed model identifiers, missing or unreadable files)."""
+
+
+def _read(fn):
+    """The JSON content of run file fn.  Raises CompareError naming the file and the reason when it
+    cannot be opened or is not valid JSON."""
+    try:
+        with open(fn) as f:
+            return json.load(f)
+    except OSError as e:
+        raise CompareError(f"{fn} cannot be read: {e.strerror or e}") from None
+    except ValueError as e:                 # JSON and text-decoding errors
+        raise CompareError(f"{fn} is not valid JSON: {e}") from None
+
+
+def _field_error(fn, e):
+    """CompareError for a run file that parses but lacks a field compare needs (KeyError, TypeError,
+    IndexError e)."""
+    what = f"field {e}" if isinstance(e, KeyError) else f"{type(e).__name__}: {e}"
+    return CompareError(f"{fn} is not a gatool or stored run file this version can read (missing or bad {what})")
 
 
 def _load_folder(d):
@@ -25,35 +46,43 @@ def _load_folder(d):
     for fn in glob.glob(os.path.join(d, "run_seed*.json")):
         base = os.path.basename(fn)[8:-5]
         if base.isdigit():
-            with open(fn) as f:
-                runs[int(base)] = json.load(f)
+            runs[int(base)] = _read(fn)
     if os.path.exists(os.path.join(d, "summary.json")):
         rows, hist, models, w3, variant = [], {}, set(), False, None
         for s in sorted(runs):
             rec = runs[s]
-            r = rec["reported"]
-            rows.append(dict(seed=s, F_ref=r["F_ref"], F=r["F"], L_efpd=r["L_efpd"], cost=r["cost"], pbpr=r["pbpr"],
-                             sdm=r["sdm"], n_fresh=r["n_fresh"], by_type=r["n_fresh_by_type"], f_k=r["f_k"],
-                             f_pbpr=r["f_pbpr"]))
-            hist[s] = [h["F_ref_of_best"] for h in rec["history"]]
-            models.add(rec["model_version"])
-            w3 |= any(c == "W3" for c, _ in rec["warnings"])
-            variant = rec["variant"]
+            try:
+                r = rec["reported"]
+                rows.append(dict(seed=s, F_ref=r["F_ref"], F=r["F"], L_efpd=r["L_efpd"], cost=r["cost"],
+                                 pbpr=r["pbpr"], sdm=r["sdm"], n_fresh=r["n_fresh"], by_type=r["n_fresh_by_type"],
+                                 f_k=r["f_k"], f_pbpr=r["f_pbpr"]))
+                hist[s] = [h["F_ref_of_best"] for h in rec["history"]]
+                models.add(rec["model_version"])
+                w3 |= any(c == "W3" for c, _ in rec["warnings"])
+                variant = rec["variant"]
+            except (KeyError, TypeError, IndexError) as e:
+                raise _field_error(os.path.join(d, f"run_seed{s}.json"), e) from None
         return rows, hist, models, w3, variant
     if os.path.exists(os.path.join(d, "multiseed_summary.json")):
-        with open(os.path.join(d, "multiseed_summary.json")) as f:
-            stored = json.load(f)
+        fn = os.path.join(d, "multiseed_summary.json")
+        stored = _read(fn)
         rows, hist, models = [], {}, set()
         for x in stored:
-            s = x["seed"]
-            rows.append(dict(seed=s, F_ref=x.get("F_ref", x["F"]), F=x["F"], L_efpd=x["L_efpd"], cost=x["cost"],
-                             pbpr=x["pbpr"], sdm=x["sdm"], n_fresh=x["n_fresh"], by_type={"A": x["n_A"], "B": x["n_B"]},
-                             f_k=x["f_k"], f_pbpr=x["f_pbpr"]))
-            models.add(x["model_version"])
+            try:
+                s = x["seed"]
+                rows.append(dict(seed=s, F_ref=x.get("F_ref", x["F"]), F=x["F"], L_efpd=x["L_efpd"], cost=x["cost"],
+                                 pbpr=x["pbpr"], sdm=x["sdm"], n_fresh=x["n_fresh"],
+                                 by_type={"A": x["n_A"], "B": x["n_B"]}, f_k=x["f_k"], f_pbpr=x["f_pbpr"]))
+                models.add(x["model_version"])
+            except (KeyError, TypeError, IndexError) as e:
+                raise _field_error(fn, e) from None
             if s in runs:
-                h = runs[s]["history"]
-                key = "F_ref_of_best" if "F_ref_of_best" in h[0] else "fit_F_ref" if "fit_F_ref" in h[0] else "best_F"
-                hist[s] = [g[key] for g in h]
+                try:
+                    h = runs[s]["history"]
+                    key = "F_ref_of_best" if "F_ref_of_best" in h[0] else "fit_F_ref" if "fit_F_ref" in h[0] else "best_F"
+                    hist[s] = [g[key] for g in h]
+                except (KeyError, TypeError, IndexError) as e:
+                    raise _field_error(os.path.join(d, f"run_seed{s}.json"), e) from None
         return rows, hist, models, False, "stored"
     raise CompareError(f"{d} holds neither summary.json (gatool) nor multiseed_summary.json (stored run)")
 
@@ -123,11 +152,11 @@ def compare(specs, out=None):
         v = _col(c, "cpe")
         line += f"   {v.mean():6.3f}+-{v.std(ddof=1) if len(v) > 1 else 0:5.3f}"
         L.append(line)
-    L += ["", "Thermal limit and criticality of the reported designs (over the limit = PBPR above 1.0 in some state "
-              "up to the target):"]
+    L += ["", f"Thermal limit and criticality of the reported designs (over the limit = PBPR above {PBPR_LIMIT} in "
+              "some state up to the target):"]
     for c in cs:
         pb = _col(c, "pbpr")
-        over = pb > 1.0
+        over = pb > PBPR_LIMIT
         fk, fp, F = _col(c, "f_k"), _col(c, "f_pbpr"), _col(c, "F_ref")
         within = F[~over]
         L.append(f"  {c['name']:{w}s} designs over the limit {int(over.sum())} of {len(pb)}; max PBPR {pb.max():.3f}; "

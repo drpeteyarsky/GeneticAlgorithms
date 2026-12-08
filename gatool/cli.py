@@ -6,7 +6,8 @@
     python -m gatool compare [LABEL=]DIR[,DIR...] ...  [--out DIR]
 Options of check and run: --preset P, --variant V, --core N, --data PATH, --seeds 0-4,7, --workers N,
 --out DIR, --set section.key=value (repeatable; the value is read as TOML), --verbose.
-Exit codes: 0 done, 2 configuration or input error (every error listed).
+Exit codes: 0 done, 1 some seeds failed (each has run_seed<k>.error.txt), 2 configuration or input error
+(every error listed).
 """
 import argparse
 import json
@@ -88,8 +89,8 @@ def cmd_check(a):
     except ConfigError as e:
         print_errors(e)
         return 2
-    except (OSError, ValueError) as e:
-        print(f"error: {type(e).__name__}: {e}", file=sys.stderr)
+    except (OSError, ValueError) as e:      # load_toml and parse_seeds name the file or option and the reason
+        print(f"error: {e}", file=sys.stderr)
         return 2
     for c, m in warns:
         print(f"warning {c}: {m}")
@@ -103,14 +104,14 @@ def cmd_run(a):
     """Run every seed of the configuration."""
     from .runner import run
     try:
-        run(user_config(a), verbose=a.verbose)
+        rows = run(user_config(a), verbose=a.verbose)      # run prints the warnings once (F-0027)
     except ConfigError as e:
         print_errors(e)
         return 2
-    except (OSError, ValueError) as e:      # shortcut: generic message (type and text) for file and parse errors
-        print(f"error: {type(e).__name__}: {e}", file=sys.stderr)
+    except (OSError, ValueError) as e:      # load_toml and parse_seeds name the file or option and the reason
+        print(f"error: {e}", file=sys.stderr)
         return 2
-    return 0
+    return 1 if any("error" in r for r in rows) else 0
 
 
 def cmd_compare(a):
