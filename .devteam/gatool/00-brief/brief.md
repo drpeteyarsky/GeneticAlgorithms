@@ -4,7 +4,7 @@ type: brief
 author_role: liaison
 milestone: M1
 version: 1
-status: in-review
+status: approved
 owner: customer
 inputs: [docs/gatool/spec.md rev 2, .quickdev/gatool/bundle (PoC verdict works)]
 visible_to: [team-lead, liaison, researcher, architect, planner, test-engineer, release-manager]

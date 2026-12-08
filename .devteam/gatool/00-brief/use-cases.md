@@ -4,7 +4,7 @@ type: use-cases
 author_role: liaison
 milestone: M1
 version: 1
-status: in-review
+status: approved
 owner: customer
 inputs: [BRIEF-001]
 visible_to: [team-lead, liaison, architect, beta-tester]
