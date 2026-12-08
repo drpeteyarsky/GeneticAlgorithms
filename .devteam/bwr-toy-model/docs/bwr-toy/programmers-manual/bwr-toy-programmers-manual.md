@@ -184,7 +184,7 @@ The user manual defines a control cell as the four assemblies around one crucifo
 4. **Bladed cells.**  A cell on both symmetry planes stands for 4 full-core copies of its quarter nodes, a cell on one plane for 2, and any other cell for 1.  The code multiplies `cell_size` by that multiplicity to count the cell's assemblies in the full core.  `ToyBWR.cell_bladed`, a Boolean array over the cells, is `True` for a cell with exactly four assemblies in the full core.  The count per cell and the same flag carried to each node are private (`_cell_assemblies` and `_node_bladed`).
 5. **Rod groups.**  The code pairs each cell with its mirror image across the core diagonal and checks with an assertion that the set of bladed cells has octant symmetry.  Each bladed cell and its mirror form one rod group; a bladed cell on the diagonal forms a group by itself.  `ToyBWR.cell_group` gives the group of each cell, and is −1 for a cell without a blade.  `ToyBWR.n_groups` counts the groups, and `ToyBWR.group_onehot` is the (`n_cells`, `n_groups`) one-hot matrix of `cell_group`, with a row of zeros for each cell without a blade.
 
-The base core has 22 cells in the quarter, 17 of them with a blade, 10 rod groups and 11 nodes that are never rodded **PENDING (value, CALC-014 v2)**.
+The base core has 22 cells in the quarter, 17 of them with a blade, 10 rod groups and 11 nodes that are never rodded.
 
 ## 8.2 How unrodded nodes stay unrodded
 

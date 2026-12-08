@@ -19,3 +19,8 @@ This file records the revisions of `bwr-toy-programmers-manual.md` in this folde
 - **Map rows corrected against the code.** Eq. 5: evaluations use `_cheb_v0` through `_solve`; `power_iteration` is not called by an evaluation.  Eq. 12 and 13: the maximum over s is over s < `n_lim` (noted).  Added `solve_core`, the loading order, the cell rule, rod groups, rod order, sequence mode, critical search, exposure at target, stuck-rod choice and encoding as method rows.
 - **Checks run (prototype code).** Every backticked code name resolves on the prototype except `_cell_assemblies` and `_node_bladed` (expected at T2).  The Section 17 example ran on the prototype in under a second.  Per-file test times are from one prototype run.
 - **PENDING marks (4).** Opening (check, code at T2); Section 8.1 cell counts (value, CALC-014 v2); Section 17 example output (check, code at T2); Table 2 test times (check, code at T2).
+
+## Draft 2 numbers (D-0035), Technical Writer
+
+- Section 8.1: the cell-count mark removed; 22 cells, 17 bladed, 10 rod groups and 11 unrodded nodes are confirmed by CALC-014 v2 and CALC-015 v1.
+- Three PENDING (check, code at T2) marks remain: the opening, the Section 17 example output and the Table 2 test times.

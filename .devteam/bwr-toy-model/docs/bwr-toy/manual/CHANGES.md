@@ -2,6 +2,31 @@
 
 This file records the revisions of `bwr-toy-manual.md` in this folder. It is not part of the manual and is not built into the PDF.
 
+## Numbers filled from CALC-014 v2, CALC-015 v1, CALC-006 v5 and CALC-012 v5 (D-0035, T-M4.8b-7)
+
+- **Base:** the CELLS/v7.18 check below; glossary v8; guide v11.
+- **Sources:** CALC-014 v2 (Conclusions 1 to 5, 8, 12; Step 4 and Step 5 tables; Step 7 maps), CALC-015 v1 (Conclusions 1, 3, 7 to 10), CALC-006 v5 (Conclusions; V-13 (a) and (b) lines; per-map record), CALC-012 v5 (Part C table and per-key tables).  The CLI row and the `[717.42030282]` value repeat CALC-014's reference values (the prototype prints the same row).
+- **SDM wording (Team Lead's correction):** no "no random loading violates SDM".  Manual 4.9 and Section 7 now say that a few do (up to 5 of 300 on 240, 1 of 300 on 560, none on 764), that each also violates bundle power, that SDM decides no loading's feasibility, and that the tables round the share to 0 percent.  Table B-1 has a new SDM row, "0% (1 of 300)".
+- **Seed spread:** the 560 search is quoted as a spread over five seeds (0 / 45.8 / 77.0 EFPD) in Section 1, B.3, Table B-1 (new row) and Appendix C, with the 764 and 240 spreads beside it.
+
+| File and where | Change |
+|---|---|
+| Manual 1 | Reference pattern 717 EFPD, PBPR 1.296, SDM +0.0141 (meets); searches as seed spreads; cost about 2 ms. |
+| Manual 4.1, 4.5 | PENDING marks removed; counts confirmed (22/17/11, 10 groups). |
+| Manual 4.9 | Reference SDMs +0.0141/+0.0212/+0.0234; the SDM-violation wording above. |
+| Manual 7 | Paragraph rewritten: 92% violate bundle power, median 527 EFPD, 28 of 300 feasible in the second sample, none reaching 620; seed-1 search 620 EFPD, 26 fresh, 31.40 M$, PBPR 0.995, SDM 0.0281; 9 to infeasible and 5 to feasible. |
+| Manual 9 | Cost about 2 ms; batch effect: PBPR and cv now within. |
+| Manual 11; Figures 2 and 3 | 717 EFPD (97 past), PBPR 1.296 (RPF 2.54), R 0.0106, end at about 18.3 GWd/t (717.42 / 39.13), rodded BOC peak 1.54 with the centre blade fully in, late peak 2.54.  Figures 2 (right panel) and 3 still show the earlier numbers, so each caption carries PENDING (figure, Engineer's redraw). |
+| Manual 12.1, Table 12-1 | Five rows filled (CALC-006 v5); DRs 0.979 to 0.994 (240) and up to 0.9995 (764); k-eff max 1.1 × 10⁻⁷; 240/560 flux max 2.35e-5/3.06e-5; others on 764 max 9.9964e-5 (set 334); the "which maps" sentence written; advice "about 1.4 × 10⁻⁴" (the worst warm value, 1.3416e-4, rounded up). |
+| Manual 12.2, Table 12-2 | CALC-012 v5 values: 560 rpf_states 1.9e-4, rpf_max 1.2e-4; 764 rpf_states 1.2e-3, rpf_max 1.6e-4, E_states 1.3e-3; PBPR, violations, cv, E_target within; slowest 560 solve 361; L_efpd at most 3.6e-3 EFPD; medians over the random loadings of a batch. |
+| Manual 13.1 to 13.6 | Rewritten as the combined v0 to 2.0.0 change (CALC-014 v2), with 13.6 per step (CALC-009 v1.2, CALC-015 v1). |
+| Manual B.3, Table B-1, C, D | 2.0.0 values; cell counts in C and D (44/39, 62/52); unrodded nodes in C and D. |
+| Manual G.5 | Four provenance rows: CALC-006 v5, CALC-012 v5, CALC-014 v2, CALC-015 v1. |
+| Guide 2, 11 (CLI rows), troubleshooting `[717.42030282]` | 2.0.0 row: `717.4 0.0 24 28.80 1.296 2.536 0.0141 0.296`. |
+| Guide 13.10 | Three stray "+PV+" placeholders left in D-0035 (not PENDING marks, so missed by the count) removed; counts confirmed. |
+| Guide 15.1, 15.2 | Marks removed; advice 1.4 × 10⁻⁴; batch-effect paragraph to CALC-012 v5. |
+| Glossary v8; appendices rebuilt | Count marks removed; batch-dependence example "about 1 × 10⁻³". |
+
 ## Check against CELLS v1 and SPEC-TECH-001 v7.18 (D-0035)
 
 - **Base:** the D-0035 section-text revision above; glossary v7; guide v10.

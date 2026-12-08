@@ -3,7 +3,7 @@ id: SPEC-COMP-M4.13-CELLS
 type: component
 author_role: architect
 milestone: M4.13
-version: 1.1
+version: 1.2
 status: in-review
 owner: team
 inputs: ["D-0035 (T-M4.13-2, on Pete's answers)", "D-0034 (T-M4.13-2 items 1 to 6)", "log/decisions.md (rows 18, 19 and 20)", "findings/F-0376", "findings/F-0377", "findings/F-0378", "findings/F-0385", build/prototypes/cells/liaison-cells.py, build/prototypes/cells/cells-prototype.patch, build/prototypes/cells/NOTE-T-M4.13-3.md, build/prototypes/cells/NOTE-T-M4.13-4.md, "SPEC-TECH-001 (v7.17)", "SPEC-BEH-001 (v5.4)", "SPEC-COMP-M4.5-HOTWORTH (v1.3, the pattern for a number-moving step)", "SPEC-COMP-M4.12-FINAL (v1.5)", "SPEC-COMP-M4.9-INTEG (v2)", EXT-CPGA-001, "toybwr/model.py and ssga/reference_ga.py at 25ca531 (read only)"]
@@ -13,6 +13,8 @@ visible_to: [team-lead, architect, engineer, test-engineer, qa-reviewer, writer,
 # Component note: the control-cell correction, `2.0.0-dev.2` (T-M4.13-2)
 
 ## 0. Change note
+
+**v1.2 (CALC-015 Conclusion 8, 2026-12-08).** Text only. Section 6 and section 13: v1 said that no random loading violates SDM on 2.0.0. That is not quite true. It now says that SDM decides no loading's feasibility on any core, because every loading that violates SDM also violates bundle power, and it gives CALC-015's counts. Decision #20's row stays as logged.
 
 **v1.1 (F-0385 ruling, 2026-12-08).** Text only. Section 7, commit B: the sequence-mode case of `test_cycle.py::test_diagnostics_on_lock_control_variants` is added to the list of tests that change. No other change.
 
@@ -99,7 +101,7 @@ Every weighting stays as it is today. Group means stay node means over the quart
 
 **Saved results.** No new key. Results scored by the old 2.0.0 build (`c477d3b`) carry the same identifier string as the new 2.0.0 (section 7). None was released, and the CPGA's result files carry no identifier (F-0317), so this is a team-internal hazard: team records made on `c477d3b` are superseded and are not compared with new 2.0.0 results.
 
-**SDM (decision #20).** SDM is computed as today. On 2.0.0 it no longer binds on any core: the reference loading's SDM is about +0.014 (240), +0.021 (560) and +0.023 Δk (764), against the 0.01 Δk limit's violation before, and no random loading violates it (NOTE-T-M4.13-3, F-0377). The reason: the old model's worst stuck cell was cell 0, a 4 × 4 block of 16 assemblies at the core centre; that cell no longer exists, and the centre and plane cells now rod the centre row and column. The bundle power limit still binds on all three cores. No data changes. The docs say plainly that SDM does not bind on 2.0.0, and why.
+**SDM (decision #20).** SDM is computed as today. On 2.0.0 it no longer binds on any core, in this sense: **SDM decides no loading's feasibility on any core, because every loading that violates SDM also violates bundle power.** The reference loading's SDM is about +0.014 (240), +0.021 (560) and +0.023 Δk (764), against the 0.01 Δk limit's violation before (NOTE-T-M4.13-3, F-0377). On the 240 core, 5 of the 300 random loadings (`default_rng(3240)`) and 1 of the 300 loadings of the F-0312 sample violate SDM, the smallest SDM being −0.0007 Δk; on the 560 core, 1 of 300 does; every one of these also violates bundle power. No regression loading violates SDM, and the best searches have SDM of at least +0.019 Δk (CALC-015 Conclusion 8). The reason: the old model's worst stuck cell was cell 0, a 4 × 4 block of 16 assemblies at the core centre; that cell no longer exists, and the centre and plane cells now rod the centre row and column. The bundle power limit still binds on all three cores. No data changes. The docs say plainly that SDM does not bind on 2.0.0, and why.
 
 ## 7. The version steps (item 4)
 
@@ -162,7 +164,7 @@ That the only numbers that move are those of the rod pattern, the cold rodded ma
 ## 13. For the Writer
 
 - Describe the control cells as section 3 does: blades centred on the core centre; the centre cell has 1 assembly in the quarter core (4 in the full core), cells on a symmetry plane 2, interior cells 4; edge cells without four assemblies have no blade, and their assemblies are never rodded. Figure 1 marks bladed cells and never-rodded assemblies distinctly.
-- SDM: computed as before; on 2.0.0 it does not bind on any core, and why (section 6).
+- SDM: computed as before; on 2.0.0 it decides no loading's feasibility on any core (every loading that violates it also violates bundle power), and why (section 6). Do not write that no loading violates SDM: a few random loadings do (section 6).
 - Decision #17's table: five maps (section 8, values from CALC-006 v5), in the form of SPEC-TECH-001 12.1.2.
 - Every number from CALC-014 v2, CALC-015, CALC-012 v5 and CALC-006 v5. No internal decision ids in public text.
 

@@ -3,10 +3,10 @@ id: DOCS-USER-GUIDE
 type: docs
 author_role: writer
 milestone: M5
-version: 10
+version: 11
 status: draft
 owner: team
-inputs: ["SPEC-COMP-M4.13-CELLS (v1)", "SPEC-TECH-001 (v7.18: 12.1.2)", "DOCS-GLOSSARY (v7)", "D-0035 (T-M4.8b-7: control cells, SDM, five-map wording)", "log/decisions.md (rows 18 to 20)", "build/prototypes/cells/NOTE-T-M4.13-3.md", "D-0032 (F-0360 item 3, F-0361, F-0362 items a1 to a4 and c)", "tests/D-0032-te-notes.md", "SPEC-TECH-001 (v7.16: 12.1.2)", "D-0031 (decision #17, option (0): 15.1; draft box removed)", "log/decisions.md (row 17)", "D-0029 (Writer task items 2 and 3; NOTE-F-0335 v2 relay)", "build/notes/F-0335.md (NOTE-F-0335 v2)", "build/prototypes/F-0335/logs (v2)", "findings/F-0343 (Team Lead ruling)", "SPEC-TECH-001 (v7.13: 7.4)", "DOCS-GLOSSARY (v4)", "D-0028 (Writer task items 1 to 3: F-0339, F-0335, F-0341)", "DOCS-GLOSSARY (v3)", "build/notes/F-0335.md (NOTE-F-0335 v1: message texts)", "build/prototypes/F-0335/logs", "D-0027 (T-M5-5: F-0332; F-0333 items B-2 to B-4, B-6 to B-8)", "build/notes/F-0332-lock-messages.md (NOTE-F-0332-LOCK-MESSAGES v1)", "reviews/BETA-WALK-M5 (test counts)", "D-0024 (Writer task items 1 to 3: F-0307 items 3 and 4; T-M4.8-7)", "CALC-014 (v1)", "CALC-009 (v1.1, Step 8)", "CALC-006 (v4.4)", "SPEC-TECH-001 (v7.9: 6.6.1)", "findings/F-0307 (items 3 and 4)", "DOCS-GLOSSARY (v2)", "docs/bwr-toy/manual/bwr-toy-manual.md (workspace copy of D-0023: sections 8.3, 8.4, 12)", "D-0022 (Writer task item 2: T-M4.8-5)", "SPEC-COMP-M4.8-DOCS (v1: sections 2 to 7)", "SPEC-BEH-001 (v5 draft: sections 3 to 17)", "SPEC-TECH-001 (v7.6: 3, 9.5, 9.11, 12, 13)", "DOCS-FRAG-M4.1-health-check (v5)", "DOCS-FRAG-M4.2-coarse-mesh-error (v2)", "DOCS-FRAG-M4.3-errors (v3)", "DOCS-FRAG-M4.4-version (v2)", "DOCS-FRAG-M4.7-provenance-and-rationale (v5: Part 2, Part 5.2)", "DOCS-FRAG-M4.8-batch-dependence (v3)", "DOCS-FRAG-M4.8-UC-001 (v1)", "DOCS-FRAG-M4.10-package (v4)", "DOCS-FRAG-M4.5-hot-worth (v1)", "DOCS-GLOSSARY (v1)", "TEST-RES-DOC-CHECKS (v3)", F-0024, F-0292, F-0294, "docs/bwr-toy/manual/bwr-toy-manual.md (Tables 6 and 7, as of the repository head)"]
+inputs: ["CALC-014 (v2)", "CALC-015 (v1)", "CALC-006 (v5)", "CALC-012 (v5)", "SPEC-COMP-M4.13-CELLS (v1)", "SPEC-TECH-001 (v7.18: 12.1.2)", "DOCS-GLOSSARY (v7)", "D-0035 (T-M4.8b-7: control cells, SDM, five-map wording)", "log/decisions.md (rows 18 to 20)", "build/prototypes/cells/NOTE-T-M4.13-3.md", "D-0032 (F-0360 item 3, F-0361, F-0362 items a1 to a4 and c)", "tests/D-0032-te-notes.md", "SPEC-TECH-001 (v7.16: 12.1.2)", "D-0031 (decision #17, option (0): 15.1; draft box removed)", "log/decisions.md (row 17)", "D-0029 (Writer task items 2 and 3; NOTE-F-0335 v2 relay)", "build/notes/F-0335.md (NOTE-F-0335 v2)", "build/prototypes/F-0335/logs (v2)", "findings/F-0343 (Team Lead ruling)", "SPEC-TECH-001 (v7.13: 7.4)", "DOCS-GLOSSARY (v4)", "D-0028 (Writer task items 1 to 3: F-0339, F-0335, F-0341)", "DOCS-GLOSSARY (v3)", "build/notes/F-0335.md (NOTE-F-0335 v1: message texts)", "build/prototypes/F-0335/logs", "D-0027 (T-M5-5: F-0332; F-0333 items B-2 to B-4, B-6 to B-8)", "build/notes/F-0332-lock-messages.md (NOTE-F-0332-LOCK-MESSAGES v1)", "reviews/BETA-WALK-M5 (test counts)", "D-0024 (Writer task items 1 to 3: F-0307 items 3 and 4; T-M4.8-7)", "CALC-014 (v1)", "CALC-009 (v1.1, Step 8)", "CALC-006 (v4.4)", "SPEC-TECH-001 (v7.9: 6.6.1)", "findings/F-0307 (items 3 and 4)", "DOCS-GLOSSARY (v2)", "docs/bwr-toy/manual/bwr-toy-manual.md (workspace copy of D-0023: sections 8.3, 8.4, 12)", "D-0022 (Writer task item 2: T-M4.8-5)", "SPEC-COMP-M4.8-DOCS (v1: sections 2 to 7)", "SPEC-BEH-001 (v5 draft: sections 3 to 17)", "SPEC-TECH-001 (v7.6: 3, 9.5, 9.11, 12, 13)", "DOCS-FRAG-M4.1-health-check (v5)", "DOCS-FRAG-M4.2-coarse-mesh-error (v2)", "DOCS-FRAG-M4.3-errors (v3)", "DOCS-FRAG-M4.4-version (v2)", "DOCS-FRAG-M4.7-provenance-and-rationale (v5: Part 2, Part 5.2)", "DOCS-FRAG-M4.8-batch-dependence (v3)", "DOCS-FRAG-M4.8-UC-001 (v1)", "DOCS-FRAG-M4.10-package (v4)", "DOCS-FRAG-M4.5-hot-worth (v1)", "DOCS-GLOSSARY (v1)", "TEST-RES-DOC-CHECKS (v3)", F-0024, F-0292, F-0294, "docs/bwr-toy/manual/bwr-toy-manual.md (Tables 6 and 7, as of the repository head)"]
 visible_to: [team-lead, liaison, architect, planner, engineer, test-engineer, qa-reviewer, writer, researcher, beta-tester, release-manager]
 ---
 
@@ -44,7 +44,7 @@ This guide describes model version **2.0.0**.
 
    ```
    pattern  L_EFPD  shortfall  n_fresh  cost_M$  PBPR    RPFmax   SDM     cv
-         0   728.1       0.0       24    28.80   1.262   2.469 -0.0083  2.095
+         0   717.4       0.0       24    28.80   1.296   2.536  0.0141  0.296
    ```
 
    These are the numbers of version 2.0.0 on the 240-assembly core.
@@ -1113,8 +1113,8 @@ The reference GA and the CPGA cross over loadings by region: they exchange the c
 
 In version 2.0.0:
 
-- `m.cell` and `m.n_cells` cover every control cell, with or without a blade, so every position is in exactly one cell.  The base core has 22 cells "+PV+".  The GA and the CPGA cross over on these cells, with no change to the GA code.
-- `m.cell_bladed` is new.  It gives, for each cell, `True` if the cell has a blade and `False` if it does not.  The base core has 17 bladed cells "+PV+".
+- `m.cell` and `m.n_cells` cover every control cell, with or without a blade, so every position is in exactly one cell.  The base core has 22 cells.  The GA and the CPGA cross over on these cells, with no change to the GA code.
+- `m.cell_bladed` is new.  It gives, for each cell, `True` if the cell has a blade and `False` if it does not.  The base core has 17 bladed cells.
 
 For example:
 
@@ -1124,7 +1124,7 @@ m = toybwr.ToyBWR()
 print(m.n_cells, m.cell.shape, int(m.cell_bladed.sum()))
 ```
 
-You should see `22 (60,) 17` "+PV+".
+You should see `22 (60,) 17`.
 
 The names and the way you call them are unchanged, but the values of `m.cell` and `m.n_cells` differ from those of the model before the correction of the control cells.  Therefore, a GA run made with the earlier cells is not repeated exactly, even with the same seed.
 
@@ -1146,13 +1146,13 @@ The model is a toy, and its numbers are not plant numbers.  The manual's section
 
 ## 15.1 Flux error on slow-converging loadings
 
-On some loadings, mostly with control rods in, the solve's flux converges less tightly than the model's own check requires.  In version 2.0.0, five difficult, deeply rodded maps of the 764-assembly core (a map is one loading at one depletion state and rod position, as one solve sees it) converge with a flux error above 1 × 10⁻⁴, up to 1.3416 × 10⁻⁴ **PENDING (value, CALC-006 v5)**, while k-eff stays within 1 × 10⁻⁶.  The project lead, who owns the model's goals and decides its open questions, accepted these measured values, and the manual lists them in Table 12-1 (see the manual, section 12.1).  Every other map in the stored difficult-loading and regression sets, on every core, meets 1 × 10⁻⁴.
+On some loadings, mostly with control rods in, the solve's flux converges less tightly than the model's own check requires.  In version 2.0.0, five difficult, deeply rodded maps of the 764-assembly core (a map is one loading at one depletion state and rod position, as one solve sees it) converge with a flux error above 1 × 10⁻⁴, up to 1.3416 × 10⁻⁴, while k-eff stays within 1 × 10⁻⁶.  The project lead, who owns the model's goals and decides its open questions, accepted these measured values, and the manual lists them in Table 12-1 (see the manual, section 12.1).  Every other map in the stored difficult-loading and regression sets, on every core, meets 1 × 10⁻⁴.
 
-For comparing loadings and optimizers on this model, you need do nothing: the same loading always gets the same numbers.  Do not read the bundle powers of a slow-converging loading as closer than about 2 × 10⁻⁴ **PENDING (value, CALC-006 v5)** to the fully converged solution of the model's own equation.  This applies to deeply rodded hot states at the beginning of the cycle, where the measured cases lie, and the five that miss 1 × 10⁻⁴ are on the 764-assembly core.  The model gives no per-loading signal of this error: each of these solves meets its own stopping test, so the diagnostic keys (section 5.2) do not flag it.  See the manual, section 12.1.
+For comparing loadings and optimizers on this model, you need do nothing: the same loading always gets the same numbers.  Do not read the bundle powers of a slow-converging loading as closer than about 1.4 × 10⁻⁴ to the fully converged solution of the model's own equation.  This applies to deeply rodded hot states at the beginning of the cycle, where the measured cases lie, and the five that miss 1 × 10⁻⁴ are on the 764-assembly core.  The model gives no per-loading signal of this error: each of these solves meets its own stopping test, so the diagnostic keys (section 5.2) do not flag it.  See the manual, section 12.1.
 
 ## 15.2 Batch dependence: results can shift slightly with the other loadings in a batch
 
-A loading's power-shape results (`rpf_states`, `pbpr`, `rpf_max`, `violations` and `cv`) can differ slightly with the other loadings in the same batch call.  However, on the 560- and 764-assembly cores this goes beyond the model's reproducibility limits.  On the 764-assembly core, the exposures also go beyond their limit of 1 × 10⁻³ GWd/t: up to 3.6 × 10⁻³ GWd/t on `E_states` and 1.4 × 10⁻³ GWd/t on `E_target`.  k-eff, cycle length, costs and rankings do not change at the measured level.
+A loading's power-shape results (`rpf_states` and `rpf_max`) can differ slightly with the other loadings in the same batch call, and on the 560- and 764-assembly cores this goes beyond the model's reproducibility limits: up to 1.9 × 10⁻⁴ on the 560-assembly core and 1.2 × 10⁻³ on the 764-assembly core, against a limit of 1 × 10⁻⁴.  On the 764-assembly core, the exposures at each state (`E_states`) also go beyond their limit of 1 × 10⁻³ GWd/t, up to 1.3 × 10⁻³ GWd/t.  `pbpr`, `violations`, `cv`, `E_target`, k-eff, cycle length, costs and rankings stay within their limits.
 
 What you should do:
 
@@ -1352,7 +1352,7 @@ You want to see the model's numbers for a data file's reference loading without 
 
      ```
      pattern  L_EFPD  shortfall  n_fresh  cost_M$  PBPR    RPFmax   SDM     cv
-           0   728.1       0.0       24    28.80   1.262   2.469 -0.0083  2.095
+           0   717.4       0.0       24    28.80   1.296   2.536  0.0141  0.296
      ```
 
    The command exits with code 0.
@@ -1489,7 +1489,7 @@ For each state: hot all-rods-out k-eff, rodded k-eff, rod-search parameter, rodd
 
 | What you see | Why | What to do |
 |---|---|---|
-| Results have a leading dimension of 1, for example `r["L_efpd"]` is `[728.11005825]` | A single loading is a batch of one; results keep the batch axis. | Index with `[0]`, for example `r["L_efpd"][0]`. |
+| Results have a leading dimension of 1, for example `r["L_efpd"]` is `[717.42030282]` | A single loading is a batch of one; results keep the batch axis. | Index with `[0]`, for example `r["L_efpd"][0]`. |
 | A map looks scrambled | The per-position results are in the order of `m.nodes`, not row by row of a square. | Place them with `m.nodes`, as in section 10, step 4. |
 | `p_haling` is `None` | The data file's rods are not ranked by the Haling target (`control.rank_by`). | Use a released data file, or another map. |
 | The power shape or, on the 764-assembly core, the exposures differ slightly from the same loading inside a batch | The batch effect (section 15.2). | For one design, use the batch-of-one numbers. |
@@ -1530,7 +1530,7 @@ Terms marked **(GA code)** concern only the GA code's way in to the model.  They
 | All-rods-out (ARO) | The state of the core with every control blade withdrawn. | The hot ARO k-eff decides the cycle length. |
 | B0 | The baseline of the original model, before version 2.0.0, stored as the `_v0` baseline files. Version 2.0.0 does not compare its results with it, but its tests check that the files stay as released; their names and descriptions still say B0. | `test_b0_kept_unchanged` |
 | Baseline (`_2.0.0`) | The regression baseline of model version 2.0.0: the stored outputs that the model's own lock tests compare with. Their messages name it `_2.0.0`. | `c240_base/keff: not bit-identical to the baseline _2.0.0` |
-| Batch dependence (batch effect) | A loading's results changing slightly with the other loadings evaluated in the same call. It is judged against the same limits as the reproducibility limits, but it is a different check: it compares a loading's results in different batches, not a result with the released baseline. | Up to about 3 × 10⁻³ on relative powers on the 764-assembly core (see "Known limits"). |
+| Batch dependence (batch effect) | A loading's results changing slightly with the other loadings evaluated in the same call. It is judged against the same limits as the reproducibility limits, but it is a different check: it compares a loading's results in different batches, not a result with the released baseline. | Up to about 1 × 10⁻³ on relative powers on the 764-assembly core (see "Known limits"). |
 | Batch of one | A single loading passed as a one-dimensional array and treated as a batch with one row. Results keep the batch axis. | `m.decode(keys[0])` gives shape (1, 60). |
 | Batch (P) | The loadings you pass to the model in one call. P is the number of loadings in a batch, 1 or more. | P = 1 for an optimizer that scores one loading at a time. |
 | Before/after report | The comparison of old and new model outputs that the customer receives for each approved change that moves numbers. | |
@@ -1547,7 +1547,7 @@ Terms marked **(GA code)** concern only the GA code's way in to the model.  They
 | Coarse-mesh finite-difference diffusion solve | The model's way of finding k-eff and the power shape: one node per assembly, one energy group, two dimensions, neighbours coupled by a plain finite-difference term, no nodal correction. | |
 | Constraint violation (cv) | The sum of the two normalized violations, of the bundle power limit and of the shutdown margin limit. 0 means both limits are met. | The result key `cv`. |
 | Context (of a message) | The first part of an error message, before the colon: the data file and key, or the function and argument, where the problem is. | `ToyBWR.decode(keys) [bwr_toy_data.json]` |
-| Control cell | The group of four assemblies around one cross-shaped control blade. The blades are centred on the core, so in the quarter core the centre cell holds one node, a cell on a symmetry plane two, and an interior cell four. Near the core edge, a cell with fewer than four assemblies in the full core has no blade. In the model, each assembly of a rodded control cell takes the full blade worth. | 22 cells in the base core's quarter, 17 with a blade (**PENDING (value, CALC-014 v2)**). |
+| Control cell | The group of four assemblies around one cross-shaped control blade. The blades are centred on the core, so in the quarter core the centre cell holds one node, a cell on a symmetry plane two, and an interior cell four. Near the core edge, a cell with fewer than four assemblies in the full core has no blade. In the model, each assembly of a rodded control cell takes the full blade worth. | 22 cells in the base core's quarter, 17 with a blade. |
 | CPR, MCPR, OLMCPR, SLMCPR | Critical power ratio (critical power over actual power); its minimum over the core; the operating limit on that minimum; the safety limit. | OLMCPR about 1.44 for GE-14-class fuel. |
 | Critical power | The bundle power at which boiling transition begins on the fuel rods, for the bundle's flow and conditions. | |
 | Data file | A JSON file that holds every number that describes one core (240, 560 or 764 assemblies). | `toybwr/data/bwr_toy_data.json` |
@@ -1632,7 +1632,7 @@ Terms marked **(GA code)** concern only the GA code's way in to the model.  They
 | `ToyBWRInputError` | The class of every input error the model raises. It is a kind of `ValueError`, so code that catches `ValueError` also catches it. | `except ToyBWRInputError as e:` |
 | Unchecked function | A function that does not check its inputs, because it runs many times in each evaluation. | `haling_shape` |
 | Unconverged solve | A solve that reached the iteration cap while its result was still changing by more than its tolerance. | Counted in `n_solve_unconverged`. |
-| Unrodded node | A node of a control cell without a blade. It is never rodded, hot or cold, and it is never part of the stuck rod. | 11 unrodded nodes in the base core's quarter (**PENDING (value, CALC-014 v2)**). |
+| Unrodded node | A node of a control cell without a blade. It is never rodded, hot or cold, and it is never part of the stuck rod. | 11 unrodded nodes in the base core's quarter. |
 | User guide | The how-to document for the model, with code that runs. It is the one document that shows the GA code's way in. | `docs/bwr-toy/user-guide/bwr-toy-user-guide.md` |
 | Verdict | How well published sources back a model input: Supports, Roughly supports or Does not support. | The hot diffusion coefficient: Roughly supports. |
 | Version identifier (version stamp) | A short text string that names the model version and the content of the data file behind a result, with `.local` for a data file that is not released and `.modified` for settings changed after the model was built. | `bwr-toy-2.0.0+data.<12 hex>` |
