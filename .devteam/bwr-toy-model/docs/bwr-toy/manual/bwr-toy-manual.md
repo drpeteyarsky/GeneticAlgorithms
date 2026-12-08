@@ -1160,7 +1160,7 @@ For each core size, the developers computed five sets of results: the geometry; 
 
 Table B-1 compares the three core sizes.
 
-Every row gives the value of version 2.0.0.  The geometry and uniform-core rows do not depend on the blade worth or the control cells, and the cost per pattern depends on the machine.  The cost row gives only the order of magnitude on the developers' machine: it was measured on a shared machine, where two runs of the same code differ by up to about 20 percent.  The developers' controlled timing of the model is the calculation CALC-004 (Appendix G.5).  The SDM share is rounded to whole percent: on the 240-assembly core, 1 of the 300 random patterns violates the SDM limit, and it also violates the bundle power limit.  The search rows of one search are for seed 1; the last row gives the spread over five seeds, because one search depends strongly on its seed.
+Every row gives the value of version 2.0.0.  The geometry and uniform-core rows do not depend on the blade worth or the control cells, and the cost per pattern depends on the machine.  The cost row gives only the order of magnitude on the developers' machine: it was measured on a shared machine, where two runs of the same code differed by up to about a third.  The developers' controlled timing of the model is the calculation CALC-004 (Appendix G.5).  The SDM share is rounded to whole percent: on the 240-assembly core, 1 of the 300 random patterns violates the SDM limit, and it also violates the bundle power limit.  The search rows of one search are for seed 1; the last row gives the spread over five seeds, because one search depends strongly on its seed.
 
 Table: **Table B-1.**  Comparison of the base core and the two variants.
 
@@ -1475,7 +1475,7 @@ The developers kept the records below while they built version 2.0.0.  They are 
 | CALC-005 (v2, Part B) | Calculation notebook: reproduces the median hot blade worth of 0.2239 and the CPR-equivalent back-calculation; independently rerun | Section 5, rows 5 and 12; F.5; G.1 |
 | CALC-006 (version 4; the values of version 3 repeat) | Calculation notebook "Diffusion solve verification": V-02 (uniform cores), V-05 (two-zone core and mesh refinement), V-15 (the three released cores) | 12.3 |
 | CALC-007 (v5) | Calculation notebook: paired timings of the candidate solve methods; independently rerun | G.2 |
-| CALC-004 (v4) | Calculation notebook: the developers' controlled timing of the model, in paired runs, on the final 2.0.0 | Appendix B (cost per pattern) |
+| CALC-004 (v4) | Calculation notebook: the developers' controlled timing of the model on the final 2.0.0 | Appendix B (cost per pattern) |
 | CALC-006 (v5) | Calculation notebook "Diffusion solve verification" on the corrected control cells: the flux check on the stored difficult loading patterns | 12.1, Table 12-1 |
 | CALC-012 (v5) | Calculation notebook: the batch effect on the corrected control cells | 12.2, Table 12-2 |
 | CALC-014 (v2) | Calculation notebook: the cumulative comparison of the versions before 2.0.0 with 2.0.0, and the characterization numbers of the three cores | 1, 4.1, 4.5, 4.9, 7, 11, 13.2 to 13.5, Appendices B to D |

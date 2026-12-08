@@ -2,6 +2,11 @@
 
 This file records the revisions of `bwr-toy-manual.md` in this folder. It is not part of the manual and is not built into the PDF.
 
+## Follow-up (Team Lead rulings, after QA and Beta): wall times and the README row
+
+- **Wall times (order of magnitude).** Lines 9, 783, 1163, 1176, 1205 and 1219: the CALC-014 v2 figures (2.0 / 14.8 / 32.9 ms) are replaced by "about 2 to 3 ms", "about 15 ms" and "about 35 to 40 ms" per pattern on the developers' machine (a rerun of the same code gave 2.7 / 14.7 / 38.8 ms).  The 764-assembly search time is now "about 12 to 13 minutes" (20,000 × 35 to 40 ms).  Line 1163 says the row is order of magnitude, from a shared machine, and points to CALC-004 for the controlled timing.  New G.5 row for CALC-004 (v4), line 1478.  No "ratio to v0" claim was in the manual; the guide and the programmer's manual quote no wall times.
+- **README row.** `docs/README.md` is a workspace copy of the repository README at `dbafa59` with one new row (line 13) for the programmer's manual, after the user-guide row.
+
 ## Phase D step 2 (D-0036, T-M4.8b-7): figures, sweep, F-0385 item 4, presentation note
 
 - **Base:** the numbers pass below.  T2 = `dbafa59`, tag `2.0.0`; numbers bit-identical to `2.0.0-dev.2`.
