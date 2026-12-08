@@ -145,7 +145,7 @@ S.append("<h1>Burnup: predictor-corrector depletion</h1><h2>7 steps of 2.5 GWd/t
          "<div style='display:flex;justify-content:center'>" + img("fig-burnup.png", "height:580px") + "</div>"
          "<div style='display:flex;gap:50px;align-items:center;margin-top:24px'>"
          "<div class='eq' style='flex:0 0 760px;margin:0'>E<sub>i</sub><sup>(s+1)</sup> = E<sub>i</sub><sup>(s)</sup> + ½ [p<sub>i</sub><sup>(s)</sup> + p̃<sub>i</sub><sup>(s+1)</sup>] ΔE</div>"
-         "<div style='font-size:29px;line-height:1.4'>Predict the end-of-step shape with its own critical search, then deplete with the mean shape.  Fresh assemblies gain 15–26 GWd/t; once-burned 10–22; twice-burned, on the periphery, 8–12.</div></div>")
+         "<div style='font-size:29px;line-height:1.4'>Predict the end-of-step shape with its own critical search, then deplete with the mean shape.  Fresh assemblies gain 15–26 GWd/t; once-burned 10–22; twice-burned, on the periphery, <span style='white-space:nowrap'>8–12</span>.</div></div>")
 # 10 cycle energy
 S.append(two("Cycle energy", "Cycle ends where the hot all-rods-out k-eff falls to 1.000",
              bullets(["Linear interpolation between states (extrapolation up to two steps past the last)"])
