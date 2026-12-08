@@ -1,10 +1,10 @@
 # Appendix E. `toybwr/cli.py`
 
-- Version 2.1.0, commit `ea9583a` (`ea9583a50cfde9bcc8f824fd238ab7b048c60f79`).
-- SHA-256 of the whole file `toybwr/cli.py` at the commit: `c7ce9f6430c3ab234bff91c8009eff729b02f32fc90248abb383acfd1c6314b4`.
+- Version 2.1.0, commit `517b1d2` (`517b1d25e3184fc943817240bf1b6d7611914ed1`).
+- SHA-256 of the whole file `toybwr/cli.py` at the commit: `9a5effaaf071ee1412cca1f9019a295d4f9a68e8bedc28fb02744f7e11d67222`.
 - Lines 1 to 104 of 104.
 
-This listing is exact for version 2.1.0 (commit `ea9583a`).  It is generated from that commit by `make_listings.py` and is regenerated for any later version; do not edit it by hand.  Comments in the source cite the developers' internal design records by identifier; those records are not part of this document.
+This listing is exact for version 2.1.0 (commit `517b1d2`).  It is generated from that commit by `make_listings.py` and is regenerated for any later version; do not edit it by hand.  Comments in the source cite the developers' internal design records by identifier; those records are not part of this document.
 
 ````{.listing}
   1  """Command line of the toy BWR model: ``python -m toybwr`` (SPEC-TECH-001 3.6, 9.7).
@@ -79,7 +79,7 @@ This listing is exact for version 2.1.0 (commit `ea9583a`).  It is generated fro
  70              sel = "all" if names == ["all"] else names
  71          m = ToyBWR(a.data, fresh_types=sel)
  72          if a.version:
- 73              # handled before any evaluation; options other than --data are ignored (STAMP 3.4)
+ 73              # handled before any evaluation; options other than --data and --fresh-types are ignored (STAMP 3.4; SPEC-COMP-MC01-FUELLIB 3.5)
  74              print(m.version)
  75              return 0
  76          if a.reference:

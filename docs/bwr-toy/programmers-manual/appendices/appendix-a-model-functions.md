@@ -2,11 +2,11 @@
 
 The module text, the data paths, the physics functions and the solver seam.
 
-- Version 2.1.0, commit `ea9583a` (`ea9583a50cfde9bcc8f824fd238ab7b048c60f79`).
-- SHA-256 of the whole file `toybwr/model.py` at the commit: `530ccda2f071365ab7ac7e445c3e22eb8227b94d56adb695dba5aa929f944e00`.
-- Lines 1 to 327 of 1002.
+- Version 2.1.0, commit `517b1d2` (`517b1d25e3184fc943817240bf1b6d7611914ed1`).
+- SHA-256 of the whole file `toybwr/model.py` at the commit: `953590a2eeec988d4d4b985de26878cf18a82cc3cfd131412d36e68093e38a55`.
+- Lines 1 to 327 of 1007.
 
-This listing is exact for version 2.1.0 (commit `ea9583a`).  It is generated from that commit by `make_listings.py` and is regenerated for any later version; do not edit it by hand.  Comments in the source cite the developers' internal design records by identifier; those records are not part of this document.
+This listing is exact for version 2.1.0 (commit `517b1d2`).  It is generated from that commit by `make_listings.py` and is regenerated for any later version; do not edit it by hand.  Comments in the source cite the developers' internal design records by identifier; those records are not part of this document.
 
 ````{.listing}
    1  """Toy BWR core model: physics functions and the class ``ToyBWR``.
