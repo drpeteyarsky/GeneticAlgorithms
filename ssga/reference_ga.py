@@ -29,9 +29,13 @@ proposal docs/reference-optimizer/proposal.md adapts it to the 240-bundle toy co
 * Fitness on the last cycle only:
       F = -100 f_k - 160 f_pbpr - 160 f_sdm + 1 f_eoc - 0.2 f_cost + F0
   with a small positive floor for selection.
-* GA: fitness-proportional (roulette) selection, region crossover on one 2 x 2 control cell with
+* GA: fitness-proportional (roulette) selection, region crossover on one control cell with
   duplicate-label swap plus two-point crossover on the fresh-type genes, one of six mutation moves,
-  generational replacement with one elite, and a hall of fame.
+  generational replacement with one elite, and a hall of fame.  The crossover regions are the
+  model's control cells, ``m.cell`` / ``m.n_cells``, as decision #18 defines them: cells centred on
+  the core centre, so a quarter-core cell holds 1 node (the centre cell), 2 nodes (a cell on a
+  symmetry plane) or 4 nodes; every cell is a region, bladed or not.  ``m.cell_bladed`` marks the
+  cells that have a blade; the GA does not use it.
 
 Scan order = raster (row-major) order of the quarter-core nodes, which is the order of
 ``ToyBWR.nodes``.  Batch codes: 0 fresh, 1 once-burned, 2 twice-burned.
@@ -430,8 +434,9 @@ def two_point_crossover(rng, x, y):
 
 
 def crossover(lay, rng, ga, gb):
-    """Region crossover on one randomly chosen 2 x 2 control cell (both children use the same
-    cell), then two-point crossover of the two children's fresh-type genes.  Returns two Genomes."""
+    """Region crossover on one randomly chosen control cell, ``m.cell`` / ``m.n_cells`` (1, 2 or 4
+    quarter-core nodes under decision #18; bladed or not; both children use the same cell), then
+    two-point crossover of the two children's fresh-type genes.  Returns two Genomes."""
     cell = int(rng.integers(lay.m.n_cells))
     c1, c2 = region_crossover(lay, ga, gb, cell), region_crossover(lay, gb, ga, cell)
     c1.ftype, c2.ftype = two_point_crossover(rng, c1.ftype, c2.ftype)
@@ -502,7 +507,7 @@ class Evaluator:
 
 
 def run(seed=0, pop_size=POP_SIZE, n_gen=N_GEN, p_cross=P_CROSS, p_mut=P_MUT, n_hof=N_HOF,
-        n_cycles=N_CYCLES, model=None, verbose=False, relax=RELAX):
+        n_cycles=N_CYCLES, model=None, verbose=False, relax=RELAX, hook=None):
     """Run the reference GA.  Returns a dict with best (genome, result), hof (list of
     (genome, result)), history (per generation: best F, mean F, best terms), n_eval and time_s.
 
@@ -510,6 +515,11 @@ def run(seed=0, pop_size=POP_SIZE, n_gen=N_GEN, p_cross=P_CROSS, p_mut=P_MUT, n_
     fit genome unchanged (one elite) and fills the rest with children of roulette-selected parents
     (crossover with probability p_cross, else copies; each child mutated with probability p_mut).
     relax switches on the exposure under-relaxation (off by default).
+    hook (optional, default None): a logging callable, called once per generation after the new
+    population is evaluated as hook(gen, parents, parent_results, children, child_results, lineage),
+    where lineage[i] = (index of parent a, index of parent b or None, crossed, mutation move or None)
+    for child i (the elite is (elite, None, False, None)).  The hook only reads; it uses no random
+    numbers, so the results are the same with or without it.
     """
     t0 = time.perf_counter()
     m = model if model is not None else ToyBWR()
@@ -543,20 +553,27 @@ def run(seed=0, pop_size=POP_SIZE, n_gen=N_GEN, p_cross=P_CROSS, p_mut=P_MUT, n_
         w = np.array([r["F_sel"] for r in res])
         elite = int(np.argmax(F))
         new = [pop[elite]]
+        lineage = [(elite, None, False, None)]
         while len(new) < pop_size:
             a, b = rng.choice(pop_size, 2, p=w / w.sum())
-            if rng.random() < p_cross:
+            crossed = rng.random() < p_cross
+            if crossed:
                 kids = crossover(lay, rng, pop[a], pop[b])
             else:
                 kids = (pop[a].copy(), pop[b].copy())
-            for kid in kids:
+            for kid, (pa, pb) in zip(kids, ((a, b), (b, a))):
+                mv = None
                 if rng.random() < p_mut:
-                    kid, _ = mutate(lay, rng, kid)
+                    kid, mv = mutate(lay, rng, kid)
                 if len(new) < pop_size:
                     new.append(kid)
+                    lineage.append((int(pa), int(pb) if crossed else None, bool(crossed), mv))
+        old_pop, old_res = pop, res
         pop = new
         res = ev(pop)
         update(pop, res)
+        if hook is not None:
+            hook(gen + 1, old_pop, old_res, pop, res, lineage)
     hof_list = sorted(hof.values(), key=lambda gr: -gr[1]["F"])
     return dict(best=hof_list[0], hof=hof_list, history=history, n_eval=ev.n_eval,
                 time_s=time.perf_counter() - t0, layout=lay, seed=seed, relax=relax)
