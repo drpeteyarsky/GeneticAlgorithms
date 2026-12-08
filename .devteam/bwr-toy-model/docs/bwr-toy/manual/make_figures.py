@@ -9,7 +9,7 @@ documents the model, not the optimizer code.  The model is the 240-assembly core
 running ``toybwr.MODEL_VERSION``; the identifier is printed first.
 
 Figure 1 draws the control cells from the model's own ``m.cell`` and ``m.cell_bladed`` (decision #18),
-never from a copy of the rule: the outline of each cell, the centre cell, the cells on a symmetry
+never from a copy of the rule: the outline of each cell, the center cell, the cells on a symmetry
 plane and the interior cells with a blade, and the edge cells without a blade, whose assemblies are
 never rodded (hatched).  Figure 3 draws the line at k-eff = ``k_target`` (1.000) dark, thicker and on top
 with a label, so that it is not taken for a gridline.
@@ -47,8 +47,8 @@ rank[m.order] = np.arange(m.n_pos)
 # Control cells from the model itself (m.cell, m.cell_bladed; decision #18), never from a copy of the rule.
 cell, bladed = np.asarray(m.cell), np.asarray(m.cell_bladed, bool)
 size = np.bincount(cell, minlength=m.n_cells)          # quarter-core nodes per cell: 1, 2 or 4
-kind = np.where(~bladed, "none", np.where(size == 1, "centre", np.where(size == 2, "plane", "interior")))
-CELL_STYLE = {"centre": ("#8dbbf0", "centre cell, bladed (1 node in the quarter core)"),
+kind = np.where(~bladed, "none", np.where(size == 1, "center", np.where(size == 2, "plane", "interior")))
+CELL_STYLE = {"center": ("#8dbbf0", "center cell, bladed (1 node in the quarter core)"),
               "plane": ("#fbd3bd", "cell on a symmetry plane, bladed (2 nodes)"),
               "interior": ("#e8f1fc", "interior cell, bladed (4 nodes)"),
               "none": ("#ececec", "edge cell without a blade: never rodded")}
@@ -69,11 +69,11 @@ for k, (i, j) in enumerate(m.nodes):
             ax.plot(*seg, color=INK, lw=1.4, solid_capstyle="projecting")
 from matplotlib.patches import Patch  # noqa: E402
 handles = [Patch(facecolor=CELL_STYLE[kd][0], edgecolor=INK, lw=0.8, hatch="////" if kd == "none" else None,
-                 label=CELL_STYLE[kd][1]) for kd in ("centre", "plane", "interior", "none") if (kind == kd).any()]
+                 label=CELL_STYLE[kd][1]) for kd in ("center", "plane", "interior", "none") if (kind == kd).any()]
 handles.append(plt.Line2D([], [], color=INK, lw=1.4, label="control-cell outline"))
 print("figure 1: %d cells (%d bladed), %d never-rodded nodes; cell sizes %s"
       % (m.n_cells, bladed.sum(), (~bladed[cell]).sum(),
-         {kd: int((kind == kd).sum()) for kd in ("centre", "plane", "interior", "none")}))
+         {kd: int((kind == kd).sum()) for kd in ("center", "plane", "interior", "none")}))
 ax.set_xlim(0, n); ax.set_ylim(n, 0)
 ax.set_aspect("equal")
 ax.set_xticks(np.arange(n) + 0.5, [str(x) for x in range(n)])

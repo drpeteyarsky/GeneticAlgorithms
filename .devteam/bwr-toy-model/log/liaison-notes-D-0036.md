@@ -4,3 +4,4 @@
 - 09:13Z Writer D2 done (0 PENDING; presentation README note). Liaison T-M4.8b-14 pass: two-space clean (only R-list lines, kept single by rule); US spelling center/centered normalized in manual, guide, progman, glossary, presentation README. Waiting: Fig 4 PNG to check caption; RM release notes then voice pass.
 - 09:14Z QA T-M4.9b-7 pass with fixes; checks-alone pending (needs re-time: t_eval runs changed code); F-0392 CALC-004 header -> Engineer. Closed F-0387, F-0377, F-0378; F-0385 stays closed.
 - 09:17Z TL F-0382: option A, CALC-014 v2.1 rerun on dbafa59 after checks-alone window; docs commit doesn't wait. Routed to Engineer with docs commit.
+- 09:50Z Engineer: docs commit 4416000; figs 1-4 final; checks-alone re-timed pass (0.106% max); F-0392 fixed; CALC-014 v2.1 numbers same, Step 12 wall times moved (240 2.0->2.7 ms) -> TL ruling (Liaison recommends A: approximate wording). QA docs review + Beta re-walk started on 4416000.

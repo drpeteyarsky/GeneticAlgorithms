@@ -1,4 +1,4 @@
-Rule-copy sweep (D-0036, F-0390 ruling item 2), 2026-12-08T09:10:59Z.
+Rule-copy sweep (D-0036, F-0390 ruling item 2), 2026-12-08T09:10:59Z.  Rerun after the center-spelling change of both scripts: same matches, same line numbers; remaining cell-rule copies in the workspace scripts: 0.
 Pattern (grep -E): '//\s*2|%\s*2|control_cell|cs\s*\*\s*cs|\bcell\b|blade' in every script (*.py, *.sh, *.js, *.ipynb) under docs/.
 
 == A. Workspace docs after the redraws: /home/user/ga/.devteam/bwr-toy-model/docs

@@ -3,3 +3,5 @@
 2026-12-08T09:13:38Z load 0.27 0.66 0.98 pre-check start
 2026-12-08T09:13:50Z load 0.39 0.67 0.98 pre-check end, exit 0
 2026-12-08T09:13:50Z load 0.39 0.67 0.98 checks-alone start
+2026-12-08T09:21:05Z load 1.02 1.01 1.03 checks-alone end, exit 0
+2026-12-08T09:21:05Z load 1.02 1.01 1.03 WINDOW-OPEN removed

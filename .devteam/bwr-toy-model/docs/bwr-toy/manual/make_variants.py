@@ -273,7 +273,7 @@ def figure(out):
 
     The cells come from each model's own ``cell`` and ``cell_bladed`` (decision #18), never from a copy of
     the rule, and are drawn as in Figure 1 of the manual (``make_figures.py``): the outline of each cell,
-    the centre cell, the cells on a symmetry plane and the interior cells with a blade, and the edge cells
+    the center cell, the cells on a symmetry plane and the interior cells with a blade, and the edge cells
     without a blade, whose assemblies are never rodded (hatched).  ``out`` gives the sizes to draw and
     their quarter-node counts; the models are built from the shipped data files."""
     import matplotlib
@@ -281,7 +281,7 @@ def figure(out):
     import matplotlib.pyplot as plt
     from matplotlib.patches import Patch
     INK = "#191919"
-    style = {"centre": ("#8dbbf0", "centre cell, bladed (1 node in the quarter core)"),
+    style = {"center": ("#8dbbf0", "center cell, bladed (1 node in the quarter core)"),
              "plane": ("#fbd3bd", "cell on a symmetry plane, bladed (2 nodes)"),
              "interior": ("#e8f1fc", "interior cell, bladed (4 nodes)"),
              "none": ("#ececec", "edge cell without a blade: never rodded")}
@@ -291,7 +291,7 @@ def figure(out):
         assert int(m.n_pos) == res["quarter_nodes"], "variants file and data file disagree"
         cell, bladed = np.asarray(m.cell), np.asarray(m.cell_bladed, bool)
         n_in = np.bincount(cell, minlength=m.n_cells)
-        kind = np.where(~bladed, "none", np.where(n_in == 1, "centre", np.where(n_in == 2, "plane", "interior")))
+        kind = np.where(~bladed, "none", np.where(n_in == 1, "center", np.where(n_in == 2, "plane", "interior")))
         node_at = {(int(i), int(j)): k for k, (i, j) in enumerate(m.nodes)}
         for k, (i, j) in enumerate(m.nodes):
             kd = kind[cell[k]]
@@ -308,7 +308,7 @@ def figure(out):
         ax.set_xlim(0, 17); ax.set_ylim(17, 0); ax.set_aspect("equal"); ax.axis("off")
         ax.set_title(f"{size} assemblies\n({res['quarter_nodes']} in the quarter)", fontsize=8, color=INK)
     handles = [Patch(facecolor=style[kd][0], edgecolor=INK, lw=0.6, hatch="////" if kd == "none" else None, label=style[kd][1])
-               for kd in ("centre", "plane", "interior", "none")]
+               for kd in ("center", "plane", "interior", "none")]
     handles.append(plt.Line2D([], [], color=INK, lw=0.9, label="control-cell outline"))
     fig.legend(handles=handles, loc="lower center", ncol=2, fontsize=6.5, frameon=False)
     fig.subplots_adjust(left=0.02, right=0.98, top=0.86, bottom=0.2, wspace=0.08)
