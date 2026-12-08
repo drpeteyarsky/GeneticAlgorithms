@@ -131,7 +131,7 @@ All three take and return arrays of any shape, element by element, and check not
 
 **Eq. 3** is `build_operator(mask, params)`.  It numbers the fuel nodes, starts from the identity matrix (the term $\phi_i$), and for each face of each node adds:
 
-- for a fuel neighbour: $L^2/h^2 = D/(\Sigma_a h^2)$ on the diagonal and its negative off the diagonal;
+- for a fuel neighbor: $L^2/h^2 = D/(\Sigma_a h^2)$ on the diagonal and its negative off the diagonal;
 - for a face on a symmetry plane, with `symmetry` "quarter": nothing, because the net current is zero;
 - for any other face: the outer-face coefficient $\beta_{out}$ on the diagonal.
 
@@ -502,7 +502,7 @@ Table: **Table 3.**  Equation and method map.
 | 4.2, method | Encoding a pattern as keys | `ToyBWR.encode`, `ToyBWR.reference_keys` | ids (`n_pos`,) → keys (`n_cand`,) | Loaded candidates get 0.01 to 0.5 in loading order, the others 0.6 to 0.99. | Not in the manual's equations; any such vector decodes back. |
 | 4.3, Eq. 1 | Two-mode hot k-inf against exposure | `kinf_two_mode`; `ToyBWR.kinf_hot` | `t`, `E` (any shape) → hot k-inf (same shape) | Both branches computed, one picked with `numpy.where`; parameters looked up in `tp`. | The rising slope is set to 0 when $E_{bo} = 0$. |
 | 4.3, Eq. 2 | Cold k-inf | `ToyBWR.kinf_cold` | `t`, `E` → cold k-inf (same shape) | Hot k-inf plus `cold_swing0` minus `cold_swing_slope` × E. | — |
-| 4.4, Eq. 3 | One-group finite-difference balance | `build_operator` (`A`); `ToyBWR.__init__` (`Ainv_hot`, `Ainv_cold`) | `mask`, `params` → `A` (n, n), `nodes` (n, 2) | Identity plus $L^2/h^2$ coupling to each fuel neighbour, nothing on a symmetry face, $\beta_{out}$ on an outer face; inverted once at load. | The matrix is the operator divided by $\Sigma_a h^2$; $L^2 = D/\Sigma_a$. |
+| 4.4, Eq. 3 | One-group finite-difference balance | `build_operator` (`A`); `ToyBWR.__init__` (`Ainv_hot`, `Ainv_cold`) | `mask`, `params` → `A` (n, n), `nodes` (n, 2) | Identity plus $L^2/h^2$ coupling to each fuel neighbor, nothing on a symmetry face, $\beta_{out}$ on an outer face; inverted once at load. | The matrix is the operator divided by $\Sigma_a h^2$; $L^2 = D/\Sigma_a$. |
 | 4.4, Eq. 4 | Albedo boundary coefficient | `_albedo_coeff`, used in `build_operator` | `D`, `sigma_a`, `h`, `albedo` → $\beta_{out}$ (number) | $\gamma = (1-\alpha)/[2(1+\alpha)]$, $d = 2D/h$, $\beta_{out} = d\gamma/[(d+\gamma)\Sigma_a h]$. | 0 for $\alpha = 1$. |
 | 4.4, Eq. 5 | Eigenvalue by power iteration | `_cheb_v0` through `ToyBWR._solve` (evaluations); `power_iteration` / `_power_iteration` (plain, for your own calls) | `Ainv` (n, n), `kin` (P, n), `phi0` → `keff` (P,), `phi` (P, n) | Batched update $y = (v \cdot k_\infty)\mathbf{A}^{-1}$, sum-1 flux, Chebyshev weights from $\beta$; stop when the largest change over the batch, times n, is below the tolerance; warm starts. | The stop test is shared by the batch (Section 14.2); the cap is 5000; evaluations use a tolerance of 1 × 10⁻⁶. |
 | 4.4, method | Standalone solve of a k-inf map | `solve_core` | `kinf_map` (nx, ny) or (P, nx, ny) → `keff`, flux map, power map | Builds and inverts its own matrix; plain power iteration with a tolerance of 1 × 10⁻¹⁰. | Uses neither the seam nor Chebyshev acceleration. |

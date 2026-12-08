@@ -1234,7 +1234,7 @@ You have an optimizer, for example a GA, that proposes loadings and needs a scor
    shortfall = r["shortfall"]   # EFPD below the 620 EFPD target; 0 if the cycle is long enough
    cost = r["cost"]             # fresh-fuel cost, million US dollars
    pbpr = r["pbpr"]             # peak bundle power ratio; the limit is 1
-   cv = r["cv"]                 # sum of the normalised violations; 0 means feasible
+   cv = r["cv"]                 # sum of the normalized violations; 0 means feasible
    feasible = cv == 0
    print(feasible.sum(), "of", len(cv), "loadings are feasible")
    ```
@@ -1546,7 +1546,7 @@ Terms marked **(GA code)** concern only the GA code's way in to the model.  They
 | Chebyshev acceleration | A way of combining successive power-iteration results so that the solve converges in far fewer steps. It needs an upper bound on the dominance ratio. | |
 | CMFD (in this project) | Short for coarse-mesh finite difference. Here it means only the model's plain coarse-mesh finite-difference diffusion solve. It is not the CMFD acceleration method of Smith (1983). | |
 | Coarse-mesh error | The difference between the model's answer with one node per assembly and the exact answer to the same diffusion equation. | About 81 pcm in k-eff on a two-zone test core; +57 to +84 pcm on the released cores' reference loadings. |
-| Coarse-mesh finite-difference diffusion solve | The model's way of finding k-eff and the power shape: one node per assembly, one energy group, two dimensions, neighbours coupled by a plain finite-difference term, no nodal correction. | |
+| Coarse-mesh finite-difference diffusion solve | The model's way of finding k-eff and the power shape: one node per assembly, one energy group, two dimensions, neighbors coupled by a plain finite-difference term, no nodal correction. | |
 | Constraint violation (cv) | The sum of the two normalized violations, of the bundle power limit and of the shutdown margin limit. 0 means both limits are met. | The result key `cv`. |
 | Context (of a message) | The first part of an error message, before the colon: the data file and key, or the function and argument, where the problem is. | `ToyBWR.decode(keys) [bwr_toy_data.json]` |
 | Control cell | The group of four assemblies around one cross-shaped control blade. The blades are centered on the core, so in the quarter core the center cell holds one node, a cell on a symmetry plane two, and an interior cell four. Near the core edge, a cell with fewer than four assemblies in the full core has no blade. In the model, each assembly of a rodded control cell takes the full blade worth. | 22 cells in the base core's quarter, 17 with a blade. |
