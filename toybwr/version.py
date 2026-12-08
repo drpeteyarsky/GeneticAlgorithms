@@ -15,7 +15,7 @@ import hashlib
 import json
 
 #: The code-and-physics version (SPEC-TECH-001 5.1, 5.6).
-MODEL_VERSION = "2.0.0"
+MODEL_VERSION = "2.0.0-dev.2"
 __version__ = MODEL_VERSION
 
 #: Data hashes (5.3) of the data files of 2.0.0-dev.1: the three files with the hot blade worth

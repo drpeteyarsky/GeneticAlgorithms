@@ -15,6 +15,13 @@ P = 1 or more):
 * a hot control-rod treatment (a critical search at each depletion state), a few depletion steps,
   the cycle length, the peak bundle power ratio and the cold shutdown margin with a stuck rod.
 
+Control cells (SPEC-COMP-M4.13-CELLS 3, 4; from 2.0.0-dev.2): the blades are centred on the core
+centre, so with cs = ``geometry.control_cell`` the cell of quarter-core node (i, j) has block
+((i + cs // 2) // cs, (j + cs // 2) // cs). In the quarter core the centre cell holds 1 node, a cell on
+a symmetry plane 2 and an interior cell 4. A cell has a blade (``cell_bladed``) only if it holds cs * cs
+assemblies in the full core; the nodes of the other (edge) cells are never rodded, hot or cold, and
+never stuck.
+
 Nothing here builds a model or reads a data file at import time, and the module keeps no state
 between calls. ``DATA_PATH`` names the model's own 240-assembly data file.
 
@@ -335,6 +342,12 @@ class ToyBWR:
     Each result carries ``model_version``: ``version``, plus ``.modified`` when ``ctl`` or ``lim``
     differ from the loaded file (5.4). Other attributes changed by hand (fuel tables and so on) are
     not tracked.
+
+    Control cells (SPEC-COMP-M4.13-CELLS 4): ``cell`` (n_pos,) is each position's cell, bladed or
+    not, and ``n_cells`` the number of cells; ``cell_bladed`` (n_cells,) bool is True where the cell
+    has a blade; ``cell_group`` (n_cells,) is the rod group of a bladed cell and -1 for an unbladed
+    one; ``group_onehot`` (n_cells, n_groups) has zero rows for unbladed cells; ``cell_onehot`` and
+    ``cell_size`` are as before.
     """
 
     def __init__(self, path=DATA_PATH):
@@ -383,22 +396,33 @@ class ToyBWR:
         # fixed loading order: positions from the core centre outward
         r = np.hypot(self.nodes[:, 0] + 0.5, self.nodes[:, 1] + 0.5)
         self.order = np.lexsort((self.nodes[:, 1], self.nodes[:, 0], np.round(r, 6)))
-        # control cells: 2 x 2 blocks
+        # control cells (SPEC-COMP-M4.13-CELLS 3, 4): blades centred on the core centre, so the
+        # blocks are offset by cs // 2; the centre cell holds 1 quarter node, a plane cell 2
         cs = g["control_cell"]
-        cell_id = (self.nodes[:, 0] // cs) * 100 + self.nodes[:, 1] // cs
-        _, self.cell = np.unique(cell_id, return_inverse=True)
+        blk = np.stack([(self.nodes[:, 0] + cs // 2) // cs, (self.nodes[:, 1] + cs // 2) // cs], axis=1)
+        _, self.cell = np.unique(blk[:, 0] * 1000 + blk[:, 1], return_inverse=True)
         self.n_cells = self.cell.max() + 1
         self.cell_onehot = np.eye(self.n_cells)[self.cell]            # (n_pos, n_cells)
         self.cell_size = self.cell_onehot.sum(axis=0)                  # nodes per cell in the quarter
-        # octant symmetry of the rod pattern: a cell and its mirror image across the diagonal form
-        # one rod group and always share one insertion fraction
-        blk = np.stack([self.nodes[:, 0] // cs, self.nodes[:, 1] // cs], axis=1)
         cell_blk = np.array([blk[self.cell == c][0] for c in range(self.n_cells)])
+        # full-core assemblies per cell: a quarter node of the centre cell stands for 4 full-core
+        # assemblies of that cell, of a plane cell for 2, of an interior cell for 1. Used only to
+        # decide which cells have a blade; no weighting uses it (CELLS 5).
+        mult = np.where((cell_blk == 0).all(axis=1), 4, np.where((cell_blk == 0).any(axis=1), 2, 1))
+        self._cell_assemblies = (self.cell_size * mult).astype(int)
+        self.cell_bladed = self._cell_assemblies == cs * cs           # (n_cells,) bool, public
+        self._node_bladed = self.cell_bladed[self.cell]                # (n_pos,) bool
+        # octant symmetry of the rod pattern: a bladed cell and its mirror image across the diagonal
+        # form one rod group and always share one insertion fraction; unbladed cells are in no group
         lookup = {tuple(b_): c for c, b_ in enumerate(cell_blk)}
         mirror = np.array([lookup[(b_[1], b_[0])] for b_ in cell_blk])
-        _, self.cell_group = np.unique(np.minimum(np.arange(self.n_cells), mirror), return_inverse=True)
-        self.n_groups = self.cell_group.max() + 1
-        self.group_onehot = np.eye(self.n_groups)[self.cell_group]     # (n_cells, n_groups)
+        assert np.array_equal(self.cell_bladed, self.cell_bladed[mirror]), "blade set is not octant-symmetric"
+        rep_ = np.minimum(np.arange(self.n_cells), mirror)
+        keys = np.unique(rep_[self.cell_bladed])
+        # -1 for an unbladed cell, so no ``cell_group[cell] == g`` test counts its nodes in a group
+        self.cell_group = np.where(self.cell_bladed, np.searchsorted(keys, rep_), -1)
+        self.n_groups = np.int64(len(keys))
+        self.group_onehot = (self.cell_group[:, None] == np.arange(self.n_groups)[None, :]).astype(float)   # (n_cells, n_groups); zero rows for unbladed cells
         # first-order importance (flux^2 of a uniform cold core) for picking the stuck rod
         _, phi0 = _power_iteration(self.Ainv_cold, np.ones((1, self.n_pos)), tol=1e-12, max_iter=20000)
         self.importance = phi0[0] ** 2
@@ -590,8 +614,9 @@ class ToyBWR:
     def rod_fraction(self, x, rank):
         """Node rod-insertion fractions for rod-search parameters x (P,) and rod-group keys rank (P, n_groups).
 
-        A rod group is a control cell and its mirror image across the core diagonal (octant
-        symmetry); both get the same fraction.
+        A rod group is a bladed control cell and its mirror image across the core diagonal (octant
+        symmetry); both get the same fraction. The nodes of unbladed cells get 0 whatever x and rank
+        are (SPEC-COMP-M4.13-CELLS 4 item 1).
 
         mode "sequence": rank is the cell's place in the rod order (0 = first in) and the
         cell fraction is clip(x - rank, 0, 1), so x = 2.4 means the first two cells fully inserted
@@ -607,7 +632,8 @@ class ToyBWR:
             f = np.clip(x[:, None] - rank, 0.0, 1.0)
         else:
             f = np.clip((rank - 1.0 + x[:, None]) / self.ctl["ceiling_width"], 0.0, 1.0)
-        return f[:, self.cell_group][:, self.cell]
+        # cell_group is -1 on unbladed cells; the mask makes sure that index never leaks a fraction
+        return f[:, self.cell_group][:, self.cell] * self._node_bladed
 
     def haling_shape(self, t, E0, n_iter=60, damp=0.1):
         """Haling target power shape (P, n_pos), mean 1, for fuel types t and BOC exposures E0.
@@ -631,7 +657,8 @@ class ToyBWR:
     def critical_search(self, kin, phi_aro, keff_aro, x0, phi0=None, p_target=None):
         """Find the rod pattern that holds hot k-eff at k_crit for nodal k-inf kin (P, n_pos).
 
-        Rod groups (a control cell and its mirror image across the diagonal, octant symmetry) are
+        Rod groups (a bladed control cell and its mirror image across the diagonal, octant symmetry;
+        unbladed cells are in no group and their nodes enter no key, SPEC-COMP-M4.13-CELLS 4) are
         keyed, highest first, by control "rank_by": "haling" (default) uses the ratio of the group's
         mean all-rods-out power to its mean Haling target power p_target (P, n_pos), so rods go
         first where the power most exceeds the Haling target; "power" uses the mean all-rods-out
@@ -870,10 +897,13 @@ class ToyBWR:
                 else:
                     E = E + rpf * self.dE
         L = self._cycle_length(keff)
-        # cold shutdown margin at BOC with the highest-worth rod stuck out, minus R
+        # cold shutdown margin at BOC with the highest-worth rod stuck out, minus R. Only bladed
+        # nodes are rodded cold, and only a bladed cell can be stuck; a stuck quarter-core cell is the
+        # symmetric set of its blades (SPEC-COMP-M4.13-CELLS 4 items 3 and 4)
         kc = self.kinf_cold(t, E0)
-        rodded = kc - lim["rod_worth_dk_inf"]
+        rodded = kc - lim["rod_worth_dk_inf"] * self._node_bladed
         score = (kc * self.importance) @ self.cell_onehot        # (P, n_cells) first-order worth estimate
+        score[:, ~self.cell_bladed] = -np.inf
         top = np.argsort(-score, axis=1)[:, :2]
         k_stuck = np.zeros(P)
         for m in range(top.shape[1]):
