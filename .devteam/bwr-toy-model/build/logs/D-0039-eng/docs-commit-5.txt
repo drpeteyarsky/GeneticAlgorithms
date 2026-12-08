@@ -1,0 +1,19 @@
+D-0039 T-M6-6  docs commit 5
+commit  d66ef300c08bfec59645f1438afe535d6664e4af  (parent 7a5a22f, branch toybwr-hardening, not pushed)
+message "Docs commit 5 (T-M6-6): presentation rebuilt on 2.0.0"
+
+files (docs/bwr-toy/presentation/):
+  M README.md  M build_slides.py  M make_slide_figures.py  M narration.md
+  M toy-bwr-core-models-slides.pdf   1978199 -> 2091893 bytes, 13 pages
+  M toy-bwr-core-models.mp4         18754972 -> 22011062 bytes, 581.53 s, h264 1920x1080 + aac (under 25 MB)
+  figures/: M fig-burnup fig-cores fig-keff fig-kinf fig-power-boc fig-rods-cycle fig-sizes;
+            A fig-pbpr; D fig-mflcpr; unchanged fig-loading fig-power-aro
+  15 files changed. Not committed: CHANGES.md, slides/ (gitignored).
+
+checks:
+  validity: git diff --name-only dbafa59..HEAD outside docs/ and README.md -> none
+  stale: no mflcpr/ssga in presentation text files; every fig-*.png referenced by build_slides.py exists and every figure is referenced;
+         narration 13 blocks = PDF 13 pages = README "13 slides"; "8–12" nowrap span present (build_slides.py:148)
+  reproduce: make_slide_figures.py on the 2.0.0 export -> all 10 figures byte-identical to the committed ones;
+             build_slides.py from the export -> 13 slide images pixel-identical to the workspace slides/; PDF differs only in CreationDate/ModDate
+  git status after commit: clean
