@@ -92,7 +92,7 @@ S.append("<h1>One evaluation, step by step</h1><h2>A chain of simple physics mod
          "</div>")
 # 3 cores and control cells
 S.append("<h1>Three core sizes</h1><h2>Quarter core with mirror symmetry; one node per assembly; blades centered on the core</h2>"
-         "<div style='display:flex;justify-content:center;margin-top:10px'>" + img("fig-cores.png", "height:540px") + "</div>"
+         "<div style='display:flex;justify-content:center;margin-top:10px'>" + img("fig-cores.png", "height:470px") + "</div>"
          "<div style='margin-top:26px'>" + bullets([
              "Base core: 240 assemblies (60 in the quarter), the main problem; variants of 560 and 764 assemblies keep the same physics, fuel and rules",
              "Control cell: the four assemblies around one cruciform blade; the center cell holds 1 quarter-core node, a plane cell 2, an interior cell 4",
@@ -145,7 +145,7 @@ S.append("<h1>Burnup: predictor-corrector depletion</h1><h2>7 steps of 2.5 GWd/t
          "<div style='display:flex;justify-content:center'>" + img("fig-burnup.png", "height:580px") + "</div>"
          "<div style='display:flex;gap:50px;align-items:center;margin-top:24px'>"
          "<div class='eq' style='flex:0 0 760px;margin:0'>E<sub>i</sub><sup>(s+1)</sup> = E<sub>i</sub><sup>(s)</sup> + ½ [p<sub>i</sub><sup>(s)</sup> + p̃<sub>i</sub><sup>(s+1)</sup>] ΔE</div>"
-         "<div style='font-size:29px;line-height:1.4'>Predict the end-of-step shape with its own critical search, then deplete with the mean shape.  Most interior nodes gain 16–25 GWd/t; nodes under the first rods 11–18; peripheral nodes 8–12.</div></div>")
+         "<div style='font-size:29px;line-height:1.4'>Predict the end-of-step shape with its own critical search, then deplete with the mean shape.  Fresh assemblies gain 15–26 GWd/t; once-burned 10–22; twice-burned, on the periphery, 8–12.</div></div>")
 # 10 cycle energy
 S.append(two("Cycle energy", "Cycle ends where the hot all-rods-out k-eff falls to 1.000",
              bullets(["Linear interpolation between states (extrapolation up to two steps past the last)"])
@@ -163,7 +163,7 @@ S.append(two("Limits", "One thermal limit (bundle power) and one shutdown limit 
              img("fig-pbpr.png", "width:1100px"), 620))
 # 12 sizes
 S.append("<h1>Larger cores: longer cycles, more peaking</h1><h2>Reference patterns, BOC rodded power on one color scale</h2>"
-         "<div style='display:flex;justify-content:center'>" + img("fig-sizes.png", "height:540px") + "</div>"
+         "<div style='display:flex;justify-content:center'>" + img("fig-sizes.png", "height:460px") + "</div>"
          "<div style='margin-top:20px'>" + bullets([
              "Less leakage: both larger reference patterns reach at least 880 EFPD",
              "Looser coupling (dominance ratio 0.927 → 0.972): local excess reactivity tilts the flux",

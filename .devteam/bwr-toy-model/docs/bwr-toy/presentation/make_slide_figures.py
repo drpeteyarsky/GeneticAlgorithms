@@ -281,6 +281,10 @@ draw_map(axs[2], m, gain, Normalize(5, 30), fmt="{:.0f}", cmap=plt.get_cmap("Blu
 fig.tight_layout()
 save(fig, "fig-burnup.png")
 num("fig-burnup", "last state's core-average exposure (GWd/t)", round(Ex[s_end], 1))
+for bt in ("fresh", "once", "twice"):
+    g = gain[m.cand_batch[ref] == bt]
+    num("fig-burnup", f"exposure gained by {bt} assemblies, min-max (GWd/t; node values printed rounded)",
+        (round(float(g.min()), 1), round(float(g.max()), 1)))
 num("fig-burnup", "exposure gained, min / max / mean (GWd/t; node values printed rounded)",
     (round(float(gain.min()), 1), round(float(gain.max()), 1), round(float(gain.mean()), 2)))
 

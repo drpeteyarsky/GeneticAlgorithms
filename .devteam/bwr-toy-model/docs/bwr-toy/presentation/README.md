@@ -13,7 +13,7 @@ The purpose of this folder is to hold a short narrated presentation of the toy b
 | `build_slides.py` | Renders the slides to `slides/slide-NN.png` and the PDF |
 | `figures/` | The figures |
 
-Every figure comes from the model itself.  The script `make_slide_figures.py` follows the reference loading pattern of each core state by state with the same steps as `ToyBWR.evaluate_patterns`, so that the exposure and the rod insertion of every node can be drawn, and it checks that the traced k-eff and power shapes match `evaluate_patterns`.
+Every figure comes from the model itself.  The script `make_slide_figures.py` follows the reference loading pattern of each core state by state through the public methods that the model's cycle calls (`haling_shape`, `state_solve` and `critical_search`), so that the exposure and the rod insertion of every node can be drawn.  It checks that the traced k-eff, rod positions, power shapes and exposures match `evaluate_patterns`.  It takes the control cells from the model (`cell` and `cell_bladed`) and draws the edge assemblies without a blade hatched, as Figure 1 of the manual does.
 
 To rebuild from the repository root:
 
