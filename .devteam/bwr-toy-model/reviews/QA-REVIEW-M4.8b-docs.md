@@ -3,15 +3,15 @@ id: QA-REVIEW-M4.8b-docs
 type: review
 author_role: qa-reviewer
 milestone: M4.8b
-version: 1.1
+version: 1.2
 status: in-review
 owner: team
-inputs: ["D-0036 (Phase D step 6; T-M4.8b-8, T-M4.9b-7)", "docs commit 4416000 on toybwr-hardening (parent dbafa59 = tag 2.0.0), read by git archive", "build/logs/D-0036-eng/docs-commit.txt", "build/logs/D-0036-eng/rule-copy-grep.txt", "build/calcs/CALC-014-final-version-report.ipynb v2.1 (SHA-256 98e65378…, and the text-only edit b3e5fa28…)", "build/calcs/CALC-015-before-after-control-cells.ipynb v1.1 (SHA-256 c4af5ad9…)", "build/calcs/CALC-006-diffusion-verification.ipynb v5", "build/calcs/CALC-012-batch-dependence.ipynb v5", findings/F-0382.md, findings/F-0390.md, QA-REVIEW-M4.8-docs, QA-REVIEW-M4.14]
+inputs: ["D-0036 (Phase D step 6; T-M4.8b-8, T-M4.9b-7)", "D-0038 (T-M4.8b-16)", "log/decisions.md row 21", "docs commit 3, d614576 (parent 74b4848), read by git archive", "build/logs/D-0038-eng/docs-commit-3.txt", "docs commit 4416000 on toybwr-hardening (parent dbafa59 = tag 2.0.0), read by git archive", "build/logs/D-0036-eng/docs-commit.txt", "build/logs/D-0036-eng/rule-copy-grep.txt", "build/calcs/CALC-014-final-version-report.ipynb v2.1 (SHA-256 98e65378…, and the text-only edit b3e5fa28…)", "build/calcs/CALC-015-before-after-control-cells.ipynb v1.1 (SHA-256 c4af5ad9…)", "build/calcs/CALC-006-diffusion-verification.ipynb v5", "build/calcs/CALC-012-batch-dependence.ipynb v5", findings/F-0382.md, findings/F-0390.md, QA-REVIEW-M4.8-docs, QA-REVIEW-M4.14]
 visible_to: [team-lead, writer, engineer, test-engineer, architect, qa-reviewer, liaison, release-manager]
 ---
 
 # QA review QA-REVIEW-M4.8b-docs of the 2.0.0 docs commit (T-M4.8b-8)
-Verdict: **pass with fixes** (v1); **pass** on the follow-up docs commit `74b4848` (v1.1, section 8)
+Verdict: **pass with fixes** (v1); **pass** on the follow-up docs commit `74b4848` (v1.1, section 8); **pass** on docs commit 3, `d614576` (v1.2, section 9)
 
 The docs commit `4416000` matches the model at T2. Every number I checked agrees with CALC-014 v2.1, CALC-015 v1.1, CALC-006 v5 and CALC-012 v5. Figures 1 and 4 are drawn from the model's own `cell` and `cell_bladed`, and they regenerate pixel for pixel. No PENDING mark, team header, internal finding or task id, or must-not-ship file is in the commit, and "center" is used throughout. I found three small fixes, all polish, in F-0393. One item is open with the Team Lead and is noted, not failed: manual Appendix B's wall times (section 6).
 
@@ -107,4 +107,29 @@ I worked from exports only. The Engineer's record is `build/logs/D-0036-eng/docs
 - **F-0381:** items 1 to 9 are confirmed (notes in the finding). The Beta Tester had already closed it, and I agree. The CPGA statement is right at `8f65766`: blend crossover on the genes, with no control cells.
 - **Programmer's manual.** The Section 17 example is unchanged. The new code references (`checks.as_patterns`, `region_crossover`, `ssga/cpga.py`, `blend`) exist.
 - **For information, not a finding.** A few British spellings remain outside the manual: "Normalised" in two guide table rows (lines 272 and 736), and "neighbouring" in a `make_figures.py` comment. "analyse" appears in a quoted code error message. Literature-review files are out of scope.
+
+## 9. v1.2: docs commit 3, `d614576` (Pete's restructure, decision #21; T-M4.8b-16)
+
+I worked from exports only and made no git writes. The programmer's manual part of this commit is in QA-REVIEW-M4.14 v1.1.
+
+| Check | Result |
+|---|---|
+| The SDM note in 4.9 is gone | **Pass.** The only change to 4.9 is the removal of the paragraph "The SDM limit does not bind in version 2.0.0. …", which ended "The project lead accepted this result rather than retune the data." It is not in the rebuilt PDF either |
+| Versions is Appendix H, the glossary is Appendix I, and Sections 14 and 15 are now 13 and 14 | **Pass.** The headings are 1 to 14, then References, then Appendices A to I. Apart from the renumbering, old Section 13 and new Appendix H differ in three places: the heading numbers, "Sections 13.2 to 13.6" now reads "Appendices H.2 to H.6", and the SDM bullet in H.2 (next row). Nothing else in the text changed |
+| H.2 keeps the plain SDM sentence | **Pass.** "The SDM limit no longer binds. The reference loading pattern of every core meets it. A few random loading patterns still violate it, and every one of them also violates the bundle power limit, so the SDM limit no longer decides the feasibility of any loading pattern." It no longer points back to 4.9 |
+| Cross-references | **Pass** (details below) |
+| The manual PDF's table of contents | **Pass.** The printed contents list 13 "Reproducing the Results", 14 "Future Work", G.1 to G.5, Appendix H "Versions" with H.1 to H.7, and Appendix I "Glossary". I followed the links to 13, 14, 4.9, Appendix H, H.2 and Appendix I, and each lands on its heading (pages 57, 58, 16, 79, 79 and 83). The PDF has no bookmark outline, as before |
+| Manual PDF | **Pass.** It has 90 pages, and its text is identical to my rebuild from the Markdown. PENDING, "centre", "decision #", "F-0", "SPEC-", `$$` and "Section 13." each appear 0 times. There are 83 internal links, all resolved, with no URI and no `.md` link |
+| Validity | **Pass.** `git diff --name-only dbafa59 d614576` lists only paths under `docs/`. `README.md` is not changed by this commit |
+| Hygiene | **Pass.** There is no PENDING in any shipped doc. Every changed Markdown file starts with its title or its pandoc title block, so no team header shipped. `git ls-tree` holds no `CHANGES.md`, voice-pass notes, `readme-rows.md`, `__pycache__`, `.pyc`, `.html` or checker test files. The new scripts and the symbol table hold no internal ids |
+
+**The cross-reference sweep.**
+- **The manual.** I resolved every "Section(s) …", "Appendix …" and "Appendices …" reference against the new headings, and every one resolves. My script flagged six tokens, and all six are false positives: reference numbers R18 to R20, a percentage, and a plant's technical specification sections.
+- **The meaning of moved references.** The references that used to point at Section 13 now point at Appendix H, H.2 or H.4 (body lines 180, 331, 373, 811, 849 and 1098). In B.1 (line 1049), the old "(Section 14)" for `make_variants.py` is now "(Section 13)", Reproducing the Results. Section 1's road map and the supporting-calculations table (H.2 to H.5; H.2, H.6) are updated. Section 7 (line 373) now cites Appendix H.2, instead of Section 4.9, for the SDM fact that the removed note held.
+- **The guide.** Its references to the manual (sections 8.3, 12, 12.1, 12.2 and 12.3, and Table 12-1) are unchanged and still resolve. Its own glossary is its Appendix G, as before. The commit also fixes "Normalised" to "Normalized" in two rows, which I had noted in v1.1.
+- **The glossary** cites only Table 12-1, which still resolves.
+- **The presentation README** now cites "Section 4.1 and Appendix H".
+- **The programmer's manual** cites "the manual's Appendix H" (Section 16) and "the manual's Appendix H.2" (Section 12), with no bare letters. Its own "Section 14" and "Section 15" are its own Batches and Errors sections, and they are correct.
+
+**Verdict, v1.2: pass.** I found nothing to fix, so I raised no F-0397.
 
