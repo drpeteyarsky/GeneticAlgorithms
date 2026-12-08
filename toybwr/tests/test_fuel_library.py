@@ -240,6 +240,22 @@ def test_t9_problem_inventory(n):
     assert _model(240, "all").n_cand == 48 + 42 * 30
 
 
+#: F-0486: the reference_keys() message on a problem with a choice of fresh types.
+MSG_REFERENCE_UNDER_SELECTION = ("this model was built with fresh_types and has no reference_pattern; "
+                                 "the reference loading belongs to the default problem")
+
+
+@pytest.mark.parametrize("sel", [("E45G4",), "all", ("A", "B")])
+def test_reference_keys_under_a_selection(sel):
+    """F-0486 (SPEC-COMP-MC01-FUELLIB 3.3): on a model built with fresh_types, a library selection or
+    ``["A", "B"]`` given explicitly (``_model`` passes the tuple as a list), ``reference_keys()`` raises
+    ``ToyBWRInputError`` (a ``ValueError``) that names the selection as the cause, not the data file."""
+    m = _model(240, sel)
+    with pytest.raises(toybwr.ToyBWRInputError) as e:
+        m.reference_keys()
+    assert isinstance(e.value, ValueError) and str(e.value) == MSG_REFERENCE_UNDER_SELECTION
+
+
 def test_t11_identifier_selection_part(tmp_path):
     """T-11 (B-13.7): a selected model's ``version`` and ``model_version`` carry ``.types.<12 hex>`` by the
     3.6 rule, accepted by ``IDENTIFIER_RE``; ``.local`` and ``.modified`` still follow it."""

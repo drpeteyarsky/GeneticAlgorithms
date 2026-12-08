@@ -70,7 +70,7 @@ def main(argv=None, *, default_data=None):
             sel = "all" if names == ["all"] else names
         m = ToyBWR(a.data, fresh_types=sel)
         if a.version:
-            # handled before any evaluation; options other than --data are ignored (STAMP 3.4)
+            # handled before any evaluation; options other than --data and --fresh-types are ignored (STAMP 3.4; SPEC-COMP-MC01-FUELLIB 3.5)
             print(m.version)
             return 0
         if a.reference:

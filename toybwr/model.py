@@ -616,8 +616,13 @@ class ToyBWR:
 
         The result is an encoding of a loading as a real vector, for optimizers that search a
         continuous space (see ``encode``); ``decode`` maps it back to the reference pattern.
-        Raises ToyBWRInputError (a ValueError) if the data file has no reference_pattern.
+        Raises ToyBWRInputError (a ValueError) if the model was built with fresh_types (the
+        reference loading belongs to the default problem, SPEC-COMP-MC01-FUELLIB 3.3), or if the
+        data file has no reference_pattern.
         """
+        if self._selection is not None:
+            raise ToyBWRInputError("this model was built with fresh_types and has no reference_pattern; "
+                                   "the reference loading belongs to the default problem")
         if self.reference_pattern is None:
             raise ToyBWRInputError("the data file has no reference_pattern")
         return self.encode(self.reference_pattern)
