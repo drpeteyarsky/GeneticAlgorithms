@@ -47,3 +47,5 @@ Pete found, from the figure, that the control cells were offset by one assembly:
 - **Show the customer the geometry figure early.** Pete caught it in one look.
 
 The rework went in as one internal step with its own baseline and report (`2.0.0-dev.2`, CALC-015), and it reused the hot-worth pattern unchanged. That is why it fit in one working day.
+
+**Inventory every shipped artifact at the start.** The narrated presentation in `docs/bwr-toy/presentation/` was on main before this project. The plan never listed it. It survived to sign-off still showing the original model's shifted blades and its MFLCPR limit, and Pete had to ask for the rebuild (decision #23). The first milestone should list every shipped file, code, docs and media alike, with an owner.
