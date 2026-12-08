@@ -1,0 +1,22 @@
+$ python -m pytest -v -p no:cacheprovider tests/test_integration_workers.py --durations=0
+start 2026-12-08T08:44:43Z load 1.41 1.80 2.24
+============================= test session starts ==============================
+platform linux -- Python 3.13.18, pytest-9.1.1, pluggy-1.6.0 -- /usr/local/bin/python
+rootdir: /tmp/claude-0/-home-user/4f352537-14f4-51d6-b396-e27e43b22c3a/scratchpad/d36/run
+plugins: anyio-4.15.1, platformdirs-4.14.9
+collecting ... collected 4 items
+
+tests/test_integration_workers.py::test_i6_benchmark_harness_pool_workers[default] PASSED [ 25%]
+tests/test_integration_workers.py::test_i6_benchmark_harness_pool_workers[spawn] PASSED [ 50%]
+tests/test_integration_workers.py::test_i7_reference_ga_two_workers[default] PASSED [ 75%]
+tests/test_integration_workers.py::test_i7_reference_ga_two_workers[spawn] PASSED [100%]
+
+============================== slowest durations ===============================
+7.31s call     tests/test_integration_workers.py::test_i6_benchmark_harness_pool_workers[spawn]
+6.68s call     tests/test_integration_workers.py::test_i6_benchmark_harness_pool_workers[default]
+0.63s call     tests/test_integration_workers.py::test_i7_reference_ga_two_workers[spawn]
+0.57s call     tests/test_integration_workers.py::test_i7_reference_ga_two_workers[default]
+
+(8 durations < 0.005s hidden.  Use -vv to show these durations.)
+============================== 4 passed in 15.37s ==============================
+exit 0, wall 15.743454716 s, end 2026-12-08T08:44:59Z

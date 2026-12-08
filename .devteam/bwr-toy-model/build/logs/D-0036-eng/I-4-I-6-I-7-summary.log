@@ -1,0 +1,30 @@
+I-4 best design per seed (information, no bar). T2 dbafa59 + CPGA 8f657667 overlay; earlier run = c477d3b (NOTE-T-M4.9-4)
+  i4a run_seed0.json: F 798.3, PBPR 1.088, SDM 0.03108, L_efpd 633.8, cost 34.1, n_fresh 29 | earlier: F 796.4, PBPR 1.185, SDM 0.01227, L_efpd 563, cost 33, n_fresh 28 | model_version key present: False
+  i4b run_seed0.json: F 800.3, PBPR 1.031, SDM 0.01004, L_efpd 756.2, cost 32.9, n_fresh 27 | earlier: F 799.7, PBPR 0.9841, SDM 0.03175, L_efpd 511.2, cost 31, n_fresh 26 | model_version key present: False
+  i4c run_seed0.json: F 800.3, PBPR 1.031, SDM 0.01004, L_efpd 756.2, cost 32.9, n_fresh 27 | earlier: F 799.7, PBPR 0.9841, SDM 0.03175, L_efpd 511.2, cost 31, n_fresh 26 | model_version key present: False
+  i4c run_seed1.json: F 800.2, PBPR 1.042, SDM 0.01008, L_efpd 795.7, cost 37.0, n_fresh 32 | earlier: F 801, PBPR 0.9475, SDM 0.01015, L_efpd 751.6, cost 36.3, n_fresh 31 | model_version key present: False
+  i4c run_seed2.json: F 801.0, PBPR 0.9858, SDM 0.0101, L_efpd 800.4, cost 35.8, n_fresh 30 | earlier: F 801, PBPR 1, SDM 0.01043, L_efpd 790.7, cost 35.4, n_fresh 30 | model_version key present: False
+  i4c run_seed3.json: F 801.1, PBPR 0.99, SDM 0.01031, L_efpd 816.9, cost 35.6, n_fresh 30 | earlier: F 801, PBPR 0.8741, SDM 0.011, L_efpd 780.8, cost 36, n_fresh 30 | model_version key present: False
+  i4c run_seed4.json: F 799.9, PBPR 0.9925, SDM 0.03331, L_efpd 539.9, cost 33.0, n_fresh 28 | earlier: F 799.7, PBPR 0.9755, SDM 0.03812, L_efpd 501.2, cost 32.3, n_fresh 27 | model_version key present: False
+
+I-6: runs 3 | top-level model_versions: {'BWR-cost': 'bwr-toy-2.0.0+data.4b40e548443b', 'BWR-margin': 'bwr-toy-2.0.0+data.4b40e548443b'}
+I-6 raw keys: ['config', 'rows', 'model_versions']
+I-6 rows: 60 | top-level model_versions: {'BWR-cost': 'bwr-toy-2.0.0+data.4b40e548443b', 'BWR-margin': 'bwr-toy-2.0.0+data.4b40e548443b'}
+  model_version by problem: {'BWR-cost': (20, ['bwr-toy-2.0.0+data.4b40e548443b']), 'BWR-margin': (20, ['bwr-toy-2.0.0+data.4b40e548443b']), 'T1': (20, ['None'])}
+  model_versions.json: {
+ "BWR-cost": {
+  "bwr-toy-2.0.0+data.4b40e548443b": 20
+ },
+ "BWR-margin": {
+  "bwr-toy-2.0.0+data.4b40e548443b": 20
+ },
+ "T1": {
+  "not recorded": 20
+ }
+}
+  results.md model lines: ['Model version: bwr-toy-2.0.0+data.4b40e548443b (20 runs)', 'Model version: bwr-toy-2.0.0+data.4b40e548443b (20 runs)']
+
+I-7: {'run_seed0.json': 'bwr-toy-2.0.0+data.4b40e548443b', 'run_seed1.json': 'bwr-toy-2.0.0+data.4b40e548443b'}
+  multiseed_summary: [{'seed': 0, 'time_s': 0.11743159299840045, 'F': 791.160421936896, 'F_raw': -8.839578063103957, 'f_k': 0.007288281635325494, 'f_pbpr': 0.055157487988010734, 'f_sdm': 0.0, 'f_eoc': 0.8852815118436415, 'f_cost': 0.8541666666666667, 'pbpr': 1.315699815465908, 'sdm': 0.029871764706425163, 'L_efpd': 548.8745373430577, 'cost': 24.6, 'n_fresh': 20, 'n_once': 20, 'n_twice': 20, 'n_A': 13, 'n_B': 7, 'n_rep
+  txt last lines: {'multiseed_summary.txt': 'model: bwr-toy-2.0.0+data.4b40e548443b', 'run_seed0.txt': 'model: bwr-toy-2.0.0+data.4b40e548443b', 'run_seed1.txt': 'model: bwr-toy-2.0.0+data.4b40e548443b'}
+  multiseed_summary rows model_version: ['bwr-toy-2.0.0+data.4b40e548443b', 'bwr-toy-2.0.0+data.4b40e548443b']

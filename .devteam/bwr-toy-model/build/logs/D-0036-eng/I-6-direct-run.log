@@ -1,0 +1,4 @@
+$ env PYTHON_CPU_COUNT=2 python benchmarks/run_bwr_benchmark.py run --seeds 2 --pop 10 --gens 5 --problems BWR-cost BWR-margin T1 --out /tmp/claude-0/-home-user/4f352537-14f4-51d6-b396-e27e43b22c3a/scratchpad/d36/out/i6/raw.json.gz
+start 2026-12-08T08:44:59Z load 1.46 1.79 2.23
+wrote 60 runs to /tmp/claude-0/-home-user/4f352537-14f4-51d6-b396-e27e43b22c3a/scratchpad/d36/out/i6/raw.json.gz
+exit 0, wall 5.103320837 s, end 2026-12-08T08:45:04Z

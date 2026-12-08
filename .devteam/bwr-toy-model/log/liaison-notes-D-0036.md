@@ -1,1 +1,2 @@
 - 08:41Z D-0036: T2 dbafa59 (TE), tag 2.0.0 moved to dbafa59 (RM, REL-BRANCH v5.2), WT-g pass (TEST-RESULTS v3). T-M4.12b-13 corrected notice sent to CPGA thread (cell/n_cells values 240:17->22, 560:44, 764:62; cell_bladed new; reference_ga docstrings; identifier unchanged; rerun on pushed 2.0.0). Engineer running I-reruns/WT-h/WT-h2 then figures.
+- 09:09Z Engineer P2d: I-reruns pass, WT-h pass (c max 1.0998), figs 1-3 redrawn; F-0390 Figure 4 old 2x2 shading -> TL. QA started T-M4.9b-7/T-M4.13-11; Writer started D2 (fig 4 caption held).
