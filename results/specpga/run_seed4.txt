@@ -1,0 +1,58 @@
+SPECPGA, seed 4: population 75, generations 75, cycles 8, pc 0.8, pm 0.2
+stages: from gen 0: move; from gen 25: move+fresh+dmax; default design A, frozen D_max 2, debut population mutated
+run time 126.9 s, distinct phenotypes evaluated 4693
+best design found in generation 75 (stage 1)
+debut at generation 25: best F before 797.9273, at debut 797.9273, median F of the debut generation 785.6963
+debut draws per newcomer: mean 1.00, max 1
+
+BEST DESIGN (equilibrium, last cycle)
+  F = 800.5359  (F_raw = 0.5359, F0 = 800.0)
+  terms: f_k = 0.00273  f_pbpr = 0.00000  f_sdm = 0.0000  f_eoc = 0.9896  f_cost = 0.9028
+  PBPR (worst state to target) = 0.9898   SDM = +0.02292 dk   cycle length = 613.5 EFPD   fresh cost = 26.00 M$
+  batch sizes (quarter core, last cycle): fresh 20 (A 20, B 0), once 20, twice 20  -> reload fraction 33.3%
+  decoder: forced 12, off-core 0, poor-match 2 discharges; repairs chain 7, loop 1, once-burned moves 2, Region 2 moves 3; Region 2 fills 0; adjacency fallbacks 3; mean snap distance 0.000 pitch; face-adjacent once-burned interior pairs 11
+  convergence residual (BOC exposure change, cycle 7 -> 8): max 0.4481 GWd/t, mean 0.0875 GWd/t
+  per cycle EFPD: 717 608 787 635 628 618 615 614   (cycle 1 = reference pattern)
+  per cycle PBPR: 1.296 1.263 1.042 1.002 1.046 1.001 0.995 0.990
+  per cycle fresh count: 24 20 28 20 20 20 20 20
+  GA fitness at selection time: 800.535942   D_max 1.860   re-decoding the written-back genome gives the same map: True
+
+  last-cycle core map (quarter core; f/o/t = fresh/once/twice; fresh shows design, burned shows BOC GWd/t; * = Region 0):
+t40.6  f   A* o22.5  f   A* f   A  o23.4  o18.9  o23.6  t37.9 
+f   A* t41.5  f   A* t35.1  f   A  f   A  t29.3  o23.7  t41.5 
+t41.0  f   A* o17.9  f   A* o21.4  o23.3  t42.6  t40.2    .   
+f   A* o23.2  f   A* o20.2  f   A  f   A  o14.5  t41.3    .   
+f   A  o17.0  f   A  o23.3  o20.7  f   A  t37.3    .      .   
+o13.2  t32.9  o23.1  f   A  o21.2  f   A  t34.3    .      .   
+o22.6  t37.6  o20.4  o14.9  t42.7  t39.4    .      .      .   
+f   A  f   A  t34.2  t29.9    .      .      .      .      .   
+t37.3  t35.0    .      .      .      .      .      .      .   
+
+  shuffle chains (row, col), fresh location first:
+    (0,1) -> (2,2) -> (0,8) -> out  [A]
+    (0,3) -> (0,5) -> (1,1) -> out  [A]
+    (0,4) -> (1,7) -> (5,6) -> out  [A]
+    (1,0) -> (4,1) -> (8,0) -> out  [A]
+    (1,2) -> (4,4) -> (6,5) -> out  [A]
+    (1,4) -> (3,1) -> (2,6) -> out  [A]
+    (1,5) -> (2,4) -> (3,7) -> out  [A]
+    (2,1) -> (3,3) -> (1,8) -> out  [A]
+    (2,3) -> (2,5) -> (2,0) -> out  [A]
+    (3,0) -> (0,2) -> (2,7) -> out  [A]
+    (3,2) -> (0,7) -> (1,3) -> out  [A]
+    (3,4) -> (4,3) -> (6,4) -> out  [A]
+    (3,5) -> (5,4) -> (4,6) -> out  [A]
+    (4,0) -> (5,2) -> (0,0) -> out  [A]
+    (4,2) -> (6,0) -> (6,1) -> out  [A]
+    (4,5) -> (0,6) -> (7,2) -> out  [A]
+    (5,3) -> (6,2) -> (8,1) -> out  [A]
+    (5,5) -> (6,3) -> (7,3) -> out  [A]
+    (7,0) -> (3,6) -> (1,6) -> out  [A]
+    (7,1) -> (5,0) -> (5,1) -> out  [A]
+
+best F by generation (every 5th):
+  795.704 795.704 795.704 795.704 796.503 797.927 800.396 800.532 800.532 800.532 800.532 800.532 800.532 800.532 800.532 800.536
+best design's fresh count (design A) by generation (every 5th):
+  21(21) 21(21) 21(21) 21(21) 20(20) 20(20) 22(22) 20(20) 20(20) 20(20) 20(20) 20(20) 20(20) 20(20) 20(20) 20(20)
+hall of fame F: 800.5359 800.5317 800.5047 800.3957 800.0593
+model: bwr-toy-2.0.0+data.4b40e548443b
