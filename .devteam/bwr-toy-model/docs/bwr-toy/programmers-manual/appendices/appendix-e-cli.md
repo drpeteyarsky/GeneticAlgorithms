@@ -4,7 +4,7 @@
 - SHA-256 of the whole file `toybwr/cli.py` at the tag: `e5c30b043d6fb294ebc72d20300942a6104fcc0c15be756e65c42251392ee36d`.
 - Lines 1 to 90 of 90.
 
-This listing is exact for version 2.0.0.  It is generated from the tag by `make_listings.py` and is regenerated for any later version; do not edit it by hand.
+This listing is exact for version 2.0.0.  It is generated from the tag by `make_listings.py` and is regenerated for any later version; do not edit it by hand.  Comments in the source cite the developers' internal design records by identifier; those records are not part of this document.
 
 ````{.listing}
  1  """Command line of the toy BWR model: ``python -m toybwr`` (SPEC-TECH-001 3.6, 9.7).

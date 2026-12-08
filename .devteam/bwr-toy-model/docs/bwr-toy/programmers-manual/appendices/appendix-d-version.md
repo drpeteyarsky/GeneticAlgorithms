@@ -4,7 +4,7 @@
 - SHA-256 of the whole file `toybwr/version.py` at the tag: `e97019f15a62d4aaef75d7f33a92fc05a1403c200b08aff73ace72327db288d4`.
 - Lines 1 to 67 of 67.
 
-This listing is exact for version 2.0.0.  It is generated from the tag by `make_listings.py` and is regenerated for any later version; do not edit it by hand.
+This listing is exact for version 2.0.0.  It is generated from the tag by `make_listings.py` and is regenerated for any later version; do not edit it by hand.  Comments in the source cite the developers' internal design records by identifier; those records are not part of this document.
 
 ````{.listing}
  1  """Version stamp of the toy BWR model (SPEC-TECH-001 5; SPEC-COMP-M4.4-STAMP 3).

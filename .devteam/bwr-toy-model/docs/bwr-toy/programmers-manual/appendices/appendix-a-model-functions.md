@@ -6,7 +6,7 @@ The module text, the data paths, the physics functions and the solver seam.
 - SHA-256 of the whole file `toybwr/model.py` at the tag: `70d0b28cf546132fa367368c10370dee286cea1e5ca94ee53c33ee0a66dd0f4e`.
 - Lines 1 to 327 of 974.
 
-This listing is exact for version 2.0.0.  It is generated from the tag by `make_listings.py` and is regenerated for any later version; do not edit it by hand.
+This listing is exact for version 2.0.0.  It is generated from the tag by `make_listings.py` and is regenerated for any later version; do not edit it by hand.  Comments in the source cite the developers' internal design records by identifier; those records are not part of this document.
 
 ````{.listing}
   1  """Toy BWR core model: physics functions and the class ``ToyBWR``.

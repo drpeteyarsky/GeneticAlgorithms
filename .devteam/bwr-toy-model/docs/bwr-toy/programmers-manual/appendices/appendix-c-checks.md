@@ -4,7 +4,7 @@
 - SHA-256 of the whole file `toybwr/checks.py` at the tag: `3277555d40d2f4c0b7fd28cc83df219d501efbdddf38e43dfb6dbe4674bad4fc`.
 - Lines 1 to 804 of 804.
 
-This listing is exact for version 2.0.0.  It is generated from the tag by `make_listings.py` and is regenerated for any later version; do not edit it by hand.
+This listing is exact for version 2.0.0.  It is generated from the tag by `make_listings.py` and is regenerated for any later version; do not edit it by hand.  Comments in the source cite the developers' internal design records by identifier; those records are not part of this document.
 
 ````{.listing}
   1  """Input checks of the toy BWR model (SPEC-TECH-001 4; SPEC-COMP-M4.3-CHECKS 3 to 6).

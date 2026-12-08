@@ -10,11 +10,16 @@ What it does:
        and checks its SHA-256 against FILE_SHA256.
     3. Derives the split of ``model.py`` with ``ast`` (the rule below) and stops if it differs from APPENDICES.
     4. Writes one Markdown file per appendix to ``appendices/appendix-<letter>-<name>.md``: a header (the path,
-       the tag and commit, the full SHA-256, the range and the total line count, the exactness sentence) and
+       the tag and commit, the full SHA-256, the range and the total line count, the exactness sentence and the
+       note on the internal ids in source comments, NOTE) and
        the listing in one code block fenced with four backticks, each line written as f"{n:>{w}}  {line}",
        where n is the real line number and w the digit count of the file's last line number.
     5. Writes ``appendices/symbol-table.md``: every class, function, method, module-level constant, ``ToyBWR``
-       attribute and result key, with its kind, appendix, anchor line and full range, and the citation to paste.
+       attribute, step and result key, with its kind, appendix, anchor line and full range, and the citation to
+       paste.  A step (PROGMAN v2.1 6.3) is named ``symbol:step``; STEPS gives its anchor and its first and last
+       lines as text, never as numbers, and the generator finds the numbers at the tag (each text must match
+       exactly one line in the symbol's range).  A result key carries the step that computes it (STEPS lists
+       the keys of each step); the generator stops if a key of the result dictionary has no step.
 
 The output depends only on the tag, so a second run is byte-identical to the first.  With --check nothing
 is written: the script compares what it would write with the files on disk and exits 1 if any differ.
@@ -63,6 +68,8 @@ APPENDICES = [
 
 EXACT = ("This listing is exact for version 2.0.0.  It is generated from the tag by `make_listings.py` and is "
          "regenerated for any later version; do not edit it by hand.")
+NOTE = ("Comments in the source cite the developers' internal design records by identifier; those records are not "
+        "part of this document.")
 
 
 def die(text):
@@ -170,7 +177,7 @@ def render_appendix(src, letter, f, a, b, holds):
             "- SHA-256 of the whole file `toybwr/%s` at the tag: `%s`." % (f, FILE_SHA256[f]),
             "- Lines %d to %d of %d." % (a, b, n),
             "",
-            EXACT,
+            EXACT + "  " + NOTE,
             "",
             "````{.listing}"]
     for k in range(a, b + 1):
@@ -191,6 +198,72 @@ def appendix_of(f, line):
             return letter
     die("toybwr/%s line %d is in no appendix" % (f, line))
 
+
+# Step rows (PROGMAN v2.1 6.3).  Each step: (symbol, step, anchor, first line, last line, result keys).
+# The three texts are prefixes of stripped source lines; each must match exactly one line in the symbol's
+# range.  The table holds the anchor as the whole stripped line, and the range as the generator finds it.
+STEPS = [
+    ("ToyBWR.__init__", "loading-order", "self.order = np.lexsort(",
+     "r = np.hypot(self.nodes[:, 0] + 0.5", "self.order = np.lexsort(", ()),
+    ("ToyBWR.__init__", "cells", "_, self.cell = np.unique(", 'cs = g["control_cell"]', "self.n_cells = ", ()),
+    ("ToyBWR.__init__", "bladed-cells", "self.cell_bladed = self._cell_assemblies == cs * cs",
+     "cell_blk = np.array(", "self._node_bladed = ", ()),
+    ("ToyBWR.__init__", "rod-groups", "self.cell_group = np.where(", "lookup = {tuple(b_)", "self.group_onehot = ", ()),
+    ("ToyBWR.__init__", "importance", "self.importance = phi0[0] ** 2", "_, phi0 = _power_iteration(",
+     "self.importance = phi0[0] ** 2", ()),
+    ("ToyBWR._solve", "cap-count", "np.add.at(self._cap_count, r[at_cap], 1)",
+     "if self._cap_count is not None and at_cap.any():", "np.add.at(self._cap_count", ("n_solve_unconverged",)),
+    ("ToyBWR._finish_diagnostics", "search-converged", "sc = (keff <= kc + tol)", 'if ctl["enabled"]:',
+     "sc = np.ones(keff.shape, bool)", ("search_converged",)),
+    ("ToyBWR._finish_diagnostics", "version-stamp", "mv = self.version + ", "mv = self.version + ",
+     "mv = self.version + ", ("model_version",)),
+    ("ToyBWR.rod_fraction", "fraction", "f = np.clip((rank - 1.0 + x[:, None])", 'if self.ctl["mode"] == "sequence":',
+     "return f[:, self.cell_group][:, self.cell] * self._node_bladed", ()),
+    ("ToyBWR.haling_shape", "fixed-point", "p = (1.0 - damp) * p + damp * pn", "for _ in range(n_iter):",
+     "p = (1.0 - damp) * p + damp * pn", ()),
+    ("ToyBWR.critical_search", "group-keys", "key = gmean(pw / pw.mean(", 'how = ctl.get("rank_by", "haling")',
+     "key = gmean(pw / pw.mean(", ()),
+    ("ToyBWR.critical_search", "rank", "rank = key / key.max(axis=1, keepdims=True)", 'if ctl["mode"] == "sequence":',
+     'xmax = 1.0 + ctl["ceiling_width"]', ()),
+    ("ToyBWR.critical_search", "first-guess", "xa = np.clip(x0[act], 0.05 * xmax, xmax)",
+     "xa = np.clip(x0[act], 0.05 * xmax, xmax)", "xa = np.clip(x0[act], 0.05 * xmax, xmax)", ()),
+    ("ToyBWR.critical_search", "search-loop", 'kt, pt = self._solve("hot", kin[rows] - W * self.rod_fraction(',
+     'for it in range(ctl["max_iter"]):', "xa[todo] = np.clip(np.where(have, x_sec, x_ext), 0.0, xmax)", ()),
+    ("ToyBWR.critical_search", "bracket", "klo[todo] = np.where(~above & (st == -1)", "# bracket update",
+     "side[todo] = np.where(above, 1, -1)", ()),
+    ("ToyBWR.critical_search", "secant", "x_sec = xlo[todo] + ", "have = np.isfinite(khi[todo])",
+     "xa[todo] = np.clip(np.where(have, x_sec, x_ext), 0.0, xmax)", ()),
+    ("ToyBWR.state_solve", "rodded-shape", 'rpf = phi_r * (kin - self.ctl["rod_worth_hot_dk_inf"] * f)',
+     'rpf = phi_r * (kin - self.ctl["rod_worth_hot_dk_inf"] * f)', "return k_aro, phi, x, k_rod, phi_r, rpf / ", ()),
+    ("ToyBWR._cycle", "fresh-fuel", 'cost = np.where(fr, self.tp["cost_Musd"][t], 0.0)',
+     "if cost is None or n_fresh is None:", "n_fresh = fr.sum(axis=1) if n_fresh is None else n_fresh",
+     ("cost", "n_fresh")),
+    ("ToyBWR._cycle", "counted-states", "n_lim_steps = min(", "n_lim_steps = min(", "n_lim_steps = min(", ("n_lim",)),
+    ("ToyBWR._cycle", "haling-target", "p_hal = self.haling_shape(", "p_hal = self.haling_shape(",
+     "p_hal = self.haling_shape(", ("p_haling",)),
+    ("ToyBWR._cycle", "state-loop", "keff[:, s], phi, rod_x[:, s], keff_rod[:, s], phi_r, rpf = self.state_solve(",
+     "for s in range(S + 1):", "E_states[:, s] = E", ("keff", "keff_rod", "rod_x", "rpf_states", "E_states")),
+    ("ToyBWR._cycle", "boc-shape", "rpf_boc = phi * kin / ", "if s == 0:", "rpf_boc = phi * kin / ", ("rpf_boc",)),
+    ("ToyBWR._cycle", "peak-power", "rpfm = np.maximum(rpfm, rpf.max(axis=1))", "if s < n_lim_steps:",
+     "rpfm = np.maximum(rpfm, rpf.max(axis=1))", ("rpf_max", "pbpr")),
+    ("ToyBWR._cycle", "depletion", "E = E + 0.5 * (rpf + rpf_end) * self.dE", "if s < S:", "E = E + rpf * self.dE", ()),
+    ("ToyBWR._cycle", "cycle-length", "L = self._cycle_length(keff)", "L = self._cycle_length(keff)",
+     "L = self._cycle_length(keff)", ()),
+    ("ToyBWR._cycle", "cold-map", 'rodded = kc - lim["rod_worth_dk_inf"] * self._node_bladed',
+     "kc = self.kinf_cold(t, E0)", 'rodded = kc - lim["rod_worth_dk_inf"]', ()),
+    ("ToyBWR._cycle", "stuck-cell", "score[:, ~self.cell_bladed] = -np.inf", "score = (kc * self.importance)",
+     "sdm = 1.0 - k_stuck - R", ("k_stuck", "R", "sdm")),
+    ("ToyBWR._cycle", "violations", 'np.maximum(0.0, lim["SDM_min"] - sdm) / lim["SDM_min"],', "viol = np.stack([",
+     "], axis=1)", ("violations", "cv")),
+    ("ToyBWR._cycle", "efpd", "L_efpd = L * self.efpd_per_gwdt", "L_efpd = L * self.efpd_per_gwdt",
+     "target = self.target_E * self.efpd_per_gwdt", ("L_efpd", "shortfall")),
+    ("ToyBWR._exposure_at_target", "interpolation", "return E_states[:, j] + w * ", "S = E_states.shape[1] - 1",
+     "return E_states[:, j] + w * ", ("E_target",)),
+    ("ToyBWR._cycle_length", "interpolation", "L[r] = Ex[j] + self.dE * (k1 - self.k_target) / (k1 - k2)",
+     'if case == "mid":', "L[r] = Ex[j] + self.dE * ", ()),
+    ("ToyBWR._cycle_length", "extrapolation", "slope = np.minimum((keff[r, -1] - keff[r, -2]) / self.dE, -1e-4)",
+     'elif case == "end":', "L[r] = Ex[jp] - (self.k_target - keff[r, jp]) / self.lin_slope", ()),
+]
 
 MODULE = {f: f[:-3] for f in FILE_SHA256}
 
@@ -232,6 +305,24 @@ def _assign_targets(stmt):
     return []
 
 
+def find_line(lines, a, b, prefix, what):
+    """Return (line number, stripped text) of the one line in lines a..b whose stripped text starts with prefix."""
+    hits = [k for k in range(a, b + 1) if lines[k - 1].strip().startswith(prefix)]
+    if len(hits) != 1:
+        die("%s: %d lines in %d-%d start with %r; need exactly one" % (what, len(hits), a, b, prefix))
+    return hits[0], lines[hits[0] - 1].strip()
+
+
+def last_line_of_statement(b, line):
+    """Return the last line of the innermost statement that starts on `line` (for a statement over several lines)."""
+    end = line
+    for n in ast.walk(ast.parse(b.decode("ascii"))):
+        if isinstance(n, ast.stmt) and n.lineno == line and not isinstance(
+                n, (ast.FunctionDef, ast.ClassDef, ast.For, ast.If, ast.While, ast.With, ast.Try)):
+            end = max(end, n.end_lineno)
+    return end
+
+
 def collect_symbols(src):
     """Return the symbol rows: dicts with symbol, kind, file, appendix, anchor, start, end, note."""
     public = set()
@@ -248,7 +339,7 @@ def collect_symbols(src):
             return
         seen.add((f, disp, kind))
         rows.append(dict(symbol=disp, kind=kind, file=f, appendix=appendix_of(f, anchor), anchor=anchor,
-                         start=start, end=end, note=note))
+                         start=start, end=end, note=note, text="", parent=""))
 
     def defs(f, node, prefix, kind_fn, kind_cls):
         """Add the functions and classes in node.body, and recurse into them."""
@@ -290,18 +381,47 @@ def collect_symbols(src):
         note = "" if meth == "__init__" else "first assigned in `ToyBWR.%s`" % meth
         add("model.py", "ToyBWR." + name, "attribute", line, s0, s1, note)
 
-    # result keys: the keyword lines of the dict(...) that _cycle and _finish_diagnostics return
+    # steps (PROGMAN v2.1 6.3)
+    lines = {f: lines_of(b) for f, b in src.items()}
+    by_sym = {r["symbol"]: r for r in rows}
+    step_of_key = {}
+    for sym, step, anchor, first, last, keys in STEPS:
+        if sym not in by_sym:
+            die("step %s:%s: the symbol %s is not a row" % (sym, step, sym))
+        r = by_sym[sym]
+        a_line, a_text = find_line(lines[r["file"]], r["start"], r["end"], anchor, "%s:%s anchor" % (sym, step))
+        c, _ = find_line(lines[r["file"]], r["start"], r["end"], first, "%s:%s first line" % (sym, step))
+        d, _ = find_line(lines[r["file"]], r["start"], r["end"], last, "%s:%s last line" % (sym, step))
+        d = last_line_of_statement(src[r["file"]], d)
+        if not (r["start"] <= c <= a_line <= d <= r["end"]):
+            die("step %s:%s: lines %d-%d do not hold the anchor (line %d) inside %s" % (sym, step, c, d, a_line, sym))
+        add_step = dict(symbol="%s:%s" % (sym, step), kind="step", file=r["file"], appendix=appendix_of(r["file"], a_line),
+                        anchor=a_line, start=c, end=d, note="", text=a_text, parent=sym)
+        rows.append(add_step)
+        for k in keys:
+            step_of_key[k] = add_step
+
+    # result keys: each names the step that computes it; the row gives where the key enters the result
     for meth in cls.body:
         if isinstance(meth, ast.FunctionDef) and meth.name in ("_cycle", "_finish_diagnostics"):
             for s in ast.walk(meth):
                 if (isinstance(s, ast.Return) and isinstance(s.value, ast.Call)
                         and isinstance(s.value.func, ast.Name) and s.value.func.id == "dict"):
                     for kw in s.value.keywords:
-                        add("model.py", kw.arg, "result key", kw.lineno, s.lineno, s.end_lineno,
-                            "returned by `ToyBWR.%s`" % meth.name)
+                        st = step_of_key.get(kw.arg)
+                        if st is None:
+                            die("result key %s has no step (add it to a step of STEPS)" % kw.arg)
+                        rows.append(dict(symbol=kw.arg, kind="result key", file="model.py", appendix=st["appendix"],
+                                         anchor=st["anchor"], start=st["start"], end=st["end"], text=st["text"],
+                                         parent=st["symbol"],
+                                         note="computed in `%s`; put into the result at line %d by `ToyBWR.%s`"
+                                         % (st["symbol"], kw.lineno, meth.name)))
+                        step_of_key.pop(kw.arg)
+    if step_of_key:
+        die("STEPS names result keys that no result dictionary has: " + ", ".join(sorted(step_of_key)))
 
     order = {L: i for i, (L, *_rest) in enumerate(APPENDICES)}
-    rows.sort(key=lambda r: (order[r["appendix"]], r["anchor"], r["start"], r["symbol"]))
+    rows.sort(key=lambda r: (order[r["appendix"]], r["anchor"], r["kind"] == "result key", r["start"], r["symbol"]))
     return rows
 
 
@@ -312,23 +432,35 @@ def citation(r):
     return "`%s` (Appendix %s, lines %d–%d)" % (r["symbol"], r["appendix"], r["start"], r["end"])
 
 
+def md_cell(text):
+    """Return text as a code span for a table cell (pipes escaped)."""
+    if "`" in text:
+        die("a table text holds a backtick: %r" % text)
+    return "`%s`" % text.replace("|", "\\|")
+
+
 def render_table(rows):
     """Return the Markdown text of the symbol table."""
     out = ["# Symbol table of the source appendices",
            "",
            "Generated by `make_listings.py` from the tag `%s` (`%s`); do not edit by hand.  `check_citations.py` "
-           "reads the anchors from this table.  The anchor is the line a citation's range must contain: the `def` "
-           "or `class` line, the top-level assignment, the first line in `ToyBWR` that assigns `self.<name>`, or "
-           "the line that puts a key into the result dictionary.  The range is the whole definition (from the "
-           "first decorator, if any, to the last line); a narrower range that still contains the anchor is "
-           "allowed.  Copy the citation from the last column." % (TAG, COMMIT[:7]),
+           "reads this table.  The anchor is the line a citation's range must contain: the `def` or `class` line, "
+           "the top-level assignment, the first line in `ToyBWR` that assigns `self.<name>`, or, for a step, the "
+           "source line given as text in the column \"Anchor text\".  The range is the whole definition (from the "
+           "first decorator, if any, to the last line) or the whole step; a narrower range that still contains the "
+           "anchor is allowed.  A result key is not cited itself: it cites the step named in the column \"Step "
+           "or symbol\".  Copy the citation from the last column." % (TAG, COMMIT[:7]),
            "",
-           "| Symbol | Kind | File | Appendix | Anchor | Range | Note | Citation |",
-           "|---|---|---|---|---|---|---|---|"]
+           "| Name | Kind | Step or symbol | File | Appendix | Anchor | Range | Anchor text | Note | Citation |",
+           "|---|---|---|---|---|---|---|---|---|---|"]
     for r in rows:
-        out.append("| `%s` | %s | `toybwr/%s` | %s | %d | %d–%d | %s | %s |"
-                   % (r["symbol"], r["kind"], r["file"], r["appendix"], r["anchor"], r["start"], r["end"],
-                      r["note"], citation(r)))
+        if r["kind"] == "result key":
+            cite = citation(dict(r, symbol=r["parent"]))
+        else:
+            cite = citation(r)
+        out.append("| `%s` | %s | %s | `toybwr/%s` | %s | %d | %d–%d | %s | %s | %s |"
+                   % (r["symbol"], r["kind"], "`%s`" % r["parent"] if r["parent"] else "", r["file"], r["appendix"],
+                      r["anchor"], r["start"], r["end"], md_cell(r["text"]) if r["text"] else "", r["note"], cite))
     out.append("")
     return "\n".join(out)
 

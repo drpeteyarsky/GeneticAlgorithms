@@ -6,7 +6,7 @@ The class `ToyBWR`, from the banner comment before it to the end of the file.
 - SHA-256 of the whole file `toybwr/model.py` at the tag: `70d0b28cf546132fa367368c10370dee286cea1e5ca94ee53c33ee0a66dd0f4e`.
 - Lines 328 to 974 of 974.
 
-This listing is exact for version 2.0.0.  It is generated from the tag by `make_listings.py` and is regenerated for any later version; do not edit it by hand.
+This listing is exact for version 2.0.0.  It is generated from the tag by `make_listings.py` and is regenerated for any later version; do not edit it by hand.  Comments in the source cite the developers' internal design records by identifier; those records are not part of this document.
 
 ````{.listing}
 328  # ----------------------------------------------------------------------------
