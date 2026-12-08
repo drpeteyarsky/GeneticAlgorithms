@@ -3,10 +3,10 @@ id: REL-BRANCH-001
 type: manifest
 author_role: release-manager
 milestone: M4.12b
-version: 5.2
+version: 5.3
 status: in-review
 owner: team
-inputs: [TASKS-001 v6.2 T-M4.1-5, D-0017, T-M4.4-9, D-0021, T-M4.5-12, D-0024, release/M7-release-plan.md, T-M4.12-14, D-0031, SPEC-COMP-M4.12-FINAL v1.4, SPEC-COMP-M4.9-INTEG v2, log/decisions.md #17, D-0031 v1.1 B4 (T-M4.9-8), D-0032, release/M7-release-plan.md v1.4, D-0036 (T-M4.12b-14), findings/F-0387 (c), tests/T2-bit-identity-D-0036.md, SPEC-COMP-M4.9-INTEG v2]
+inputs: [TASKS-001 v6.2 T-M4.1-5, D-0017, T-M4.4-9, D-0021, T-M4.5-12, D-0024, release/M7-release-plan.md, T-M4.12-14, D-0031, SPEC-COMP-M4.12-FINAL v1.4, SPEC-COMP-M4.9-INTEG v2, log/decisions.md #17, D-0031 v1.1 B4 (T-M4.9-8), D-0032, release/M7-release-plan.md v1.4, D-0036 (T-M4.12b-14), findings/F-0387 (c), tests/T2-bit-identity-D-0036.md, SPEC-COMP-M4.9-INTEG v2, "docs commits 4416000 and 74b4848 (T-M4.8b-13)", build/logs/D-0036-eng/docs-commit-2.txt]
 visible_to: [team-lead, liaison, release-manager, test-engineer, qa-reviewer, engineer, writer, architect]
 ---
 
@@ -587,4 +587,32 @@ git diff --name-only dbafa59 <head> | grep -v -E '^(toybwr/tests/|tests/|benchma
 It must print nothing. At the tag it prints nothing, because the head is `dbafa59` (`git diff --name-only 2.0.0 HEAD` lists no file). Any other path changed after T2 goes to the Team Lead first. The docs commit (T-M4.8b-13) falls inside the rule.
 
 **Provisional items.** None. Decisions #17 to #20 are all logged and cited in the tag message. The tag is local and can be moved again if a later decision changes a number.
+
+## Docs commits after T2 (T-M4.8b-13, v5.3)
+
+I recorded these on 2026-12-08.  I made no commit, moved no tag and pushed nothing.  The Engineer made both commits.
+
+| Commit | Parent | Subject | Files |
+|---|---|---|---|
+| `441600022938b27a65e1cd4452d928ee3586d377` | `dbafa59` | T-M4.8b-13: docs for the final 2.0.0 (decision #18 control cells) | 12 files under `docs/`: the manual (`.md`, `.pdf`), Figures 1 to 4, `make_figures.py`, `make_variants.py`, the presentation `README.md`, the programmer's manual (added), the user guide and the glossary |
+| `74b48487761de215bf33b86a53bd58a71e880a27` | `4416000` | T-M4.8b-13: follow-up docs (Appendix B timing, review fixes, programmer's manual row) | `README.md` (the programmer's-manual row) and 9 files under `docs/`: the manual (`.md`, `.pdf`), Figures 1 and 4 (new hatching), the two figure scripts, the programmer's manual, the user guide and the glossary |
+
+**Final head:** `74b48487761de215bf33b86a53bd58a71e880a27`.  The tag `2.0.0` stays on `dbafa59`.  The worktree was clean.
+
+**Checks at the final head.**
+
+| Check | Command | Result |
+|---|---|---|
+| Validity rule after T2 | `git diff --name-only dbafa59 74b4848 \| grep -v -E '^(toybwr/tests/\|tests/\|benchmarks/analyze\.py$\|docs/\|README\.md$)'` | prints nothing: only `README.md` and `docs/` files changed after the tag |
+| Lock, model-side reader | `python -m pytest -q toybwr/tests/test_regression.py` (clean export of `74b4848`, no `BWR_*`) | 18 passed, 2 skipped |
+| Lock, GA-side reader (separate process) | `python -m pytest -q tests/test_bwr_toy_regression.py` | 19 passed |
+| Full suite, model | `python -m pytest -q toybwr/tests` | 406 passed, 8 skipped |
+| Full suite, GA side | `python -m pytest -q tests` | 228 passed, 1 skipped |
+| Identifier | `python -m toybwr --version` | `bwr-toy-2.0.0+data.4b40e548443b` |
+| History | `git rev-list --merges 2de313f9..74b4848`; `git rev-list --count 2de313f9..74b4848` | no merge; 51 commits |
+| Branch rule (F-0264) | `git diff --quiet 2de313f9..74b4848 -- .devteam` | empty |
+| Not pushed | `git ls-remote origin refs/heads/toybwr-hardening 'refs/tags/*'`; `git rev-parse --abbrev-ref @{upstream}` | neither on the remote; no upstream |
+| CPGA commit (INTEG 7.2 item 2) | `git ls-remote origin refs/heads/claude/project-thread-iijlec refs/pull/10/head` | both `8f657667efee7e564e8d437bc19a70f54c65aa90`; `main` still `2de313f9` |
+
+The suite counts equal those at the tag, as expected: the two docs commits change no code or test.
 
