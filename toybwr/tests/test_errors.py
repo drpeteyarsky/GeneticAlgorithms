@@ -231,7 +231,9 @@ LOAD_CASES = [
      "control needs an integer max_iter >= 1 and booleans enabled and pc"),
     # E-L12 inventory
     ("E-L12 undefined type", lambda d: d["inventory"][17].__setitem__("type", "C"), "exact",
-     "bwr_toy_data.json: inventory[17].type 'C' is not a defined fuel type (defined: A, B)"),
+     # 2.1.0: the shipped file defines A, B and the 40 library types, and the message lists every one
+     "bwr_toy_data.json: inventory[17].type 'C' is not a defined fuel type (defined: "
+     + ", ".join(sorted(BASE["fuel_types"])) + ")"),
     ("E-L12 exposure above 70 (v0 wording)", lambda d: d["inventory"][3].__setitem__("exposure", 71.0), "kept",
      "candidate exposures must lie in 0-70 GWd/t"),
     ("E-L12 negative exposure (v0 wording)", lambda d: d["inventory"][3].__setitem__("exposure", -1.0), "kept",
