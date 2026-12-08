@@ -3,15 +3,15 @@ id: QA-REVIEW-M4.9b
 type: review
 author_role: qa-reviewer
 milestone: M4.9b
-version: 1
+version: 2
 status: in-review
 owner: team
-inputs: ["D-0036 (T-M4.9b-7, T-M4.13-11)", "D-0034 (T-M4.9b-7 text)", "SPEC-COMP-M4.9-INTEG v2 (S-1 to S-6, I-1 to I-7, 7.2)", "SPEC-TECH-001 v7.19 (11.2, 11.6.1)", "SPEC-COMP-M4.13-CELLS v1.2 (7)", "commits 45b12b1, 48d33fd and dbafa59 (T2) on toybwr-hardening; tag 2.0.0 (object 40c85f2)", tests/T2-bit-identity-D-0036.md, "release/team-branch.md (REL-BRANCH-001 v5.2)", "tests/TEST-RESULTS-2.0.0.md v3 (section L)", build/notes/T-M4.9b-4.md, "build/logs/D-0036-eng/S-3.txt", "build/calcs/CALC-004-timing-overhead.ipynb v4 (part C), as saved 09:07:55Z", "build/prototypes/solver/wth-T-M4.9b-6/ (raw files and slots)", "CPGA commit 8f657667 (git archive, read only)", "main 2de313f9 (git archive of ssga, read only)", QA-REVIEW-M4.9, QA-REVIEW-M4.13]
+inputs: ["D-0036 (T-M4.9b-7, T-M4.13-11)", "D-0034 (T-M4.9b-7 text)", "SPEC-COMP-M4.9-INTEG v2 (S-1 to S-6, I-1 to I-7, 7.2)", "SPEC-TECH-001 v7.19 (11.2, 11.6.1)", "SPEC-COMP-M4.13-CELLS v1.2 (7)", "commits 45b12b1, 48d33fd and dbafa59 (T2) on toybwr-hardening; tag 2.0.0 (object 40c85f2)", tests/T2-bit-identity-D-0036.md, "release/team-branch.md (REL-BRANCH-001 v5.2)", "tests/TEST-RESULTS-2.0.0.md v3 (section L)", build/notes/T-M4.9b-4.md, "build/logs/D-0036-eng/S-3.txt", "build/calcs/CALC-004-timing-overhead.ipynb v4 (part C), as saved 09:07:55Z; v2 of this review: as saved 09:22:16Z, SHA-256 a106b8bc…", "build/prototypes/solver/checks-T-M4.9b-6/ (raw files, v2)", "build/prototypes/solver/wth-T-M4.9b-6/ (raw files and slots)", "CPGA commit 8f657667 (git archive, read only)", "main 2de313f9 (git archive of ssga, read only)", QA-REVIEW-M4.9, QA-REVIEW-M4.13]
 visible_to: [team-lead, liaison, architect, engineer, test-engineer, qa-reviewer, release-manager]
 ---
 
 # QA review QA-REVIEW-M4.9b of the T2 build: integration rerun, WT-h on T2 and WT-g (T-M4.9b-7)
-Verdict: pass with fixes. One judged item, the checks-alone row, is still pending.
+Verdict: pass with fixes (v1). **Pass** (v2, section 8): the checks-alone row is re-timed on T2 and passes, and F-0392 is fixed and closed.
 
 ## 1. Summary
 
@@ -24,7 +24,7 @@ I reviewed the final 2.0.0 build, T2 (`dbafa5964614b95a5d227829987c99d0d2407fb8`
 | Tag and REL-BRANCH v5.2 | pass | The tag is annotated, on T2, and cites decisions #17 to #20. The record matches git. The validity rule after T2 is written down |
 | Integration rerun (NOTE-T-M4.9b-4) | pass | Every item met its pass rule. I repeated S-2 and S-4, and they match the note. I-5 was rightly not rerun (the CPGA tip has not moved) |
 | CALC-004 v4 part C: the pre-check and the nine WT-h rows | pass, with a polish fix (F-0392) | I recomputed the pre-check and all nine judged rows from the raw files with my own code, and every number matches. All nine pass c ≤ 1.10. The header still describes part B only (F-0392) |
-| CALC-004 v4 part C: the checks-alone row | **pending** | The Team Lead requires a code-path argument or a re-time (SPEC-TECH-001 11.2), and the Engineer is adding it. It had not landed when I wrote this (section 5.4) |
+| CALC-004 v4 part C: the checks-alone row | **pass** (v2) | The code-path argument correctly finds that the row cannot carry over, so the row was re-timed alone on T2. I recomputed all six rows from the raw files; the worst upper end is 0.114% against the 2% bar (section 8) |
 | WT-g on T2 (TEST-RESULTS v3, section L) | pass | 114.1 s against 300 s. My counts match L-1 to L-4 |
 
 **How I worked.**
@@ -147,7 +147,7 @@ Per configuration:
 - **The narrow row, for the Team Lead (information).** `evaluate_patterns` 240 / 100 passes by 0.0002 (c = 1.09983). Its interval reaches 1.149. The rule judges c itself, so this is a pass and not "unresolved". But no window gives a margin that small again with certainty. CALC-004 Conclusion 2 says so plainly, and Conclusion 3 gives the work-adjusted reading, 1.054, the same as part B's 1.055.
 - **WT-h2 (information).** I recomputed the nine medians and their IQR / median from `wth2.jsonl`, and they match Step 14. The window log shows WT-h2 started straight after WT-h (09:00:10Z), and WINDOW-OPEN was removed at 09:06:14Z.
 
-### 5.4 The checks-alone row: pending
+### 5.4 The checks-alone row: pending in v1 (now section 8)
 
 **The Team Lead's ruling** under SPEC-TECH-001 11.2 (passed to me by the coordinator): the Engineer adds to part C a code-path argument for carrying the checks-alone row over, or, if it fails, re-times that row alone.
 
@@ -189,7 +189,7 @@ The "Counts against the earlier records" paragraph is right: the 9 new model-sid
 |---|---|---|---|---|
 | F-0392 | calc-notebook | polish | engineer | CALC-004 v4's header still describes part B only: no v4 change note, no part C in purpose, dispatch or supports, and only a "commit timed (part B)" row (`c477d3b`) |
 
-Pending, not a finding: the checks-alone row's code-path argument or re-time (section 5.4).
+F-0392 is fixed and closed (v2, section 8). The checks-alone row, pending in v1, passes (section 8).
 
 ## Confirmations (T-M4.13-11)
 
@@ -205,3 +205,27 @@ Each finding file carries my note.
 | F-0377 | Decision #20 covers trigger 1 and decision #19 covers trigger 3. CALC-015 v1.1's binding table and its 5-seed table match the resolution's numbers (560: 77.0 / 45.8 / 25.7 / 53.7 / 0.0 EFPD, against 10.2 / 6.2 / 38.8 / 89.7 / 1.1). The specs' SDM wording is right (QA-REVIEW-M4.13 6) | **closed** |
 | F-0378 | `V13_MAP_RECORD[2]` and `V13_FAST_SET[2]` are at `bd7a810`, and CALC-006 v5 passes 156 of 156 on the tag (QA-REVIEW-M4.13 5.3). T2 carries the same numbers (218 of 218 arrays), and `test_physics.py` passes at T2. The set 334 margin (9.9964e-5) is in CALC-006 v5. Table 12-1 and the 12.2 table belong to the Writer and Architect, as the resolution says | **closed** |
 | F-0385 | Already closed by its finder. I confirm: `test_cycle.py` passes at `bd7a810` and at T2, with `LOCK_CTL_UNCONVERGED` the only False state; `search_tol_dk` and `max_iter` are unchanged; CELLS v1.1 lists the test. The Writer's item 4 (qualify any "always converges" text) belongs to the docs review | confirmed (stays closed) |
+
+## 8. v2: the checks-alone row and F-0392 (D-0036 Phase D step 6)
+
+I read CALC-004 v4 as saved at 09:22:16Z (SHA-256 `a106b8bc31450f48…`). I used exports only and made no git writes.
+
+**The code-path argument (Step 15).** Its table puts the cell construction in the untimed set-up, but `rod_fraction` and the stuck-cell block of the SDM (the rodded map from `_node_bladed`, and the score of −inf for unbladed cells) run inside t_eval. So the argument concludes that the row does not carry over, and the Engineer re-timed it alone on T2. I agree: this is the point I raised in section 5.4, and it is what SPEC-TECH-001 11.2 asks for when the argument cannot be made.
+
+**The re-time.** The window was 09:11:53 to 09:21:05Z, under `checks-T-M4.9b-6/`. The pre-check run just before it gives 1.0388, a pass. Slot a and slot b hold T2, and v0 holds main. `wtd_run.py` and `wtd_worker.py` are byte-identical to those of `wtd-T-M4.4-8`. I recomputed every row from the raw files with my own code (11.6.1 estimators), and every number matches the notebook:
+
+| Config | f | Note |
+|---|---|---|
+| 240/75 | 0.1064% | |
+| 240/100 | 0.0943% | |
+| 560/75 | 0.0235% | |
+| 560/100 | 0.0193% | |
+| 764/75 | 0.0116% | |
+| 764/100 | 0.0106% | the χ² check fails, so SE takes the larger form; upper end 0.0127% |
+
+Every row passes the 2% bar (SPEC-COMP-M4.3-CHECKS 8.4). The worst upper end is 0.1139%. There were 9 replacements. Rule-3 flags remain at 240/75, 240/100 and 764/75; they are information only. Conclusion 7 now matches.
+
+**F-0392.** The header now has a v4 change-note entry, part C in **purpose**, D-0036 P2d and F-0392 in **dispatch**, T-M4.9b-12 and T-M4.9b-6 in **supports**, and a "commit timed (part C)" row for `dbafa59` with both windows. All five points are fixed. I closed F-0392.
+
+**Verdict, v2: pass.** T-M4.9b-7 is complete.
+

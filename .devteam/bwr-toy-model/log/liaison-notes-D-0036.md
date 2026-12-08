@@ -6,3 +6,4 @@
 - 09:17Z TL F-0382: option A, CALC-014 v2.1 rerun on dbafa59 after checks-alone window; docs commit doesn't wait. Routed to Engineer with docs commit.
 - 09:50Z Engineer: docs commit 4416000; figs 1-4 final; checks-alone re-timed pass (0.106% max); F-0392 fixed; CALC-014 v2.1 numbers same, Step 12 wall times moved (240 2.0->2.7 ms) -> TL ruling (Liaison recommends A: approximate wording). QA docs review + Beta re-walk started on 4416000.
 - 09:55Z Beta re-walk pass on 4416000 (all use cases ok, progman example + GA crossover ok); F-0381 9 doc items -> Writer (fig 4 hatching -> Engineer w/ follow-up commit). RM manifest v2.1; report.md has pre-2.0.0 note at top (QA to judge).
+- 09:59Z Writer F-0381 all 9 fixed + found CPGA claim wrong (CPGA at 8f65766 uses blend crossover on per-position genes, not cells; only reference GA uses cells). Docs corrected. Tell Pete at final card: #19 affects reference GA only.

@@ -34,3 +34,11 @@ This file records the revisions of `bwr-toy-programmers-manual.md` in this folde
 - F-0385 item 4: Section 9.4 states that the shipped ceiling mode converges on every tested loading, and that sequence mode can miss (one case), with `search_converged` reporting it.
 - Section 12: the SDM line of the behaviour spec v5.6.
 - No PENDING mark left.
+
+## Follow-up docs commit (F-0381, Beta re-walk), Technical Writer
+
+- **Name of the theory manual.**  "User manual" becomes "the manual" throughout: Section 1 names it once as the theory manual, called "the manual" below; the notation paragraph, the section headings, the Table 3 column header ("Manual") and Table 7's caption follow.  Section 16.4 step 5 says "this programmer's manual" to keep the two apart.
+- **Section 8.1 step 5.**  New warning: a `cell_group` of −1 is a valid numpy index that picks the last rod group, so mask with `cell_bladed` first.
+- **Section 8.4.**  The reference GA uses every cell for its region crossover, bladed or not, and does not read `cell_bladed`.  The CPGA does not use the cells (its blend crossover works on per-position genes, `ssga/cpga.py` at T2); the earlier text said it did.  New paragraph: swapping a cell's assembly ids can duplicate an id, which `evaluate_patterns` rejects, so a crossover needs a repair step; the reference GA avoids it through its genome (batch, fresh-type and shuffle-label genes) and the label swap in `region_crossover`.  Checked against `ssga/reference_ga.py`, `ssga/cpga.py` and `toybwr/checks.py` at `dbafa59`.
+- **Section 17 step 1.**  `ToyBWR` is not thread-safe (class docstring at T2): use processes, one instance each.
+

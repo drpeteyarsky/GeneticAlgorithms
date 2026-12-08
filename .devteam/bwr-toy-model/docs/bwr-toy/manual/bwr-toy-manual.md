@@ -14,7 +14,7 @@ Each core comes with a reference loading pattern that loads 40 percent fresh fue
 
 The diffusion solve matches an independent dense eigenvalue solution to within 6 × 10⁻¹² in k-eff, and the model's own tests pass.  An earlier version of the model, with a 156-assembly core, passed an independent check of all but one of the requirements set for it (Section 10.2).  Therefore, while the model is a toy whose numbers are not plant numbers, it is a fair test problem with realistic conflicting objectives, with the assumptions and limitations stated in Sections 6 and 12.
 
-The rest of this document describes the role of the model (Section 2), its structure (Section 3) and theory (Section 4), where its key inputs come from (Section 5), its assumptions and simplifications (Section 6), its input data (Section 7), the package, its interface and its outputs (Section 8), and its use as an optimization test problem (Section 9).  Section 10 gives the verification results, Section 11 works through the reference loading pattern, Section 12 states the known limits of the model's calculation, and Section 13 states what changed in version 2.0.0.  Sections 14 and 15 cover how to reproduce the results and future work.  Appendices B to D describe the larger cores, Appendices E to G give the diffusion parameters, the CPR-equivalent bundle power and the research rationale, and Appendix H is the glossary.
+The rest of this document describes the role of the model (Section 2), its structure (Section 3) and theory (Section 4), where its key inputs come from (Section 5), its assumptions and simplifications (Section 6), its input data (Section 7), the package, its interface and its outputs (Section 8), and its use as an optimization test problem (Section 9).  Section 10 gives the verification results, Section 11 works through the reference loading pattern, Section 12 states the known limits of the model's calculation, and Section 13 states what changed in version 2.0.0.  Sections 14 and 15 cover how to reproduce the results and future work.  Appendices B to D describe the larger cores, Appendices E to G give the diffusion parameters, the CPR-equivalent bundle power and the research rationale, and Appendix H is the glossary.  The programmer's manual, `docs/bwr-toy/programmers-manual/bwr-toy-programmers-manual.md`, describes how the code implements the theory and method of this document.
 
 # 2. Background and Role of the Model
 
@@ -376,7 +376,7 @@ With the shipped data of version 2.0.0, 92 percent of 300 random patterns violat
 
 # 8. The Package `toybwr`: Interface and Outputs
 
-The toy BWR core model is a Python package named `toybwr`.  It is a folder, `toybwr/`, at the root of the repository, which holds the model's code, its three data files, its tests and its command line.  Any optimizer can use it, whether the optimizer scores many loading patterns per call or one loading pattern at a time.  The purpose of this section is to describe how to import it, where its data live, every public name (Table 6), every result (Table 7), the command line, the version identifier and the errors.  The user guide shows each task step by step.
+The toy BWR core model is a Python package named `toybwr`.  It is a folder, `toybwr/`, at the root of the repository, which holds the model's code, its three data files, its tests and its command line.  Any optimizer can use it, whether the optimizer scores many loading patterns per call or one loading pattern at a time.  The purpose of this section is to describe how to import it, where its data live, every public name (Table 6), every result (Table 7), the command line, the version identifier and the errors.  The user guide shows each task step by step, and the programmer's manual (Section 1) shows where and how the code computes each result.
 
 **Terms used in this section**
 
@@ -1142,7 +1142,7 @@ The data files of the three cores are `toybwr/data/bwr_toy_data.json`, `bwr_toy_
 ```python
 import toybwr
 m = toybwr.ToyBWR(toybwr.core_data_path(764))
-results = m.evaluate_patterns(m.decode(keys))     # keys: (P, 247) array in [0, 1]
+results = m.evaluate_patterns(m.decode(keys))     # keys: (P, 247)
 reference = m.evaluate_patterns(m.reference_pattern[None])
 ```
 
@@ -1544,7 +1544,7 @@ This glossary defines the terms of art used in this document and in the user gui
 | Load-time check | A check that runs once, when you build a model from a data file. | The JSON and missing-key checks. |
 | Lock tolerance | The largest difference the regression lock accepts for one output. It is much tighter than the reproducibility limit. | 1 × 10⁻⁷ on k-eff. |
 | Manual | The reference description of the model package `toybwr`, for any optimizer. | `docs/bwr-toy/manual/bwr-toy-manual.md` |
-| Map | One loading at one depletion state and rod position, as one solve sees it. Also the two-dimensional array of node values, such as flux or power, that the solve gives for it. | The eight maps of the 764-assembly core in the manual's Table 12-1. |
+| Map | One loading at one depletion state and rod position, as one solve sees it. Also the two-dimensional array of node values, such as flux or power, that the solve gives for it. | The five maps of the 764-assembly core in the manual's Table 12-1. |
 | Mesh refinement | Splitting each node into smaller ones to see how the answer changes as the mesh gets finer. | Halving the node size cuts the model's error to about a quarter. |
 | MFLCPR | Maximum fraction of limiting CPR: the operating limit divided by the bundle's CPR, at the most limiting bundle. 1.0 means at the limit. | 0.874 in a sample core edit. |
 | Migration area (M²) | The two-group counterpart of the diffusion area. It also counts the distance a neutron travels while slowing down. | 55 cm² for the IAEA benchmark fuel. |
@@ -1562,7 +1562,7 @@ This glossary defines the terms of art used in this document and in the user gui
 | Power iteration | A solve that repeats a flux update until the flux stops changing. | |
 | Predictor-corrector depletion | Depleting each step with the mean of the power shapes at the start of the step and at a predicted end of the step. | The data key `control.pc`. |
 | Pre-release identifier | A version such as `2.0.0-dev.1` that sorts before `2.0.0` and is marked as not final. | |
-| Project lead | The person who owns the model's goals and decides its open questions, for example how the flux error of the eight maps is treated. The project's decision log records each decision. | The project lead accepted the measured flux errors of the eight maps. |
+| Project lead | The person who owns the model's goals and decides its open questions, for example how the flux error of the five maps of the manual's Table 12-1 is treated. The project's decision log records each decision. | The project lead accepted the measured flux errors of the five maps. |
 | Provenance table | The manual's table that gives, for each key model input, its value, its source and how strong the evidence is. | "Where the model inputs come from" |
 | Radial peaking factor (RPF) | The largest relative assembly power in the core. | The result key `rpf_max`. |
 | Rank flip | Two loadings whose order under an objective changes when they are scored in a batch instead of alone. | |
@@ -1575,7 +1575,7 @@ This glossary defines the terms of art used in this document and in the user gui
 | Repository root | The top folder of the repository, the one that holds `toybwr/`. Run every command from there. | |
 | Reproducibility limit | The largest difference the model allows between a result and the released baseline for one output, for example on another installation. | 1 × 10⁻⁵ on k-eff. |
 | Richardson value | An estimate of the infinitely-fine-mesh answer, made by extrapolating from the answers on two meshes, one with nodes half the size of the other. | R(4, 8): from 4 × 4 and 8 × 8 nodes per assembly. |
-| Rod group | Two bladed control cells that are mirror images across the core diagonal, which the rod search always inserts together. | 10 rod groups in the 240-assembly core. |
+| Rod group | One bladed control cell on the core diagonal, or two bladed cells that are mirror images across it. The rod search always inserts the cells of a group together. | 10 rod groups in the 240-assembly core. |
 | Rod search | The search, at each depletion state, for the control-rod insertion that makes k-eff equal the critical value. | The result key `rod_x`. |
 | Round-off level | Differences no larger than the regression lock's tolerance, the size of floating-point rounding. | |
 | Shortfall | How far a loading's cycle length falls short of the 620 EFPD target; 0 if it reaches it. | The result key `shortfall`. |

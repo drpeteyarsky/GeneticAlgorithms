@@ -10,15 +10,15 @@ The developers checked every name, code reference and statement of this manual a
 
 # 1. Purpose and How to Read This Manual
 
-The purpose of this manual is to describe how the package `toybwr` implements the theory and method of the toy boiling water reactor (BWR) core-loading model, and to show how each part of the code reflects the description in the user manual (`docs/bwr-toy/manual/bwr-toy-manual.md`).  The user manual states what the model computes and why.  This manual states where and how the code computes it.
+The purpose of this manual is to describe how the package `toybwr` implements the theory and method of the toy boiling water reactor (BWR) core-loading model, and to show how each part of the code reflects the description in the theory manual (`docs/bwr-toy/manual/bwr-toy-manual.md`), called "the manual" below.  The manual states what the model computes and why.  This manual states where and how the code computes it.
 
-This manual is for you if you want to read, check, change or extend the code: for example, to change the rod search, add an output or connect a new optimizer.  It assumes that you know Python and numpy and that you have the user manual beside you.  If you only want to use the model, read the user guide (`docs/bwr-toy/user-guide/bwr-toy-user-guide.md`) instead.
+This manual is for you if you want to read, check, change or extend the code: for example, to change the rod search, add an output or connect a new optimizer.  It assumes that you know Python and numpy and that you have the manual beside you.  If you only want to use the model, read the user guide (`docs/bwr-toy/user-guide/bwr-toy-user-guide.md`) instead.
 
-**How to read it.**  Sections 2 and 3 give the package layout and the path from a data file to a result.  Sections 4 to 13 follow the theory of the user manual (its Sections 4.1 to 4.10) one part at a time, and for each equation and method name the code that implements it, the data keys that set its parameters, and any point where the code holds a detail that the user manual does not state.  Sections 14 to 18 cover the parts that implement no equation but decide what a result means: batches, errors, the version and the regression lock, new optimizers and the tests.  Section 19 maps every equation and method to the code in one table, and Section 20 indexes every public name.
+**How to read it.**  Sections 2 and 3 give the package layout and the path from a data file to a result.  Sections 4 to 13 follow the theory of the manual (its Sections 4.1 to 4.10) one part at a time, and for each equation and method name the code that implements it, the data keys that set its parameters, and any point where the code holds a detail that the manual does not state.  Sections 14 to 18 cover the parts that implement no equation but decide what a result means: batches, errors, the version and the regression lock, new optimizers and the tests.  Section 19 maps every equation and method to the code in one table, and Section 20 indexes every public name.
 
 **Notation.**
 
-- "Eq. n" is equation n of the user manual, and "user manual Section n" is a section of the user manual.  A section number without "user manual" is a section of this manual.
+- "Eq. n" is equation n of the manual, and "manual Section n" is a section of the manual.  A section number without "manual" is a section of this programmer's manual.
 - Code references are written `module.function` for a function of a module (for example `toybwr.model.build_operator`, or `build_operator` where the module is clear), and `ToyBWR.method` or `ToyBWR.attribute` for a member of the class `ToyBWR`.
 - **P** is the number of loading patterns in a batch, 1 or more.  `n_pos` is the number of positions in the quarter core (60, 140 or 191), and `n_cand` the number of candidates in the inventory (78, 182 or 247).  S + 1 is the number of depletion states (8 with the shipped data).
 - A name that starts with an underscore is private.  You can read it in the code, but it can change in any version, so do not rely on it from outside the package.
@@ -31,14 +31,14 @@ Table: **Table 1.**  Files of the package `toybwr`.
 |---|---|
 | `toybwr/__init__.py` | The public names, each re-exported from the module that defines it, and the list `toybwr.__all__`.  Importing the package builds no model and reads no data file. |
 | `toybwr/__main__.py` | The entry point of `python -m toybwr`, which calls `toybwr.cli.main`. |
-| `toybwr/cli.py` | The command line, `main`: its options, its table on standard output and its error messages (user manual Section 8.5). |
+| `toybwr/cli.py` | The command line, `main`: its options, its table on standard output and its error messages (manual Section 8.5). |
 | `toybwr/checks.py` | Every input check and the error class `ToyBWRInputError`.  The physics code holds no checks of its own, except the three load-time checks of `ToyBWR._validate` (Section 15). |
 | `toybwr/model.py` | `DATA_PATH`, `core_data_path`, the physics functions and the class `ToyBWR`: geometry, control cells, encoding, reactivity, diffusion solve, rod search, depletion, cycle length, limits and the result dictionary. |
 | `toybwr/version.py` | `MODEL_VERSION` (also `__version__`), `RELEASED_DATA_SHA256`, `data_sha256` and the private builder of the version identifier. |
 | `toybwr/data/` | The three released data files: `bwr_toy_data.json` (240 assemblies), `bwr_toy_data_560.json` (560) and `bwr_toy_data_764.json` (764). |
 | `toybwr/tests/` | The model's own tests, including the regression lock and its tolerances (Section 18). |
 
-**What is public.**  The public names are the 14 names of `toybwr.__all__`: `ToyBWR`, `DATA_PATH`, `core_data_path`, `kinf_two_mode`, `build_operator`, `dominance_estimate`, `power_iteration`, `solve_core`, `main`, `ToyBWRInputError`, `MODEL_VERSION`, `__version__`, `RELEASED_DATA_SHA256` and `data_sha256`.  The public attributes and methods of a built model, and the keys of the result dictionary, are public too (Section 20).  Every public name keeps its signature, shape, unit and meaning from version to version (user manual Section 8.3).  To change or instrument the model in a test, patch the name where it is defined, `toybwr.model.<name>`.
+**What is public.**  The public names are the 14 names of `toybwr.__all__`: `ToyBWR`, `DATA_PATH`, `core_data_path`, `kinf_two_mode`, `build_operator`, `dominance_estimate`, `power_iteration`, `solve_core`, `main`, `ToyBWRInputError`, `MODEL_VERSION`, `__version__`, `RELEASED_DATA_SHA256` and `data_sha256`.  The public attributes and methods of a built model, and the keys of the result dictionary, are public too (Section 20).  Every public name keeps its signature, shape, unit and meaning from version to version (manual Section 8.3).  To change or instrument the model in a test, patch the name where it is defined, `toybwr.model.<name>`.
 
 # 3. Data Flow
 
@@ -67,7 +67,7 @@ keys (P, n_cand)
   -> ToyBWR._evaluate_loading unchecked: sets up the count of capped solves
   -> ToyBWR._cycle            unchecked: Haling target, S + 1 states, cycle length, SDM, limits
   -> ToyBWR._finish_diagnostics  n_solve_unconverged, search_converged, model_version
-  -> result dictionary (user manual Table 7)
+  -> result dictionary (manual Table 7)
 ```
 
 `ToyBWR.evaluate_loading(t, E0, fresh, cost, n_fresh)` enters the same path at `_evaluate_loading`, after its own checks.  Inside `_cycle`, each state calls `kinf_hot` and `state_solve`, which calls `critical_search`, which calls `rod_fraction`; every eigenvalue solve goes through `ToyBWR._solve` (Section 7.3).
@@ -76,23 +76,23 @@ keys (P, n_cand)
 
 Each public entry point that takes user input first calls one function of `checks.py`, and then calls an unchecked core that holds the arithmetic.  For example, `power_iteration` calls `checks.check_power_iteration` and then `_power_iteration`, and `evaluate_loading` calls `checks.as_loading` and then `_evaluate_loading`.  Internal callers call the unchecked cores directly, because their inputs are valid by construction.
 
-The checked entry points are `ToyBWR(...)`, `decode`, `encode`, `reference_keys`, `evaluate_patterns`, `evaluate_loading`, `build_operator`, `power_iteration`, `solve_core`, `core_data_path` and `main`.  The functions on the **hot path**, the functions that one evaluation calls many times, check nothing, so that an evaluation spends no time on checks.  They are `kinf_two_mode`, `dominance_estimate`, `ToyBWR.kinf_hot`, `ToyBWR.kinf_cold`, `ToyBWR.rod_fraction`, `ToyBWR.haling_shape`, `ToyBWR.critical_search` and `ToyBWR.state_solve` (user manual Section 8.8).  If you call one of them directly, give it arrays of the documented shapes and types.
+The checked entry points are `ToyBWR(...)`, `decode`, `encode`, `reference_keys`, `evaluate_patterns`, `evaluate_loading`, `build_operator`, `power_iteration`, `solve_core`, `core_data_path` and `main`.  The functions on the **hot path**, the functions that one evaluation calls many times, check nothing, so that an evaluation spends no time on checks.  They are `kinf_two_mode`, `dominance_estimate`, `ToyBWR.kinf_hot`, `ToyBWR.kinf_cold`, `ToyBWR.rod_fraction`, `ToyBWR.haling_shape`, `ToyBWR.critical_search` and `ToyBWR.state_solve` (manual Section 8.8).  If you call one of them directly, give it arrays of the documented shapes and types.
 
-# 4. Geometry and Data (User Manual Sections 4.1 and 7)
+# 4. Geometry and Data (Manual Sections 4.1 and 7)
 
 ## 4.1 The quarter-core outline and the nodes
 
-`ToyBWR.__init__` builds the outline as a two-dimensional Boolean array `mask`, `True` at each fuel node.  When the data file gives `geometry.quarter_row_lengths`, row `i` of the mask holds that many fuel nodes from the symmetry plane outward, which gives the staircase of the user manual's Figure 1.  (Without that key, the code uses `geometry.quarter_grid` and `geometry.core_radius_nodes` to cut a circle; no shipped file uses that form.)  `build_operator` returns the fuel nodes as `ToyBWR.nodes`, an (`n_pos`, 2) array of (row, column) pairs.  Row 0 and column 0 lie on the symmetry planes.  The node width `h` is `geometry.node_width_cm`.
+`ToyBWR.__init__` builds the outline as a two-dimensional Boolean array `mask`, `True` at each fuel node.  When the data file gives `geometry.quarter_row_lengths`, row `i` of the mask holds that many fuel nodes from the symmetry plane outward, which gives the staircase of the manual's Figure 1.  (Without that key, the code uses `geometry.quarter_grid` and `geometry.core_radius_nodes` to cut a circle; no shipped file uses that form.)  `build_operator` returns the fuel nodes as `ToyBWR.nodes`, an (`n_pos`, 2) array of (row, column) pairs.  Row 0 and column 0 lie on the symmetry planes.  The node width `h` is `geometry.node_width_cm`.
 
 ## 4.2 The loading order
 
-`ToyBWR.order` is the fixed center-outward order of the user manual's Figure 1.  The code sorts the nodes by the distance of the node center from the core center, $\sqrt{(r + 0.5)^2 + (c + 0.5)^2}$, rounded to six decimals, and breaks ties by row and then by column.
+`ToyBWR.order` is the fixed center-outward order of the manual's Figure 1.  The code sorts the nodes by the distance of the node center from the core center, $\sqrt{(r + 0.5)^2 + (c + 0.5)^2}$, rounded to six decimals, and breaks ties by row and then by column.
 
 ## 4.3 The fuel types and the inventory
 
 - `ToyBWR.types` is the sorted list of fuel-type names, and `ToyBWR.tp` a dictionary of arrays over the types, built from `fuel_types.<T>.k0`, `.E_bo`, `.k_peak`, `.b`, `.cold_swing0`, `.cold_swing_slope` and `.cost_Musd`.  A fuel-type index `t` always means a position in `types`.
 - The inventory `data["inventory"]` becomes arrays over the candidates: `cand_type` (fuel-type index), `cand_E0` (BOC exposure, GWd/t), `cand_batch` (the batch name), `cand_fresh` (`True` for batch "fresh") and `cand_cost` (the fresh-fuel price in M\$, 0 for burned fuel).  `n_cand` is their number.
-- `ToyBWR.reference_pattern` holds the data file's reference loading as one candidate id per position, in the order of `nodes`, or `None` if the file has none.  The developers built that pattern by the rules of the user manual's Section 4.1; the code only reads it.
+- `ToyBWR.reference_pattern` holds the data file's reference loading as one candidate id per position, in the order of `nodes`, or `None` if the file has none.  The developers built that pattern by the rules of the manual's Section 4.1; the code only reads it.
 
 ## 4.4 The cycle, limit and control settings
 
@@ -109,7 +109,7 @@ The checked entry points are `ToyBWR(...)`, `decode`, `encode`, `reference_keys`
 
 `ToyBWR.data` keeps the whole data dictionary as read.
 
-# 5. Random Keys (User Manual Section 4.2)
+# 5. Random Keys (Manual Section 4.2)
 
 - **`ToyBWR.decode(keys)`** checks the keys with `checks.as_keys`, sorts each row with a stable sort, takes the first `n_pos` candidate indexes and writes them into the positions in the order of `ToyBWR.order`.  The stable sort settles equal keys by candidate index, so every key vector decodes to exactly one pattern.  Values outside [0, 1] are allowed: only their order matters.
 - **`ToyBWR.encode(pattern)`** gives the loaded candidates keys spaced evenly from 0.01 to 0.5 in loading order, and the unloaded candidates keys from 0.6 to 0.99.  Any such vector decodes back to the pattern.
@@ -117,7 +117,7 @@ The checked entry points are `ToyBWR(...)`, `decode`, `encode`, `reference_keys`
 
 `evaluate_patterns` does not use the keys: it maps each candidate id to its fuel type, exposure and fresh flag, sums the cost and the fresh count, and calls `_evaluate_loading`.
 
-# 6. k-inf (User Manual Section 4.3; Eq. 1 and 2)
+# 6. k-inf (Manual Section 4.3; Eq. 1 and 2)
 
 - **Eq. 1** is `kinf_two_mode(E, k0, E_bo, k_peak, b)`.  It computes both branches for every node and picks one with `numpy.where(E <= E_bo, ...)`.  For $E_{bo} = 0$ the rising branch is never used, and the code sets the slope of the rise to 0, so that no division by zero occurs.
 - **`ToyBWR.kinf_hot(t, E)`** looks up the parameters of fuel-type index `t` in `tp` and calls `kinf_two_mode`.
@@ -125,7 +125,7 @@ The checked entry points are `ToyBWR(...)`, `decode`, `encode`, `reference_keys`
 
 All three take and return arrays of any shape, element by element, and check nothing.
 
-# 7. The Diffusion Solve (User Manual Sections 4.4 and 12.3; Eq. 3 to 5)
+# 7. The Diffusion Solve (Manual Sections 4.4 and 12.3; Eq. 3 to 5)
 
 ## 7.1 The loss matrix
 
@@ -147,8 +147,8 @@ The matrix is the loss operator of Eq. 3 divided by $\Sigma_a h^2$, so that its 
 
 - **The plain method.**  `power_iteration(Ainv, kinf, phi0, tol, max_iter, beta)` with `beta=None` repeats `T` until the stop test holds.  `power_iteration` checks its inputs and calls `_power_iteration`.  The model's evaluations do not call it; it is a checked solver for your own calls.
 - **The Chebyshev method.**  `_cheb_v0`, the method of every solve in an evaluation, uses the bound $\beta$ to form the weights $g = 2/(2 - \beta)$ and $\rho = \beta/(2 - \beta)$, and updates the weight $\omega$ by the usual three-term recurrence.  It tests for convergence after every fourth update.
-- **The bound $\beta$.**  `dominance_estimate(Ainv)` gives the dominance ratio of a uniform core from the eigenvalues of the inverse matrix.  `ToyBWR.__init__` sets `beta_hot` and `beta_cold` to that value plus 0.03, capped at 0.995.  A loading pattern whose dominance ratio is above the bound converges more slowly than the bound assumes (user manual Section 12.1).
-- **The stop test.**  The code keeps the flux at a sum of 1 and tests `abs(x - xold).max() * n < tol`, where $n$ is the number of nodes.  This is the largest change of the mean-1 flux of the user manual.  The largest change is taken over the **whole batch**: every loading pattern in the solve keeps iterating until the slowest one meets the tolerance (Section 14).
+- **The bound $\beta$.**  `dominance_estimate(Ainv)` gives the dominance ratio of a uniform core from the eigenvalues of the inverse matrix.  `ToyBWR.__init__` sets `beta_hot` and `beta_cold` to that value plus 0.03, capped at 0.995.  A loading pattern whose dominance ratio is above the bound converges more slowly than the bound assumes (manual Section 12.1).
+- **The stop test.**  The code keeps the flux at a sum of 1 and tests `abs(x - xold).max() * n < tol`, where $n$ is the number of nodes.  This is the largest change of the mean-1 flux of the manual.  The largest change is taken over the **whole batch**: every loading pattern in the solve keeps iterating until the slowest one meets the tolerance (Section 14).
 - **The tolerance and cap.**  Every solve of an evaluation uses a tolerance of 1 × 10⁻⁶ and a cap of 5000 iterations (`_SEAM_MAX_ITER`).  `_cheb_v0` also returns, for each loading pattern, whether its solve stopped at the cap.
 - **Warm starts.**  Each solve can start from an earlier flux (`phi0`).  `_cycle` passes the flux of the same kind of solve at the previous state, and `critical_search` passes the flux of the previous iterate.  The cold solves start from a flat flux.
 
@@ -161,7 +161,7 @@ Every eigenvalue solve of an evaluation goes through one method, the **solver se
 1. Write the method as a function with the call form of `_cheb_v0`: `(Ainv, kinf, phi0, tol, beta, max_iter=_SEAM_MAX_ITER)`.  It must return k-eff (P,), the flux (P, n) normalized to a mean of 1, and a Boolean (P,) that is `True` where the solve stopped at the cap with its own last change still above the tolerance.
 2. Add it to `_SOLVERS` under a new name.  Leave the entry "cheb-v0" as it is.
 3. To try it, set the private attribute `_solver` of one built model to the new name.  An unknown name raises `ValueError` with the list of known methods.
-4. Run the verification tests and the flux check (`toybwr/tests/test_physics.py`).  A new solve method must pass the flux check on every map of the stored set of difficult loading patterns, with no exception: within 1 × 10⁻⁶ in k-eff and 1 × 10⁻⁴ in flux, with no solve at its cap (user manual Section 12.1 and Appendix G.2).  The exception that the current method holds for five maps of the 764-assembly core does not carry over to a new method.
+4. Run the verification tests and the flux check (`toybwr/tests/test_physics.py`).  A new solve method must pass the flux check on every map of the stored set of difficult loading patterns, with no exception: within 1 × 10⁻⁶ in k-eff and 1 × 10⁻⁴ in flux, with no solve at its cap (manual Section 12.1 and Appendix G.2).  The exception that the current method holds for five maps of the 764-assembly core does not carry over to a new method.
 5. If the new method moves any locked output, follow Section 16.4.
 
 ## 7.4 The standalone solve
@@ -172,17 +172,17 @@ Every eigenvalue solve of an evaluation goes through one method, the **solver se
 
 The relative power of node $i$ is $p_i = k_{\infty,i}\,\phi_i$, normalized to a mean of 1.  In the rodded state, `state_solve` uses the rodded k-inf of Eq. 8.
 
-# 8. Control Cells (User Manual Sections 4.1 and 4.5, Figure 1)
+# 8. Control Cells (Manual Sections 4.1 and 4.5, Figure 1)
 
 ## 8.1 The cell rule
 
-The user manual defines a control cell as the four assemblies around one cruciform blade, with the blades centered on the core.  `ToyBWR.__init__` implements it as follows:
+The manual defines a control cell as the four assemblies around one cruciform blade, with the blades centered on the core.  `ToyBWR.__init__` implements it as follows:
 
 1. **Cell blocks.**  Each node at (row $r$, column $c$) belongs to the cell block $(\lfloor (r + 1)/2 \rfloor, \lfloor (c + 1)/2 \rfloor)$.  The offset of one node puts the center cell over node (0, 0) alone, each cell along row 0 or column 0 over two nodes, and each interior cell over four.  The divisor is `geometry.control_cell`, which is 2 in every shipped data file.
 2. **`cell` and `n_cells`.**  `ToyBWR.cell` gives the cell index of each node, shape (`n_pos`,), and `ToyBWR.n_cells` the number of cells in the quarter core.  Every node is in exactly one cell, with or without a blade.
 3. **`cell_onehot` and `cell_size`.**  `ToyBWR.cell_onehot` is the (`n_pos`, `n_cells`) one-hot matrix of `cell`, and `ToyBWR.cell_size` the number of quarter-core nodes in each cell (1, 2 or 4).
 4. **Bladed cells.**  A cell on both symmetry planes stands for 4 full-core copies of its quarter nodes, a cell on one plane for 2, and any other cell for 1.  The code multiplies `cell_size` by that multiplicity to count the cell's assemblies in the full core.  `ToyBWR.cell_bladed`, a Boolean array over the cells, is `True` for a cell with exactly four assemblies in the full core.  The count per cell and the same flag carried to each node are private (`_cell_assemblies` and `_node_bladed`).
-5. **Rod groups.**  The code pairs each cell with its mirror image across the core diagonal and checks with an assertion that the set of bladed cells has octant symmetry.  Each bladed cell and its mirror form one rod group; a bladed cell on the diagonal forms a group by itself.  `ToyBWR.cell_group` gives the group of each cell, and is −1 for a cell without a blade.  `ToyBWR.n_groups` counts the groups, and `ToyBWR.group_onehot` is the (`n_cells`, `n_groups`) one-hot matrix of `cell_group`, with a row of zeros for each cell without a blade.
+5. **Rod groups.**  The code pairs each cell with its mirror image across the core diagonal and checks with an assertion that the set of bladed cells has octant symmetry.  Each bladed cell and its mirror form one rod group; a bladed cell on the diagonal forms a group by itself.  `ToyBWR.cell_group` gives the group of each cell, and is −1 for a cell without a blade.  A `cell_group` of −1 is a valid numpy index that silently picks the last rod group, so mask with `cell_bladed` before you index with `cell_group`.  `ToyBWR.n_groups` counts the groups, and `ToyBWR.group_onehot` is the (`n_cells`, `n_groups`) one-hot matrix of `cell_group`, with a row of zeros for each cell without a blade.
 
 The base core has 22 cells in the quarter, 17 of them with a blade, 10 rod groups and 11 nodes that are never rodded.
 
@@ -203,9 +203,11 @@ A group mean is a mean over the nodes of the group's cells in the quarter core: 
 
 ## 8.4 Use by optimizers
 
-`cell`, `n_cells` and `cell_bladed` are public because optimizers use them.  The reference genetic algorithm and the CPGA use the cells as the regions of their region crossover: they exchange whole cells between two parent loading patterns.  `cell_bladed` lets any code tell the cells with a blade from those without.
+`cell`, `n_cells` and `cell_bladed` are public because optimizers use them.  The reference genetic algorithm (`ssga/reference_ga.py`) uses the cells as the regions of its region crossover: it exchanges the genes of one whole cell between two parent loading patterns.  It uses every cell for this, bladed or not, and does not read `cell_bladed`.  `cell_bladed` lets any code tell the cells with a blade from those without.  The CPGA (`ssga/cpga.py`) does not use the cells: its crossover blends the per-position genes of two parents.
 
-# 9. The Haling Target and the Critical Search (User Manual Section 4.5; Eq. 6 to 8)
+If you write a region crossover of your own, do not simply swap the assembly ids of a cell between two parents.  The swap can put an assembly in the child twice, and `evaluate_patterns` rejects a loading pattern that holds an id twice (`checks.as_patterns`, Section 15).  Your crossover therefore needs a repair step.  The reference genetic algorithm avoids the problem through its own genome: it holds batch, fresh-type and shuffle-label genes rather than assembly ids, and `region_crossover` swaps any shuffle label that the exchange duplicates with the label it replaced, so that each permutation stays valid and the decoder builds a loading pattern with distinct ids.
+
+# 9. The Haling Target and the Critical Search (Manual Section 4.5; Eq. 6 to 8)
 
 ## 9.1 The Haling target
 
@@ -245,7 +247,7 @@ In the shipped "ceiling" mode, every search on the developers' regression, rando
 
 **If you change the rod search,** keep the signatures of `critical_search` and `state_solve`, which are public; keep every solve on the seam; and keep the four places of Section 8.2.  Then follow Section 16.4, because any change to the search moves locked outputs.
 
-# 10. Depletion and Cycle Length (User Manual Sections 4.6 and 4.7; Eq. 9 to 11)
+# 10. Depletion and Cycle Length (Manual Sections 4.6 and 4.7; Eq. 9 to 11)
 
 ## 10.1 Depletion
 
@@ -263,13 +265,13 @@ In the shipped "ceiling" mode, every search on the developers' regression, rando
 
 **Eq. 11** is the factor `efpd_per_gwdt`, which `_cycle` applies to give `L_efpd`.
 
-# 11. Thermal Limit (User Manual Section 4.8; Eq. 12)
+# 11. Thermal Limit (Manual Section 4.8; Eq. 12)
 
 **Eq. 12** is `pbpr` in `ToyBWR._cycle`: the largest rodded relative power over the counted states (`rpf_max`, held in `rpfm` inside `_cycle`), times `p_assy`, divided by `limits.bundle_power_limit_MWt`.  The counted states are the states up to and including the first one at or past the target exposure.  The code computes their number, `n_lim`, from `target_E` and `dE`, and returns it as one value for the call.  With the shipped data, the count is all eight states.
 
-# 12. Cold Shutdown Margin with the Stuck Rod (User Manual Section 4.9; Eq. 13)
+# 12. Cold Shutdown Margin with the Stuck Rod (Manual Section 4.9; Eq. 13)
 
-The SDM part of `ToyBWR._cycle` implements the user manual's Section 4.9 in four steps:
+The SDM part of `ToyBWR._cycle` implements the manual's Section 4.9 in four steps:
 
 1. **The rodded cold map.**  `kinf_cold` gives the unrodded cold k-inf at BOC.  The rodded map subtracts `limits.rod_worth_dk_inf` from the nodes of bladed cells only.  The unrodded nodes keep their unrodded cold k-inf.
 2. **The worth estimate.**  For each cell, the score is the sum over its nodes of cold k-inf times `importance`, which is $\sum k_\infty^{cold}\phi_0^2$.  The code sets the score of every cell without a blade to $-\infty$.
@@ -278,9 +280,9 @@ The SDM part of `ToyBWR._cycle` implements the user manual's Section 4.9 in four
 
 The cold solves use the cold matrix and bound, start from a flat flux, and go through the seam like every other solve.
 
-In version 2.0.0 the SDM limit does not bind (user manual Section 4.9).  The code computes and reports the SDM as before, and the reference loading pattern of every core meets the limit.  A few random loading patterns violate the SDM limit, and every one of them also violates the bundle power limit, so the SDM decides the feasibility of no loading pattern.
+In version 2.0.0 the SDM limit does not bind (manual Section 4.9).  The code computes and reports the SDM as before, and the reference loading pattern of every core meets the limit.  A few random loading patterns violate the SDM limit, and every one of them also violates the bundle power limit, so the SDM decides the feasibility of no loading pattern.
 
-# 13. Criteria, Constraints and Violations (User Manual Section 4.10; Eq. 14 and 15)
+# 13. Criteria, Constraints and Violations (Manual Section 4.10; Eq. 14 and 15)
 
 - **Eq. 14** is `shortfall` = max(0, target − `L_efpd`), in EFPD, in `_cycle`.
 - **Eq. 15** is `violations`, a (P, 2) array of the normalized bundle power violation and the normalized SDM violation, and `cv`, their sum.  The limits are `limits.bundle_power_limit_MWt` and `limits.SDM_min`.
@@ -288,9 +290,9 @@ In version 2.0.0 the SDM limit does not bind (user manual Section 4.9).  The cod
 
 `toybwr` has no objective functions.  The two ready-made problems, BWR-cost and BWR-margin, are built on the GA side, in the adapter module `ssga.bwr_toy`, from three result keys each: (`shortfall`, `cost`, `cv`) and (`shortfall`, `pbpr`, `cv`).  Any other optimizer builds its own objective from the same keys (Section 17).
 
-`_cycle` builds every key of the user manual's Table 7 except the three that `_finish_diagnostics` adds: `n_solve_unconverged`, `search_converged` and `model_version`.
+`_cycle` builds every key of the manual's Table 7 except the three that `_finish_diagnostics` adds: `n_solve_unconverged`, `search_converged` and `model_version`.
 
-# 14. Batches and Diagnostics (User Manual Section 12.2)
+# 14. Batches and Diagnostics (Manual Section 12.2)
 
 ## 14.1 What is computed over the batch
 
@@ -298,7 +300,7 @@ Every array of an evaluation has the batch as its first axis.  The code computes
 
 ## 14.2 Why a result can depend on its batch
 
-The stop test of Section 7.2 takes the largest change over the whole batch.  A loading pattern that converges quickly therefore keeps iterating while a slower one in the same batch converges, and its flux ends a little closer to the converged answer than it would alone.  The same loading pattern can then give results that differ at the round-off level, and slightly more for the power shapes, in different batches.  The user manual's Section 12.2 states the size.  `evaluate_patterns` and `evaluate_loading` give bit-identical results for the same loading pattern in the same batch.
+The stop test of Section 7.2 takes the largest change over the whole batch.  A loading pattern that converges quickly therefore keeps iterating while a slower one in the same batch converges, and its flux ends a little closer to the converged answer than it would alone.  The same loading pattern can then give results that differ at the round-off level, and slightly more for the power shapes, in different batches.  The manual's Section 12.2 states the size.  `evaluate_patterns` and `evaluate_loading` give bit-identical results for the same loading pattern in the same batch.
 
 ## 14.3 The diagnostics
 
@@ -310,7 +312,7 @@ The stop test of Section 7.2 takes the largest change over the whole batch.  A l
 
 The diagnostics are additions: no other result changes because of them.
 
-# 15. Errors (User Manual Section 8.7)
+# 15. Errors (Manual Section 8.7)
 
 `ToyBWRInputError` is the one exception class for bad inputs.  It is a subclass of `ValueError`, so code that catches `ValueError` also catches it.  A message follows the pattern `<context>: <what> must be <rule>; got <value>`, or keeps the wording of a check that existed before 1.0.0.  A data-file context is the file's base name; a method context names the method, the argument and the data file, for example `ToyBWR.decode(keys) [bwr_toy_data.json]` (built by the private `ToyBWR._ctx`).
 
@@ -330,11 +332,11 @@ A missing file raises `OSError`, not `ToyBWRInputError`.  Settings changed in `c
 1. Write the check as a function in `checks.py` that takes the input and a context, and returns the input in the form the model computes with, or raises `ToyBWRInputError` with a message in the pattern above.
 2. Call it once, at the start of the checked entry point, before the unchecked core.  Do not add a check to a function of the hot path (Section 3.3), and do not test one condition in two places.
 3. Add a test to `toybwr/tests/test_errors.py` that builds the bad input and checks the message.
-4. Add the message to the user manual's Section 8.7.
+4. Add the message to the manual's Section 8.7.
 
 A new check changes no number of a valid input, so the regression lock must still pass (Section 16).
 
-# 16. Version, Identifier, Baseline and Lock (User Manual Sections 8.6 and 13)
+# 16. Version, Identifier, Baseline and Lock (Manual Sections 8.6 and 13)
 
 ## 16.1 The version and the identifier
 
@@ -361,11 +363,11 @@ The **regression lock** re-evaluates every stored case and compares each output 
 
 A change **moves numbers** if any locked output is no longer bit-identical to the baseline of the running version.  If your change does that:
 
-1. Give the model a new version: bump `MODEL_VERSION` in `version.py` by the rules of semantic versioning (user manual Section 13).  A change that moves any output beyond its reproducibility limit (`lock_limits.py`) needs a new MAJOR version.  A MINOR version adds to the interface (a new function, option, attribute or result key) and keeps every output within those limits.  A PATCH version moves no number.  If a data file changes, update `RELEASED_DATA_SHA256` too.
+1. Give the model a new version: bump `MODEL_VERSION` in `version.py` by the rules of semantic versioning (manual Section 13).  A change that moves any output beyond its reproducibility limit (`lock_limits.py`) needs a new MAJOR version.  A MINOR version adds to the interface (a new function, option, attribute or result key) and keeps every output within those limits.  A PATCH version moves no number.  If a data file changes, update `RELEASED_DATA_SHA256` too.
 2. Make a new baseline for the new version with the repository's generator script, `tests/make_bwr_regression_baseline.py`, and keep the old baselines.
 3. Write a before/after report: which outputs moved, by how much, on which cores and loading patterns, and why.
 4. Get the project lead's approval, since the project lead owns the model's goals and decides its open questions, before the change is merged.
-5. Update the user manual (the numbers it quotes and its Section 13) and this manual.
+5. Update the manual (the numbers it quotes and its Section 13) and this programmer's manual.
 
 A change that moves **no** number, such as a refactor, a new check or a faster method with identical arithmetic, keeps the version and the baseline, and must show that the lock passes unchanged, on both sides.
 
@@ -379,6 +381,8 @@ A change that moves **no** number, such as a refactor, a new check or a faster m
    import toybwr
    m = toybwr.ToyBWR(toybwr.core_data_path(240))
    ```
+
+   `ToyBWR` is not thread-safe: one instance must not evaluate in two threads at once, because it keeps the count of capped solves of an evaluation on the instance.  To evaluate in parallel, use processes, each with its own instance, as the developers' GA harness does.
 
 2. **Choose how your optimizer encodes a loading pattern.**
    - As real vectors: give `m.decode` a (P, `m.n_cand`) array of keys (Section 5).
@@ -439,7 +443,7 @@ The best score holds for six rounds and then falls as the mutants find better lo
 
 - Private names (any name that starts with an underscore, such as `_solve`, `_SOLVERS`, `_node_bladed` or `_cell_assemblies`).  They can change in any version.
 - The batch composition at the round-off level.  The same loading pattern can give slightly different power shapes in different batches (Section 14.2).  If your optimizer compares one loading pattern across calls, compare within a tolerance, or evaluate the loading patterns you compare in one batch.
-- The order of the keys of the result dictionary, and any key not in the user manual's Table 7.
+- The order of the keys of the result dictionary, and any key not in the manual's Table 7.
 
 **Where the GA-side adapter fits.**  The repository's genetic-algorithm harness reaches the model through the adapter module `ssga.bwr_toy`, which re-exports the model's names (the same objects, not copies) and holds the GA glue: a cached model, the two objective functions, the BWR-cost and BWR-margin problems and their registration.  A new optimizer outside that harness does not need the adapter: import `toybwr` directly.  If your optimizer is to run inside the harness, add it there, and leave `toybwr` unchanged.
 
@@ -485,17 +489,17 @@ Table: **Table 2.**  The files of `toybwr/tests/`.  The times are from one run o
 
 # 19. Equation and Method Map
 
-Table 3 maps each numbered equation of the user manual, and each unnumbered method of its Sections 4.1 to 4.10, to the code.  "P" is the batch size; all per-position arrays are in the order of `nodes`.
+Table 3 maps each numbered equation of the manual, and each unnumbered method of its Sections 4.1 to 4.10, to the code.  "P" is the batch size; all per-position arrays are in the order of `nodes`.
 
 Table: **Table 3.**  Equation and method map.
 
-| User manual | What it states | Code | Inputs → outputs (names, shapes) | How the code realises it | Notes |
+| Manual | What it states | Code | Inputs → outputs (names, shapes) | How the code realises it | Notes |
 |---|---|---|---|---|---|
 | 4.1, method | The quarter-core outline and its nodes | `ToyBWR.__init__` (`mask`); `build_operator` (`nodes`) | `geometry.quarter_row_lengths` → `mask` 2D bool, `nodes` (`n_pos`, 2) | Fills each row of `mask` from the symmetry plane outward; numbers the fuel nodes row by row. | Section 4.1. |
 | 4.1, method | Loading order, center outward | `ToyBWR.__init__` (`order`) | `nodes` → `order` (`n_pos`,) | Sorts by the distance of the node center from the core center, then by row, then by column. | The distance is rounded to six decimals before the sort. |
 | 4.1, method | Control cells around blades centered on the core; a cell with fewer than four assemblies has no blade | `ToyBWR.__init__` (`cell`, `n_cells`, `cell_onehot`, `cell_size`, `cell_bladed`) | `nodes`, `geometry.control_cell` → `cell` (`n_pos`,), `cell_bladed` (`n_cells`,) | Block $(\lfloor (r+1)/2 \rfloor, \lfloor (c+1)/2 \rfloor)$; bladed if the cell holds four full-core assemblies. | Section 8.1. |
 | 4.2, method | Random-key decoding | `ToyBWR.decode` | keys (P, `n_cand`) → ids (P, `n_pos`) | Stable sort of each row; the first `n_pos` candidates go to the positions in `order`. | Ties go to the lower candidate index; any real value is allowed. |
-| 4.2, method | Encoding a pattern as keys | `ToyBWR.encode`, `ToyBWR.reference_keys` | ids (`n_pos`,) → keys (`n_cand`,) | Loaded candidates get 0.01 to 0.5 in loading order, the others 0.6 to 0.99. | Not in the user manual's equations; any such vector decodes back. |
+| 4.2, method | Encoding a pattern as keys | `ToyBWR.encode`, `ToyBWR.reference_keys` | ids (`n_pos`,) → keys (`n_cand`,) | Loaded candidates get 0.01 to 0.5 in loading order, the others 0.6 to 0.99. | Not in the manual's equations; any such vector decodes back. |
 | 4.3, Eq. 1 | Two-mode hot k-inf against exposure | `kinf_two_mode`; `ToyBWR.kinf_hot` | `t`, `E` (any shape) → hot k-inf (same shape) | Both branches computed, one picked with `numpy.where`; parameters looked up in `tp`. | The rising slope is set to 0 when $E_{bo} = 0$. |
 | 4.3, Eq. 2 | Cold k-inf | `ToyBWR.kinf_cold` | `t`, `E` → cold k-inf (same shape) | Hot k-inf plus `cold_swing0` minus `cold_swing_slope` × E. | — |
 | 4.4, Eq. 3 | One-group finite-difference balance | `build_operator` (`A`); `ToyBWR.__init__` (`Ainv_hot`, `Ainv_cold`) | `mask`, `params` → `A` (n, n), `nodes` (n, 2) | Identity plus $L^2/h^2$ coupling to each fuel neighbour, nothing on a symmetry face, $\beta_{out}$ on an outer face; inverted once at load. | The matrix is the operator divided by $\Sigma_a h^2$; $L^2 = D/\Sigma_a$. |
@@ -511,9 +515,9 @@ Table: **Table 3.**  Equation and method map.
 | 4.5, method | Critical search for $x$ | `ToyBWR.critical_search`; `ToyBWR.state_solve` | `kin`, `phi_aro`, `keff_aro`, `x0` → `x`, `keff`, `phi`, `f_node` | Regula falsi with the Illinois variant on the patterns still searching; extrapolation with a factor of 1.1 before a bracket; first guess clipped to [5% of the upper end, upper end]. | Tolerance `search_tol_dk`, at most `max_iter` iterations; the result is in `search_converged`. |
 | 4.6, Eq. 9 | Predictor-corrector depletion | `ToyBWR._cycle` (through `state_solve`) | `E` (P, `n_pos`), `rpf` → next `E` | A second `state_solve` at `E + rpf * dE`, with its own search; depletes with the mean of the two shapes. | Without `control.pc`, depletes with the start-of-step shape. |
 | 4.6, method | Exposures at the target | `ToyBWR._exposure_at_target` (`E_target`) | `E_states` (P, S+1, `n_pos`) → (P, `n_pos`) | Linear interpolation between the two states that enclose `target_E`. | — |
-| 4.7, Eq. 10 | Cycle length by interpolation | `ToyBWR._cycle_length` | `keff` (P, S+1) → L (P,), GWd/t | Last state at or above `k_target`, linear to the next; extrapolation at the end (at most two steps) or back from the peak with `lin_slope`. | The two extrapolations are in the user manual's text, not in Eq. 10. |
+| 4.7, Eq. 10 | Cycle length by interpolation | `ToyBWR._cycle_length` | `keff` (P, S+1) → L (P,), GWd/t | Last state at or above `k_target`, linear to the next; extrapolation at the end (at most two steps) or back from the peak with `lin_slope`. | The two extrapolations are in the manual's text, not in Eq. 10. |
 | 4.7, Eq. 11 | EFPD conversion | `ToyBWR.__init__` (`efpd_per_gwdt`); `ToyBWR._cycle` (`L_efpd`) | L (P,) → `L_efpd` (P,) | Multiplies by 1000 × `assembly_mass_tHM` / `assembly_power_MWt`. | `target_E` is the target in EFPD divided by the same factor. |
-| 4.8, Eq. 12 | Peak bundle power ratio | `ToyBWR._cycle` (`rpfm`, `pbpr`, `rpf_max`) | `rpf_states` (P, S+1, `n_pos`) → `pbpr` (P,) | Running maximum of the rodded relative power over the counted states, times `p_assy`, over the limit. | The user manual's maximum over s is taken over s < `n_lim`; all eight states with the shipped data. |
+| 4.8, Eq. 12 | Peak bundle power ratio | `ToyBWR._cycle` (`rpfm`, `pbpr`, `rpf_max`) | `rpf_states` (P, S+1, `n_pos`) → `pbpr` (P,) | Running maximum of the rodded relative power over the counted states, times `p_assy`, over the limit. | The manual's maximum over s is taken over s < `n_lim`; all eight states with the shipped data. |
 | 4.9, method | Stuck-rod choice | `ToyBWR._cycle` (`importance`, the score) | cold k-inf (P, `n_pos`) → two stuck cells per pattern | Score $\sum k_\infty^{cold}\phi_0^2$ per cell; $-\infty$ for a cell without a blade; two highest solved. | A stuck cell is a symmetric set of 1, 2 or 4 blades; plain sum over nodes. |
 | 4.9, Eq. 13 | Shutdown margin | `ToyBWR._cycle` (rodded cold map, `k_stuck`, `R`, `sdm`) | cold k-inf, `keff` → `sdm`, `R`, `k_stuck` (P,) | Cold worth on bladed nodes only; two cold solves through the seam; `R` from the ARO k-eff. | `R` is taken over s < `n_lim`. |
 | 4.10, Eq. 14 | Cycle-length shortfall | `ToyBWR._cycle` (`shortfall`) | `L_efpd` (P,) → `shortfall` (P,) | max(0, target − `L_efpd`). | — |
@@ -567,7 +571,7 @@ Table: **Table 6.**  Public attributes of a built `ToyBWR`.
 | `dE`, `n_steps`, `k_target`, `p_assy`, `efpd_per_gwdt`, `target_E`, `lin_slope` | 4.4 |
 | `version`, `data_sha256`, `data_path`, `data_is_released` | 16.1 |
 
-Table: **Table 7.**  Keys of the result dictionary (user manual Table 7).
+Table: **Table 7.**  Keys of the result dictionary (manual Table 7).
 
 | Key | Section |
 |---|---|

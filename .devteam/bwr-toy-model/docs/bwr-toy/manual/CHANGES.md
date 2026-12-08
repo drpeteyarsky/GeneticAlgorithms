@@ -2,6 +2,16 @@
 
 This file records the revisions of `bwr-toy-manual.md` in this folder. It is not part of the manual and is not built into the PDF.
 
+## Follow-up docs commit (F-0381, Beta re-walk): nine minor items
+
+- **Guide test count.** Guide section 9, step 2: `python -m pytest toybwr/tests` reports 414 (406 passed and 8 skipped); the full suite stays 229 (228 passed and 1 skipped).  Both match T2.
+- **Glossary.** "Map" and "Project lead": the five maps of Table 12-1, not eight (the eight-map wording predates CALC-006 v5).  "Rod group": one bladed cell on the core diagonal, or two bladed cells that are mirror images across it.  Appendix H (manual) and Appendix G (guide) rebuilt from `docs/glossary.md`.
+- **Guide section 12 bullet** now matches section 15.2: `rpf_states` and `rpf_max` go beyond the limits on the 560- and 764-assembly cores, and `E_states` on the 764-assembly core; `pbpr`, `violations`, `cv` and `E_target` stay within them.
+- **Links to the programmer's manual.** Manual Section 1 (roadmap paragraph) and the Section 8 introduction; guide Section 1 (introduction).
+- **Appendix B code comment** shortened to `# keys: (P, 247)`, so the PDF line no longer wraps.
+- **Guide 13.10.**  Only the reference GA crosses over on the control cells (every cell, bladed or not), and it exchanges a cell's genes, not its candidates.  The CPGA does not use the cells (`ssga/cpga.py` at T2); the earlier text said it did.
+- Figure 4 hatching left to the Engineer.
+
 ## Follow-up (Team Lead rulings, after QA and Beta): wall times and the README row
 
 - **Wall times (order of magnitude).** Lines 9, 783, 1163, 1176, 1205 and 1219: the CALC-014 v2 figures (2.0 / 14.8 / 32.9 ms) are replaced by "about 2 to 3 ms", "about 15 ms" and "about 35 to 40 ms" per pattern on the developers' machine (a rerun of the same code gave 2.7 / 14.7 / 38.8 ms).  The 764-assembly search time is now "about 12 to 13 minutes" (20,000 × 35 to 40 ms).  Line 1163 says the row is order of magnitude, from a shared machine, and points to CALC-004 for the controlled timing.  New G.5 row for CALC-004 (v4), line 1478.  No "ratio to v0" claim was in the manual; the guide and the programmer's manual quote no wall times.
