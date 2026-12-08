@@ -280,7 +280,7 @@ The SDM part of `ToyBWR._cycle` implements the manual's Section 4.9 in four step
 
 The cold solves use the cold matrix and bound, start from a flat flux, and go through the seam like every other solve.
 
-In version 2.0.0 the SDM limit does not bind (manual Section 4.9).  The code computes and reports the SDM as before, and the reference loading pattern of every core meets the limit.  A few random loading patterns violate the SDM limit, and every one of them also violates the bundle power limit, so the SDM decides the feasibility of no loading pattern.
+In version 2.0.0 the SDM limit does not bind (manual Appendix H.2).  The code computes and reports the SDM as before, and the reference loading pattern of every core meets the limit.  A few random loading patterns violate the SDM limit, and every one of them also violates the bundle power limit, so the SDM decides the feasibility of no loading pattern.
 
 # 13. Criteria, Constraints and Violations (Manual Section 4.10; Eq. 14 and 15)
 
@@ -336,7 +336,7 @@ A missing file raises `OSError`, not `ToyBWRInputError`.  Settings changed in `c
 
 A new check changes no number of a valid input, so the regression lock must still pass (Section 16).
 
-# 16. Version, Identifier, Baseline and Lock (Manual Sections 8.6 and 13)
+# 16. Version, Identifier, Baseline and Lock (Manual Section 8.6 and Appendix H)
 
 ## 16.1 The version and the identifier
 
@@ -363,11 +363,11 @@ The **regression lock** re-evaluates every stored case and compares each output 
 
 A change **moves numbers** if any locked output is no longer bit-identical to the baseline of the running version.  If your change does that:
 
-1. Give the model a new version: bump `MODEL_VERSION` in `version.py` by the rules of semantic versioning (manual Section 13).  A change that moves any output beyond its reproducibility limit (`lock_limits.py`) needs a new MAJOR version.  A MINOR version adds to the interface (a new function, option, attribute or result key) and keeps every output within those limits.  A PATCH version moves no number.  If a data file changes, update `RELEASED_DATA_SHA256` too.
+1. Give the model a new version: bump `MODEL_VERSION` in `version.py` by the rules of semantic versioning (manual Appendix H).  A change that moves any output beyond its reproducibility limit (`lock_limits.py`) needs a new MAJOR version.  A MINOR version adds to the interface (a new function, option, attribute or result key) and keeps every output within those limits.  A PATCH version moves no number.  If a data file changes, update `RELEASED_DATA_SHA256` too.
 2. Make a new baseline for the new version with the repository's generator script, `tests/make_bwr_regression_baseline.py`, and keep the old baselines.
 3. Write a before/after report: which outputs moved, by how much, on which cores and loading patterns, and why.
 4. Get the project lead's approval, since the project lead owns the model's goals and decides its open questions, before the change is merged.
-5. Update the manual (the numbers it quotes and its Section 13) and this programmer's manual.
+5. Update the manual (the numbers it quotes and its Appendix H) and this programmer's manual.
 
 A change that moves **no** number, such as a refactor, a new check or a faster method with identical arithmetic, keeps the version and the baseline, and must show that the lock passes unchanged, on both sides.
 

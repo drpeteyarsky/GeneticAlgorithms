@@ -2,6 +2,14 @@
 
 This file records the revisions of `bwr-toy-manual.md` in this folder. It is not part of the manual and is not built into the PDF.
 
+## Pete's sign-off edits: SDM note struck from 4.9; Versions moved to Appendix H
+
+- **4.9.**  The paragraph "The SDM limit does not bind in version 2.0.0" is removed (Pete: the note describes a change that comes from correcting the blade positions, so it does not belong in the theory).  4.9 now ends with the stuck-rod paragraph.  The fact stays in the versions material: the H.2 bullet now reads "The SDM limit no longer binds.  The reference loading pattern of every core meets it.  A few random loading patterns still violate it, and every one of them also violates the bundle power limit, so the SDM limit no longer decides the feasibility of any loading pattern."  No number changed.  The struck paragraph's counts (up to 5, 1 and 0 of 300) and the project lead's acceptance sentence are not carried over.
+- **Restructure.**  Section 13, "Versions", is now Appendix H, with 13.1 to 13.7 as H.1 to H.7, placed after Appendix G.  The glossary is now Appendix I.  Sections 14 and 15 are now 13 and 14.
+- **Cross-references in the manual.**  Section 1 roadmap (Sections 13 and 14; Appendix H for the 2.0.0 changes; Appendix I the glossary); 4.5 (hot blade worth, "Appendix H"); 6.1 item ("Appendix H.4"); Section 7 ("Appendix H.2" for the SDM statement, "Appendix H" at the end); 10.2 ("Appendix H"); Section 11 ("Figure 2; Appendix H"); H.1 ("Appendices H.2 to H.6"); H.2 ("Appendix H.4"); B.1 ("Section 13", reproducing); B.3 ("Appendix H"); G.5 rows CALC-014 ("1, 4.1, 4.5, 7, 11, Appendices B to D, H.2 to H.5"; 4.9 dropped with the paragraph) and CALC-015 ("Appendices B to D, H.2, H.6").
+- **Other docs.**  Programmer's manual Section 12 ("manual Appendix H.2"), the Section 16 heading ("Manual Section 8.6 and Appendix H"), 16.4 steps 1 and 5 ("Appendix H"); Table 3 maps only Sections 4.1 to 4.10 and needs no change.  `docs/glossary.md` front matter: "Appendix I".  `docs/bwr-toy/presentation/README.md` note: "Section 4.1 and Appendix H".  The user guide cites no manual Section 13 to 15 or Appendix H (its own Sections 13 to 15 are its own), so it is unchanged.
+- **Glossary rebuild.**  The rebuild now targets `# Appendix I. Glossary` in the manual.
+
 ## Follow-up docs commit (F-0381, Beta re-walk): nine minor items
 
 - **Guide test count.** Guide section 9, step 2: `python -m pytest toybwr/tests` reports 414 (406 passed and 8 skipped); the full suite stays 229 (228 passed and 1 skipped).  Both match T2.

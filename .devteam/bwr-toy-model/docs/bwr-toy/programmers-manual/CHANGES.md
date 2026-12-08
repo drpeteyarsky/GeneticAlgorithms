@@ -42,3 +42,7 @@ This file records the revisions of `bwr-toy-programmers-manual.md` in this folde
 - **Section 8.4.**  The reference GA uses every cell for its region crossover, bladed or not, and does not read `cell_bladed`.  The CPGA does not use the cells (its blend crossover works on per-position genes, `ssga/cpga.py` at T2); the earlier text said it did.  New paragraph: swapping a cell's assembly ids can duplicate an id, which `evaluate_patterns` rejects, so a crossover needs a repair step; the reference GA avoids it through its genome (batch, fresh-type and shuffle-label genes) and the label swap in `region_crossover`.  Checked against `ssga/reference_ga.py`, `ssga/cpga.py` and `toybwr/checks.py` at `dbafa59`.
 - **Section 17 step 1.**  `ToyBWR` is not thread-safe (class docstring at T2): use processes, one instance each.
 
+## Manual restructure (Pete's sign-off edits), Technical Writer
+
+- The manual's Section 13 ("Versions") is now its Appendix H, and the SDM note left the manual's 4.9 for H.2.  References updated: Section 12 ("manual Appendix H.2"), the Section 16 heading ("Manual Section 8.6 and Appendix H"), 16.4 step 1 ("manual Appendix H") and step 5 ("its Appendix H").  Table 3 maps only the manual's Sections 4.1 to 4.10 and is unchanged.
+
