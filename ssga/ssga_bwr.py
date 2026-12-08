@@ -5,9 +5,9 @@ fitness and into a separate score, the sexual appeal, that steers mate choice:
 
 * Fitness (survival and roulette selection), the reference GA's fitness without the cost term:
       F_ss = -100 f_k - 160 f_pbpr - 160 f_sdm + 1 f_eoc + F0
-* Appeal (mate choice only), by default A = -f_cost = -(fresh-fuel cost / 28.8 M$), so a cheaper
-  cycle is more appealing; with appeal="cost_per_efpd", A = -f_cost / f_eoc, the fresh-fuel cost
-  per unit of cycle energy.
+* Appeal (mate choice only), by default A = -f_cost / f_eoc, minus the fresh-fuel cost per unit of
+  cycle energy (each normalized as in the reference GA), so a design that buys more energy per
+  dollar is more appealing; with appeal="cost", A = -f_cost = -(fresh-fuel cost / 28.8 M$).
 * Every design still carries the reference GA's fitness ``F`` (= F_ss - 0.2 f_cost), so that the
   SSGA's designs can be scored on the reference GA's own scale.
 
@@ -36,7 +36,8 @@ TOP_K = 10          # pool of fittest designs from which the appeal elite and th
 P_ELITE = 0.2       # share of child pairs fathered by the fitness elite
 K_MATE = 3          # roulette candidates the elite chooses its mate from (most appealing wins)
 REST_K = 1          # candidates for the second parent of other pairs (1 = plain roulette)
-APPEAL = "cost"     # "cost": A = -cost/28.8 M$; "cost_per_efpd": A = -(cost/28.8 M$) / (EFPD/620)
+APPEAL = "cost_per_efpd"   # Pete, 2026-12-08.  "cost_per_efpd": A = -(cost/28.8 M$) / (EFPD/620);
+                           # "cost": A = -cost/28.8 M$
 
 
 def scores(res, appeal=None):

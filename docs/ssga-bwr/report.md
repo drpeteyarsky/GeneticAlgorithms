@@ -4,7 +4,7 @@
 
 The purpose of the current work is to build the sexual-selection genetic algorithm (SSGA) for the boiling water reactor (BWR) equilibrium-cycle loading problem and to compare it with the reference GA on the 240-bundle toy core (toy model 2.0.0, identifier `bwr-toy-2.0.0+data.4b40e548443b`).  In the SSGA, the safety terms and the cycle energy stay in the fitness, while the economic term moves into a separate score, the sexual appeal, which only steers mate choice.  Each generation, the fitness elite (the design with the highest fitness) mates preferentially with appealing designs, and the most appealing of the ten fittest designs is kept as a second elite.  The SSGA reports the most appealing of the ten fittest designs of the final generation as its best design, which need not be the design with the highest fitness or the highest appeal.
 
-The developers ran the reference GA and four SSGA variants for 10 seeds each.  The SSGA as specified (appeal = fresh-fuel cost) does not lower the fresh-fuel cost relative to the reference GA (25.07 M$ against 25.03 M$ per quarter core).  When the appeal is made stronger, it lowers the cost only by shortening the cycle (423 EFPD against 471 EFPD), which raises the cost per unit of energy.  This is because, with cycle energy in the fitness and fresh-fuel cost in the appeal, the two scores pull directly against each other.  However, two variants beat the reference GA by a margin larger than the seed-to-seed scatter.  An SSGA in which the elite mates but appeal plays no part raises the mean reference GA fitness from 799.24 to 799.72.  An SSGA whose appeal is the fresh-fuel cost per unit of cycle energy reaches 799.65 and the lowest cost per unit of energy (4.94 M$ per 100 EFPD, against 5.33 M$ for the reference GA).  Therefore, while most of the SSGA's gain in fitness comes from the elite's extra matings, an appeal based on cost per unit of energy adds a modest economic gain without a loss in fitness.  The developers recommend that appeal measure, and Section 5 lists the choices that need Pete's confirmation before the SSGA settings are fixed.
+The developers ran the reference GA and four SSGA variants for 10 seeds each.  The SSGA as specified (appeal = fresh-fuel cost) does not lower the fresh-fuel cost relative to the reference GA (25.07 M$ against 25.03 M$ per quarter core).  When the appeal is made stronger, it lowers the cost only by shortening the cycle (423 EFPD against 471 EFPD), which raises the cost per unit of energy.  This is because, with cycle energy in the fitness and fresh-fuel cost in the appeal, the two scores pull directly against each other.  However, two variants beat the reference GA by a margin larger than the seed-to-seed scatter.  An SSGA in which the elite mates but appeal plays no part raises the mean reference GA fitness from 799.24 to 799.72.  An SSGA whose appeal is the fresh-fuel cost per unit of cycle energy reaches 799.65 and the lowest cost per unit of energy (4.94 M$ per 100 EFPD, against 5.33 M$ for the reference GA).  Therefore, while most of the SSGA's gain in fitness comes from the elite's extra matings, an appeal based on cost per unit of energy adds a modest economic gain without a loss in fitness.  Pete chose the cost-per-energy appeal as the SSGA default on 2026-12-08, and Section 5 lists the remaining choices.
 
 ## 2. Design
 
@@ -24,8 +24,8 @@ where f_k is the mean deviation of the rodded k-effective from 1.0, f_pbpr and f
 
 The appeal, A, is larger for the more economic design.  The developers built two measures:
 
-1. cost appeal (Pete's specification, the default): A = -f_cost;
-2. cost-per-energy appeal: A = -f_cost / f_eoc, the normalized fresh-fuel cost per unit of normalized cycle energy.
+1. cost appeal (Pete's original specification): A = -f_cost;
+2. cost-per-energy appeal (the default, Pete's choice after the first comparison): A = -f_cost / f_eoc, the normalized fresh-fuel cost per unit of normalized cycle energy.
 
 Every design also carries the reference GA's F (i.e., F_ss - 0.2 f_cost), so that every SSGA design can be scored on the reference GA's own scale.
 
@@ -37,16 +37,16 @@ Every design also carries the reference GA's F (i.e., F_ss - 0.2 f_cost), so tha
 4. Every other pair has two roulette-selected parents, as in the reference GA.
 5. Crossover and mutation follow the reference GA.
 
-The SSGA reports, as its best design, the most appealing of the 10 fittest designs of the final generation (the same rule as the appeal elite).  The developers chose these settings as defaults; they are the module constants `TOP_K`, `P_ELITE`, `K_MATE`, `REST_K` and `APPEAL`, and the command-line options of `benchmarks/run_ssga.py`.
+The SSGA reports, as its best design, the most appealing of the 10 fittest designs of the final generation (the same rule as the appeal elite).  The developers chose these settings as defaults, and Pete chose the appeal measure; they are the module constants `TOP_K`, `P_ELITE`, `K_MATE`, `REST_K` and `APPEAL`, and the command-line options of `benchmarks/run_ssga.py`.
 
 ### 2.4 Variants Run
 
 | Variant | Appeal | Elite pairs | Elite's mate | Other pairs' second parent | Appeal elite |
 |---|---|---|---|---|---|
-| Default appeal | cost | 20% | best of 3 by appeal | roulette | yes |
-| Strong appeal | cost | 40% | best of 5 by appeal | best of 2 by appeal | yes |
+| Cost appeal | cost | 20% | best of 3 by appeal | roulette | yes |
+| Strong cost appeal | cost | 40% | best of 5 by appeal | best of 2 by appeal | yes |
 | Elite mating only | none | 20% | roulette | roulette | no |
-| Cost-per-energy appeal | cost per energy | 20% | best of 3 by appeal | roulette | yes |
+| Cost-per-energy appeal (default) | cost per energy | 20% | best of 3 by appeal | roulette | yes |
 
 The elite-mating-only variant is a control: it keeps the elite's extra matings but removes appeal, so that the effect of appeal can be separated from the effect of the elite breeding more often.  The earlier SSGA prototype on analytic test problems (`docs/sexual-selection-ga/report.md`) found that elite breeding drove most of the gains there, so the developers expected this control to matter.
 
@@ -62,17 +62,17 @@ Table 1 compares the reported design of each GA, averaged over seeds 0 to 9.  Th
 |---|---|---|---|---|---|---|---|
 | Reference GA | 799.236 ± 0.277 | 470.5 ± 35.1 | 25.03 ± 1.45 | 5.33 ± 0.26 | 0.998 | 0.039 | 20.7 (11.3/9.4) |
 | SSGA, elite mating only | 799.722 ± 0.272 | 510.7 ± 27.7 | 25.54 ± 1.23 | 5.01 ± 0.32 | 0.994 | 0.036 | 20.8 (13.3/7.5) |
-| SSGA, default appeal | 799.403 ± 0.385 | 484.1 ± 37.8 | 25.07 ± 1.38 | 5.20 ± 0.34 | 0.991 | 0.041 | 20.7 (11.5/9.2) |
-| SSGA, strong appeal | 798.718 ± 0.623 | 423.4 ± 41.5 | 24.24 ± 0.84 | 5.77 ± 0.56 | 0.997 | 0.045 | 20.6 (7.9/12.7) |
-| SSGA, cost-per-energy appeal | 799.651 ± 0.267 | 521.7 ± 4.8 | 25.79 ± 1.24 | 4.94 ± 0.23 | 1.007 | 0.034 | 21.1 (12.9/8.2) |
+| SSGA, cost appeal | 799.403 ± 0.385 | 484.1 ± 37.8 | 25.07 ± 1.38 | 5.20 ± 0.34 | 0.991 | 0.041 | 20.7 (11.5/9.2) |
+| SSGA, strong cost appeal | 798.718 ± 0.623 | 423.4 ± 41.5 | 24.24 ± 0.84 | 5.77 ± 0.56 | 0.997 | 0.045 | 20.6 (7.9/12.7) |
+| SSGA, cost-per-energy appeal (default) | 799.651 ± 0.267 | 521.7 ± 4.8 | 25.79 ± 1.24 | 4.94 ± 0.23 | 1.007 | 0.034 | 21.1 (12.9/8.2) |
 
-Welch's t statistic for the difference in mean F from the reference GA is +3.96 for elite mating only, +3.41 for the cost-per-energy appeal, +1.11 for the default appeal and −2.40 for the strong appeal.  With 10 seeds per GA, a magnitude above approximately 2.1 is significant at the 5% level.  Therefore, the elite-mating-only and cost-per-energy variants are better than the reference GA, the default appeal is not distinguishable from it, and the strong appeal is worse.  The per-seed values are in `results/ssga-bwr/comparison/comparison.txt`.
+Welch's t statistic for the difference in mean F from the reference GA is +3.96 for elite mating only, +3.41 for the cost-per-energy appeal, +1.11 for the cost appeal and −2.40 for the strong cost appeal.  With 10 seeds per GA, a magnitude above approximately 2.1 is significant at the 5% level.  Therefore, the elite-mating-only and cost-per-energy variants are better than the reference GA, the cost appeal is not distinguishable from it, and the strong cost appeal is worse.  The per-seed values are in `results/ssga-bwr/comparison/comparison.txt`.
 
 Every reported design meets the SDM limit.  As with the reference GA and the CPGA, some reported designs exceed the PBPR limit slightly and pay a fitness penalty for it; the largest is 1.028 (cost-per-energy appeal, seed 2).
 
 ### 3.2 Why Cost Appeal Does Not Lower the Cost
 
-Figure 1 shows that cycle length and fresh-fuel cost rise together.  The cheapest designs load the minimum of 20 fresh bundles (the batch-map rule requires at least one third of the quarter core) and favor the cheaper, less reactive fresh design B, which shortens the cycle.  Because F_ss rewards cycle length and A rewards low cost, the fitness elite and the appeal elite are usually different designs, and the elite's appealing mates are short-cycle designs.  Therefore, the cost appeal pulls the population toward shorter cycles, against the fitness.  At the default strength the two effects roughly cancel, and the reported cost (25.07 M$) is the same as the reference GA's (25.03 M$).  At the strong setting the appeal wins: the cost falls to 24.24 M$, but the cycle shortens by 47 EFPD, so the cost per unit of energy rises by 8%, and two seeds (7 and 8) end on cycles of 370 and 336 EFPD.
+Figure 1 shows that cycle length and fresh-fuel cost rise together.  The cheapest designs load the minimum of 20 fresh bundles (the batch-map rule requires at least one third of the quarter core) and favor the cheaper, less reactive fresh design B, which shortens the cycle.  Because F_ss rewards cycle length and A rewards low cost, the fitness elite and the appeal elite are usually different designs, and the elite's appealing mates are short-cycle designs.  Therefore, the cost appeal pulls the population toward shorter cycles, against the fitness.  At the default preference strength the two effects roughly cancel, and the reported cost (25.07 M$) is the same as the reference GA's (25.03 M$).  At the strong setting the appeal wins: the cost falls to 24.24 M$, but the cycle shortens by 47 EFPD, so the cost per unit of energy rises by 8%, and two seeds (7 and 8) end on cycles of 370 and 336 EFPD.
 
 ![Figure 1](figures/fig1-cost-vs-cycle-length.png)
 
@@ -82,7 +82,7 @@ The cost-per-energy appeal removes this conflict, because a longer cycle with th
 
 ### 3.3 Fitness Against Generation
 
-Figure 2 shows the reference GA fitness of each GA's fitness elite against generation, averaged over the 10 seeds.  Every SSGA variant climbs faster than the reference GA in the first 10 generations (798.83 to 798.90 at generation 10, against 798.40).  This is because the elite fathers approximately 20% (or 40%) of the children instead of the roughly 1.3% that near-uniform roulette gives it at F0 = 800.  After generation 20, the variants separate: the elite-mating-only and cost-per-energy variants keep climbing to 799.72 and 799.80, the default appeal reaches 799.48, and the strong appeal stalls near 799.0.  The final fitness elite of the default variant (799.48) is higher than its reported design (799.40), because the reported design is the appeal pick, which is the fitness elite in only 6 of the 10 seeds.
+Figure 2 shows the reference GA fitness of each GA's fitness elite against generation, averaged over the 10 seeds.  Every SSGA variant climbs faster than the reference GA in the first 10 generations (798.83 to 798.90 at generation 10, against 798.40).  This is because the elite fathers approximately 20% (or 40%) of the children instead of the roughly 1.3% that near-uniform roulette gives it at F0 = 800.  After generation 20, the variants separate: the elite-mating-only and cost-per-energy variants keep climbing to 799.72 and 799.80, the cost appeal reaches 799.48, and the strong cost appeal stalls near 799.0.  The final fitness elite of the cost-appeal variant (799.48) is higher than its reported design (799.40), because the reported design is the appeal pick, which is the fitness elite in only 6 of the 10 seeds.
 
 ![Figure 2](figures/fig2-fitness-vs-generation.png)
 
@@ -97,7 +97,7 @@ Figure 2 shows the reference GA fitness of each GA's fitness elite against gener
 
 ## 5. Open Choices for Pete
 
-1. **Appeal measure.**  The developers recommend the cost-per-energy appeal, because the cost appeal works against the energy term in the fitness (Section 3.2).  The cost appeal stays available as an option.
+1. **Appeal measure (decided).**  Pete chose the cost-per-energy appeal, because the cost appeal works against the energy term in the fitness (Section 3.2).  It is now the default (`APPEAL` in `ssga/ssga_bwr.py`), and the cost appeal stays available as `--appeal cost`.
 2. **Strength of the elite's preference.**  The default is 20% of child pairs fathered by the elite, with its mate the most appealing of three fitness-roulette candidates.  The strong setting (40%, five candidates) hurt fitness with the cost appeal.
 3. **Mate choice for the rest of the population.**  The default is the reference GA's roulette for both parents, so that appeal acts only through the elite.
 4. **Final design rule.**  The default is the most appealing of the 10 fittest designs of the final generation.  Each run file also records the final generation's highest-fitness design and its fitness-appeal Pareto front, so that another rule can be applied after the fact.
@@ -108,6 +108,6 @@ Figure 2 shows the reference GA fitness of each GA's fitness elite against gener
 - `benchmarks/run_ssga.py`: command-line runs (`--appeal`, `--p-elite`, `--k-mate`, `--rest-k`, `--top-k`, `--tag`).
 - `benchmarks/ssga_compare.py`: Table 1, the t statistics and the figures.
 - `tests/test_ssga_bwr.py`: fitness and appeal definitions, the appeal pick, mate choice, both elites surviving, reproducibility, and the checkerboard and twice-burned periphery.
-- `results/ssga-bwr/`: run files for every variant (default tag "", `_strong`, `_noappeal`, `_cpe`), the reference GA reruns, and `comparison/comparison.txt`.  Every file records the model identifier, and the comparison script stops if the files carry more than one.
+- `results/ssga-bwr/`: run files for every variant (no tag for the default cost-per-energy appeal, `_cost`, `_strong` and `_noappeal`), the reference GA reruns, and `comparison/comparison.txt`.  Every file records the model identifier, and the comparison script stops if the files carry more than one.
 
 Future work will settle the appeal measure and the preference strength with Pete, and then compare the chosen SSGA with the CPGA, whose genome could carry the same mating rules.

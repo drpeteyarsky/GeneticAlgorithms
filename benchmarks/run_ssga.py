@@ -6,6 +6,8 @@ Usage (from the repository root):
 Options: --pop, --gen, --cycles, --pc, --pm (defaults: the reference GA's settings); --top-k, --p-elite,
 --k-mate, --rest-k, --appeal (defaults: ssga/ssga_bwr.py); --data; --out (default results/ssga-bwr/); --workers;
 --tag (suffix for the output file names, e.g. "_k5").
+The comparison runs in results/ssga-bwr/ used: (no tag) the defaults; _cost --appeal cost;
+_strong --appeal cost --p-elite 0.4 --k-mate 5 --rest-k 2; _noappeal --k-mate 1 --top-k 1.
 Each process runs numpy on one thread.
 """
 import os

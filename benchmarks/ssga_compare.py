@@ -1,7 +1,7 @@
 """Compare the SSGA variants with the reference GA on the toy BWR (results/ssga-bwr/).
 
 Usage (from the repository root, after run_reference_ga.py --out results/ssga-bwr/reference-ga and
-run_ssga.py with tags "", "_strong", "_noappeal" and "_cpe"):
+run_ssga.py with tags "" (defaults), "_cost", "_strong" and "_noappeal"):
     python3 benchmarks/ssga_compare.py
 Writes results/ssga-bwr/comparison/comparison.txt and the figures in docs/ssga-bwr/figures/.
 Stops if the run files carry more than one model identifier.
@@ -19,9 +19,9 @@ SEEDS = range(10)
 VARIANTS = [  # (label, file pattern, colour) -- colours: categorical slots 1-5 of the dataviz palette
     ("Reference GA", os.path.join("reference-ga", "run_seed{s}.json"), "#257de0"),
     ("SSGA, elite mating only", "run_seed{s}_noappeal.json", "#f47230"),
-    ("SSGA, default appeal", "run_seed{s}.json", "#00b894"),
-    ("SSGA, strong appeal", "run_seed{s}_strong.json", "#f2a600"),
-    ("SSGA, cost-per-energy appeal", "run_seed{s}_cpe.json", "#ee7fac"),
+    ("SSGA, cost appeal", "run_seed{s}_cost.json", "#00b894"),
+    ("SSGA, strong cost appeal", "run_seed{s}_strong.json", "#f2a600"),
+    ("SSGA, cost-per-energy appeal", "run_seed{s}.json", "#ee7fac"),
 ]
 W_COST = 0.2
 

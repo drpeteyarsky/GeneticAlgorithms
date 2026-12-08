@@ -21,10 +21,14 @@ def lay():
 
 
 def test_fitness_drops_only_the_cost_term_and_appeal_is_minus_cost(lay):
-    """F_ss = reference F + 0.2 f_cost, appeal = -f_cost, for random genomes and the reference genome."""
+    """F_ss = reference F + 0.2 f_cost; appeal = -f_cost (cost) or -f_cost / f_eoc (default), for random genomes and the reference genome."""
     rng = np.random.default_rng(1)
     gs = [R.random_genome(lay, rng) for _ in range(4)] + [R.reference_genome(lay)]
-    res = S.annotate(R.evaluate_population(lay, gs, n_cycles=2))
+    res = S.annotate(R.evaluate_population(lay, gs, n_cycles=2), "cost")
+    res2 = S.annotate(R.evaluate_population(lay, gs, n_cycles=2))       # default: cost per energy
+    assert S.APPEAL == "cost_per_efpd"
+    for r in res2:
+        assert r["appeal"] == pytest.approx(-(r["cost"] / R.COST_REF) / (r["L_efpd"] / R.TARGET_EFPD))
     for r in res:
         assert r["F_ss"] == pytest.approx(r["F"] + R.W_COST * r["f_cost"])
         assert r["F_ss"] == pytest.approx(R.F0 - R.W_K * r["f_k"] - R.W_PBPR * r["f_pbpr"] - R.W_SDM * r["f_sdm"]
