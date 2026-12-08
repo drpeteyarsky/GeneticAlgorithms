@@ -162,6 +162,25 @@ def test_mutation_touches_only_expressed_parts(cl):
                 assert d["fresh"][k]
 
 
+def test_never_silent_mutation_changes_loading(cl):
+    """Spec 5.2 (revision 3): a never-silent mutation changes the decoded loading, touches only
+    expressed parts of one gene, and a fresh mutation switches the design of exactly that location."""
+    rng = np.random.default_rng(11)
+    n_silent = 0
+    for g in sample(cl, 30, seed=6):
+        g = C.express(cl, C.Genome(g.dr, g.dth, g.u, g.d, 2.0))
+        for _ in range(4):
+            e, (kind, k, draws) = C.mutate_never_silent(cl, rng, g, freeze=True)
+            n_silent += e.dec["key"] == g.dec["key"]
+            assert e.dmax == 2.0 and kind in ("move", "fresh") and draws >= 1
+            assert e.dec["key"] == C.decode(cl, e)["key"]
+            if kind == "fresh":
+                assert g.dec["fresh"][k] and e.dec["fresh"][k] and e.dec["design"][k] != g.dec["design"][k]
+            else:
+                assert g.dec["reason"][k] != C.FORCED
+    assert n_silent == 0
+
+
 def test_blend_keeps_frozen_dmax_and_bounds(cl):
     """Blend crossover: children are w a + (1 - w) b and (1 - w) a + w b; frozen D_max stays 2."""
     rng = np.random.default_rng(4)

@@ -54,6 +54,8 @@ DMAX_B = (0.5, 4.0)         # pitches
 DMAX_FROZEN = 2.0           # frozen D_max value (spec Section 3.2)
 DR_INIT = 3.0               # initial dr drawn from [-3, +3] (spec Section 5.3)
 SIG_DR, SIG_DTH, SIG_FRESH, SIG_DMAX = 1.0, 15.0, 0.25, 0.5   # mutation standard deviations (Section 5.2)
+MUT_DRAWS, MUT_PARTS = 20, 10   # never-silent mutation: draws per part, parts tried (Section 5.2)
+MUTATIONS = ("never_silent", "gaussian")
 DESIGN_UD = {"A": (4.2, 8.0), "B": (3.6, 5.0)}                  # design values written back
 
 MOVED, FORCED, OFFCORE, POOR, REP_CHAIN, REP_LOOP, R2_FILL, REP_MOVE = range(8)
@@ -456,6 +458,44 @@ def mutate(cl, rng, g, freeze=True):
     return h, (kind, k)
 
 
+def _step(cl, rng, g, kind, k):
+    """One never-silent mutation draw on part (kind, k) of decoded genome g: a Gaussian move or D_max
+    step as in mutate, or, for a fresh location, the nearest other fresh design.  Returns a Genome."""
+    h = Genome(g.dr, g.dth, g.u, g.d, g.dmax)
+    if kind == "move":
+        h.dr[k] = np.clip(h.dr[k] + rng.normal(0, SIG_DR), *DR_B)
+        h.dth[k] = np.clip(h.dth[k] + rng.normal(0, SIG_DTH), *DTH_B)
+    elif kind == "fresh":
+        cur = g.dec["design"][k]
+        su = (cl.design_ud[:, 0] - U_B[0]) / (U_B[1] - U_B[0])
+        sd = (cl.design_ud[:, 1] - D_B[0]) / (D_B[1] - D_B[0])
+        dd = np.hypot(su - su[cur], sd - sd[cur])
+        dd[cur] = np.inf
+        h.u[k], h.d[k] = cl.design_ud[int(np.argmin(dd))]
+    else:
+        h.dmax = float(np.clip(h.dmax + rng.normal(0, SIG_DMAX), *DMAX_B))
+    return h
+
+
+def mutate_never_silent(cl, rng, g, freeze=True):
+    """Never-silent mutation (spec Section 5.2, revision 3): pick one expressed part of decoded genome
+    g at random and redraw its step until the decoded loading differs from g's, up to MUT_DRAWS draws
+    per part; if a part cannot change the loading, try another part, up to MUT_PARTS parts.  A fresh
+    part switches to the nearest other design, so it changes the loading at its first draw.
+    Returns (expressed Genome, (kind, location, draws)); the loading is unchanged only if every try failed."""
+    parts = mutable_parts(cl, g, freeze)
+    order = rng.permutation(len(parts))[:MUT_PARTS]
+    draws = 0
+    for i in order:
+        kind, k = parts[int(i)]
+        for _ in range(1 if kind == "fresh" else MUT_DRAWS):
+            draws += 1
+            e = express(cl, _step(cl, rng, g, kind, k))
+            if e.dec["key"] != g.dec["key"]:
+                return e, (kind, k, draws)
+    return e, (kind, k, draws)
+
+
 # ---------------------------------------------------------------------------------------------
 # Equilibrium evaluation
 # ---------------------------------------------------------------------------------------------
@@ -566,19 +606,23 @@ class Evaluator:
 # The GA
 # ---------------------------------------------------------------------------------------------
 def run(seed=0, pop_size=POP_SIZE, n_gen=N_GEN, p_cross=P_CROSS, p_mut=P_MUT, n_hof=N_HOF,
-        n_cycles=N_CYCLES, model=None, verbose=False, dmax=DMAX_FROZEN, freeze=True, hook=None, cl=None):
+        n_cycles=N_CYCLES, model=None, verbose=False, dmax=DMAX_FROZEN, freeze=True, hook=None, cl=None,
+        mutation="never_silent"):
     """Run the CPGA.  Returns a dict with best (genome, result), hof, history, n_eval, time_s.
 
     The generation loop is the reference GA's: one elite kept unchanged; roulette-selected parents
     (weights max(F, F_FLOOR)); blend crossover with probability p_cross, else copies; each child
     decoded and written back, then mutated with probability p_mut (one expressed part) and decoded
-    and written back again.  dmax / freeze: D_max value and freeze flag.  hook (optional): called
+    and written back again.  mutation: "never_silent" (default; the step is redrawn until the loading
+    changes) or "gaussian" (one Gaussian step, as in revisions 1 and 2 of the spec).  dmax / freeze: D_max value and freeze flag.  hook (optional): called
     after each generation as hook(gen, parents, parent_results, children, child_results, lineage),
     lineage[i] = (parent a, parent b or None, crossed, mutation (kind, location) or None); it draws
     no random numbers.  history per generation: best_F, mean_F, n_feasible, the best design's pbpr,
     sdm, L_efpd, cost, n_fresh, D_max (best_dmax), population mean n_fresh, n_eval so far, and
     diagnostic means (mean_dmax is the population mean D_max).
     """
+    if mutation not in MUTATIONS:
+        raise ValueError(f"mutation must be one of {MUTATIONS}")
     t0 = time.perf_counter()
     if cl is None:
         cl = CLayout(model if model is not None else ToyBWR())
@@ -630,8 +674,12 @@ def run(seed=0, pop_size=POP_SIZE, n_gen=N_GEN, p_cross=P_CROSS, p_mut=P_MUT, n_
             for kid, (pa, pb) in zip(kids, ((a, b), (b, a))):
                 mv = None
                 if rng.random() < p_mut:
-                    kid, mv = mutate(cl, rng, kid, freeze)
-                    kid = express(cl, kid)
+                    if mutation == "never_silent":
+                        kid, mv = mutate_never_silent(cl, rng, kid, freeze)
+                        mv = mv[:2]
+                    else:
+                        kid, mv = mutate(cl, rng, kid, freeze)
+                        kid = express(cl, kid)
                 if len(new) < pop_size:
                     new.append(kid)
                     lineage.append((int(pa), int(pb) if crossed else None, bool(crossed), mv))
@@ -643,4 +691,5 @@ def run(seed=0, pop_size=POP_SIZE, n_gen=N_GEN, p_cross=P_CROSS, p_mut=P_MUT, n_
             hook(gen + 1, old_pop, old_res, pop, res, lineage)
     hof_list = sorted(hof.values(), key=lambda gr: -gr[1]["F"])
     return dict(best=hof_list[0], hof=hof_list, history=history, n_eval=ev.n_eval,
-                time_s=time.perf_counter() - t0, clayout=cl, seed=seed, dmax=dmax, freeze=freeze)
+                time_s=time.perf_counter() - t0, clayout=cl, seed=seed, dmax=dmax, freeze=freeze,
+                mutation=mutation)

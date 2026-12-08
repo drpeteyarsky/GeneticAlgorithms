@@ -6,6 +6,7 @@ Usage (from the repository root):
     python3 benchmarks/run_cpga.py --seed 0 --dmax 0.5 --out results/cpga/dmax-sweep   # frozen D_max sweep point
 Options: --pop, --gen, --cycles, --pc, --pm (defaults: the reference GA's settings, imported),
 --dmax (frozen D_max value, default 2), --unfreeze (D_max evolves; --dmax then ignored),
+--mutation (never_silent, the default, or gaussian; non-default values are added to the file names),
 --data (default ssga/data/bwr_toy_data.json), --out (default results/cpga/), --workers (default 4), --verbose,
 --no-pairs (skip the parent-child log).  Files: run_seed<seed><tag>.txt / .json,
 pairs_seed<seed><tag>.json and, for several seeds, multiseed_summary<tag>.txt / .json, where the
@@ -36,9 +37,10 @@ SCALARS = ("F", "F_raw", "f_k", "f_pbpr", "f_sdm", "f_eoc", "f_cost", "pbpr", "s
 
 def tag(a):
     """File-name tag of a run setting."""
+    m = "" if a.mutation == "never_silent" else f"_{a.mutation}"
     if a.unfreeze:
-        return "_unfrozen"
-    return "" if a.dmax == C.DMAX_FROZEN else f"_dmax{a.dmax:g}"
+        return "_unfrozen" + m
+    return ("" if a.dmax == C.DMAX_FROZEN else f"_dmax{a.dmax:g}") + m
 
 
 def core_map(cl, res):
@@ -94,14 +96,14 @@ def one_run(args_tuple):
     hook = None if a.no_pairs else pairlog.PairLogger(lambda g: C.phenotype(cl, g), lambda g: g.dec["key"],
                                                        lambda g: g.dec["fresh"])
     out = C.run(seed=seed, pop_size=a.pop, n_gen=a.gen, p_cross=a.pc, p_mut=a.pm, n_cycles=a.cycles, cl=cl,
-                verbose=a.verbose, dmax=a.dmax, freeze=not a.unfreeze, hook=hook)
+                verbose=a.verbose, dmax=a.dmax, freeze=not a.unfreeze, hook=hook, mutation=a.mutation)
     g_best = out["best"][0]
     best = C.evaluate_population(cl, [g_best], a.cycles, keep_loadings=True)[0]
     re = C.decode(cl, g_best)
     rewrite_ok = bool(np.array_equal(re["dest"], g_best.dec["dest"]) and np.array_equal(re["design"], g_best.dec["design"]))
     h = out["history"]
     text = (f"CPGA, seed {seed}: population {a.pop}, generations {a.gen}, cycles {a.cycles}, pc {a.pc}, pm {a.pm}, "
-            f"D_max {'unfrozen' if a.unfreeze else f'frozen at {a.dmax:g}'} pitches\n"
+            f"D_max {'unfrozen' if a.unfreeze else f'frozen at {a.dmax:g}'} pitches, mutation {a.mutation}\n"
             f"run time {out['time_s']:.1f} s, distinct phenotypes evaluated {out['n_eval']}\n"
             f"initial population: mean fresh count {h[0]['mean_n_fresh']:.1f} (batch fraction {h[0]['mean_n_fresh'] / cl.n:.1%})\n\n"
             + describe("BEST DESIGN (equilibrium, last cycle)", best)
@@ -122,7 +124,7 @@ def one_run(args_tuple):
     dec = g_best.dec
     with open(os.path.join(a.out, f"run_seed{seed}{tag(a)}.json"), "w") as f:
         json.dump(dict(seed=seed, settings=dict(pop=a.pop, gen=a.gen, cycles=a.cycles, pc=a.pc, pm=a.pm, F0=C.F0,
-                                                dmax=a.dmax, freeze=not a.unfreeze),
+                                                dmax=a.dmax, freeze=not a.unfreeze, mutation=a.mutation),
                        time_s=out["time_s"], n_eval=out["n_eval"], best_genome=g_best.as_dict(), best=strip,
                        ga_best_F=out["best"][1]["F"], rewrite_redecode_same=rewrite_ok,
                        best_map=dict(dest=dec["dest"].tolist(), reason=[C.REASONS[x] for x in dec["reason"]],
@@ -153,6 +155,8 @@ def main(argv=None):
     ap.add_argument("--pm", type=float, default=C.P_MUT)
     ap.add_argument("--dmax", type=float, default=C.DMAX_FROZEN)
     ap.add_argument("--unfreeze", action="store_true")
+    ap.add_argument("--mutation", choices=C.MUTATIONS, default="never_silent",
+                    help="never_silent (default): redraw until the loading changes; gaussian: one step (spec rev. 2)")
     ap.add_argument("--data", default=os.path.join(ROOT, "ssga", "data", "bwr_toy_data.json"))
     ap.add_argument("--out", default=os.path.join(ROOT, *"results/cpga".split("/")))
     ap.add_argument("--workers", type=int, default=4)

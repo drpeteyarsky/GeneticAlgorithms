@@ -8,6 +8,8 @@ This report replaces the first comparison (PR 10), for two reasons.  First, revi
 
 With the twice-burned periphery enforced, the CPGA and the reference GA converge on equilibrium cycles of the same structure and nearly the same fitness.  Over five seeds, the mean best fitness is 799.11 for the CPGA and 799.17 for the reference GA, and the mean fresh count is 21.2 for both.  Each GA wins in some seeds: the CPGA has the higher best fitness in seeds 0, 1 and 2, and the reference GA in seeds 3 and 4.  The CPGA climbs faster in the first 20 generations (mean best fitness 799.01 at generation 20, against 798.82), but the reference GA catches up by generation 40 and finishes slightly higher.  Therefore, the large fitness advantage of the v0 comparison (800.72 against 799.27) came mostly from the larger fresh batches that the CPGA could load without the Region 2 rule, as the v0 report suspected, and not from the correlated encoding.  The locality result survives: for a child that differs from its nearer parent in one or two locations, the median change in fitness is 0.08 for the CPGA and 0.95 for the reference GA.
 
+Revision 3 of the specification, which Pete chose after these results, makes every mutation change the loading (Section 3.6).  In the revision 2 runs, 59% to 76% of the CPGA's mutation-only children were identical to their parent.  With the never-silent mutation, none are, and the CPGA keeps improving after generation 20: its mean best fitness rises from 799.11 to 799.27, against 799.17 for the reference GA, and it reaches a fitness of 799 in four of the five seeds, against three for the reference GA.  Sections 3.1 to 3.5 describe the revision 2 runs, which are kept in `results/cpga/rev2-gaussian/`; Section 3.6 describes the revision 3 runs in `results/cpga/`.
+
 ## 2. Implementation
 
 ### 2.1 Genome, Decoder and Write-Back
@@ -112,9 +114,34 @@ With D_max frozen at 2 pitches, the best designs end with 20 to 22 fresh bundles
 
 ### 3.5 Other Observations
 
-1. **Mutation is mostly silent.**  59% to 76% of the CPGA's mutation-only children are identical to their parent, because a step of 1 pitch or 15° usually snaps back to the same location once the genes are written back.  Therefore, the CPGA's search is driven mostly by crossover, which, as Section 3.3 shows, changes most of the core.  Larger mutation steps, or a mutation that moves a bundle to a neighboring location directly, would give the CPGA the small steps that its locality rewards.
+1. **Mutation is mostly silent (fixed in revision 3, Section 3.6).**  59% to 76% of the CPGA's mutation-only children are identical to their parent, because a step of 1 pitch or 15° usually snaps back to the same location once the genes are written back.  Therefore, the CPGA's search is driven mostly by crossover, which, as Section 3.3 shows, changes most of the core.  Larger mutation steps, or a mutation that moves a bundle to a neighboring location directly, would give the CPGA the small steps that its locality rewards.
 2. **Unexpressed genes are expressed often.**  71% to 75% of CPGA children express, in at least one location, a fresh design that neither parent expressed (31% to 45% in v0), because the Region 2 rule and the repairs move more bundles between generations.  With only designs A and B, the effect of a stale design is limited, but this drift concern, which Pete asked to be noted, will matter more with a larger library of fresh designs.
 3. **Checkerboard.**  The CPGA's best designs have 4 to 12 face-adjacent pairs of once-burned bundles, more than in v0 (0 to 4), because the repairs that keep Region 2 for third-cycle bundles may place a once-burned bundle without checking its neighbors.
+
+### 3.6 Never-Silent Mutation (Revision 3)
+
+The developers traced the silent mutations to the write-back.  Because every written-back gene sits exactly on a core location or a fresh design, a small step usually snaps back to the same loading.  In a test of 2,000 mutations of 25 genomes, a fresh-design mutation was silent in every trial, because designs A and B sit at opposite corners of the (u, d) box and a step of 0.25 of the range almost never crosses the midpoint between them.  A move was silent in 55% of trials, and still in 41% with a step of 3 pitches and 45°.  Therefore, larger steps alone would not make mutation meaningful.  Pete chose the never-silent mutation of revision 3: a move keeps its small Gaussian step but redraws it until the decoded loading changes (up to 20 draws, then another part), and a fresh-design mutation switches to the other design.
+
+The developers reran the CPGA (D_max frozen at 2 pitches, seeds 0 to 4) on toy model 2.0.0 with this mutation, and compared it with the same reference GA runs as above.  No mutation-only child is now identical to its parent, in any block of generations.  A mutation-only child differs from its parent in a median of 2 to 3 locations (mean 4.8 to 5.5), with a median change in fitness of 0.85 to 1.32; therefore, the mutation is a small but real step.
+
+**Table 5.** Best design of each seed, CPGA with never-silent mutation (revision 3) and the reference GA, toy model 2.0.0.
+
+| Seed | CPGA rev. 3 F | CPGA rev. 2 F | Reference F | CPGA rev. 3 EFPD | CPGA rev. 3 fresh |
+|---|---|---|---|---|---|
+| 0 | 799.164 | 798.894 | 798.835 | 511.4 | 21 |
+| 1 | 799.751 | 799.683 | 799.175 | 517.1 | 22 |
+| 2 | 799.361 | 799.583 | 798.944 | 498.9 | 22 |
+| 3 | 798.976 | 798.445 | 799.444 | 443.5 | 20 |
+| 4 | 799.083 | 798.924 | 799.453 | 465.7 | 20 |
+| Mean | 799.267 | 799.106 | 799.170 | 487.3 | 21.0 |
+
+The mean best fitness rises from 799.11 to 799.27, with four of the five seeds improving, and the CPGA now beats the reference GA in three seeds and on the mean.  More importantly, the shape of the fitness curve changes (Figure 3).  With the revision 2 mutation, the CPGA stalled after generation 20; with the never-silent mutation, it climbs a little more slowly at first (798.88 at generation 20) but keeps improving through generation 75, passing the reference GA at generation 40.  The CPGA reaches a fitness of 799 in four of the five seeds (in 511 to 2,381 evaluations) and the reference GA in three.  The difference in mean fitness (0.10) is still smaller than the spread between seeds, so five seeds cannot show that either GA is better at the end of the run.
+
+![Figure 3](figures/fitness_vs_generation_rev3.png)
+
+**Figure 3.** Best and mean fitness against generation and against distinct evaluations, CPGA with never-silent mutation and reference GA (mean over seeds 0 to 4).
+
+The never-silent mutation does not change the crossover cascades of Section 3.3: the median crossed child still differs from its nearer parent in 26 to 31 locations.  Three of the five best designs settle to within 0.01 in fitness between 8 and 24 cycles in revision 2, and two in revision 3 (largest change 0.028).  One run takes 93 to 95 s, about the same as before, because a mutation needs few redraws.
 
 ## 4. Limitations
 
@@ -128,7 +155,7 @@ With D_max frozen at 2 pitches, the best designs end with 20 to 22 fresh bundles
 
 ## 5. Conclusions and Future Work
 
-With the twice-burned periphery enforced on toy model 2.0.0, the CPGA converges on equilibrium cycles of the same structure, batch sizes and fitness as the reference GA.  It climbs faster in the first 20 generations and has much better locality for small changes, but its crossover cascades through the decoder and its mutation is mostly silent, so that it stalls and the reference GA catches up.  Therefore, the v0 advantage was mostly the larger batch, and the encoding's benefit is now limited to faster early progress.  Future work will give the CPGA mutation steps large enough to change the loading and a crossover that changes fewer locations (for example, a per-gene blend weight or a blend restricted to one region), repeat the comparison with larger libraries of fresh designs given equally to both GAs, and then carry the better encoding into the sexual-selection GA.
+With the twice-burned periphery enforced on toy model 2.0.0, the CPGA converges on equilibrium cycles of the same structure, batch sizes and fitness as the reference GA.  It climbs faster in the first 20 generations and has much better locality for small changes, but its crossover cascades through the decoder and its mutation is mostly silent, so that it stalls and the reference GA catches up.  Therefore, the v0 advantage was mostly the larger batch, and the encoding's benefit is now limited to faster early progress.  With the never-silent mutation of revision 3, every mutation changes the loading, the CPGA no longer stalls, and it finishes slightly ahead of the reference GA on the mean.  Future work will give the CPGA a crossover that changes fewer locations (for example, a per-gene blend weight or a blend restricted to one region), repeat the comparison with larger libraries of fresh designs given equally to both GAs, and then carry the better encoding into the sexual-selection GA.
 
 ## 6. Files
 
@@ -139,7 +166,8 @@ With the twice-burned periphery enforced on toy model 2.0.0, the CPGA converges 
 | `benchmarks/run_cpga.py` | Command-line runs of the CPGA (`--unfreeze`, `--dmax`, `--seeds`); records the toy-model identifier |
 | `benchmarks/cpga_compare.py`, `benchmarks/cpga_convergence_check.py` | Comparison tables and figures, and the 24-cycle settling check |
 | `tests/test_cpga.py` | Tests of the decoder rules (including Region 2 on all three cores), write-back, mutation and hooks |
-| `results/cpga/` | Toy model 2.0.0: run reports and parent-child logs (frozen D_max), `unfrozen/`, `dmax-sweep/`, `reference-ga/` and `comparison/` |
+| `results/cpga/` | Toy model 2.0.0, revision 3 (never-silent mutation): run reports and parent-child logs (frozen D_max), `reference-ga/` and `comparison/` |
+| `results/cpga/rev2-gaussian/` | Toy model 2.0.0, revision 2 (single Gaussian mutation step): the runs of Sections 3.1 to 3.5, with `unfrozen/`, `dmax-sweep/` and `comparison/` |
 | `results/v0/cpga/` | The first comparison (PR 10), before Region 2 and toy model 2.0.0; not to be combined with the above |
 | `docs/cpga/figures/` | Figures of this report |
 
