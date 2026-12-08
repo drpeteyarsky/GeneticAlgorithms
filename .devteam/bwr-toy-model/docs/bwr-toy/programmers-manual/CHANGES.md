@@ -1,0 +1,21 @@
+# Programmer's manual change note
+
+This file records the revisions of `bwr-toy-programmers-manual.md` in this folder.  It is a workspace record.  It is not part of the document and does not ship.
+
+## Draft 1 (D-0035, T-M4.14-3), Technical Writer
+
+- **Basis.** Pete's request (decision log row 18, 2026-12-02 20:32Z): a stand-alone programmer's manual that maps the theory to the code.  The structure follows the manual's Sections 3 and 4.1 to 4.10 one by one, then the version identifier and the checks, then the points where the code goes beyond the description.
+- **Code read.** `build/prototypes/cells/export/toybwr/` (25ca531 plus the control-cell prototype patch, NOTE-T-M4.13-3).  The fixed code is not committed yet.  The document carries one PENDING (check, code at T2) mark, and every function statement is checked against the committed 2.0.0 code before release.
+- **Spec.** SPEC-COMP-M4.14-PROGMAN (`01-spec/components/programmers-manual.md`) did not exist when I wrote this.  When it lands, I restructure to its outline and done checks.
+- **Numbers.** The only numbers are the base core's cell counts (from the decision log and the prototype), marked PENDING (value, CALC-014 v2), and constants that the code holds (tolerances, factors).
+- **Format.** Markdown with the manual's title header.  Whether it gets a PDF is the spec's call.
+
+## Draft 2 (D-0035, T-M4.14-3), Technical Writer: restructured to PROGMAN v1
+
+- **Basis.** SPEC-COMP-M4.14-PROGMAN v1 (`01-spec/components/programmers-manual.md`): the 20-section outline, the map format and the 8 done checks; SPEC-COMP-M4.13-CELLS v1 for the cell attributes.  Markdown only, no PDF.
+- **Structure.** Rewritten into the 20 sections in the spec's order.  New: the opening lines (version, identifier form, the code is the authority), data flow (3), batches and diagnostics (14), errors and how to add a check (15), version, baselines, the lock and what to do when a change moves numbers (16), adding an optimizer with a runnable example (17), the tests with a which-to-extend table (18), the equation and method map (19, Table 3: Eq. 1 to 15 plus 12 method rows) and the index of public names (20, Tables 4 to 7).  Draft 1's "where the code goes beyond the description" list is folded into the sections and the map's Notes column.
+- **Voice.** Second person with imperatives; "Eq. n" notation; no internal ids, line numbers or spec section numbers.
+- **CELLS v1.** `cell_group` is −1 on a cell without a blade; `cell_bladed` is the only new public attribute; the per-cell assembly count and the node flag are named only as private (`_cell_assemblies`, `_node_bladed`) and left out of the index.  The prototype code still has them public and `cell_group` = 0 there; the manual follows CELLS v1.
+- **Map rows corrected against the code.** Eq. 5: evaluations use `_cheb_v0` through `_solve`; `power_iteration` is not called by an evaluation.  Eq. 12 and 13: the maximum over s is over s < `n_lim` (noted).  Added `solve_core`, the loading order, the cell rule, rod groups, rod order, sequence mode, critical search, exposure at target, stuck-rod choice and encoding as method rows.
+- **Checks run (prototype code).** Every backticked code name resolves on the prototype except `_cell_assemblies` and `_node_bladed` (expected at T2).  The Section 17 example ran on the prototype in under a second.  Per-file test times are from one prototype run.
+- **PENDING marks (4).** Opening (check, code at T2); Section 8.1 cell counts (value, CALC-014 v2); Section 17 example output (check, code at T2); Table 2 test times (check, code at T2).

@@ -2,6 +2,32 @@
 
 This file records the revisions of `bwr-toy-manual.md` in this folder. It is not part of the manual and is not built into the PDF.
 
+## Check against CELLS v1 and SPEC-TECH-001 v7.18 (D-0035)
+
+- **Base:** the D-0035 section-text revision above; glossary v7; guide v10.
+- **CELLS v1:** the manual, the guide and the glossary name only `cell`, `n_cells` and `cell_bladed` of the cell attributes, and none of the private names.  Nothing to change.
+- **v7.18 (12.1.2 now states the five-map facts):** the PENDING (check, SPEC-TECH-001 12.1.2 for the five maps) mark is removed from manual 12.1 and guide 15.1.  The PENDING (value, CALC-006 v5) marks stay, and one is added to the k-eff maximum "8.6 × 10⁻⁸" in manual 12.1, which v7.18 takes from CALC-006 v5.
+- **Glossary v7; both appendices rebuilt:** new "Hot path", "Solver seam" (proposed by the programmer's-manual spec), "Stuck rod (symmetric set)" and "Unrodded node" (proposed by CELLS; the count of unrodded nodes marked PENDING (value, CALC-014 v2)).
+
+## Control cells, SDM and the five maps (D-0035, T-M4.8b-7), section text; numbers to follow
+
+- **Base:** the D-0032 revision; glossary v5; guide v8.
+- **Inputs:** decision log rows 18 to 20; NOTE-T-M4.13-3 and the prototype code (`build/prototypes/cells/`).  The CELLS spec, CALC-014 v2 and CALC-006 v5 were not available.
+- **Status:** section text only.  Every number that waits for a calc carries a PENDING (value, CALC-014 v2) or PENDING (value, CALC-006 v5) mark.  The five-map wording also carries PENDING (check, SPEC-TECH-001 12.1.2 for the five maps).  The Figure 1 caption waits for the Engineer's redraw.
+
+| File and where | Change |
+|---|---|
+| Manual 4.1; Figure 1 caption | Control cells centred on the core.  The centre cell has 1 quarter node, plane cells 2, interior cells 4.  Edge cells with fewer than four assemblies have no blade and are never rodded.  Counts marked PENDING. |
+| Manual 4.5 | Rod groups are formed from bladed cells only; unbladed nodes are never rodded. |
+| Manual 4.9 | The cold map rods bladed nodes only; only a bladed cell can be stuck; the stuck rod is a symmetric set of 1, 2 or 4 blades.  New paragraph: the SDM limit does not bind in 2.0.0 (reference SDMs and the 0 % random share marked PENDING).  R is defined over the counted states, as the code and the guide's Table 7 have it. |
+| Manual 6.2 item 6; Section 7 random-pattern paragraph; Section 11 | "37 percent the SDM limit" and "the SDM fails" are removed; the SDM is met; numbers marked PENDING. |
+| Manual 12.1 and Table 12-1 | Rewritten for five maps (sets 330 to 333 and 340), with the worst warm and flat values from the decision log; every table cell and the "about 2 × 10⁻⁴" advice marked PENDING (value, CALC-006 v5). |
+| Manual 13.1 | Two changes in 2.0.0: the control cells and the hot worth.  Sections 13.2 to 13.6 marked PENDING. |
+| Manual Table B-1 | Cells (with a blade) row, marked PENDING. |
+| Guide 13.10 (new) | Control cells as the GA's crossover regions: `m.cell`, `m.n_cells`, the new `m.cell_bladed`; an example with its output marked PENDING. |
+| Guide 15.1 | Five maps; values marked PENDING. |
+| Glossary v6; both appendices rebuilt | "Control cell" rewritten; new "Bladed cell"; "Rod group" names bladed cells. |
+
 ## Docs fix pass (D-0032; F-0360, F-0361, F-0362)
 
 - **Base:** the workspace manual after the Liaison's two-space pass; guide v7; glossary v4; `report.md` as after D-0029.

@@ -3,16 +3,41 @@ id: PLAN-TASKS-001
 type: task-plan
 author_role: planner
 milestone: M4
-version: 6.3
+version: 6.4
 status: in-review
 owner: team
-inputs: ["D-0034 (dispatch: assignments, task ids and notes section 4)", "log/decisions.md (row 18)", PLAN-TASKS-001 v6.2, PLAN-MS-001 v5, "D-0016 (Planner assignment text, which states decision #16 and the T0 of 23:15 UTC on 1 December)", PLAN-TASKS-001 v6.1, PLAN-MS-001 v5, "findings/F-0255 (Team Lead ruling and D-0016 triage)", "findings/F-0256 (D-0016 triage)", SPEC-TECH-001 v7.1, "D-0015 (Planner assignment text, with the Team Lead's F-0251 ruling and the D-0014 items it quotes)", PLAN-TASKS-001 v6, "findings/F-0251 (Team Lead ruling, D-0015)", SPEC-TECH-001 v7, D-0014 (Planner assignment text, T-M3-2), PLAN-TASKS-001 v5.3, PLAN-MS-001 v5, SPEC-TECH-001 v6.3, "findings/F-0244 (with the Team Lead's D-0013 v2 ruling)", team roster (02-plan/team.md), PLAN-TASKS-001 v5.2, findings/F-0239 (with the Team Lead's D-0012 v2 answer), findings/F-0240, log/decisions.md (row 14), D-0013 (Planner assignment text), PLAN-TASKS-001 v5.1, SPEC-TECH-001 v6.1, PLAN-MS-001 v4 (with the D-0012 section 5 note), F-0204, F-0212, F-0225, D-0012 (assignment text), PLAN-TASKS-001 v5, PLAN-MS-001 v4, team roster (02-plan/team.md), SPEC-TECH-001 v6, F-0189, F-0193, F-0199, D-0011 (assignment text, items 1 to 8; T-M2.3-12 notes)]
+inputs: ["D-0035 (dispatch: assignments and notes)", "log/decisions.md (rows 19 and 20)", "findings/F-0383 (Team Lead ruling, D-0035)", PLAN-TASKS-001 v6.3, "D-0034 (dispatch: assignments, task ids and notes section 4)", "log/decisions.md (row 18)", PLAN-TASKS-001 v6.2, PLAN-MS-001 v5, "D-0016 (Planner assignment text, which states decision #16 and the T0 of 23:15 UTC on 1 December)", PLAN-TASKS-001 v6.1, PLAN-MS-001 v5, "findings/F-0255 (Team Lead ruling and D-0016 triage)", "findings/F-0256 (D-0016 triage)", SPEC-TECH-001 v7.1, "D-0015 (Planner assignment text, with the Team Lead's F-0251 ruling and the D-0014 items it quotes)", PLAN-TASKS-001 v6, "findings/F-0251 (Team Lead ruling, D-0015)", SPEC-TECH-001 v7, D-0014 (Planner assignment text, T-M3-2), PLAN-TASKS-001 v5.3, PLAN-MS-001 v5, SPEC-TECH-001 v6.3, "findings/F-0244 (with the Team Lead's D-0013 v2 ruling)", team roster (02-plan/team.md), PLAN-TASKS-001 v5.2, findings/F-0239 (with the Team Lead's D-0012 v2 answer), findings/F-0240, log/decisions.md (row 14), D-0013 (Planner assignment text), PLAN-TASKS-001 v5.1, SPEC-TECH-001 v6.1, PLAN-MS-001 v4 (with the D-0012 section 5 note), F-0204, F-0212, F-0225, D-0012 (assignment text), PLAN-TASKS-001 v5, PLAN-MS-001 v4, team roster (02-plan/team.md), SPEC-TECH-001 v6, F-0189, F-0193, F-0199, D-0011 (assignment text, items 1 to 8; T-M2.3-12 notes)]
 visible_to: [team-lead, liaison, planner, architect, engineer, test-engineer, qa-reviewer, writer, researcher, beta-tester, release-manager]
 ---
 
 # Task plan
 
-## Change summary (version 6.3, dispatch D-0034)
+## Change summary (version 6.4, dispatch D-0035)
+
+I revised version 6.3 for D-0035 (task T-M2.3-27). My inputs were: this file v6.3; F-0383 with the Team Lead's ruling; the D-0035 dispatch; and `log/decisions.md` rows 19 and 20. Here is what changed, and why.
+
+1. **Pete's G18 answers** (section 6.14):
+   - **Decision #19:** F-0376 option (A). `cell` and `n_cells` follow the decision #18 cells, bladed or not (240: 17 → 22 cells). A new public attribute, `cell_bladed`, flags the cells that have a blade. There is no GA code change, and EXT-CPGA-001's names and calls stay the same; only their values change.
+   - **Decision #20:** accept, with SDM non-binding. SDM is computed as today and documented as non-binding on 2.0.0. The stuck rod is the symmetric set among bladed cells. The 764 slow set becomes {330, 331, 332, 333, 340}, held to its measured values; sets 334, 335 and 339 go back to 1e-4. No data change.
+2. **G18 is passed.** T-M4.13-5 is done (proceed on decisions #19 and #20), and so is T-M4.13-1. D-0035 is P1.
+3. **The F-0383 ids are in** (the Team Lead's ruling, option 1):
+   - T-M4.13-11 (M4.13 finder confirmations);
+   - T-M4.12b-17 (accept M4.12b);
+   - T-M4.9b-10 (accept M4.9b and hold the M4→M5 gate again);
+   - T-M4.8b-14 (the Liaison's voice pass) and T-M4.8b-10 (accept M4.8b);
+   - T-M4.14-7 (accept M4.14);
+   - T-M5b-5 (rework fixes), T-M5b-6 (confirmations) and T-M5b-7 (the finding sweep and the M5→M6 gate).
+
+   T-M4.8b-13 now depends on T-M4.8b-14, and T-M7-1b on T-M5b-7. The order table no longer has steps without ids. The gaps that remain (T-M4.12b-1 to -4, T-M4.14-2 and -4) are intentional, per the ruling.
+4. **D-0035's additions are written into the tasks:**
+   - T-M4.13-2 (items 1 to 4 on the answers), -6, -7, -8 (5 seeds per core, as information; cite CALC-016), -9 (stop on a V-13 difference) and -10 (three extra checks);
+   - T-M4.12b-13 (the notice names the `cell`/`n_cells` change and `cell_bladed`);
+   - T-M4.9b-4 (I-1 and I-4 must pass unchanged with the new counts);
+   - T-M6-2b (the F-0312 numbers, the SDM statement and the five-map table);
+   - T-M4.8b-7 and T-M4.14-3 (crossover regions, SDM, decision #17 wording).
+5. **F-0383 is closed** by me as finder.
+
+## Change summary (version 6.3, dispatch D-0034), kept for the record
 
 I revised version 6.2 for D-0034 (task T-M2.3-26). My inputs were: this file v6.2; milestones.md v5; `log/decisions.md` row 18; and the D-0034 dispatch. Here is what changed, and why.
 
@@ -577,6 +602,7 @@ I turned each open minor milestone of `02-plan/milestones.md` (PLAN-MS-001 v4) i
 - **Full detail:** M2 (M2.3 to M2.8) and M3 (M3.1 to M3.6 and the M3 gate).
 - **Full detail (v6):** M4, for the lean path of milestones.md v5 section 3a, with hours, windows and the critical path (section 6). M4.6 is skipped.
 - **(v6.1)** The F-0251 ruling applied: overlaps P1 to P4 and cuts C1 to C3 taken, the schedule rescaled to dispatch cycles, the R12 drop points recomputed and the M4 standing pre-check defined (sections 6 and 6.13).
+- **(v6.4)** Decisions #19 and #20 and the F-0383 ids applied (section 6.14).
 - **(v6.3)** Decision #18 applied: M4.12, M4.8 and M4.9 reopened; the D-0034 rework tasks in section 6.14; T-M7-2 held until T-M7-1b.
 - **(v6.2)** Decision #16 applied: M4.11 superseded, WT-m and WT-n removed, WT-h's bar set to 1.10, the CALC-009 counts and the option C wording task added, and 6.13 re-clocked from T0 = 23:15 UTC as the option C plan.
 - **Lighter detail (until v5.3):** M4.1 to M4.12, one block per milestone. Version 6 replaced it at T-M3-2.
@@ -1063,6 +1089,14 @@ M3.5 runs outside windows only (milestones.md: "light compute, not alongside a t
 - Output: this file (v6.3); `02-plan/milestones.md` v6; finding F-0383
 - Depends on: none (dispatched in D-0034)
 - Done when: the D-0034 task blocks and the order of the notes, section 4, are in; M4.12, M4.8 and M4.9 are marked reopened under decision #18; the D-0033 T-M7-2 task is marked held.
+- Status: **done** (v6.3).
+
+**T-M2.3-27: Plan v6.4 for D-0035 and the F-0383 ids; close F-0383 (finder)**
+- Role: Planner · Size: S · Machine: — · Group: D-0035 P1a
+- Inputs: this file v6.3; `findings/F-0383.md` (ruling); `log/dispatch/D-0035.md`; `log/decisions.md` rows 19 and 20
+- Output: this file (v6.4); F-0383 closed
+- Depends on: none (dispatched in D-0035)
+- Done when: written; F-0383 closed.
 - Status: **done** by this version.
 
 ### M2.4: research and cost profile
@@ -3009,6 +3043,10 @@ These are planning counts, not measurements. They assume each of Pete's answers 
 - Octant symmetry is kept. No data file changes.
 - Pete also asked for a stand-alone programmer's manual, written after the fix and before the PR (M4.14).
 
+**Pete's G18 answers (v6.4, D-0035; `log/decisions.md` rows 19 and 20):**
+- **Decision #19** (F-0376 option (A)). `cell` and `n_cells` follow the decision #18 cells, every cell bladed or not (240: 17 → 22 cells). A new additive attribute, `cell_bladed`, gives a boolean per cell. The GA and the CPGA cross over on the corrected cells. There is no GA code change, and EXT-CPGA-001's names and calls are unchanged; only their values change.
+- **Decision #20** (accept, SDM non-binding). Build as prototyped, with no data change. SDM is computed as today and documented as non-binding on 2.0.0 (reference SDM +0.014, +0.021 and +0.023 Δk; no random loading violates it). The stuck rod is the symmetric set among bladed cells. The 2.x V-13 rule holds the 764 slow set {330, 331, 332, 333, 340} to its measured values (worst warm 1.3416e-4, set 340; worst flat 1.2543e-4, set 331). Sets 334, 335 and 339 go back to 1e-4.
+
 **Shape** (D-0034 notes, section 1):
 - the internal step `2.0.0-dev.2` (M4.13), with its own baseline, tag and before/after report, CALC-015;
 - then the final `2.0.0` again (M4.12b): bit-identical baseline, the local tag `2.0.0` moved from `c477d3b` to the new commit B (T2), and CALC-014 v2.
@@ -3028,15 +3066,15 @@ The released identifier stays `2.0.0` (notes, section 3).
 | Phase | Tasks | About |
 |---|---|---|
 | P0 | T-M4.13-2 (spec), T-M4.13-3 (prototype), T-M4.13-4 (independent cell map, V-13, batch quick read), T-M2.3-26 (this plan); T-M4.14-1 after T-M4.13-2. All in parallel, text or workspace only | 1.5 h |
-| G18 | T-M4.13-5: the Team Lead's proceed, or an escalation to Pete | 0.1 h + Pete |
-| P1 | T-M4.13-6 → T-M4.13-7 (tag `2.0.0-dev.2`) → T-M4.13-8 and T-M4.13-9 in parallel → T-M4.13-10 → T-M4.13-12 (accept M4.13) | 2 h |
-| P2 | T-M4.12b-5 → T-M4.12b-6 (T2) → T-M4.12b-14 (tag moved) → T-M4.9b-4 → T-M4.9b-5 (WT-g) and T-M4.9b-12 → T-M4.9b-6 (WT-h, WT-h2), one window at a time → T-M4.9b-7; T-M4.12b-13 (corrected CPGA notice) after the tag moves | 1.5 h |
-| D | T-M4.8b-12 (figures) and T-M4.8b-7, T-M4.14-3 (drafting from P1; numbers only from CALC-014 v2, CALC-015, CALC-012 v5 and CALC-006 v5); T-M6-2b after CALC-014 v2; the Liaison's voice pass (no id) → T-M4.8b-13 (docs commit) → T-M4.8b-8 and T-M4.14-5, and T-M5b-1 and T-M4.14-6, in parallel | 3 h (overlaps P2 by about 1 h) |
-| Rework | one fix cycle for the reviews' findings, plus confirmations (no ids) | 1 h |
-| M5b/M6 | the Team Lead's acceptances of M4.12b, M4.9b, M4.8b and M4.14; the M5→M6 gate; the finding sweep (no ids) | 0.2 h |
+| G18 | T-M4.13-5: the Team Lead's proceed, or an escalation to Pete. **(v6.4) Done: proceed on decisions #19 and #20 (D-0035)** | 0.1 h + Pete |
+| P1 | T-M4.13-6 → T-M4.13-7 (tag `2.0.0-dev.2`) → T-M4.13-8 and T-M4.13-9 in parallel → T-M4.13-10 → T-M4.13-11 (confirmations) → T-M4.13-12 (accept M4.13) | 2 h |
+| P2 | T-M4.12b-5 → T-M4.12b-6 (T2) → T-M4.12b-14 (tag moved) → T-M4.9b-4 → T-M4.9b-5 (WT-g) and T-M4.9b-12 → T-M4.9b-6 (WT-h, WT-h2), one window at a time → T-M4.9b-7 → T-M4.9b-10 (accept M4.9b; M4→M5 gate held again); T-M4.12b-13 (corrected CPGA notice) after the tag moves → T-M4.12b-17 (accept M4.12b) | 1.5 h |
+| D | T-M4.8b-12 (figures) and T-M4.8b-7, T-M4.14-3 (drafting from P1; numbers only from CALC-014 v2, CALC-015, CALC-012 v5 and CALC-006 v5); T-M6-2b after CALC-014 v2; T-M4.8b-14 (the Liaison's voice pass) → T-M4.8b-13 (docs commit) → T-M4.8b-8 and T-M4.14-5, and T-M5b-1 and T-M4.14-6, in parallel → T-M4.8b-10 (accept M4.8b) and T-M4.14-7 (accept M4.14) | 3 h (overlaps P2 by about 1 h) |
+| Rework | T-M5b-5 (one fix cycle for the reviews' findings) → T-M5b-6 (confirmations) | 1 h |
+| M5b/M6 | T-M5b-7 (the finding sweep and the M5→M6 gate); the acceptances are in the rows above | 0.2 h |
 | M7 | T-M7-1b (one card to Pete), then T-M7-2 (held until then; as D-0033, on the new head) | Pete + 0.5 h |
 
-Total team time is about 9 to 10 h, plus Pete's answers. An escalation at G18 adds Pete's answer time and possibly one prototype cycle. Steps marked "no id" are not tasks in this plan (F-0383).
+Total team time is about 9 to 10 h, plus Pete's answers. An escalation at G18 adds Pete's answer time and possibly one prototype cycle. (v6.4) D-0035 keeps this estimate, counted from Pete's answers. Every step now has an id (F-0383, closed).
 
 **Machine marks.** WT-g, the pre-check, WT-h and WT-h2 are timing windows. Each runs alone, with only — tasks alongside, and every H and L task pauses while one is open.
 
@@ -3044,16 +3082,18 @@ Total team time is about 9 to 10 h, plus Pete's answers. An escalation at G18 ad
 
 | ID | Task | Role | Inputs | Output | Done when | Depends on | Size | Mark |
 |---|---|---|---|---|---|---|---|---|
-| T-M4.13-2 | Component spec `01-spec/components/control-cells.md` (SPEC-COMP-M4.13-CELLS v1), with SPEC-TECH-001 v7.18 (5.6 step list, 3.x geometry text) and SPEC-BEH-001 v5.5 (control-cell description, Figure 1 text), each with a change note. It settles D-0034 items 1 to 6: unbladed nodes never rodded (stuck-rod candidates are bladed cells only); every public output whose shape or meaning changes; today's node weighting kept; the version steps (dev.2 commits A and B; final 2.0.0 commits A and B; tag moved); CALC-015 and CALC-014 v2; what reruns under integration.md 7.2 item 1 | Architect | `log/decisions.md` row 18; `build/prototypes/cells/liaison-cells.py`; SPEC-TECH-001 v7.17; SPEC-BEH-001 v5.4; components hot-worth-step, final-version (v1.5), integration (v2), version-stamp-seam-diagnostics; `log/external/cpga-interface-usage.md` | SPEC-COMP-M4.13-CELLS v1; SPEC-TECH-001 v7.18; SPEC-BEH-001 v5.5 | items 1 to 6 settled, or item 2 (interface) raised to the Team Lead | D-0034 (P0) | M | — |
+| T-M4.13-1 | Confirm the local goal of M4.13 | Team Lead | D-0034 | note | restated | D-0034 | S | — |
+| T-M4.13-2 | Component spec `01-spec/components/control-cells.md` (SPEC-COMP-M4.13-CELLS v1), with SPEC-TECH-001 v7.18 (5.6 step list, 3.x geometry text) and SPEC-BEH-001 v5.5 (control-cell description, Figure 1 text), each with a change note. It settles D-0034 items 1 to 6: unbladed nodes never rodded (stuck-rod candidates are bladed cells only); every public output whose shape or meaning changes; today's node weighting kept; the version steps (dev.2 commits A and B; final 2.0.0 commits A and B; tag moved); CALC-015 and CALC-014 v2; what reruns under integration.md 7.2 item 1. **(v6.4, D-0035)** Finished on decisions #19 and #20: `cell`/`n_cells` follow the corrected cells and `cell_bladed` is added, stated in the interface section and in what the CPGA notice must say; SDM computed as today and stated as non-binding, with the stuck rod the symmetric set among bladed cells and no data change; the 2.x V-13 rule names {330, 331, 332, 333, 340} with their measured bounds, sets 334, 335 and 339 back to 1e-4, the 1.x rule unchanged. The Architect closes F-0376 when the spec is out | Architect | `log/decisions.md` row 18; `build/prototypes/cells/liaison-cells.py`; SPEC-TECH-001 v7.17; SPEC-BEH-001 v5.4; components hot-worth-step, final-version (v1.5), integration (v2), version-stamp-seam-diagnostics; `log/external/cpga-interface-usage.md` | SPEC-COMP-M4.13-CELLS v1; SPEC-TECH-001 v7.18; SPEC-BEH-001 v5.5 | items 1 to 6 settled, or item 2 (interface) raised to the Team Lead; **(v6.4)** D-0035 items 1 to 4 written | D-0034 (P0); (v6.4) decisions #19 and #20 | M | — |
 | T-M4.13-3 | Prototype the fix in a workspace export of `25ca531`, and the impact note | Engineer | `log/decisions.md` row 18; `liaison-cells.py`; CALC-014; `findings/F-0312.md` | prototype export; `build/prototypes/cells/NOTE-T-M4.13-3.md` | all three cores reported: cells, bladed cells, rod groups and unrodded nodes (17/11, 39/11, 52/14); the reference loading's outputs; which limits bind; the F-0312 four numbers; the rod search converges on the regression set. No data file or other code changed | D-0034 (P0); aligns to T-M4.13-2 when it lands | M | L |
 | T-M4.13-4 | Independent cell map (own implementation, node by node, octant symmetry, centre and plane counts, cross-checked with `liaison-cells.py`); V-13 on the prototype against V13_MAP_RECORD (sets 330 to 335, 339, 340); CALC-012 batch-effect maxima as a quick read | Test Engineer | `build/prototypes/cells/`; CALC-006; CALC-012; `toybwr/tests/test_physics.py` (via the export) | `build/prototypes/cells/NOTE-T-M4.13-4.md` | items 1 to 3 reported | T-M4.13-3 (export exists) | M | H |
-| T-M4.13-5 | Proceed decision (G18) on the P0 notes, or an escalation to Pete (notes, section 2) | Team Lead | T-M4.13-2, T-M4.13-3, T-M4.13-4 | decision record | proceed recorded, or the escalation sent. P1 does not wait for Pete unless a trigger fires | T-M4.13-2, T-M4.13-3, T-M4.13-4 | S | — |
-| T-M4.13-6 | Commit A of `2.0.0-dev.2` on `toybwr-hardening` after `25ca531`: the decision #18 code in `toybwr/model.py` and `MODEL_VERSION` `2.0.0-dev.2`; no data change; the lock fails on purpose | Engineer | control-cells spec; `release/team-branch.md` | commit A | committed; the failing tests and why recorded | T-M4.13-5 (proceed) | M | L |
-| T-M4.13-7 | Commit B of `2.0.0-dev.2`: baseline `_2.0.0-dev.2` (`.npz`, `.json`), both lock readers select it; the V-13 fast set and V13_MAP_RECORD values for 2.x only if the Team Lead has ruled on them (notes, section 2); the T-M4.13-4 cell-map test as a regression test. Annotated local tag `2.0.0-dev.2` | Test Engineer | control-cells spec; `build/prototypes/cells/`; `release/team-branch.md` | commit B; tag `2.0.0-dev.2` | suite passes; tagged | T-M4.13-6 | M | L |
-| T-M4.13-8 | CALC-015 (`2.0.0-dev.1` → `2.0.0-dev.2`, in the form of CALC-009), then CALC-014 v2 (v0 → the new 2.0.0, numerically `2.0.0-dev.2`): the F-0312 numbers, the reference-loading table, the per-step table (CALC-009, CALC-015), and the solve and iteration counts per entry point for WT-h | Engineer | CALC-009; CALC-014 | `build/calcs/CALC-015-*.ipynb` v1; `build/calcs/CALC-014-final-version-report.ipynb` v2 | both written; the notebook done-when of 2.2 holds | T-M4.13-7 (tag) | L | H |
-| T-M4.13-9 | CALC-006 v5 (V-13, all cores, the adversarial set) and CALC-012 v5 (batch effect; the final-version tables for the manual) on `2.0.0-dev.2`; CALC-008 only if the spec says it applies; the independent check of CALC-015's reference table | Test Engineer | `build/calcs/`; control-cells spec | CALC-006 v5; CALC-012 v5; check record | written; 2.2 holds | T-M4.13-7 (tag) | L | H |
-| T-M4.13-10 | QA review of commits A and B against the spec; reruns of CALC-015 and CALC-014 v2; read CALC-006 v5 and CALC-012 v5 | QA Reviewer | control-cells spec; `build/calcs/`; `release/team-branch.md` | `reviews/QA-REVIEW-M4.13.md` | every rerun reproduces or has a finding | T-M4.13-8, T-M4.13-9 | M | H |
-| T-M4.13-12 | Accept M4.13 | Team Lead | all of the above | acceptance record | M4.13 criteria hold (milestones.md v6) | T-M4.13-10 | S | — |
+| T-M4.13-5 | Proceed decision (G18) on the P0 notes, or an escalation to Pete (notes, section 2) | Team Lead | T-M4.13-2, T-M4.13-3, T-M4.13-4 | decision record | proceed recorded, or the escalation sent. P1 does not wait for Pete unless a trigger fires. **(v6.4) Done:** triggers 1 to 3 fired; Pete answered (decisions #19 and #20), and D-0035 is the proceed | T-M4.13-2, T-M4.13-3, T-M4.13-4 | S | — |
+| T-M4.13-6 | Commit A of `2.0.0-dev.2` on `toybwr-hardening` after `25ca531`: the decision #18 code in `toybwr/model.py` and `MODEL_VERSION` `2.0.0-dev.2`; no data change; the lock fails on purpose. **(v6.4)** It holds the cell rule, `cell_bladed`, and the rod map, cold rodded map and stuck-rod choice over bladed cells only, made from the prototype aligned to the spec | Engineer | control-cells spec; `release/team-branch.md` | commit A | committed; the failing tests and why recorded | T-M4.13-5 (proceed) | M | L |
+| T-M4.13-7 | Commit B of `2.0.0-dev.2`: baseline `_2.0.0-dev.2` (`.npz`, `.json`), both lock readers select it; the V-13 fast set and V13_MAP_RECORD values for 2.x only if the Team Lead has ruled on them (notes, section 2); the T-M4.13-4 cell-map test as a regression test. Annotated local tag `2.0.0-dev.2`. **(v6.4)** Test files and baseline only: `test_physics.py`'s cold-map rebuild (near line 839) takes the cell map from the model; V13_MAP_RECORD for 2.x holds {330, 331, 332, 333, 340} with the NOTE-T-M4.13-4 values; V13_FAST_SET re-stored per core; the cell-map test covers `cell_bladed`; any GA-side test that pins `n_cells` or cell counts updated, with the change listed | Test Engineer | control-cells spec; `build/prototypes/cells/`; `release/team-branch.md` | commit B; tag `2.0.0-dev.2` | suite passes; tagged | T-M4.13-6 | M | L |
+| T-M4.13-8 | CALC-015 (`2.0.0-dev.1` → `2.0.0-dev.2`, in the form of CALC-009), then CALC-014 v2 (v0 → the new 2.0.0, numerically `2.0.0-dev.2`): the F-0312 numbers, the reference-loading table, the per-step table (CALC-009, CALC-015), and the solve and iteration counts per entry point for WT-h. **(v6.4)** Builds on CALC-016 (the impact notebook), cited as the prototype record, not duplicated; states which limits bind on each core (SDM does not); the best search run with 5 seeds on each core, each reported, as information only | Engineer | CALC-009; CALC-014 | `build/calcs/CALC-015-*.ipynb` v1; `build/calcs/CALC-014-final-version-report.ipynb` v2 | both written; the notebook done-when of 2.2 holds | T-M4.13-7 (tag) | L | H |
+| T-M4.13-9 | CALC-006 v5 (V-13, all cores, the adversarial set) and CALC-012 v5 (batch effect; the final-version tables for the manual) on `2.0.0-dev.2`; CALC-008 only if the spec says it applies; the independent check of CALC-015's reference table. **(v6.4)** If the tag's V-13 values differ from NOTE-T-M4.13-4 at five figures, or the set changes, stop and tell the Team Lead | Test Engineer | `build/calcs/`; control-cells spec | CALC-006 v5; CALC-012 v5; check record | written; 2.2 holds | T-M4.13-7 (tag) | L | H |
+| T-M4.13-10 | QA review of commits A and B against the spec; reruns of CALC-015 and CALC-014 v2; read CALC-006 v5 and CALC-012 v5. **(v6.4)** Also: `cell_bladed` matches the rule; no test keeps its own copy of the cell rule; data hashes unchanged. Confirms F-0377 and F-0378 if their finders hand them over | QA Reviewer | control-cells spec; `build/calcs/`; `release/team-branch.md` | `reviews/QA-REVIEW-M4.13.md` | every rerun reproduces or has a finding | T-M4.13-8, T-M4.13-9 | M | H |
+| T-M4.13-11 | **(v6.4, F-0383)** Finder confirmations for M4.13 findings | finders | M4.13 findings | finding status | generic | T-M4.13-10 | S | — |
+| T-M4.13-12 | Accept M4.13 | Team Lead | all of the above | acceptance record | M4.13 criteria hold (milestones.md v6) | T-M4.13-10, T-M4.13-11 | S | — |
 
 #### M4.12b: the final 2.0.0 again (decision #18)
 
@@ -3062,43 +3102,51 @@ Total team time is about 9 to 10 h, plus Pete's answers. An escalation at G18 ad
 | T-M4.12b-5 | Commit A of the final version: `MODEL_VERSION` `2.0.0`, nothing else | Engineer | final-version spec; control-cells spec | commit A | committed | T-M4.13-12 | S | L |
 | T-M4.12b-6 | Commit B (T2): regenerate `_2.0.0`, bit-identical in every array to `_2.0.0-dev.2` before the switch; the metadata pin test (F-0311 item 2) updated; both lock readers select it | Test Engineer | final-version spec; `release/team-branch.md` | commit B (T2) | bit-identity shown; suite passes | T-M4.12b-5 | S | L |
 | T-M4.12b-14 | Move the annotated local tag `2.0.0` to T2; record the old commit `c477d3b`, why it moved (decision #18) and the new validity rule in `release/team-branch.md`; lock and suite checks; the integration.md 7.2 item 2 `ls-remote` check; tag message cites decisions #17 and #18 | Release Manager | `release/team-branch.md`; final-version and integration specs | tag `2.0.0` on T2; record | tag moved; record written | T-M4.12b-6 | S | L |
-| T-M4.12b-13 | Corrected notice to the CPGA thread: the 2.0.0 numbers changed before release (control cells); identifier and interface unchanged; rerun on the pushed 2.0.0 | Customer Liaison | the tag record; CALC-014 v2 | notice | sent once | T-M4.12b-14 | S | — |
+| T-M4.12b-13 | Corrected notice to the CPGA thread: the 2.0.0 numbers changed before release (control cells); identifier and interface unchanged; rerun on the pushed 2.0.0. **(v6.4)** It states that the `cell`/`n_cells` values change (240: 17 → 22 cells), with names and calls unchanged, and names `cell_bladed` | Customer Liaison | the tag record; CALC-014 v2 | notice | sent once | T-M4.12b-14 | S | — |
+| T-M4.12b-17 | **(v6.4, F-0383)** Accept M4.12b | Team Lead | all of M4.12b | acceptance record | M4.12b criteria hold | T-M4.12b-14, T-M4.12b-13 | S | — |
 
 #### M4.9b: integration and timing on the new 2.0.0
 
 | ID | Task | Role | Inputs | Output | Done when | Depends on | Size | Mark |
 |---|---|---|---|---|---|---|---|---|
-| T-M4.9b-4 | Integration on T2: rerun I-1 to I-4 and I-6 to I-7 (integration.md 7.2 item 1); I-4's CPGA values against the earlier run, as information | Engineer | integration spec (v2) | integration run note | every rerun recorded; no code changed | T-M4.12b-14 | M | L |
+| T-M4.9b-4 | Integration on T2: rerun I-1 to I-4 and I-6 to I-7 (integration.md 7.2 item 1); I-4's CPGA values against the earlier run, as information. **(v6.4)** The I-1 shim and the I-4 real calls must pass unchanged with the new cell counts | Engineer | integration spec (v2) | integration run note | every rerun recorded; no code changed | T-M4.12b-14 | M | L |
 | T-M4.9b-5 | WT-g on T2: full suite with both lock readers (separate processes), `toybwr` with `ssga` not importable, the isolation test; at most 5 minutes on one core; `tests/TEST-RESULTS-2.0.0.md` v3 | Test Engineer | `release/team-branch.md`; `tests/TEST-RESULTS-2.0.0.md` | WT-g record; TEST-RESULTS v3 | pass recorded | T-M4.9b-4 | S | T (WT-g) |
 | T-M4.9b-12 | The M4 standing pre-check before WT-h: t_ref / t_test ≥ 0.80 at 240 / P = 75 | Engineer | input-checks spec; CALC-004 | pre-check record in CALC-004 | pass stated with raw times kept; on a fail WT-h does not open and it goes to the Team Lead | T-M4.9b-4 | S | T (WT-h/pre) |
 | T-M4.9b-6 | WT-h (CALC-004 v4): B_h = 1.10 at every judged row, with c / (1 + work change) per row as information (as D-0025), using CALC-015's counts; then WT-h2. A row that fails or stays unresolved after one rule-3 rerun goes to the Team Lead. No code change | Engineer | CALC-004; CALC-015; integration and input-checks specs | `build/calcs/CALC-004-timing-overhead.ipynb` v4 | all judged rows stated; 2.2 holds | T-M4.9b-12 (passed), T-M4.13-8 | M | T (WT-h, WT-h2) |
 | T-M4.9b-7 | QA review of the integration rerun, CALC-004 v4's judged readings and WT-g, as in T-M4.9-7 | QA Reviewer | integration spec; CALC-004; `tests/` | `reviews/QA-REVIEW-M4.9b.md` | written | T-M4.9b-5, T-M4.9b-6 | S | — |
+| T-M4.9b-10 | **(v6.4, F-0383)** Accept M4.9b and hold the M4→M5 gate again | Team Lead | all of M4.9b; M4.12b | gate record | M4.9b criteria hold | T-M4.9b-7, T-M4.12b-17 | S | — |
 
 #### M4.8b: docs on the new 2.0.0
 
 | ID | Task | Role | Inputs | Output | Done when | Depends on | Size | Mark |
 |---|---|---|---|---|---|---|---|---|
 | T-M4.8b-12 | Redraw the manual's Figures 1 to 3 with `make_figures.py` on the new 2.0.0: Figure 1 shows bladed cells and never-rodded assemblies distinctly on each core shown; the k = 1 line of Figure 3 distinct from the gridlines; files to the Writer | Engineer | `docs/bwr-toy/manual/make_figures.py`; control-cells spec | Figures 1 to 3 | redrawn | T-M4.12b-14 | S | L |
-| T-M4.8b-7 | User manual, guide, README rows and glossary: the control cells as decision #18 sets them; every number, table and Figure 1 to 3 caption redone from the new calcs (batch-effect table 12.2, decision #17 Table 12-1 if its values change, the F-0312 numbers, Appendix E, the cycle-length figures); no internal ids; "the developers"; Pete's voice. Handed to the Liaison for the voice pass | Technical Writer | `docs/`; control-cells spec; CALC-014 v2, CALC-015, CALC-012 v5, CALC-006 v5; `release/team-branch.md` | docs ready for the voice pass | no stale number | section text: T-M4.13-2; numbers: T-M4.13-8, T-M4.13-9; captions: T-M4.8b-12 | L | — |
-| T-M4.8b-13 | The docs commit after T2, docs only: voiced manual, guide, report, README rows and glossary; Figures 1 to 3; the rebuilt manual PDF; the programmer's manual (PDF only if its spec asks); hash to QA and the Beta Tester | Engineer | `docs/`; `release/team-branch.md` | docs commit | committed | the Liaison's voice pass on both documents (no id), after T-M4.8b-7 and T-M4.14-3 | S | L |
+| T-M4.8b-7 | User manual, guide, README rows and glossary: the control cells as decision #18 sets them; every number, table and Figure 1 to 3 caption redone from the new calcs (batch-effect table 12.2, decision #17 Table 12-1 if its values change, the F-0312 numbers, Appendix E, the cycle-length figures); no internal ids; "the developers"; Pete's voice. Handed to the Liaison for the voice pass. **(v6.4)** `cell` and `n_cells` described as the GA's crossover regions and `cell_bladed` as the blade flag, in the guide's "From GA code"; SDM stated as non-binding on 2.0.0 with the reference margin, and any text that says it binds or that about a third of random loadings violate it removed; the five-map decision #17 wording and Table 12-1 from CALC-006 v5 | Technical Writer | `docs/`; control-cells spec; CALC-014 v2, CALC-015, CALC-012 v5, CALC-006 v5; `release/team-branch.md` | docs ready for the voice pass | no stale number | section text: T-M4.13-2; numbers: T-M4.13-8, T-M4.13-9; captions: T-M4.8b-12 | L | — |
+| T-M4.8b-14 | **(v6.4, F-0383)** Voice pass on the manual, guide and programmer's manual | Customer Liaison | T-M4.8b-7 and T-M4.14-3 outputs | voiced files | both documents voiced | T-M4.8b-7, T-M4.14-3 | M | — |
+| T-M4.8b-13 | The docs commit after T2, docs only: voiced manual, guide, report, README rows and glossary; Figures 1 to 3; the rebuilt manual PDF; the programmer's manual (PDF only if its spec asks); hash to QA and the Beta Tester | Engineer | `docs/`; `release/team-branch.md` | docs commit | committed | T-M4.8b-14 | S | L |
 | T-M4.8b-8 | QA: docs against the code at the docs commit: every number against CALC-014 v2, CALC-015, CALC-012 v5 and CALC-006 v5; Figure 1 against the code's cell map; the manual's section 9 and Appendix B.1 examples run | QA Reviewer | `docs/`; `build/calcs/`; `release/team-branch.md` | `reviews/QA-REVIEW-M4.8b-docs.md` | written | T-M4.8b-13 | M | L |
+| T-M4.8b-10 | **(v6.4, F-0383)** Accept M4.8b | Team Lead | all of M4.8b | acceptance record | M4.8b criteria hold | T-M4.8b-8, T-M5b-1 | S | — |
 
 #### M4.14: the programmer's manual (Pete, 2026-12-02)
 
 | ID | Task | Role | Inputs | Output | Done when | Depends on | Size | Mark |
 |---|---|---|---|---|---|---|---|---|
 | T-M4.14-1 | Component spec SPEC-COMP-M4.14-PROGMAN v1: a stand-alone `docs/bwr-toy/programmers-manual/` mapping each theory section and numbered equation of the user manual to the function and class (by name, not line) that implements it; the coverage list of D-0034; the outline, the equation-map table format and the "done" checks (every equation mapped; every public function named) | Architect | user manual; user-guide-and-manual spec; SPEC-TECH-001; control-cells spec | `01-spec/components/programmers-manual.md` | outline and checks set | T-M4.13-2 | M | — |
-| T-M4.14-3 | Write the programmer's manual to SPEC-COMP-M4.14-PROGMAN, drafted from the code at T2, not from the spec; handed to the Liaison for the voice pass | Technical Writer | programmers-manual spec; control-cells spec; the code at T2 | `docs/bwr-toy/programmers-manual/` | meets its done checks | T-M4.14-1, T-M4.12b-6 (T2) | L | — |
+| T-M4.14-3 | Write the programmer's manual to SPEC-COMP-M4.14-PROGMAN, drafted from the code at T2, not from the spec; handed to the Liaison for the voice pass. **(v6.4)** It describes `cell`, `n_cells` and `cell_bladed` as decision #19 sets them | Technical Writer | programmers-manual spec; control-cells spec; the code at T2 | `docs/bwr-toy/programmers-manual/` | meets its done checks | T-M4.14-1, T-M4.12b-6 (T2) | L | — |
 | T-M4.14-5 | QA: the programmer's manual against the code: every equation and function mapping correct; every public function named; every code reference resolves at the docs commit | QA Reviewer | `docs/`; programmers-manual spec | `reviews/QA-REVIEW-M4.14.md` | written | T-M4.8b-13 | M | — |
 | T-M4.14-6 | Beta read of the programmer's manual as a downstream developer who must change the rod search or add an optimizer, from the manual and code only; each place a guess was needed reported | Beta Tester | `docs/`; `release/team-branch.md` | in `reviews/BETA-WALK-M5b.md` | read; guesses reported | T-M4.8b-13 | M | — |
+| T-M4.14-7 | **(v6.4, F-0383)** Accept M4.14 | Team Lead | all of M4.14 | acceptance record | M4.14 criteria hold | T-M4.14-5, T-M4.14-6 | S | — |
 
 #### M5b to M7 (after decision #18)
 
 | ID | Task | Role | Inputs | Output | Done when | Depends on | Size | Mark |
 |---|---|---|---|---|---|---|---|---|
 | T-M5b-1 | Re-walk UC-001 to UC-006 on the docs commit: full walk where numbers, figures or control-cell text changed; spot-check the rest | Beta Tester | `docs/`; `release/team-branch.md` | `reviews/BETA-WALK-M5b.md` | every use case walked | T-M4.8b-13 | M | L |
-| T-M6-2b | Release notes and manifest v2, 2.0.0 only: the control-cell correction in "What changes in your numbers", in plain words, beside the hot worth; batch-effect and flux rows from CALC-012 v5 and CALC-006 v5; the programmer's manual in the manifest; the follow-up list kept (Figure 3 item dropped if T-M4.8b-12 fixed it) | Release Manager | `release/`; `build/calcs/` | release notes v2; manifest v2 | written | T-M4.13-8 (CALC-014 v2), T-M4.13-9 | S | — |
-| T-M7-1b | One card to Pete: CALC-015 summary in plain words, any decision #17 change, the programmer's manual, release notes v2; sign-off on the changed numbers and the programmer's manual | Customer Liaison | the M5b/M6 records | sign-off record | Pete signs off | the M5→M6 gate after decision #18 (no id) | S | — |
+| T-M6-2b | Release notes and manifest v2, 2.0.0 only: the control-cell correction in "What changes in your numbers", in plain words, beside the hot worth; batch-effect and flux rows from CALC-012 v5 and CALC-006 v5; the programmer's manual in the manifest; the follow-up list kept (Figure 3 item dropped if T-M4.8b-12 fixed it). **(v6.4)** Also the F-0312 numbers, the SDM statement and the five-map decision #17 table | Release Manager | `release/`; `build/calcs/` | release notes v2; manifest v2 | written | T-M4.13-8 (CALC-014 v2), T-M4.13-9 | S | — |
+| T-M5b-5 | **(v6.4, F-0383)** Rework: one fix cycle for the findings of the M4.13 to M4.14 reviews and the Beta walk | as the findings route | the findings | fixes | each fixed; a fix that moves a number goes to the Team Lead first | T-M4.8b-8, T-M4.14-5, T-M5b-1, T-M4.14-6, T-M4.9b-7 | M | L |
+| T-M5b-6 | **(v6.4, F-0383)** Finder confirmations | finders | T-M5b-5 fixes | finding status | all closed or deferred by the Team Lead | T-M5b-5 | S | — |
+| T-M5b-7 | **(v6.4, F-0383)** Finding sweep, then the M5→M6 gate | Release Manager (sweep); Team Lead (gate) | open findings; the acceptances | sweep record; gate record | sweep clean; gate held | T-M5b-6, T-M4.12b-17, T-M4.9b-10, T-M4.8b-10, T-M4.14-7, T-M6-2b | S | — |
+| T-M7-1b | One card to Pete: CALC-015 summary in plain words, any decision #17 change, the programmer's manual, release notes v2; sign-off on the changed numbers and the programmer's manual | Customer Liaison | the M5b/M6 records | sign-off record | Pete signs off | T-M5b-7 | S | — |
 | T-M7-2 | The single pull request: held until T-M7-1b, then as D-0033, on the new head (section 8) | Release Manager | M7 release plan v1.4 | pull request | as section 8 | T-M7-1b | S | — |
 
 
@@ -3159,7 +3207,7 @@ Total team time is about 9 to 10 h, plus Pete's answers. An escalation at G18 ad
 | F-0256 (v6.1) | **closed** in v6.2 (moot under decision #16; my closure in the finding) | Planner | T-M2.3-24 (done) |
 | F-0255 | in progress: item 1 moot under decision #16 (B_h = 1.10, T-M4.9-6); item 2 option (b) in T-M4.5-7 and T-M4.9-6; the Architect writes v7.2 | Architect | T-M3-16 (confirms against v7.2) |
 | F-0263 (v6.2) | **closed** (D-0033; my confirmation in the finding) | Planner | done |
-| F-0383 (v6.3) | open (this plan) | Planner | after the Team Lead's triage |
+| F-0383 (v6.3) | **closed** in v6.4 (ruled option 1 in D-0035; my closure in the finding) | Planner | T-M2.3-27 (done) |
 | F-0021, F-0022, F-0023, F-0080 (customer) | **closed** (T-M2.8-6) | Architect | done |
 | F-0125, F-0126 (customer) | decided (#13) | Team Lead | T-M2-4 |
 | F-0142, F-0143 (customer) | answered: decision #14, option B (v5.3); the spec part of T-M3-4 is open | Test Engineer | after T-M3-4 |
@@ -3195,6 +3243,10 @@ I did not read F-0150, F-0152, F-0155, F-0156, F-0158, F-0160, F-0161, F-0163 or
 | T-M7-3 | Tell the GA developers about the final version | — | — | **superseded**: the one notice is T-M4.12-13, before the pull request | — | — |
 
 ## 9. Findings I raised
+
+### In version 6.4
+
+- No new finding. **F-0383** is closed: the ids are in section 6.14.
 
 ### In version 6.3
 

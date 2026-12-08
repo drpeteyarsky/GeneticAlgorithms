@@ -48,11 +48,11 @@ Table: **Table 1.**  Steps of one evaluation of the toy model.
 
 ## 4.1 Geometry, Inventory and Reference Loading Pattern
 
-The toy core is a quarter core with mirror symmetry along row 0 and column 0.  Each node represents one assembly, 15.24 cm wide, and the quarter core holds 60 fuel nodes, which corresponds to a full core of 240 assemblies.  The data file gives the outline as a list of row lengths (9, 9, 8, 8, 7, 7, 6, 4 and 2 nodes from the symmetry plane outward), which forms a staircase that is symmetric about the diagonal (i.e., octant symmetry, as in a real core).  Control cells are 2 × 2 blocks of nodes around one cruciform blade, which gives 17 cells in the quarter; cells cut by the symmetry planes or the core edge hold fewer than four nodes.  The left panel of Figure 1 shows the layout, the fixed loading order and the control cells.
+The toy core is a quarter core with mirror symmetry along row 0 and column 0.  Each node represents one assembly, 15.24 cm wide, and the quarter core holds 60 fuel nodes, which corresponds to a full core of 240 assemblies.  The data file gives the outline as a list of row lengths (9, 9, 8, 8, 7, 7, 6, 4 and 2 nodes from the symmetry plane outward), which forms a staircase that is symmetric about the diagonal (i.e., octant symmetry, as in a real core).  A **control cell** is the group of four assemblies around one cruciform control blade.  The blades are centred on the core: one blade sits at the core centre, so the first control cell of the quarter core holds one node, the cells along each symmetry plane hold two nodes, and the interior cells hold four.  In the full core, each of these cells holds four assemblies.  Near the edge of the core, some cells hold fewer than four assemblies in the full core.  These edge cells have no blade, and their assemblies are never rodded.  The base core has 22 control cells in the quarter, of which 17 have a blade, and 11 of its 60 nodes are never rodded **PENDING (value, CALC-014 v2)**.  The left panel of Figure 1 shows the layout, the fixed loading order and the control cells.
 
 ![](figures/fig-geometry.png){width=96%}
 
-**Figure 1.**  Quarter-core layout of the base core.  Left: the number in each node is its place in the fixed center-outward loading order (1 = the most central position), and the shading alternates between adjacent 2 × 2 control cells.  Right: the reference loading pattern (A and B = fresh assemblies of types A and B, 1 = once-burned, 2 = twice-burned).
+**Figure 1.**  Quarter-core layout of the base core.  Left: the number in each node is its place in the fixed center-outward loading order (1 = the most central position), and the shading alternates between adjacent control cells, with the cells that have no blade marked **PENDING (figure, Engineer's redraw)**.  Right: the reference loading pattern (A and B = fresh assemblies of types A and B, 1 = once-burned, 2 = twice-burned).
 
 The candidate inventory holds 78 assemblies, more than the 60 positions, so that a loading pattern decides both which assemblies are loaded and where they go (Table 2).  The inventory holds the whole once-burned and twice-burned batches of a core that reloads 40 percent of its assemblies each cycle (24 assemblies each in the quarter), and fresh assemblies for a reload fraction of up to 50 percent.  Every fresh assembly carries gadolinium.  All data are made up; the developers chose them to lie in a plausible range for a BWR and then tuned the operating point so that the limits bind (Section 6).  Section 5 states, for each key input, how far published sources back it.
 
@@ -170,7 +170,7 @@ $$
 
 where $E^{(0)}$ is the BOC exposure of each node, $E_{target} = 15.84$ GWd/t is the target cycle exposure (Section 4.7), and the bracket is the ARO power shape of the core with every node depleted at the constant shape $p^H$ to the end of the cycle.  The model solves Equation 6 by damped fixed-point iteration from a flat shape, with a damping factor of 0.1 and 60 iterations.  The unit tests confirm that the result reproduces itself within 0.01 in relative power (Section 10.1).
 
-The rod pattern keeps octant symmetry.  The model pairs each 2 × 2 control cell with its mirror image across the core diagonal into one rod group, and both cells of a group always share one insertion fraction; a cell on the diagonal forms a group by itself.  The base core has 17 control cells in the quarter and 10 rod groups.  At each depletion state, the model first solves the hot core with all rods out and forms, for each rod group $g$, the ratio $\kappa_g$ of the mean ARO relative power of the bundles in the group to their mean Haling target power.  It then rods every group whose ratio lies within a band of width $w = 0.4$ below the current ceiling, in proportion to its excess:
+The rod pattern keeps octant symmetry.  The model pairs each control cell that has a blade with its mirror image across the core diagonal into one rod group, and both cells of a group always share one insertion fraction; a cell on the diagonal forms a group by itself.  The cells without a blade belong to no group, and the rod search never inserts a rod into their nodes.  The base core has 17 bladed control cells in the quarter and 10 rod groups **PENDING (value, CALC-014 v2)**.  At each depletion state, the model first solves the hot core with all rods out and forms, for each rod group $g$, the ratio $\kappa_g$ of the mean ARO relative power of the bundles in the group to their mean Haling target power.  It then rods every group whose ratio lies within a band of width $w = 0.4$ below the current ceiling, in proportion to its excess:
 
 $$
 f_g = \min\!\left[1, \max\!\left(0,\; \frac{\kappa_g/\kappa_{max} - 1 + x}{w}\right)\right]
@@ -230,16 +230,18 @@ where $p_i^{(s)}$ is the rodded relative power of bundle $i$ at state $s$ and $P
 
 ## 4.9 Cold Shutdown Margin
 
-The cold SDM is evaluated at BOC with all rods inserted except the rods of one stuck control cell.  Every rodded node loses the cold blade worth of 0.16 in cold k-inf, and the stuck cell keeps its unrodded cold k-inf.  To avoid a cold solve for every cell, the model scores each cell by a first-order worth estimate, the sum over its nodes of $k_\infty^{cold}\,\phi_0^2$, where $\phi_0$ is the flux of a uniform cold core, and solves only the two highest-scoring cells.  The stuck-rod k-eff $k_{stuck}$ is the larger of the two results.
+The cold SDM is evaluated at BOC with all rods inserted except the rods of one stuck control cell.  Every node of a bladed cell loses the cold blade worth of 0.16 in cold k-inf; the nodes of the cells without a blade, and the nodes of the stuck cell, keep their unrodded cold k-inf.  Only a cell with a blade can be stuck.  To avoid a cold solve for every cell, the model scores each bladed cell by a first-order worth estimate, the sum over its nodes of $k_\infty^{cold}\,\phi_0^2$, where $\phi_0$ is the flux of a uniform cold core, and solves only the two highest-scoring cells.  The stuck-rod k-eff $k_{stuck}$ is the larger of the two results.
 
-The model then subtracts the reactivity rise over the cycle, $R$, which is the rise of the hot ARO k-eff above its BOC value as the gadolinium burns out:
+The model then subtracts the reactivity rise over the cycle, $R$, which is the largest rise of the hot ARO k-eff above its BOC value as the gadolinium burns out, over the states counted for the thermal limit (Section 4.8; with the shipped data, all eight states):
 
 $$
 \mathrm{SDM} = 1 - k_{stuck} - R, \qquad R = \max\!\left(0,\; \max_s k^{(s)} - k^{(0)}\right)
 \tag{13}
 $$
 
-The limit is SDM ≥ 0.010 Δk.  The stuck-rod form follows the usual technical-specification requirement that the core be subcritical by a set margin with the highest-worth control rod withdrawn (Reference 10).  Because the quarter core is mirror-symmetric, one stuck cell represents a symmetric set of up to four stuck rods in the full core, which is conservative.
+The limit is SDM ≥ 0.010 Δk.  The stuck-rod form follows the usual technical-specification requirement that the core be subcritical by a set margin with the highest-worth control rod withdrawn (Reference 10).  Because the quarter core is mirror-symmetric, one stuck cell represents a symmetric set of stuck blades in the full core: one blade for the centre cell, two for a cell on a symmetry plane and four for an interior cell.  The model keeps this symmetric set as its stuck rod, which is conservative.
+
+**The SDM limit does not bind in version 2.0.0.**  With the blades centred on the core, the reference loading pattern of every core meets the limit, with an SDM of +0.014, +0.021 and +0.023 Δk on the 240-, 560- and 764-assembly cores **PENDING (value, CALC-014 v2)**, and no random loading pattern of the sample violates it **PENDING (value, CALC-014 v2)**.  The model still computes the SDM and still reports it in `sdm` and in the second normalized violation, but in practice only the bundle power limit constrains a loading pattern.  The project lead accepted this result rather than retune the data.
 
 ## 4.10 Criteria, Constraints and Instances
 
@@ -342,7 +344,7 @@ The developers made the following simplifications relative to a real BWR core si
 3. Lattice physics is replaced by a two-mode linear reactivity line per fuel type, with no history effects and no spectral interaction between neighbors.
 4. The same $D$ and $\Sigma_a$ in every node; only k-inf varies.
 5. The reflector is replaced by a single albedo on each outer face.
-6. Quarter-core mirror symmetry, so one stuck rod is a symmetric set of stuck rods, which is conservative.
+6. Quarter-core mirror symmetry, so one stuck rod is a symmetric set of one, two or four stuck blades, which is conservative.
 7. Control rods follow a simple rule toward a Haling target (Section 4.5), applied at each 2.5 GWd/t state with octant symmetry, not a rod pattern designed by search.  The rods can only lower the power where it exceeds the target, there are no sequence exchanges and no axial rod depth, and the blade worth is a fixed reduction in k-inf (0.22 hot) at every exposure.
 8. Cycle length comes from the ARO k-eff crossing a fixed target eigenvalue, with no eigenvalue bias curve and no coastdown.
 9. The bundle power limit stands in for the critical power and linear heat generation rate limits, with no critical-power correlation, no axial shape and no penalty on fresh fuel.
@@ -370,7 +372,7 @@ Table: **Table 5.**  Sections of the data file.
 | `inventory` | 78 entries, each with `id`, `type`, `batch` and BOC `exposure` |
 | `reference_pattern` | 60 candidate ids, one per position in the order of `ToyBWR.nodes` (optional) |
 
-With the shipped data of version 2.0.0, 93 percent of 300 random patterns violate at least one limit, and 21 of the 300 are feasible.  None of those 21 reaches the 620 EFPD target.  93 percent violate the bundle power limit and 37 percent the SDM limit, and their median cycle length is 528 EFPD.  One optimization run of 19,100 evaluations found a feasible pattern that meets the target: it loads 26 fresh assemblies (31.40 M\$) and reaches 621 EFPD, about 1 EFPD more than the target, with a PBPR of 0.987 (an RPF of 1.93) and an SDM of 0.0122 Δk.  Therefore, the limits bind but can be met in the base core, with little margin.  Across 300 random patterns, the change to 0.22 made some feasible patterns infeasible and made none feasible (Section 13).
+With the shipped data of version 2.0.0, **PENDING (value, CALC-014 v2)** every number of this paragraph is redone from the corrected control cells.  93 percent of 300 random patterns violate at least one limit, and 21 of the 300 are feasible.  None of those 21 reaches the 620 EFPD target.  92 percent violate the bundle power limit and none violates the SDM limit, and their median cycle length is 527 EFPD **PENDING (value, CALC-014 v2)**.  One optimization run of 19,100 evaluations found a feasible pattern that meets the target: it loads 26 fresh assemblies (31.40 M\$) and reaches 621 EFPD, about 1 EFPD more than the target, with a PBPR of 0.987 (an RPF of 1.93) and an SDM of 0.0122 Δk.  Therefore, the bundle power limit binds but can be met in the base core, with little margin, and the SDM limit does not bind.  Across 300 random patterns, the change to 0.22 made some feasible patterns infeasible and made none feasible (Section 13).
 
 # 8. The Package `toybwr`: Interface and Outputs
 
@@ -838,7 +840,7 @@ The independent check also found that the first-order choice of the stuck cell (
 
 # 11. Reference Loading Pattern
 
-To show the model at work, the developers evaluated the reference loading pattern of the base core (Section 4.1).  The pattern loads 24 fresh assemblies at a cost of 28.80 M\$ and reaches 728 EFPD, 108 EFPD past the 620 EFPD target.  However, it is not feasible: the PBPR reaches 1.262 (an RPF of 2.47) and the cold SDM is −0.0083 Δk, below the limit of 0.010 Δk.  The right panel of Figure 2 shows its rodded BOC power, and Figure 3 shows its cycle history.
+To show the model at work, the developers evaluated the reference loading pattern of the base core (Section 4.1).  The pattern loads 24 fresh assemblies at a cost of 28.80 M\$ and reaches 728 EFPD, 108 EFPD past the 620 EFPD target.  However, it is not feasible: the PBPR reaches 1.262 (an RPF of 2.47), above the bundle power limit **PENDING (value, CALC-014 v2)**.  Its cold SDM, +0.0141 Δk **PENDING (value, CALC-014 v2)**, meets the limit of 0.010 Δk.  The right panel of Figure 2 shows its rodded BOC power, and Figure 3 shows its cycle history.
 
 ![](figures/fig-cycle-history.png){width=92%}
 
@@ -846,7 +848,7 @@ To show the model at work, the developers evaluated the reference loading patter
 
 The results show the expected behavior of a core in which every assembly carries gadolinium.  The ARO k-eff rises from 1.062 at BOC as the gadolinium burns out in the fresh fuel, because the burnout more than offsets the depletion of the burned fuel; that rise of 0.0095 is the $R$ in the SDM.  Once the poison is gone, k-eff falls.  It is still above 1.000 at the last computed state, and the model extends the last step in a straight line to find where it reaches 1.000, at approximately 18.6 GWd/t.
 
-The Haling rod rule works as intended up to the target exposure.  The Haling target of the reference pattern has a peak relative power of 1.52.  The rodded peak stays between about 1.5 and 1.8 from BOC to 15 GWd/t, inside the bundle power limit (a relative power of 1.96; Figure 3).  With the hot worth of 0.22 of version 2.0.0, the rods sit less deep than with the earlier worth of 0.16, so the BOC power moves out of the rodded center and its peak is 1.64 (Figure 2; Section 13).  The limit is evaluated up to and including the first state at or past the target exposure, which is the state at 17.5 GWd/t.  By then the core has passed the end of the Haling cycle (15.84 GWd/t), the rods are nearly all out, and the power shape has drifted from the target, so the peak rises to 2.47 and the bundle power limit fails.  This is the excess reactivity of the reference pattern at work: a pattern that reaches the target with less excess would end its cycle closer to the Haling shape.  The SDM fails because the once-burned assemblies sit near their gadolinium burnout peak, with high cold k-inf, throughout the interior.  Therefore, the reference pattern is a conventional starting point that a designer or a search must improve, for example by trading the excess cycle length for margin.
+The Haling rod rule works as intended up to the target exposure.  The Haling target of the reference pattern has a peak relative power of 1.52.  The rodded peak stays between about 1.5 and 1.8 from BOC to 15 GWd/t, inside the bundle power limit (a relative power of 1.96; Figure 3).  With the hot worth of 0.22 of version 2.0.0, the rods sit less deep than with the earlier worth of 0.16, so the BOC power moves out of the rodded center and its peak is 1.64 (Figure 2; Section 13).  The limit is evaluated up to and including the first state at or past the target exposure, which is the state at 17.5 GWd/t.  By then the core has passed the end of the Haling cycle (15.84 GWd/t), the rods are nearly all out, and the power shape has drifted from the target, so the peak rises to 2.47 and the bundle power limit fails.  This is the excess reactivity of the reference pattern at work: a pattern that reaches the target with less excess would end its cycle closer to the Haling shape.  The SDM meets its limit.  Therefore, the reference pattern is a conventional starting point that a designer or a search must improve, for example by trading the excess cycle length for margin.
 
 # 12. Known Limits
 
@@ -858,29 +860,26 @@ The model finds k-eff and the flux with power iteration and Chebyshev accelerati
 
 Some loading patterns, mostly with control rods in, have a dominance ratio above that bound, on all three cores.  The developers searched for such loading patterns and keep the hardest they found as a stored set of 370 difficult loading patterns per core.  In version 2.0.0 the largest dominance ratios found are 0.979 to 0.988 on the 240-assembly core and up to 0.9996 on the 764-assembly core.  On these loading patterns the solve converges more slowly than the bound assumes:
 
-- **k-eff is not affected** beyond its limit: it stays within 1 × 10⁻⁶ of the converged value on every map (largest difference 8.6 × 10⁻⁸).
+- **k-eff is not affected** beyond its limit: it stays within 1 × 10⁻⁶ of the converged value on every map (largest difference 8.6 × 10⁻⁸ **PENDING (value, CALC-006 v5)**).
 - **On the 240- and 560-assembly cores, the flux meets the check's limit of 1 × 10⁻⁴** on every loading pattern of the stored set (largest error 1.11 × 10⁻⁵ and 3.47 × 10⁻⁵).
-- **On the 764-assembly core, the flux of eight maps is not converged as tightly as the check requires.**  A map is one loading pattern at one depletion state and rod position, as one solve sees it.  The solve stops at a tolerance of 1 × 10⁻⁶, and on these maps it stops before the flux has fully settled.  Each is the hot rodded map at the beginning of the cycle of one of the most deeply rodded loading patterns that the deliberate search for difficult loading patterns found (stored-set indexes 330 to 335, 339 and 340).  On these maps the flux differs from the fully converged flux by more than the verification limit of 1 × 10⁻⁴.  Table 12-1 gives each map's flux difference for a solve that starts from the previous step's flux, as the rod search does (a warm start), and for a solve from a flat start.  The largest difference is 2.2234 × 10⁻⁴, about 2.2 times the limit, on set 330 with a warm start.  From a flat start the largest is 1.9026 × 10⁻⁴, on set 333.  Every other map and solve of the 764-assembly core in the stored difficult-loading and regression sets meets 1 × 10⁻⁴ (largest 9.39 × 10⁻⁵ from a flat start and 9.47 × 10⁻⁵ warm started).
+- **On the 764-assembly core, the flux of five maps is not converged as tightly as the check requires.**  A map is one loading pattern at one depletion state and rod position, as one solve sees it.  The solve stops at a tolerance of 1 × 10⁻⁶, and on these maps it stops before the flux has fully settled.  Each is the hot rodded map at the beginning of the cycle of one of the most deeply rodded loading patterns that the deliberate search for difficult loading patterns found (stored-set indexes 330, 331, 332, 333 and 340).  On these maps the flux differs from the fully converged flux by more than the verification limit of 1 × 10⁻⁴.  Table 12-1 gives each map's flux difference for a solve that starts from the previous step's flux, as the rod search does (a warm start), and for a solve from a flat start.  The largest difference is 1.3416 × 10⁻⁴, about 1.3 times the limit, on set 340 with a warm start.  From a flat start the largest is 1.2543 × 10⁻⁴, on set 331 **PENDING (value, CALC-006 v5)**.  Every other map and solve of the 764-assembly core in the stored difficult-loading and regression sets meets 1 × 10⁻⁴ (largest **PENDING (value, CALC-006 v5)**).
 - The error grows with how far the dominance ratio is above the bound, so a loading pattern that an optimizer reaches by chance could be somewhat worse.
 
-Table: **Table 12-1.**  The eight maps of the 764-assembly core whose flux error exceeds 1 × 10⁻⁴ in version 2.0.0 (hot, rods in, beginning of cycle).  The project lead, who owns the model's goals and decides its open questions, accepted these measured values, and the verification holds each of these maps to its own measured flux error.
+Table: **Table 12-1.**  The five maps of the 764-assembly core whose flux error exceeds 1 × 10⁻⁴ in version 2.0.0 (hot, rods in, beginning of cycle).  The project lead, who owns the model's goals and decides its open questions, accepted these measured values, and the verification holds each of these maps to its own measured flux error.
 
 | Loading pattern of the stored set | Dominance ratio (flat-started map) | Flux error, flat start | Largest flux error, warm started (dominance ratio of that solve) |
 |---|---|---|---|
-| 330 | 0.99954 | 1.4665 × 10⁻⁴ | 2.2234 × 10⁻⁴ (0.99969) |
-| 331 | 0.99875 | 4.8611 × 10⁻⁵ | 1.2376 × 10⁻⁴ (0.99946) |
-| 332 | 0.99957 | 1.5745 × 10⁻⁴ | 1.5823 × 10⁻⁴ (0.99957) |
-| 333 | 0.99964 | 1.9026 × 10⁻⁴ | 1.9158 × 10⁻⁴ (0.99964) |
-| 334 | 0.99953 | 1.4542 × 10⁻⁴ | 1.4627 × 10⁻⁴ (0.99953) |
-| 335 | 0.99936 | 1.0353 × 10⁻⁴ | 1.0477 × 10⁻⁴ (0.99936) |
-| 339 | 0.99913 | 7.4047 × 10⁻⁵ | 1.2336 × 10⁻⁴ (0.99946) |
-| 340 | 0.99940 | 1.1289 × 10⁻⁴ | 1.1717 × 10⁻⁴ (0.99943) |
+| 330 | **PENDING (value, CALC-006 v5)** | **PENDING (value, CALC-006 v5)** | **PENDING (value, CALC-006 v5)** |
+| 331 | **PENDING (value, CALC-006 v5)** | **PENDING (value, CALC-006 v5)** | **PENDING (value, CALC-006 v5)** |
+| 332 | **PENDING (value, CALC-006 v5)** | **PENDING (value, CALC-006 v5)** | **PENDING (value, CALC-006 v5)** |
+| 333 | **PENDING (value, CALC-006 v5)** | **PENDING (value, CALC-006 v5)** | **PENDING (value, CALC-006 v5)** |
+| 340 | **PENDING (value, CALC-006 v5)** | **PENDING (value, CALC-006 v5)** | **PENDING (value, CALC-006 v5)** |
 
-On all eight maps the warm-started solve has the larger error.  On two of them (331 and 339) the flat-started solve meets the limit and only warm-started solves exceed it.
+**PENDING (value, CALC-006 v5)**: which of the five maps have the larger error warm started, and whether any meets the limit from a flat start.
 
-The model keeps these numbers, because the project lead decided to document the error rather than change the solve.  The project lead accepted the measured values of the eight maps, and the verification holds each of them to its own measured flux error (Table 12-1).  The stored set of difficult loading patterns checks it on every change, and any new solve method must still pass the flux check on every map, with no exception (Appendix G.2).
+The model keeps these numbers, because the project lead decided to document the error rather than change the solve.  The project lead accepted the measured values of the five maps, and the verification holds each of them to its own measured flux error (Table 12-1).  The stored set of difficult loading patterns checks it on every change, and any new solve method must still pass the flux check on every map, with no exception (Appendix G.2).
 
-For comparing loading patterns and optimizers on this model, the error needs no action: every loading pattern is scored by the same solve, and the same loading pattern always gets the same numbers.  However, the bundle powers of a slow-converging loading pattern should not be read as closer than about 2 × 10⁻⁴ to the fully converged solution of the model's own equation.  The measured cases are deeply rodded hot maps at the beginning of the cycle, with a dominance ratio above the Chebyshev bound, and the eight that miss 1 × 10⁻⁴ are on the 764-assembly core.  The model gives no per-loading signal of this error: each of these solves meets its own stopping test, so the diagnostic keys do not flag it.
+For comparing loading patterns and optimizers on this model, the error needs no action: every loading pattern is scored by the same solve, and the same loading pattern always gets the same numbers.  However, the bundle powers of a slow-converging loading pattern should not be read as closer than about 2 × 10⁻⁴ **PENDING (value, CALC-006 v5)** to the fully converged solution of the model's own equation.  The measured cases are deeply rodded hot maps at the beginning of the cycle, with a dominance ratio above the Chebyshev bound, and the five that miss 1 × 10⁻⁴ are on the 764-assembly core.  The model gives no per-loading signal of this error: each of these solves meets its own stopping test, so the diagnostic keys do not flag it.
 
 ## 12.2 Batch Dependence: Results Can Shift Slightly with the Other Loading Patterns in a Batch
 
@@ -979,7 +978,11 @@ This document describes model version 2.0.0 and quotes its numbers.  The model v
 
 ## 13.1 What Changed in 2.0.0
 
-Version 2.0.0 changes one input, the **hot blade worth**, which is the drop in k-inf that a fully inserted control blade causes in each assembly next to it, at operating conditions (about 45% void).  It goes from 0.16 to **0.22 Δk on k-inf**.  The data key is `control.rod_worth_hot_dk_inf`, and the change is the same in all three data files (240, 560 and 764 assemblies).  Nothing else changes:
+Version 2.0.0 makes two changes that move numbers.  **PENDING (value, CALC-014 v2):** every number of Sections 13.2 to 13.6 is redone with both changes.
+
+**The control cells.**  In earlier versions, the control blades were shifted by one assembly in each direction from the core centre, and a blade sat in every cell at the core edge.  In version 2.0.0, the blades are centred on the core, and a cell that holds fewer than four assemblies has no blade (Section 4.1).  This change is in the code; no data value changes.
+
+**The hot blade worth.**  Version 2.0.0 also changes one input, the **hot blade worth**, which is the drop in k-inf that a fully inserted control blade causes in each assembly next to it, at operating conditions (about 45% void).  It goes from 0.16 to **0.22 Δk on k-inf**.  The data key is `control.rod_worth_hot_dk_inf`, and the change is the same in all three data files (240, 560 and 764 assemblies).  No other input changes:
 
 - The **cold blade worth** (`limits.rod_worth_dk_inf`, used for the shutdown margin) stays 0.16.
 - Every other data value stays the same.
@@ -1162,7 +1165,7 @@ Table: **Table B-1.**  Comparison of the base core and the two variants.
 | Property | 240 (base) | 560 | 764 |
 |------------|----|----|----|
 | Positions in the quarter core | 60 | 140 | 191 |
-| Control cells in the quarter core | 17 | 39 | 52 |
+| Control cells in the quarter core (with a blade) | 22 (17) | 44 (39) | 62 (52) **PENDING (value, CALC-014 v2)** |
 | Candidate assemblies (fresh) | 78 (30) | 182 (70) | 247 (95) |
 | Equivalent core diameter | 2.66 m | 4.07 m | 4.75 m |
 | Uniform core: hot k-eff at k-inf 1.10 | 1.0753 | 1.0882 | 1.0909 |
@@ -1487,6 +1490,7 @@ This glossary defines the terms of art used in this document and in the user gui
 | Beginning of cycle (BOC) | The first depletion state of a cycle, before any fuel is burned in that cycle. | State 0 of `rpf_states`. |
 | Bit-identical | The same data type, shape and raw bytes. No tolerance is allowed. | The model's own lock tests check each stored output for this. |
 | Blade worth (hot, cold) | How much a fully inserted control blade lowers the k-inf of the assemblies next to it, as a Δk on k-inf. "Hot" is at operating conditions (about 45% void); "cold" is at shutdown. | Hot 0.22; cold 0.16. |
+| Bladed cell | A control cell that has a control blade. Only the nodes of bladed cells are ever rodded, and only a bladed cell can be the stuck rod. | `m.cell_bladed` |
 | BLAS thread | A worker thread of the linear-algebra library that numpy and scipy use. With more than one thread, the order of additions can change, and so can the last bits of a result. | The model's own tests pin one BLAS thread. |
 | Calculation notebook | A rerunnable record of a calculation, from which the same numbers can be obtained again. The developers' notebooks are team records and are not shipped with the code; Appendix G.5 of the manual lists the ones the manual rests on. | The developers' notebook that reproduces the hot blade worth of 0.22. |
 | Candidate | One bundle of the inventory that the model can load into the core. | The 240-assembly core has 78 candidates for 60 positions. |
@@ -1496,7 +1500,7 @@ This glossary defines the terms of art used in this document and in the user gui
 | Coarse-mesh finite-difference diffusion solve | The model's way of finding k-eff and the power shape: one node per assembly, one energy group, two dimensions, neighbours coupled by a plain finite-difference term, no nodal correction. | |
 | Constraint violation (cv) | The sum of the two normalized violations, of the bundle power limit and of the shutdown margin limit. 0 means both limits are met. | The result key `cv`. |
 | Context (of a message) | The first part of an error message, before the colon: the data file and key, or the function and argument, where the problem is. | `ToyBWR.decode(keys) [bwr_toy_data.json]` |
-| Control cell | The 2 × 2 block of assemblies around one cross-shaped control blade. In the model, each assembly of a rodded control cell takes the full blade worth. | |
+| Control cell | The group of four assemblies around one cross-shaped control blade. The blades are centred on the core, so in the quarter core the centre cell holds one node, a cell on a symmetry plane two, and an interior cell four. Near the core edge, a cell with fewer than four assemblies in the full core has no blade. In the model, each assembly of a rodded control cell takes the full blade worth. | 22 cells in the base core's quarter, 17 with a blade (**PENDING (value, CALC-014 v2)**). |
 | CPR, MCPR, OLMCPR, SLMCPR | Critical power ratio (critical power over actual power); its minimum over the core; the operating limit on that minimum; the safety limit. | OLMCPR about 1.44 for GE-14-class fuel. |
 | Critical power | The bundle power at which boiling transition begins on the fuel rods, for the bundle's flow and conditions. | |
 | Data file | A JSON file that holds every number that describes one core (240, 560 or 764 assemblies). | `toybwr/data/bwr_toy_data.json` |
@@ -1515,6 +1519,7 @@ This glossary defines the terms of art used in this document and in the user gui
 | Final version | The one model version released to users, on the numbers of the last internal step. | 2.0.0 |
 | Fine-mesh answer | The result of the same diffusion problem solved with each assembly split into many small nodes, used as the accurate reference when measuring the error of one node per assembly. | 8 × 8 sub-nodes per assembly, extrapolated. |
 | Haling target | A power shape that stays constant over the cycle. The model inserts control rods where the power most exceeds it. | The result key `p_haling`. |
+| Hot path | The functions that one evaluation calls many times. They check no inputs, so that checks cost nothing per call; the checks run once, at the entry points that take user input. | `ToyBWR.critical_search` and `ToyBWR.rod_fraction` are on the hot path. |
 | Import isolation | The rule, checked by a test, that the model package never loads any GA code. | |
 | Integral rod worth | The total reactivity a control rod removes when inserted to a given position. | |
 | Internal version (step) | A model version on the developers' branch that brings in one approved change, with its own identifier, baseline and report. It is not released to users. | `2.0.0-dev.1` |
@@ -1561,20 +1566,23 @@ This glossary defines the terms of art used in this document and in the user gui
 | Repository root | The top folder of the repository, the one that holds `toybwr/`. Run every command from there. | |
 | Reproducibility limit | The largest difference the model allows between a result and the released baseline for one output, for example on another installation. | 1 × 10⁻⁵ on k-eff. |
 | Richardson value | An estimate of the infinitely-fine-mesh answer, made by extrapolating from the answers on two meshes, one with nodes half the size of the other. | R(4, 8): from 4 × 4 and 8 × 8 nodes per assembly. |
-| Rod group | Two control cells that are mirror images across the core diagonal, which the rod search always inserts together. | 10 rod groups in the 240-assembly core. |
+| Rod group | Two bladed control cells that are mirror images across the core diagonal, which the rod search always inserts together. | 10 rod groups in the 240-assembly core. |
 | Rod search | The search, at each depletion state, for the control-rod insertion that makes k-eff equal the critical value. | The result key `rod_x`. |
 | Round-off level | Differences no larger than the regression lock's tolerance, the size of floating-point rounding. | |
 | Shortfall | How far a loading's cycle length falls short of the 620 EFPD target; 0 if it reaches it. | The result key `shortfall`. |
 | Shutdown margin (SDM) | How far below critical the cold core is with the highest-worth control rod stuck out, in Δk. | The limit is 0.01 Δk. |
 | Single precision | Storing numbers with about 7 significant digits instead of about 16. Faster but less exact. | |
 | Solve method | The numerical procedure that finds k-eff and the flux of the coarse-mesh problem. Changing it does not change the problem being solved. | Power iteration with Chebyshev acceleration. |
+| Solver seam | The one method of the model through which every eigenvalue solve of an evaluation goes, so that a solve method can be replaced or wrapped in one place. It also counts the solves that stop at their iteration cap. | `ToyBWR._solve` (private). |
 | Speed-up | Old median time divided by new median time for the same batch on the same machine. | 1.5× means the new method takes two thirds of the time. |
+| Stuck rod (symmetric set) | The control rod assumed stuck out in the shutdown margin. The model sticks one bladed cell of the quarter core, which stands for a mirror-symmetric set of blades in the full core. | One blade for the centre cell, two for a cell on a symmetry plane, four for an interior cell. |
 | Test suite | The set of automatic tests that comes with the repository. You run it with `pytest`. | `python -m pytest tests` |
 | Top-10% overlap | The share of the best tenth of the items under one ordering that is also in the best tenth under another. | 26 of 30. |
 | `toybwr` | The Python package that holds the toy BWR model, its data files, its tests and its command line, separate from the GA code. | `python -m toybwr --reference` |
 | `ToyBWRInputError` | The class of every input error the model raises. It is a kind of `ValueError`, so code that catches `ValueError` also catches it. | `except ToyBWRInputError as e:` |
 | Unchecked function | A function that does not check its inputs, because it runs many times in each evaluation. | `haling_shape` |
 | Unconverged solve | A solve that reached the iteration cap while its result was still changing by more than its tolerance. | Counted in `n_solve_unconverged`. |
+| Unrodded node | A node of a control cell without a blade. It is never rodded, hot or cold, and it is never part of the stuck rod. | 11 unrodded nodes in the base core's quarter (**PENDING (value, CALC-014 v2)**). |
 | User guide | The how-to document for the model, with code that runs. It is the one document that shows the GA code's way in. | `docs/bwr-toy/user-guide/bwr-toy-user-guide.md` |
 | Verdict | How well published sources back a model input: Supports, Roughly supports or Does not support. | The hot diffusion coefficient: Roughly supports. |
 | Version identifier (version stamp) | A short text string that names the model version and the content of the data file behind a result, with `.local` for a data file that is not released and `.modified` for settings changed after the model was built. | `bwr-toy-2.0.0+data.<12 hex>` |

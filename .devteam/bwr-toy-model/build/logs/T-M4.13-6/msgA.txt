@@ -1,0 +1,26 @@
+T-M4.13-6: commit A of 2.0.0-dev.2, corrected control cells (decision #18)
+
+SPEC-COMP-M4.13-CELLS v1 sections 3 and 4; SPEC-TECH-001 v7.18; decisions
+#18 to #20. toybwr/model.py and toybwr/version.py only; no data change.
+
+- Cell rule: block = (i + cs//2) // cs per direction, so the blades sit on
+  the core centre (centre cell 1 quarter node, plane cells 2, interior 4).
+  A cell is bladed only if it holds cs*cs assemblies in the full core.
+  Counts (cells/bladed/rod groups/unrodded nodes): 240 22/17/10/11,
+  560 44/39/22/11, 764 62/52/29/14.
+- Public: cell and n_cells follow the new cells; new cell_bladed (bool,
+  n_cells); cell_group is -1 on unbladed cells and group_onehot has zero
+  rows for them. Private: _node_bladed, _cell_assemblies. The constructor
+  asserts that a cell and its diagonal mirror agree on cell_bladed.
+- Unrodded nodes stay unrodded: rod_fraction mask; group keys of
+  critical_search (zero group_onehot rows); cold rodded map
+  kc - W_cold * _node_bladed; stuck-rod score -inf on unbladed cells.
+- Node weighting unchanged (CELLS 5). Docstrings updated.
+- MODEL_VERSION 2.0.0-dev.2.
+
+Results are bit-identical to the T-M4.13-3 prototype (CALC-016) on every
+regression loading of the three cores. The lock fails on purpose until
+commit B adds the step baseline _2.0.0-dev.2.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01BtDN39xkPC92GoNebFY7Zs
