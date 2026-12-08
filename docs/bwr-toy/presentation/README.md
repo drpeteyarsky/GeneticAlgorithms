@@ -1,5 +1,7 @@
 # Toy BWR Core Models: Narrated Presentation
 
+> **Note on model version 2.0.0.**  This presentation describes the original model, before version 2.0.0, and its control-cell layout, in which the blades were shifted by one assembly from the core center and every edge cell had a blade.  Version 2.0.0 corrects the control cells: the blades are centered on the core, and an edge cell with fewer than four assemblies has no blade and is never rodded.  The slides, the narration and the video are unchanged, so their control-cell figures and their numbers are those of the original model.  For the model as it is now, see the manual in `docs/bwr-toy/manual/` (Section 4.1 and Section 13).
+
 The purpose of this folder is to hold a short narrated presentation of the toy boiling water reactor (BWR) core models in `ssga/bwr_toy.py`.  The presentation covers the power distribution, the fuel loading, the control-rod patterns, and how the burnup calculation determines the cycle energy in effective full-power days (EFPD).  It stands apart from any optimization method, as does the model manual in `docs/bwr-toy/manual/`.
 
 | File | Contents |

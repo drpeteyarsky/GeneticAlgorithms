@@ -32,7 +32,7 @@ This guide describes model version **2.0.0**.
 
    ```
    pattern  L_EFPD  shortfall  n_fresh  cost_M$  PBPR    RPFmax   SDM     cv
-         0   728.1       0.0       24    28.80   1.262   2.469 -0.0083  2.095
+         0   717.4       0.0       24    28.80   1.296   2.536  0.0141  0.296
    ```
 
    These are the numbers of version 2.0.0 on the 240-assembly core.
@@ -278,7 +278,7 @@ You should see `ToyBWR.decode(keys) [bwr_toy_data_764.json]: keys must have shap
 | `E_states` | float (P, S+1, n_pos) | GWd/t | Exposure of each bundle at each state. |
 | `E_target` | float (P, n_pos) | GWd/t | Exposure of each bundle at the target cycle exposure. |
 | `n_solve_unconverged` | int (P,) | count | Eigenvalue solves of this evaluation that stopped at the iteration cap before converging (section 5.2). 0 expected. |
-| `search_converged` | bool (P, S+1) | — | Whether the rod search ended within its tolerance at each state (section 5.2). All `True` expected. |
+| `search_converged` | bool (P, S+1) | — | Whether the rod search ended within its tolerance at each state (section 5.2). All `True` expected with the shipped settings. |
 | `model_version` | str (one value for the call) | — | Version identifier of the model and data that produced the results (section 6). |
 
 "Relative" means divided by the core-average bundle power, so 1.0 is an average bundle.  "—" means dimensionless.  Per-position arrays are in the order of `m.nodes` (section 10).
@@ -306,6 +306,8 @@ Each result set has two keys that tell you whether the model's solves converged 
 P is the number of loadings in the call.
 
 **What the values mean.**  A loading with `n_solve_unconverged` above 0, or any `False` in its row of `search_converged`, has numbers that rest on a solve or a rod search that did not converge.  Treat those numbers with care: they may not be as accurate as the numbers of other loadings.
+
+With the shipped settings, every rod search that the developers tested reaches its tolerance.  If you switch the rod mode to "sequence", which the data file offers for testing only, a rod search can end outside its tolerance; `search_converged` then shows `False` for that state.
 
 `search_converged` covers the main rod search of each state.  However, the extra search that the model runs to predict the next state is not in it, although the solves of that search are counted in `n_solve_unconverged`.
 
@@ -1090,6 +1092,32 @@ A raw file saved before the identifier existed has the single value "not recorde
 
 Results scored before 2.0.0 carry no identifier, or an identifier of an internal version (1.x or `2.0.0-dev.N`).  Rerun them once on 2.0.0 before you compare them with new results.
 
+## 13.10 Control cells as crossover regions
+
+The reference GA and the CPGA cross over loadings by region: they exchange the candidates of one randomly chosen control cell between two parents.  They read the regions from the model, as `m.cell` (the control cell of each position) and `m.n_cells` (the number of cells in the quarter core).
+
+**Terms used in this subsection**
+
+- **Control cell:** the group of four assemblies around one cruciform control blade.  In the quarter core, the cell at the core center holds one position, a cell on a symmetry plane two, and an interior cell four.  Near the core edge, some cells hold fewer than four assemblies in the full core and have no blade.
+- **Bladed cell:** a control cell that has a blade.  The model rods only the positions of bladed cells.
+
+In version 2.0.0:
+
+- `m.cell` and `m.n_cells` cover every control cell, with or without a blade, so every position is in exactly one cell.  The base core has 22 cells.  The GA and the CPGA cross over on these cells, with no change to the GA code.
+- `m.cell_bladed` is new.  It gives, for each cell, `True` if the cell has a blade and `False` if it does not.  The base core has 17 bladed cells.
+
+For example:
+
+```python
+import toybwr
+m = toybwr.ToyBWR()
+print(m.n_cells, m.cell.shape, int(m.cell_bladed.sum()))
+```
+
+You should see `22 (60,) 17`.
+
+The names and the way you call them are unchanged, but the values of `m.cell` and `m.n_cells` differ from those of the model before the correction of the control cells.  Therefore, a GA run made with the earlier cells is not repeated exactly, even with the same seed.
+
 # 14. Interface tables
 
 The manual holds the full tables of the model's public names, as names of the package `toybwr`.  This guide does not repeat them, so that there is one copy.  Every name keeps its signature, shape, unit and meaning from version to version.
@@ -1108,13 +1136,13 @@ The model is a toy, and its numbers are not plant numbers.  The manual's section
 
 ## 15.1 Flux error on slow-converging loadings
 
-On some loadings, mostly with control rods in, the solve's flux converges less tightly than the model's own check requires.  In version 2.0.0, eight difficult, deeply rodded maps of the 764-assembly core (a map is one loading at one depletion state and rod position, as one solve sees it) converge with a flux error above 1 × 10⁻⁴, up to 2.2234 × 10⁻⁴, while k-eff stays within 1 × 10⁻⁶.  The project lead, who owns the model's goals and decides its open questions, accepted these measured values, and the manual lists them in Table 12-1 (see the manual, section 12.1).  Every other map in the stored difficult-loading and regression sets, on every core, meets 1 × 10⁻⁴.
+On some loadings, mostly with control rods in, the solve's flux converges less tightly than the model's own check requires.  In version 2.0.0, five difficult, deeply rodded maps of the 764-assembly core (a map is one loading at one depletion state and rod position, as one solve sees it) converge with a flux error above 1 × 10⁻⁴, up to 1.3416 × 10⁻⁴, while k-eff stays within 1 × 10⁻⁶.  The project lead, who owns the model's goals and decides its open questions, accepted these measured values, and the manual lists them in Table 12-1 (see the manual, section 12.1).  Every other map in the stored difficult-loading and regression sets, on every core, meets 1 × 10⁻⁴.
 
-For comparing loadings and optimizers on this model, you need do nothing: the same loading always gets the same numbers.  Do not read the bundle powers of a slow-converging loading as closer than about 2 × 10⁻⁴ to the fully converged solution of the model's own equation.  This applies to deeply rodded hot states at the beginning of the cycle, where the measured cases lie, and the eight that miss 1 × 10⁻⁴ are on the 764-assembly core.  The model gives no per-loading signal of this error: each of these solves meets its own stopping test, so the diagnostic keys (section 5.2) do not flag it.  See the manual, section 12.1.
+For comparing loadings and optimizers on this model, you need do nothing: the same loading always gets the same numbers.  Do not read the bundle powers of a slow-converging loading as closer than about 1.4 × 10⁻⁴ to the fully converged solution of the model's own equation.  This applies to deeply rodded hot states at the beginning of the cycle, where the measured cases lie, and the five that miss 1 × 10⁻⁴ are on the 764-assembly core.  The model gives no per-loading signal of this error: each of these solves meets its own stopping test, so the diagnostic keys (section 5.2) do not flag it.  See the manual, section 12.1.
 
 ## 15.2 Batch dependence: results can shift slightly with the other loadings in a batch
 
-A loading's power-shape results (`rpf_states`, `pbpr`, `rpf_max`, `violations` and `cv`) can differ slightly with the other loadings in the same batch call.  However, on the 560- and 764-assembly cores this goes beyond the model's reproducibility limits.  On the 764-assembly core, the exposures also go beyond their limit of 1 × 10⁻³ GWd/t: up to 3.6 × 10⁻³ GWd/t on `E_states` and 1.4 × 10⁻³ GWd/t on `E_target`.  k-eff, cycle length, costs and rankings do not change at the measured level.
+A loading's power-shape results (`rpf_states` and `rpf_max`) can differ slightly with the other loadings in the same batch call, and on the 560- and 764-assembly cores this goes beyond the model's reproducibility limits: up to 1.9 × 10⁻⁴ on the 560-assembly core and 1.2 × 10⁻³ on the 764-assembly core, against a limit of 1 × 10⁻⁴.  On the 764-assembly core, the exposures at each state (`E_states`) also go beyond their limit of 1 × 10⁻³ GWd/t, up to 1.3 × 10⁻³ GWd/t.  `pbpr`, `violations`, `cv`, `E_target`, k-eff, cycle length, costs and rankings stay within their limits.
 
 What you should do:
 
@@ -1314,7 +1342,7 @@ You want to see the model's numbers for a data file's reference loading without 
 
      ```
      pattern  L_EFPD  shortfall  n_fresh  cost_M$  PBPR    RPFmax   SDM     cv
-           0   728.1       0.0       24    28.80   1.262   2.469 -0.0083  2.095
+           0   717.4       0.0       24    28.80   1.296   2.536  0.0141  0.296
      ```
 
    The command exits with code 0.
@@ -1451,7 +1479,7 @@ For each state: hot all-rods-out k-eff, rodded k-eff, rod-search parameter, rodd
 
 | What you see | Why | What to do |
 |---|---|---|
-| Results have a leading dimension of 1, for example `r["L_efpd"]` is `[728.11005825]` | A single loading is a batch of one; results keep the batch axis. | Index with `[0]`, for example `r["L_efpd"][0]`. |
+| Results have a leading dimension of 1, for example `r["L_efpd"]` is `[717.42030282]` | A single loading is a batch of one; results keep the batch axis. | Index with `[0]`, for example `r["L_efpd"][0]`. |
 | A map looks scrambled | The per-position results are in the order of `m.nodes`, not row by row of a square. | Place them with `m.nodes`, as in section 10, step 4. |
 | `p_haling` is `None` | The data file's rods are not ranked by the Haling target (`control.rank_by`). | Use a released data file, or another map. |
 | The power shape or, on the 764-assembly core, the exposures differ slightly from the same loading inside a batch | The batch effect (section 15.2). | For one design, use the batch-of-one numbers. |
@@ -1492,13 +1520,14 @@ Terms marked **(GA code)** concern only the GA code's way in to the model.  They
 | All-rods-out (ARO) | The state of the core with every control blade withdrawn. | The hot ARO k-eff decides the cycle length. |
 | B0 | The baseline of the original model, before version 2.0.0, stored as the `_v0` baseline files. Version 2.0.0 does not compare its results with it, but its tests check that the files stay as released; their names and descriptions still say B0. | `test_b0_kept_unchanged` |
 | Baseline (`_2.0.0`) | The regression baseline of model version 2.0.0: the stored outputs that the model's own lock tests compare with. Their messages name it `_2.0.0`. | `c240_base/keff: not bit-identical to the baseline _2.0.0` |
-| Batch dependence (batch effect) | A loading's results changing slightly with the other loadings evaluated in the same call. It is judged against the same limits as the reproducibility limits, but it is a different check: it compares a loading's results in different batches, not a result with the released baseline. | Up to about 3 × 10⁻³ on relative powers on the 764-assembly core (see "Known limits"). |
+| Batch dependence (batch effect) | A loading's results changing slightly with the other loadings evaluated in the same call. It is judged against the same limits as the reproducibility limits, but it is a different check: it compares a loading's results in different batches, not a result with the released baseline. | Up to about 1 × 10⁻³ on relative powers on the 764-assembly core (see "Known limits"). |
 | Batch of one | A single loading passed as a one-dimensional array and treated as a batch with one row. Results keep the batch axis. | `m.decode(keys[0])` gives shape (1, 60). |
 | Batch (P) | The loadings you pass to the model in one call. P is the number of loadings in a batch, 1 or more. | P = 1 for an optimizer that scores one loading at a time. |
 | Before/after report | The comparison of old and new model outputs that the customer receives for each approved change that moves numbers. | |
 | Beginning of cycle (BOC) | The first depletion state of a cycle, before any fuel is burned in that cycle. | State 0 of `rpf_states`. |
 | Bit-identical | The same data type, shape and raw bytes. No tolerance is allowed. | The model's own lock tests check each stored output for this. |
 | Blade worth (hot, cold) | How much a fully inserted control blade lowers the k-inf of the assemblies next to it, as a Δk on k-inf. "Hot" is at operating conditions (about 45% void); "cold" is at shutdown. | Hot 0.22; cold 0.16. |
+| Bladed cell | A control cell that has a control blade. Only the nodes of bladed cells are ever rodded, and only a bladed cell can be the stuck rod. | `m.cell_bladed` |
 | BLAS thread | A worker thread of the linear-algebra library that numpy and scipy use. With more than one thread, the order of additions can change, and so can the last bits of a result. | The model's own tests pin one BLAS thread. |
 | Calculation notebook | A rerunnable record of a calculation, from which the same numbers can be obtained again. The developers' notebooks are team records and are not shipped with the code; Appendix G.5 of the manual lists the ones the manual rests on. | The developers' notebook that reproduces the hot blade worth of 0.22. |
 | Candidate | One bundle of the inventory that the model can load into the core. | The 240-assembly core has 78 candidates for 60 positions. |
@@ -1508,7 +1537,7 @@ Terms marked **(GA code)** concern only the GA code's way in to the model.  They
 | Coarse-mesh finite-difference diffusion solve | The model's way of finding k-eff and the power shape: one node per assembly, one energy group, two dimensions, neighbours coupled by a plain finite-difference term, no nodal correction. | |
 | Constraint violation (cv) | The sum of the two normalized violations, of the bundle power limit and of the shutdown margin limit. 0 means both limits are met. | The result key `cv`. |
 | Context (of a message) | The first part of an error message, before the colon: the data file and key, or the function and argument, where the problem is. | `ToyBWR.decode(keys) [bwr_toy_data.json]` |
-| Control cell | The 2 × 2 block of assemblies around one cross-shaped control blade. In the model, each assembly of a rodded control cell takes the full blade worth. | |
+| Control cell | The group of four assemblies around one cross-shaped control blade. The blades are centered on the core, so in the quarter core the center cell holds one node, a cell on a symmetry plane two, and an interior cell four. Near the core edge, a cell with fewer than four assemblies in the full core has no blade. In the model, each assembly of a rodded control cell takes the full blade worth. | 22 cells in the base core's quarter, 17 with a blade. |
 | CPR, MCPR, OLMCPR, SLMCPR | Critical power ratio (critical power over actual power); its minimum over the core; the operating limit on that minimum; the safety limit. | OLMCPR about 1.44 for GE-14-class fuel. |
 | Critical power | The bundle power at which boiling transition begins on the fuel rods, for the bundle's flow and conditions. | |
 | Data file | A JSON file that holds every number that describes one core (240, 560 or 764 assemblies). | `toybwr/data/bwr_toy_data.json` |
@@ -1529,6 +1558,7 @@ Terms marked **(GA code)** concern only the GA code's way in to the model.  They
 | GA glue (GA code) | The parts that exist only to serve the GA harness: the shared model `model()`, the ready-made problems BWR-cost and BWR-margin, and `register`. They stay with the GA code. | |
 | Guarded copy (GA code) | A data file kept in two places, the model's folder `toybwr/data/` and the GA code's folder `ssga/data/`, with a test that fails if the two ever differ by one byte. | `ssga/data/bwr_toy_data.json` and `toybwr/data/bwr_toy_data.json` |
 | Haling target | A power shape that stays constant over the cycle. The model inserts control rods where the power most exceeds it. | The result key `p_haling`. |
+| Hot path | The functions that one evaluation calls many times. They check no inputs, so that checks cost nothing per call; the checks run once, at the entry points that take user input. | `ToyBWR.critical_search` and `ToyBWR.rod_fraction` are on the hot path. |
 | Import isolation | The rule, checked by a test, that the model package never loads any GA code. | |
 | Integral rod worth | The total reactivity a control rod removes when inserted to a given position. | |
 | Internal version (step) | A model version on the developers' branch that brings in one approved change, with its own identifier, baseline and report. It is not released to users. | `2.0.0-dev.1` |
@@ -1576,20 +1606,23 @@ Terms marked **(GA code)** concern only the GA code's way in to the model.  They
 | Repository root | The top folder of the repository, the one that holds `toybwr/`. Run every command from there. | |
 | Reproducibility limit | The largest difference the model allows between a result and the released baseline for one output, for example on another installation. | 1 × 10⁻⁵ on k-eff. |
 | Richardson value | An estimate of the infinitely-fine-mesh answer, made by extrapolating from the answers on two meshes, one with nodes half the size of the other. | R(4, 8): from 4 × 4 and 8 × 8 nodes per assembly. |
-| Rod group | Two control cells that are mirror images across the core diagonal, which the rod search always inserts together. | 10 rod groups in the 240-assembly core. |
+| Rod group | Two bladed control cells that are mirror images across the core diagonal, which the rod search always inserts together. | 10 rod groups in the 240-assembly core. |
 | Rod search | The search, at each depletion state, for the control-rod insertion that makes k-eff equal the critical value. | The result key `rod_x`. |
 | Round-off level | Differences no larger than the regression lock's tolerance, the size of floating-point rounding. | |
 | Shortfall | How far a loading's cycle length falls short of the 620 EFPD target; 0 if it reaches it. | The result key `shortfall`. |
 | Shutdown margin (SDM) | How far below critical the cold core is with the highest-worth control rod stuck out, in Δk. | The limit is 0.01 Δk. |
 | Single precision | Storing numbers with about 7 significant digits instead of about 16. Faster but less exact. | |
 | Solve method | The numerical procedure that finds k-eff and the flux of the coarse-mesh problem. Changing it does not change the problem being solved. | Power iteration with Chebyshev acceleration. |
+| Solver seam | The one method of the model through which every eigenvalue solve of an evaluation goes, so that a solve method can be replaced or wrapped in one place. It also counts the solves that stop at their iteration cap. | `ToyBWR._solve` (private). |
 | Speed-up | Old median time divided by new median time for the same batch on the same machine. | 1.5× means the new method takes two thirds of the time. |
+| Stuck rod (symmetric set) | The control rod assumed stuck out in the shutdown margin. The model sticks one bladed cell of the quarter core, which stands for a mirror-symmetric set of blades in the full core. | One blade for the center cell, two for a cell on a symmetry plane, four for an interior cell. |
 | Test suite | The set of automatic tests that comes with the repository. You run it with `pytest`. | `python -m pytest tests` |
 | Top-10% overlap | The share of the best tenth of the items under one ordering that is also in the best tenth under another. | 26 of 30. |
 | `toybwr` | The Python package that holds the toy BWR model, its data files, its tests and its command line, separate from the GA code. | `python -m toybwr --reference` |
 | `ToyBWRInputError` | The class of every input error the model raises. It is a kind of `ValueError`, so code that catches `ValueError` also catches it. | `except ToyBWRInputError as e:` |
 | Unchecked function | A function that does not check its inputs, because it runs many times in each evaluation. | `haling_shape` |
 | Unconverged solve | A solve that reached the iteration cap while its result was still changing by more than its tolerance. | Counted in `n_solve_unconverged`. |
+| Unrodded node | A node of a control cell without a blade. It is never rodded, hot or cold, and it is never part of the stuck rod. | 11 unrodded nodes in the base core's quarter. |
 | User guide | The how-to document for the model, with code that runs. It is the one document that shows the GA code's way in. | `docs/bwr-toy/user-guide/bwr-toy-user-guide.md` |
 | Verdict | How well published sources back a model input: Supports, Roughly supports or Does not support. | The hot diffusion coefficient: Roughly supports. |
 | Version identifier (version stamp) | A short text string that names the model version and the content of the data file behind a result, with `.local` for a data file that is not released and `.modified` for settings changed after the model was built. | `bwr-toy-2.0.0+data.<12 hex>` |

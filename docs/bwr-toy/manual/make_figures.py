@@ -8,6 +8,12 @@ documents the model, not the optimizer code.  The model is the 240-assembly core
 ``toybwr/data/bwr_toy_data.json`` (``toybwr.DATA_PATH``), so the figures show the numbers of the
 running ``toybwr.MODEL_VERSION``; the identifier is printed first.
 
+Figure 1 draws the control cells from the model's own ``m.cell`` and ``m.cell_bladed`` (decision #18),
+never from a copy of the rule: the outline of each cell, the center cell, the cells on a symmetry
+plane and the interior cells with a blade, and the edge cells without a blade, whose assemblies are
+never rodded (hatched).  Figure 3 draws the line at k-eff = ``k_target`` (1.000) dark, thicker and on top
+with a label, so that it is not taken for a gridline.
+
 Parameters: none (no command-line arguments).
 Returns: nothing; writes the three PNG files and prints to standard output.
 Raises: whatever ``toybwr.ToyBWR`` raises for a bad data file (``toybwr.ToyBWRInputError``).
@@ -34,16 +40,40 @@ m = b.ToyBWR()   # toybwr/data/bwr_toy_data.json, the canonical 240-core file (S
 print("model:", m.version)
 
 # --- Figure: geometry, loading order and control cells -------------------------------
-fig, (ax, axr) = plt.subplots(1, 2, figsize=(7.4, 3.9))
+fig, (ax, axr) = plt.subplots(1, 2, figsize=(7.4, 4.4))
 n = m.mask.shape[0]
 rank = np.empty(m.n_pos, int)
 rank[m.order] = np.arange(m.n_pos)
-cell_colors = ["#e8f1fc", "#fde9de"]
+# Control cells from the model itself (m.cell, m.cell_bladed; decision #18), never from a copy of the rule.
+cell, bladed = np.asarray(m.cell), np.asarray(m.cell_bladed, bool)
+size = np.bincount(cell, minlength=m.n_cells)          # quarter-core nodes per cell: 1, 2 or 4
+kind = np.where(~bladed, "none", np.where(size == 1, "center", np.where(size == 2, "plane", "interior")))
+CELL_STYLE = {"center": ("#8dbbf0", "center cell, bladed (1 node in the quarter core)"),
+              "plane": ("#fbd3bd", "cell on a symmetry plane, bladed (2 nodes)"),
+              "interior": ("#e8f1fc", "interior cell, bladed (4 nodes)"),
+              "none": ("#ececec", "edge cell without a blade: never rodded")}
+node_at = {(int(i), int(j)): k for k, (i, j) in enumerate(m.nodes)}
 for k, (i, j) in enumerate(m.nodes):
-    cc = m.cell[k]
-    ci, cj = i // 2, j // 2
-    ax.add_patch(plt.Rectangle((j, i), 1, 1, facecolor=cell_colors[(ci + cj) % 2], edgecolor="white", lw=2))
-    ax.text(j + 0.5, i + 0.5, str(rank[k] + 1), ha="center", va="center", fontsize=8, color=INK)
+    kd = kind[cell[k]]
+    ax.add_patch(plt.Rectangle((j, i), 1, 1, facecolor=CELL_STYLE[kd][0], edgecolor="white", lw=0.6,
+                               hatch="////" if kd == "none" else None))
+    ax.text(j + 0.5, i + 0.5, str(rank[k] + 1), ha="center", va="center", fontsize=8,
+            color=INK2 if kd == "none" else INK)
+# cell outlines: a thick edge wherever two neighbouring nodes lie in different cells, or at the core edge
+for k, (i, j) in enumerate(m.nodes):
+    i, j = int(i), int(j)
+    for (di, dj), seg in (((-1, 0), ((j, j + 1), (i, i))), ((1, 0), ((j, j + 1), (i + 1, i + 1))),
+                          ((0, -1), ((j, j), (i, i + 1))), ((0, 1), ((j + 1, j + 1), (i, i + 1)))):
+        nb = node_at.get((i + di, j + dj))
+        if nb is None or cell[nb] != cell[k]:
+            ax.plot(*seg, color=INK, lw=1.4, solid_capstyle="projecting")
+from matplotlib.patches import Patch  # noqa: E402
+handles = [Patch(facecolor=CELL_STYLE[kd][0], edgecolor=INK, lw=0.8, hatch="////" if kd == "none" else None,
+                 label=CELL_STYLE[kd][1]) for kd in ("center", "plane", "interior", "none") if (kind == kd).any()]
+handles.append(plt.Line2D([], [], color=INK, lw=1.4, label="control-cell outline"))
+print("figure 1: %d cells (%d bladed), %d never-rodded nodes; cell sizes %s"
+      % (m.n_cells, bladed.sum(), (~bladed[cell]).sum(),
+         {kd: int((kind == kd).sum()) for kd in ("center", "plane", "interior", "none")}))
 ax.set_xlim(0, n); ax.set_ylim(n, 0)
 ax.set_aspect("equal")
 ax.set_xticks(np.arange(n) + 0.5, [str(x) for x in range(n)])
@@ -70,7 +100,8 @@ axr.set_xlabel("column j")
 axr.spines["left"].set_visible(False); axr.spines["bottom"].set_visible(False)
 axr.tick_params(length=0)
 axr.set_title("reference loading pattern", fontsize=9, color=INK)
-fig.tight_layout()
+fig.legend(handles=handles, loc="lower center", ncol=3, fontsize=7, frameon=False)
+fig.tight_layout(rect=(0, 0.11, 1, 1))
 fig.savefig(os.path.join(OUT, "fig-geometry.png"), dpi=200)
 plt.close(fig)
 
@@ -86,7 +117,8 @@ print("keff rod", np.round(r["keff_rod"][0], 4))
 print("rod x", np.round(r["rod_x"][0], 2))
 
 fig, (a1, a2) = plt.subplots(1, 2, figsize=(7.2, 2.9))
-a1.axhline(m.k_target, color=GRAY, lw=1)
+a1.axhline(m.k_target, color=INK, lw=1.4, zorder=3)
+a1.text(0.2, m.k_target + 0.001, "k-eff = %.3f" % m.k_target, fontsize=7, color=INK, va="bottom")
 a1.plot(Ex, r["keff"][0], color=BLUE, lw=2, marker="o", ms=4)
 a1.axvline(r["L_efpd"][0] / m.efpd_per_gwdt, color=INK2, lw=1, ls="--")
 a1.set_xlabel("core-average cycle exposure (GWd/t)")

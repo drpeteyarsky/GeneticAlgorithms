@@ -5,6 +5,7 @@ Run from the repository root:
                                                                # each copied byte for byte to ssga/data/
     python docs/bwr-toy/manual/make_variants.py characterize [SIZE ...]   # variants_<size>.json, variants.json, figure
     python docs/bwr-toy/manual/make_variants.py merge          # variants.json and figure from the per-size files
+    python docs/bwr-toy/manual/make_variants.py figure         # Figure 4 only, from variants.json and the data files
 The 240-assembly core is the base model (toybwr/data/bwr_toy_data.json).  Each larger variant keeps the
 physics and fuel data of the base and changes only the core outline and the size of the candidate
 inventory (same shares per position) and its reference loading pattern.
@@ -268,19 +269,49 @@ def merge():
 
 
 def figure(out):
-    """Quarter-core outlines of the three sizes, drawn to the same scale."""
+    """Quarter-core outlines of the three sizes, drawn to the same scale, with each model's control cells.
+
+    The cells come from each model's own ``cell`` and ``cell_bladed`` (decision #18), never from a copy of
+    the rule, and are drawn as in Figure 1 of the manual (``make_figures.py``): the outline of each cell,
+    the center cell, the cells on a symmetry plane and the interior cells with a blade, and the edge cells
+    without a blade, whose assemblies are never rodded (hatched).  ``out`` gives the sizes to draw and
+    their quarter-node counts; the models are built from the shipped data files."""
     import matplotlib
     matplotlib.use("Agg")
     import matplotlib.pyplot as plt
-    fig, axs = plt.subplots(1, 3, figsize=(6.6, 2.5))
+    from matplotlib.patches import Patch
+    INK = "#191919"
+    style = {"center": ("#8dbbf0", "center cell, bladed (1 node in the quarter core)"),
+             "plane": ("#fbd3bd", "cell on a symmetry plane, bladed (2 nodes)"),
+             "interior": ("#e8f1fc", "interior cell, bladed (4 nodes)"),
+             "none": ("#ececec", "edge cell without a blade: never rodded")}
+    fig, axs = plt.subplots(1, 3, figsize=(6.6, 3.0))
     for ax, (size, res) in zip(axs, sorted(out.items(), key=lambda kv: int(kv[0]))):
-        for i, r in enumerate(res["rows"]):
-            for j in range(r):
-                ax.add_patch(plt.Rectangle((j, i), 1, 1, facecolor="#e8f1fc" if ((i // 2) + (j // 2)) % 2 else "#cfe0f7",
-                                           edgecolor="white", lw=0.6))
+        m = model(int(size))
+        assert int(m.n_pos) == res["quarter_nodes"], "variants file and data file disagree"
+        cell, bladed = np.asarray(m.cell), np.asarray(m.cell_bladed, bool)
+        n_in = np.bincount(cell, minlength=m.n_cells)
+        kind = np.where(~bladed, "none", np.where(n_in == 1, "center", np.where(n_in == 2, "plane", "interior")))
+        node_at = {(int(i), int(j)): k for k, (i, j) in enumerate(m.nodes)}
+        for k, (i, j) in enumerate(m.nodes):
+            kd = kind[cell[k]]
+            ax.add_patch(plt.Rectangle((j, i), 1, 1, facecolor=style[kd][0], edgecolor="white", lw=0.3,
+                                       hatch="////" if kd == "none" else None))
+        for k, (i, j) in enumerate(m.nodes):
+            i, j = int(i), int(j)
+            for (di, dj), seg in (((-1, 0), ((j, j + 1), (i, i))), ((1, 0), ((j, j + 1), (i + 1, i + 1))),
+                                  ((0, -1), ((j, j), (i, i + 1))), ((0, 1), ((j + 1, j + 1), (i, i + 1)))):
+                nb = node_at.get((i + di, j + dj))
+                if nb is None or cell[nb] != cell[k]:
+                    ax.plot(*seg, color=INK, lw=0.7, solid_capstyle="projecting")
+        print(f"figure 4, {size}: {m.n_cells} cells ({int(bladed.sum())} bladed), {int((~bladed[cell]).sum())} never-rodded nodes")
         ax.set_xlim(0, 17); ax.set_ylim(17, 0); ax.set_aspect("equal"); ax.axis("off")
-        ax.set_title(f"{size} assemblies\n({res['quarter_nodes']} in the quarter)", fontsize=8, color="#191919")
-    fig.tight_layout()
+        ax.set_title(f"{size} assemblies\n({res['quarter_nodes']} in the quarter)", fontsize=8, color=INK)
+    handles = [Patch(facecolor=style[kd][0], edgecolor=INK, lw=0.6, hatch="////" if kd == "none" else None, label=style[kd][1])
+               for kd in ("center", "plane", "interior", "none")]
+    handles.append(plt.Line2D([], [], color=INK, lw=0.9, label="control-cell outline"))
+    fig.legend(handles=handles, loc="lower center", ncol=2, fontsize=6.5, frameon=False)
+    fig.subplots_adjust(left=0.02, right=0.98, top=0.86, bottom=0.2, wspace=0.08)
     fig.savefig(os.path.join(HERE, "figures", "fig-variants.png"), dpi=200)
 
 
@@ -289,5 +320,8 @@ if __name__ == "__main__":
         write()
     elif sys.argv[1] == "merge":
         merge()
+    elif sys.argv[1] == "figure":
+        with open(os.path.join(HERE, "variants.json")) as f:
+            figure(json.load(f))
     else:
         characterize(tuple(int(x) for x in sys.argv[2:]) or SIZES)
