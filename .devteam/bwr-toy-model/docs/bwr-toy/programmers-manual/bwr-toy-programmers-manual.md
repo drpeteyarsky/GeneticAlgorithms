@@ -197,7 +197,7 @@ A node of a cell without a blade is an **unrodded node**: it is never rodded, ho
 1. **The rod map.**  `ToyBWR.rod_fraction` (Appendix B, lines 614–636) spreads each group's fraction to the nodes of its cells and multiplies by the private node flag, so that an unrodded node gets a fraction of 0 whatever $x$ is (Section 9.3).
 2. **The hot search keys.**  `ToyBWR.critical_search` (Appendix B, lines 657–737) forms the group means through `cell_onehot` and `group_onehot`.  The zero rows of `group_onehot` keep the nodes of the cells without a blade out of every group mean (Section 9.2).
 3. **The cold rodded map.**  `ToyBWR._cycle` (Appendix B, lines 843–926) subtracts the cold blade worth from the nodes of bladed cells only (Section 12).
-4. **The stuck-rod choice.**  `_cycle` sets the stuck-rod score of every cell without a blade to $-\infty$, so that only a bladed cell can be stuck (Section 12).
+4. **The stuck-rod choice.**  `ToyBWR._cycle:stuck-cell` (Appendix B, lines 905–915) sets the stuck-rod score of every cell without a blade to $-\infty$, so that only a bladed cell can be stuck (Section 12).
 
 If you change the cell rule, keep all four places in step, and extend `toybwr/tests/test_control_cells.py` and `toybwr/tests/test_cycle.py` (Section 18).
 
