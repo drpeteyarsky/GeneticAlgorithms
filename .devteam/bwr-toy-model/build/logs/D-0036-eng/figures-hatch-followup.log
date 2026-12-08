@@ -1,0 +1,19 @@
+Figures regenerated for F-0381 item 9 (darker hatching: never-rodded fill #d9d9d9, hatch //// in #4d4d4d) and F-0393 item 1, 2026-12-08T10:15:01Z.
+Source: git archive 4416000 into a scratch export, workspace make_figures.py and make_variants.py copied in, run with python3 -I (make_figures.py; make_variants.py figure).
+model: bwr-toy-2.0.0+data.4b40e548443b
+figure 1: 22 cells (17 bladed), 11 never-rodded nodes; cell sizes {'center': 1, 'plane': 8, 'interior': 8, 'none': 5}
+example: L_efpd 717.4 shortfall 0.0 cost 28.80 n_fresh 24 PBPR 1.296 RPFmax 2.536 SDM 0.0141 R 0.0106 cv 0.296
+keff ARO [1.0622 1.0646 1.0686 1.0727 1.0684 1.0561 1.0385 1.0096]
+keff rod [1.0002 0.9999 0.9999 1.     1.0003 1.     0.9999 0.9999]
+rod x [0.46 0.45 0.43 0.42 0.46 0.46 0.37 0.18]
+figure 4, 240: 22 cells (17 bladed), 11 never-rodded nodes
+figure 4, 560: 44 cells (39 bladed), 11 never-rodded nodes
+figure 4, 764: 62 cells (52 bladed), 14 never-rodded nodes
+
+sha256 (shipped in 74b4848):
+0aafbea9a418b9525809bcd81a4eff77a822322a2ec0411ec9315413b79ac85c  docs/bwr-toy/manual/figures/fig-cycle-history.png
+ae9551c5149a8eb309aa3059dfb7b296d235bb18bd6ba06f466bf0461b475c0e  docs/bwr-toy/manual/figures/fig-geometry.png
+26387d731bd5d414f849d1ad2bd31e29fd193b9dd27d486d8df183a5f442a329  docs/bwr-toy/manual/figures/fig-kinf-and-power.png
+a0bfa3656d37e34b46d902a8817fefdf0a8d76cc90fc504e5182ee461fd53bf5  docs/bwr-toy/manual/figures/fig-variants.png
+d4bb2bc47ce09be6905e6ce6c66f21e16881fd4e22fc08e7e1314fbd9c2ef6cd  docs/bwr-toy/manual/variants.json
+fig-cycle-history.png and fig-kinf-and-power.png are byte-identical to 4416000; variants.json is unchanged.

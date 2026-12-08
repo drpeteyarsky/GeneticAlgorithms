@@ -271,8 +271,8 @@ def merge():
 def figure(out):
     """Quarter-core outlines of the three sizes, drawn to the same scale, with each model's control cells.
 
-    The cells come from each model's own ``cell`` and ``cell_bladed`` (decision #18), never from a copy of
-    the rule, and are drawn as in Figure 1 of the manual (``make_figures.py``): the outline of each cell,
+    The cells come from each model's own ``cell`` and ``cell_bladed`` (the manual, Section 4.1), never
+    from a copy of the rule, and are drawn as in Figure 1 of the manual (``make_figures.py``): the outline of each cell,
     the center cell, the cells on a symmetry plane and the interior cells with a blade, and the edge cells
     without a blade, whose assemblies are never rodded (hatched).  ``out`` gives the sizes to draw and
     their quarter-node counts; the models are built from the shipped data files."""
@@ -284,7 +284,7 @@ def figure(out):
     style = {"center": ("#8dbbf0", "center cell, bladed (1 node in the quarter core)"),
              "plane": ("#fbd3bd", "cell on a symmetry plane, bladed (2 nodes)"),
              "interior": ("#e8f1fc", "interior cell, bladed (4 nodes)"),
-             "none": ("#ececec", "edge cell without a blade: never rodded")}
+             "none": ("#d9d9d9", "edge cell without a blade: never rodded")}
     fig, axs = plt.subplots(1, 3, figsize=(6.6, 3.0))
     for ax, (size, res) in zip(axs, sorted(out.items(), key=lambda kv: int(kv[0]))):
         m = model(int(size))
@@ -296,7 +296,7 @@ def figure(out):
         for k, (i, j) in enumerate(m.nodes):
             kd = kind[cell[k]]
             ax.add_patch(plt.Rectangle((j, i), 1, 1, facecolor=style[kd][0], edgecolor="white", lw=0.3,
-                                       hatch="////" if kd == "none" else None))
+                                       hatch="////" if kd == "none" else None, hatchcolor="#4d4d4d"))
         for k, (i, j) in enumerate(m.nodes):
             i, j = int(i), int(j)
             for (di, dj), seg in (((-1, 0), ((j, j + 1), (i, i))), ((1, 0), ((j, j + 1), (i + 1, i + 1))),
@@ -307,7 +307,7 @@ def figure(out):
         print(f"figure 4, {size}: {m.n_cells} cells ({int(bladed.sum())} bladed), {int((~bladed[cell]).sum())} never-rodded nodes")
         ax.set_xlim(0, 17); ax.set_ylim(17, 0); ax.set_aspect("equal"); ax.axis("off")
         ax.set_title(f"{size} assemblies\n({res['quarter_nodes']} in the quarter)", fontsize=8, color=INK)
-    handles = [Patch(facecolor=style[kd][0], edgecolor=INK, lw=0.6, hatch="////" if kd == "none" else None, label=style[kd][1])
+    handles = [Patch(facecolor=style[kd][0], edgecolor=INK, lw=0.6, hatch="////" if kd == "none" else None, hatchcolor="#4d4d4d", label=style[kd][1])
                for kd in ("center", "plane", "interior", "none")]
     handles.append(plt.Line2D([], [], color=INK, lw=0.9, label="control-cell outline"))
     fig.legend(handles=handles, loc="lower center", ncol=2, fontsize=6.5, frameon=False)

@@ -1,55 +1,56 @@
-Rule-copy sweep (D-0036, F-0390 ruling item 2), 2026-12-08T09:10:59Z.  Rerun after the center-spelling change of both scripts: same matches, same line numbers; remaining cell-rule copies in the workspace scripts: 0.
+Rule-copy sweep (D-0036, F-0390 ruling item 2), refreshed 2026-12-08T10:14:53Z for F-0393 item 3, after the 'decision #18' ids were removed from the figure scripts and the hatching was darkened.
 Pattern (grep -E): '//\s*2|%\s*2|control_cell|cs\s*\*\s*cs|\bcell\b|blade' in every script (*.py, *.sh, *.js, *.ipynb) under docs/.
 
-== A. Workspace docs after the redraws: /home/user/ga/.devteam/bwr-toy-model/docs
+== A. Workspace docs now: /home/user/ga/.devteam/bwr-toy-model/docs
 -- scripts:
 ./bwr-toy/manual/build_pdf.py
 ./bwr-toy/manual/make_figures.py
 ./bwr-toy/manual/make_variants.py
 -- matches:
-./bwr-toy/manual/make_variants.py:93:    for t, n in (("A", (n_fresh + 1) // 2), ("B", n_fresh // 2)):
-./bwr-toy/manual/make_variants.py:98:            inv.append(dict(type="A" if k % 2 == 0 else "B", exposure=round(float(x), 2), batch=batch))
-./bwr-toy/manual/make_variants.py:127:    parity = (nodes[interior, 0] + nodes[interior, 1]) % 2
-./bwr-toy/manual/make_variants.py:140:        t = "A" if nodes[p, 0] % 2 == 0 else "B"
-./bwr-toy/manual/make_variants.py:182:                             control_cell=base["geometry"]["control_cell"])
-./bwr-toy/manual/make_variants.py:232:        res = dict(quarter_nodes=int(m.n_pos), assemblies=int(4 * m.n_pos), rows=rows, control_cells=int(m.n_cells),
-./bwr-toy/manual/make_variants.py:274:    The cells come from each model's own ``cell`` and ``cell_bladed`` (decision #18), never from a copy of
-./bwr-toy/manual/make_variants.py:275:    the rule, and are drawn as in Figure 1 of the manual (``make_figures.py``): the outline of each cell,
-./bwr-toy/manual/make_variants.py:276:    the centre cell, the cells on a symmetry plane and the interior cells with a blade, and the edge cells
-./bwr-toy/manual/make_variants.py:277:    without a blade, whose assemblies are never rodded (hatched).  ``out`` gives the sizes to draw and
-./bwr-toy/manual/make_variants.py:284:    style = {"centre": ("#8dbbf0", "centre cell, bladed (1 node in the quarter core)"),
-./bwr-toy/manual/make_variants.py:285:             "plane": ("#fbd3bd", "cell on a symmetry plane, bladed (2 nodes)"),
-./bwr-toy/manual/make_variants.py:286:             "interior": ("#e8f1fc", "interior cell, bladed (4 nodes)"),
-./bwr-toy/manual/make_variants.py:287:             "none": ("#ececec", "edge cell without a blade: never rodded")}
-./bwr-toy/manual/make_variants.py:292:        cell, bladed = np.asarray(m.cell), np.asarray(m.cell_bladed, bool)
-./bwr-toy/manual/make_variants.py:293:        n_in = np.bincount(cell, minlength=m.n_cells)
-./bwr-toy/manual/make_variants.py:294:        kind = np.where(~bladed, "none", np.where(n_in == 1, "centre", np.where(n_in == 2, "plane", "interior")))
-./bwr-toy/manual/make_variants.py:297:            kd = kind[cell[k]]
-./bwr-toy/manual/make_variants.py:305:                if nb is None or cell[nb] != cell[k]:
-./bwr-toy/manual/make_variants.py:307:        print(f"figure 4, {size}: {m.n_cells} cells ({int(bladed.sum())} bladed), {int((~bladed[cell]).sum())} never-rodded nodes")
-./bwr-toy/manual/make_variants.py:312:    handles.append(plt.Line2D([], [], color=INK, lw=0.9, label="control-cell outline"))
-./bwr-toy/manual/make_figures.py:11:Figure 1 draws the control cells from the model's own ``m.cell`` and ``m.cell_bladed`` (decision #18),
-./bwr-toy/manual/make_figures.py:12:never from a copy of the rule: the outline of each cell, the centre cell, the cells on a symmetry
-./bwr-toy/manual/make_figures.py:13:plane and the interior cells with a blade, and the edge cells without a blade, whose assemblies are
-./bwr-toy/manual/make_figures.py:47:# Control cells from the model itself (m.cell, m.cell_bladed; decision #18), never from a copy of the rule.
+./bwr-toy/manual/build_pdf.py:41:DENSE_CELL = 150      # a table gets text-weighted column widths if any cell holds more characters than this
+./bwr-toy/manual/build_pdf.py:42:WIDTH_POWER = 0.6     # widths grow as (mean characters per cell) ** WIDTH_POWER: long-text columns get more room
+./bwr-toy/manual/build_pdf.py:46:    """Return the plain text of each cell (th or td) of one table row of pandoc's HTML."""
+./bwr-toy/manual/build_pdf.py:56:    very tall and leave half-empty pages.  For every table that has a cell longer than DENSE_CELL
+./bwr-toy/manual/build_pdf.py:57:    characters, this adds a <colgroup> whose widths are proportional to the mean characters per cell
+./bwr-toy/manual/make_figures.py:11:Figure 1 draws the control cells from the model's own ``m.cell`` and ``m.cell_bladed`` (the control
+./bwr-toy/manual/make_figures.py:12:cells of the manual, Section 4.1), never from a copy of the rule: the outline of each cell, the center
+./bwr-toy/manual/make_figures.py:13:cell, the cells on a symmetry plane and the interior cells with a blade, and the edge cells without a
+./bwr-toy/manual/make_figures.py:14:blade, whose assemblies are never rodded (hatched).  Figure 3 draws the line at k-eff = ``k_target``
+./bwr-toy/manual/make_figures.py:47:# Control cells from the model itself (m.cell, m.cell_bladed; the manual, Section 4.1), never from a copy of the rule.
 ./bwr-toy/manual/make_figures.py:48:cell, bladed = np.asarray(m.cell), np.asarray(m.cell_bladed, bool)
 ./bwr-toy/manual/make_figures.py:49:size = np.bincount(cell, minlength=m.n_cells)          # quarter-core nodes per cell: 1, 2 or 4
-./bwr-toy/manual/make_figures.py:50:kind = np.where(~bladed, "none", np.where(size == 1, "centre", np.where(size == 2, "plane", "interior")))
-./bwr-toy/manual/make_figures.py:51:CELL_STYLE = {"centre": ("#8dbbf0", "centre cell, bladed (1 node in the quarter core)"),
+./bwr-toy/manual/make_figures.py:50:kind = np.where(~bladed, "none", np.where(size == 1, "center", np.where(size == 2, "plane", "interior")))
+./bwr-toy/manual/make_figures.py:51:CELL_STYLE = {"center": ("#8dbbf0", "center cell, bladed (1 node in the quarter core)"),
 ./bwr-toy/manual/make_figures.py:52:              "plane": ("#fbd3bd", "cell on a symmetry plane, bladed (2 nodes)"),
 ./bwr-toy/manual/make_figures.py:53:              "interior": ("#e8f1fc", "interior cell, bladed (4 nodes)"),
-./bwr-toy/manual/make_figures.py:54:              "none": ("#ececec", "edge cell without a blade: never rodded")}
+./bwr-toy/manual/make_figures.py:54:              "none": ("#d9d9d9", "edge cell without a blade: never rodded")}
 ./bwr-toy/manual/make_figures.py:57:    kd = kind[cell[k]]
 ./bwr-toy/manual/make_figures.py:62:# cell outlines: a thick edge wherever two neighbouring nodes lie in different cells, or at the core edge
 ./bwr-toy/manual/make_figures.py:68:        if nb is None or cell[nb] != cell[k]:
 ./bwr-toy/manual/make_figures.py:73:handles.append(plt.Line2D([], [], color=INK, lw=1.4, label="control-cell outline"))
 ./bwr-toy/manual/make_figures.py:74:print("figure 1: %d cells (%d bladed), %d never-rodded nodes; cell sizes %s"
 ./bwr-toy/manual/make_figures.py:75:      % (m.n_cells, bladed.sum(), (~bladed[cell]).sum(),
-./bwr-toy/manual/build_pdf.py:41:DENSE_CELL = 150      # a table gets text-weighted column widths if any cell holds more characters than this
-./bwr-toy/manual/build_pdf.py:42:WIDTH_POWER = 0.6     # widths grow as (mean characters per cell) ** WIDTH_POWER: long-text columns get more room
-./bwr-toy/manual/build_pdf.py:46:    """Return the plain text of each cell (th or td) of one table row of pandoc's HTML."""
-./bwr-toy/manual/build_pdf.py:56:    very tall and leave half-empty pages.  For every table that has a cell longer than DENSE_CELL
-./bwr-toy/manual/build_pdf.py:57:    characters, this adds a <colgroup> whose widths are proportional to the mean characters per cell
+./bwr-toy/manual/make_variants.py:93:    for t, n in (("A", (n_fresh + 1) // 2), ("B", n_fresh // 2)):
+./bwr-toy/manual/make_variants.py:98:            inv.append(dict(type="A" if k % 2 == 0 else "B", exposure=round(float(x), 2), batch=batch))
+./bwr-toy/manual/make_variants.py:127:    parity = (nodes[interior, 0] + nodes[interior, 1]) % 2
+./bwr-toy/manual/make_variants.py:140:        t = "A" if nodes[p, 0] % 2 == 0 else "B"
+./bwr-toy/manual/make_variants.py:182:                             control_cell=base["geometry"]["control_cell"])
+./bwr-toy/manual/make_variants.py:232:        res = dict(quarter_nodes=int(m.n_pos), assemblies=int(4 * m.n_pos), rows=rows, control_cells=int(m.n_cells),
+./bwr-toy/manual/make_variants.py:274:    The cells come from each model's own ``cell`` and ``cell_bladed`` (the manual, Section 4.1), never
+./bwr-toy/manual/make_variants.py:275:    from a copy of the rule, and are drawn as in Figure 1 of the manual (``make_figures.py``): the outline of each cell,
+./bwr-toy/manual/make_variants.py:276:    the center cell, the cells on a symmetry plane and the interior cells with a blade, and the edge cells
+./bwr-toy/manual/make_variants.py:277:    without a blade, whose assemblies are never rodded (hatched).  ``out`` gives the sizes to draw and
+./bwr-toy/manual/make_variants.py:284:    style = {"center": ("#8dbbf0", "center cell, bladed (1 node in the quarter core)"),
+./bwr-toy/manual/make_variants.py:285:             "plane": ("#fbd3bd", "cell on a symmetry plane, bladed (2 nodes)"),
+./bwr-toy/manual/make_variants.py:286:             "interior": ("#e8f1fc", "interior cell, bladed (4 nodes)"),
+./bwr-toy/manual/make_variants.py:287:             "none": ("#d9d9d9", "edge cell without a blade: never rodded")}
+./bwr-toy/manual/make_variants.py:292:        cell, bladed = np.asarray(m.cell), np.asarray(m.cell_bladed, bool)
+./bwr-toy/manual/make_variants.py:293:        n_in = np.bincount(cell, minlength=m.n_cells)
+./bwr-toy/manual/make_variants.py:294:        kind = np.where(~bladed, "none", np.where(n_in == 1, "center", np.where(n_in == 2, "plane", "interior")))
+./bwr-toy/manual/make_variants.py:297:            kd = kind[cell[k]]
+./bwr-toy/manual/make_variants.py:305:                if nb is None or cell[nb] != cell[k]:
+./bwr-toy/manual/make_variants.py:307:        print(f"figure 4, {size}: {m.n_cells} cells ({int(bladed.sum())} bladed), {int((~bladed[cell]).sum())} never-rodded nodes")
+./bwr-toy/manual/make_variants.py:312:    handles.append(plt.Line2D([], [], color=INK, lw=0.9, label="control-cell outline"))
 
 == B. T2 (dbafa59), before the redraws: git -C /home/user/ga-team grep -nE '<pattern>' dbafa59 -- 'docs/*.py' 'docs/*.sh' 'docs/*.js' 'docs/*.ipynb'
    script: docs/bwr-toy/manual/build_pdf.py
@@ -85,7 +86,55 @@ dbafa59:docs/bwr-toy/presentation/make_slide_figures.py:86:        idx = np.flat
 dbafa59:docs/bwr-toy/presentation/make_slide_figures.py:121:    cs = mm.data["geometry"]["control_cell"]
 dbafa59:docs/bwr-toy/presentation/make_slide_figures.py:124:        ax.add_patch(plt.Rectangle((j, i), 1, 1, facecolor=["#cfe0f7", "#fde3d3"][(ci + cj) % 2],
 
+== C. Follow-up docs commit 74b4848: git -C /home/user/ga-team grep -nE '<pattern>' 74b4848 -- 'docs/bwr-toy/manual/*.py'
+74b4848:docs/bwr-toy/manual/build_pdf.py:41:DENSE_CELL = 150      # a table gets text-weighted column widths if any cell holds more characters than this
+74b4848:docs/bwr-toy/manual/build_pdf.py:42:WIDTH_POWER = 0.6     # widths grow as (mean characters per cell) ** WIDTH_POWER: long-text columns get more room
+74b4848:docs/bwr-toy/manual/build_pdf.py:46:    """Return the plain text of each cell (th or td) of one table row of pandoc's HTML."""
+74b4848:docs/bwr-toy/manual/build_pdf.py:56:    very tall and leave half-empty pages.  For every table that has a cell longer than DENSE_CELL
+74b4848:docs/bwr-toy/manual/build_pdf.py:57:    characters, this adds a <colgroup> whose widths are proportional to the mean characters per cell
+74b4848:docs/bwr-toy/manual/make_figures.py:11:Figure 1 draws the control cells from the model's own ``m.cell`` and ``m.cell_bladed`` (the control
+74b4848:docs/bwr-toy/manual/make_figures.py:12:cells of the manual, Section 4.1), never from a copy of the rule: the outline of each cell, the center
+74b4848:docs/bwr-toy/manual/make_figures.py:13:cell, the cells on a symmetry plane and the interior cells with a blade, and the edge cells without a
+74b4848:docs/bwr-toy/manual/make_figures.py:14:blade, whose assemblies are never rodded (hatched).  Figure 3 draws the line at k-eff = ``k_target``
+74b4848:docs/bwr-toy/manual/make_figures.py:47:# Control cells from the model itself (m.cell, m.cell_bladed; the manual, Section 4.1), never from a copy of the rule.
+74b4848:docs/bwr-toy/manual/make_figures.py:48:cell, bladed = np.asarray(m.cell), np.asarray(m.cell_bladed, bool)
+74b4848:docs/bwr-toy/manual/make_figures.py:49:size = np.bincount(cell, minlength=m.n_cells)          # quarter-core nodes per cell: 1, 2 or 4
+74b4848:docs/bwr-toy/manual/make_figures.py:50:kind = np.where(~bladed, "none", np.where(size == 1, "center", np.where(size == 2, "plane", "interior")))
+74b4848:docs/bwr-toy/manual/make_figures.py:51:CELL_STYLE = {"center": ("#8dbbf0", "center cell, bladed (1 node in the quarter core)"),
+74b4848:docs/bwr-toy/manual/make_figures.py:52:              "plane": ("#fbd3bd", "cell on a symmetry plane, bladed (2 nodes)"),
+74b4848:docs/bwr-toy/manual/make_figures.py:53:              "interior": ("#e8f1fc", "interior cell, bladed (4 nodes)"),
+74b4848:docs/bwr-toy/manual/make_figures.py:54:              "none": ("#d9d9d9", "edge cell without a blade: never rodded")}
+74b4848:docs/bwr-toy/manual/make_figures.py:57:    kd = kind[cell[k]]
+74b4848:docs/bwr-toy/manual/make_figures.py:62:# cell outlines: a thick edge wherever two neighbouring nodes lie in different cells, or at the core edge
+74b4848:docs/bwr-toy/manual/make_figures.py:68:        if nb is None or cell[nb] != cell[k]:
+74b4848:docs/bwr-toy/manual/make_figures.py:73:handles.append(plt.Line2D([], [], color=INK, lw=1.4, label="control-cell outline"))
+74b4848:docs/bwr-toy/manual/make_figures.py:74:print("figure 1: %d cells (%d bladed), %d never-rodded nodes; cell sizes %s"
+74b4848:docs/bwr-toy/manual/make_figures.py:75:      % (m.n_cells, bladed.sum(), (~bladed[cell]).sum(),
+74b4848:docs/bwr-toy/manual/make_variants.py:93:    for t, n in (("A", (n_fresh + 1) // 2), ("B", n_fresh // 2)):
+74b4848:docs/bwr-toy/manual/make_variants.py:98:            inv.append(dict(type="A" if k % 2 == 0 else "B", exposure=round(float(x), 2), batch=batch))
+74b4848:docs/bwr-toy/manual/make_variants.py:127:    parity = (nodes[interior, 0] + nodes[interior, 1]) % 2
+74b4848:docs/bwr-toy/manual/make_variants.py:140:        t = "A" if nodes[p, 0] % 2 == 0 else "B"
+74b4848:docs/bwr-toy/manual/make_variants.py:182:                             control_cell=base["geometry"]["control_cell"])
+74b4848:docs/bwr-toy/manual/make_variants.py:232:        res = dict(quarter_nodes=int(m.n_pos), assemblies=int(4 * m.n_pos), rows=rows, control_cells=int(m.n_cells),
+74b4848:docs/bwr-toy/manual/make_variants.py:274:    The cells come from each model's own ``cell`` and ``cell_bladed`` (the manual, Section 4.1), never
+74b4848:docs/bwr-toy/manual/make_variants.py:275:    from a copy of the rule, and are drawn as in Figure 1 of the manual (``make_figures.py``): the outline of each cell,
+74b4848:docs/bwr-toy/manual/make_variants.py:276:    the center cell, the cells on a symmetry plane and the interior cells with a blade, and the edge cells
+74b4848:docs/bwr-toy/manual/make_variants.py:277:    without a blade, whose assemblies are never rodded (hatched).  ``out`` gives the sizes to draw and
+74b4848:docs/bwr-toy/manual/make_variants.py:284:    style = {"center": ("#8dbbf0", "center cell, bladed (1 node in the quarter core)"),
+74b4848:docs/bwr-toy/manual/make_variants.py:285:             "plane": ("#fbd3bd", "cell on a symmetry plane, bladed (2 nodes)"),
+74b4848:docs/bwr-toy/manual/make_variants.py:286:             "interior": ("#e8f1fc", "interior cell, bladed (4 nodes)"),
+74b4848:docs/bwr-toy/manual/make_variants.py:287:             "none": ("#d9d9d9", "edge cell without a blade: never rodded")}
+74b4848:docs/bwr-toy/manual/make_variants.py:292:        cell, bladed = np.asarray(m.cell), np.asarray(m.cell_bladed, bool)
+74b4848:docs/bwr-toy/manual/make_variants.py:293:        n_in = np.bincount(cell, minlength=m.n_cells)
+74b4848:docs/bwr-toy/manual/make_variants.py:294:        kind = np.where(~bladed, "none", np.where(n_in == 1, "center", np.where(n_in == 2, "plane", "interior")))
+74b4848:docs/bwr-toy/manual/make_variants.py:297:            kd = kind[cell[k]]
+74b4848:docs/bwr-toy/manual/make_variants.py:305:                if nb is None or cell[nb] != cell[k]:
+74b4848:docs/bwr-toy/manual/make_variants.py:307:        print(f"figure 4, {size}: {m.n_cells} cells ({int(bladed.sum())} bladed), {int((~bladed[cell]).sum())} never-rodded nodes")
+74b4848:docs/bwr-toy/manual/make_variants.py:312:    handles.append(plt.Line2D([], [], color=INK, lw=0.9, label="control-cell outline"))
+-- workspace scripts against the commit: make_figures.py same; make_variants.py same; build_pdf.py same; 
+
 == Reading
-- Cell rule copies at T2: make_figures.py:44 (ci, cj = i // 2, j // 2), make_variants.py:279 ((i // 2) + (j // 2)) % 2, and docs/bwr-toy/presentation/make_slide_figures.py:82-124 (out of scope this pass, F-0390 ruling item 3).
-- After the redraws (A): no figure script holds a copy of the cell rule. Remaining matches are not the cell rule: make_variants.py 93/98 (fuel-type split), 127/140 (fresh-fuel checkerboard and type by row parity in the reference pattern), 182 (copies the data value geometry.control_cell into the variant data files), 232 (m.n_cells); build_pdf.py 41-57 are table cells.
+- Cell rule copies at T2 (B): make_figures.py:44 (ci, cj = i // 2, j // 2), make_variants.py:279 ((i // 2) + (j // 2)) % 2, and docs/bwr-toy/presentation/make_slide_figures.py:82-124 (out of scope, F-0390 ruling item 3).
+- Now (A, C): no figure script holds a copy of the cell rule. Remaining matches are not the cell rule: make_variants.py 93/98 (fuel-type split), 127/140 (fresh-fuel checkerboard and type by row parity in the reference pattern), 182 (copies the data value geometry.control_cell into the variant data files), 232 (m.n_cells), and the cell drawing that reads m.cell / m.cell_bladed; build_pdf.py 41-57 are table cells.
+- No 'decision #' id and no 'centre' remain in the docs scripts: 0 files match in the workspace.
 - literature-review/slides/build_slides.py: no match.
