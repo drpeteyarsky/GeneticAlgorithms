@@ -3,15 +3,15 @@ id: QA-REVIEW-M4.14
 type: review
 author_role: qa-reviewer
 milestone: M4.14
-version: 1
+version: 1.1
 status: in-review
 owner: team
-inputs: ["D-0036 (Phase D step 6; T-M4.14-5)", "01-spec/components/programmers-manual.md (v1: sections 2 to 4, done checks 1 to 8)", "docs commit 4416000 on toybwr-hardening (parent dbafa59, T2), read by git archive", "T2 dbafa59 (tag 2.0.0), read by git archive", "docs/bwr-toy/manual/bwr-toy-manual.md at 4416000", "build/logs/D-0036-eng/docs-commit.txt"]
+inputs: ["D-0036 (Phase D step 6; T-M4.14-5)", "D-0038 (T-M4.14-11)", "log/decisions.md row 22", "01-spec/components/programmers-manual.md (v1: sections 2 to 4, done checks 1 to 8; v2.1: sections 4 to 6, done checks 9 to 12)", "docs commit 3, d614576 (parent 74b4848), read by git archive", "build/logs/D-0038-eng/docs-commit-3.txt", "docs commit 4416000 on toybwr-hardening (parent dbafa59, T2), read by git archive", "T2 dbafa59 (tag 2.0.0), read by git archive", "docs/bwr-toy/manual/bwr-toy-manual.md at 4416000", "build/logs/D-0036-eng/docs-commit.txt"]
 visible_to: [team-lead, writer, engineer, test-engineer, architect, qa-reviewer, liaison, release-manager]
 ---
 
 # QA review QA-REVIEW-M4.14 of the programmer's manual (T-M4.14-5)
-Verdict: **pass**
+Verdict: **pass** (v1, on `4416000`); **pass** (v1.1, on docs commit 3, `d614576`: the source appendices and citations of decision #22, section 4)
 
 The programmer's manual matches the code at T2. Every code reference resolves, every signature and claim I checked is right, and the Section 17 example runs as printed. It has no line pointers and no internal ids. I found nothing to fix.
 
@@ -42,3 +42,56 @@ The programmer's manual matches the code at T2. Every code reference resolves, e
 ## Findings
 
 None.
+
+## 4. v1.1: the source appendices and citations (decision #22; T-M4.14-11)
+
+I reviewed docs commit 3, `d614576` (parent `74b4848`), against PROGMAN v2.1. I used `git archive` exports of `/home/user/ga-team`. The only git commands I ran were reads: `git show`, `git rev-parse` and `git archive`. That includes the ones `make_listings.py` runs itself.
+
+| Check | Result |
+|---|---|
+| 9. Listings exact | **Pass.** See 4.1 |
+| 10. Citations resolve | **Pass.** `check_citations.py` exits 0, and a mutation test shows that it catches failures (4.2) |
+| 11. Coverage | **Pass.** No Section 20 name is left uncited. Every section from 4 to 17 has citations. I followed 30 citations by eye, 17 of them step citations (4.3) |
+| 12. The PDF | **Pass.** See 4.4 |
+| Header ids note (5.3 item 6) | **Pass.** It is in all seven appendix headers, Markdown and PDF |
+| 6. The example runs | **Pass.** The Section 17 example is unchanged from `74b4848`, and it still prints "L_efpd 545.7 cv 0.0" at T2 |
+| 7. Stand-alone | **Pass.** The manual text has no PENDING, no finding, dispatch, task or spec ids, no decision numbers, no "centre" and no "user manual". Internal ids appear only inside the listings, which the spec allows, and the ids note says so |
+
+### 4.1 Listings (check 9)
+- **Fresh runs.** I copied `make_listings.py` into two empty folders and ran it with `--repo /home/user/ga-team`. Both runs wrote 8 files: the seven appendices and `symbol-table.md`. Both are byte-identical to each other and to the committed `appendices/` folder, trailing spaces included (`diff -r` and `cmp`). `--check` on the export reports "8 files, 0 differ". The tag `2.0.0` resolves to `dbafa5964614…`.
+- **Independent compare.** My own script reads `git show 2.0.0:toybwr/<file>` and strips the `w + 2` prefix of every line. For each line, it checks that the prefix is exactly the right-aligned real line number and that the rest is byte-identical to the source line. All 1,971 lines match:
+  - A: `model.py` 1–327;
+  - B: `model.py` 328–974;
+  - C: `checks.py` 1–804;
+  - D: `version.py` 1–67;
+  - E: `cli.py` 1–90;
+  - F: `__init__.py` 1–30;
+  - G: `__main__.py` 1–6.
+  The split ranges of `model.py` cover the file once, with no gap and no overlap.
+- **Headers.** Each SHA-256 in a header matches the file at the tag and the table in spec 5.3. Each header gives the tag, the commit, "Lines a to b of n", the regeneration sentence and the ids note.
+
+### 4.2 The checker (check 10)
+- On the export, `check_citations.py` reports 32 step rows, 0 table failures, 325 citations, 0 failures and 0 uncited Section 20 names, and exits 0.
+- **Mutation test.** In a copy, I moved one citation's start past its anchor and added a bare "lines 400–410". The checker reported both and exited 1.
+
+### 4.3 Citations followed by eye (check 11)
+I read each citation's sentence against the cited lines at the tag. Each range lands on the code the sentence describes, not merely on a line that contains the anchor.
+- **Step citations (17):**
+  - `ToyBWR._cycle`: `stuck-cell` 905–915 (the score, unbladed cells set to −inf, the two cold solves, k_stuck, R and sdm); `cold-map` 903–904; `depletion` 891–898 (predictor-corrector, or the start-of-step shape); `violations` 916–919.
+  - `ToyBWR.rod_fraction:fraction` 631–636 (both modes, then the mask by `_node_bladed`).
+  - `ToyBWR.critical_search`: `search-loop` 712–735; `first-guess` 707 (the clip to [0.05·xmax, xmax]).
+  - `ToyBWR._cycle_length:extrapolation` 968–973 (the end case with the −1e-4 slope floor and the 2·dE limit, and the never-reaches case).
+  - `ToyBWR.__init__`: `bladed-cells` 407–414; `rod-groups` 417–425 (the mirror, the octant assertion and `cell_group` = −1).
+  - `ToyBWR._solve:cap-count` 518–520; `ToyBWR._exposure_at_target:interpolation` 938–941.
+  - I also checked `_cycle:efpd`, `state-loop`, `cycle-length`, `peak-power` and `haling-target` against their sentences.
+- **Symbol citations (13):** `kinf_two_mode` A 87–102, `core_data_path` A 62–80, `DATA_PATH` A 56, `checks.as_keys` C 484–507, `checks._batch` C 453–476, `ToyBWRInputError` C 32–39, `MODEL_VERSION` D 18, `__version__` D 19, `main` E 16–90, `ToyBWR.version` B 458, `ToyBWR.decode` B 553–571, `ToyBWR._cycle_length` B 943–974 and `ToyBWR._finish_diagnostics` B 523–546. Each range runs from its `def`, `class` or assignment line to the last line of the definition.
+- Every section from 4 to 17 has at least one citation. Section 18 (the tests) has none, which is correct, because the tests are not listed.
+
+### 4.4 The PDF (check 12)
+- **Build.** I rebuilt it from the export with its `build_pdf.py`, which imports `build()` from the manual's `build_pdf.py`. The result has 66 pages, and its `pdftotext` text is identical to the committed PDF (504,052 bytes).
+- **No lost lines.** I parsed the PDF's listing text and rejoined each continuation onto its line. All 1,971 source lines are present, in order, each under its own number, and each equals the source with whitespace ignored. There are 124 continuation lines. Each starts with the mark ↪ and has no line number. I viewed page 41, which has several wraps: the numbers stay aligned and nothing runs past the margin.
+- **Table 3.** It is set smaller than the other tables: 7.5 pt text and 7 pt code on page 27, against 9 pt and 8.8 pt for Tables 1 and 2. The class is added only to the table whose caption starts with "Table 3.".
+- **Links.** There are 65 link annotations, all to named destinations, and all resolve. There are no URI links and no link to a `.md` file. The `#listing-a` to `#listing-g` targets land on the pages that hold each appendix heading (A p. 34, B p. 40, C p. 50, D p. 62, E p. 63, F and G p. 65).
+
+**Verdict, v1.1: pass.** I found nothing to fix, so I raised no F-0397.
+

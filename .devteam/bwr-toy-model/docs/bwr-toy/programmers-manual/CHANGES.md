@@ -73,3 +73,10 @@ This file records the revisions of `bwr-toy-programmers-manual.md` in this folde
   - 14.3: `cap-count`, `search-converged` and `version-stamp`.
 - **Fix.**  Table 6 now cites the attribute `ToyBWR.data_sha256` (Appendix B, line 456), not the function `data_sha256` (Appendix D).
 - **Checks.**  `check_citations.py`: 32 step rows, 0 table failures; 324 citations, 0 failures, 0 uncited Section 20 names; exit 0.  `make_listings.py --check`: 8 files, 0 differ.  PDF rebuilt: 66 pages, 503,448 bytes.
+
+## F-0400 text items (Beta walk), Technical Writer
+
+- **Table 7, `cv` row.**  Now reads "the violations only; the sum is taken in the return statement", like the `pbpr` and `shortfall` rows.
+- **16.4 step 1.**  The pointer for the rules of semantic versioning no longer sends the reader to the manual's Appendix H, which gives only the form.  It now says the rules are in the rest of the step, and that the manual's Section 8.6 defines the MAJOR.MINOR.PATCH form.
+- **Section 1, "The source appendices".**  One new sentence: the listings print the code's comments as they are, some of which cite the developers' internal design records by identifier, and those records are not part of this document.  This matches the generated note in each appendix header.
+- `check_citations.py`: 325 citations, 0 failures, 0 uncited; exit 0.  The PDF rebuild is left to the Engineer.
