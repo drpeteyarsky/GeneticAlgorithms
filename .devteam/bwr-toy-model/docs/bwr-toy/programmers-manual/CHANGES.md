@@ -46,3 +46,13 @@ This file records the revisions of `bwr-toy-programmers-manual.md` in this folde
 
 - The manual's Section 13 ("Versions") is now its Appendix H, and the SDM note left the manual's 4.9 for H.2.  References updated: Section 12 ("manual Appendix H.2"), the Section 16 heading ("Manual Section 8.6 and Appendix H"), 16.4 step 1 ("manual Appendix H") and step 5 ("its Appendix H").  Table 3 maps only the manual's Sections 4.1 to 4.10 and is unchanged.
 
+
+## Source citations (D-0038, T-M4.14-10, decision #22), Technical Writer
+
+- **Basis.**  PROGMAN v2 (sections 5 and 6), F-0399 "Points for the Writer", and the Engineer's `appendices/symbol-table.md` (from the tag `2.0.0`, `dbafa59`).  Every range is copied from the table (`make_listings.citation`); none is counted by hand.  Nothing under `appendices/` was edited.
+- **Section 1.**  "How to read it" now names Appendices A to G.  Two new paragraphs: "The source appendices" (what each appendix holds, generated from the tag by `make_listings.py`, exact for 2.0.0, regenerated for a later version, tests and data not listed) and "Citations" (the form, the range rule, `check_citations.py`, and that a bare "Appendix X" always means a listing).
+- **Sections 2 to 17.**  Every code description cites its symbol in the form "`symbol` (Appendix X, lines a–b)".  Where the text wrote a call with its arguments in bold (for example **`ToyBWR.decode(keys)`**), it now gives the citation and then "called as `decode(keys)`".  Table 1 names each file's appendix.  The 4.4 table and the 15 "Where" column carry citations.  Result keys are cited at the dictionary that returns them (`_cycle`, lines 922–926; `_finish_diagnostics`, line 546), as the table gives them.
+- **Section 19 (Table 3) and Section 20 (Tables 4 to 7).**  New "Appendix, lines" column with full citations only.  The first header words of the Section 20 tables are unchanged.
+- **Manual appendices.**  "Appendix G.2" (7.3 step 4), the Section 16 heading, Section 12 and 16.4 steps 1 and 5 now say "the manual's Appendix G.2" or "the manual's Appendix H".  "The manual" is kept, not "the user manual".
+- **End of the Markdown.**  New "Source Appendices" list that links the seven generated files (PROGMAN v2 5.4).
+- **Checks.**  `check_citations.py`: 316 citations, 0 failures, 0 uncited Section 20 names, exit 0.  `make_listings.py --check`: 8 files, 0 differ.  PDF rebuilt with `build_pdf.py`: 67 pages (60 before), 500,929 bytes.
