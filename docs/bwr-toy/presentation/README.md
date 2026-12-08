@@ -1,19 +1,19 @@
 # Toy BWR Core Models: Narrated Presentation
 
-> **Note on model version 2.0.0.**  This presentation describes the original model, before version 2.0.0, and its control-cell layout, in which the blades were shifted by one assembly from the core center and every edge cell had a blade.  Version 2.0.0 corrects the control cells: the blades are centered on the core, and an edge cell with fewer than four assemblies has no blade and is never rodded.  The slides, the narration and the video are unchanged, so their control-cell figures and their numbers are those of the original model.  For the model as it is now, see the manual in `docs/bwr-toy/manual/` (Section 4.1 and Appendix H).
+This presentation covers model version 2.0.0 of the toy BWR core model; to rebuild it, run the two commands at the end of this file and then render the video as described there.
 
-The purpose of this folder is to hold a short narrated presentation of the toy boiling water reactor (BWR) core models in `ssga/bwr_toy.py`.  The presentation covers the power distribution, the fuel loading, the control-rod patterns, and how the burnup calculation determines the cycle energy in effective full-power days (EFPD).  It stands apart from any optimization method, as does the model manual in `docs/bwr-toy/manual/`.
+The purpose of this folder is to hold a short narrated presentation of the toy boiling water reactor (BWR) core model, the package `toybwr`.  The presentation covers the power distribution, the fuel loading, the control-rod patterns, and how the burnup calculation determines the cycle energy in effective full-power days (EFPD).  It stands apart from any optimization method, as does the model manual in `docs/bwr-toy/manual/`.
 
 | File | Contents |
 |---|---|
-| `toy-bwr-core-models.mp4` | Narrated video, 13 slides, approximately 8.5 minutes |
+| `toy-bwr-core-models.mp4` | Narrated video, 13 slides |
 | `toy-bwr-core-models-slides.pdf` | The slides |
 | `narration.md` | The narration, one block per slide, separated by `---` |
-| `make_slide_figures.py` | Draws every figure from the model and the data files in `ssga/data/` |
+| `make_slide_figures.py` | Draws every figure from the model and the data files in `toybwr/data/` |
 | `build_slides.py` | Renders the slides to `slides/slide-NN.png` and the PDF |
 | `figures/` | The figures |
 
-Every figure comes from the model itself.  The script `make_slide_figures.py` follows the reference loading pattern of each core state by state with the same steps as `ToyBWR.evaluate_patterns`, so that the exposure and the rod insertion of every node can be drawn, and it checks that the traced k-eff and power shapes match `evaluate_patterns`.
+Every figure comes from the model itself.  The script `make_slide_figures.py` follows the reference loading pattern of each core state by state through the public methods that the model's cycle calls (`haling_shape`, `state_solve` and `critical_search`), so that the exposure and the rod insertion of every node can be drawn.  It checks that the traced k-eff, rod positions, power shapes and exposures match `evaluate_patterns`.  It takes the control cells from the model (`cell` and `cell_bladed`) and draws the edge assemblies without a blade hatched, as Figure 1 of the manual does.
 
 To rebuild from the repository root:
 
