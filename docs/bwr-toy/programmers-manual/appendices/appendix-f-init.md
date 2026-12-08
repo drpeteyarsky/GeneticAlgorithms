@@ -1,10 +1,10 @@
 # Appendix F. `toybwr/__init__.py`
 
-- Tag `2.0.0`, commit `dbafa59` (`dbafa5964614b95a5d227829987c99d0d2407fb8`).
-- SHA-256 of the whole file `toybwr/__init__.py` at the tag: `a0e59fa481f8b86a50aace530b0635979520512220007cd591d5c4324a5c2c90`.
+- Version 2.1.0, commit `9c10cb3` (`9c10cb3fd167ff1d1db5a7a137661ff8c948f332`).
+- SHA-256 of the whole file `toybwr/__init__.py` at the commit: `a0e59fa481f8b86a50aace530b0635979520512220007cd591d5c4324a5c2c90`.
 - Lines 1 to 30 of 30.
 
-This listing is exact for version 2.0.0.  It is generated from the tag by `make_listings.py` and is regenerated for any later version; do not edit it by hand.  Comments in the source cite the developers' internal design records by identifier; those records are not part of this document.
+This listing is exact for version 2.1.0 (commit `9c10cb3`).  It is generated from that commit by `make_listings.py` and is regenerated for any later version; do not edit it by hand.  Comments in the source cite the developers' internal design records by identifier; those records are not part of this document.
 
 ````{.listing}
  1  """``toybwr``: the toy BWR core model as its own package (AC-15, SPEC-TECH-001 2.1 and 9).

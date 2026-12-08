@@ -1,33 +1,37 @@
-"""Write the source appendices (listings) of the programmer's manual, and its symbol table, from the tag 2.0.0.
+"""Write the source appendices (listings) of the programmer's manual, and its symbol table, from commit 9c10cb3.
+
+The commit is version 2.1.0 of ``toybwr``.
 
 Run from anywhere:
     python3 docs/bwr-toy/programmers-manual/make_listings.py [--repo PATH] [--check]
 
 What it does:
-    1. Checks that the tag ``2.0.0`` exists in the repository and points at the commit dbafa59 (TAG, COMMIT);
-       it stops otherwise.
-    2. Reads each module of ``toybwr`` with ``git show 2.0.0:toybwr/<file>``, never from the working tree,
+    1. Checks that the commit COMMIT (a full hash, version 2.1.0) exists in the repository; it stops otherwise.
+       The script is pinned to a commit, not to a tag, so it needs no tag (Team Lead's decision, F-0430).
+    2. Reads each module of ``toybwr`` with ``git show <COMMIT>:toybwr/<file>``, never from the working tree,
        and checks its SHA-256 against FILE_SHA256.
     3. Derives the split of ``model.py`` with ``ast`` (the rule below) and stops if it differs from APPENDICES.
     4. Writes one Markdown file per appendix to ``appendices/appendix-<letter>-<name>.md``: a header (the path,
-       the tag and commit, the full SHA-256, the range and the total line count, the exactness sentence and the
+       the version and commit, the full SHA-256, the range and the total line count, the exactness sentence and the
        note on the internal ids in source comments, NOTE) and
        the listing in one code block fenced with four backticks, each line written as f"{n:>{w}}  {line}",
        where n is the real line number and w the digit count of the file's last line number.
     5. Writes ``appendices/symbol-table.md``: every class, function, method, module-level constant, ``ToyBWR``
        attribute, step and result key, with its kind, appendix, anchor line and full range, and the citation to
        paste.  A step (PROGMAN v2.1 6.3) is named ``symbol:step``; STEPS gives its anchor and its first and last
-       lines as text, never as numbers, and the generator finds the numbers at the tag (each text must match
+       lines as text, never as numbers, and the generator finds the numbers at the commit (each text must match
        exactly one line in the symbol's range).  A result key carries the step that computes it (STEPS lists
        the keys of each step); the generator stops if a key of the result dictionary has no step.
 
-The output depends only on the tag, so a second run is byte-identical to the first.  With --check nothing
-is written: the script compares what it would write with the files on disk and exits 1 if any differ.
+The output depends only on the commit, so a second run is byte-identical to the first.  With --check nothing
+is written: the script compares what it would write with the files on disk, and also compares each module
+``toybwr/<file>`` at HEAD with the same file at COMMIT; it exits 1 if any differ.  So a later code change
+cannot leave stale listings unnoticed: move COMMIT (and FILE_SHA256, APPENDICES) and regenerate.
 
 The split rule: Appendix B starts at the first line of the comment block right before ``class ToyBWR``, with
 at most one blank line between the block and the class; Appendix A ends on the line before.
 
-Errors: exits with a message (SystemExit) if the tag is missing or elsewhere, a file's hash or the split
+Errors: exits with a message (SystemExit) if the commit is missing, a file's hash or the split
 differs from the tables below, or git fails.
 """
 import argparse
@@ -41,15 +45,15 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 OUT_DIR = os.path.join(HERE, "appendices")
 TABLE = os.path.join(OUT_DIR, "symbol-table.md")
 
-TAG = "2.0.0"
-COMMIT = "dbafa5964614b95a5d227829987c99d0d2407fb8"
+VERSION = "2.1.0"
+COMMIT = "9c10cb3fd167ff1d1db5a7a137661ff8c948f332"
 
-# SHA-256 of each module at the tag (git show 2.0.0:toybwr/<file>)
+# SHA-256 of each module at the commit (git show <COMMIT>:toybwr/<file>)
 FILE_SHA256 = {
-    "model.py": "70d0b28cf546132fa367368c10370dee286cea1e5ca94ee53c33ee0a66dd0f4e",
-    "checks.py": "3277555d40d2f4c0b7fd28cc83df219d501efbdddf38e43dfb6dbe4674bad4fc",
-    "version.py": "e97019f15a62d4aaef75d7f33a92fc05a1403c200b08aff73ace72327db288d4",
-    "cli.py": "e5c30b043d6fb294ebc72d20300942a6104fcc0c15be756e65c42251392ee36d",
+    "model.py": "530ccda2f071365ab7ac7e445c3e22eb8227b94d56adb695dba5aa929f944e00",
+    "checks.py": "005d0c9045730026a4a9d92781efd976fe6ce56c464e8258996ecfae048dbd89",
+    "version.py": "741ea46bc33617bbd2dafda0e9a8be5089f39c20a7a3d35d0ffb4c1312de1e71",
+    "cli.py": "c7ce9f6430c3ab234bff91c8009eff729b02f32fc90248abb383acfd1c6314b4",
     "__init__.py": "a0e59fa481f8b86a50aace530b0635979520512220007cd591d5c4324a5c2c90",
     "__main__.py": "7be559b8d49076f66297526f8b53672a5d5e1e489fb9cccb1f360c35b1a5921f",
 }
@@ -58,15 +62,16 @@ FILE_SHA256 = {
 APPENDICES = [
     ("A", "model.py", 1, 327, "model-functions",
      "The module text, the data paths, the physics functions and the solver seam."),
-    ("B", "model.py", 328, 974, "model-toybwr", "The class `ToyBWR`, from the banner comment before it to the end of the file."),
-    ("C", "checks.py", 1, 804, "checks", None),
-    ("D", "version.py", 1, 67, "version", None),
-    ("E", "cli.py", 1, 90, "cli", None),
+    ("B", "model.py", 328, 1002, "model-toybwr", "The class `ToyBWR`, from the banner comment before it to the end of the file."),
+    ("C", "checks.py", 1, 942, "checks", None),
+    ("D", "version.py", 1, 77, "version", None),
+    ("E", "cli.py", 1, 104, "cli", None),
     ("F", "__init__.py", 1, 30, "init", None),
     ("G", "__main__.py", 1, 6, "main", None),
 ]
 
-EXACT = ("This listing is exact for version 2.0.0.  It is generated from the tag by `make_listings.py` and is "
+EXACT = ("This listing is exact for version 2.1.0 (commit `9c10cb3`).  It is generated from that commit by "
+         "`make_listings.py` and is "
          "regenerated for any later version; do not edit it by hand.")
 NOTE = ("Comments in the source cite the developers' internal design records by identifier; those records are not "
         "part of this document.")
@@ -90,29 +95,37 @@ def default_repo():
     """Return the repository that holds this script (its git top level)."""
     p = subprocess.run(["git", "-C", HERE, "rev-parse", "--show-toplevel"], capture_output=True, text=True)
     if p.returncode:
-        die("this folder is not in a git repository; pass --repo with a clone that has the tag " + TAG)
+        die("this folder is not in a git repository; pass --repo with a clone that has the commit " + COMMIT)
     return p.stdout.strip()
 
 
-def read_tag(repo):
-    """Check the tag, then return {file: bytes} of every module at the tag, each checked against FILE_SHA256."""
-    p = subprocess.run(["git", "-C", repo, "rev-parse", "--verify", "-q", "refs/tags/%s^{commit}" % TAG],
+def read_commit(repo):
+    """Check the commit, then return {file: bytes} of every module at it, each checked against FILE_SHA256."""
+    p = subprocess.run(["git", "-C", repo, "rev-parse", "--verify", "-q", "%s^{commit}" % COMMIT],
                        capture_output=True, text=True)
-    if p.returncode or not p.stdout.strip():
-        die("the tag %s is missing in %s" % (TAG, repo))
-    if p.stdout.strip() != COMMIT:
-        die("the tag %s points at %s, not at %s" % (TAG, p.stdout.strip(), COMMIT))
+    if p.returncode or p.stdout.strip() != COMMIT:
+        die("the commit %s is missing in %s" % (COMMIT, repo))
     src = {}
     for f, want in FILE_SHA256.items():
-        b = git(repo, "show", "%s:toybwr/%s" % (TAG, f))
+        b = git(repo, "show", "%s:toybwr/%s" % (COMMIT, f))
         got = hashlib.sha256(b).hexdigest()
         if got != want:
-            die("toybwr/%s at %s has SHA-256 %s, expected %s" % (f, TAG, got, want))
+            die("toybwr/%s at %s has SHA-256 %s, expected %s" % (f, COMMIT[:7], got, want))
         if not b.endswith(b"\n") or b"\t" in b or b"\r" in b or b"````" in b:
             die("toybwr/%s: the listing format assumes a final newline, no tab, no CR and no four-backtick run" % f)
-        b.decode("ascii")  # every line is ASCII at the tag; a UnicodeDecodeError stops the run
+        b.decode("ascii")  # every line is ASCII at the commit; a UnicodeDecodeError stops the run
         src[f] = b
     return src
+
+
+def stale_modules(repo, src):
+    """Return the modules whose ``toybwr/<file>`` at HEAD differs from (or is missing beside) the one at COMMIT."""
+    stale = []
+    for f in FILE_SHA256:
+        p = subprocess.run(["git", "-C", repo, "show", "HEAD:toybwr/%s" % f], capture_output=True)
+        if p.returncode or p.stdout != src[f]:
+            stale.append(f)
+    return stale
 
 
 def lines_of(b):
@@ -173,8 +186,8 @@ def render_appendix(src, letter, f, a, b, holds):
     out = [title, ""]
     if holds:
         out += [holds, ""]
-    out += ["- Tag `%s`, commit `%s` (`%s`)." % (TAG, COMMIT[:7], COMMIT),
-            "- SHA-256 of the whole file `toybwr/%s` at the tag: `%s`." % (f, FILE_SHA256[f]),
+    out += ["- Version %s, commit `%s` (`%s`)." % (VERSION, COMMIT[:7], COMMIT),
+            "- SHA-256 of the whole file `toybwr/%s` at the commit: `%s`." % (f, FILE_SHA256[f]),
             "- Lines %d to %d of %d." % (a, b, n),
             "",
             EXACT + "  " + NOTE,
@@ -443,13 +456,13 @@ def render_table(rows):
     """Return the Markdown text of the symbol table."""
     out = ["# Symbol table of the source appendices",
            "",
-           "Generated by `make_listings.py` from the tag `%s` (`%s`); do not edit by hand.  `check_citations.py` "
+           "Generated by `make_listings.py` from version %s, commit `%s`; do not edit by hand.  `check_citations.py` "
            "reads this table.  The anchor is the line a citation's range must contain: the `def` or `class` line, "
            "the top-level assignment, the first line in `ToyBWR` that assigns `self.<name>`, or, for a step, the "
            "source line given as text in the column \"Anchor text\".  The range is the whole definition (from the "
            "first decorator, if any, to the last line) or the whole step; a narrower range that still contains the "
            "anchor is allowed.  A result key is not cited itself: it cites the step named in the column \"Step "
-           "or symbol\".  Copy the citation from the last column." % (TAG, COMMIT[:7]),
+           "or symbol\".  Copy the citation from the last column." % (VERSION, COMMIT[:7]),
            "",
            "| Name | Kind | Step or symbol | File | Appendix | Anchor | Range | Anchor text | Note | Citation |",
            "|---|---|---|---|---|---|---|---|---|---|"]
@@ -477,11 +490,11 @@ def outputs(src):
 def main(argv=None):
     """Write (or with --check, compare) the appendices and the symbol table; return the exit status."""
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
-    ap.add_argument("--repo", help="a clone with the tag %s (default: the repository of this script)" % TAG)
-    ap.add_argument("--check", action="store_true", help="write nothing; exit 1 if a file on disk differs")
+    ap.add_argument("--repo", help="a clone with the commit %s (default: the repository of this script)" % COMMIT[:7])
+    ap.add_argument("--check", action="store_true", help="write nothing; exit 1 if a file on disk, or a module at HEAD, differs")
     args = ap.parse_args(argv)
     repo = args.repo or default_repo()
-    src = read_tag(repo)
+    src = read_commit(repo)
     check_split(src)
     outs = outputs(src)
     if args.check:
@@ -495,9 +508,13 @@ def main(argv=None):
             if not same:
                 bad.append(p)
         for p in bad:
-            print("differs from the tag: " + os.path.relpath(p, HERE))
-        print("make_listings --check: %d files, %d differ" % (len(outs), len(bad)))
-        return 1 if bad else 0
+            print("differs from the commit: " + os.path.relpath(p, HERE))
+        stale = stale_modules(repo, src)
+        for f in stale:
+            print("toybwr/%s at HEAD differs from %s: the listings are stale" % (f, COMMIT[:7]))
+        print("make_listings --check: %d files, %d differ; %d modules at HEAD differ from %s"
+              % (len(outs), len(bad), len(stale), COMMIT[:7]))
+        return 1 if bad or stale else 0
     os.makedirs(OUT_DIR, exist_ok=True)
     for p, text in sorted(outs.items()):
         with open(p, "w", encoding="utf-8", newline="\n") as fh:
