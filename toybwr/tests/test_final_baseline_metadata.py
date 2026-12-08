@@ -1,16 +1,22 @@
 """Metadata of the final baseline ``_2.0.0`` (SPEC-COMP-M4.12-FINAL v1.1 sections 2, 3 and 4;
-SPEC-TECH-001 7.3 and 7.6; finding F-0311 item 2, dispatch D-0025).
+SPEC-TECH-001 7.3 and 7.6; finding F-0311 item 2, dispatch D-0025; from T2, SPEC-COMP-M4.13-CELLS 7,
+dispatch D-0036: 2.0.0 carries the numbers of ``2.0.0-dev.2``, decisions #18 to #20).
 
 What it checks
     * The final baseline pair ``bwr_toy_regression_baseline_2.0.0.npz`` and ``.json`` is in
       ``toybwr/tests/data/`` once the running version is 2.0.0 or later (it stays there, 7.6).
     * Its metadata pins the final version: ``model_version`` ``2.0.0``, the identifier
-      ``bwr-toy-2.0.0+data.<h1>`` with the hot worth step's 240-core hash, and the commit A of the
-      final version (``7975a4e``, FINAL 4).
-    * Its ``decision`` cites decision #16 with #12 (1) (FINAL 3). It does not cite #3: #3 is the
-      hot worth step's decision, recorded in the step baseline ``_2.0.0-dev.1``.
-    * Its data hashes are those of the hot worth step (FINAL 2: no data file changes).
-    * Against the step baseline ``_2.0.0-dev.1``, only the fields that FINAL 3 allows differ.
+      ``bwr-toy-2.0.0+data.<h1>`` with the hot worth step's 240-core hash, and the final commit A
+      of 2.0.0 (``48d33fd``, D-0036; FINAL 4). The first 2.0.0 baseline (commit A ``7975a4e``,
+      numbers of ``2.0.0-dev.1``) was replaced at T2, when decision #18 folded the corrected control
+      cells into 2.0.0.
+    * Its ``decision`` cites decision #16 with #12 (1) (FINAL 3), and #18 to #20 (the control-cell
+      step, CELLS 7). It does not cite #3: #3 is the hot worth step's decision, recorded in the step
+      baseline ``_2.0.0-dev.1``.
+    * Its data hashes are those of the hot worth step (FINAL 2: no data file changes; decision #20:
+      no data change for the cells).
+    * Against the step baseline ``_2.0.0-dev.2``, the step it carries, only the fields that FINAL 3
+      allows differ.
     * While the running version is ``2.0.0``, the identifier equals the running model's own and the
       data hashes equal ``RELEASED_DATA_SHA256``.
 
@@ -30,12 +36,13 @@ import toybwr
 HERE = os.path.dirname(os.path.abspath(__file__))
 DATA = os.path.join(HERE, "data")
 FINAL = "2.0.0"
-STEP = "2.0.0-dev.1"
+STEP = "2.0.0-dev.2"          # T2 (CELLS 7): 2.0.0 carries 2.0.0-dev.2's numbers (was 2.0.0-dev.1)
 FINAL_JSON = os.path.join(DATA, f"bwr_toy_regression_baseline_{FINAL}.json")
 FINAL_NPZ = os.path.join(DATA, f"bwr_toy_regression_baseline_{FINAL}.npz")
 STEP_JSON = os.path.join(DATA, f"bwr_toy_regression_baseline_{STEP}.json")
-#: Commit A of the final version (T-M4.12-5): the commit the final baseline was generated from (FINAL 4).
-COMMIT_A = "7975a4e194021b4c296273541dad18dfcca37a90"
+#: Commit A of the final version: the commit the final baseline was generated from (FINAL 4). From T2
+#: (D-0036) it is the final commit A after the control-cell step, ``48d33fd``; before, T-M4.12-5's ``7975a4e``.
+COMMIT_A = "48d33fdcf45ebe4afb1c9aea9de1182836ee55c3"
 #: The B0 commit (SPEC-TECH-001 7.3).
 B0_COMMIT = "2de313f9fd1ecc6d00c83d6e9f746afc47066b52"
 #: Data hashes (5.3) of the hot worth step's three files; 2.0.0 changes no data file (FINAL 2).
@@ -96,7 +103,7 @@ def test_final_baseline_version_and_identifier():
 
 
 def test_final_baseline_commit_is_commit_a():
-    """FINAL 3 and 4: the metadata names commit A (``7975a4e``), the commit B was generated from."""
+    """FINAL 3 and 4: the metadata names commit A (``48d33fd`` from T2), the commit it was generated from."""
     _need_final()
     c = _load(FINAL_JSON)["commit"]
     assert re.fullmatch(r"[0-9a-f]{40}", c) and c != B0_COMMIT
@@ -104,11 +111,13 @@ def test_final_baseline_commit_is_commit_a():
 
 
 def test_final_baseline_cites_decision_16():
-    """FINAL 3: the decision is #16, with #12 (1); #3 (the hot worth step's decision) is not cited."""
+    """FINAL 3: the decision is #16, with #12 (1), and from T2 #18 to #20 (CELLS 7); #3 (the hot
+    worth step's decision) is not cited."""
     _need_final()
     d = _load(FINAL_JSON)["decision"]
     assert d.startswith("#16"), d
     assert re.search(r"#12 \(1\)", d), d
+    assert re.search(r"#18 to #20", d), d
     assert not re.search(r"#3\b", d), d
 
 
@@ -120,8 +129,8 @@ def test_final_baseline_data_hashes():
 
 
 def test_final_baseline_only_allowed_fields_differ():
-    """FINAL 3 (v1.1, F-0305 item 1): against ``_2.0.0-dev.1`` the same fields exist, and only the
-    run's own fields and the environment fields may differ."""
+    """FINAL 3 (v1.1, F-0305 item 1): against the step baseline (``_2.0.0-dev.2`` from T2) the same
+    fields exist, and only the run's own fields and the environment fields may differ."""
     _need_final()
     final, step = _load(FINAL_JSON), _load(STEP_JSON)
     assert set(final) == set(step)
