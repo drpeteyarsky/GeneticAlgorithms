@@ -1,13 +1,14 @@
-CPGA multi-seed summary_unfrozen: seeds [0, 1, 2, 3, 4], population 75, generations 75, cycles 8; wall time 114.9 s on 4 workers
+CPGA multi-seed summary_unfrozen: seeds [0, 1, 2, 3, 4], population 75, generations 75, cycles 8; wall time 180.6 s on 4 workers
 seed      F    PBPR      SDM    EFPD  cost  fresh once twice  resid_max  n_eval  time_s
-   0  800.730  0.9852 +0.01273   661.8  33.9    29   23     8     0.0212    3410    62.1
-   1  800.506  0.9945 +0.01214   617.4  32.8    28   23     9     0.1453    3482    62.7
-   2  800.517  0.9954 +0.01410   620.7  33.0    28   23     9     0.1218    3478    63.3
-   3  800.507  0.9919 +0.01514   618.0  32.8    28   22    10     0.2272    3011    55.2
-   4  800.524  0.9863 +0.01102   621.8  31.7    27   24     9     0.1241    3367    59.1
-F       mean  800.5569  std   0.0968  min  800.5065  max  800.7295
-pbpr    mean    0.9907  std   0.0047  min    0.9852  max    0.9954
-sdm     mean    0.0130  std   0.0016  min    0.0110  max    0.0151
-L_efpd  mean  627.9120  std  19.0167  min  617.3602  max  661.7729
-cost    mean   32.8400  std   0.7829  min   31.7000  max   33.9000
-n_fresh mean   28.0000  std   0.7071  min   27.0000  max   29.0000
+   0  799.153  0.9877 +0.05154   452.8  24.2    20   20    20     0.5049    4537   104.7
+   1  799.171  1.0244 +0.04947   503.8  25.3    21   21    18     0.3179    4398    90.1
+   2  798.830  1.0395 +0.03861   513.5  25.8    22   22    16     0.1952    4238    88.6
+   3  798.918  1.0003 +0.04750   437.0  24.2    20   20    20     0.4980    4301    93.0
+   4  799.770  0.9995 +0.04441   519.8  25.3    21   21    18     0.2465    4345    91.5
+F       mean  799.1684  std   0.3673  min  798.8298  max  799.7702
+pbpr    mean    1.0103  std   0.0211  min    0.9877  max    1.0395
+sdm     mean    0.0463  std   0.0050  min    0.0386  max    0.0515
+L_efpd  mean  485.3812  std  37.8139  min  437.0196  max  519.8154
+cost    mean   24.9600  std   0.7232  min   24.2000  max   25.8000
+n_fresh mean   20.8000  std   0.8367  min   20.0000  max   22.0000
+model: bwr-toy-2.0.0+data.4b40e548443b

@@ -1,13 +1,14 @@
-Multi-seed summary: seeds [0, 1, 2, 3, 4], population 75, generations 75, cycles 8, under-relaxation off; wall time 130.3 s on 4 workers
+Multi-seed summary: seeds [0, 1, 2, 3, 4], population 75, generations 75, cycles 8, under-relaxation off; wall time 146.2 s on 4 workers
 seed      F    PBPR      SDM    EFPD  cost  fresh once twice  resid_max  time_s
-   0  798.935  0.9765 +0.01054   437.8  23.8    20   20    20     0.0610    64.3
-   1  799.212  0.9905 +0.01393   456.4  24.2    20   20    20     0.0363    66.6
-   2  799.493  1.0098 +0.02055   519.8  25.3    21   21    18     0.0160    65.2
-   3  799.021  0.9889 +0.01479   442.7  24.0    20   20    20     0.0486    65.1
-   4  799.703  0.9704 +0.01212   505.0  24.6    20   20    20     0.0175    65.0
-F       mean  799.2729  std   0.3219  min  798.9352  max  799.7034
-pbpr    mean    0.9872  std   0.0152  min    0.9704  max    1.0098
-sdm     mean    0.0144  std   0.0038  min    0.0105  max    0.0206
-L_efpd  mean  472.3184  std  37.5571  min  437.7936  max  519.7692
-cost    mean   24.3800  std   0.5933  min   23.8000  max   25.3000
-n_fresh mean   20.2000  std   0.4472  min   20.0000  max   21.0000
+   0  798.835  0.9886 +0.04841   429.2  24.0    20   20    20     0.0269    74.2
+   1  799.175  0.9876 +0.03048   454.8  24.2    20   20    20     0.0691    73.4
+   2  798.944  0.9894 +0.04505   431.7  24.0    20   20    20     0.0392    78.0
+   3  799.444  1.0081 +0.03711   501.6  28.4    24   18    18     0.1089    72.1
+   4  799.453  1.0097 +0.03245   518.0  26.6    22   19    19     0.0144    73.2
+F       mean  799.1703  std   0.2819  min  798.8355  max  799.4531
+pbpr    mean    0.9967  std   0.0112  min    0.9876  max    1.0097
+sdm     mean    0.0387  std   0.0078  min    0.0305  max    0.0484
+L_efpd  mean  467.0470  std  40.6672  min  429.2051  max  517.9682
+cost    mean   25.4400  std   1.9870  min   24.0000  max   28.4000
+n_fresh mean   21.2000  std   1.7889  min   20.0000  max   24.0000
+model: bwr-toy-2.0.0+data.4b40e548443b

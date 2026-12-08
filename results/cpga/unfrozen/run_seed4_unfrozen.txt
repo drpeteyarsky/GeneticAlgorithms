@@ -1,63 +1,58 @@
 CPGA, seed 4: population 75, generations 75, cycles 8, pc 0.8, pm 0.2, D_max unfrozen pitches
-run time 59.1 s, distinct phenotypes evaluated 3367
-initial population: mean fresh count 33.9 (batch fraction 56.5%)
+run time 91.5 s, distinct phenotypes evaluated 4345
+initial population: mean fresh count 20.9 (batch fraction 34.9%)
 
 BEST DESIGN (equilibrium, last cycle)
-  F = 800.5241  (F_raw = 0.5241, F0 = 800.0)
-  terms: f_k = 0.00259  f_pbpr = 0.00000  f_sdm = 0.0000  f_eoc = 1.0028  f_cost = 1.1007
-  PBPR (worst state to target) = 0.9863   SDM = +0.01102 dk   cycle length = 621.8 EFPD   fresh cost = 31.70 M$
-  batch sizes (quarter core, last cycle): fresh 27 (A 10, B 17), once 24, twice 9  -> reload fraction 45.0%
-  decoder: forced 12, off-core 0, poor-match 10 discharges; repairs chain 3, loop 2; adjacency fallbacks 6; mean snap distance 0.085 pitch; face-adjacent once-burned interior pairs 0
-  convergence residual (BOC exposure change, cycle 7 -> 8): max 0.1241 GWd/t, mean 0.0183 GWd/t
-  per cycle EFPD: 701 668 660 635 628 624 622 622   (cycle 1 = reference pattern)
-  per cycle PBPR: 1.260 1.110 1.073 1.027 1.009 0.994 0.989 0.986
-  per cycle fresh count: 24 27 28 27 27 27 27 27
-  GA fitness at selection time: 800.524099   D_max 3.057   re-decoding the written-back genome gives the same map: True
+  F = 799.7702  (F_raw = -0.2298, F0 = 800.0)
+  terms: f_k = 0.00893  f_pbpr = 0.00000  f_sdm = 0.0000  f_eoc = 0.8384  f_cost = 0.8785
+  PBPR (worst state to target) = 0.9995   SDM = +0.04441 dk   cycle length = 519.8 EFPD   fresh cost = 25.30 M$
+  batch sizes (quarter core, last cycle): fresh 21 (A 11, B 10), once 21, twice 18  -> reload fraction 35.0%
+  decoder: forced 12, off-core 0, poor-match 5 discharges; repairs chain 4, loop 1, once-burned moves 2, Region 2 moves 2; Region 2 fills 0; adjacency fallbacks 0; mean snap distance 0.000 pitch; face-adjacent once-burned interior pairs 10
+  convergence residual (BOC exposure change, cycle 7 -> 8): max 0.2465 GWd/t, mean 0.0512 GWd/t
+  per cycle EFPD: 717 593 616 546 522 522 520 520   (cycle 1 = reference pattern)
+  per cycle PBPR: 1.296 1.318 1.089 1.078 1.000 1.005 0.999 1.000
+  per cycle fresh count: 24 21 25 21 21 21 21 21
+  GA fitness at selection time: 799.770154   D_max 1.849   re-decoding the written-back genome gives the same map: True
 
   last-cycle core map (quarter core; f/o/t = fresh/once/twice; fresh shows design, burned shows BOC GWd/t; * = Region 0):
-t32.4  f   B* t26.1  f   A* o22.7  f   B  o19.5  f   B  t35.9 
-f   B* o12.8  f   B* o19.9  f   B  t32.5  f   A  f   B  t35.0 
-o18.5  f   B* o17.3  f   B* f   B  f   B  o18.6  o20.6    .   
-f   B* o13.2  f   B* f   A  o21.5  t41.6  f   A  o21.1    .   
-o22.5  f   A  o17.3  f   B  t35.6  o18.6  o18.9    .      .   
-f   B  o16.5  f   A  o15.7  f   B  f   A  o18.5    .      .   
-t34.7  f   A  o18.8  f   B  o15.3  o15.0    .      .      .   
-f   A  f   A  o18.3  o21.4    .      .      .      .      .   
-o21.1  t37.4    .      .      .      .      .      .      .   
+t40.1  f   B* o21.4  f   A* o19.3  f   B  o16.4  f   A  t43.5 
+f   B* o17.8  f   B* o17.3  o22.9  o22.8  f   A  o21.5  t39.8 
+o21.0  f   A* o23.7  f   A* o23.3  o19.3  o20.5  t36.3    .   
+f   B* o22.1  f   A* o23.7  o18.4  t37.6  o12.3  t33.3    .   
+o23.6  f   A  t35.2  f   B  f   B  o16.4  t42.8    .      .   
+f   B  t24.7  f   B  o15.2  t31.3  f   B  t36.6    .      .   
+o21.0  f   A  f   A  t33.7  t35.4  t34.7    .      .      .   
+f   A  f   A  t36.9  t39.4    .      .      .      .      .   
+t39.6  t40.8    .      .      .      .      .      .      .   
 
   shuffle chains (row, col), fresh location first:
-    (0,1) -> (1,1) -> (0,2) -> out  [B]
-    (0,3) -> (2,2) -> (4,4) -> out  [A]
-    (0,5) -> (4,6) -> out  [B]
-    (0,7) -> (6,4) -> out  [B]
-    (1,0) -> (3,1) -> out  [B]
-    (1,2) -> (5,1) -> out  [B]
-    (1,4) -> (0,6) -> (1,8) -> out  [B]
-    (1,6) -> (7,2) -> out  [A]
-    (1,7) -> out  [B]
-    (2,1) -> (4,2) -> out  [B]
-    (2,3) -> (1,3) -> (6,0) -> out  [B]
-    (2,4) -> out  [B]
-    (2,5) -> (4,5) -> (1,5) -> out  [B]
-    (3,0) -> (2,0) -> (0,0) -> out  [B]
-    (3,2) -> (2,7) -> out  [B]
-    (3,3) -> (8,0) -> out  [A]
-    (3,6) -> (6,5) -> out  [A]
-    (4,1) -> (4,0) -> (3,5) -> out  [A]
-    (4,3) -> (3,4) -> (8,1) -> out  [B]
-    (5,0) -> (3,7) -> out  [B]
-    (5,2) -> (0,4) -> out  [A]
-    (5,4) -> (6,2) -> out  [B]
-    (5,5) -> (5,3) -> (0,8) -> out  [A]
-    (6,1) -> (7,3) -> out  [A]
-    (6,3) -> (5,6) -> out  [B]
-    (7,0) -> (2,6) -> out  [A]
-    (7,1) -> out  [A]
+    (0,1) -> (1,1) -> (6,5) -> out  [B]
+    (0,3) -> (2,2) -> (4,6) -> out  [A]
+    (0,5) -> (1,5) -> (8,0) -> out  [B]
+    (0,7) -> (4,5) -> (5,4) -> out  [A]
+    (1,0) -> (1,3) -> (7,2) -> out  [B]
+    (1,2) -> (2,0) -> (5,6) -> out  [B]
+    (1,6) -> (0,4) -> (1,8) -> out  [A]
+    (2,1) -> (0,2) -> (7,3) -> out  [A]
+    (2,3) -> (3,3) -> out  [A]
+    (3,0) -> (3,1) -> (8,1) -> out  [B]
+    (3,2) -> (4,0) -> (0,8) -> out  [A]
+    (4,1) -> (2,4) -> out  [A]
+    (4,3) -> (1,7) -> (3,7) -> out  [B]
+    (4,4) -> (2,5) -> (4,2) -> out  [B]
+    (5,0) -> (1,4) -> (0,0) -> out  [B]
+    (5,2) -> (6,0) -> out  [B]
+    (5,5) -> (3,6) -> (5,1) -> out  [B]
+    (6,1) -> (2,6) -> (6,4) -> out  [A]
+    (6,2) -> (3,4) -> (3,5) -> out  [A]
+    (7,0) -> (0,6) -> (2,7) -> out  [A]
+    (7,1) -> (5,3) -> (6,3) -> out  [A]
 
 best F by generation (every 5th):
-  560.412 800.352 800.427 800.524 800.524 800.524 800.524 800.524 800.524 800.524 800.524 800.524 800.524 800.524 800.524 800.524
+  796.352 798.451 799.242 799.298 799.298 799.298 799.357 799.357 799.357 799.357 799.770 799.770 799.770 799.770 799.770 799.770
 best design's fresh count by generation (every 5th):
-  32 28 28 27 27 27 27 27 27 27 27 27 27 27 27 27
+  21 20 21 21 21 21 21 21 21 21 21 21 21 21 21 21
 best design's D_max by generation (every 5th, pitches):
-  2.77 3.11 3.06 3.06 3.06 3.06 3.06 3.06 3.06 3.06 3.06 3.06 3.06 3.06 3.06 3.06
-hall of fame F: 800.5241 800.4880 800.4870 800.4844 800.4624
+  0.55 2.07 1.79 1.78 1.78 1.78 1.80 1.80 1.80 1.80 1.85 1.85 1.85 1.85 1.85 1.85
+hall of fame F: 799.7702 799.7252 799.7219 799.6984 799.6488
+model: bwr-toy-2.0.0+data.4b40e548443b
