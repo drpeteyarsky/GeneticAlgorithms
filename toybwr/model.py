@@ -58,6 +58,11 @@ DATA_PATH = os.path.join(os.path.dirname(os.path.abspath(__file__)), "data", "bw
 #: Base names of the shipped data files by core size (B-4.2).
 _CORE_FILES = {240: "bwr_toy_data.json", 560: "bwr_toy_data_560.json", 764: "bwr_toy_data_764.json"}
 
+LIBRARY_N_STEPS = 11
+"""Depletion steps of a problem whose chosen fresh types include a library type (decision #26, rule (a)).
+Basis: CALC-019. 11 resolves the cycle length on every one- and two-type choice measured and passes
+E-L15 with margin 0.12; E-L15 fires from 13 on every problem (burned B near 37 GWd/t)."""
+
 
 def core_data_path(n_assemblies):
     """Return the absolute path of the shipped data file of a core size, in ``toybwr/data/`` (B-4.2).
@@ -366,7 +371,9 @@ class ToyBWR:
                 ``"all"`` or a list or tuple of fuel-type names builds a problem whose fresh
                 candidates are F of each selected type (F = the file's number of fresh entries), at
                 0 GWd/t, followed by the file's non-fresh entries; ``reference_pattern`` is then None
-                and the identifier carries ``.types.<12 hex>``.
+                and the identifier carries ``.types.<12 hex>``. If any chosen type is a library type, the
+                problem depletes ``LIBRARY_N_STEPS`` steps instead of the file's ``cycle.n_steps``
+                (decision #26).
 
         Raises:
             OSError: the file cannot be opened (E-L01).
@@ -463,7 +470,9 @@ class ToyBWR:
         self.cand_fresh = self.cand_batch == "fresh"
         self.cand_cost = np.where(self.cand_fresh, self.tp["cost_Musd"][self.cand_type], 0.0)
         cy = d["cycle"]
-        self.dE, self.n_steps = cy["dE_step_GWd_t"], cy["n_steps"]
+        self.dE = cy["dE_step_GWd_t"]
+        # decision #26 rule (a): a choice that holds a library type depletes LIBRARY_N_STEPS steps; otherwise the file's
+        self.n_steps = LIBRARY_N_STEPS if sel is not None and any(ft[t].get("library") is True for t in sel) else cy["n_steps"]
         self.k_target = cy["k_target"]
         self.p_assy = cy["assembly_power_MWt"]
         self.efpd_per_gwdt = 1000.0 * cy["assembly_mass_tHM"] / self.p_assy
@@ -793,7 +802,10 @@ class ToyBWR:
 
         Looks up each candidate's fuel type, BOC exposure and fresh-fuel cost and calls
         ``evaluate_loading``; see there for the keys.  P is the number of loadings in the batch,
-        1 or more; a 1D ``pat`` of length n_pos is a batch of one (F-0022 A).
+        1 or more; a 1D ``pat`` of length n_pos is a batch of one (F-0022 A).  The state arrays
+        have shape (P, n_steps + 1) (``keff``, ``keff_rod``, ``rod_x``, ``search_converged``) and
+        (P, n_steps + 1, n_pos) (``rpf_states``, ``E_states``); ``n_steps`` is the problem's window
+        (SPEC-COMP-MC01-FUELLIB 3.4.1).
 
         Raises ToyBWRInputError for ids that are not integers, of the wrong shape, an empty batch,
         an id outside the inventory, or a candidate loaded twice in one loading (E-E04).
@@ -978,7 +990,8 @@ class ToyBWR:
 
         Uses the last state with k >= k_target and interpolates linearly to the
         next state; past the last state it extrapolates with the last slope
-        (at most two extra steps).  If k-eff never reaches k_target, the length
+        (at most two extra steps); the cap is (n_steps + 2) * dE, so it follows the problem's
+        window.  If k-eff never reaches k_target, the length
         is extrapolated back from the peak with the linear-reactivity slope
         (it can be negative, so the shortfall keeps a gradient).
 

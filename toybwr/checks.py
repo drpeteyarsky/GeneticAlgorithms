@@ -526,8 +526,10 @@ def check_fresh_types(fresh_types, d, name):
         every fuel type of the file) and sorted.
 
     Raises:
-        ToyBWRInputError: a wrong kind, a str other than "all", a non-str element, an empty list, a
-            name given twice, an unknown name, or a file whose inventory has no fresh entry (3.3 table).
+        ToyBWRInputError: a wrong kind, a str other than "all" (with a hint when it is "all" in
+            another letter case), a non-str element, an empty list, a name given twice, an unknown
+            name (with a hint when it is the only name and reads "all" in any letter case, F-0564),
+            or a file whose inventory has no fresh entry (3.3 table).
     """
     if fresh_types is None:
         return None
@@ -535,6 +537,8 @@ def check_fresh_types(fresh_types, d, name):
     ft = d["fuel_types"]
     kinds = "fresh_types must be None, 'all' or a list of fuel-type names"
     if isinstance(fresh_types, str):
+        if fresh_types.casefold() == "all" and fresh_types != "all":   # F-0564: "ALL", "All"
+            _fail(ctx, f"{kinds}; got {fresh_types!r} (did you mean 'all'?)")
         if fresh_types != "all":
             _fail(ctx, f"{kinds}; got {fresh_types!r} (put one name in a list: [{fresh_types!r}])")
         sel = sorted(ft)
@@ -546,6 +550,13 @@ def check_fresh_types(fresh_types, d, name):
             if not isinstance(t, str):
                 _fail(ctx, f"fresh_types[{i}] must be a fuel-type name (str); got {_r(t)}")
             if t not in ft:
+                # F-0564: a lone undefined name that reads "all" (what --fresh-types ALL passes) gets a
+                # hint; in a longer list "all" cannot be combined with names, so the full list stays
+                if len(fresh_types) == 1 and t.casefold() == "all":
+                    if t == "all":
+                        _fail(ctx, f"fresh_types[0] {t!r} is not a fuel type of this data file; "
+                                   "give 'all' on its own, not in a list")
+                    _fail(ctx, f"fresh_types[0] {t!r} is not a fuel type of this data file; did you mean 'all'?")
                 _fail(ctx, f"fresh_types[{i}] {t!r} is not a fuel type of this data file "
                            f"(defined: {', '.join(sorted(ft))})")
             if t in seen:

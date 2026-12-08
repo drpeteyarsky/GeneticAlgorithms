@@ -1,7 +1,8 @@
 """The fuel-type library and the per-problem choice of fresh types (release 2.1.0).
 
-Test hooks T-1 to T-17 of SPEC-COMP-MC01-FUELLIB section 7, model side (B-13.1 to B-13.9, B-3.9,
-B-9.12). T-11's grammar lives in ``test_version.py`` (``IDENTIFIER_RE``) and T-17 in
+Test hooks T-1 to T-17, T-19, T-20, T-22, T-23, T-25 and T-26 of SPEC-COMP-MC01-FUELLIB section 7
+(v1.4), model side (B-13.1 to B-13.9, B-3.9, B-9.12; decision #26, rule (a)). T-21 and T-24 are slow
+checks of the Test Engineer, not in the suite. T-11's grammar lives in ``test_version.py`` (``IDENTIFIER_RE``) and T-17 in
 ``test_isolation.py``; the GA-side halves of T-1, T-6 and T-16 are in the repository's ``tests/``.
 
 Literals: the A and B values are those of SPEC-TECH-001 3.5; ``FUEL_TYPES_SHA256`` is the
@@ -286,15 +287,146 @@ def _compare(r0, r1):
         assert a.shape == b.shape and a.dtype == b.dtype and a.tobytes() == b.tobytes(), k
 
 
-@pytest.mark.parametrize("n", sorted(FILES))
-def test_t12_physics_unchanged_by_a_selection(n):
-    """T-12 (B-13.5): the reference loading by type name and exposure, evaluated on ``fresh_types="all"``,
-    gives the default model's results bit for bit (apart from ``model_version``)."""
-    m0, m1 = _model(n), _model(n, "all")
+def _reference_on(n, sel):
+    """The default model's result and ``sel``'s result for core ``n``'s reference loading, given by type
+    name and exposure (type indices mapped by name)."""
+    m0, m1 = _model(n), _model(n, sel)
     ref = m0.reference_pattern
     t0, E0, fr = m0.cand_type[ref], m0.cand_E0[ref], m0.cand_fresh[ref]
     t1 = np.array([m1.types.index(m0.types[i]) for i in t0])
-    _compare(m0.evaluate_loading(t0, E0, fr), m1.evaluate_loading(t1, E0, fr))
+    return m0, m0.evaluate_loading(t0, E0, fr), m1.evaluate_loading(t1, E0, fr)
+
+
+_STATE_KEYS = ("keff", "keff_rod", "rod_x", "rpf_states", "E_states")
+_CAP_STEPS = 13           # LIBRARY_N_STEPS + 2: _cycle_length extrapolates at most two steps
+
+
+@pytest.mark.parametrize("n", sorted(FILES))
+def test_t12a_physics_unchanged_on_a_choice_without_library_type(n):
+    """T-12a (B-13.5; v1.4): the reference loading by type name and exposure, evaluated on
+    ``fresh_types=["A", "B"]`` (N = 7), gives the default model's results bit for bit (apart from
+    ``model_version``)."""
+    _, r0, r1 = _reference_on(n, ("A", "B"))
+    _compare(r0, r1)
+
+
+@pytest.mark.parametrize("n", sorted(FILES))
+def test_t12b_physics_on_all_with_the_longer_window(n):
+    """T-12b (B-13.5; v1.4, decision #26): on ``fresh_types="all"`` (N = 11) every output but the five
+    state arrays, ``L_efpd`` and ``shortfall`` is bit-identical to the default model; states 0 to 7 of
+    the state arrays are bit-identical; ``L_efpd`` and ``shortfall`` are bit-identical when the default
+    cycle ended inside states 0 to 6, otherwise ``L_efpd`` lies between state 7's exposure and the cap
+    (F-0635: the spec's lower bound, the default ``L_efpd``, does not hold)."""
+    m0, r0, r1 = _reference_on(n, "all")
+    assert set(r0) == set(r1)
+    s0 = m0.n_steps + 1
+    for k in r0:
+        if k == "model_version":
+            continue
+        a, b = r0[k], r1[k]
+        if a is None or b is None:
+            assert a is None and b is None, k
+            continue
+        a, b = np.asarray(a), np.asarray(b)
+        if k in _STATE_KEYS or k == "search_converged":
+            assert b.shape[1] == toybwr.model.LIBRARY_N_STEPS + 1, k
+            b = b[:, :s0]
+        elif k in ("L_efpd", "shortfall"):
+            continue
+        assert a.shape == b.shape and a.dtype == b.dtype and a.tobytes() == b.tobytes(), k
+    above = r0["keff"] >= m0.k_target
+    for p in range(len(r0["L_efpd"])):
+        last = s0 - 1 - np.argmax(above[p, ::-1]) if above[p].any() else -1
+        if last < s0 - 1:
+            for k in ("L_efpd", "shortfall"):
+                assert np.asarray(r0[k])[p].tobytes() == np.asarray(r1[k])[p].tobytes(), k
+        else:
+            # the default cycle reached state 7 above k_target, so the longer window's cycle ends at or
+            # past state 7. It can end before the default's two-step extrapolation (F-0635), so the lower
+            # bound is state 7's exposure, not the default L_efpd.
+            cap = _CAP_STEPS * m0.dE * m0.efpd_per_gwdt
+            assert (s0 - 1) * m0.dE * m0.efpd_per_gwdt <= r1["L_efpd"][p] <= cap * (1 + 1e-12)
+
+
+# ================================================================ T-19 to T-25: the depletion window (v1.4)
+
+_N7 = [None, ("A", "B"), ("A",), ("B",)]
+_N11 = [("E45G4",), ("A", "E45G4"), ("E45G4", "E46G4"), "all"]
+
+
+@pytest.mark.parametrize("n", sorted(FILES))
+def test_t19_window_rule(n):
+    """T-19 (B-13.6; decision #26 rule (a)): ``LIBRARY_N_STEPS`` is 11; ``n_steps`` is 7 without a
+    library type in the choice and 11 with one; the file's ``cycle.n_steps`` stays 7."""
+    assert toybwr.model.LIBRARY_N_STEPS == 11
+    for sel in _N7 + _N11:
+        m = _model(n, sel)
+        assert m.n_steps == (11 if sel in _N11 else 7), sel
+        assert m.data["cycle"]["n_steps"] == 7, sel
+
+
+def test_t19_window_follows_the_library_marker(tmp_path):
+    """T-19: a copied 240 file with ``"library": false`` on E45G4 gives ``n_steps`` 7 for ``["E45G4"]``."""
+    def edit(d):
+        d["fuel_types"]["E45G4"]["library"] = False
+    m = toybwr.ToyBWR(_edited(tmp_path, edit), fresh_types=["E45G4"])
+    assert m.n_steps == 7
+
+
+@pytest.mark.parametrize("n", sorted(FILES))
+def test_t20_window_7_problem_unchanged(n):
+    """T-20 (B-13.4, B-13.6): on ``["A", "B"]``, 20 random key vectors give a result dict bit-identical
+    to the same model with ``n_steps`` forced to the file's value. (The ``_2.1.0`` lock half of T-20 is
+    T-6 and ``test_regression.py``, unchanged.)"""
+    m = _model(n, ("A", "B"))
+    keys = np.random.default_rng(20).random((20, m.n_cand))
+    r = m.evaluate_patterns(m.decode(keys))
+    m2 = toybwr.ToyBWR(toybwr.core_data_path(n), fresh_types=["A", "B"])
+    m2.n_steps = m2.data["cycle"]["n_steps"]
+    _compare(r, m2.evaluate_patterns(m2.decode(keys)))
+
+
+@pytest.mark.parametrize("n", sorted(FILES))
+def test_t22_output_lengths(n):
+    """T-22 (B-13.6): on ``["E45G4"]`` the state arrays have 12 states and ``n_lim`` is 8; on
+    ``["A", "B"]`` they have 8 states."""
+    for sel, states in ((("E45G4",), 12), (("A", "B"), 8)):
+        m = _model(n, sel)
+        r = m.evaluate_patterns(m.decode(np.random.default_rng(22).random((3, m.n_cand))))
+        for k in ("keff", "keff_rod", "rod_x"):
+            assert r[k].shape == (3, states), (sel, k)
+        for k in ("rpf_states", "E_states"):
+            assert r[k].shape == (3, states, m.n_pos), (sel, k)
+        assert (np.asarray(r["n_lim"]) == 8).all(), sel
+
+
+def test_t23_cap_value():
+    """T-23 (B-13.6; F-0595): on the 240 core, ``"all"``, 20 random key vectors all end at the cap
+    13 * dE * EFPD per GWd/t = 1271.74 EFPD; the default problem's cap is 880.43 EFPD."""
+    m = _model(240, "all")
+    r = m.evaluate_patterns(m.decode(np.random.default_rng(23).random((20, m.n_cand))))
+    cap = _CAP_STEPS * m.dE * m.efpd_per_gwdt
+    assert np.isclose(r["L_efpd"], cap, rtol=1e-12, atol=0).all()
+    assert round(cap, 2) == 1271.74
+    m0 = _model(240)
+    assert round((m0.n_steps + 2) * m0.dE * m0.efpd_per_gwdt, 2) == 880.43
+
+
+@pytest.mark.parametrize("n", sorted(FILES))
+def test_t25_e_l15_at_window_11(n):
+    """T-25 (B-13.6, E-L15): ``"all"`` builds at N = 11 with the lowest end-of-range hot k-inf above 0.1."""
+    m = _model(n, "all")
+    assert m.n_steps == 11
+    assert m.kinf_hot(m.cand_type, m.cand_E0 + 3 * m.n_steps * m.dE).min() > 0.1
+
+
+def test_t25_e_l15_stops_window_13(monkeypatch):
+    """T-25: with ``LIBRARY_N_STEPS`` set to 13, building ``"all"`` on the 240 core fails E-L15 (why N stops
+    at 11)."""
+    monkeypatch.setattr(toybwr.model, "LIBRARY_N_STEPS", 13)
+    with pytest.raises(toybwr.ToyBWRInputError) as e:
+        toybwr.ToyBWR(fresh_types="all")
+    assert str(e.value).endswith("k-inf curves go non-positive within the exposure range of a cycle")
 
 
 # ================================================================ T-13 to T-15: errors
@@ -310,6 +442,14 @@ E_L18_CASES = [
     ("name twice", ["E45G4", "E45G4"], "fresh_types names 'E45G4' twice"),
     ("unknown name", ["E45G4", "E45G9"],
      f"fresh_types[1] 'E45G9' is not a fuel type of this data file (defined: {_DEFINED})"),
+    # T-26 (v1.4, F-0564)
+    ("str ALL", "ALL", "fresh_types must be None, 'all' or a list of fuel-type names; got 'ALL' (did you mean 'all'?)"),
+    ("str All", "All", "fresh_types must be None, 'all' or a list of fuel-type names; got 'All' (did you mean 'all'?)"),
+    ("list ALL", ["ALL"], "fresh_types[0] 'ALL' is not a fuel type of this data file; did you mean 'all'?"),
+    ("list all", ["all"],
+     "fresh_types[0] 'all' is not a fuel type of this data file; give 'all' on its own, not in a list"),
+    ("ALL in a longer list", ["E45G4", "ALL"],
+     f"fresh_types[1] 'ALL' is not a fuel type of this data file (defined: {_DEFINED})"),
 ]
 
 
@@ -320,6 +460,15 @@ def test_t13_e_l18(case, sel, msg):
     with pytest.raises(toybwr.ToyBWRInputError) as e:
         toybwr.ToyBWR(fresh_types=sel)
     assert isinstance(e.value, ValueError) and str(e.value) == _CTX + msg
+
+
+def test_t26_defined_type_named_all(tmp_path):
+    """T-26 (F-0564): the hint is given only for an undefined name, so a file that defines ``All`` can
+    choose it."""
+    def edit(d):
+        d["fuel_types"]["All"] = copy.deepcopy(d["fuel_types"]["A"])
+    m = toybwr.ToyBWR(_edited(tmp_path, edit), fresh_types=["All"])
+    assert m.fresh_types == ["All"]
 
 
 def test_t13_e_l18_no_fresh_entry(tmp_path):
@@ -453,7 +602,9 @@ def test_t16_cli_version(capsys):
      "--fresh-types has an empty name; give 'all' or names separated by commas"),
     (["--fresh-types", "E45G9", "--random", "1"],
      _CTX + f"fresh_types[0] 'E45G9' is not a fuel type of this data file (defined: {_DEFINED})"),
-], ids=["with --reference", "empty item", "empty spec", "unknown name"])
+    (["--fresh-types", "ALL", "--random", "1"],
+     _CTX + "fresh_types[0] 'ALL' is not a fuel type of this data file; did you mean 'all'?"),
+], ids=["with --reference", "empty item", "empty spec", "unknown name", "T-26 ALL"])
 def test_t16_cli_errors(capsys, argv, msg):
     """T-16: the 3.5 errors and an unknown name print one ``error: ToyBWRInputError:`` line; exit 2."""
     code, out, err = _run(capsys, argv)
