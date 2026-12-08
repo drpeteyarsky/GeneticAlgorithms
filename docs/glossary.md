@@ -33,6 +33,7 @@ Terms marked **(GA code)** concern only the GA code's way in to the model.  They
 | Data file | A JSON file that holds every number that describes one core (240, 560 or 764 assemblies). | `toybwr/data/bwr_toy_data.json` |
 | Data hash | A fingerprint (SHA-256) of a data file's numbers and settings, leaving out its `about` text. Any change of a value gives a different hash. | The 12 characters after `+data.` in a version identifier. |
 | Default problem | The model built with no choice of fresh types: the data file's own inventory, with the fresh types A and B. Its identifier has no selection part. | `ToyBWR()` |
+| Depletion window | The number of depletion steps that one evaluation follows, each 2.5 GWd/t of core-average exposure. It is the data file's `cycle.n_steps`, 7 in the shipped files, except on a problem whose choice of fresh types holds a library type, where it is 11. It sets the cap on the cycle length. | `m.n_steps`; 880.43 EFPD cap at 7 steps, 1271.74 EFPD at 11. |
 | Descriptors | The three numeric keys of a fuel-type record that say what the fuel type is made of: `enrichment_wt_pct`, `gd2o3_wt_pct` and `n_gd_rods`. The model does not use them in any calculation. | E45G4: 4.5, 4, 12. |
 | Diagnostic keys | The two result keys that say whether each loading's solves and rod searches converged. | `n_solve_unconverged`, `search_converged` |
 | Differential rod worth | The reactivity a control rod removes per unit length of insertion at a given position. | |
@@ -122,6 +123,7 @@ Terms marked **(GA code)** concern only the GA code's way in to the model.  They
 | Solver seam | The one method of the model through which every eigenvalue solve of an evaluation goes, so that a solve method can be replaced or wrapped in one place. It also counts the solves that stop at their iteration cap. | `ToyBWR._solve` (private). |
 | Speed-up | Old median time divided by new median time for the same batch on the same machine. | 1.5× means the new method takes two thirds of the time. |
 | Stuck rod (symmetric set) | The control rod assumed stuck out in the shutdown margin. The model sticks one bladed cell of the quarter core, which stands for a mirror-symmetric set of blades in the full core. | One blade for the center cell, two for a cell on a symmetry plane, four for an interior cell. |
+| Tails assay | The U-235 content left in the depleted uranium from enrichment. | The developers assume 0.25 wt% U-235 for the library cost (manual Appendix J.5). |
 | Test suite | The set of automatic tests that comes with the repository. You run it with `pytest`. | `python -m pytest tests` |
 | Top-10% overlap | The share of the best tenth of the items under one ordering that is also in the best tenth under another. | 26 of 30. |
 | `toybwr` | The Python package that holds the toy BWR model, its data files, its tests and its command line, separate from the GA code. | `python -m toybwr --reference` |
