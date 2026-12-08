@@ -27,3 +27,4 @@ series       checks     560/100 s1 slot a n=7 F=0.000219 iqr/med=0.151 2026-12-0
 series       checks     560/100 s2 slot b n=7 F=0.000177 iqr/med=0.240 2026-12-08T09:16:05+00:00
 series       checks     560/100 s3 slot a n=7 F=0.000184 iqr/med=0.101 2026-12-08T09:16:19+00:00
 series       checks     764/75  s1 slot a n=7 F=0.000121 iqr/med=0.227 2026-12-08T09:16:41+00:00
+series       checks     764/75  s2 slot b n=7 F=0.000133 iqr/med=0.381 2026-12-08T09:17:02+00:00
