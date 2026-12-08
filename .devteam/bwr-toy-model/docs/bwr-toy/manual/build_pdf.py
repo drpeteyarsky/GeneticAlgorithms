@@ -12,6 +12,8 @@ Which browser prints the PDF:
     Neither set: Playwright's own Chromium (install it with `npx playwright install chromium`); if
     that is not installed, the build falls back to the channel "chrome" and says so.
 
+The programmer's manual reuses build() through docs/bwr-toy/programmers-manual/build_pdf.py.
+
 Errors: subprocess.CalledProcessError if pandoc, Node or the browser fails.
 Assumptions: the table layout of the PDF comes from manual.css (long tables break between rows, and
 the header row repeats on each page) and from weight_columns (column widths of dense tables)."""
@@ -91,29 +93,46 @@ def katex_dir():
     return os.path.join(os.path.dirname(pkg), "dist")
 
 
-def main():
-    """Write the HTML next to the source, then print it to PDF with Chromium."""
-    with open(SRC, encoding="utf-8") as f:
-        md = keep_two_spaces(f.read())
-    with tempfile.NamedTemporaryFile("w", suffix=".md", dir=HERE, delete=False, encoding="utf-8") as t:
+FOOTER_TITLE = "Toy BWR Core-Loading Model"
+
+
+def build(md, out, workdir=HERE, css=("manual.css",), footer_title=FOOTER_TITLE, html_filter=None, keep_html=False):
+    """Print Markdown text to a PDF.  The programmer's manual reuses this through its own build_pdf.py.
+
+    Parameters:
+        md: the Markdown text (two spaces after a full stop are kept, see keep_two_spaces).
+        out: path of the PDF to write.
+        workdir: the folder that relative links in md (figures) and in css resolve against; the temporary
+            Markdown and the HTML (named after out) are written there.
+        css: stylesheet links, relative to workdir.
+        footer_title: the text before the page number in the footer.
+        html_filter: None, or a function that takes pandoc's HTML (after weight_columns) and returns it changed.
+        keep_html: True leaves the HTML next to the PDF (for checks); False removes it.
+    """
+    md = keep_two_spaces(md)
+    with tempfile.NamedTemporaryFile("w", suffix=".md", dir=workdir, delete=False, encoding="utf-8") as t:
         t.write(md)
         tmp = t.name
-    html = os.path.join(HERE, "bwr-toy-manual.html")
+    html = os.path.join(workdir, os.path.splitext(os.path.basename(out))[0] + ".html")
     try:
         # --columns: a pipe table with a source line longer than this gets fixed column widths from its
         # dash counts (equal widths for "|---|---|"), which squeezes long-text columns; set it above any
         # line length so that no table gets fixed widths and the browser sizes columns by their content.
-        subprocess.run(["pandoc", tmp, "-s", "--katex=file://" + katex_dir().rstrip("/") + "/",
-                        "--columns=100000", "--toc", "--toc-depth=2", "--css", "manual.css", "-o", html],
-                       check=True, cwd=HERE)
+        args = ["pandoc", tmp, "-s", "--katex=file://" + katex_dir().rstrip("/") + "/",
+                "--columns=100000", "--toc", "--toc-depth=2"]
+        for c in css:
+            args += ["--css", c]
+        subprocess.run(args + ["-o", html], check=True, cwd=workdir)
     finally:
         os.remove(tmp)
     with open(html, encoding="utf-8") as f:
         page = weight_columns(f.read())
+    if html_filter is not None:
+        page = html_filter(page)
     with open(html, "w", encoding="utf-8") as f:
         f.write(page)
     foot = ('<div style="font-size:8px;width:100%;text-align:center;color:#666;font-family:sans-serif">'
-            'Toy BWR Core-Loading Model &middot; <span class="pageNumber"></span> of <span class="totalPages"></span></div>')
+            + footer_title + ' &middot; <span class="pageNumber"></span> of <span class="totalPages"></span></div>')
     js = """
 const { chromium } = require('playwright');
 (async () => {
@@ -144,9 +163,16 @@ const { chromium } = require('playwright');
 })();
 """
     # Playwright for Node (require('playwright') resolves globally in the build environment)
-    subprocess.run(["node", "-e", js, html, OUT, foot], check=True)
-    os.remove(html)
-    print("wrote", OUT)
+    subprocess.run(["node", "-e", js, html, out, foot], check=True)
+    if not keep_html:
+        os.remove(html)
+    print("wrote", out)
+
+
+def main():
+    """Build bwr-toy-manual.pdf from bwr-toy-manual.md."""
+    with open(SRC, encoding="utf-8") as f:
+        build(f.read(), OUT)
 
 
 if __name__ == "__main__":
