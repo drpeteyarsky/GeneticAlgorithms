@@ -1,0 +1,29 @@
+Docs commit 3 (T-M4.8b-15): d6145761b45681f285f291436952349038a13e4b, parent 74b48487761de215bf33b86a53bd58a71e880a27
+ docs/bwr-toy/manual/build_pdf.py                   |  52 +-
+ docs/bwr-toy/manual/bwr-toy-manual.md              | 206 +++---
+ docs/bwr-toy/manual/bwr-toy-manual.pdf             | Bin 1006665 -> 1004998 bytes
+ docs/bwr-toy/presentation/README.md                |   2 +-
+ .../appendices/appendix-a-model-functions.md       | 339 +++++++++
+ .../appendices/appendix-b-model-toybwr.md          | 659 +++++++++++++++++
+ .../appendices/appendix-c-checks.md                | 814 +++++++++++++++++++++
+ .../appendices/appendix-d-version.md               |  77 ++
+ .../appendices/appendix-e-cli.md                   | 100 +++
+ .../appendices/appendix-f-init.md                  |  40 +
+ .../appendices/appendix-g-main.md                  |  16 +
+ .../programmers-manual/appendices/symbol-table.md  | 193 +++++
+ docs/bwr-toy/programmers-manual/build_pdf.py       | 160 ++++
+ .../bwr-toy-programmers-manual.md                  | 406 +++++-----
+ .../bwr-toy-programmers-manual.pdf                 | Bin 0 -> 504052 bytes
+ docs/bwr-toy/programmers-manual/check_citations.py | 306 ++++++++
+ docs/bwr-toy/programmers-manual/make_listings.py   | 510 +++++++++++++
+ docs/bwr-toy/user-guide/bwr-toy-user-guide.md      |   4 +-
+ 18 files changed, 3578 insertions(+), 306 deletions(-)
+validity (non-docs files changed dbafa59..HEAD): none
+make_listings.py --check on the commit's tree (git archive export, --repo /home/user/ga-team): 8 files, 0 differ; a fresh run reproduces the committed appendices byte for byte
+check_citations.py on the commit's tree: 32 step rows, 0 table failures; 325 citations, 0 failures, 0 uncited Section 20 names (exit 0)
+manual PDF: 90 pages, 1004998 bytes; images on pages 8, 11, 50, 61; no PENDING, raw $$, ParseError or 'centre'; 83 internal links, all resolved, no URI
+programmer's manual PDF: 66 pages, 504052 bytes; every listed line present (whitespace-insensitive), none past the margin; 65 internal links, all resolved, no URI, no .md link; 'centre' only inside the listings (9, exact source)
+appendices: trailing spaces kept (300 added lines end in two spaces, the blank source lines)
+team headers stripped: user guide; glossary unchanged against 74b4848 after the strip, so not in the commit
+README.md: workspace copy identical to the repository, so not in the commit
+not shipped: both CHANGES.md, voice-pass-notes.md, readme-rows.md, __pycache__, any .html, checker test files
