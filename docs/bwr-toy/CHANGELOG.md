@@ -4,7 +4,7 @@ This file lists the changes in each version of the toy BWR core model, newest fi
 
 ## 2.1.0
 
-A minor release.  It adds a library of fuel types and a way to choose the fresh fuel of a problem, and it moves no number of the default problem.  Full detail: `release/release-notes-2.1.0.md`.
+A minor release.  It adds a library of fuel types and a way to choose the fresh fuel of a problem, and it moves no number of the default problem.  Full detail: `release-notes-2.1.0.md`, beside this file.
 
 **Added**
 
@@ -40,8 +40,8 @@ A minor release.  It adds a library of fuel types and a way to choose the fresh 
 
 ## 2.0.0
 
-The first release of the model as a package of its own, `toybwr`, with a corrected hot blade worth (0.22 Δk) and corrected control cells, which move numbers; see `release/release-notes.md`.
+The first release of the model as a package of its own, `toybwr`, with a corrected hot blade worth (0.22 Δk) and corrected control cells, which move numbers; see `release-notes-2.0.0.md`, beside this file.
 
 ## Before 2.0.0
 
-The model was part of the GA code and had no release notes of its own; `release/release-notes.md` (2.0.0) describes what changed from it.
+The model was part of the GA code and had no release notes of its own; `release-notes-2.0.0.md` describes what changed from it.

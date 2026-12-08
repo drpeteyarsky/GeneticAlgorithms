@@ -61,7 +61,7 @@ These notes describe version 2.1.0 of the toy BWR core model.  It is a minor rel
 - **A cycle length at the cap is not a lower bound.**  A loading at the cap is still above the target k-eff at the last depletion state, so its true cycle length is at least the exposure of that state, 684.78 EFPD with the 7-step window and 1076.09 EFPD with the 11-step window, and it can be below or above the cap.  Do not rank loadings at the cap by cycle length (manual Section 4.7; guide Table 7).
 - **The fuel curves are used beyond their stated range.**  The accuracy of the curves is stated over 0 to 40 GWd/t, while nodal exposures in a cycle reach 52 to 65 GWd/t on every problem, the default problem included, and 58 to 68 GWd/t on a choice that holds a library type.  The late part of each cycle therefore rests on the curves beyond that range; k-inf stays positive there (manual Appendix J.5).
 - **A choice that holds a library type costs more to evaluate.**  The 11-step window makes each evaluation cost up to about 1.5 times as much as a 7-step evaluation of the same loading.
-- **The limitations of version 2.0.0 still apply** (release notes 2.0.0, "Known limitations").
+- **The limitations of version 2.0.0 still apply** (`release-notes-2.0.0.md`, beside these notes, "Known limitations").
 
 ## Notable decisions
 
