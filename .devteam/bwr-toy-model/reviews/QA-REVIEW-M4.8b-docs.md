@@ -3,7 +3,7 @@ id: QA-REVIEW-M4.8b-docs
 type: review
 author_role: qa-reviewer
 milestone: M4.8b
-version: 1
+version: 1.1
 status: in-review
 owner: team
 inputs: ["D-0036 (Phase D step 6; T-M4.8b-8, T-M4.9b-7)", "docs commit 4416000 on toybwr-hardening (parent dbafa59 = tag 2.0.0), read by git archive", "build/logs/D-0036-eng/docs-commit.txt", "build/logs/D-0036-eng/rule-copy-grep.txt", "build/calcs/CALC-014-final-version-report.ipynb v2.1 (SHA-256 98e65378…, and the text-only edit b3e5fa28…)", "build/calcs/CALC-015-before-after-control-cells.ipynb v1.1 (SHA-256 c4af5ad9…)", "build/calcs/CALC-006-diffusion-verification.ipynb v5", "build/calcs/CALC-012-batch-dependence.ipynb v5", findings/F-0382.md, findings/F-0390.md, QA-REVIEW-M4.8-docs, QA-REVIEW-M4.14]
@@ -11,7 +11,7 @@ visible_to: [team-lead, writer, engineer, test-engineer, architect, qa-reviewer,
 ---
 
 # QA review QA-REVIEW-M4.8b-docs of the 2.0.0 docs commit (T-M4.8b-8)
-Verdict: **pass with fixes**
+Verdict: **pass with fixes** (v1); **pass** on the follow-up docs commit `74b4848` (v1.1, section 8)
 
 The docs commit `4416000` matches the model at T2. Every number I checked agrees with CALC-014 v2.1, CALC-015 v1.1, CALC-006 v5 and CALC-012 v5. Figures 1 and 4 are drawn from the model's own `cell` and `cell_bladed`, and they regenerate pixel for pixel. No PENDING mark, team header, internal finding or task id, or must-not-ship file is in the commit, and "center" is used throughout. I found three small fixes, all polish, in F-0393. One item is open with the Team Lead and is noted, not failed: manual Appendix B's wall times (section 6).
 
@@ -93,3 +93,18 @@ Line 1176 of the manual reads "Cost per pattern (batch of 300, one core; median 
 | F-0390 items 1 and 2 | Section 4 | confirmed; the Engineer closes it |
 | F-0382 | Section 7: rerun reproduces every model number; only Step 12's wall times differ, now labelled information only | **closed** |
 | F-0385 item 4 (the Writer) | The guide and the manual now say "All `True` expected with the shipped settings" and explain that the test-only "sequence" mode can end outside tolerance. No "always converges" text is left | confirmed |
+
+## 8. v1.1: the follow-up docs commit `74b4848` (parent `4416000`)
+
+I worked from exports only. The Engineer's record is `build/logs/D-0036-eng/docs-commit-2.txt`.
+
+- **Validity.** Since `dbafa59`, only `docs/` and `README.md` change.
+- **Appendix B.** It now reads "about 2 to 3 ms / about 15 ms / about 35 to 40 ms" (order of magnitude), with a note on the shared machine and a CALC-004 (v4) pointer, and it makes no ratio-to-v0 claim. Section 9 item 1 says "about 2 to 3 ms". This closes the item in section 6 and matches the Team Lead's rule in F-0382. My own rerun medians (2.2 / 14.0 / 39.7 ms) fall within these ranges.
+- **PDF.** It has 90 pages. PENDING, "centre", "decision #", "F-0", "SPEC-" and `$$` each appear 0 times.
+- **Figures.** All four regenerate pixel for pixel. The hatching is now darker (hatch color #4d4d4d on #d9d9d9) and visible in Figures 1 and 4 at print size. The node numbers under the hatching in Figure 1 are a little fainter but legible.
+- **Hygiene.** There are no team headers. The tree holds no `CHANGES.md`, voice-pass notes, `readme-rows.md`, `__pycache__` or `.pyc`. No finding, dispatch or task id appears in any shipped doc. The README row is new and correct.
+- **F-0393:** items 1 to 3 are confirmed, and the finding is closed.
+- **F-0381:** items 1 to 9 are confirmed (notes in the finding). The Beta Tester had already closed it, and I agree. The CPGA statement is right at `8f65766`: blend crossover on the genes, with no control cells.
+- **Programmer's manual.** The Section 17 example is unchanged. The new code references (`checks.as_patterns`, `region_crossover`, `ssga/cpga.py`, `blend`) exist.
+- **For information, not a finding.** A few British spellings remain outside the manual: "Normalised" in two guide table rows (lines 272 and 736), and "neighbouring" in a `make_figures.py` comment. "analyse" appears in a quoted code error message. Literature-review files are out of scope.
+
