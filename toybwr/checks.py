@@ -324,7 +324,8 @@ def _check_descriptors(ft, name):
 
     Raises:
         ToyBWRInputError: at the first rule broken, types taken in sorted order and rules in the order
-            E-L16 (a) to (h), then E-L17.
+            E-L16 (a) to (e), (f1) and (f2), (g1) to (g3) (no Gd and E_bo > 0; Gd and E_bo 0; Gd,
+            E_bo > 0 and k_peak <= k0), (h), then E-L17.
     """
     for t in sorted(ft):
         rec = ft[t]
@@ -354,6 +355,10 @@ def _check_descriptors(ft, name):
             _fail(name, f"{p} has no Gd rods but E_bo {_j(rec['E_bo'])}; a type without Gd has E_bo 0")
         if n > 0 and rec["E_bo"] == 0:
             _fail(name, f"{p} has {n} Gd rods but E_bo 0; a type with Gd has E_bo > 0 (a two-mode curve)")
+        if n > 0 and rec["E_bo"] > 0 and rec["k_peak"] <= rec["k0"]:
+            # (g3): a type with Gd has a burnable-absorber rise (B-13.8 item 2; SPEC-COMP-MC01-FUELLIB 3.8)
+            _fail(name, f"{p} has {n} Gd rods but k_peak {_j(rec['k_peak'])} is not above k0 "
+                        f"{_j(rec['k0'])}; a type with Gd has a burnable-absorber rise (k_peak > k0)")
         if rec["cost_Musd"] <= 0:                                                         # (h)
             _fail(name, f"{p}.cost_Musd must be > 0; got {_j(rec['cost_Musd'])}")
         if rec["E_bo"] == 0 and rec["k_peak"] != rec["k0"]:                               # E-L17
@@ -451,13 +456,15 @@ def _check_inventory(inv, ft, name):
     """
     if not inv:
         _fail(name, "inventory must be a non-empty list; got 0 entries")
-    defined = ", ".join(sorted(ft))
+    # E-L12 lists only the types the inventory may use (non-library), not every defined one
+    # (SPEC-COMP-MC01-FUELLIB 3.8, v1.2, F-0431)
+    allowed = ", ".join(sorted(t for t in ft if ft[t].get("library") is not True))
     for i, e in enumerate(inv):
         if not isinstance(e, dict):
             _fail(name, f"inventory[{i}] must be an object; got {type(e).__name__}")
         t = e["type"]
         if not isinstance(t, str) or t not in ft:
-            _fail(name, f"inventory[{i}].type {t!r} is not a defined fuel type (defined: {defined})")
+            _fail(name, f"inventory[{i}].type {t!r} is not a defined fuel type (the inventory may use: {allowed})")
         if ft[t].get("library") is True:
             # the library is a menu for fresh fuel; the file's own inventory is the default problem,
             # whose types are the non-library ones (SPEC-COMP-MC01-FUELLIB 3.8)

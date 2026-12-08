@@ -354,10 +354,25 @@ E_L16_CASES = [
      "fuel_types.E45G4.n_gd_rods must be an integer >= 0; got 12.5"),
     ("E-L16 (e)", lambda d: d["fuel_types"]["E45G0"].__setitem__("gd2o3_wt_pct", None),
      "fuel_types.E45G0.gd2o3_wt_pct must be a number in [0, 20] (null only for a type with Gd rods); got null"),
-    ("E-L16 (f)", lambda d: d["fuel_types"]["E45G4"].__setitem__("n_gd_rods", 0),
+    ("E-L16 (f1)", lambda d: d["fuel_types"]["E45G4"].__setitem__("n_gd_rods", 0),
      "fuel_types.E45G4 has n_gd_rods 0 but gd2o3_wt_pct 4; a type without Gd rods has gd2o3_wt_pct 0"),
-    ("E-L16 (g)", lambda d: d["fuel_types"]["E45G0"].__setitem__("E_bo", 6.0),
+    ("E-L16 (g1)", lambda d: d["fuel_types"]["E45G0"].__setitem__("E_bo", 6.0),
      "fuel_types.E45G0 has no Gd rods but E_bo 6.0; a type without Gd has E_bo 0"),
+    # v1.2 (F-0433): the reverse directions of (f) and (g); (F-0440): (g3), a type with Gd has a rise
+    ("E-L16 (f2)", lambda d: d["fuel_types"]["E45G4"].__setitem__("gd2o3_wt_pct", 0),
+     "fuel_types.E45G4 has n_gd_rods 12 but gd2o3_wt_pct 0; a type with Gd rods has gd2o3_wt_pct > 0 "
+     "(or null when not stated)"),
+    ("E-L16 (g2)", lambda d: d["fuel_types"]["E45G4"].__setitem__("E_bo", 0),
+     "fuel_types.E45G4 has 12 Gd rods but E_bo 0; a type with Gd has E_bo > 0 (a two-mode curve)"),
+    ("E-L16 (g3)", lambda d: d["fuel_types"]["E45G4"].update(k0=1.03, k_peak=1.02),
+     "fuel_types.E45G4 has 12 Gd rods but k_peak 1.02 is not above k0 1.03; a type with Gd has a "
+     "burnable-absorber rise (k_peak > k0)"),
+    ("E-L16 (g3) A with k_peak = k0", lambda d: d["fuel_types"]["A"].__setitem__("k_peak", 1.04),
+     "fuel_types.A has 8 Gd rods but k_peak 1.04 is not above k0 1.04; a type with Gd has a "
+     "burnable-absorber rise (k_peak > k0)"),
+    ("E-L16 (g3) B with k_peak = k0", lambda d: d["fuel_types"]["B"].__setitem__("k_peak", 1.07),
+     "fuel_types.B has 5 Gd rods but k_peak 1.07 is not above k0 1.07; a type with Gd has a "
+     "burnable-absorber rise (k_peak > k0)"),
     ("E-L16 (h)", lambda d: d["fuel_types"]["E45G4"].__setitem__("cost_Musd", 0),
      "fuel_types.E45G4.cost_Musd must be > 0; got 0"),
     ("E-L17", lambda d: d["fuel_types"]["E45G0"].__setitem__("k_peak", 1.3),
