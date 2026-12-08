@@ -3,10 +3,10 @@ id: REL-BRANCH-001
 type: manifest
 author_role: release-manager
 milestone: M4.12b
-version: 5.4
+version: 5.5
 status: in-review
 owner: team
-inputs: [TASKS-001 v6.2 T-M4.1-5, D-0017, T-M4.4-9, D-0021, T-M4.5-12, D-0024, release/M7-release-plan.md, T-M4.12-14, D-0031, SPEC-COMP-M4.12-FINAL v1.4, SPEC-COMP-M4.9-INTEG v2, log/decisions.md #17, D-0031 v1.1 B4 (T-M4.9-8), D-0032, release/M7-release-plan.md v1.4, D-0036 (T-M4.12b-14), findings/F-0387 (c), tests/T2-bit-identity-D-0036.md, SPEC-COMP-M4.9-INTEG v2, "docs commits 4416000 and 74b4848 (T-M4.8b-13)", build/logs/D-0036-eng/docs-commit-2.txt, "D-0038 (T-M6-2c)", "docs commit 3 d614576 (T-M4.8b-15)", build/logs/D-0038-eng/docs-commit-3.txt]
+inputs: [TASKS-001 v6.2 T-M4.1-5, D-0017, T-M4.4-9, D-0021, T-M4.5-12, D-0024, release/M7-release-plan.md, T-M4.12-14, D-0031, SPEC-COMP-M4.12-FINAL v1.4, SPEC-COMP-M4.9-INTEG v2, log/decisions.md #17, D-0031 v1.1 B4 (T-M4.9-8), D-0032, release/M7-release-plan.md v1.4, D-0036 (T-M4.12b-14), findings/F-0387 (c), tests/T2-bit-identity-D-0036.md, SPEC-COMP-M4.9-INTEG v2, "docs commits 4416000 and 74b4848 (T-M4.8b-13)", build/logs/D-0036-eng/docs-commit-2.txt, "D-0038 (T-M6-2c)", "docs commit 3 d614576 (T-M4.8b-15)", build/logs/D-0038-eng/docs-commit-3.txt, "docs commit 4 7a5a22f (F-0400)", build/logs/D-0038-eng/docs-commit-4.txt]
 visible_to: [team-lead, liaison, release-manager, test-engineer, qa-reviewer, engineer, writer, architect]
 ---
 
@@ -624,9 +624,9 @@ I recorded this on 2026-12-08.  I made no commit, moved no tag and pushed nothin
 |---|---|---|---|
 | `d6145761b45681f285f291436952349038a13e4b` | `74b4848` | T-M4.8b-15: docs commit 3 (manual restructure; programmer's manual source appendices) | 18 files under `docs/`.  The manual (`.md`, `.pdf`, `build_pdf.py`) is restructured under decision #21.  The presentation `README.md` now points to Appendix H.  The user guide gets a spelling fix.  The programmer's manual (`.md`) gains line citations under decision #22.  Added for #22: the programmer's manual PDF, its `build_pdf.py`, `make_listings.py`, `check_citations.py`, Appendices A to G and the symbol table under `appendices/` |
 
-**Final head:** `d6145761b45681f285f291436952349038a13e4b`.  The tag `2.0.0` stays on `dbafa59`.  The worktree was clean.
+**Head after this commit:** `d6145761b45681f285f291436952349038a13e4b` (superseded as the final head by docs commit 4, below).  The tag `2.0.0` stays on `dbafa59`.  The worktree was clean.
 
-**Checks at the final head.**
+**Checks at `d614576`.**
 
 | Check | Command | Result |
 |---|---|---|
@@ -639,6 +639,33 @@ I recorded this on 2026-12-08.  I made no commit, moved no tag and pushed nothin
 | Citations | `python -I docs/bwr-toy/programmers-manual/check_citations.py` (on the export) | 32 step rows, 0 table failures; 325 citations, 0 failures |
 | History | `git rev-list --merges 2de313f9..d614576`; `git rev-list --count 2de313f9..d614576` | no merge; 52 commits |
 | Branch rule (F-0264) | `git diff --quiet 2de313f9..d614576 -- .devteam` | empty |
+| Not pushed | `git ls-remote origin refs/heads/toybwr-hardening 'refs/tags/*'`; `git rev-parse --abbrev-ref @{upstream}` | neither on the remote; no upstream |
+| CPGA commit (INTEG 7.2 item 2) | `git ls-remote origin refs/heads/claude/project-thread-iijlec refs/pull/10/head` | both `8f657667efee7e564e8d437bc19a70f54c65aa90`; `main` still `2de313f9` |
+
+## Docs commit 4 (F-0400, v5.5)
+
+I recorded this on 2026-12-08.  I made no commit, moved no tag and pushed nothing.  The Engineer made the commit; the record is `build/logs/D-0038-eng/docs-commit-4.txt`.
+
+| Commit | Parent | Subject | Files |
+|---|---|---|---|
+| `7a5a22ff3bc87d3743f911ad1d74ae996d3fdcab` | `d614576` | Docs commit 4 (F-0400): clickable citations in the programmer's manual PDF | `docs/bwr-toy/programmers-manual/bwr-toy-programmers-manual.md`, `build_pdf.py` and `bwr-toy-programmers-manual.pdf` |
+
+**Final head:** `7a5a22ff3bc87d3743f911ad1d74ae996d3fdcab`.  The tag `2.0.0` stays on `dbafa59`.  The worktree was clean.
+
+**Checks at the final head.**
+
+| Check | Command | Result |
+|---|---|---|
+| Validity rule after T2 | `git diff --name-only dbafa59 7a5a22f \| grep -v -E '^(toybwr/tests/\|tests/\|benchmarks/analyze\.py$\|docs/\|README\.md$)'` | prints nothing |
+| Lock, model-side reader | `python -m pytest -q toybwr/tests/test_regression.py` (clean export of `7a5a22f`, no `BWR_*`) | 18 passed, 2 skipped |
+| Lock, GA-side reader (separate process) | `python -m pytest -q tests/test_bwr_toy_regression.py` | 19 passed |
+| Full suite, model | `python -m pytest -q toybwr/tests` | 406 passed, 8 skipped |
+| Full suite, GA side | `python -m pytest -q tests` | 228 passed, 1 skipped |
+| Listings equal the tag | `python -I docs/bwr-toy/programmers-manual/make_listings.py --repo /home/user/ga-team --check` (on the export) | 8 files, 0 differ |
+| Citations | `python -I docs/bwr-toy/programmers-manual/check_citations.py` (on the export) | 326 citations, 0 failures |
+| PDF bookmarks | `pypdf` outline count | programmer's manual 28; user manual 0 (unchanged) |
+| History | `git rev-list --merges 2de313f9..7a5a22f`; `git rev-list --count 2de313f9..7a5a22f` | no merge; 53 commits |
+| Branch rule (F-0264) | `git diff --quiet 2de313f9..7a5a22f -- .devteam` | empty |
 | Not pushed | `git ls-remote origin refs/heads/toybwr-hardening 'refs/tags/*'`; `git rev-parse --abbrev-ref @{upstream}` | neither on the remote; no upstream |
 | CPGA commit (INTEG 7.2 item 2) | `git ls-remote origin refs/heads/claude/project-thread-iijlec refs/pull/10/head` | both `8f657667efee7e564e8d437bc19a70f54c65aa90`; `main` still `2de313f9` |
 
