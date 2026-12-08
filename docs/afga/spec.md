@@ -1,6 +1,6 @@
 # Asymmetric Fitness Genetic Algorithm (AFGA): Specification
 
-**Status:** Draft for Pete's review (2026-12-08).  Nothing is built yet; the developers will build the AFGA only after Pete approves the fitness function in Section 4.
+**Status:** Approved by Pete (2026-12-08) with w+_P = 1 and w+_S = 0.2.  The build and the first results are in [report.md](report.md).
 
 ## 1. Summary
 
@@ -159,7 +159,7 @@ The comparison uses the outputs Pete asked for in the CPGA work: the converged e
 
 After Pete approves Section 4, the developers will build:
 
-- `ssga/afga.py`: an `afga_terms(m, r)` function for the safety parts, a `fitness_terms` that returns both F_AF and F_ref, and a `run` that reuses the reference GA's code with the AFGA fitness used for selection.  The reference GA itself is not changed.
+- `ssga/afga.py`: an `afga_terms(m, r)` function for the safety parts, a `fitness_terms` that returns both F_AF and F_ref, and a `run` that reuses the reference GA's code with the AFGA fitness used for selection.  The reference GA's results do not change; it only gains an optional `fitness` argument (default: its own fitness) so that the AFGA can pass its fitness in.
 - `benchmarks/run_afga.py`: the five-seed driver, writing the model identifier into every output file.
 - `tests/test_afga.py`: hand-worked values of λ(x) on both sides of x_c and at x ≤ 0; Table 1 values; continuity of λ and its slope at x_c; p ≈ f to first order at the limit; F_ref identical to the reference GA for the same design; identical generation 0 for the same seed; and no reward when any state violates the PBPR limit.
 - `docs/afga/report.md`: results and the comparison of Section 7.

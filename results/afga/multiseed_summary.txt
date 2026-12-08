@@ -1,0 +1,15 @@
+AFGA multi-seed summary: seeds [0, 1, 2, 3, 4], population 75, generations 75, cycles 8; wall time 154.7 s on 4 workers
+seed     F_AF    F_ref    PBPR      SDM    EFPD  cost  fresh once twice  resid_max  time_s
+   0  799.159  798.835  0.9857 +0.04717   431.2  23.8    20   20    20     0.0612    73.2
+   1  800.008  799.781  0.9989 +0.03099   516.2  24.8    20   20    20     0.1126    74.9
+   2  799.170  798.855  0.9875 +0.04526   428.8  24.7    21   20    19     0.0809    74.7
+   3  799.377  799.052  0.9946 +0.04943   442.0  24.0    20   20    20     0.0349    76.0
+   4  799.049  798.720  0.9962 +0.05095   421.0  25.8    22   19    19     0.1459    80.5
+F       mean  799.3526  std   0.3851  min  799.0490  max  800.0080
+F_ref   mean  799.0485  std   0.4264  min  798.7196  max  799.7807
+pbpr    mean    0.9926  std   0.0057  min    0.9857  max    0.9989
+sdm     mean    0.0448  std   0.0080  min    0.0310  max    0.0509
+L_efpd  mean  447.8711  std  38.9465  min  421.0339  max  516.2341
+cost    mean   24.6200  std   0.7887  min   23.8000  max   25.8000
+n_fresh mean   20.6000  std   0.8944  min   20.0000  max   22.0000
+model: bwr-toy-2.0.0+data.4b40e548443b
