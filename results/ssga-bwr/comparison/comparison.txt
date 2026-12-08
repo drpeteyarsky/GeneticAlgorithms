@@ -1,0 +1,37 @@
+SSGA comparison on the 240-bundle toy core, seeds [0, 1, 2, 3, 4, 5, 6, 7, 8, 9]; model bwr-toy-2.0.0+data.4b40e548443b
+Reported design: reference GA = best of its hall of fame (by F); SSGA = most appealing of the 10
+fittest designs of the final generation.  F = reference GA fitness (with cost); F_ss = without cost.
+
+variant                                 F           F_ss         L_efpd           cost           pbpr            sdm        n_fresh            n_A            n_B   M$/100 EFPD
+Reference GA                   799.236+-0.277 799.410+-0.284 470.523+-35.126  25.030+-1.447   0.998+-0.010   0.039+-0.007           20.7           11.3            9.4   5.331+-0.261
+SSGA, elite mating only        799.722+-0.272 799.899+-0.274 510.724+-27.693  25.540+-1.230   0.994+-0.006   0.036+-0.004           20.8           13.3            7.5   5.011+-0.315
+SSGA, cost appeal              799.403+-0.385 799.577+-0.390 484.107+-37.831  25.070+-1.383   0.991+-0.014   0.041+-0.003           20.7           11.5            9.2   5.196+-0.339
+SSGA, strong cost appeal       798.718+-0.623 798.886+-0.625 423.421+-41.473  24.240+-0.844   0.997+-0.011   0.045+-0.007           20.6            7.9           12.7   5.771+-0.555
+SSGA, cost-per-energy appeal   799.651+-0.267 799.830+-0.264 521.661+-4.805  25.790+-1.241   1.007+-0.013   0.034+-0.003           21.1           12.9            8.2   4.944+-0.231
+
+Welch t against the reference GA (|t| > 2.1 is roughly significant at 5% for 10 vs 10 seeds):
+  SSGA, elite mating only        F +3.96  F_ss +3.93  L_efpd +2.84  cost +0.85
+  SSGA, cost appeal              F +1.11  F_ss +1.09  L_efpd +0.83  cost +0.06
+  SSGA, strong cost appeal       F -2.40  F_ss -2.41  L_efpd -2.74  cost -1.49
+  SSGA, cost-per-energy appeal   F +3.41  F_ss +3.43  L_efpd +4.56  cost +1.26
+
+Per seed (F, EFPD, cost, PBPR):
+  seed 0: Reference GA  798.835 429.2 24.0 0.989 | elite mating  799.755 514.5 27.0 0.990 | cost appeal   798.975 440.1 24.0 0.984 | strong cost a 798.827 418.7 23.8 0.980 | cost-per-ener 799.801 520.8 24.8 0.998
+  seed 1: Reference GA  799.175 454.8 24.2 0.988 | elite mating  799.861 524.2 24.8 0.990 | cost appeal   798.834 434.4 23.8 1.000 | strong cost a 799.078 445.9 24.0 0.992 | cost-per-ener 799.845 526.1 24.8 0.999
+  seed 2: Reference GA  798.944 431.7 24.0 0.989 | elite mating  799.738 512.7 26.8 0.998 | cost appeal   799.804 519.1 25.7 1.000 | strong cost a 798.782 423.3 25.6 0.994 | cost-per-ener 799.213 518.7 25.7 1.028
+  seed 3: Reference GA  799.444 501.6 28.4 1.008 | elite mating  799.202 456.2 24.2 0.998 | cost appeal   799.271 507.1 25.5 1.021 | strong cost a 799.092 450.8 25.1 1.003 | cost-per-ener 799.865 527.7 28.1 0.996
+  seed 4: Reference GA  799.453 518.0 26.6 1.010 | elite mating  799.852 527.6 27.9 1.000 | cost appeal   799.763 517.7 28.6 0.996 | strong cost a 798.706 420.9 25.4 0.994 | cost-per-ener 799.382 519.1 26.6 1.020
+  seed 5: Reference GA  798.975 433.3 24.0 0.983 | elite mating  799.255 464.7 25.3 0.998 | cost appeal   799.198 455.3 25.1 0.976 | strong cost a 799.011 445.5 23.8 0.986 | cost-per-ener 799.722 511.8 26.0 1.000
+  seed 6: Reference GA  799.079 460.0 24.2 1.008 | elite mating  799.877 525.6 24.8 0.993 | cost appeal   799.004 433.8 24.2 0.975 | strong cost a 799.095 451.4 24.0 0.999 | cost-per-ener 799.759 520.5 24.8 1.003
+  seed 7: Reference GA  799.431 506.8 24.8 1.008 | elite mating  799.983 537.4 25.0 0.998 | cost appeal   799.735 511.9 24.6 0.993 | strong cost a 797.863 369.7 23.2 1.019 | cost-per-ener 799.815 520.2 24.8 1.000
+  seed 8: Reference GA  799.698 509.4 25.5 0.995 | elite mating  799.764 514.1 24.8 0.982 | cost appeal   799.684 508.2 24.6 0.981 | strong cost a 797.365 335.9 23.3 1.006 | cost-per-ener 799.231 525.5 27.5 1.029
+  seed 9: Reference GA  799.327 460.4 24.6 0.999 | elite mating  799.933 530.4 24.8 0.990 | cost appeal   799.760 513.6 24.6 0.982 | strong cost a 799.361 472.1 24.2 0.997 | cost-per-ener 799.877 526.1 24.8 0.998
+
+Mean F (reference GA fitness) of the fitness elite at generations 0, 10, 20, 40, 75:
+  Reference GA                   796.965 798.403 798.774 798.944 799.236
+  SSGA, elite mating only        796.965 798.833 799.312 799.582 799.722
+  SSGA, cost appeal              796.965 798.898 799.116 799.318 799.484
+  SSGA, strong cost appeal       796.965 798.869 798.983 799.027 799.091
+  SSGA, cost-per-energy appeal   796.965 798.883 799.205 799.579 799.796
+
+model: bwr-toy-2.0.0+data.4b40e548443b

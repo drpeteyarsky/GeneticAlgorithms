@@ -13,6 +13,7 @@ The purpose of this repository is to hold the developers' work on improving gene
 | [docs/bwr-toy/programmers-manual/bwr-toy-programmers-manual.md](docs/bwr-toy/programmers-manual/bwr-toy-programmers-manual.md) | Programmer's manual of the toy BWR model: how the package `toybwr` implements each equation and method of the manual, with an equation-to-code map, the tests, the regression lock and how to add a solve method or an optimizer.  The developers wrote it for anyone who will read or change the model's code |
 | [docs/reference-optimizer/report.md](docs/reference-optimizer/report.md) | Reference (baseline) GA after Mueterthies et al. for reload and shuffle design on the 240-bundle toy core (`ssga/reference_ga.py`); the proposal is [docs/reference-optimizer/proposal.md](docs/reference-optimizer/proposal.md) |
 | [docs/cpga/report.md](docs/cpga/report.md) | Correlated phenotype GA (CPGA): polar-move and fresh-loading genes snapped onto the core and written back, compared with the reference GA (`ssga/cpga.py`); the specification is [docs/cpga/spec.md](docs/cpga/spec.md) |
+| [docs/ssga-bwr/report.md](docs/ssga-bwr/report.md) | Sexual-selection GA (SSGA) on the toy BWR: safety terms and cycle energy in the fitness, economics in a separate appeal that steers the elite's mate choice, compared with the reference GA (`ssga/ssga_bwr.py`) |
 | [docs/sexual-selection-ga/research-plan.md](docs/sexual-selection-ga/research-plan.md) | Research plan, with the changes made during the work |
 | [docs/literature-review/](docs/literature-review/) | Literature review of sexual-selection GAs (41 references), briefing, slides and narrated video |
 | [ssga/](ssga/) | The SSGA, seven baselines (including NSGA-II and feasibility-first ranking) and four test problems. The BWR problems reach the toy BWR model through `ssga.bwr_toy` |
@@ -35,6 +36,7 @@ python -c "from ssga import PROBLEMS, run; print(run(PROBLEMS['T1'], 'SSGA', see
 python -c "from ssga import run; from ssga.bwr_toy import BWR_PROBLEMS; print(run(BWR_PROBLEMS['BWR-cost'], 'SSGA', seed=0)[0])"
 python benchmarks/run_reference_ga.py --seed 0
 python benchmarks/run_cpga.py --seeds 0 1 2 3 4
+python benchmarks/run_ssga.py --seeds 0 1 2 3 4 5 6 7 8 9
 ```
 
 Section 9 of the report lists the commands that reproduce every table and figure.
