@@ -117,7 +117,7 @@ def one_run(args_tuple):
                        history=out["history"], model_version=m.version), f, indent=1)
     if hook is not None:
         with open(os.path.join(a.out, f"pairs_seed{seed}{tag(a)}.json"), "w") as f:
-            json.dump(hook.as_dict(), f)
+            json.dump(dict(hook.as_dict(), model_version=m.version), f)
     return dict(seed=seed, time_s=out["time_s"], **{k: best[k] for k in SCALARS}, model_version=m.version), text
 
 

@@ -70,30 +70,58 @@ def test_decoder_rules(cl):
         assert np.all(d["reason"][cl.ref_age == 3] == C.FORCED)
         assert np.all(dest[cl.ref_age == 3] == -1)
         assert np.all(cl.ref_age[d["reason"] == C.POOR] == 2)
+        placed = np.isin(d["reason"], (C.MOVED, C.R2_FILL, C.REP_MOVE))
+        assert np.all(placed[dest >= 0])
         ok = d["reason"] == C.MOVED
-        assert np.array_equal(ok, dest >= 0)
         assert np.all(d["snap_dist"][ok & (cl.ref_age == 2)] <= g.dmax)  # age-2 bundles placed within D_max
+        assert np.all(d["age"][cl.region2] == 3)                        # twice-burned periphery
+        assert np.all(dest[d["age"] == 1] >= 0)                         # no once-burned discharge
+
+
+@pytest.mark.parametrize("data", ["bwr_toy_data_560.json", "bwr_toy_data_764.json"])
+def test_region2_and_supply_larger_cores(data):
+    """Revision 2 on the larger cores: Region 2 always holds third-cycle bundles in equilibrium, no
+    first-cycle bundle is discharged, Region 0 stays fresh, and the map is a decode fixed point."""
+    m = b.ToyBWR(os.path.join(os.path.dirname(b.__file__), "data", data))
+    c = C.CLayout(m)
+    rng = np.random.default_rng(5)
+    for i in range(20):
+        g = C.random_genome(c, rng, freeze=bool(i % 2))
+        if i % 3 == 1:
+            g.dr = rng.uniform(*C.DR_B, c.n)
+        h = C.express(c, g)
+        d = h.dec
+        assert np.all(d["age"][c.region2] == 3) and np.all(d["fresh"][c.region0])
+        assert np.all(d["dest"][d["age"] == 1] >= 0) and d["age"].max() <= 3 and d["age"].min() >= 1
+        assert C.decode(c, h)["key"] == d["key"]
 
 
 def test_write_back_values_and_redecode(cl):
     """S1 write-back: moved bundles' (dr, dth) are the exact canonical displacement, fresh (u, d) are
     design A's or B's values, unexpressed parts are unchanged, and re-decoding gives the same map."""
     rng = np.random.default_rng(7)
+    n_conv = 0
     for _ in range(200):
         g = C.random_genome(cl, rng)
         g.dr = rng.uniform(*C.DR_B, cl.n) if rng.random() < 0.5 else g.dr
         h = C.express(cl, g)
         d = h.dec
+        d2 = C.decode(cl, h)
+        for k in ("dest", "design", "fresh", "age", "reason"):
+            assert np.array_equal(d2[k], d[k]), k       # the phenotype is always the genes' own decode
+        n_conv += d["converged"]
+        if not d["converged"]:                           # capped (rare): genes not yet at a fixed point
+            continue
         mv = d["dest"] >= 0
         assert np.allclose(h.dr[mv], cl.r[d["dest"][mv]] - cl.r[mv])
         assert np.allclose(h.dth[mv], cl.th[d["dest"][mv]] - cl.th[mv])
         assert np.all(np.isin(h.u[d["fresh"]], [3.6, 4.2])) and np.all(np.isin(h.d[d["fresh"]], [5.0, 8.0]))
-        assert np.array_equal(h.dr[~mv], g.dr[~mv]) and np.array_equal(h.dth[~mv], g.dth[~mv])
-        assert np.array_equal(h.u[~d["fresh"]], g.u[~d["fresh"]]) and h.dmax == g.dmax
-        d2 = C.decode(cl, h)
-        for k in ("dest", "design", "fresh", "age", "reason"):
-            assert np.array_equal(d2[k], d[k]), k
+        if d["n_pass"] == 1:          # after a repair pass, an unexpressed move may hold an earlier write-back
+            assert np.array_equal(h.dr[~mv], g.dr[~mv]) and np.array_equal(h.dth[~mv], g.dth[~mv])
+            assert np.array_equal(h.u[~d["fresh"]], g.u[~d["fresh"]])
+        assert h.dmax == g.dmax
         assert np.all(d2["snap_dist"][mv] < 1e-9)
+    assert n_conv >= 190                                 # at least 95% reach the fixed point
 
 
 def test_snap_design_scaled_and_tie(cl):
@@ -156,6 +184,7 @@ def test_equilibrium_map_fixed_and_three_cycle_limit(cl):
                 assert np.array_equal(ld["age"], g.dec["age"])
                 assert np.array_equal(ld["fresh"], g.dec["fresh"])
                 assert np.array_equal(ld["type"][g.dec["fresh"]], g.dec["design"][g.dec["fresh"]])
+                assert np.all(ld["age"][cl.region2] == 3)   # twice-burned periphery in every equilibrium cycle
         assert r["map_age_match"] and r["n_fresh"] == g.dec["fresh"].sum()
 
 
