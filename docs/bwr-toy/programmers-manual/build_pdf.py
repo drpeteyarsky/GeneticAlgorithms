@@ -10,6 +10,9 @@ order (written by ``make_listings.py``; run it first if the tag's listings are n
 Links: a link to an appendix file becomes a link to that appendix in the PDF (see source()); the build stops if
 any link to a .md file is left.  Table 3 (the equation and method map) is set smaller than the other tables.
 
+Citations: each "(Appendix X, lines a–b)" becomes a link to line a of listing X; each numbered listing line has
+the id L-x-a.  The PDF gets a bookmark for each top-level heading (add_bookmarks, with pypdf).
+
 The listings: each code block of class ``listing`` is set in DejaVu Sans Mono at LISTING_PT, with its line
 numbers right-aligned and dimmed.  A source line longer than LISTING_COLS characters (with its number) is
 wrapped by this script, not by the browser: the rest goes on the next printed line, which carries the mark
@@ -43,6 +46,7 @@ pre.listing .ln { color: #777; }
 pre.listing .cont { color: #c0392b; }
 table.map-table { font-size: 7.5pt; }
 table.map-table code { font-size: 7pt; }
+a.cite { color: #1f4e9c; text-decoration: none; }
 </style>
 """ % LISTING_PT
 
@@ -103,25 +107,86 @@ def small_table(page, label):
     return page
 
 
+CITE_HTML = re.compile(r"\(Appendix ([A-G]), (lines? (\d+)(?:–\d+)?)\)")
+
+
+def link_citations(html):
+    """Turn each "(Appendix X, lines a–b)" or "(Appendix X, line a)" of the prose and tables into a link to line a
+    of listing X (id L-x-a); listings themselves are left alone.  Returns (html, number of links)."""
+    parts = re.split(r'(<pre class="listing">.*?</pre>)', html, flags=re.S)
+    n = 0
+    for i in range(0, len(parts), 2):
+        parts[i], k = CITE_HTML.subn(
+            lambda m: '(<a class="cite" href="#L-%s-%s">Appendix %s, %s</a>)'
+                      % (m.group(1).lower(), m.group(3), m.group(1), m.group(2)), parts[i])
+        n += k
+    return "".join(parts), n
+
+
 def listing_html(page):
-    """Rewrite each listing block of pandoc's HTML with dimmed numbers and the wrapping of wrap_line."""
+    """Rewrite each listing block of pandoc's HTML: dimmed numbers, the wrapping of wrap_line, an id L-x-n on each
+    numbered line (x the appendix letter, n the line number), and links from the citations to those ids."""
+    letters = iter("abcdefg")
+    ids = set()
+
     def one(m):
         """Rewrite one <pre class="listing"> block."""
+        letter = next(letters)
         lines = htmlmod.unescape(m.group(2)).split("\n")
         rows = []
         for line in lines:
             for numcol, text in wrap_line(line):
-                cls = "cont" if CONT in numcol else "ln"
-                rows.append('<span class="%s">%s</span>%s' % (cls, htmlmod.escape(numcol), htmlmod.escape(text)))
+                if CONT in numcol:
+                    rows.append('<span class="cont">%s</span>%s' % (htmlmod.escape(numcol), htmlmod.escape(text)))
+                else:
+                    lid = "L-%s-%d" % (letter, int(numcol))
+                    ids.add(lid)
+                    rows.append('<span class="ln" id="%s">%s</span>%s' % (lid, htmlmod.escape(numcol), htmlmod.escape(text)))
         return m.group(1) + "\n".join(rows) + "</code></pre>"
     page, n = re.subn(r'(<pre class="listing"><code>)(.*?)</code></pre>', one, page, flags=re.S)
-    if n == 0:
-        raise SystemExit("build_pdf: no listing block found in the HTML")
+    if n != 7:
+        raise SystemExit("build_pdf: expected 7 listing blocks (A to G), found %d" % n)
+    HEADINGS[:] = [(i, re.sub(r"\s+", " ", htmlmod.unescape(re.sub(r"<[^>]+>", "", t))).strip())
+                   for i, t in re.findall(r'<h1 id="([^"]+)"[^>]*>(.*?)</h1>', page, flags=re.S)]
+    page, links = link_citations(page)
+    missing = sorted(set(re.findall(r'href="#(L-[a-g]-\d+)"', page)) - ids)
+    if missing:
+        raise SystemExit("build_pdf: citation links to lines no listing has: " + ", ".join(missing[:10]))
+    print("build_pdf: %d citation links into the listings" % links)
     page = small_table(page, SMALL_TABLE)
     dead = sorted(set(re.findall(r'href="([^"#]*\.md(?:#[^"]*)?)"', page)))
     if dead:
         raise SystemExit("build_pdf: links to Markdown files left in the HTML: " + ", ".join(dead))
     return page.replace("</head>", CSS + "</head>", 1)
+
+
+HEADINGS = []   # (id, text) of each top-level heading, filled by listing_html
+
+
+def add_bookmarks(pdf, headings):
+    """Add a bookmark (outline item) for each top-level heading to the PDF, at the page of its named destination.
+
+    Chromium writes a named destination for each heading the contents list links to.  Needs pypdf; without it the
+    PDF keeps no bookmarks and the build says so."""
+    try:
+        from pypdf import PdfReader, PdfWriter
+    except ImportError:
+        print("build_pdf: pypdf is not installed, so the PDF has no bookmarks")
+        return
+    reader = PdfReader(pdf)
+    dests = reader.named_destinations
+    writer = PdfWriter(clone_from=reader)
+    n = 0
+    for hid, text in headings:
+        d = dests.get("/" + hid) or dests.get(hid)
+        if d is None:
+            continue
+        writer.add_outline_item(text, reader.get_destination_page_number(d))
+        n += 1
+    writer.page_mode = "/UseOutlines"
+    with open(pdf, "wb") as fh:
+        writer.write(fh)
+    print("build_pdf: %d bookmarks" % n)
 
 
 def source():
@@ -154,6 +219,7 @@ def main(argv=None):
     mb.build(source(), OUT, workdir=HERE, css=("../manual/manual.css",),
              footer_title="Toy BWR Core-Loading Model: Programmer's Manual", html_filter=listing_html,
              keep_html="--keep-html" in argv)
+    add_bookmarks(OUT, HEADINGS)
 
 
 if __name__ == "__main__":
