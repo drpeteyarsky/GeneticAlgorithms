@@ -391,16 +391,47 @@ def test_cap_count_of_a_search_solve_goes_to_its_loading(monkeypatch):
     assert n.tolist() == expect.tolist(), (n, expect)
 
 
+#: Rod searches of the 7.1 control variants that are known not to reach ``search_tol_dk`` (F-0385, the
+#: Team Lead's ruling before commit B of 2.0.0-dev.2): (key, value) -> {(loading, state): (miss beyond
+#: the tolerance, rod-search iterations)}. With the corrected control cells (decision #18), sequence
+#: mode on loading 17 of this test, state 2, ends near x = 3, where one rod group finishes and the next
+#: starts; the secant stops at ``max_iter`` 16 with keff_rod 5.4e-5 beyond the tolerance. Sequence mode
+#: is a lock variant, not shipped; the shipped ceiling mode converges everywhere (CALC-016).
+LOCK_CTL_UNCONVERGED = {("mode", "sequence"): {(17, 2): (5.4e-5, 16)}}
+
+
 @pytest.mark.parametrize("key, value", LOCK_CTL)
 def test_diagnostics_on_lock_control_variants(key, value):
-    """SPEC-COMP-M4.4-STAMP 9 item 4: the same on the 7.1 control variants of the 240 core."""
+    """SPEC-COMP-M4.4-STAMP 9 item 4 on the 7.1 control variants of the 240 core, as F-0385's ruling
+    reads it: the diagnostics are truthful, rather than every search converging.
+
+    - ``search_converged`` is False exactly where neither rule of STAMP 5 holds (keff above
+      ``k_crit + search_tol_dk`` and |keff_rod - k_crit| above ``search_tol_dk``), computed here; with
+      control disabled no search runs and it is True everywhere;
+    - the False states are exactly the known ones of ``LOCK_CTL_UNCONVERGED`` (none for the other
+      variants), each with its recorded miss (to 2 significant figures) after its recorded iterations
+      (``ctl["max_iter"]``);
+    - ``n_solve_unconverged`` agrees: no diffusion solve hits its cap, so a False comes from the rod
+      search alone.
+    ``search_tol_dk`` and ``max_iter`` are the file's; the test changes neither."""
     m = _model(240)
     m.ctl[key] = value
     pat = np.vstack([m.reference_pattern[None], m.decode(np.random.default_rng(1240).random((20, m.n_cand)))])
-    n, sc = _diag(m.evaluate_patterns(pat))
+    r = m.evaluate_patterns(pat)
+    n, sc = _diag(r)
+    kc, tol = m.ctl["k_crit"], m.ctl["search_tol_dk"]
+    miss = np.abs(np.asarray(r["keff_rod"]) - kc) - tol
+    expect = (np.asarray(r["keff"]) <= kc + tol) | (miss <= 0)
+    if not m.ctl.get("enabled", True):
+        expect[:] = True        # no search runs, so every search counts as converged (STAMP 5)
     print(f"c240 {key}={value}: n_solve_unconverged sum {int(np.sum(n))}; "
-          f"search_converged False {int(np.sum(~sc))}")
-    assert np.all(n == 0) and np.all(sc)
+          f"search_converged False {int(np.sum(~sc))} at {[tuple(map(int, x)) for x in np.argwhere(~sc)]}")
+    assert np.array_equal(sc, expect), "search_converged does not match the residual rule"
+    known = LOCK_CTL_UNCONVERGED.get((key, value), {})
+    assert {tuple(map(int, x)) for x in np.argwhere(~sc)} == set(known), (key, value)
+    for (i, s), (dk, iters) in known.items():
+        assert float(f"{miss[i, s]:.1e}") == dk and m.ctl["max_iter"] == iters, (i, s, miss[i, s], m.ctl["max_iter"])
+    assert np.all(n == 0), "a diffusion solve reached its cap"
 
 
 def test_search_converged_false_when_search_is_cut_short():

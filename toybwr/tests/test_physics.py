@@ -33,8 +33,8 @@ Two groups of tests live here.
                                            warm; with the seam identity test (STAMP 9 item 3);
                                            from M4.4 (skips until then). Maps with their own
                                            bounds (``V13_MAP_RECORD``: 1.x the known exception, 2.x
-                                           the eight 764 maps of SPEC-TECH-001 v7.15 6.6.1) are
-                                           final under decision #17, option (0)
+                                           the five 764 maps of SPEC-COMP-M4.13-CELLS 8) follow
+                                           decision #17's rule (decisions #18 and #20)
    V-14 (a)   --                           ``solve_core`` 3D vs 2D, 20 maps per core
    =========  ===========================  ===========================================================
 
@@ -288,7 +288,7 @@ CORES = (("c240", "bwr_toy_data.json", 240), ("c560", "bwr_toy_data_560.json", 5
 #: V-13 tolerances (6.4): GA-path Chebyshev solve against plain tol 1e-12.
 V13_DK, V13_DPHI, GA_TOL, GA_CAP, REF_CAP = 1e-6, 1e-4, 1e-6, 5000, 10 ** 6
 #: v0's one recorded V-13 miss (6.4 V-13, decision #14; CALC-006 v1 and v2, F-0143): core, set index,
-#: solve type. Its bounds, and on 2.x those of seven more maps, are in ``V13_MAP_RECORD``.
+#: solve type. Its bounds, and on 2.x those of four more maps, are in ``V13_MAP_RECORD``.
 V13_KNOWN_MISS = ("c764", 330, "hot_rod")
 #: Maps judged against their own recorded max |dphi| instead of 1e-4, per MAJOR model version (v0
 #: counts as 1), core and set index: the state-0 hot rodded map of that loading, flat started and warm
@@ -296,23 +296,22 @@ V13_KNOWN_MISS = ("c764", 330, "hot_rod")
 #: v0's method ``cheb-v0``; a new method gets no exception (decision #14).
 #: - MAJOR 1: the known exception, 1.008e-4 flat (CALC-006 v1, F-0143) and 1.0296e-4 warm (CALC-006
 #:   v4, F-0287 option 1; final, kept for 1.x by decision #17: SPEC-TECH-001 v7.15 6.6.1 rule 6).
-#: - MAJOR 2 (``2.0.0-dev.1`` and ``2.0.0``): the eight 764 maps that miss 1e-4 at hot worth 0.22,
-#:   with the values CALC-006 v4.3 records at 5 significant figures on ``2.0.0-dev.1`` (F-0299 item 1,
-#:   F-0300; decision #17 option (0), final: accept the measured values and document them). The worst
-#:   are 2.2234e-4 warm (set 330) and 1.9026e-4 flat (set 333). Where a start type measured within
-#:   1e-4 its bound stays 1e-4 (``_v13_bound``).
+#: - MAJOR 2 (from ``2.0.0-dev.2``, and ``2.0.0``, which carries its numbers): the five 764 maps that
+#:   miss 1e-4 with the corrected control cells (decisions #18 and #20; SPEC-COMP-M4.13-CELLS 8), with
+#:   the values measured at 5 significant figures on the cells prototype (NOTE-T-M4.13-4 2; CALC-006 v5
+#:   on the tag is the record). Decision #17's rule is unchanged: accept the measured values and
+#:   document them. The worst are 1.3416e-4 warm (set 340) and 1.2543e-4 flat (set 331); sets 334, 335
+#:   and 339 are back at 1e-4. Where a start type measured within 1e-4 (set 332 flat) its bound stays
+#:   1e-4 (``_v13_bound``). ``2.0.0-dev.1``'s eight-map record (CALC-006 v4.3) is history.
 #: The bound is the recorded value plus half a unit of its last recorded digit (6.6.1 rule 2).
 #: Every other map and solve keeps 1e-4; |dk| <= 1e-6 everywhere.
 V13_MAP_RECORD = {
     1: {("c764", 330): {"flat": 1.008e-4, "warm": 1.0296e-4}},
-    2: {("c764", 330): {"flat": 1.4665e-4, "warm": 2.2234e-4},
-        ("c764", 331): {"flat": 4.8611e-5, "warm": 1.2376e-4},
-        ("c764", 332): {"flat": 1.5745e-4, "warm": 1.5823e-4},
-        ("c764", 333): {"flat": 1.9026e-4, "warm": 1.9158e-4},
-        ("c764", 334): {"flat": 1.4542e-4, "warm": 1.4627e-4},
-        ("c764", 335): {"flat": 1.0353e-4, "warm": 1.0477e-4},
-        ("c764", 339): {"flat": 7.4047e-5, "warm": 1.2336e-4},
-        ("c764", 340): {"flat": 1.1289e-4, "warm": 1.1717e-4}},
+    2: {("c764", 330): {"flat": 1.1041e-4, "warm": 1.0991e-4},
+        ("c764", 331): {"flat": 1.2543e-4, "warm": 1.2594e-4},
+        ("c764", 332): {"flat": 9.8649e-5, "warm": 1.0061e-4},
+        ("c764", 333): {"flat": 1.1012e-4, "warm": 1.2693e-4},
+        ("c764", 340): {"flat": 1.0978e-4, "warm": 1.3416e-4}},
 }
 
 
@@ -809,7 +808,8 @@ def _state0_maps(m, pat):
     hot all-rods-out (``kinf_hot`` at BOC), hot rodded (k-inf minus W_hot times the insertion
     fraction that the first ``critical_search`` returns, recorded through an instance attribute,
     9.5 rule 3), and the two cold stuck-rod maps (k-inf cold minus W_cold, except the stuck cell;
-    the two cells with the highest sum of k-inf cold times ``importance``).
+    the two bladed cells with the highest sum of k-inf cold times ``importance``; nodes of unbladed
+    cells are never rodded, from 2.0.0-dev.2, SPEC-COMP-M4.13-CELLS 4).
 
     Args:
         m: a ``ToyBWR``. pat: (n_pos,) candidate ids.
@@ -830,19 +830,34 @@ def _state0_maps(m, pat):
 
     m.critical_search = recording_search
     try:
-        m.evaluate_patterns(pat[None])
+        res = m.evaluate_patterns(pat[None])
     finally:
         del m.critical_search
     assert np.array_equal(seen[0][0], aro), "the first critical search did not start from the BOC map"
     rod = seen[0][0] - m.ctl["rod_worth_hot_dk_inf"] * seen[0][1]
     kc = m.kinf_cold(t, E0)
+    # The cell map and the blade set come from the model (``cell``, ``cell_bladed``), so the test
+    # carries no copy of the cell rule (SPEC-COMP-M4.13-CELLS 7): only bladed nodes are rodded cold,
+    # and only a bladed cell can be stuck. A model without ``cell_bladed`` (before 2.0.0-dev.2) has a
+    # blade on every cell.
+    bladed = getattr(m, "cell_bladed", np.ones(m.n_cells, bool))
+    node_bladed = bladed[m.cell]
     score = (kc * m.importance) @ m.cell_onehot
+    score[~bladed] = -np.inf
     cold = []
     for cell in np.argsort(-score, kind="stable")[:2]:
-        cmap = kc - m.lim["rod_worth_dk_inf"]
+        cmap = kc - m.lim["rod_worth_dk_inf"] * node_bladed
         cmap[m.cell == cell] = kc[m.cell == cell]
         cold.append(cmap)
-    return {"hot_aro": aro, "hot_rod": rod, "cold": cold}
+    return {"hot_aro": aro, "hot_rod": rod, "cold": cold, "k_stuck": float(res["k_stuck"][0])}
+
+
+def _cold_maps_are_v0(m):
+    """True while the stored cold DRs (``v0_dr_cold_maps``, the cold column of ``v0_dr``) apply: the
+    model has v0's control cells, a blade on every 2 x 2 block (no ``cell_bladed``). From
+    ``2.0.0-dev.2`` the corrected cells change every cold stuck-rod map (SPEC-COMP-M4.13-CELLS 4 and 7),
+    and the cold maps are checked against the model's own ``k_stuck`` instead."""
+    return not hasattr(m, "cell_bladed")
 
 
 #: Labels of the fast V-13 loadings in the stored set (SPEC-COMP-M4.2-VERIF 5): the first loading of
@@ -867,8 +882,10 @@ def _hot_worth_is_v0():
 #: record" cell, ``FAST_SET``) and fails if they differ.
 #: - MAJOR 1 (v0 and 1.x): the top-DR loadings are the column maxima of the stored ``v0_dr``:
 #:   560 cold set 316 (``search:hot_aro[6]``), 764 cold set 313 (``search:hot_aro[3]``).
-#: - MAJOR 2 (``2.0.0-dev.1``, and ``2.0.0``, which carries its numbers): CALC-006 v4.4 on
-#:   ``2.0.0-dev.1``; hot rodded top 334 (240) and 333 (560, 764); plus the eight 764 maps.
+#: - MAJOR 2 (from ``2.0.0-dev.2``, and ``2.0.0``, which carries its numbers): picked with the
+#:   corrected control cells (NOTE-T-M4.13-4; CALC-006 v5 on the tag records it): hot rodded top 334
+#:   (240) and 331 (560, 764), cold top 311 (240, 764; 560's is 350, already in); plus the five 764
+#:   maps. ``2.0.0-dev.1``'s lists (CALC-006 v4.4) are history.
 #: The suite does not rank the 370 loadings at run time (v7.8 did, by a batch state-0 search: about
 #: 16 s of the file's 45 s budget). A version with no list fails ``_v13_picks`` with a message that
 #: names CALC-006; there is no run-time fallback.
@@ -876,9 +893,9 @@ V13_FAST_SET = {
     1: {"c240": [310, 330, 350, 300],
         "c560": [310, 330, 350, 300, 316],
         "c764": [310, 330, 350, 300, 313]},
-    2: {"c240": [310, 330, 350, 300, 334],
-        "c560": [310, 330, 350, 300, 333, 316],
-        "c764": [310, 330, 350, 300, 333, 313, 331, 332, 334, 335, 339, 340]},
+    2: {"c240": [310, 330, 350, 300, 334, 311],
+        "c560": [310, 330, 350, 300, 331],
+        "c764": [310, 330, 350, 300, 331, 311, 332, 333, 340]},
 }
 #: Set index of each core's reference loading in the stored set (label ``reference``).
 V13_REFERENCE_INDEX = 300
@@ -908,15 +925,17 @@ def _v13_picks(core, m=None):
 
 
 @pytest.mark.parametrize("core, name, size", CORES)
-def test_v13_fast_set_record(core, name, size):
+def test_v13_fast_set_record(models, core, name, size):
     """F-0306 regression test (SPEC-TECH-001 v7.9 6.6.1; SPEC-COMP-M4.2-VERIF v1.3 5): the stored fast
     V-13 set of the running version has the form of the rule, without ranking anything at run time.
 
     - It holds the ``V13_LABELS`` loadings, the reference loading and every ``V13_MAP_RECORD`` map of
       this core, with no repeats.
-    - The hot all-rods-out and cold maps are not changed by the hot worth, so on every MAJOR version
-      the list holds the column maxima of the stored ``v0_dr`` for those types; on MAJOR 1 also for
-      hot rodded (the stored DRs are the version's own; VERIF 5 assertion 4).
+    - The hot all-rods-out maps are not changed by the hot worth or the control cells, so on every
+      MAJOR version the list holds the column maximum of the stored ``v0_dr`` for that type; on MAJOR 1
+      also for hot rodded (the stored DRs are the version's own; VERIF 5 assertion 4); and for cold
+      while the model has v0's control cells (``_cold_maps_are_v0``; the corrected cells of
+      2.0.0-dev.2 change every cold map, SPEC-COMP-M4.13-CELLS 7).
     That a 2.x hot rodded pick is the top-DR loading of all 370 on the version is CALC-006's check."""
     picks = _v13_picks(core)
     assert len(picks) == len(set(picks)), (core, picks)
@@ -925,7 +944,8 @@ def test_v13_fast_set_record(core, name, size):
         v0_dr = z[f"{core}/v0_dr"]
     assert labels[V13_REFERENCE_INDEX] == "reference"
     need = [labels.index(lab) for lab in V13_LABELS] + [V13_REFERENCE_INDEX] + _recorded_maps(core)
-    need += [int(np.argmax(v0_dr[:, col])) for col in ((0, 1, 2) if _hot_worth_is_v0() else (0, 2))]
+    cols = [0] + ([1] if _hot_worth_is_v0() else []) + ([2] if _cold_maps_are_v0(models[core]) else [])
+    need += [int(np.argmax(v0_dr[:, col])) for col in cols]
     assert set(need) <= set(picks), (core, sorted(set(need) - set(picks)))
 
 
@@ -933,18 +953,19 @@ def test_v13_map_record_rule():
     """SPEC-TECH-001 v7.15 6.4 V-13 and 6.6.1 (decision #17 option (0), final; regression test of
     the per-map form that replaced the warm bound by major version of ``c0402b6``):
     - 1.x lists only the known exception (764, set 330) at 1.008e-4 flat and 1.0296e-4 warm;
-    - 2.x lists exactly the eight 764 maps 330 to 335, 339 and 340;
+    - 2.x lists exactly the five 764 maps 330 to 333 and 340 (decisions #18 and #20;
+      SPEC-COMP-M4.13-CELLS 8; sets 334, 335 and 339 are back at 1e-4);
     - a bound is the recorded value plus half a unit of its last digit, never below 1e-4;
     - every other map, on every core, keeps 1e-4, for both start types (not 1.008e-4)."""
     assert set(V13_MAP_RECORD[1]) == {("c764", 330)}
-    assert set(V13_MAP_RECORD[2]) == {("c764", i) for i in (330, 331, 332, 333, 334, 335, 339, 340)}
+    assert set(V13_MAP_RECORD[2]) == {("c764", i) for i in (330, 331, 332, 333, 340)}
     rec = V13_MAP_RECORD[_major()] if _major() in V13_MAP_RECORD else {}
     for (core, i), r in rec.items():
         for start in ("flat", "warm"):
             b = _v13_bound(core, i, start)
             assert b == max(V13_DPHI, _half_unit_up(r[start])), (core, i, start)
     for core in ("c240", "c560", "c764"):
-        for i in (0, 329, 336, 341, 369):
+        for i in (0, 329, 334, 335, 336, 339, 341, 369):
             assert _v13_bound(core, i, "flat") == _v13_bound(core, i, "warm") == V13_DPHI, (core, i)
     assert _half_unit_up(1.008e-4) == 1.0085e-4 and _half_unit_up(2.2234e-4) == 2.22345e-4
 
@@ -958,13 +979,16 @@ def test_v13a_fast_subset_of_adversarial_set(models, core, name, size):
 
     For each loading's state-0 maps (hot ARO, hot rodded, both cold stuck-rod maps):
     - the DR computed here equals the stored ``v0_dr`` / ``v0_dr_cold_maps`` (1e-12), so the maps are
-      the code's own (hot rodded only at v0 and 1.x: the hot worth changes those maps at 2.0.0-dev.1);
+      the code's own (hot rodded only at v0 and 1.x: the hot worth changes those maps at 2.0.0-dev.1;
+      cold only before 2.0.0-dev.2: the corrected cells change those maps, and from then the larger
+      seam k-eff of the two rebuilt cold maps must equal the evaluation's ``k_stuck`` within 1e-12);
     - the public ``power_iteration`` with beta_hot or beta_cold, tol 1e-6, against plain tol 1e-12
       with a cap of 1,000,000 iterations: |dk| <= 1e-6, max |dphi| <= 1e-4, and fewer than 5000
       iterations; a plain reference at its cap makes the check invalid (a failure here);
     - the maps of ``V13_MAP_RECORD`` (hot rodded) may exceed 1e-4 but not their own flat bound
       (``_v13_bound``): on 1.x the known exception of decision #14 (764 core, set index 330, 1.008e-4);
-      on 2.x the eight 764 maps of SPEC-TECH-001 v7.15 6.6.1 (decision #17 option (0), final).
+      on 2.x the five 764 maps of SPEC-COMP-M4.13-CELLS 8 (decision #17's rule under decisions #18
+      and #20).
     Every case's DR against beta is printed."""
     m = models[core]
     with np.load(ADVERSARIAL) as z:
@@ -975,10 +999,16 @@ def test_v13a_fast_subset_of_adversarial_set(models, core, name, size):
         maps = _state0_maps(m, pats[i])
         cases = [("hot_aro", maps["hot_aro"], v0_dr[i, 0]), ("hot_rod", maps["hot_rod"], v0_dr[i, 1]),
                  ("cold", maps["cold"][0], v0_cold[i, 0]), ("cold", maps["cold"][1], v0_cold[i, 1])]
+        if not _cold_maps_are_v0(m):
+            # the two cold maps rebuilt here are the model's own: their larger seam k-eff is the
+            # evaluation's k_stuck (SPEC-COMP-M4.13-CELLS 7; the cell map comes from the model)
+            ks = max(float(m._solve("cold", c[None])[0][0]) for c in maps["cold"])
+            assert abs(ks - maps["k_stuck"]) <= 1e-12, (core, i, "cold", ks, maps["k_stuck"])
         for typ, kin, dr_stored in cases:
             Ainv, beta = (m.Ainv_cold, m.beta_cold) if typ == "cold" else (m.Ainv_hot, m.beta_hot)
             dr = _dominance_ratio(Ainv, kin)
-            if typ != "hot_rod" or _hot_worth_is_v0():
+            if (typ == "hot_aro" or (typ == "hot_rod" and _hot_worth_is_v0())
+                    or (typ == "cold" and _cold_maps_are_v0(m))):
                 assert abs(dr - dr_stored) <= 1e-12, (core, i, typ, dr, dr_stored)
             kc, pc, it = _solve_counted(Ainv, kin, tol=GA_TOL, max_iter=GA_CAP, beta=beta)
             kp, pp, it_ref = _solve_counted(Ainv, kin, tol=1e-12, max_iter=REF_CAP)
@@ -1118,8 +1148,8 @@ def test_v13b_seam_fast_subset(models, core, name, size):
       <= 1e-4, except, under ``cheb-v0``, the state-0 hot rodded solves of the maps in
       ``V13_MAP_RECORD``, judged against their own bound for the start type (``_v13_bound``): on 1.x
       the 764 known exception (set 330), 1.008e-4 flat (decision #14) and 1.0296e-4 warm (F-0287
-      option 1); on 2.x the eight 764 maps of SPEC-TECH-001 v7.15 6.6.1 (sets 330 to 335, 339, 340),
-      flat and warm (decision #17 option (0)). Both are final under decision #17. A new method gets
+      option 1); on 2.x the five 764 maps of SPEC-COMP-M4.13-CELLS 8 (sets 330 to 333 and 340),
+      flat and warm (decision #17's rule under decisions #18 and #20). Both are final under decision #17. A new method gets
       no exception.
     - ``n_solve_unconverged`` of each evaluation is 0; the DRs equal the stored ``v0_dr`` (hot rodded
       only at v0 and 1.x).
