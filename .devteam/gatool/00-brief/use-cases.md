@@ -7,7 +7,7 @@ version: 1
 status: approved
 owner: customer
 inputs: [BRIEF-001]
-visible_to: [team-lead, liaison, architect, beta-tester]
+visible_to: [team-lead, liaison, architect, beta-tester, test-engineer]
 ---
 # Use cases
 ## UC-001: Run a preset

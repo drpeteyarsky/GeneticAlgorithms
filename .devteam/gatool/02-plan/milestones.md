@@ -2,27 +2,29 @@
 id: PLAN-MS-001
 type: plan
 author_role: team-lead
-milestone: M1
-version: 1
-status: draft
+milestone: M2
+version: 2
+status: approved
 owner: team
-inputs: [BRIEF-001, UC-001, DECISIONS, docs/gatool/spec.md rev 2, .quickdev/gatool/bundle]
+inputs: [BRIEF-001, UC-001, DECISIONS, docs/gatool/spec.md rev 2, .quickdev/gatool/bundle, F-0001, F-0002]
 visible_to: [team-lead, liaison, architect, engineer, test-engineer, qa-reviewer, technical-writer, release-manager]
 ---
 # Milestones
-Track: fast-track (proposed; awaiting the customer's decision, to be logged)
-Team: lean (proposed; awaiting the customer's decision) — roster in 02-plan/team.md (not yet written). Proposed: no Researcher, no Planner, no Beta Tester; Technical Writer kept.
+Track: fast-track (decision #7)
+Team: lean (decision #7) — roster in 02-plan/team.md (no Researcher, no Planner, no Beta Tester; Technical Writer kept)
 
-This is my M1 draft. I refine it with the Architect and Engineer at M2. Because I recommend a lean team without a Planner, each minor milestone has a single task; the task columns are the plan.
+Version 2 (M2 start, D-0001). The customer approved the brief, the lean team, the fast track, the brief's readings of open questions 1 to 4, and option 2 of F-0001 (decision #7). On the fast track I run M2 and M3 together: the M3 prototypes that do not depend on the spec start beside the Architect. With no Planner, each minor milestone has a single task; the task table is the plan. I refine the M4 rows with the Architect and Engineer once the technical spec and the M3 outcomes exist (next dispatch).
+
+Notebook format: Jupyter is not installed in this environment, so calculation notebooks are Markdown files with fenced code blocks and the C13 sections (house standard B0.2 item 4).
 
 ## Milestone table
 
 | ID | Parent | Instrumental goal | Local acceptance criteria | Status |
 |---|---|---|---|---|
-| M2 | — | The technical design covers everything the prototype left open. | Spec revision 3 delta and technical spec approved by me; every step below has input, output and done-when; risks ranked. | planned |
-| M3 | — | The project's riskiest assumptions are tested before the full build. | M3.1 to M3.3 each give a proceed or re-plan decision. | planned |
+| M2 | — | The technical design covers everything the prototype left open. | Spec revision 3 delta, `01-spec/behaviour.md` and `01-spec/technical.md` accepted by me; F-0002 answered in the technical spec; QA review has no open major finding; every step below has input, output and done-when; risks ranked. | in-progress (D-0001) |
+| M3 | — | The project's riskiest assumptions are tested before the full build. | M3.1 to M3.3 each give a proceed or re-plan decision, after QA reran their notebooks. Runs beside M2 (fast track). | in-progress (D-0001) |
 | M3.1 | M3 | The n-dimensional fresh gene keeps the defaults exact. | `cp` and `specpga` presets bit-identical to the stored 240-core runs for seeds 0 and 1 with the n-dimensional gene; a 3-descriptor library runs. | planned |
-| M3.2 | M3 | The fuel selection works on the real 2.1.0 interface. | On a read-only checkout of branch `claude/project-thread-gibxdl`: `ToyBWR(path, fresh_types=...)` with a Gd-only subset runs every valid combination for a short run on the 240 core; regions and the CP reference state come from the default model; descriptors null for any selected type are dropped. | planned |
+| M3.2 | M3 | The fuel selection works on the real 2.1.0 interface. | On a read-only checkout of branch `claude/project-thread-gibxdl` at a recorded commit: `ToyBWR(path, fresh_types=...)` with a Gd-only subset runs every valid combination for a short run on the 240 core; regions and the CP reference state come from the default model; descriptors null for any selected type are dropped; the share of loadings at the EFPD cap is measured per selection (F-0002); a one-seed check per preset shows whether 2.0.0 and 2.1.0 give bit-identical results on the default problem (F-0001 option 2, early look). | planned (after M3.1) |
 | M3.3 | M3 | Long runs survive the cloud session's 2-hour limit. | A run stopped mid-way and restarted into the same folder skips finished seeds and gives run files identical to an unbroken run; E9 still refuses another configuration. | planned |
 | M4 | — | The tool meets AC-1 to AC-9. | M4.1 to M4.6 accepted; general docs exist. | planned |
 | M4.1 | M4 | The ported code is hardened and the shortcut register is settled. | Each README §4 shortcut replaced or kept with a written reason (AC-9); warnings printed once; worker errors captured; PBPR limit from the data file; feasibility criterion stated; repo tests pass (AC-8). | planned |
@@ -39,10 +41,12 @@ This is my M1 draft. I refine it with the Architect and Engineer at M2. Because 
 
 | ID | Role | Inputs | Output | Done when |
 |---|---|---|---|---|
-| M2 | Architect (Engineer consulted) | brief, use cases, decisions, spec rev 2, quick-dev bundle README §4 and report, F-0001 answer | `01-spec/technical.md` and the spec revision 3 delta (n-dimensional gene, fuel selection, batch-map repair rule, resume, open questions 2 to 4) | I accept it and every milestone below has a clear input, output and done-when. |
-| M3.1 | Engineer | technical spec, `ssga/cpga.py`, `gatool/genomes.py`, stored 240-core results | prototype branch code + `build/calcs/nd_gene_identity.ipynb` | Preset run files identical to stored for the named seeds. |
-| M3.2 | Engineer | technical spec, read-only checkout of the 2.1.0 branch | prototype code + `build/calcs/fuel_selection_smoke.ipynb` | All 12 combinations run on a Gd-only subset; notebook shows per-type counts. |
-| M3.3 | Engineer | technical spec, `gatool/runner.py`, `gatool/settings.py` | prototype code + `build/notes/resume.md` | Interrupted-and-resumed run equals the unbroken run, file by file. |
+| M2 | Architect (Engineer consulted through the M3 build notes) | brief, use cases, spec rev 2, quick-dev bundle (README, report, evidence, check round 1), F-0001, F-0002, this plan, the repo code, the toybwr 2.1.0 branch (read-only) | `01-spec/spec-rev3-delta.md`, `01-spec/behaviour.md`, `01-spec/technical.md` | I accept them, QA review has no open major finding, and every milestone below has a clear input, output and done-when. |
+| M2-QA | QA Reviewer | the three M2 documents, spec rev 2, bundle README §4, F-0001, F-0002, this plan | `reviews/REV-M2-spec.md` + findings | Every AC-4/AC-5/AC-9 item and every spec rev 3 topic traced to a section, or a finding raised. |
+| M3.1 | Engineer | this plan, F-0001, spec rev 2 §5.5 and §6, `ssga/cpga.py`, `ssga/specpga.py`, `gatool/`, `tests/gatool/`, stored 240-core results | prototype in its own git worktree + `build/calcs/nd_gene_identity.md` + `build/notes/M3.1.md` | `cp` and `specpga` preset run files identical to stored for seeds 0 and 1; a 3-descriptor library runs. |
+| M3.2 | Engineer | M3.1 outputs, F-0001, F-0002, read-only checkout of the 2.1.0 branch | prototype on top of M3.1 + `build/calcs/fuel_selection_smoke.md` + `build/notes/M3.2.md` | All 12 combinations run on a Gd-only subset; notebook shows per-type counts, cap-hit shares and the one-seed cross-version identity per preset. |
+| M3.3 | Engineer | this plan, spec rev 2 §7 and §8, `gatool/runner.py`, `gatool/settings.py`, `gatool/cli.py` | prototype in its own git worktree + `build/calcs/resume_identity.md` + `build/notes/M3.3.md` | Interrupted-and-resumed run equals the unbroken run, file by file (except wall-time fields named in the notebook); E9 still refuses another configuration. |
+| M3-QA | QA Reviewer | the M3 notebooks, build notes and worktrees | `reviews/REV-M3-prototypes.md` + findings | Each M3 notebook rerun from its text alone and its stated result reproduced. |
 | M4.1 | Engineer | technical spec, bundle README §4 | code changes + build note with each shortcut's disposition | Repo tests and gatool tests pass; register fully dispositioned. |
 | M4.2 | Engineer | technical spec, M3.1 and M3.2 outcomes | code + tests + build note | AC-4 and AC-5 tests pass on synthetic and 2.1.0 libraries. |
 | M4.3 | Engineer | technical spec, spec Section 7 | code + tests + build note | One test per error and warning passes; compare tests pass. |
@@ -54,7 +58,8 @@ This is my M1 draft. I refine it with the Architect and Engineer at M2. Because 
 | M7 | Release Manager | release package | PR 18, release notes | Customer sign-off. |
 
 ## Parallel work
-- M3.1, M3.2 and M3.3 can run in parallel.
+- M2 (Architect), M3.1 and M3.3 run in parallel (D-0001 group A). M3.2 builds on M3.1's n-dimensional gene, so it follows M3.1 (group B). M2-QA and M3-QA follow (group C).
+- Each prototype works in its own git worktree under `/home/user/gatool-proto/`, so that parallel Engineers never share a working tree; the repo working tree stays on `claude/project-thread-7dl3lh` and is not changed by M3. Prototype code is ported into the repo in M4, not merged as is.
 - M4.1 can start beside M3; M4.2 waits for M3.1 and M3.2; M4.3 can run beside M4.2.
 - M4.5 starts after M4.4 (numerics freeze and toybwr freeze). The 240-core blocks run first (about 1 to 1.5 hours on 4 cores), then the 560/764 block (about 8 to 9 hours on 4 cores, in chunks under 2 hours, resumable).
 - M4.6 and M5 test-writing run beside M4.5. Any fix after the freeze that changes numbers forces a rerun of the affected cells.
@@ -67,8 +72,24 @@ This is my M1 draft. I refine it with the Architect and Engineer at M2. Because 
 | 240 core, item 4 demonstrations (5 configurations x 10) | 50 | 1 to 2 min | 0.25 to 0.5 h |
 | 560 and 764 cores, 12 x 10 each | 240 | 5 to 13 min | about 8 to 9 h |
 
+## Check-in plan (fast track)
+The M2 and M3 gates are skipped. I propose three short check-ins, each with a health summary:
+1. **After M2/M3** (next dispatch): present the spec revision 3 delta for Pete's confirmation. `docs/gatool/spec.md` is customer-owned, so the delta is applied to it only after he confirms. Most of it records decisions #6 and #7 and AC-4/AC-5; the resumable-run behaviour is the one item he has not seen in spec form. Also the M3 outcomes.
+2. **At M4.4 exit, before the long runs**: the numerics freeze, the toybwr version frozen for every run (2.0.0 on main or 2.1.0), and the F-0001 identity check result. About 10 hours of computing time starts here.
+3. **M7**: sign-off (standard).
+Escalations go to the customer whenever they arise.
+
+## Risks (ranked, M2)
+1. toybwr 2.1.0 not frozen (branch head 2a4b439; the toybwr thread's open F-0561 may lengthen the depletion window under a selection). Tracked in F-0002. Trigger to return to the standard track: a material interface change.
+2. The n-dimensional gene breaks the bit-identical presets (M3.1 tests it first).
+3. Long runs under the 2-hour background limit (M3.3 tests resume; runs go in chunks of under 2 hours).
+4. Reruns after late fixes (numerics freeze at M4.4 exit).
+5. Documentation volume (listings generated by script at the end of M5).
+6. Environment: matplotlib (in requirements.txt) and Jupyter are not installed; notebooks are Markdown; the compare figure needs matplotlib installed from requirements.txt before M4.3 tests it.
+
 ## Dependency on toybwr 2.1.0
 - Built against the 2.1.0 interface (fresh_types, enrichment_wt_pct, gd2o3_wt_pct null for A and B, n_gd_rods, reference_pattern None under a selection), tested on a read-only checkout of `claude/project-thread-gibxdl` until it merges. toybwr is never changed.
 - At M4.4 exit I record which toybwr version the runs use. No run mixes versions.
 - If the 2.1.0 interface changes materially, I return to the standard track and re-plan M4.2.
-- Open: F-0001 (preset match across model identifiers), customer-owned.
+- F-0001 closed by decision #7 (option 2): the preset match may cross model identifiers only after a one-seed bit-identity check per preset.
+- Open: F-0002 (depletion window and EFPD cap must come from toybwr; cap hits reported).
