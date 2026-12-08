@@ -1,16 +1,34 @@
 """Write the data files of the three core sizes of the toy BWR model and characterize them.
 
 Run from the repository root:
-    python docs/bwr-toy/manual/make_variants.py write          # ssga/data/bwr_toy_data.json (240) and _{560,764}.json
+    python docs/bwr-toy/manual/make_variants.py write          # toybwr/data/bwr_toy_data.json (240) and _{560,764}.json,
+                                                               # each copied byte for byte to ssga/data/
     python docs/bwr-toy/manual/make_variants.py characterize [SIZE ...]   # variants_<size>.json, variants.json, figure
     python docs/bwr-toy/manual/make_variants.py merge          # variants.json and figure from the per-size files
-The 240-assembly core is the base model (ssga/data/bwr_toy_data.json).  Each larger variant keeps the
+    python docs/bwr-toy/manual/make_variants.py figure         # Figure 4 only, from variants.json and the data files
+The 240-assembly core is the base model (toybwr/data/bwr_toy_data.json).  Each larger variant keeps the
 physics and fuel data of the base and changes only the core outline and the size of the candidate
 inventory (same shares per position) and its reference loading pattern.
+
+The model is imported from the model package ``toybwr`` only (SPEC-TECH-001 2.1, 9; F-0307 item 1).
+The canonical data files are in ``toybwr/data/``; ``ssga/data/`` holds byte-identical copies for the
+frozen GA paths, and the data-copy guard (``tests/test_bwr_toy_data_copies.py``, SPEC-TECH-001 9.2)
+fails on any byte difference.  So ``write`` writes each file to ``toybwr/data/`` and copies the same
+bytes to ``ssga/data/`` in the same step.
+
+Assumptions and limits:
+- ``write`` replaces the shipped data files.  A data value changes only with an approved model
+  version, which also replaces ``RELEASED_DATA_SHA256`` (SPEC-TECH-001 5.5, 7.6); until it does,
+  ``tests/test_bwr_toy_data_copies.py::test_released_hashes`` and the regression lock fail.  Run
+  ``write`` only for such a version.
+- ``characterize`` runs a short search to show that feasible loading patterns exist.  That search
+  uses the repository's optimization code (``ssga.algorithms.run``, imported inside ``search``); the
+  rest of the script needs only ``toybwr``.
 """
 import copy
 import json
 import os
+import shutil
 import sys
 import time
 
@@ -18,16 +36,24 @@ import numpy as np
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", "..", ".."))
 sys.path.insert(0, ROOT)
-from ssga import bwr_toy as b  # noqa: E402
+import toybwr as b  # noqa: E402  (the model package only)
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-DATA = os.path.join(ROOT, "ssga", "data")
+DATA = os.path.join(ROOT, "toybwr", "data")      # canonical data files (SPEC-TECH-001 9.2)
+GA_DATA = os.path.join(ROOT, "ssga", "data")     # byte-identical copies for the frozen GA paths
 BASE = os.path.join(DATA, "bwr_toy_data.json")
 SIZES = (240, 560, 764)   # 240 = base
 
 
 def path_of(size):
-    """Data file of one core size."""
+    """Return the canonical data file of one core size, in ``toybwr/data/``.
+
+    Args:
+        size: 240, 560 or 764 (full-core assemblies).
+
+    Returns:
+        The absolute path of ``bwr_toy_data.json`` (240) or ``bwr_toy_data_<size>.json``.
+    """
     return BASE if size == 240 else os.path.join(DATA, f"bwr_toy_data_{size}.json")
 
 
@@ -123,17 +149,35 @@ def reference_pattern(m):
     return [int(c) for c in pat]
 
 
+def copy_path_of(size):
+    """Return the GA-side copy of one core size's data file, in ``ssga/data/`` (same base name)."""
+    return os.path.join(GA_DATA, os.path.basename(path_of(size)))
+
+
 def write():
-    """Write one data file per core size, with its inventory and reference loading pattern."""
+    """Write one data file per core size, with its inventory and reference loading pattern.
+
+    Each file is written to ``toybwr/data/`` and then copied byte for byte to ``ssga/data/``, so the
+    two folders never differ and the data-copy guard (SPEC-TECH-001 9.2) passes.
+
+    Returns:
+        Nothing; prints one line per file.
+
+    Raises:
+        OSError: a file cannot be written.
+    """
     base = json.load(open(BASE))
     base["fuel_types"].pop("C", None)
     base.pop("reference_pattern", None)
     for size in SIZES:
         d = copy.deepcopy(base)
         rows = staircase(size // 4)
+        # the "about" text of the shipped files, word for word, so that write() reproduces them byte for
+        # byte from the shipped 240 file (the data hash leaves "about" out, SPEC-TECH-001 5.3)
         d["about"] = (f"Made-up toy BWR data, {size}-assembly core (quarter core, mirror symmetry). "
-                      "Not a real plant. Units in keys. Hot lattice k-inf curves are roughly "
-                      "representative of 45% void, rods out; every fuel type carries gadolinium.")
+                      "Not a real plant. Units in keys. Hot lattice k-inf curves are for about "
+                      "45% void, rods out; every fuel type carries gadolinium. Sources for every input: "
+                      "see the manual, 'Where the model inputs come from'.")
         d["geometry"] = dict(quarter_row_lengths=rows, node_width_cm=base["geometry"]["node_width_cm"],
                              control_cell=base["geometry"]["control_cell"])
         d["inventory"] = inventory(size // 4, 20261130 + size)
@@ -143,17 +187,23 @@ def write():
         d["reference_pattern"] = reference_pattern(b.ToyBWR(path))
         with open(path, "w") as f:
             json.dump(d, f, indent=1)
-        print("wrote", os.path.relpath(path, ROOT), "rows", rows, "candidates", len(d["inventory"]))
+        # the GA-side copy gets the same bytes in the same step: the guard compares bytes, not values
+        shutil.copyfile(path, copy_path_of(size))
+        print("wrote", os.path.relpath(path, ROOT), "and", os.path.relpath(copy_path_of(size), ROOT),
+              "rows", rows, "candidates", len(d["inventory"]))
 
 
 def model(size):
-    """Build the model of one core size (240 = base)."""
+    """Build the ``toybwr.ToyBWR`` model of one core size (240 = base) from its canonical data file."""
     return b.ToyBWR(path_of(size))
 
 
 def search(m, seed, pop=100, gens=200):
     """Short search for loading patterns that meet the cycle-length target and every limit, used only
-    to show that such patterns exist.  Returns the evaluation of the best pattern found."""
+    to show that such patterns exist.  Returns the evaluation of the best pattern found.
+
+    This is the one place that uses the repository's optimization code (imported here, not at the top,
+    so that ``write`` and ``merge`` need only ``toybwr``)."""
     from ssga.algorithms import run
     from ssga.problems import Problem
 
@@ -219,19 +269,49 @@ def merge():
 
 
 def figure(out):
-    """Quarter-core outlines of the three sizes, drawn to the same scale."""
+    """Quarter-core outlines of the three sizes, drawn to the same scale, with each model's control cells.
+
+    The cells come from each model's own ``cell`` and ``cell_bladed`` (decision #18), never from a copy of
+    the rule, and are drawn as in Figure 1 of the manual (``make_figures.py``): the outline of each cell,
+    the centre cell, the cells on a symmetry plane and the interior cells with a blade, and the edge cells
+    without a blade, whose assemblies are never rodded (hatched).  ``out`` gives the sizes to draw and
+    their quarter-node counts; the models are built from the shipped data files."""
     import matplotlib
     matplotlib.use("Agg")
     import matplotlib.pyplot as plt
-    fig, axs = plt.subplots(1, 3, figsize=(6.6, 2.5))
+    from matplotlib.patches import Patch
+    INK = "#191919"
+    style = {"centre": ("#8dbbf0", "centre cell, bladed (1 node in the quarter core)"),
+             "plane": ("#fbd3bd", "cell on a symmetry plane, bladed (2 nodes)"),
+             "interior": ("#e8f1fc", "interior cell, bladed (4 nodes)"),
+             "none": ("#ececec", "edge cell without a blade: never rodded")}
+    fig, axs = plt.subplots(1, 3, figsize=(6.6, 3.0))
     for ax, (size, res) in zip(axs, sorted(out.items(), key=lambda kv: int(kv[0]))):
-        for i, r in enumerate(res["rows"]):
-            for j in range(r):
-                ax.add_patch(plt.Rectangle((j, i), 1, 1, facecolor="#e8f1fc" if ((i // 2) + (j // 2)) % 2 else "#cfe0f7",
-                                           edgecolor="white", lw=0.6))
+        m = model(int(size))
+        assert int(m.n_pos) == res["quarter_nodes"], "variants file and data file disagree"
+        cell, bladed = np.asarray(m.cell), np.asarray(m.cell_bladed, bool)
+        n_in = np.bincount(cell, minlength=m.n_cells)
+        kind = np.where(~bladed, "none", np.where(n_in == 1, "centre", np.where(n_in == 2, "plane", "interior")))
+        node_at = {(int(i), int(j)): k for k, (i, j) in enumerate(m.nodes)}
+        for k, (i, j) in enumerate(m.nodes):
+            kd = kind[cell[k]]
+            ax.add_patch(plt.Rectangle((j, i), 1, 1, facecolor=style[kd][0], edgecolor="white", lw=0.3,
+                                       hatch="////" if kd == "none" else None))
+        for k, (i, j) in enumerate(m.nodes):
+            i, j = int(i), int(j)
+            for (di, dj), seg in (((-1, 0), ((j, j + 1), (i, i))), ((1, 0), ((j, j + 1), (i + 1, i + 1))),
+                                  ((0, -1), ((j, j), (i, i + 1))), ((0, 1), ((j + 1, j + 1), (i, i + 1)))):
+                nb = node_at.get((i + di, j + dj))
+                if nb is None or cell[nb] != cell[k]:
+                    ax.plot(*seg, color=INK, lw=0.7, solid_capstyle="projecting")
+        print(f"figure 4, {size}: {m.n_cells} cells ({int(bladed.sum())} bladed), {int((~bladed[cell]).sum())} never-rodded nodes")
         ax.set_xlim(0, 17); ax.set_ylim(17, 0); ax.set_aspect("equal"); ax.axis("off")
-        ax.set_title(f"{size} assemblies\n({res['quarter_nodes']} in the quarter)", fontsize=8, color="#191919")
-    fig.tight_layout()
+        ax.set_title(f"{size} assemblies\n({res['quarter_nodes']} in the quarter)", fontsize=8, color=INK)
+    handles = [Patch(facecolor=style[kd][0], edgecolor=INK, lw=0.6, hatch="////" if kd == "none" else None, label=style[kd][1])
+               for kd in ("centre", "plane", "interior", "none")]
+    handles.append(plt.Line2D([], [], color=INK, lw=0.9, label="control-cell outline"))
+    fig.legend(handles=handles, loc="lower center", ncol=2, fontsize=6.5, frameon=False)
+    fig.subplots_adjust(left=0.02, right=0.98, top=0.86, bottom=0.2, wspace=0.08)
     fig.savefig(os.path.join(HERE, "figures", "fig-variants.png"), dpi=200)
 
 
@@ -240,5 +320,8 @@ if __name__ == "__main__":
         write()
     elif sys.argv[1] == "merge":
         merge()
+    elif sys.argv[1] == "figure":
+        with open(os.path.join(HERE, "variants.json")) as f:
+            figure(json.load(f))
     else:
         characterize(tuple(int(x) for x in sys.argv[2:]) or SIZES)

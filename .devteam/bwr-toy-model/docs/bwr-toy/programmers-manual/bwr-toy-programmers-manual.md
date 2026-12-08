@@ -6,7 +6,7 @@ date: "December 2026"
 
 This manual describes model version 2.0.0 of the package `toybwr`.  Every result of this version carries a version identifier of the form `bwr-toy-2.0.0+data.<first 12 characters of the data hash>`, for example `bwr-toy-2.0.0+data.4b40e548443b` for the 240-assembly data file.  Where this manual and the code differ, the code is the authority.  Please report the difference to the developers so that they can correct the manual.
 
-**PENDING (check, code at T2):** this draft follows the corrected control-cell code as the developers prototyped it.  Each name, code reference and statement about the code is checked against the committed code of 2.0.0 before release.
+The developers checked every name, code reference and statement of this manual against the code of the release tag `2.0.0` (commit `dbafa59`), whose identifier for the 240-assembly data file is `bwr-toy-2.0.0+data.4b40e548443b`.
 
 # 1. Purpose and How to Read This Manual
 
@@ -86,7 +86,7 @@ The checked entry points are `ToyBWR(...)`, `decode`, `encode`, `reference_keys`
 
 ## 4.2 The loading order
 
-`ToyBWR.order` is the fixed centre-outward order of the user manual's Figure 1.  The code sorts the nodes by the distance of the node centre from the core centre, $\sqrt{(r + 0.5)^2 + (c + 0.5)^2}$, rounded to six decimals, and breaks ties by row and then by column.
+`ToyBWR.order` is the fixed center-outward order of the user manual's Figure 1.  The code sorts the nodes by the distance of the node center from the core center, $\sqrt{(r + 0.5)^2 + (c + 0.5)^2}$, rounded to six decimals, and breaks ties by row and then by column.
 
 ## 4.3 The fuel types and the inventory
 
@@ -176,9 +176,9 @@ The relative power of node $i$ is $p_i = k_{\infty,i}\,\phi_i$, normalized to a 
 
 ## 8.1 The cell rule
 
-The user manual defines a control cell as the four assemblies around one cruciform blade, with the blades centred on the core.  `ToyBWR.__init__` implements it as follows:
+The user manual defines a control cell as the four assemblies around one cruciform blade, with the blades centered on the core.  `ToyBWR.__init__` implements it as follows:
 
-1. **Cell blocks.**  Each node at (row $r$, column $c$) belongs to the cell block $(\lfloor (r + 1)/2 \rfloor, \lfloor (c + 1)/2 \rfloor)$.  The offset of one node puts the centre cell over node (0, 0) alone, each cell along row 0 or column 0 over two nodes, and each interior cell over four.  The divisor is `geometry.control_cell`, which is 2 in every shipped data file.
+1. **Cell blocks.**  Each node at (row $r$, column $c$) belongs to the cell block $(\lfloor (r + 1)/2 \rfloor, \lfloor (c + 1)/2 \rfloor)$.  The offset of one node puts the center cell over node (0, 0) alone, each cell along row 0 or column 0 over two nodes, and each interior cell over four.  The divisor is `geometry.control_cell`, which is 2 in every shipped data file.
 2. **`cell` and `n_cells`.**  `ToyBWR.cell` gives the cell index of each node, shape (`n_pos`,), and `ToyBWR.n_cells` the number of cells in the quarter core.  Every node is in exactly one cell, with or without a blade.
 3. **`cell_onehot` and `cell_size`.**  `ToyBWR.cell_onehot` is the (`n_pos`, `n_cells`) one-hot matrix of `cell`, and `ToyBWR.cell_size` the number of quarter-core nodes in each cell (1, 2 or 4).
 4. **Bladed cells.**  A cell on both symmetry planes stands for 4 full-core copies of its quarter nodes, a cell on one plane for 2, and any other cell for 1.  The code multiplies `cell_size` by that multiplicity to count the cell's assemblies in the full core.  `ToyBWR.cell_bladed`, a Boolean array over the cells, is `True` for a cell with exactly four assemblies in the full core.  The count per cell and the same flag carried to each node are private (`_cell_assemblies` and `_node_bladed`).
@@ -195,7 +195,7 @@ A node of a cell without a blade is an **unrodded node**: it is never rodded, ho
 3. **The cold rodded map.**  `_cycle` subtracts the cold blade worth from the nodes of bladed cells only (Section 12).
 4. **The stuck-rod choice.**  `_cycle` sets the stuck-rod score of every cell without a blade to $-\infty$, so that only a bladed cell can be stuck (Section 12).
 
-If you change the cell rule, keep all four places in step, and extend `toybwr/tests/test_cycle.py` (Section 18).
+If you change the cell rule, keep all four places in step, and extend `toybwr/tests/test_control_cells.py` and `toybwr/tests/test_cycle.py` (Section 18).
 
 ## 8.3 Node weighting
 
@@ -239,6 +239,8 @@ In "ceiling" mode (shipped), the code divides each key by the largest key of the
 
 It returns `(x, keff, phi, f_node)`: the search parameter, the rodded k-eff, the rodded flux and the node fractions.
 
+In the shipped "ceiling" mode, every search on the developers' regression, random and test loading patterns of the three cores reaches its tolerance.  The "sequence" mode, which is offered for testing only, can miss it: on one loading pattern of the test set for the base core, the search ends 5.4 × 10⁻⁵ beyond its tolerance after 16 iterations.  The probable cause is that $x$ stops near the point where one group finishes inserting and the next starts, where k-eff changes slope.  `search_converged` reports the miss.  The developers kept the search and its tolerance as they are.
+
 `ToyBWR.state_solve(kin, phi0=None, x0=None, phi_r0=None, p_target=None)` wraps one state: the ARO solve, the search, and the rodded relative power.  It returns `(keff_aro, phi_aro, x, keff_rod, phi_rod, rpf)`.  With `control.enabled` false, it returns the ARO solution as the rodded one.
 
 **If you change the rod search,** keep the signatures of `critical_search` and `state_solve`, which are public; keep every solve on the seam; and keep the four places of Section 8.2.  Then follow Section 16.4, because any change to the search moves locked outputs.
@@ -276,7 +278,7 @@ The SDM part of `ToyBWR._cycle` implements the user manual's Section 4.9 in four
 
 The cold solves use the cold matrix and bound, start from a flat flux, and go through the seam like every other solve.
 
-In version 2.0.0 the SDM limit does not bind (user manual Section 4.9).  The code computes and reports the SDM as before, and the reference loading pattern of every core meets the limit.
+In version 2.0.0 the SDM limit does not bind (user manual Section 4.9).  The code computes and reports the SDM as before, and the reference loading pattern of every core meets the limit.  A few random loading patterns violate the SDM limit, and every one of them also violates the bundle power limit, so the SDM decides the feasibility of no loading pattern.
 
 # 13. Criteria, Constraints and Violations (User Manual Section 4.10; Eq. 14 and 15)
 
@@ -414,7 +416,24 @@ best = m.evaluate_patterns(m.decode(best_keys))
 print("L_efpd", round(float(best["L_efpd"][0]), 1), "cv", round(float(best["cv"][0]), 3))
 ```
 
-It prints the best score of each round, then the identifier and the best loading pattern's cycle length and violation.  It runs in under a second.  **PENDING (check, code at T2):** the printed values are checked on the committed code of 2.0.0.
+It prints the best score of each round, then the identifier and the best loading pattern's cycle length and violation.  It runs in under a second.  On version 2.0.0 it prints:
+
+```
+0 82.9
+1 82.9
+2 82.9
+3 82.9
+4 82.9
+5 82.9
+6 79.8
+7 79.8
+8 78.3
+9 74.3
+model: bwr-toy-2.0.0+data.4b40e548443b
+L_efpd 545.7 cv 0.0
+```
+
+The best score holds for six rounds and then falls as the mutants find better loading patterns.  The best loading pattern is feasible but 74.3 EFPD short of the target: a short random search is a test of the interface, not a good optimizer.
 
 **What not to rely on.**
 
@@ -432,25 +451,26 @@ Run the model's own tests from the repository root:
 python -m pytest toybwr/tests
 ```
 
-To run one file, give its path, for example `python -m pytest toybwr/tests/test_cycle.py`.  The tests import only `toybwr`: `conftest.py` stops the run if the GA package is already imported, and blocks its import for the rest of the run, so that a pass shows that the model stands alone.  The whole set takes under a minute.  The repository's own suite, `python -m pytest tests`, holds the GA-side lock and the adapter tests.
+To run one file, give its path, for example `python -m pytest toybwr/tests/test_cycle.py`.  The tests import only `toybwr`: `conftest.py` stops the run if the GA package is already imported, and blocks its import for the rest of the run, so that a pass shows that the model stands alone.  The whole set takes about 26 seconds on version 2.0.0 (406 passed and 8 skipped).  The repository's own suite, `python -m pytest tests`, holds the GA-side lock and the adapter tests.
 
-Table: **Table 2.**  The files of `toybwr/tests/`.  The times are for one core of a desktop computer **PENDING (check, code at T2)**.
+Table: **Table 2.**  The files of `toybwr/tests/`.  The times are from one run of each file on version 2.0.0, on one core of a shared machine.
 
 | File | What it checks | Time |
 |---|---|---|
 | `conftest.py` | Not a test: it sets up the path and blocks the GA package. | — |
 | `lock_limits.py` | Not a test: the lock tolerances, the reproducibility limits and the comparison helper (Section 16.3). | — |
-| `test_physics.py` | The diffusion solve against the benchmark values of the verification, and the flux check on the stored set of difficult loading patterns. | about 14 s |
-| `test_cycle.py` | Relations that must hold for any loading pattern: the critical search, depletion, cycle length, thermal limit, SDM, rod symmetry, the control cells, the encoding, the result keys and shapes, and determinism. | about 3 s |
+| `test_physics.py` | The diffusion solve against the benchmark values of the verification, and the flux check on the stored set of difficult loading patterns. | about 17 s |
+| `test_cycle.py` | Relations that must hold for any loading pattern: the critical search, depletion, cycle length, thermal limit, SDM, rod symmetry, the control cells, the encoding, the result keys and shapes, and determinism.  It also checks that `search_converged` reports truthfully the one rod search of the test set that misses its tolerance in the "sequence" mode (Section 9.4). | about 5 s |
 | `test_regression.py` | The model-side regression lock: every stored case, bit-identical to the baseline of the running version. | about 3 s |
-| `test_batch_dependence.py` | The batch effect stays within its bound. | about 2 s |
+| `test_control_cells.py` | The control cells, rod groups and never-rodded nodes of each core against a map built independently of the model's cell rule. | under 1 s |
+| `test_batch_dependence.py` | The batch effect stays within its bound. | about 1 s |
 | `test_errors.py` | Every input check and its message. | about 1 s |
 | `test_cli.py` | The command line: options, table, version line, errors and exit codes. | about 2 s |
 | `test_data_files.py` | Every shipped data file loads and meets every load-time rule. | under 1 s |
 | `test_isolation.py` | Importing and using `toybwr` loads no GA code, also in a new process and on the command line. | about 1 s |
 | `test_version.py` | The version, the identifier grammar, the data hashes and the choice of baseline by version. | about 1 s |
 | `test_final_baseline_metadata.py` | The metadata of the 2.0.0 baseline. | under 1 s |
-| `test_step_baseline_metadata.py` | The metadata of the baseline of the developers' intermediate step before 2.0.0, which the folder keeps. | under 1 s |
+| `test_step_baseline_metadata.py` | The metadata of the baselines of the developers' intermediate steps before 2.0.0, which the folder keeps. | under 1 s |
 
 **Which tests to extend.**
 
@@ -458,7 +478,7 @@ Table: **Table 2.**  The files of `toybwr/tests/`.  The times are for one core o
 |---|---|
 | Physics (an equation, a data key, the depletion, the limits) | `test_cycle.py`, and the lock (Section 16.4) |
 | Solve method or solver seam | `test_physics.py` (the flux check on every map) and `test_batch_dependence.py` |
-| Control cells or rod search | `test_cycle.py` (the four places of Section 8.2) |
+| Control cells or rod search | `test_control_cells.py` and `test_cycle.py` (the four places of Section 8.2) |
 | Input checks | `test_errors.py` |
 | Command line | `test_cli.py` |
 | Version, identifier or data files | `test_version.py` and `test_data_files.py` |
@@ -472,8 +492,8 @@ Table: **Table 3.**  Equation and method map.
 | User manual | What it states | Code | Inputs → outputs (names, shapes) | How the code realises it | Notes |
 |---|---|---|---|---|---|
 | 4.1, method | The quarter-core outline and its nodes | `ToyBWR.__init__` (`mask`); `build_operator` (`nodes`) | `geometry.quarter_row_lengths` → `mask` 2D bool, `nodes` (`n_pos`, 2) | Fills each row of `mask` from the symmetry plane outward; numbers the fuel nodes row by row. | Section 4.1. |
-| 4.1, method | Loading order, centre outward | `ToyBWR.__init__` (`order`) | `nodes` → `order` (`n_pos`,) | Sorts by the distance of the node centre from the core centre, then by row, then by column. | The distance is rounded to six decimals before the sort. |
-| 4.1, method | Control cells around blades centred on the core; a cell with fewer than four assemblies has no blade | `ToyBWR.__init__` (`cell`, `n_cells`, `cell_onehot`, `cell_size`, `cell_bladed`) | `nodes`, `geometry.control_cell` → `cell` (`n_pos`,), `cell_bladed` (`n_cells`,) | Block $(\lfloor (r+1)/2 \rfloor, \lfloor (c+1)/2 \rfloor)$; bladed if the cell holds four full-core assemblies. | Section 8.1. |
+| 4.1, method | Loading order, center outward | `ToyBWR.__init__` (`order`) | `nodes` → `order` (`n_pos`,) | Sorts by the distance of the node center from the core center, then by row, then by column. | The distance is rounded to six decimals before the sort. |
+| 4.1, method | Control cells around blades centered on the core; a cell with fewer than four assemblies has no blade | `ToyBWR.__init__` (`cell`, `n_cells`, `cell_onehot`, `cell_size`, `cell_bladed`) | `nodes`, `geometry.control_cell` → `cell` (`n_pos`,), `cell_bladed` (`n_cells`,) | Block $(\lfloor (r+1)/2 \rfloor, \lfloor (c+1)/2 \rfloor)$; bladed if the cell holds four full-core assemblies. | Section 8.1. |
 | 4.2, method | Random-key decoding | `ToyBWR.decode` | keys (P, `n_cand`) → ids (P, `n_pos`) | Stable sort of each row; the first `n_pos` candidates go to the positions in `order`. | Ties go to the lower candidate index; any real value is allowed. |
 | 4.2, method | Encoding a pattern as keys | `ToyBWR.encode`, `ToyBWR.reference_keys` | ids (`n_pos`,) → keys (`n_cand`,) | Loaded candidates get 0.01 to 0.5 in loading order, the others 0.6 to 0.99. | Not in the user manual's equations; any such vector decodes back. |
 | 4.3, Eq. 1 | Two-mode hot k-inf against exposure | `kinf_two_mode`; `ToyBWR.kinf_hot` | `t`, `E` (any shape) → hot k-inf (same shape) | Both branches computed, one picked with `numpy.where`; parameters looked up in `tp`. | The rising slope is set to 0 when $E_{bo} = 0$. |

@@ -290,7 +290,7 @@ You should see `ToyBWR.decode(keys) [bwr_toy_data_764.json]: keys must have shap
 | `E_states` | float (P, S+1, n_pos) | GWd/t | Exposure of each bundle at each state. |
 | `E_target` | float (P, n_pos) | GWd/t | Exposure of each bundle at the target cycle exposure. |
 | `n_solve_unconverged` | int (P,) | count | Eigenvalue solves of this evaluation that stopped at the iteration cap before converging (section 5.2). 0 expected. |
-| `search_converged` | bool (P, S+1) | — | Whether the rod search ended within its tolerance at each state (section 5.2). All `True` expected. |
+| `search_converged` | bool (P, S+1) | — | Whether the rod search ended within its tolerance at each state (section 5.2). All `True` expected with the shipped settings. |
 | `model_version` | str (one value for the call) | — | Version identifier of the model and data that produced the results (section 6). |
 
 "Relative" means divided by the core-average bundle power, so 1.0 is an average bundle.  "—" means dimensionless.  Per-position arrays are in the order of `m.nodes` (section 10).
@@ -318,6 +318,8 @@ Each result set has two keys that tell you whether the model's solves converged 
 P is the number of loadings in the call.
 
 **What the values mean.**  A loading with `n_solve_unconverged` above 0, or any `False` in its row of `search_converged`, has numbers that rest on a solve or a rod search that did not converge.  Treat those numbers with care: they may not be as accurate as the numbers of other loadings.
+
+With the shipped settings, every rod search that the developers tested reaches its tolerance.  If you switch the rod mode to "sequence", which the data file offers for testing only, a rod search can end outside its tolerance; `search_converged` then shows `False` for that state.
 
 `search_converged` covers the main rod search of each state.  However, the extra search that the model runs to predict the next state is not in it, although the solves of that search are counted in `n_solve_unconverged`.
 
@@ -1108,7 +1110,7 @@ The reference GA and the CPGA cross over loadings by region: they exchange the c
 
 **Terms used in this subsection**
 
-- **Control cell:** the group of four assemblies around one cruciform control blade.  In the quarter core, the cell at the core centre holds one position, a cell on a symmetry plane two, and an interior cell four.  Near the core edge, some cells hold fewer than four assemblies in the full core and have no blade.
+- **Control cell:** the group of four assemblies around one cruciform control blade.  In the quarter core, the cell at the core center holds one position, a cell on a symmetry plane two, and an interior cell four.  Near the core edge, some cells hold fewer than four assemblies in the full core and have no blade.
 - **Bladed cell:** a control cell that has a blade.  The model rods only the positions of bladed cells.
 
 In version 2.0.0:
@@ -1547,7 +1549,7 @@ Terms marked **(GA code)** concern only the GA code's way in to the model.  They
 | Coarse-mesh finite-difference diffusion solve | The model's way of finding k-eff and the power shape: one node per assembly, one energy group, two dimensions, neighbours coupled by a plain finite-difference term, no nodal correction. | |
 | Constraint violation (cv) | The sum of the two normalized violations, of the bundle power limit and of the shutdown margin limit. 0 means both limits are met. | The result key `cv`. |
 | Context (of a message) | The first part of an error message, before the colon: the data file and key, or the function and argument, where the problem is. | `ToyBWR.decode(keys) [bwr_toy_data.json]` |
-| Control cell | The group of four assemblies around one cross-shaped control blade. The blades are centred on the core, so in the quarter core the centre cell holds one node, a cell on a symmetry plane two, and an interior cell four. Near the core edge, a cell with fewer than four assemblies in the full core has no blade. In the model, each assembly of a rodded control cell takes the full blade worth. | 22 cells in the base core's quarter, 17 with a blade. |
+| Control cell | The group of four assemblies around one cross-shaped control blade. The blades are centered on the core, so in the quarter core the center cell holds one node, a cell on a symmetry plane two, and an interior cell four. Near the core edge, a cell with fewer than four assemblies in the full core has no blade. In the model, each assembly of a rodded control cell takes the full blade worth. | 22 cells in the base core's quarter, 17 with a blade. |
 | CPR, MCPR, OLMCPR, SLMCPR | Critical power ratio (critical power over actual power); its minimum over the core; the operating limit on that minimum; the safety limit. | OLMCPR about 1.44 for GE-14-class fuel. |
 | Critical power | The bundle power at which boiling transition begins on the fuel rods, for the bundle's flow and conditions. | |
 | Data file | A JSON file that holds every number that describes one core (240, 560 or 764 assemblies). | `toybwr/data/bwr_toy_data.json` |
@@ -1625,7 +1627,7 @@ Terms marked **(GA code)** concern only the GA code's way in to the model.  They
 | Solve method | The numerical procedure that finds k-eff and the flux of the coarse-mesh problem. Changing it does not change the problem being solved. | Power iteration with Chebyshev acceleration. |
 | Solver seam | The one method of the model through which every eigenvalue solve of an evaluation goes, so that a solve method can be replaced or wrapped in one place. It also counts the solves that stop at their iteration cap. | `ToyBWR._solve` (private). |
 | Speed-up | Old median time divided by new median time for the same batch on the same machine. | 1.5× means the new method takes two thirds of the time. |
-| Stuck rod (symmetric set) | The control rod assumed stuck out in the shutdown margin. The model sticks one bladed cell of the quarter core, which stands for a mirror-symmetric set of blades in the full core. | One blade for the centre cell, two for a cell on a symmetry plane, four for an interior cell. |
+| Stuck rod (symmetric set) | The control rod assumed stuck out in the shutdown margin. The model sticks one bladed cell of the quarter core, which stands for a mirror-symmetric set of blades in the full core. | One blade for the center cell, two for a cell on a symmetry plane, four for an interior cell. |
 | Test suite | The set of automatic tests that comes with the repository. You run it with `pytest`. | `python -m pytest tests` |
 | Top-10% overlap | The share of the best tenth of the items under one ordering that is also in the best tenth under another. | 26 of 30. |
 | `toybwr` | The Python package that holds the toy BWR model, its data files, its tests and its command line, separate from the GA code. | `python -m toybwr --reference` |

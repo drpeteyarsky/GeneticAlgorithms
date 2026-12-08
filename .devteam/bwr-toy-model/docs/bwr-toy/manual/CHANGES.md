@@ -2,6 +2,15 @@
 
 This file records the revisions of `bwr-toy-manual.md` in this folder. It is not part of the manual and is not built into the PDF.
 
+## Phase D step 2 (D-0036, T-M4.8b-7): figures, sweep, F-0385 item 4, presentation note
+
+- **Base:** the numbers pass below.  T2 = `dbafa59`, tag `2.0.0`; numbers bit-identical to `2.0.0-dev.2`.
+- **Captions:** Figure 1 now says what is bladed (centre, plane and interior cells, by shading) and what is never rodded (hatched grey edge nodes), with the counts from the Engineer's log (22 cells: 1 centre, 8 plane, 8 interior, 5 unbladed; 11 nodes).  Figures 2 and 3: marks cleared; Figure 3 names the dark labelled k-eff = 1.000 line.  Figure 4 (F-0390 ruling, redraw in progress): "2 × 2 control cells" dropped; the caption follows Figure 1's legend and gives 22/44/62 cells, 17/39/52 bladed.  Check it against the new PNG.
+- **Sweep hits:** G.1 terms "Control cell: the 2 × 2 block" → "the four assemblies around one cross-shaped control blade"; Figure 4 caption (above); programmer's manual 12 gains the SDM line (a few random loadings violate SDM, and every one also violates bundle power).  No other "2 × 2" cell wording or SDM-binds wording in the manual, guide, glossary or programmer's manual.  (Manual 12.3's "2 × 2, 4 × 4 and 8 × 8 nodes" is mesh refinement, not cells; `report.md` already carries its pre-2.0.0 note.)
+- **F-0385 item 4:** manual Table 7 and guide Table 7 say "All `True` expected with the shipped settings"; manual 10.4 and guide 5.2 add that the sequence mode, for testing only, can end a search outside its tolerance (one case, 5.4 × 10⁻⁵ after 16 iterations) and that `search_converged` reports it.  The shipped mode's statements are unchanged.
+- **F-0378:** Table 12-1 and Table 12-2 were filled in the numbers pass (CALC-006 v5, CALC-012 v5).
+- **Presentation:** new workspace copy `docs/bwr-toy/presentation/README.md` (from T2) with a note at the top that the presentation describes the original model and its control-cell layout, which 2.0.0 corrects.  Slides and video unchanged.
+
 ## Numbers filled from CALC-014 v2, CALC-015 v1, CALC-006 v5 and CALC-012 v5 (D-0035, T-M4.8b-7)
 
 - **Base:** the CELLS/v7.18 check below; glossary v8; guide v11.

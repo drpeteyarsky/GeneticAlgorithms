@@ -24,3 +24,13 @@ This file records the revisions of `bwr-toy-programmers-manual.md` in this folde
 
 - Section 8.1: the cell-count mark removed; 22 cells, 17 bladed, 10 rod groups and 11 unrodded nodes are confirmed by CALC-014 v2 and CALC-015 v1.
 - Three PENDING (check, code at T2) marks remain: the opening, the Section 17 example output and the Table 2 test times.
+
+## Draft 2 at T2 (D-0036), Technical Writer
+
+- Checked against an export of `dbafa59` (tag `2.0.0`): every dotted and bare code reference resolves; `cell_group` is −1 on unbladed cells; `_cell_assemblies` and `_node_bladed` are private; signatures of `_cheb_v0`, `_solve`, `critical_search`, `state_solve` and `haling_shape` as written.
+- Opening mark replaced by the T2 statement (tag `2.0.0`, commit `dbafa59`, `bwr-toy-2.0.0+data.4b40e548443b`).
+- Section 17: the example ran as written from the export root (0.7 s); its output is now printed.
+- Table 2: per-file times from the T2 run (406 passed, 8 skipped, about 26 s); new row for `test_control_cells.py` (new at T2); `test_step_baseline_metadata.py` covers the step baselines.  "Which tests to extend" and Section 8.2 name `test_control_cells.py`.
+- F-0385 item 4: Section 9.4 states that the shipped ceiling mode converges on every tested loading, and that sequence mode can miss (one case), with `search_converged` reporting it.
+- Section 12: the SDM line of the behaviour spec v5.6.
+- No PENDING mark left.
