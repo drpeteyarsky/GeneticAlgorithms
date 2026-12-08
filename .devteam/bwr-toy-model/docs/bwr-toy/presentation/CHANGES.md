@@ -14,9 +14,7 @@ This file records the revisions of the narrated presentation in this folder.  It
   - The footer names the package `toybwr`, not `ssga/bwr_toy.py`.
 - **Text-to-speech spellings** in `narration.md`: "k-infinity", "k-effective", "effective full-power days", "one" for 1.000, "delta-k", "peak bundle power ratio" (never the bare acronym), "shutdown margin", and "beginning of the cycle" for BOC.
 - **README.**  The "describes the original model" note is replaced by one line: what the presentation covers (2.0.0) and how to rebuild it.  The model is now named as the package `toybwr`, and the figure data as `toybwr/data/`.  The video's duration is dropped until the video is rendered again.
-- **Pending.**  Two numbers wait for the Engineer's figure-number table (T-M6-5 item 4), because neither CALC-014 v2.1, CALC-015 v1.1 nor the manual states them for 2.0.0.  They still carry their earlier values:
-  - Slide 6: the all-rods-out BOC peak of 1.84.
-  - Slide 9: the node exposure gains of 16–25, 11–18 and 8–12 GWd/t.
+- **Formerly pending (F-0403).**  The ARO BOC peak (slide 6) and the exposure gains (slide 9) now trace to the Engineer's figure table, `build/logs/D-0039-eng/make_slide_figures.log`.  The slides and narration that ship already carry these values; only this record lagged.
 
 ## Provenance of every number
 
@@ -44,7 +42,7 @@ This file records the revisions of the narrated presentation in this folder.  It
 | Fresh-fuel cost 28.80 M$ | 5 | Manual Section 4.1 |
 | Albedo 0.85 | 6 | Manual Table 4 |
 | ARO k-eff 1.062 at BOC (reference) | 6, 10 | Manual Section 11; CALC-014 cell 12 (keff state 0, 1.062163) |
-| ARO BOC peak 1.84 | 6 | **Pending** the Engineer's figure-number table |
+| ARO BOC peak 1.84 | 6 | `make_slide_figures.py` at the tag; figure table `build/logs/D-0039-eng/make_slide_figures.log` (fig-power-boc, fig-power-aro: 1.84) |
 | 10 rod groups | 7 | Manual Section 4.5 |
 | Band width w = 0.4 | 7 | Manual Section 4.5, Equation 7 |
 | Hot blade worth 0.22 | 7 | Manual Section 4.5, Equation 8 |
@@ -55,7 +53,7 @@ This file records the revisions of the narrated presentation in this folder.  It
 | x 0.42 to 0.46 (states 0 to 5), 0.37 (state 6), 0.18 (state 7) | 8 | CALC-014 cell 12 (rod_x 0.463736, 0.450498, 0.432272, 0.420699, 0.461949, 0.457330, 0.370408, 0.175002) |
 | 5 nodes rodded at 17.5 GWd/t | 8 | CALC-014 cell 20 ("rodded nodes 5") |
 | Rodded peak 1.5 to 1.8 up to 15 GWd/t; Haling target peak 1.52 | 8 | Manual Section 11 |
-| Node gains 16–25, 11–18 and 8–12 GWd/t | 9 | **Pending** the Engineer's figure-number table |
+| Exposure gained over the cycle: fresh 15–26, once-burned 10–22, twice-burned 8–12 GWd/t | 9 | `make_slide_figures.py` at the tag; figure table `build/logs/D-0039-eng/make_slide_figures.log` (fig-burnup: 14.6–26.2, 10.2–22.3, 8.0–12.2) |
 | 0.18 tHM; 4.6 MWt; 39.13 EFPD per GWd/t | 10, 11, 13 | Manual Section 4.7, Equation 11 |
 | Target 620 EFPD = 15.84 GWd/t | 10 | Manual Section 4.7 |
 | k-eff peak 1.073 | 10 | CALC-014 cell 12 (keff state 3, 1.072743) |

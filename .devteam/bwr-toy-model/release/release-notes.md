@@ -3,10 +3,10 @@ id: REL-NOTES-2.0.0
 type: release-notes
 author_role: release-manager
 milestone: M6
-version: 2.3
+version: 2.4
 status: in-review
 owner: team
-inputs: [D-0036 (T-M6-2b), D-0034, "log/decisions.md rows 17 to 20", 01-spec/behaviour.md v5.6, 01-spec/components/control-cells.md v1.2, build/calcs/CALC-014 v2, build/calcs/CALC-015 v1.1, build/calcs/CALC-012 v5, build/calcs/CALC-006 v5, tests/T2-bit-identity-D-0036.md, release/team-branch.md v5.2, "docs/ (workspace, Writer's D-0036 pass)", release/release-notes.md v1, findings/F-0355.md, findings/F-0362.md, "toybwr-hardening at dbafa59 (tag 2.0.0)", "D-0038 (T-M6-2c)", "log/decisions.md rows 21 and 22", "docs commit 3 d614576", build/logs/D-0038-eng/docs-commit-3.txt, "docs commit 4 7a5a22f", findings/F-0400.md]
+inputs: [D-0036 (T-M6-2b), D-0034, "log/decisions.md rows 17 to 20", 01-spec/behaviour.md v5.6, 01-spec/components/control-cells.md v1.2, build/calcs/CALC-014 v2, build/calcs/CALC-015 v1.1, build/calcs/CALC-012 v5, build/calcs/CALC-006 v5, tests/T2-bit-identity-D-0036.md, release/team-branch.md v5.2, "docs/ (workspace, Writer's D-0036 pass)", release/release-notes.md v1, findings/F-0355.md, findings/F-0362.md, "toybwr-hardening at dbafa59 (tag 2.0.0)", "D-0038 (T-M6-2c)", "log/decisions.md rows 21 and 22", "docs commit 3 d614576", build/logs/D-0038-eng/docs-commit-3.txt, "docs commit 4 7a5a22f", findings/F-0400.md, "log/decisions.md row 23", "docs commit 5 d66ef30", reviews/QA-REVIEW-M6-presentation.md]
 visible_to: [team-lead, liaison, release-manager, writer, qa-reviewer, beta-tester, engineer, test-engineer, architect, customer]
 ---
 
@@ -36,7 +36,7 @@ It covers three core sizes: 240, 560 and 764 assemblies.  It is a toy problem fo
 | The programmer's manual | `docs/bwr-toy/programmers-manual/bwr-toy-programmers-manual.md` and `.pdf` | New.  It maps each part of the manual's theory to the code that implements it, for when you need to change the rod search, add an optimizer or read the control-cell code.  Its text cites the code by file and line number.  Source Appendices A to G, in `appendices/`, list the code of the `toybwr` package line by line, as it is at version 2.0.0, and a symbol table there gives the file, appendix and lines of each function, class and constant they cite.  The PDF holds the text and the listings in one document.  In the PDF, each citation is a link that takes you to the first cited line of the listing, and bookmarks list the sections and appendices.  `make_listings.py` regenerates the listings from the code, and `check_citations.py` checks that every line citation in the text still points at the right code.  Run them if you change the model's code. |
 | The user guide | `docs/bwr-toy/user-guide/bwr-toy-user-guide.md` | How to build the model, score loadings, read results, check that the model is healthy, and use it from GA code.  Appendices A to F walk through the six use cases.  Appendix G is the glossary. |
 | The glossary | `docs/glossary.md` | Every term the manual and the guide define. |
-| The presentation | `docs/bwr-toy/presentation/` | The narrated slides of the original model.  Its `README.md` now opens with a note: the slides and video show the model before 2.0.0, with the old control cells and old numbers. |
+| The presentation | `docs/bwr-toy/presentation/` | A short narrated presentation of the model: 13 slides as a PDF (`toy-bwr-core-models-slides.pdf`), the narration (`narration.md`) and a narrated video (`toy-bwr-core-models.mp4`, about 9.7 minutes, 22 MB).  It describes version 2.0.0, with the corrected control cells, and every figure is drawn from the model by `make_slide_figures.py`. |
 | The regression lock | `toybwr/tests/`, `tests/` | Tests that check your installation gives the released numbers. |
 | Integration tests | `tests/test_cpga_usage_shim.py`, `tests/test_integration_workers.py` | Tests that check that GA code and benchmark scripts work with 2.0.0, including with worker processes. |
 
@@ -154,6 +154,7 @@ The project lead made these decisions during the work.  The manual gives the rea
 - **The five 764-assembly maps keep their measured values.**  They are documented rather than changed (manual Section 12.1).
 - **The solve method stays as it was.**  Faster methods were tested.  None was adopted, because the only one that passed the flux check outright was slower (manual Appendix G).
 - **Each loading is not converged on its own.**  Doing so would remove the batch effect but make one-at-a-time scoring 15 to 18% slower.  The batch effect is documented instead (manual Section 12.2).
+- **The presentation was rebuilt on 2.0.0** before release, so its slides and video show the corrected control cells and the 2.0.0 numbers.
 - **One final version.**  Internal steps were not released, so you rerun only once, on 2.0.0.
 - **The model is kept separate from the GA code,** so other optimizers can use it.
 
@@ -168,8 +169,7 @@ None of these items changes a number or a pass rule.  They are planned for a lat
    - `toybwr/tests/test_batch_dependence.py:75`: `a result key has no B-8.2 ceiling in this test` (only a developer who adds a result key can meet it)
 2. **The data-copy message cites an internal document.**  `tests/test_bwr_toy_data_copies.py:21` ends with "(SPEC-TECH-001 5.5)".  You see it only if the two copies of a data file differ.  The guide's Section 9, "The two copies of a data file differ", tells you what to do.
 3. **Some test names and descriptions say "B0".**  B0 is the baseline of the model before 2.0.0, stored as `_v0`.  The glossary defines it.  Examples are `test_b0_kept_unchanged` and `test_b0_metadata_has_no_step_fields`.
-4. **The presentation shows the old control cells.**  The slides, narration and video under `docs/bwr-toy/presentation/` describe the model before 2.0.0, with the old cell layout and old numbers.  Its `README.md` says so.  For the model as it is now, use the manual.
-5. **The manual's PDF has no bookmarks.**  To find a section in `docs/bwr-toy/manual/bwr-toy-manual.pdf`, use its table of contents or its internal links.  The programmer's manual's PDF has bookmarks.
+4. **The manual's PDF has no bookmarks.**  To find a section in `docs/bwr-toy/manual/bwr-toy-manual.pdf`, use its table of contents or its internal links.  The programmer's manual's PDF has bookmarks.
 
 ## Version history
 

@@ -3,10 +3,10 @@ id: REL-MANIFEST-2.0.0
 type: manifest
 author_role: release-manager
 milestone: M6
-version: 2.4.1
+version: 2.5
 status: in-review
 owner: team
-inputs: [D-0036 (T-M6-2b), D-0034, D-0033, release/M7-release-plan.md v1.4, release/team-branch.md v5.5, release/release-notes.md v2.3, tests/T2-bit-identity-D-0036.md, tests/TEST-RESULTS-2.0.0.md v3, reviews/QA-REVIEW-M4.13.md, reviews/QA-REVIEW-M4.9b.md, "findings/ (all)", "build/calcs/ (CALC-006 v5, CALC-012 v5, CALC-014 v2, CALC-015 v1.1, CALC-016)", "docs/ (workspace, Writer's D-0036 pass)", 01-spec/behaviour.md v5.6, 01-spec/components/control-cells.md v1.2, 02-plan/team.md, release/manifest.md v1.1, "toybwr-hardening at dbafa59 (tag 2.0.0)", "docs commit 4416000 (T-M4.8b-13)", "CALC-014 v2.1", "findings/F-0382 (Team Lead rulings)", "follow-up docs commit 74b4848", build/logs/D-0036-eng/docs-commit-2.txt, reviews/QA-REVIEW-M4.9b.md v2, reviews/QA-REVIEW-M4.8b-docs.md v1.1, reviews/QA-REVIEW-M4.14.md, reviews/BETA-WALK-M5b.md, "D-0038 (T-M6-2c)", "log/decisions.md rows 21 and 22", "docs commit 3 d614576", build/logs/D-0038-eng/docs-commit-3.txt, findings/F-0400.md, "docs commit 4 7a5a22f", build/logs/D-0038-eng/docs-commit-4.txt, reviews/QA-REVIEW-M4.14.md v1.1, reviews/QA-REVIEW-M4.8b-docs.md v1.2, findings/F-0394.md, reviews/QA-REVIEW-M4.14.md v1.2, "D-0038 acceptance record", release/release-notes.md v2.3]
+inputs: [D-0036 (T-M6-2b), D-0034, D-0033, release/M7-release-plan.md v1.4, release/team-branch.md v5.6, release/release-notes.md v2.4, tests/T2-bit-identity-D-0036.md, tests/TEST-RESULTS-2.0.0.md v3, reviews/QA-REVIEW-M4.13.md, reviews/QA-REVIEW-M4.9b.md, "findings/ (all)", "build/calcs/ (CALC-006 v5, CALC-012 v5, CALC-014 v2, CALC-015 v1.1, CALC-016)", "docs/ (workspace, Writer's D-0036 pass)", 01-spec/behaviour.md v5.6, 01-spec/components/control-cells.md v1.2, 02-plan/team.md, release/manifest.md v1.1, "toybwr-hardening at dbafa59 (tag 2.0.0)", "docs commit 4416000 (T-M4.8b-13)", "CALC-014 v2.1", "findings/F-0382 (Team Lead rulings)", "follow-up docs commit 74b4848", build/logs/D-0036-eng/docs-commit-2.txt, reviews/QA-REVIEW-M4.9b.md v2, reviews/QA-REVIEW-M4.8b-docs.md v1.1, reviews/QA-REVIEW-M4.14.md, reviews/BETA-WALK-M5b.md, "D-0038 (T-M6-2c)", "log/decisions.md rows 21 and 22", "docs commit 3 d614576", build/logs/D-0038-eng/docs-commit-3.txt, findings/F-0400.md, "docs commit 4 7a5a22f", build/logs/D-0038-eng/docs-commit-4.txt, reviews/QA-REVIEW-M4.14.md v1.1, reviews/QA-REVIEW-M4.8b-docs.md v1.2, findings/F-0394.md, reviews/QA-REVIEW-M4.14.md v1.2, "D-0038 acceptance record", release/release-notes.md v2.4, "D-0039 (T-M6-2d, T-M7-2)", "log/decisions.md row 23", "docs commit 5 d66ef30", build/logs/D-0039-eng/docs-commit-5.txt, reviews/QA-REVIEW-M6-presentation.md, findings/F-0403.md, release/M7-release-plan.md v1.6, findings/F-0405.md]
 visible_to: [team-lead, liaison, release-manager, qa-reviewer]
 ---
 
@@ -24,7 +24,11 @@ I assembled this manifest at T-M6-2b (D-0036) for the toy BWR model 2.0.0, now w
 
 *v2.4.1 (2026-12-08): both conditions of v2.4 have landed.  F-0400 is closed by its finder, and QA confirmed `7a5a22f` (QA-REVIEW-M4.14 v1.2: 326 citation links, all resolving, no `.md` link, 28 bookmarks).  The Team Lead accepted D-0038 on `7a5a22f` and held the M5→M6 gate again.  I closed F-0394.  Bookmarks for the user manual's PDF go to the follow-up list (section 6, item 5).*
 
-**Verdict (v2.4.1): ready, pending the M7 sign-off.**  Every checklist item passes except item 12, Pete's sign-off.  The Liaison brings the card to Pete (T-M7-1b), and F-0144 closes with it.  The only other findings not closed are F-0146 and F-0355, deferred by the Team Lead's ruling.  I deliver only after the Liaison confirms the sign-off.
+*v2.5 (2026-12-08, D-0039 T-M6-2d): on the new head `d66ef30`, docs commit 5 (the presentation rebuilt on 2.0.0).  Records Pete's decision #23 and QA's presentation review.  Drops the presentation follow-up item.  Adds the T-M7-2 dry run (section 9).*
+
+**Verdict (v2.5): ready for T-M7-2.**  Pete signed off 2.0.0 (decision #23, 13:01:58Z): "Sign off, rebuild slides in PR".  The presentation is rebuilt on 2.0.0 in docs commit 5, and QA passed it (QA-REVIEW-M6-presentation).  F-0144 and F-0403 are closed.  The only findings not closed are F-0146 and F-0355, deferred by the Team Lead's ruling.  Every checklist item passes.
+
+The T-M7-2 dry run (section 9) finds a clean merge and an empty `sexual-selection-ga` diff.  It also finds one point in M7 plan v1.6 to correct before the real run: the PR branch's base is `00dad94`, not `2de313f9`, and the local `main` ref is stale.  I raise it as F-0405.  The merge, the push and the PR are the coordinator's.
 
 ## 1. What is released
 
@@ -38,9 +42,9 @@ I assembled this manifest at T-M6-2b (D-0036) for the toy BWR model 2.0.0, now w
 | Branch | `toybwr-hardening` (local, not pushed) |
 | Base | `2de313f9fd1ecc6d00c83d6e9f746afc47066b52` (`main`) |
 | Release commit (tag `2.0.0`) | `dbafa5964614b95a5d227829987c99d0d2407fb8` (T2) |
-| Final head | `7a5a22ff3bc87d3743f911ad1d74ae996d3fdcab` (docs commit 4, F-0400; parent `d614576`) |
+| Final head | `d66ef300c08bfec59645f1438afe535d6664e4af` (docs commit 5, T-M6-6; parent `7a5a22f`) |
 | Release notes | `release/release-notes.md` v2 |
-| Branch record | `release/team-branch.md` v5.5 |
+| Branch record | `release/team-branch.md` v5.6 |
 
 **Number-moving changes against v0:** the hot blade worth 0.16 → 0.22 (decisions #3, #16) and the control cells (decisions #18 to #20).  CALC-014 v2 shows that these two steps account for the whole change (36 of 36 bounds hold).
 
@@ -55,7 +59,7 @@ All four are annotated and local.  None is pushed.  The M7 merge keeps each tagg
 | `2.0.0-dev.2` | `fe2e536ac59356362ade41896ca0e6da2aa0e8f7` | `bd7a8107cf139d6f5fe258f352f919afd15e2013` | Internal step: corrected control cells |
 | `2.0.0` | `40c85f21889bb37e4d1f63ab21a8f2b65e76591e` | `dbafa5964614b95a5d227829987c99d0d2407fb8` | **The release** (moved from `c477d3b` on 2026-12-08) |
 
-**Validity rule after T2** (D-0036 T-M4.12b-14; `release/team-branch.md` v5.5): after `dbafa59`, only `toybwr/tests/`, `tests/`, `benchmarks/analyze.py`, `docs/` and `README.md` may change.  At the head `7a5a22f` the rule holds: `git diff --name-only dbafa59 7a5a22f` lists only `README.md` and files under `docs/`.
+**Validity rule after T2** (D-0036 T-M4.12b-14; `release/team-branch.md` v5.6): after `dbafa59`, only `toybwr/tests/`, `tests/`, `benchmarks/analyze.py`, `docs/` and `README.md` may change.  At the head `d66ef30` the rule holds: `git diff --name-only dbafa59 d66ef30` lists only `README.md` and files under `docs/`.
 
 **Superseded build.**  The first 2.0.0 build (`c477d3b`) carries the same identifier string as the release.  None of its results was released.  Team records made on it do not stand for 2.0.0.
 
@@ -236,7 +240,7 @@ It changes 18 files (`git show --name-status d614576`):
 
 **Shipped-file count at `d614576`:** 79 files outside `.devteam/` (`git diff --name-status 2de313f9..d614576`).  They are the 67 of 3.3 plus the 12 new programmer's-manual files: the PDF, `build_pdf.py`, `make_listings.py`, `check_citations.py` and the eight files under `appendices/`.
 
-### 3.5 Docs commit 4 (F-0400): the final head
+### 3.5 Docs commit 4 (F-0400)
 
 Docs commit 4 is `7a5a22ff3bc87d3743f911ad1d74ae996d3fdcab` ("Docs commit 4 (F-0400): clickable citations in the programmer's manual PDF"), with parent `d614576`.  The Engineer's record is `build/logs/D-0038-eng/docs-commit-4.txt`.  It changes 3 files, all already in the shipped list:
 
@@ -258,25 +262,55 @@ Docs commit 4 is `7a5a22ff3bc87d3743f911ad1d74ae996d3fdcab` ("Docs commit 4 (F-0
 
 **F-0400's other points.**  The internal-ids note is in: each appendix header carries the generated line "Comments in the source cite the developers' internal design records by identifier; those records are not part of this document.", and the programmer's manual's Section 1 has a matching sentence (QA-REVIEW-M4.14 v1.1, item 6).  The user manual's PDF has no bookmarks.  It never had them, so nothing has regressed, and D-0038 covered only the programmer's manual.  It goes to the follow-up list (section 6, item 5).
 
-**Shipped-file count at the final head:** 79 files outside `.devteam/` (`git diff --name-status 2de313f9..7a5a22f`), the same 79 as at `d614576`.
+**Shipped-file count at `7a5a22f`:** 79 files outside `.devteam/`, the same 79 as at `d614576`.
+
+### 3.6 Docs commit 5 (T-M6-6): the presentation rebuilt, the final head
+
+Docs commit 5 is `d66ef300c08bfec59645f1438afe535d6664e4af` ("Docs commit 5 (T-M6-6): presentation rebuilt on 2.0.0"), with parent `7a5a22f`.  The Engineer's record is `build/logs/D-0039-eng/docs-commit-5.txt`.  It carries Pete's decision #23 (row 23, 2026-12-08, 13:01:58Z): **"Sign off, rebuild slides in PR"**.  2.0.0 is signed off at `7a5a22f`, F-0144 closes, and the presentation is rebuilt on 2.0.0 in this pull request.
+
+It changes 15 files, all under `docs/bwr-toy/presentation/`:
+
+| File | Change |
+|---|---|
+| `README.md`, `build_slides.py`, `make_slide_figures.py`, `narration.md` | changed |
+| `toy-bwr-core-models-slides.pdf` | changed: 13 pages, 2,091,893 bytes (2.1 MB; was 1,978,199) |
+| `toy-bwr-core-models.mp4` | changed: **22.0 MB** (22,011,062 bytes; was 18,754,972), **581.5 s** (581.53 s), H.264 1920 × 1080 with AAC audio |
+| `figures/fig-burnup.png`, `fig-cores.png`, `fig-keff.png`, `fig-kinf.png`, `fig-power-boc.png`, `fig-rods-cycle.png`, `fig-sizes.png` | changed |
+| `figures/fig-pbpr.png` | **added** |
+| `figures/fig-mflcpr.png` | **deleted** (it was on `main`; the pull request shows the deletion) |
+
+`fig-loading.png` and `fig-power-aro.png` are unchanged.  The workspace's `CHANGES.md` and the gitignored `slides/` folder are not committed.
+
+**The other shipped PDFs at the final head:** the manual, 1,004,998 bytes (90 pages); the programmer's manual, 599,036 bytes (66 pages).
+
+**QA.**  QA-REVIEW-M6-presentation passes with one polish fix: F-0403, a record-only fix in the workspace provenance table, now closed.  Every number on the 13 slides and in the 13 narration blocks traces to the model at the tag, CALC-014 v2.1 or the manual.  The figures regenerate byte for byte.
+
+**What I checked on `d66ef30`.**  The worktree was clean.
+- **Validity rule after T2:** `git diff --name-only dbafa59 d66ef30` lists only `README.md` and files under `docs/`.
+- **Suites** (clean `git archive` export, no `BWR_*` set): lock 18 passed, 2 skipped, and 19 passed, in separate processes; `toybwr/tests` 406 passed, 8 skipped; `tests` 228 passed, 1 skipped.
+- **Nothing that must not ship:** no PENDING mark in `docs/` or `README.md`.
+- **No secrets:** none found in the presentation files.
+- **Branch:** 54 commits since `2de313f9`, no merge; no `.devteam` on the branch; the four tags unchanged (`2.0.0` on `dbafa59`); nothing pushed.
+
+**Shipped-file count at the final head:** 93 files outside `.devteam/` (`git diff --name-status 2de313f9..d66ef30`): 59 added, 33 changed and 1 deleted.  The 79 of 3.5 plus the 14 presentation files of this commit that were not yet in the list.
 
 ## 4. Release checklist (B10)
 
 | # | Item | Result | Evidence |
 |---|---|---|---|
-| 1 | No open findings; nothing deferred without a logged decision | pass, apart from F-0144 | Not `closed` on 2026-12-08: **F-0144** (escalated, customer-owned; closes at Pete's sign-off); **F-0146** and **F-0355** (deferred by the Team Lead's ruling; F-0355 is follow-up item 1).  F-0400 is closed by its finder.  F-0394 is closed (v2.4.1).  The Team Lead's D-0038 sweep lists the same set. |
-| 2 | All tests pass | pass | On a clean export of the final head `7a5a22f`, no `BWR_*` set: `toybwr/tests` 406 passed, 8 skipped; `tests` 228 passed, 1 skipped; both lock readers select `_2.0.0` and pass in separate processes (18 passed and 2 skipped; 19 passed).  The same counts as at the tag `dbafa59`, at every docs commit and in the Test Engineer's T2 record.  `_2.0.0` is bit-identical to `_2.0.0-dev.2` in all 218 arrays (`tests/T2-bit-identity-D-0036.md`).  WT-g on T2: TEST-RESULTS-2.0.0 v3. |
-| 3 | QA verdicts are pass | pass | QA-REVIEW-M4.13: pass with fixes, and the fixes (F-0387) are closed.  QA-REVIEW-M4.9b v2: **pass**.  QA-REVIEW-M4.8b-docs v1.2: **pass** on `d614576`; docs commit 4 touches only the programmer's manual.  QA-REVIEW-M4.14 v1.2: **pass** on `7a5a22f` (326 citation links, all resolving, no `.md` link, 28 bookmarks).  The Team Lead accepted M4.8b and M4.14 on `7a5a22f` (D-0038). |
+| 1 | No open findings; nothing deferred without a logged decision | pass | Not `closed` on 2026-12-08: only **F-0146** and **F-0355**, deferred by the Team Lead's ruling (F-0355 is follow-up item 1).  F-0144 closed at Pete's sign-off (decision #23).  F-0394, F-0400 and F-0403 are closed.  F-0405 (raised by me in this version) is a plan correction for T-M7-2 and touches no shipped file. |
+| 2 | All tests pass | pass | On a clean export of the final head `d66ef30`, no `BWR_*` set: `toybwr/tests` 406 passed, 8 skipped; `tests` 228 passed, 1 skipped; both lock readers select `_2.0.0` and pass in separate processes (18 passed and 2 skipped; 19 passed).  The same counts as at the tag `dbafa59`, at every docs commit and in the Test Engineer's T2 record.  `_2.0.0` is bit-identical to `_2.0.0-dev.2` in all 218 arrays (`tests/T2-bit-identity-D-0036.md`).  WT-g on T2: TEST-RESULTS-2.0.0 v3. |
+| 3 | QA verdicts are pass | pass | QA-REVIEW-M4.13: pass with fixes, and the fixes (F-0387) are closed.  QA-REVIEW-M4.9b v2: **pass**.  QA-REVIEW-M4.8b-docs v1.2: **pass**.  QA-REVIEW-M4.14 v1.2: **pass** on `7a5a22f`.  QA-REVIEW-M6-presentation: **pass** on `d66ef30`, with one polish fix (F-0403, record only, closed). |
 | 4 | Beta and appendix walkthroughs confirmed | pass, with the M7 confirmation still to come | BETA-WALK-M5b: UC-001 to UC-006 all succeed on `4416000`; F-0381 is fixed and closed.  The Beta Tester's D-0038 read of the programmer's manual raised F-0400.  Docs commit 4 fixes it, and its finder closed it.  The customer's appendix confirmation comes with the M7 card (T-M7-1b). |
 | 5 | Team matches `02-plan/team.md`; omitted roles covered | pass | All eleven roles are on the team; none is omitted. |
-| 6 | Docs match the delivered version | pass | QA-REVIEW-M4.8b-docs v1.2 and QA-REVIEW-M4.14 v1.2 pass, the latter on `7a5a22f`.  The listings equal the generator's output from the tag, and all 326 citations check (3.5).  Each appendix header, and Section 1 of the programmer's manual, says that the internal ids in source comments are the developers' records (QA-REVIEW-M4.14 v1.1, item 6).  No PENDING mark or team header ships.  The release notes v2.3 cite the restructured manual's numbers. |
-| 7 | **Glossary appendix included** | pass | Manual Appendix H and user guide Appendix G (also in the PDF); `docs/glossary.md` ships.  CELLS v1.2 14 proposes "bladed cell", "unrodded node" and "stuck rod (symmetric set)". |
+| 6 | Docs match the delivered version | pass | QA-REVIEW-M4.8b-docs v1.2 and QA-REVIEW-M4.14 v1.2 pass on the docs; QA-REVIEW-M6-presentation passes on the rebuilt presentation, whose numbers trace to the model at the tag.  The listings equal the generator's output from the tag, and all 326 citations check (3.5).  No PENDING mark or team header ships.  The release notes v2.4 cite the restructured manual's numbers. |
+| 7 | **Glossary appendix included** | pass | Manual Appendix I (decision #21; it was H) and user guide Appendix G (also in the PDF); `docs/glossary.md` ships.  CELLS v1.2 14 proposes "bladed cell", "unrodded node" and "stuck rod (symmetric set)". |
 | 8 | **Calculation notebooks included** as supporting material, QA-reproduced ones marked | pass | In the team record, `build/calcs/` (section 5). |
 | 9 | **Literature review included**, QA-verified citations marked | pass | In the team record, `research/` (section 5).  Unchanged from v1.1. |
 | 10 | Docstrings present (per QA) | pass | As v1.1 for the code of the first build.  The new code in `toybwr/model.py` was reviewed in QA-REVIEW-M4.13.  The `reference_ga.py` docstrings (F-0387 (d)) are confirmed by QA, and F-0387 is closed. |
-| 11 | No secrets or test credentials in the package | pass | A search of the shipped files at `dbafa59` and at each docs commit up to `7a5a22f` for keys, tokens, passwords and private-key headers finds nothing. |
-| 12 | Customer sign-off (M7) | **waiting** | The Liaison brings the M7 package and the card to Pete (T-M7-1b).  I deliver only after the Liaison confirms sign-off. |
-| 13 | Branch ready | pass | `release/team-branch.md` v5.5: linear history (53 commits since `2de313f9`, no merge), four annotated tags (`2.0.0` on `dbafa59`), all baselines present, no `.devteam` on the branch, validity rule holds at `7a5a22f`, nothing pushed, CPGA refs at `8f657667…`. |
+| 11 | No secrets or test credentials in the package | pass | A search of the shipped files at `dbafa59` and at each docs commit up to `d66ef30` for keys, tokens, passwords and private-key headers finds nothing. |
+| 12 | Customer sign-off (M7) | **pass** | Decision #23 (row 23, 2026-12-08, 13:01:58Z, card tap): Pete chose "Sign off, rebuild slides in PR".  2.0.0 is signed off at `7a5a22f`; the presentation rebuild (docs commit 5) is part of this pull request.  F-0144 is closed. |
+| 13 | Branch ready | pass | `release/team-branch.md` v5.6: linear history (54 commits since `2de313f9`, no merge), four annotated tags (`2.0.0` on `dbafa59`), all baselines present, no `.devteam` on the branch, validity rule holds at `d66ef30`, nothing pushed, CPGA refs at `8f657667…`. |
 
 ## 5. Supporting material (in the team record, `.devteam/bwr-toy-model/`)
 
@@ -310,20 +344,188 @@ Docs commit 4 is `7a5a22ff3bc87d3743f911ad1d74ae996d3fdcab` ("Docs commit 4 (F-0
 | 1. Four test failure messages that name internal check ids | F-0355 (deferred past 2.0.0 by the Team Lead) | `toybwr/tests/test_physics.py:1015`, `:1022`, `:1233`; `toybwr/tests/test_batch_dependence.py:75` (line numbers at `dbafa59`) |
 | 2. The data-copy message ends "(SPEC-TECH-001 5.5)" | D-0031 B4 | `tests/test_bwr_toy_data_copies.py:21` |
 | 3. Test names and docstrings say "B0" | F-0362 item b (D-0032) | e.g. `toybwr/tests/test_step_baseline_metadata.py:108`, `:114`; `tests/test_bwr_toy_adapter.py`; the glossary defines B0 |
-| 4. The presentation shows the old control cells and old numbers | D-0036 (coordinator, Phase D step 3) | `docs/bwr-toy/presentation/` (slides, narration, figures, video).  Its `README.md` carries the note.  Whether to rebuild them is Pete's call, after this pull request |
-| 5. The user manual's PDF has no bookmarks | F-0400 (closed; the Team Lead's coordinator note, 2026-12-08) | `docs/bwr-toy/manual/bwr-toy-manual.pdf`, `docs/bwr-toy/manual/build_pdf.py`.  The programmer's manual's PDF has them (28) |
+| 4. The user manual's PDF has no bookmarks | F-0400 (closed; the Team Lead's coordinator note, 2026-12-08) | `docs/bwr-toy/manual/bwr-toy-manual.pdf`, `docs/bwr-toy/manual/build_pdf.py`.  The programmer's manual's PDF has them (28) |
 
-v1.1's Figure 3 item is dropped: Figure 3 is redrawn with a distinct k = 1.000 line (T-M4.8b-12).
+v1.1's Figure 3 item is dropped: Figure 3 is redrawn with a distinct k = 1.000 line (T-M4.8b-12).  v2.4.1's presentation item is dropped: the presentation is rebuilt on 2.0.0 in docs commit 5 (decision #23).
 
 ## 7. Before delivery (T-M7-2)
 
-1. *(Done in v2.2 and v2.3: findings, docs commits, QA and Beta verdicts and the final-head checks are recorded above.)*  QA's D-0038 reviews, F-0400's closure and QA's confirmation of `7a5a22f` are recorded, and F-0394 is closed (v2.4.1).
-2. Get the Liaison's confirmation of Pete's M7 sign-off (item 12), and of the corrected CPGA notice (T-M4.12b-13).  F-0144 closes at the sign-off.
-3. Recheck that the head is still `7a5a22f`, that the tag `2.0.0` is still on `dbafa59`, and that the CPGA refs are still `8f657667…`.
-4. Follow M7 plan v1.4 sections 3 and 4: merge `--no-ff`, trim the record, verify, push `claude/project-thread-grcbyg`, open the PR with base `main`.  The merge message lists the internal tags `1.0.0`, `2.0.0-dev.1`, `2.0.0-dev.2` and `2.0.0`.  If the tags cannot be pushed, the release notes' version table gives the tag commit by hash.
+1. *(Done: findings, docs commits, QA and Beta verdicts, the final-head checks and Pete's sign-off, decision #23, are recorded above.)*
+2. Get the Liaison's confirmation of the corrected CPGA notice (T-M4.12b-13), if it is not already recorded.
+3. Recheck that the head is still `d66ef30`, that the tag `2.0.0` is still on `dbafa59`, and that the CPGA refs are still `8f657667…`.
+4. Follow M7 plan v1.6 sections 3 and 4, as corrected by F-0405 (section 9): merge `--no-ff`, trim the record, verify against `origin/main` (`2de313f9`), push `claude/project-thread-grcbyg`, and open the PR with its base set to `main`.  The merge message cites decision #12 (2) and lists the internal tags `1.0.0`, `2.0.0-dev.1`, `2.0.0-dev.2` and `2.0.0`.  If the tags cannot be pushed, the release notes' version table gives the tag commit by hash.
 
 ## 8. Gates
 
 - **M4→M5 gate:** the Team Lead holds it until the returns of M4.12b, M4.9b, M4.8b and M4.14 (D-0036 notes 4).
 - **M5→M6 gate (T-M5b-7):** after the rework and my sweep.  On my side, the sweep finds only F-0144 open, with F-0146 and F-0355 deferred by ruling.
-- **M7:** waits on Pete's sign-off (T-M7-1b).  T-M7-2 runs only after the Liaison records it.
+- **M7:** Pete signed off (decision #23).  T-M7-2 is the coordinator's: the merge, the push and the PR.
+
+## 9. T-M7-2 dry run (D-0039; no merge into `/home/user/ga`)
+
+I ran the merge in a scratch clone, never in `/home/user/ga`.  I made it with `git clone --shared --no-checkout /home/user/ga`, then checked out `origin/claude/project-thread-grcbyg` and ran `git merge --no-ff origin/toybwr-hardening` there.  I changed no ref, index or file in `/home/user/ga` or `/home/user/ga-team`, and I pushed nothing.
+
+### 9.1 Starting state
+
+| Item | Value |
+|---|---|
+| PR branch `claude/project-thread-grcbyg` (local and `origin`) | `104093a4ba47374c89538a71bf3d487e35fab6da`; 0 ahead and 0 behind its upstream |
+| Uncommitted in `/home/user/ga` | 3 workspace files under `.devteam/bwr-toy-model/` (`docs/bwr-toy/presentation/CHANGES.md` modified; `findings/F-0403.md` and `reviews/QA-REVIEW-M6-presentation.md` untracked).  Commit or stash them before the merge |
+| `toybwr-hardening` | `d66ef300c08bfec59645f1438afe535d6664e4af` |
+| `origin/main` | `2de313f9fd1ecc6d00c83d6e9f746afc47066b52` |
+| Local `main` | `00dad94d16a6ab0a64b9c709af1732090afa4ec9`: **stale**, one merge behind `origin/main` (F-0405) |
+| `git merge-base claude/project-thread-grcbyg toybwr-hardening` | `00dad94`, **not** `2de313f9` as plan v1.6 step 2 says (F-0405) |
+| PR branch's own changes since `00dad94` | 165 commits, all under `.devteam/bwr-toy-model/` (no other path) |
+
+### 9.2 What the merge brings in
+
+- **Clean merge.**  `git merge --no-ff` completes with no conflict.  The PR branch touches only `.devteam/bwr-toy-model/`, and `toybwr-hardening` never touches it.  The merge commit's parents are `104093a` and `d66ef30`.
+- **Commits.**  The merge makes all 54 commits of `2de313f9..d66ef30` reachable, with the four tags on them.  Because the base is `00dad94`, it also brings the 7 commits of `00dad94..2de313f9`, which end in the PR #10 (CPGA) merge.  Those are already on `origin/main`, so they add nothing to the pull request's diff.
+- **The pull request's product diff,** `git diff --name-status 2de313f9...<merge>` outside `.devteam/`: **93 files, 59 added, 33 modified, 1 deleted.**  It equals `git diff --name-status 2de313f9 d66ef30` line for line, as plan step 4 requires:
+
+```
+M	README.md
+M	benchmarks/analyze.py
+M	benchmarks/run_benchmark.py
+M	benchmarks/run_reference_ga.py
+M	docs/bwr-toy/manual/build_pdf.py
+M	docs/bwr-toy/manual/bwr-toy-manual.md
+M	docs/bwr-toy/manual/bwr-toy-manual.pdf
+M	docs/bwr-toy/manual/figures/fig-cycle-history.png
+M	docs/bwr-toy/manual/figures/fig-geometry.png
+M	docs/bwr-toy/manual/figures/fig-kinf-and-power.png
+M	docs/bwr-toy/manual/figures/fig-variants.png
+M	docs/bwr-toy/manual/make_figures.py
+M	docs/bwr-toy/manual/make_variants.py
+M	docs/bwr-toy/manual/manual.css
+M	docs/bwr-toy/presentation/README.md
+M	docs/bwr-toy/presentation/build_slides.py
+M	docs/bwr-toy/presentation/figures/fig-burnup.png
+M	docs/bwr-toy/presentation/figures/fig-cores.png
+M	docs/bwr-toy/presentation/figures/fig-keff.png
+M	docs/bwr-toy/presentation/figures/fig-kinf.png
+D	docs/bwr-toy/presentation/figures/fig-mflcpr.png
+A	docs/bwr-toy/presentation/figures/fig-pbpr.png
+M	docs/bwr-toy/presentation/figures/fig-power-boc.png
+M	docs/bwr-toy/presentation/figures/fig-rods-cycle.png
+M	docs/bwr-toy/presentation/figures/fig-sizes.png
+M	docs/bwr-toy/presentation/make_slide_figures.py
+M	docs/bwr-toy/presentation/narration.md
+M	docs/bwr-toy/presentation/toy-bwr-core-models-slides.pdf
+M	docs/bwr-toy/presentation/toy-bwr-core-models.mp4
+A	docs/bwr-toy/programmers-manual/appendices/appendix-a-model-functions.md
+A	docs/bwr-toy/programmers-manual/appendices/appendix-b-model-toybwr.md
+A	docs/bwr-toy/programmers-manual/appendices/appendix-c-checks.md
+A	docs/bwr-toy/programmers-manual/appendices/appendix-d-version.md
+A	docs/bwr-toy/programmers-manual/appendices/appendix-e-cli.md
+A	docs/bwr-toy/programmers-manual/appendices/appendix-f-init.md
+A	docs/bwr-toy/programmers-manual/appendices/appendix-g-main.md
+A	docs/bwr-toy/programmers-manual/appendices/symbol-table.md
+A	docs/bwr-toy/programmers-manual/build_pdf.py
+A	docs/bwr-toy/programmers-manual/bwr-toy-programmers-manual.md
+A	docs/bwr-toy/programmers-manual/bwr-toy-programmers-manual.pdf
+A	docs/bwr-toy/programmers-manual/check_citations.py
+A	docs/bwr-toy/programmers-manual/make_listings.py
+M	docs/bwr-toy/report.md
+A	docs/bwr-toy/user-guide/bwr-toy-user-guide.md
+A	docs/glossary.md
+M	ssga/bwr_toy.py
+M	ssga/data/bwr_toy_data.json
+M	ssga/data/bwr_toy_data_560.json
+M	ssga/data/bwr_toy_data_764.json
+M	ssga/reference_ga.py
+A	tests/make_bwr_adversarial_set.py
+A	tests/make_bwr_regression_baseline.py
+A	tests/test_bwr_toy_adapter.py
+A	tests/test_bwr_toy_data_copies.py
+A	tests/test_bwr_toy_regression.py
+A	tests/test_cpga_usage_shim.py
+A	tests/test_integration_workers.py
+A	tests/test_saved_results_stamp.py
+A	tests/test_toybwr_suite.py
+A	toybwr/__init__.py
+A	toybwr/__main__.py
+A	toybwr/checks.py
+A	toybwr/cli.py
+A	toybwr/data/bwr_toy_data.json
+A	toybwr/data/bwr_toy_data_560.json
+A	toybwr/data/bwr_toy_data_764.json
+A	toybwr/model.py
+A	toybwr/tests/__init__.py
+A	toybwr/tests/conftest.py
+A	toybwr/tests/data/bwr_toy_adversarial_set.npz
+A	toybwr/tests/data/bwr_toy_batch_set.json
+A	toybwr/tests/data/bwr_toy_regression_baseline_2.0.0-dev.1.json
+A	toybwr/tests/data/bwr_toy_regression_baseline_2.0.0-dev.1.npz
+A	toybwr/tests/data/bwr_toy_regression_baseline_2.0.0-dev.2.json
+A	toybwr/tests/data/bwr_toy_regression_baseline_2.0.0-dev.2.npz
+A	toybwr/tests/data/bwr_toy_regression_baseline_2.0.0.json
+A	toybwr/tests/data/bwr_toy_regression_baseline_2.0.0.npz
+A	toybwr/tests/data/bwr_toy_regression_baseline_v0.json
+A	toybwr/tests/data/bwr_toy_regression_baseline_v0.npz
+A	toybwr/tests/lock_limits.py
+A	toybwr/tests/test_batch_dependence.py
+A	toybwr/tests/test_cli.py
+A	toybwr/tests/test_control_cells.py
+A	toybwr/tests/test_cycle.py
+A	toybwr/tests/test_data_files.py
+A	toybwr/tests/test_errors.py
+A	toybwr/tests/test_final_baseline_metadata.py
+A	toybwr/tests/test_isolation.py
+A	toybwr/tests/test_physics.py
+A	toybwr/tests/test_regression.py
+A	toybwr/tests/test_step_baseline_metadata.py
+A	toybwr/tests/test_version.py
+A	toybwr/version.py
+```
+
+- **The team record,** `git diff 2de313f9 <merge> -- .devteam/bwr-toy-model`: 3,635 files added, 412.7 MB.  No other `.devteam/` path changes.
+- **`git diff 2de313f9 <merge> -- .devteam/sexual-selection-ga` is empty (F-0285).**  The diff has no files.
+
+### 9.3 What the `.devteam` trim will remove
+
+Plan v1.6 section 4: remove the prototype export copies from the PR branch in one commit (`git rm -r --cached`), with the paths added to `.devteam/bwr-toy-model/.gitignore`.  I found every tracked directory that holds a code export (a `toybwr/` or `ssga/` package tree).  These are the 20 roots below.  Each one is a `git archive` of a recorded commit, sometimes with a recorded patch, or a byte copy of one.  The `EXPORTS.txt`, build note or notebook beside each says how to rebuild it.  The tree hash is the git tree object at the PR head `104093a`.
+
+| Path under `.devteam/bwr-toy-model/` | Files | MB | Git tree hash |
+|---|---|---|---|
+| `build/prototypes/cells/export/` | 62 | 10.87 | `b86cb5c5722d0705d658dfe5bc72273cb3746338` |
+| `build/prototypes/solver/checks-T-M4.9b-6/slot-a/hd/` | 46 | 12.57 | `9cc82f2e0b63bd133ec04307f66dfcb5cd5f9ca1` |
+| `build/prototypes/solver/checks-T-M4.9b-6/slot-a/v0/` | 12 | 0.16 | `b12f94c947558233b998d520b9ce287fcfae03ef` |
+| `build/prototypes/solver/checks-T-M4.9b-6/slot-b/hd/` | 46 | 12.57 | `9cc82f2e0b63bd133ec04307f66dfcb5cd5f9ca1` |
+| `build/prototypes/solver/checks-T-M4.9b-6/slot-b/v0/` | 12 | 0.16 | `b12f94c947558233b998d520b9ce287fcfae03ef` |
+| `build/prototypes/solver/ck/` | 701 | 84.73 | `32cdec7eb03a2c34a88243a88434931b6a1dc47e` |
+| `build/prototypes/solver/seam-M4.4/` | 700 | 84.71 | `00632740c220a09ae9282621bfc928a04cefbad1` |
+| `build/prototypes/solver/va/` | 675 | 78.23 | `b9ba8f5cb73b8414f44ff352bd787e5f5d3dbd7b` |
+| `build/prototypes/solver/wtd-T-M4.4-8/slot-a/hd/` | 36 | 6.71 | `99223688f0e1b507c59bfb00b54b9e50df3ecdfc` |
+| `build/prototypes/solver/wtd-T-M4.4-8/slot-a/v0/` | 12 | 0.16 | `b12f94c947558233b998d520b9ce287fcfae03ef` |
+| `build/prototypes/solver/wtd-T-M4.4-8/slot-b/hd/` | 36 | 6.71 | `99223688f0e1b507c59bfb00b54b9e50df3ecdfc` |
+| `build/prototypes/solver/wtd-T-M4.4-8/slot-b/v0/` | 12 | 0.16 | `b12f94c947558233b998d520b9ce287fcfae03ef` |
+| `build/prototypes/solver/wth-T-M4.9-6/slot-a/v0/` | 12 | 0.16 | `b12f94c947558233b998d520b9ce287fcfae03ef` |
+| `build/prototypes/solver/wth-T-M4.9-6/slot-a/v2/` | 42 | 10.61 | `a72403ca9971c4467b5c929880f423dbdf1d6d88` |
+| `build/prototypes/solver/wth-T-M4.9-6/slot-b/v0/` | 12 | 0.16 | `b12f94c947558233b998d520b9ce287fcfae03ef` |
+| `build/prototypes/solver/wth-T-M4.9-6/slot-b/v2/` | 42 | 10.61 | `a72403ca9971c4467b5c929880f423dbdf1d6d88` |
+| `build/prototypes/solver/wth-T-M4.9b-6/slot-a/v0/` | 12 | 0.16 | `b12f94c947558233b998d520b9ce287fcfae03ef` |
+| `build/prototypes/solver/wth-T-M4.9b-6/slot-a/v2/` | 46 | 12.57 | `9cc82f2e0b63bd133ec04307f66dfcb5cd5f9ca1` |
+| `build/prototypes/solver/wth-T-M4.9b-6/slot-b/v0/` | 12 | 0.16 | `b12f94c947558233b998d520b9ce287fcfae03ef` |
+| `build/prototypes/solver/wth-T-M4.9b-6/slot-b/v2/` | 46 | 12.57 | `9cc82f2e0b63bd133ec04307f66dfcb5cd5f9ca1` |
+| **Total** | **2,574** | **344.7** | |
+
+- **Notes on what is cited.**
+  - `solver/va/` is the byte copy of `v0/` that QA's A/A check cites by its file-level SHA-256, `9ae9360fb4c0107e3e93f6dc234a392d9b67426f11c96e980dc76bf1ab27419e` (675 files).
+  - `solver/ck/` and `solver/seam-M4.4/` are `git archive` of `7038417` plus `ck-M4.3.patch` and `seam-M4.4.patch`.
+  - `cells/export/` is `git archive 25ca531` plus `cells-prototype.patch`.  CALC-016 reads it directly, so CALC-016 needs that export rebuilt first after the trim.
+  - The slot trees are the CALC-004 timing exports.  Their `EXPORTS.txt` and `slot-hashes.tsv` stay.
+- **What stays.**  Every file beside these roots stays: run scripts, raw results (`*.jsonl`), logs, `EXPORTS.txt`, `slot-hashes*.tsv`, patches and notes.
+- **After the trim:** the record holds **1,061 files, 67.9 MB** (from 3,635 files, 412.7 MB).  That is the count and size for the PR description (plan section 4, "Pete's say").
+- **Not trimmed, for the coordinator's call.**
+  - The 52 files (9.7 MB) under `_runs/` that were committed before `_runs/` was gitignored.
+  - The workspace copies of the shipped docs under `docs/bwr-toy/`, including a second 22.0 MB MP4.
+  - Neither is a prototype export, so plan section 4 does not name them.
+
+### 9.4 F-0405: two corrections to plan v1.6 for the real run
+
+1. **Step 2 says the two branches share base `2de313f9`.**  The real merge base is `00dad94`.  The merge is still clean, and it also brings the PR #10 commits, which are already on `origin/main`.
+2. **Step 4 says `git diff main...HEAD`.**  The local `main` is at `00dad94`.  With it, the outside-`.devteam` diff would list 424 files instead of 93, because the 334 CPGA files of PR #10 would appear.  Use `origin/main`, or `2de313f9`, in every step-4 check, and set the PR base to `main` on the remote, as step 5 already says.
+
+Neither point changes a shipped file or blocks the merge.
+
