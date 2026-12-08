@@ -1,4 +1,4 @@
-"""Write the source appendices (listings) of the programmer's manual, and its symbol table, from commit 9c10cb3.
+"""Write the source appendices (listings) of the programmer's manual, and its symbol table, from commit ea9583a.
 
 The commit is version 2.1.0 of ``toybwr``.
 
@@ -46,12 +46,12 @@ OUT_DIR = os.path.join(HERE, "appendices")
 TABLE = os.path.join(OUT_DIR, "symbol-table.md")
 
 VERSION = "2.1.0"
-COMMIT = "9c10cb3fd167ff1d1db5a7a137661ff8c948f332"
+COMMIT = "ea9583a50cfde9bcc8f824fd238ab7b048c60f79"
 
 # SHA-256 of each module at the commit (git show <COMMIT>:toybwr/<file>)
 FILE_SHA256 = {
     "model.py": "530ccda2f071365ab7ac7e445c3e22eb8227b94d56adb695dba5aa929f944e00",
-    "checks.py": "005d0c9045730026a4a9d92781efd976fe6ce56c464e8258996ecfae048dbd89",
+    "checks.py": "60e5211fee3b789bcb572ee30093bfa36e998de6836bc8625500006a3ce51076",
     "version.py": "741ea46bc33617bbd2dafda0e9a8be5089f39c20a7a3d35d0ffb4c1312de1e71",
     "cli.py": "c7ce9f6430c3ab234bff91c8009eff729b02f32fc90248abb383acfd1c6314b4",
     "__init__.py": "a0e59fa481f8b86a50aace530b0635979520512220007cd591d5c4324a5c2c90",
@@ -63,14 +63,14 @@ APPENDICES = [
     ("A", "model.py", 1, 327, "model-functions",
      "The module text, the data paths, the physics functions and the solver seam."),
     ("B", "model.py", 328, 1002, "model-toybwr", "The class `ToyBWR`, from the banner comment before it to the end of the file."),
-    ("C", "checks.py", 1, 942, "checks", None),
+    ("C", "checks.py", 1, 949, "checks", None),
     ("D", "version.py", 1, 77, "version", None),
     ("E", "cli.py", 1, 104, "cli", None),
     ("F", "__init__.py", 1, 30, "init", None),
     ("G", "__main__.py", 1, 6, "main", None),
 ]
 
-EXACT = ("This listing is exact for version 2.1.0 (commit `9c10cb3`).  It is generated from that commit by "
+EXACT = ("This listing is exact for version 2.1.0 (commit `ea9583a`).  It is generated from that commit by "
          "`make_listings.py` and is "
          "regenerated for any later version; do not edit it by hand.")
 NOTE = ("Comments in the source cite the developers' internal design records by identifier; those records are not "

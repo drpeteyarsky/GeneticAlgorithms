@@ -1,10 +1,10 @@
 # Appendix C. `toybwr/checks.py`
 
-- Version 2.1.0, commit `9c10cb3` (`9c10cb3fd167ff1d1db5a7a137661ff8c948f332`).
-- SHA-256 of the whole file `toybwr/checks.py` at the commit: `005d0c9045730026a4a9d92781efd976fe6ce56c464e8258996ecfae048dbd89`.
-- Lines 1 to 942 of 942.
+- Version 2.1.0, commit `ea9583a` (`ea9583a50cfde9bcc8f824fd238ab7b048c60f79`).
+- SHA-256 of the whole file `toybwr/checks.py` at the commit: `60e5211fee3b789bcb572ee30093bfa36e998de6836bc8625500006a3ce51076`.
+- Lines 1 to 949 of 949.
 
-This listing is exact for version 2.1.0 (commit `9c10cb3`).  It is generated from that commit by `make_listings.py` and is regenerated for any later version; do not edit it by hand.  Comments in the source cite the developers' internal design records by identifier; those records are not part of this document.
+This listing is exact for version 2.1.0 (commit `ea9583a`).  It is generated from that commit by `make_listings.py` and is regenerated for any later version; do not edit it by hand.  Comments in the source cite the developers' internal design records by identifier; those records are not part of this document.
 
 ````{.listing}
   1  """Input checks of the toy BWR model (SPEC-TECH-001 4; SPEC-COMP-M4.3-CHECKS 3 to 6).
@@ -333,620 +333,627 @@ This listing is exact for version 2.1.0 (commit `9c10cb3`).  It is generated fro
 324  
 325      Raises:
 326          ToyBWRInputError: at the first rule broken, types taken in sorted order and rules in the order
-327              E-L16 (a) to (h), then E-L17.
-328      """
-329      for t in sorted(ft):
-330          rec = ft[t]
-331          if "library" not in rec and not any(k in rec for k in DESCRIPTOR_KEYS):
-332              continue                                   # not described: the 2.0.0 rules only
-333          p = f"fuel_types.{t}"
-334          for k in DESCRIPTOR_KEYS:                                                       # (a)
-335              if k not in rec:
-336                  _fail(name, f"missing key '{p}.{k}'")
-337          if "library" in rec and not isinstance(rec["library"], (bool, np.bool_)):        # (b)
-338              _fail(name, f"{p}.library must be true or false; got {_j(rec['library'])}")
-339          e, g, n = rec["enrichment_wt_pct"], rec["gd2o3_wt_pct"], rec["n_gd_rods"]
-340          if not _is_number(e) or not 0 < e <= 20:                                          # (c)
-341              _fail(name, f"{p}.enrichment_wt_pct must be a number in (0, 20]; got {_j(e)}")
-342          if not _is_int(n) or n < 0:                                                       # (d)
-343              _fail(name, f"{p}.n_gd_rods must be an integer >= 0; got {_j(n)}")
-344          if (g is None and n == 0) or (g is not None and (not _is_number(g) or not 0 <= g <= 20)):   # (e)
-345              _fail(name, f"{p}.gd2o3_wt_pct must be a number in [0, 20] (null only for a type with Gd rods); "
-346                          f"got {_j(g)}")
-347          if n == 0 and g != 0:                                                             # (f)
-348              _fail(name, f"{p} has n_gd_rods 0 but gd2o3_wt_pct {_j(g)}; a type without Gd rods has "
-349                          f"gd2o3_wt_pct 0")
-350          if n > 0 and g == 0:
-351              _fail(name, f"{p} has n_gd_rods {n} but gd2o3_wt_pct 0; a type with Gd rods has gd2o3_wt_pct "
-352                          f"> 0 (or null when not stated)")
-353          if n == 0 and rec["E_bo"] > 0:                                                    # (g)
-354              _fail(name, f"{p} has no Gd rods but E_bo {_j(rec['E_bo'])}; a type without Gd has E_bo 0")
-355          if n > 0 and rec["E_bo"] == 0:
-356              _fail(name, f"{p} has {n} Gd rods but E_bo 0; a type with Gd has E_bo > 0 (a two-mode curve)")
-357          if rec["cost_Musd"] <= 0:                                                         # (h)
-358              _fail(name, f"{p}.cost_Musd must be > 0; got {_j(rec['cost_Musd'])}")
-359          if rec["E_bo"] == 0 and rec["k_peak"] != rec["k0"]:                               # E-L17
-360              # exact equality: CALC-017 writes the same number to both keys; anything else makes
-361              # kinf_two_mode jump at E = 0 (SPEC-TECH-001 8.4)
-362              _fail(name, f"{p} has E_bo 0, so k_peak must equal k0 (a single-mode curve); got k0 "
-363                          f"{_j(rec['k0'])}, k_peak {_j(rec['k_peak'])}")
-364  
-365  
-366  def _check_cycle(c, name):
-367      """E-L09: every cycle value > 0, ``n_steps`` an integer >= 1.
-368  
-369      Args:
-370          c: the ``cycle`` section.
-371          name: the file's base name, used as the message context.
-372  
-373      Returns:
-374          None.
-375  
-376      Raises:
-377          ToyBWRInputError: naming the first value that breaks its rule.
-378      """
-379      for k in ("assembly_power_MWt", "assembly_mass_tHM", "dE_step_GWd_t"):
-380          _positive(name, f"cycle.{k}", c[k])
-381      if not _is_int(c["n_steps"]) or c["n_steps"] < 1:
-382          _fail(name, f"cycle.n_steps must be an integer >= 1; got {c['n_steps']!r}")
-383      for k in ("k_target", "target_EFPD", "linear_slope_dk_per_GWd_t"):
-384          _positive(name, f"cycle.{k}", c[k])
-385  
-386  
-387  def _check_limits(lim, name):
-388      """E-L10: every value finite (v0 wording); the power limit and SDM_min > 0 (divisors); the cold
-389      blade worth >= 0.
+327              E-L16 (a) to (e), (f1) and (f2), (g1) to (g3) (no Gd and E_bo > 0; Gd and E_bo 0; Gd,
+328              E_bo > 0 and k_peak <= k0), (h), then E-L17.
+329      """
+330      for t in sorted(ft):
+331          rec = ft[t]
+332          if "library" not in rec and not any(k in rec for k in DESCRIPTOR_KEYS):
+333              continue                                   # not described: the 2.0.0 rules only
+334          p = f"fuel_types.{t}"
+335          for k in DESCRIPTOR_KEYS:                                                       # (a)
+336              if k not in rec:
+337                  _fail(name, f"missing key '{p}.{k}'")
+338          if "library" in rec and not isinstance(rec["library"], (bool, np.bool_)):        # (b)
+339              _fail(name, f"{p}.library must be true or false; got {_j(rec['library'])}")
+340          e, g, n = rec["enrichment_wt_pct"], rec["gd2o3_wt_pct"], rec["n_gd_rods"]
+341          if not _is_number(e) or not 0 < e <= 20:                                          # (c)
+342              _fail(name, f"{p}.enrichment_wt_pct must be a number in (0, 20]; got {_j(e)}")
+343          if not _is_int(n) or n < 0:                                                       # (d)
+344              _fail(name, f"{p}.n_gd_rods must be an integer >= 0; got {_j(n)}")
+345          if (g is None and n == 0) or (g is not None and (not _is_number(g) or not 0 <= g <= 20)):   # (e)
+346              _fail(name, f"{p}.gd2o3_wt_pct must be a number in [0, 20] (null only for a type with Gd rods); "
+347                          f"got {_j(g)}")
+348          if n == 0 and g != 0:                                                             # (f)
+349              _fail(name, f"{p} has n_gd_rods 0 but gd2o3_wt_pct {_j(g)}; a type without Gd rods has "
+350                          f"gd2o3_wt_pct 0")
+351          if n > 0 and g == 0:
+352              _fail(name, f"{p} has n_gd_rods {n} but gd2o3_wt_pct 0; a type with Gd rods has gd2o3_wt_pct "
+353                          f"> 0 (or null when not stated)")
+354          if n == 0 and rec["E_bo"] > 0:                                                    # (g)
+355              _fail(name, f"{p} has no Gd rods but E_bo {_j(rec['E_bo'])}; a type without Gd has E_bo 0")
+356          if n > 0 and rec["E_bo"] == 0:
+357              _fail(name, f"{p} has {n} Gd rods but E_bo 0; a type with Gd has E_bo > 0 (a two-mode curve)")
+358          if n > 0 and rec["E_bo"] > 0 and rec["k_peak"] <= rec["k0"]:
+359              # (g3): a type with Gd has a burnable-absorber rise (B-13.8 item 2; SPEC-COMP-MC01-FUELLIB 3.8)
+360              _fail(name, f"{p} has {n} Gd rods but k_peak {_j(rec['k_peak'])} is not above k0 "
+361                          f"{_j(rec['k0'])}; a type with Gd has a burnable-absorber rise (k_peak > k0)")
+362          if rec["cost_Musd"] <= 0:                                                         # (h)
+363              _fail(name, f"{p}.cost_Musd must be > 0; got {_j(rec['cost_Musd'])}")
+364          if rec["E_bo"] == 0 and rec["k_peak"] != rec["k0"]:                               # E-L17
+365              # exact equality: CALC-017 writes the same number to both keys; anything else makes
+366              # kinf_two_mode jump at E = 0 (SPEC-TECH-001 8.4)
+367              _fail(name, f"{p} has E_bo 0, so k_peak must equal k0 (a single-mode curve); got k0 "
+368                          f"{_j(rec['k0'])}, k_peak {_j(rec['k_peak'])}")
+369  
+370  
+371  def _check_cycle(c, name):
+372      """E-L09: every cycle value > 0, ``n_steps`` an integer >= 1.
+373  
+374      Args:
+375          c: the ``cycle`` section.
+376          name: the file's base name, used as the message context.
+377  
+378      Returns:
+379          None.
+380  
+381      Raises:
+382          ToyBWRInputError: naming the first value that breaks its rule.
+383      """
+384      for k in ("assembly_power_MWt", "assembly_mass_tHM", "dE_step_GWd_t"):
+385          _positive(name, f"cycle.{k}", c[k])
+386      if not _is_int(c["n_steps"]) or c["n_steps"] < 1:
+387          _fail(name, f"cycle.n_steps must be an integer >= 1; got {c['n_steps']!r}")
+388      for k in ("k_target", "target_EFPD", "linear_slope_dk_per_GWd_t"):
+389          _positive(name, f"cycle.{k}", c[k])
 390  
-391      Args:
-392          lim: the ``limits`` section.
-393          name: the file's base name, used as the message context.
-394  
-395      Returns:
-396          None.
-397  
-398      Raises:
-399          ToyBWRInputError: a value that is not a finite number (v0 wording, 4.1), or a bound broken.
-400      """
-401      for k, v in lim.items():
-402          if not _is_number(v):
-403              raise ToyBWRInputError(f"limit {k!r} must be a finite number, got {v!r}")   # v0 wording (4.1)
-404      _positive(name, "limits.bundle_power_limit_MWt", lim["bundle_power_limit_MWt"])
-405      _positive(name, "limits.SDM_min", lim["SDM_min"])
-406      _positive(name, "limits.rod_worth_dk_inf", lim["rod_worth_dk_inf"], strict=False)
-407  
-408  
-409  def _check_control(c, name):
-410      """E-L11: the v0 control rules with their wording, then ``ceiling_width`` > 0 in ceiling mode.
-411  
-412      Args:
-413          c: the ``control`` section.
-414          name: the file's base name, used as the message context.
-415  
-416      Returns:
-417          None.
-418  
-419      Raises:
-420          ToyBWRInputError: at the first rule broken; the v0 rules keep their v0 wording, without a
-421              file context (4.1).
-422      """
-423      if c.get("mode") not in ("sequence", "ceiling"):
-424          raise ToyBWRInputError("control mode must be 'sequence' or 'ceiling'")
-425      if c.get("rank_by", "haling") not in ("haling", "kinf", "power"):
-426          raise ToyBWRInputError("control rank_by must be 'haling', 'kinf' or 'power'")
-427      for k in ("k_crit", "rod_worth_hot_dk_inf", "search_tol_dk", "x_guess", "ceiling_width"):
-428          if not _is_number(c[k]) or c[k] < 0:
-429              raise ToyBWRInputError(f"control field {k!r} must be a finite number >= 0")
-430      if not _is_int(c["max_iter"]) or c["max_iter"] < 1 or not all(isinstance(c[k], bool) for k in ("enabled", "pc")):
-431          raise ToyBWRInputError("control needs an integer max_iter >= 1 and booleans enabled and pc")
-432      if c["mode"] == "ceiling" and c["ceiling_width"] <= 0:
-433          _fail(name, f"control.ceiling_width must be > 0 in ceiling mode; got {c['ceiling_width']!r}")
-434  
-435  
-436  def _check_inventory(inv, ft, name):
-437      """E-L12: a non-empty list of objects; a defined type, a non-empty batch name, an exposure in
-438      0-70 GWd/t (v0 wording) and an id equal to the entry's index. From 2.1.0 the type must not be a
-439      library type (SPEC-COMP-MC01-FUELLIB 3.8).
+391  
+392  def _check_limits(lim, name):
+393      """E-L10: every value finite (v0 wording); the power limit and SDM_min > 0 (divisors); the cold
+394      blade worth >= 0.
+395  
+396      Args:
+397          lim: the ``limits`` section.
+398          name: the file's base name, used as the message context.
+399  
+400      Returns:
+401          None.
+402  
+403      Raises:
+404          ToyBWRInputError: a value that is not a finite number (v0 wording, 4.1), or a bound broken.
+405      """
+406      for k, v in lim.items():
+407          if not _is_number(v):
+408              raise ToyBWRInputError(f"limit {k!r} must be a finite number, got {v!r}")   # v0 wording (4.1)
+409      _positive(name, "limits.bundle_power_limit_MWt", lim["bundle_power_limit_MWt"])
+410      _positive(name, "limits.SDM_min", lim["SDM_min"])
+411      _positive(name, "limits.rod_worth_dk_inf", lim["rod_worth_dk_inf"], strict=False)
+412  
+413  
+414  def _check_control(c, name):
+415      """E-L11: the v0 control rules with their wording, then ``ceiling_width`` > 0 in ceiling mode.
+416  
+417      Args:
+418          c: the ``control`` section.
+419          name: the file's base name, used as the message context.
+420  
+421      Returns:
+422          None.
+423  
+424      Raises:
+425          ToyBWRInputError: at the first rule broken; the v0 rules keep their v0 wording, without a
+426              file context (4.1).
+427      """
+428      if c.get("mode") not in ("sequence", "ceiling"):
+429          raise ToyBWRInputError("control mode must be 'sequence' or 'ceiling'")
+430      if c.get("rank_by", "haling") not in ("haling", "kinf", "power"):
+431          raise ToyBWRInputError("control rank_by must be 'haling', 'kinf' or 'power'")
+432      for k in ("k_crit", "rod_worth_hot_dk_inf", "search_tol_dk", "x_guess", "ceiling_width"):
+433          if not _is_number(c[k]) or c[k] < 0:
+434              raise ToyBWRInputError(f"control field {k!r} must be a finite number >= 0")
+435      if not _is_int(c["max_iter"]) or c["max_iter"] < 1 or not all(isinstance(c[k], bool) for k in ("enabled", "pc")):
+436          raise ToyBWRInputError("control needs an integer max_iter >= 1 and booleans enabled and pc")
+437      if c["mode"] == "ceiling" and c["ceiling_width"] <= 0:
+438          _fail(name, f"control.ceiling_width must be > 0 in ceiling mode; got {c['ceiling_width']!r}")
+439  
 440  
-441      Args:
-442          inv: the ``inventory`` section (a list).
-443          ft: the ``fuel_types`` section, for the defined type names.
-444          name: the file's base name, used as the message context.
+441  def _check_inventory(inv, ft, name):
+442      """E-L12: a non-empty list of objects; a defined type, a non-empty batch name, an exposure in
+443      0-70 GWd/t (v0 wording) and an id equal to the entry's index. From 2.1.0 the type must not be a
+444      library type (SPEC-COMP-MC01-FUELLIB 3.8).
 445  
-446      Returns:
-447          None.
-448  
-449      Raises:
-450          ToyBWRInputError: naming the first entry that breaks a rule, by its index.
-451      """
-452      if not inv:
-453          _fail(name, "inventory must be a non-empty list; got 0 entries")
-454      defined = ", ".join(sorted(ft))
-455      for i, e in enumerate(inv):
-456          if not isinstance(e, dict):
-457              _fail(name, f"inventory[{i}] must be an object; got {type(e).__name__}")
-458          t = e["type"]
-459          if not isinstance(t, str) or t not in ft:
-460              _fail(name, f"inventory[{i}].type {t!r} is not a defined fuel type (defined: {defined})")
-461          if ft[t].get("library") is True:
-462              # the library is a menu for fresh fuel; the file's own inventory is the default problem,
-463              # whose types are the non-library ones (SPEC-COMP-MC01-FUELLIB 3.8)
-464              _fail(name, f"inventory[{i}].type {t!r} is a library type; the data file's inventory uses "
-465                          f"non-library types only")
-466          b = e["batch"]
-467          if not isinstance(b, str) or not b:
-468              _fail(name, f"inventory[{i}].batch must be a non-empty string; got {b!r}")
-469          x = e["exposure"]
-470          if not _is_number(x):
-471              _fail(name, f"inventory[{i}].exposure must be a finite number; got {x!r}")
-472          if x < 0 or x > 70:
-473              raise ToyBWRInputError("candidate exposures must lie in 0-70 GWd/t")      # v0 wording (4.1)
-474          if not _is_int(e["id"]) or e["id"] != i:
-475              _fail(name, f"inventory[{i}].id must equal its index {i}; got {e['id']!r}")
-476  
-477  
-478  def check_data(d, name):
-479      """Check a loaded data file against E-L03 to E-L12 (SPEC-TECH-001 4.2), in that order, with
-480      E-L16 and E-L17 right after E-L08 (SPEC-COMP-MC01-FUELLIB 3.8).
-481  
-482      E-L05 (numbers are int or float, not bool, finite, integers where 3.5 says int) is applied by each
-483      of E-L06 to E-L12 to its own keys, as the first step of that rule (SPEC-COMP-M4.3-CHECKS 3).
+446      Args:
+447          inv: the ``inventory`` section (a list).
+448          ft: the ``fuel_types`` section, for the defined type names.
+449          name: the file's base name, used as the message context.
+450  
+451      Returns:
+452          None.
+453  
+454      Raises:
+455          ToyBWRInputError: naming the first entry that breaks a rule, by its index.
+456      """
+457      if not inv:
+458          _fail(name, "inventory must be a non-empty list; got 0 entries")
+459      # E-L12 lists only the types the inventory may use (non-library), not every defined one
+460      # (SPEC-COMP-MC01-FUELLIB 3.8, v1.2, F-0431)
+461      allowed = ", ".join(sorted(t for t in ft if ft[t].get("library") is not True))
+462      for i, e in enumerate(inv):
+463          if not isinstance(e, dict):
+464              _fail(name, f"inventory[{i}] must be an object; got {type(e).__name__}")
+465          t = e["type"]
+466          if not isinstance(t, str) or t not in ft:
+467              _fail(name, f"inventory[{i}].type {t!r} is not a defined fuel type (the inventory may use: {allowed})")
+468          if ft[t].get("library") is True:
+469              # the library is a menu for fresh fuel; the file's own inventory is the default problem,
+470              # whose types are the non-library ones (SPEC-COMP-MC01-FUELLIB 3.8)
+471              _fail(name, f"inventory[{i}].type {t!r} is a library type; the data file's inventory uses "
+472                          f"non-library types only")
+473          b = e["batch"]
+474          if not isinstance(b, str) or not b:
+475              _fail(name, f"inventory[{i}].batch must be a non-empty string; got {b!r}")
+476          x = e["exposure"]
+477          if not _is_number(x):
+478              _fail(name, f"inventory[{i}].exposure must be a finite number; got {x!r}")
+479          if x < 0 or x > 70:
+480              raise ToyBWRInputError("candidate exposures must lie in 0-70 GWd/t")      # v0 wording (4.1)
+481          if not _is_int(e["id"]) or e["id"] != i:
+482              _fail(name, f"inventory[{i}].id must equal its index {i}; got {e['id']!r}")
+483  
 484  
-485      Args:
-486          d: the parsed JSON of the file. It is not changed.
-487          name: the file's base name, used as the message context.
+485  def check_data(d, name):
+486      """Check a loaded data file against E-L03 to E-L12 (SPEC-TECH-001 4.2), in that order, with
+487      E-L16 and E-L17 right after E-L08 (SPEC-COMP-MC01-FUELLIB 3.8).
 488  
-489      Returns:
-490          None.
+489      E-L05 (numbers are int or float, not bool, finite, integers where 3.5 says int) is applied by each
+490      of E-L06 to E-L12 to its own keys, as the first step of that rule (SPEC-COMP-M4.3-CHECKS 3).
 491  
-492      Raises:
-493          ToyBWRInputError: at the first rule the file breaks.
-494      """
-495      _check_sections(d, name)
-496      _check_keys(d, name)
-497      _check_geometry(d["geometry"], name)
-498      _check_diffusion(d["diffusion"], name)
-499      _check_fuel_types(d["fuel_types"], name)
-500      _check_descriptors(d["fuel_types"], name)
-501      _check_cycle(d["cycle"], name)
-502      _check_limits(d["limits"], name)
-503      _check_control(d["control"], name)
-504      _check_inventory(d["inventory"], d["fuel_types"], name)
-505  
-506  
-507  def check_fresh_types(fresh_types, d, name):
-508      """E-L18: check the ``fresh_types`` argument of ``ToyBWR`` (SPEC-COMP-MC01-FUELLIB 3.3).
-509  
-510      Runs after ``check_data``, so ``d`` is a valid data file.
-511  
-512      Args:
-513          fresh_types: None, ``"all"``, or a list or tuple of fuel-type names (str).
-514          d: the checked data file (its ``fuel_types`` and ``inventory`` are read).
-515          name: the file's base name; the context is ``ToyBWR(fresh_types) [<name>]``.
+492      Args:
+493          d: the parsed JSON of the file. It is not changed.
+494          name: the file's base name, used as the message context.
+495  
+496      Returns:
+497          None.
+498  
+499      Raises:
+500          ToyBWRInputError: at the first rule the file breaks.
+501      """
+502      _check_sections(d, name)
+503      _check_keys(d, name)
+504      _check_geometry(d["geometry"], name)
+505      _check_diffusion(d["diffusion"], name)
+506      _check_fuel_types(d["fuel_types"], name)
+507      _check_descriptors(d["fuel_types"], name)
+508      _check_cycle(d["cycle"], name)
+509      _check_limits(d["limits"], name)
+510      _check_control(d["control"], name)
+511      _check_inventory(d["inventory"], d["fuel_types"], name)
+512  
+513  
+514  def check_fresh_types(fresh_types, d, name):
+515      """E-L18: check the ``fresh_types`` argument of ``ToyBWR`` (SPEC-COMP-MC01-FUELLIB 3.3).
 516  
-517      Returns:
-518          None for None (the default problem); otherwise the selected names, expanded ("all" gives
-519          every fuel type of the file) and sorted.
-520  
-521      Raises:
-522          ToyBWRInputError: a wrong kind, a str other than "all", a non-str element, an empty list, a
-523              name given twice, an unknown name, or a file whose inventory has no fresh entry (3.3 table).
-524      """
-525      if fresh_types is None:
-526          return None
-527      ctx = f"ToyBWR(fresh_types) [{name}]"
-528      ft = d["fuel_types"]
-529      kinds = "fresh_types must be None, 'all' or a list of fuel-type names"
-530      if isinstance(fresh_types, str):
-531          if fresh_types != "all":
-532              _fail(ctx, f"{kinds}; got {fresh_types!r} (put one name in a list: [{fresh_types!r}])")
-533          sel = sorted(ft)
-534      elif isinstance(fresh_types, (list, tuple)):
-535          if not fresh_types:
-536              _fail(ctx, f"fresh_types must name at least one fuel type; got {list(fresh_types)!r}")
-537          seen = set()
-538          for i, t in enumerate(fresh_types):
-539              if not isinstance(t, str):
-540                  _fail(ctx, f"fresh_types[{i}] must be a fuel-type name (str); got {_r(t)}")
-541              if t not in ft:
-542                  _fail(ctx, f"fresh_types[{i}] {t!r} is not a fuel type of this data file "
-543                             f"(defined: {', '.join(sorted(ft))})")
-544              if t in seen:
-545                  _fail(ctx, f"fresh_types names {t!r} twice")
-546              seen.add(t)
-547          sel = sorted(str(t) for t in fresh_types)
-548      else:
-549          _fail(ctx, f"{kinds}; got {_r(fresh_types)}")
-550      if not any(e["batch"] == "fresh" for e in d["inventory"]):
-551          _fail(ctx, "fresh_types needs at least one fresh entry in the inventory to set the number of fresh "
-552                     "candidates per type; this data file has none")
-553      return sel
-554  
-555  
-556  # ----------------------------------------------------------------------------
-557  # Evaluation-time rules (SPEC-TECH-001 4.3)
-558  # ----------------------------------------------------------------------------
-559  
-560  def _numeric(a, ctx, what):
-561      """Return ``a`` as an array; raise unless its dtype is an int or float type (bool is refused).
+517      Runs after ``check_data``, so ``d`` is a valid data file.
+518  
+519      Args:
+520          fresh_types: None, ``"all"``, or a list or tuple of fuel-type names (str).
+521          d: the checked data file (its ``fuel_types`` and ``inventory`` are read).
+522          name: the file's base name; the context is ``ToyBWR(fresh_types) [<name>]``.
+523  
+524      Returns:
+525          None for None (the default problem); otherwise the selected names, expanded ("all" gives
+526          every fuel type of the file) and sorted.
+527  
+528      Raises:
+529          ToyBWRInputError: a wrong kind, a str other than "all", a non-str element, an empty list, a
+530              name given twice, an unknown name, or a file whose inventory has no fresh entry (3.3 table).
+531      """
+532      if fresh_types is None:
+533          return None
+534      ctx = f"ToyBWR(fresh_types) [{name}]"
+535      ft = d["fuel_types"]
+536      kinds = "fresh_types must be None, 'all' or a list of fuel-type names"
+537      if isinstance(fresh_types, str):
+538          if fresh_types != "all":
+539              _fail(ctx, f"{kinds}; got {fresh_types!r} (put one name in a list: [{fresh_types!r}])")
+540          sel = sorted(ft)
+541      elif isinstance(fresh_types, (list, tuple)):
+542          if not fresh_types:
+543              _fail(ctx, f"fresh_types must name at least one fuel type; got {list(fresh_types)!r}")
+544          seen = set()
+545          for i, t in enumerate(fresh_types):
+546              if not isinstance(t, str):
+547                  _fail(ctx, f"fresh_types[{i}] must be a fuel-type name (str); got {_r(t)}")
+548              if t not in ft:
+549                  _fail(ctx, f"fresh_types[{i}] {t!r} is not a fuel type of this data file "
+550                             f"(defined: {', '.join(sorted(ft))})")
+551              if t in seen:
+552                  _fail(ctx, f"fresh_types names {t!r} twice")
+553              seen.add(t)
+554          sel = sorted(str(t) for t in fresh_types)
+555      else:
+556          _fail(ctx, f"{kinds}; got {_r(fresh_types)}")
+557      if not any(e["batch"] == "fresh" for e in d["inventory"]):
+558          _fail(ctx, "fresh_types needs at least one fresh entry in the inventory to set the number of fresh "
+559                     "candidates per type; this data file has none")
+560      return sel
+561  
 562  
-563      Args:
-564          a: the argument as given (array-like).
-565          ctx: the message context.
-566          what: the argument's name in the message.
-567  
-568      Returns:
-569          ``np.asarray(a)`` (no copy when ``a`` already is an array).
-570  
-571      Raises:
-572          ToyBWRInputError: ``<ctx>: <what> must be numbers; got dtype <dtype>``.
-573      """
-574      a = np.asarray(a)
-575      if a.dtype.kind not in "iuf":
-576          _fail(ctx, f"{what} must be numbers; got dtype {a.dtype}")
-577      return a
-578  
-579  
-580  def _batch(a, width, ctx, what):
-581      """Return ``a`` as a (P, width) batch; a 1D array of length ``width`` is a batch of one (F-0022 A).
-582  
-583      P is the number of loadings (rows) in the batch.
-584  
-585      Args:
-586          a: an array.
-587          width: the required length of each row (n_cand or n_pos).
-588          ctx: the message context.
-589          what: the argument's name in the message.
-590  
-591      Returns:
-592          ``a`` itself when it is 2D, else a (1, width) view of it.
-593  
-594      Raises:
-595          ToyBWRInputError: for any other shape, and for P = 0 ("at least one loading is needed").
-596      """
-597      if a.ndim == 1 and a.shape[0] == width:
-598          return a[None, :]
-599      if a.ndim != 2 or a.shape[1] != width:
-600          _fail(ctx, f"{what} must have shape (P, {width}) or ({width},); got {_shape(a)}")
-601      if a.shape[0] == 0:
-602          _fail(ctx, f"at least one loading is needed; got shape {_shape(a)}")
-603      return a
-604  
-605  
-606  def _first(mask):
-607      """The index tuple of the first True of a bool array (row-major order)."""
-608      return np.unravel_index(int(np.argmax(mask)), mask.shape)
-609  
-610  
-611  def as_keys(keys, n_cand, ctx):
-612      """E-E01, E-E02: check the keys given to ``decode``.
-613  
-614      Args:
-615          keys: (P, n_cand) or (n_cand,) numbers; values outside [0, 1] are allowed (E-E02, B-9.11).
-616          n_cand: the number of candidates.
-617          ctx: the message context, e.g. ``ToyBWR.decode(keys) [bwr_toy_data.json]``.
-618  
-619      Returns:
-620          A float (P, n_cand) array (no copy when the input already is one).
-621  
-622      Raises:
-623          ToyBWRInputError: non-numeric, wrong shape, P = 0, or a value that is not finite.
-624      """
-625      a = _numeric(keys, ctx, "keys")
-626      if a.ndim != 1 and not (a.ndim == 2 and a.shape[1] == n_cand):
-627          _fail(ctx, f"keys must have shape (P, {n_cand}); got {_shape(a)}")
-628      a = _batch(a, n_cand, ctx, "keys")
-629      a = np.asarray(a, float)
-630      fin = np.isfinite(a)
-631      if not fin.all():
-632          i, j = _first(~fin)
-633          _fail(ctx, f"keys must be finite; got {_r(a[i, j])} at loading {i}, candidate {j}")
-634      return a
-635  
-636  
-637  def as_pattern(pattern, n_pos, n_cand, ctx):
-638      """E-E03: check the loading pattern given to ``encode``.
-639  
-640      Args:
-641          pattern: (n_pos,) integer candidate ids.
-642          n_pos, n_cand: core positions and candidates.
-643          ctx: the message context.
-644  
-645      Returns:
-646          The pattern as an integer (n_pos,) array.
-647  
-648      Raises:
-649          ToyBWRInputError: not integer, wrong shape, an id outside 0..n_cand-1, or an id twice.
-650      """
-651      p = np.asarray(pattern)
-652      if p.dtype.kind not in "iu":
-653          _fail(ctx, f"pattern must be integer candidate ids; got dtype {p.dtype}")
-654      if p.shape != (n_pos,):
-655          _fail(ctx, f"pattern must have shape ({n_pos},); got {_shape(p)}")
-656      bad = (p < 0) | (p >= n_cand)
-657      if bad.any():
-658          k = int(np.argmax(bad))
-659          _fail(ctx, f"candidate ids must be 0..{n_cand - 1}; got {int(p[k])} at position {k}")
-660      s = np.sort(p)
-661      dup = s[1:] == s[:-1]
-662      if dup.any():
-663          _fail(ctx, f"candidate {int(s[1:][dup][0])} appears twice")
-664      return p
-665  
-666  
-667  def _ids_list(pos):
-668      """'7 and 22', or '7, 22 and 30' for the positions of a repeated candidate."""
-669      pos = [str(int(x)) for x in pos]
-670      return pos[0] if len(pos) == 1 else ", ".join(pos[:-1]) + " and " + pos[-1]
-671  
+563  # ----------------------------------------------------------------------------
+564  # Evaluation-time rules (SPEC-TECH-001 4.3)
+565  # ----------------------------------------------------------------------------
+566  
+567  def _numeric(a, ctx, what):
+568      """Return ``a`` as an array; raise unless its dtype is an int or float type (bool is refused).
+569  
+570      Args:
+571          a: the argument as given (array-like).
+572          ctx: the message context.
+573          what: the argument's name in the message.
+574  
+575      Returns:
+576          ``np.asarray(a)`` (no copy when ``a`` already is an array).
+577  
+578      Raises:
+579          ToyBWRInputError: ``<ctx>: <what> must be numbers; got dtype <dtype>``.
+580      """
+581      a = np.asarray(a)
+582      if a.dtype.kind not in "iuf":
+583          _fail(ctx, f"{what} must be numbers; got dtype {a.dtype}")
+584      return a
+585  
+586  
+587  def _batch(a, width, ctx, what):
+588      """Return ``a`` as a (P, width) batch; a 1D array of length ``width`` is a batch of one (F-0022 A).
+589  
+590      P is the number of loadings (rows) in the batch.
+591  
+592      Args:
+593          a: an array.
+594          width: the required length of each row (n_cand or n_pos).
+595          ctx: the message context.
+596          what: the argument's name in the message.
+597  
+598      Returns:
+599          ``a`` itself when it is 2D, else a (1, width) view of it.
+600  
+601      Raises:
+602          ToyBWRInputError: for any other shape, and for P = 0 ("at least one loading is needed").
+603      """
+604      if a.ndim == 1 and a.shape[0] == width:
+605          return a[None, :]
+606      if a.ndim != 2 or a.shape[1] != width:
+607          _fail(ctx, f"{what} must have shape (P, {width}) or ({width},); got {_shape(a)}")
+608      if a.shape[0] == 0:
+609          _fail(ctx, f"at least one loading is needed; got shape {_shape(a)}")
+610      return a
+611  
+612  
+613  def _first(mask):
+614      """The index tuple of the first True of a bool array (row-major order)."""
+615      return np.unravel_index(int(np.argmax(mask)), mask.shape)
+616  
+617  
+618  def as_keys(keys, n_cand, ctx):
+619      """E-E01, E-E02: check the keys given to ``decode``.
+620  
+621      Args:
+622          keys: (P, n_cand) or (n_cand,) numbers; values outside [0, 1] are allowed (E-E02, B-9.11).
+623          n_cand: the number of candidates.
+624          ctx: the message context, e.g. ``ToyBWR.decode(keys) [bwr_toy_data.json]``.
+625  
+626      Returns:
+627          A float (P, n_cand) array (no copy when the input already is one).
+628  
+629      Raises:
+630          ToyBWRInputError: non-numeric, wrong shape, P = 0, or a value that is not finite.
+631      """
+632      a = _numeric(keys, ctx, "keys")
+633      if a.ndim != 1 and not (a.ndim == 2 and a.shape[1] == n_cand):
+634          _fail(ctx, f"keys must have shape (P, {n_cand}); got {_shape(a)}")
+635      a = _batch(a, n_cand, ctx, "keys")
+636      a = np.asarray(a, float)
+637      fin = np.isfinite(a)
+638      if not fin.all():
+639          i, j = _first(~fin)
+640          _fail(ctx, f"keys must be finite; got {_r(a[i, j])} at loading {i}, candidate {j}")
+641      return a
+642  
+643  
+644  def as_pattern(pattern, n_pos, n_cand, ctx):
+645      """E-E03: check the loading pattern given to ``encode``.
+646  
+647      Args:
+648          pattern: (n_pos,) integer candidate ids.
+649          n_pos, n_cand: core positions and candidates.
+650          ctx: the message context.
+651  
+652      Returns:
+653          The pattern as an integer (n_pos,) array.
+654  
+655      Raises:
+656          ToyBWRInputError: not integer, wrong shape, an id outside 0..n_cand-1, or an id twice.
+657      """
+658      p = np.asarray(pattern)
+659      if p.dtype.kind not in "iu":
+660          _fail(ctx, f"pattern must be integer candidate ids; got dtype {p.dtype}")
+661      if p.shape != (n_pos,):
+662          _fail(ctx, f"pattern must have shape ({n_pos},); got {_shape(p)}")
+663      bad = (p < 0) | (p >= n_cand)
+664      if bad.any():
+665          k = int(np.argmax(bad))
+666          _fail(ctx, f"candidate ids must be 0..{n_cand - 1}; got {int(p[k])} at position {k}")
+667      s = np.sort(p)
+668      dup = s[1:] == s[:-1]
+669      if dup.any():
+670          _fail(ctx, f"candidate {int(s[1:][dup][0])} appears twice")
+671      return p
 672  
-673  def as_patterns(pat, n_pos, n_cand, ctx):
-674      """E-E04: check the loading patterns given to ``evaluate_patterns``.
-675  
-676      Args:
-677          pat: (P, n_pos) or (n_pos,) integer candidate ids.
-678          n_pos, n_cand: core positions and candidates.
-679          ctx: the message context.
-680  
-681      Returns:
-682          An integer (P, n_pos) array (no copy when the input already is one).
-683  
-684      Raises:
-685          ToyBWRInputError: not integer, wrong shape, P = 0, an id outside 0..n_cand-1, or a candidate
-686              loaded twice in one loading (one row-wise sort finds it).
-687      """
-688      p = np.asarray(pat)
-689      if p.dtype.kind not in "iu":
-690          _fail(ctx, f"pat must be integer candidate ids; got dtype {p.dtype}")
-691      p = _batch(p, n_pos, ctx, "pat")
-692      bad = (p < 0) | (p >= n_cand)
-693      if bad.any():
-694          i, j = _first(bad)
-695          _fail(ctx, f"candidate ids must be 0..{n_cand - 1}; got {int(p[i, j])} at loading {i}, position {j}")
-696      s = np.sort(p, axis=1)
-697      dup = s[:, 1:] == s[:, :-1]
-698      if dup.any():
-699          i = int(np.argmax(dup.any(axis=1)))
-700          c = int(s[i, 1:][dup[i]][0])
-701          _fail(ctx, f"loading {i} loads candidate {c} at positions {_ids_list(np.flatnonzero(p[i] == c))}")
-702      return p
-703  
-704  
-705  def as_loading(t, E0, fresh, cost, n_fresh, *, n_pos, types, kinf_hot, kinf_cold, ctx, fresh_types=None):
-706      """E-E05 to E-E07, and E-E12: check the loadings given to ``evaluate_loading``.
-707  
-708      A batch of one (F-0022 A): ``t`` and ``E0`` both of shape (n_pos,), ``fresh`` (n_pos,), and
-709      ``cost`` and ``n_fresh`` scalars or shape (1,). The rule is all or nothing per call: a 1D
-710      ``fresh`` with a 2D ``t`` is a shape error.
+673  
+674  def _ids_list(pos):
+675      """'7 and 22', or '7, 22 and 30' for the positions of a repeated candidate."""
+676      pos = [str(int(x)) for x in pos]
+677      return pos[0] if len(pos) == 1 else ", ".join(pos[:-1]) + " and " + pos[-1]
+678  
+679  
+680  def as_patterns(pat, n_pos, n_cand, ctx):
+681      """E-E04: check the loading patterns given to ``evaluate_patterns``.
+682  
+683      Args:
+684          pat: (P, n_pos) or (n_pos,) integer candidate ids.
+685          n_pos, n_cand: core positions and candidates.
+686          ctx: the message context.
+687  
+688      Returns:
+689          An integer (P, n_pos) array (no copy when the input already is one).
+690  
+691      Raises:
+692          ToyBWRInputError: not integer, wrong shape, P = 0, an id outside 0..n_cand-1, or a candidate
+693              loaded twice in one loading (one row-wise sort finds it).
+694      """
+695      p = np.asarray(pat)
+696      if p.dtype.kind not in "iu":
+697          _fail(ctx, f"pat must be integer candidate ids; got dtype {p.dtype}")
+698      p = _batch(p, n_pos, ctx, "pat")
+699      bad = (p < 0) | (p >= n_cand)
+700      if bad.any():
+701          i, j = _first(bad)
+702          _fail(ctx, f"candidate ids must be 0..{n_cand - 1}; got {int(p[i, j])} at loading {i}, position {j}")
+703      s = np.sort(p, axis=1)
+704      dup = s[:, 1:] == s[:, :-1]
+705      if dup.any():
+706          i = int(np.argmax(dup.any(axis=1)))
+707          c = int(s[i, 1:][dup[i]][0])
+708          _fail(ctx, f"loading {i} loads candidate {c} at positions {_ids_list(np.flatnonzero(p[i] == c))}")
+709      return p
+710  
 711  
-712      Args:
-713          t: fuel-type indexes, integer (or float with whole values), (P, n_pos) or (n_pos,).
-714          E0: BOC exposures in GWd/t, the shape of ``t``.
-715          fresh: None or a bool-like array of the shape of ``t``.
-716          cost, n_fresh: None or finite values of shape (P,).
-717          n_pos: core positions.
-718          types: the fuel-type names, in index order.
-719          kinf_hot, kinf_cold: the model's k-inf functions ``(t, E) -> k``, for the E-E06 rule.
-720          ctx: a function ``arg -> context string`` (the context names the argument).
-721          fresh_types: keyword only; None, or the fresh types of a problem built with a selection.
-722              When given with ``fresh``, every position marked fresh must hold one of them (E-E12,
-723              SPEC-COMP-MC01-FUELLIB 3.4). None runs no such check, as before 2.1.0.
-724  
-725      Returns:
-726          ``(t, E0, fresh, cost, n_fresh)`` in batch form: t int (P, n_pos), E0 float (P, n_pos),
-727          fresh bool (P, n_pos) or None, cost and n_fresh (P,) arrays or None.
-728  
-729      Raises:
-730          ToyBWRInputError: at the first rule broken, naming the argument, the loading and position.
-731      """
-732      n_types = len(types)
-733      # E-E05: fuel types
-734      ta = np.asarray(t)
-735      if ta.dtype.kind == "f":
-736          whole = np.isfinite(ta) & (ta == np.floor(ta))
-737          if whole.all():
-738              ta = ta.astype(np.int64)            # whole values are accepted (note 4, E-E05)
-739          else:
-740              # Batch form first, so the message can name loading and position (4.1 "got <value>");
-741              # an array of another shape stops here with the shape message instead.
-742              tb = _batch(ta, n_pos, ctx("t"), "t")
-743              i, j = _first(~whole.reshape(tb.shape))
-744              _fail(ctx("t"), f"fuel-type indexes must be whole numbers; got {_r(tb[i, j])} at loading {i}, "
-745                              f"position {j}")
-746      elif ta.dtype.kind not in "iu":
-747          _fail(ctx("t"), f"fuel-type indexes must be integers; got dtype {ta.dtype}")
-748      one = ta.ndim == 1
-749      ta = _batch(ta, n_pos, ctx("t"), "t")
-750      P = ta.shape[0]
-751      bad = (ta < 0) | (ta >= n_types)
-752      if bad.any():
-753          i, j = _first(bad)
-754          _fail(ctx("t"), f"fuel-type index must be 0..{n_types - 1} ({', '.join(types)}); got {int(ta[i, j])} "
-755                          f"at loading {i}, position {j}")
-756      # E-E06: exposures
-757      Ea = _numeric(E0, ctx("E0"), "E0")
-758      want = (n_pos,) if one else (P, n_pos)
-759      if Ea.shape != want:
-760          _fail(ctx("E0"), f"E0 must have shape {want} (the shape of t); got {_shape(Ea)}")
-761      Ea = np.asarray(Ea, float).reshape(P, n_pos)
-762      fin = np.isfinite(Ea)
-763      if not fin.all():
-764          i, j = _first(~fin)
-765          _fail(ctx("E0"), f"exposures must be finite; got {_r(Ea[i, j])} at loading {i}, position {j}")
-766      neg = Ea < 0
-767      if neg.any():
-768          i, j = _first(neg)
-769          _fail(ctx("E0"), f"exposures must be >= 0 GWd/t; got {Ea[i, j]:g} at loading {i}, position {j}")
-770      nonpos = (kinf_hot(ta, Ea) <= 0) | (kinf_cold(ta, Ea) <= 0)
-771      if nonpos.any():
-772          i, j = _first(nonpos)
-773          v = Ea[i, j]
-774          hint = "; exposures are in GWd/t (was MWd/t passed?)" if v > 1000 else ""
-775          _fail(ctx("E0"), f"exposure {v:g} GWd/t at loading {i}, position {j} gives non-positive k-inf for type "
-776                           f"{types[ta[i, j]]}{hint}")
-777      # E-E07: fresh mask, cost and fresh count
-778      fr = None
-779      if fresh is not None:
-780          fa = np.asarray(fresh)
-781          if fa.shape != want:
-782              _fail(ctx("fresh"), f"fresh must have shape {want}; got {_shape(fa)}")
-783          if fa.dtype.kind != "b":
-784              if fa.dtype.kind not in "iuf" or not np.all((fa == 0) | (fa == 1)):
-785                  _fail(ctx("fresh"), f"fresh must be bool (or 0 and 1); got dtype {fa.dtype}")
-786          fr = np.asarray(fa, bool).reshape(P, n_pos)
-787          if fresh_types is not None:
-788              # E-E12: a fresh position must hold a fresh type of this problem
-789              allowed = np.array([n in fresh_types for n in types])
-790              badf = fr & ~allowed[ta]
-791              if badf.any():
-792                  i, j = _first(badf)
-793                  _fail(ctx("fresh"), f"loading {i}, position {j} is marked fresh with type {types[ta[i, j]]}, which is "
-794                                      f"not a fresh type of this problem (fresh types: {', '.join(fresh_types)})")
-795      out = []
-796      for name, v in (("cost", cost), ("n_fresh", n_fresh)):
-797          if v is None:
-798              out.append(None)
-799              continue
-800          va = np.asarray(v)
-801          if not (va.shape == (P,) or (one and va.shape == ())):
-802              _fail(ctx(name), f"{name} must have shape ({P},); got {_shape(va)}")
-803          if va.dtype.kind not in "iuf" or not np.all(np.isfinite(va)):
-804              _fail(ctx(name), f"{name} must be finite numbers; got {_r(va.tolist())}")
-805          out.append(va.reshape(P))
-806      return ta, Ea, fr, out[0], out[1]
-807  
-808  
-809  def _check_params(params, ctx):
-810      """E-E10 on a parameter dict: ``D``, ``sigma_a``, ``h`` > 0, 0 <= ``albedo`` <= 1, ``symmetry``.
-811  
-812      Args:
-813          params: the dict given to ``build_operator`` or ``solve_core``; ``symmetry`` is optional
-814              (default "quarter").
-815          ctx: the message context, for example ``build_operator(params)``.
-816  
-817      Returns:
-818          None.
-819  
-820      Raises:
-821          ToyBWRInputError: ``params`` is not a dict, a key is missing, or a value breaks its rule.
-822      """
-823      if not isinstance(params, dict):
-824          _fail(ctx, f"params must be a dict; got {type(params).__name__}")
-825      for k in ("D", "sigma_a", "h"):
-826          if k not in params:
-827              _fail(ctx, f"params must have the key {_r(k)}")
-828          if not _is_number(params[k]) or params[k] <= 0:
-829              _fail(ctx, f"{k} must be a finite number > 0; got {_r(params[k])}")
-830      if "albedo" not in params:
-831          _fail(ctx, "params must have the key 'albedo'")
-832      a = params["albedo"]
-833      if not _is_number(a) or not 0 <= a <= 1:
-834          _fail(ctx, f"albedo must be in [0, 1]; got {_r(a)}")
-835      sym = params.get("symmetry", "quarter")
-836      if sym not in ("quarter", "none"):
-837          _fail(ctx, f"symmetry must be 'quarter' or 'none'; got {_r(sym)}")
-838  
-839  
-840  def check_operator(mask, params):
-841      """E-E10: check the inputs of ``build_operator``.
-842  
-843      Args:
-844          mask: 2D bool array with at least one True.
-845          params: dict with ``D``, ``sigma_a``, ``h`` (> 0), ``albedo`` (0 to 1), optional ``symmetry``.
+712  def as_loading(t, E0, fresh, cost, n_fresh, *, n_pos, types, kinf_hot, kinf_cold, ctx, fresh_types=None):
+713      """E-E05 to E-E07, and E-E12: check the loadings given to ``evaluate_loading``.
+714  
+715      A batch of one (F-0022 A): ``t`` and ``E0`` both of shape (n_pos,), ``fresh`` (n_pos,), and
+716      ``cost`` and ``n_fresh`` scalars or shape (1,). The rule is all or nothing per call: a 1D
+717      ``fresh`` with a 2D ``t`` is a shape error.
+718  
+719      Args:
+720          t: fuel-type indexes, integer (or float with whole values), (P, n_pos) or (n_pos,).
+721          E0: BOC exposures in GWd/t, the shape of ``t``.
+722          fresh: None or a bool-like array of the shape of ``t``.
+723          cost, n_fresh: None or finite values of shape (P,).
+724          n_pos: core positions.
+725          types: the fuel-type names, in index order.
+726          kinf_hot, kinf_cold: the model's k-inf functions ``(t, E) -> k``, for the E-E06 rule.
+727          ctx: a function ``arg -> context string`` (the context names the argument).
+728          fresh_types: keyword only; None, or the fresh types of a problem built with a selection.
+729              When given with ``fresh``, every position marked fresh must hold one of them (E-E12,
+730              SPEC-COMP-MC01-FUELLIB 3.4). None runs no such check, as before 2.1.0.
+731  
+732      Returns:
+733          ``(t, E0, fresh, cost, n_fresh)`` in batch form: t int (P, n_pos), E0 float (P, n_pos),
+734          fresh bool (P, n_pos) or None, cost and n_fresh (P,) arrays or None.
+735  
+736      Raises:
+737          ToyBWRInputError: at the first rule broken, naming the argument, the loading and position.
+738      """
+739      n_types = len(types)
+740      # E-E05: fuel types
+741      ta = np.asarray(t)
+742      if ta.dtype.kind == "f":
+743          whole = np.isfinite(ta) & (ta == np.floor(ta))
+744          if whole.all():
+745              ta = ta.astype(np.int64)            # whole values are accepted (note 4, E-E05)
+746          else:
+747              # Batch form first, so the message can name loading and position (4.1 "got <value>");
+748              # an array of another shape stops here with the shape message instead.
+749              tb = _batch(ta, n_pos, ctx("t"), "t")
+750              i, j = _first(~whole.reshape(tb.shape))
+751              _fail(ctx("t"), f"fuel-type indexes must be whole numbers; got {_r(tb[i, j])} at loading {i}, "
+752                              f"position {j}")
+753      elif ta.dtype.kind not in "iu":
+754          _fail(ctx("t"), f"fuel-type indexes must be integers; got dtype {ta.dtype}")
+755      one = ta.ndim == 1
+756      ta = _batch(ta, n_pos, ctx("t"), "t")
+757      P = ta.shape[0]
+758      bad = (ta < 0) | (ta >= n_types)
+759      if bad.any():
+760          i, j = _first(bad)
+761          _fail(ctx("t"), f"fuel-type index must be 0..{n_types - 1} ({', '.join(types)}); got {int(ta[i, j])} "
+762                          f"at loading {i}, position {j}")
+763      # E-E06: exposures
+764      Ea = _numeric(E0, ctx("E0"), "E0")
+765      want = (n_pos,) if one else (P, n_pos)
+766      if Ea.shape != want:
+767          _fail(ctx("E0"), f"E0 must have shape {want} (the shape of t); got {_shape(Ea)}")
+768      Ea = np.asarray(Ea, float).reshape(P, n_pos)
+769      fin = np.isfinite(Ea)
+770      if not fin.all():
+771          i, j = _first(~fin)
+772          _fail(ctx("E0"), f"exposures must be finite; got {_r(Ea[i, j])} at loading {i}, position {j}")
+773      neg = Ea < 0
+774      if neg.any():
+775          i, j = _first(neg)
+776          _fail(ctx("E0"), f"exposures must be >= 0 GWd/t; got {Ea[i, j]:g} at loading {i}, position {j}")
+777      nonpos = (kinf_hot(ta, Ea) <= 0) | (kinf_cold(ta, Ea) <= 0)
+778      if nonpos.any():
+779          i, j = _first(nonpos)
+780          v = Ea[i, j]
+781          hint = "; exposures are in GWd/t (was MWd/t passed?)" if v > 1000 else ""
+782          _fail(ctx("E0"), f"exposure {v:g} GWd/t at loading {i}, position {j} gives non-positive k-inf for type "
+783                           f"{types[ta[i, j]]}{hint}")
+784      # E-E07: fresh mask, cost and fresh count
+785      fr = None
+786      if fresh is not None:
+787          fa = np.asarray(fresh)
+788          if fa.shape != want:
+789              _fail(ctx("fresh"), f"fresh must have shape {want}; got {_shape(fa)}")
+790          if fa.dtype.kind != "b":
+791              if fa.dtype.kind not in "iuf" or not np.all((fa == 0) | (fa == 1)):
+792                  _fail(ctx("fresh"), f"fresh must be bool (or 0 and 1); got dtype {fa.dtype}")
+793          fr = np.asarray(fa, bool).reshape(P, n_pos)
+794          if fresh_types is not None:
+795              # E-E12: a fresh position must hold a fresh type of this problem
+796              allowed = np.array([n in fresh_types for n in types])
+797              badf = fr & ~allowed[ta]
+798              if badf.any():
+799                  i, j = _first(badf)
+800                  _fail(ctx("fresh"), f"loading {i}, position {j} is marked fresh with type {types[ta[i, j]]}, which is "
+801                                      f"not a fresh type of this problem (fresh types: {', '.join(fresh_types)})")
+802      out = []
+803      for name, v in (("cost", cost), ("n_fresh", n_fresh)):
+804          if v is None:
+805              out.append(None)
+806              continue
+807          va = np.asarray(v)
+808          if not (va.shape == (P,) or (one and va.shape == ())):
+809              _fail(ctx(name), f"{name} must have shape ({P},); got {_shape(va)}")
+810          if va.dtype.kind not in "iuf" or not np.all(np.isfinite(va)):
+811              _fail(ctx(name), f"{name} must be finite numbers; got {_r(va.tolist())}")
+812          out.append(va.reshape(P))
+813      return ta, Ea, fr, out[0], out[1]
+814  
+815  
+816  def _check_params(params, ctx):
+817      """E-E10 on a parameter dict: ``D``, ``sigma_a``, ``h`` > 0, 0 <= ``albedo`` <= 1, ``symmetry``.
+818  
+819      Args:
+820          params: the dict given to ``build_operator`` or ``solve_core``; ``symmetry`` is optional
+821              (default "quarter").
+822          ctx: the message context, for example ``build_operator(params)``.
+823  
+824      Returns:
+825          None.
+826  
+827      Raises:
+828          ToyBWRInputError: ``params`` is not a dict, a key is missing, or a value breaks its rule.
+829      """
+830      if not isinstance(params, dict):
+831          _fail(ctx, f"params must be a dict; got {type(params).__name__}")
+832      for k in ("D", "sigma_a", "h"):
+833          if k not in params:
+834              _fail(ctx, f"params must have the key {_r(k)}")
+835          if not _is_number(params[k]) or params[k] <= 0:
+836              _fail(ctx, f"{k} must be a finite number > 0; got {_r(params[k])}")
+837      if "albedo" not in params:
+838          _fail(ctx, "params must have the key 'albedo'")
+839      a = params["albedo"]
+840      if not _is_number(a) or not 0 <= a <= 1:
+841          _fail(ctx, f"albedo must be in [0, 1]; got {_r(a)}")
+842      sym = params.get("symmetry", "quarter")
+843      if sym not in ("quarter", "none"):
+844          _fail(ctx, f"symmetry must be 'quarter' or 'none'; got {_r(sym)}")
+845  
 846  
-847      Raises:
-848          ToyBWRInputError: naming ``build_operator(mask)`` or ``build_operator(params)``.
-849      """
-850      m = np.asarray(mask)
-851      if m.dtype.kind != "b" or m.ndim != 2:
-852          _fail("build_operator(mask)", f"mask must be a 2D bool array; got dtype {m.dtype}, shape {_shape(m)}")
-853      if not m.any():
-854          _fail("build_operator(mask)", "mask must hold at least one fuel node (True); got none")
-855      _check_params(params, "build_operator(params)")
-856  
-857  
-858  def check_solve_core(kinf_map, params, tol):
-859      """E-E08: check the inputs of ``solve_core``.
-860  
-861      Args:
-862          kinf_map: (nx, ny) or (P, nx, ny) nodal k-inf, NaN where there is no fuel.
-863          params: as for ``build_operator`` (E-E10).
-864          tol: the stop tolerance, > 0.
-865  
-866      Returns:
-867          The maps as a float array of the given shape.
-868  
-869      Raises:
-870          ToyBWRInputError: wrong dimensions, no fuel, an infinity, k-inf <= 0, NaN layouts that differ
-871              between maps, bad params, or tol <= 0.
-872      """
-873      K = _numeric(kinf_map, "solve_core(kinf_map)", "kinf_map")
-874      if K.ndim not in (2, 3):
-875          _fail("solve_core(kinf_map)", f"kinf_map must be 2D (nx, ny) or 3D (P, nx, ny); got shape {_shape(K)}")
-876      K = np.asarray(K, float)
-877      K3 = K[None] if K.ndim == 2 else K
-878      if K3.shape[0] == 0:
-879          _fail("solve_core(kinf_map)", f"at least one map is needed; got shape {_shape(K)}")
-880      if np.isinf(K3).any():
-881          p, i, j = _first(np.isinf(K3))
-882          _fail("solve_core(kinf_map)", f"k-inf must not be infinite; got {_r(K3[p, i, j])} in map {p} at ({i}, {j})")
-883      fuel = ~np.isnan(K3[0])
-884      if not fuel.any():
-885          _fail("solve_core(kinf_map)", "kinf_map must hold at least one fuel node (a finite value); got none")
-886      for p in range(1, K3.shape[0]):
-887          diff = np.isnan(K3[p]) != ~fuel
-888          if diff.any():
-889              i, j = _first(diff)
-890              if fuel[i, j]:
-891                  _fail("solve_core(kinf_map)", f"map {p} has NaN at fuel position ({i}, {j}) of map 0")
-892              _fail("solve_core(kinf_map)", f"map {p} has a value at ({i}, {j}), where map 0 has no fuel")
-893      low = fuel[None] & (K3 <= 0)
-894      if low.any():
-895          p, i, j = _first(low)
-896          _fail("solve_core(kinf_map)", f"fuel k-inf must be > 0; got {_r(K3[p, i, j])} in map {p} at ({i}, {j})")
-897      _check_params(params, "solve_core(params)")
-898      if not _is_number(tol) or tol <= 0:
-899          _fail("solve_core(tol)", f"tol must be a finite number > 0; got {_r(tol)}")
-900      return K
-901  
-902  
-903  def check_power_iteration(Ainv, kinf, phi0, tol, max_iter, beta):
-904      """E-E09: check the inputs of ``power_iteration``.
-905  
-906      Args:
-907          Ainv: square 2D numeric array (n, n).
-908          kinf: (P, n) or (n,) k-inf, finite and > 0.
-909          phi0: None, or (P, n) with positive row sums (P = 1 for a 1D ``kinf``).
-910          tol: > 0.  max_iter: an integer >= 1.  beta: None or 0 <= beta < 1.
-911  
-912      Raises:
-913          ToyBWRInputError: naming ``power_iteration(<argument>)``.
-914      """
-915      A = _numeric(Ainv, "power_iteration(Ainv)", "Ainv")
-916      if A.ndim != 2 or A.shape[0] != A.shape[1] or A.shape[0] == 0:
-917          _fail("power_iteration(Ainv)", f"Ainv must be a square 2D array; got shape {_shape(A)}")
-918      n = A.shape[0]
-919      k = _numeric(kinf, "power_iteration(kinf)", "kinf")
-920      if k.ndim not in (1, 2):
-921          _fail("power_iteration(kinf)", f"kinf must have shape (P, {n}) or ({n},); got {_shape(k)}")
-922      if k.shape[-1] != n:
-923          _fail("power_iteration(kinf)", f"last dimension must be {n} to match Ainv; got {k.shape[-1]}")
-924      k2 = k.reshape(-1, n)
-925      if k2.shape[0] == 0:
-926          _fail("power_iteration(kinf)", f"at least one row is needed; got shape {_shape(k)}")
-927      if not np.all(np.isfinite(k2)) or not np.all(k2 > 0):
-928          i, j = _first(~(np.isfinite(k2) & (k2 > 0)))
-929          _fail("power_iteration(kinf)", f"kinf must be finite and > 0; got {_r(k2[i, j])} at row {i}, node {j}")
-930      if phi0 is not None:
-931          p = _numeric(phi0, "power_iteration(phi0)", "phi0")
-932          if p.shape != k2.shape:
-933              _fail("power_iteration(phi0)", f"phi0 must have shape {k2.shape}; got {_shape(p)}")
-934          s = p.sum(axis=1)
-935          if not np.all(np.isfinite(p)) or not np.all(s > 0):
-936              _fail("power_iteration(phi0)", "phi0 must be finite with a positive sum in every row")
-937      if not _is_number(tol) or tol <= 0:
-938          _fail("power_iteration(tol)", f"tol must be a finite number > 0; got {_r(tol)}")
-939      if not _is_int(max_iter) or max_iter < 1:
-940          _fail("power_iteration(max_iter)", f"max_iter must be an integer >= 1; got {_r(max_iter)}")
-941      if beta is not None and (not _is_number(beta) or not 0 <= beta < 1):
-942          _fail("power_iteration(beta)", f"beta must be None or in [0, 1); got {_r(beta)}")
+847  def check_operator(mask, params):
+848      """E-E10: check the inputs of ``build_operator``.
+849  
+850      Args:
+851          mask: 2D bool array with at least one True.
+852          params: dict with ``D``, ``sigma_a``, ``h`` (> 0), ``albedo`` (0 to 1), optional ``symmetry``.
+853  
+854      Raises:
+855          ToyBWRInputError: naming ``build_operator(mask)`` or ``build_operator(params)``.
+856      """
+857      m = np.asarray(mask)
+858      if m.dtype.kind != "b" or m.ndim != 2:
+859          _fail("build_operator(mask)", f"mask must be a 2D bool array; got dtype {m.dtype}, shape {_shape(m)}")
+860      if not m.any():
+861          _fail("build_operator(mask)", "mask must hold at least one fuel node (True); got none")
+862      _check_params(params, "build_operator(params)")
+863  
+864  
+865  def check_solve_core(kinf_map, params, tol):
+866      """E-E08: check the inputs of ``solve_core``.
+867  
+868      Args:
+869          kinf_map: (nx, ny) or (P, nx, ny) nodal k-inf, NaN where there is no fuel.
+870          params: as for ``build_operator`` (E-E10).
+871          tol: the stop tolerance, > 0.
+872  
+873      Returns:
+874          The maps as a float array of the given shape.
+875  
+876      Raises:
+877          ToyBWRInputError: wrong dimensions, no fuel, an infinity, k-inf <= 0, NaN layouts that differ
+878              between maps, bad params, or tol <= 0.
+879      """
+880      K = _numeric(kinf_map, "solve_core(kinf_map)", "kinf_map")
+881      if K.ndim not in (2, 3):
+882          _fail("solve_core(kinf_map)", f"kinf_map must be 2D (nx, ny) or 3D (P, nx, ny); got shape {_shape(K)}")
+883      K = np.asarray(K, float)
+884      K3 = K[None] if K.ndim == 2 else K
+885      if K3.shape[0] == 0:
+886          _fail("solve_core(kinf_map)", f"at least one map is needed; got shape {_shape(K)}")
+887      if np.isinf(K3).any():
+888          p, i, j = _first(np.isinf(K3))
+889          _fail("solve_core(kinf_map)", f"k-inf must not be infinite; got {_r(K3[p, i, j])} in map {p} at ({i}, {j})")
+890      fuel = ~np.isnan(K3[0])
+891      if not fuel.any():
+892          _fail("solve_core(kinf_map)", "kinf_map must hold at least one fuel node (a finite value); got none")
+893      for p in range(1, K3.shape[0]):
+894          diff = np.isnan(K3[p]) != ~fuel
+895          if diff.any():
+896              i, j = _first(diff)
+897              if fuel[i, j]:
+898                  _fail("solve_core(kinf_map)", f"map {p} has NaN at fuel position ({i}, {j}) of map 0")
+899              _fail("solve_core(kinf_map)", f"map {p} has a value at ({i}, {j}), where map 0 has no fuel")
+900      low = fuel[None] & (K3 <= 0)
+901      if low.any():
+902          p, i, j = _first(low)
+903          _fail("solve_core(kinf_map)", f"fuel k-inf must be > 0; got {_r(K3[p, i, j])} in map {p} at ({i}, {j})")
+904      _check_params(params, "solve_core(params)")
+905      if not _is_number(tol) or tol <= 0:
+906          _fail("solve_core(tol)", f"tol must be a finite number > 0; got {_r(tol)}")
+907      return K
+908  
+909  
+910  def check_power_iteration(Ainv, kinf, phi0, tol, max_iter, beta):
+911      """E-E09: check the inputs of ``power_iteration``.
+912  
+913      Args:
+914          Ainv: square 2D numeric array (n, n).
+915          kinf: (P, n) or (n,) k-inf, finite and > 0.
+916          phi0: None, or (P, n) with positive row sums (P = 1 for a 1D ``kinf``).
+917          tol: > 0.  max_iter: an integer >= 1.  beta: None or 0 <= beta < 1.
+918  
+919      Raises:
+920          ToyBWRInputError: naming ``power_iteration(<argument>)``.
+921      """
+922      A = _numeric(Ainv, "power_iteration(Ainv)", "Ainv")
+923      if A.ndim != 2 or A.shape[0] != A.shape[1] or A.shape[0] == 0:
+924          _fail("power_iteration(Ainv)", f"Ainv must be a square 2D array; got shape {_shape(A)}")
+925      n = A.shape[0]
+926      k = _numeric(kinf, "power_iteration(kinf)", "kinf")
+927      if k.ndim not in (1, 2):
+928          _fail("power_iteration(kinf)", f"kinf must have shape (P, {n}) or ({n},); got {_shape(k)}")
+929      if k.shape[-1] != n:
+930          _fail("power_iteration(kinf)", f"last dimension must be {n} to match Ainv; got {k.shape[-1]}")
+931      k2 = k.reshape(-1, n)
+932      if k2.shape[0] == 0:
+933          _fail("power_iteration(kinf)", f"at least one row is needed; got shape {_shape(k)}")
+934      if not np.all(np.isfinite(k2)) or not np.all(k2 > 0):
+935          i, j = _first(~(np.isfinite(k2) & (k2 > 0)))
+936          _fail("power_iteration(kinf)", f"kinf must be finite and > 0; got {_r(k2[i, j])} at row {i}, node {j}")
+937      if phi0 is not None:
+938          p = _numeric(phi0, "power_iteration(phi0)", "phi0")
+939          if p.shape != k2.shape:
+940              _fail("power_iteration(phi0)", f"phi0 must have shape {k2.shape}; got {_shape(p)}")
+941          s = p.sum(axis=1)
+942          if not np.all(np.isfinite(p)) or not np.all(s > 0):
+943              _fail("power_iteration(phi0)", "phi0 must be finite with a positive sum in every row")
+944      if not _is_number(tol) or tol <= 0:
+945          _fail("power_iteration(tol)", f"tol must be a finite number > 0; got {_r(tol)}")
+946      if not _is_int(max_iter) or max_iter < 1:
+947          _fail("power_iteration(max_iter)", f"max_iter must be an integer >= 1; got {_r(max_iter)}")
+948      if beta is not None and (not _is_number(beta) or not 0 <= beta < 1):
+949          _fail("power_iteration(beta)", f"beta must be None or in [0, 1); got {_r(beta)}")
 ````
