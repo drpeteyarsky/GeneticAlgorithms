@@ -1,6 +1,6 @@
 # Specification: The Correlated Phenotype Genetic Algorithm (CPGA) on the Toy BWR Model
 
-Status: draft for Pete's approval (2026-11-30).  Nothing in this specification is built until it is approved.
+Status: approved by Pete (2026-11-30); revision 2 approved by Pete (2026-12-08) adds the twice-burned periphery (Region 2) to the CPGA decoder and moves both GAs to toy model 2.0.0.
 
 ## 1. Summary
 
@@ -17,6 +17,7 @@ The following settings are taken unchanged from `ssga/reference_ga.py` and `docs
 | Setting | Value |
 |---|---|
 | Core | 240-bundle toy core, mirror-symmetric quarter core of 60 locations |
+| Toy model | Version 2.0.0 (identifier bwr-toy-2.0.0+data.4b40e548443b for the 240 core); every result file records the model identifier, and results from different model versions are never mixed in one comparison |
 | Fresh designs | A (4.2 wt% U-235, 8 Gd rods) and B (3.6 wt% U-235, 5 Gd rods) only |
 | Fitness | F = −100 f_k − 160 f_pbpr − 160 f_sdm + 1 f_eoc − 0.2 f_cost + F0, F0 = 800, on the last equilibrium cycle only |
 | Equilibrium | 8 cycles, each depleted to the 620 EFPD target, EOC exposures carried forward |
@@ -69,11 +70,14 @@ For the bundle in location k, the target point is r* = r_k + Δr_k, θ* = θ_k +
 Bundles are taken in snap order, and each bundle is placed as follows:
 
 1. **Forced discharge after three cycles.**  A bundle whose reference age is three cycles (twice-burned at the start of the reference cycle) is discharged regardless of its gene.
-2. **Discharge off the core.**  If the target point lies outside the fuel outline of the core, the bundle is discharged.  Therefore, a peripheral bundle that is pushed slightly further out simply leaves, and discharge is the end of a continuous range of the gene rather than a separate switch.
+2. **Discharge off the core.**  If the target point lies outside the fuel outline of the core, a bundle of reference age two is discharged.  Therefore, a peripheral bundle that is pushed slightly further out simply leaves, and discharge is the end of a continuous range of the gene rather than a separate switch.  A bundle of reference age one (once-burned) is never discharged off the core; it takes the nearest allowed location to its target point instead (rule 3).
 3. **Nearest allowed location.**  Otherwise, the bundle goes to the nearest location (by distance from the target point) that is not already taken and is allowed:
+   * The twice-burned periphery (the reference GA's Region 2: every peripheral location where the data file's reference pattern loads twice-burned fuel, which is 12 of the 60 quarter-core locations of the 240 core, 28 of 140 for the 560 core and 39 of 191 for the 764 core) is reserved for bundles of reference age two, which enter their third cycle.  No bundle of reference age one may take a Region 2 location, and Region 2 never receives fresh fuel.  This follows the low-leakage expert-knowledge region of the reference paper of Mueterthies et al. (Section III.C and Fig. 1), which the reference GA also enforces.
    * The 8 quarter-core locations of the reference GA's Region 0 (the fresh half of the central 4 × 4 checkerboard, which follows the expert-knowledge regions of the reference paper) are reserved for fresh fuel, so no burned bundle may take them.
    * Inside the twice-burned periphery (i.e., outside the reference GA's Region 2), a burned bundle may not take a location that shares a face with a location already taken by a bundle of reference age one (once-burned).  This keeps once-burned bundles from being placed next to each other in the interior and leaves those locations open for fresh fuel, which extends the checkerboard outward.  If no allowed location remains, the bundle takes the nearest location that is not taken.
 4. **Discharge on a poor match.**  If the nearest allowed location is more than D_max (the global gene of Section 3.2) from the target point, and the bundle has a reference age of two cycles (once-burned at the start of the reference cycle), the bundle is discharged instead.  Because high-k-inf bundles are placed first and claim the locations they ask for, the poor matches fall to the low-k-inf bundles at the end of the order, which are the bundles that should be discharged.  A bundle of reference age one is never discharged on a poor match, so once-burned fuel is not thrown away; it takes the nearest allowed location.
+
+5. **Filling Region 2.**  After all bundles are placed, each Region 2 location that is still empty, taken in location order, receives the bundle of reference age two that was not placed (discharged off the core or on a poor match) and whose target point is nearest that location.  The move of that bundle is written back into its gene (Section 4.6), so that the placement is inherited.
 
 Every location that is left empty after all bundles are placed receives a fresh bundle.  Therefore, the number of fresh bundles equals the number of discharged bundles, and the batch fraction floats with the genome, as it does in the reference GA.
 
@@ -83,8 +87,14 @@ The map from Section 4.3 is built on the reference ages, but in the equilibrium 
 
 * A chain longer than three locations: the bundle in the third location of the chain is discharged, and the location it would have moved to becomes empty and therefore fresh.
 * A closed loop of moves (e.g., L→M→L), which no fresh bundle ever enters: the bundle with the lowest reference k-inf in the loop is discharged, and its destination becomes fresh.
+* A once-burned bundle that would be discharged: in equilibrium, every bundle in its first cycle (the head of a chain) must move on.  If the bundle in a chain head is discharged, it is moved to the location nearest its target point that is fresh in equilibrium, outside Regions 0 and 2, and whose own chain is at most two locations long, so that the move does not create a chain longer than three locations.  If every other chain is already three locations long, the bundle takes instead the third location of the nearest such chain outside Region 2, and the second bundle of that chain is discharged, which leaves two chains of two locations.
+* A Region 2 location that does not hold a bundle in its third cycle: the location takes the bundle of a location in the second position of a chain (outside Region 2), preferring one whose bundle is discharged, and otherwise one whose bundle moves to a location outside Region 2; among these, the bundle whose target point is nearest the Region 2 location is chosen.  A bundle that loses its Region 2 destination this way is a once-burned bundle and is moved again by the previous rule.
 
-This guarantees that no bundle is in the core for more than three cycles, which Pete required.
+Because no once-burned bundle is ever discharged, every cycle loads as many once-burned bundles as fresh bundles, and the twice-burned bundles can be no more than the once-burned bundles.  With n_f + n_1 + n_2 = N quarter-core locations and n_2 ≤ n_1 = n_f, every cycle loads at least N/3 once-burned bundles (20 for the 240 core, 47 for the 560 core and 64 for the 764 core), which is always more than the Region 2 locations need.  Therefore, the twice-burned supply for the periphery cannot run short.
+
+The repairs repeat until none applies, and every repaired move is written back into the genome (Section 4.6).
+
+This guarantees that no bundle is in the core for more than three cycles, which Pete required, and that every Region 2 location holds a twice-burned bundle in every equilibrium cycle.  In cycles 2 and 3, bundles left over from the reference pattern can still reach their third cycle early; such a bundle is discharged and its destination receives fresh fuel, so a Region 2 location may hold fresh fuel in those two transition cycles only.  The fitness is scored on cycle 8, after the transition.
 
 ### 4.5 Fresh Design Snap
 
@@ -94,11 +104,11 @@ Each fresh location takes the available design closest to its desired (u_k, d_k)
 
 After a genome is decoded, the decoder writes the snapped values back into the genome, so that each gene holds what was actually expressed rather than the off-grid value that crossover or mutation produced:
 
-* For a bundle that is moved, (Δr_k, Δθ_k) is replaced by the exact polar displacement from location k to the location the bundle was snapped to, in canonical form (the destination taken in the quarter core, so that the folded and unfolded forms of the same move give the same gene).
+* For a bundle that is moved, including a bundle placed by the Region 2 fill or by a repair, (Δr_k, Δθ_k) is replaced by the exact polar displacement from location k to the location the bundle was snapped to, in canonical form (the destination taken in the quarter core, so that the folded and unfolded forms of the same move give the same gene).
 * For a fresh location, (u_k, d_k) is replaced by the values of the design it was snapped to (4.2 wt% and 8 rods for A; 3.6 wt% and 5 rods for B).
 * Gene parts that were not expressed are left unchanged: the move of a bundle that is discharged (off the core, on a poor match, after its third cycle, or by the repair of Section 4.4), and the fresh design at a location that holds burned fuel.  D_max is not snapped.
 
-This applies to every genome when it is first decoded, including the initial population, so the genes of every genome in the population always match its phenotype.  Therefore, a child's genes start from real core locations and real fresh designs, and blend crossover and mutation act on those values in the next generation.
+If decoding the written-back genome gives a different map (which can happen after a repair), the decoder repeats the decode and write-back until the map no longer changes, up to 10 passes.  The stored phenotype is always the decode of the genome's own genes.  In a small fraction of random genomes (about 2% on the 240 core), a repair moves a once-burned bundle into a spot that the snap rules would not give it, and the 10 passes end before the genes reach a fixed point; the developers record the pass count and a converged flag for every evaluation so that the rate can be checked in the results.  This applies to every genome when it is first decoded, including the initial population, so the genes of every genome in the population always match its phenotype.  Therefore, a child's genes start from real core locations and real fresh designs, and blend crossover and mutation act on those values in the next generation.
 
 ## 5. Operators
 
@@ -144,10 +154,9 @@ The CPGA has the following known limitations in this specification:
 2. Unexpressed fresh-design genes may still carry poorly adapted values that are expressed when a child's shuffle changes (Section 3.3).
 3. With only two fresh designs, the fresh-design snap is coarse, so the CPGA can only show its benefit through the shuffle genes.  Later stages will repeat the comparison with larger libraries of fresh designs, given equally to both GAs, so that the developers can see how the comparison changes as the choice of fresh design grows.
 4. D_max is one global gene, so it cannot set a different discharge threshold for different parts of the core, and a change in D_max can discharge several bundles at once.
-5. The CPGA changes the encoding, the crossover, the mutation and the expert-knowledge rules (Region 0 reservation and face adjacency in place of the Region 2 periphery) together, so a difference in performance cannot be credited to locality alone.  An ablation arm that keeps the CPGA genome but uses operators closer to those of the reference GA would separate these effects, and is left for later work.
+5. The CPGA changes the encoding, the crossover, the mutation and the expert-knowledge rules (the face-adjacency rule and the protection of once-burned bundles, in addition to the Regions 0 and 2 that both GAs share) together, so a difference in performance cannot be credited to locality alone.  An ablation arm that keeps the CPGA genome but uses operators closer to those of the reference GA would separate these effects, and is left for later work.
 6. A single blend weight per mating pulls children toward the line between the parents, which may reduce the diversity of the population, and averaging an inward move with an outward move gives a move that neither parent asked for.
 7. The closest prior art is the heuristic tie-breaking crossover of Poon and Parks, which also blends parents in a real-valued space and then assigns locations by rank; the report will compare the CPGA with it.
-8. The twice-burned periphery of the reference GA (Region 2) is not enforced in the CPGA; the low-leakage loading is left to the fitness.
 
 ## 8. Implementation Plan
 

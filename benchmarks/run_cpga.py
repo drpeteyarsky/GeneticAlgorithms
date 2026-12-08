@@ -30,7 +30,8 @@ from ssga import bwr_toy, cpga as C, pairlog  # noqa: E402
 
 SCALARS = ("F", "F_raw", "f_k", "f_pbpr", "f_sdm", "f_eoc", "f_cost", "pbpr", "sdm", "L_efpd", "cost",
            "n_fresh", "n_once", "n_twice", "n_A", "n_B", "resid_max", "resid_mean", "n_forced", "n_offcore",
-           "n_poor", "n_rep_chain", "n_rep_loop", "n_fallback", "mean_snap", "n_adj_once")
+           "n_poor", "n_rep_chain", "n_rep_loop", "n_fallback", "mean_snap", "n_adj_once", "n_r2_fill",
+           "n_rep_once", "n_rep_r2", "n_pass", "converged")
 
 
 def tag(a):
@@ -73,9 +74,10 @@ def describe(name, r):
             f"  PBPR (worst state to target) = {r['pbpr']:.4f}   SDM = {r['sdm']:+.5f} dk   "
             f"cycle length = {r['L_efpd']:.1f} EFPD   fresh cost = {r['cost']:.2f} M$\n"
             f"  batch sizes (quarter core, last cycle): fresh {r['n_fresh']} (A {r['n_A']}, B {r['n_B']}), "
-            f"once {r['n_once']}, twice {r['n_twice']}  -> reload fraction {r['n_fresh'] / 60:.1%}\n"
+            f"once {r['n_once']}, twice {r['n_twice']}  -> reload fraction {r['n_fresh'] / (r['n_fresh'] + r['n_once'] + r['n_twice']):.1%}\n"
             f"  decoder: forced {r['n_forced']}, off-core {r['n_offcore']}, poor-match {r['n_poor']} discharges; "
-            f"repairs chain {r['n_rep_chain']}, loop {r['n_rep_loop']}; adjacency fallbacks {r['n_fallback']}; "
+            f"repairs chain {r['n_rep_chain']}, loop {r['n_rep_loop']}, once-burned moves {r['n_rep_once']}, "
+            f"Region 2 moves {r['n_rep_r2']}; Region 2 fills {r['n_r2_fill']}; adjacency fallbacks {r['n_fallback']}; "
             f"mean snap distance {r['mean_snap']:.3f} pitch; face-adjacent once-burned interior pairs {r['n_adj_once']}\n"
             f"  convergence residual (BOC exposure change, cycle {len(r['cyc_L_efpd']) - 1} -> {len(r['cyc_L_efpd'])}): "
             f"max {r['resid_max']:.4f} GWd/t, mean {r['resid_mean']:.4f} GWd/t\n"
@@ -101,7 +103,7 @@ def one_run(args_tuple):
     text = (f"CPGA, seed {seed}: population {a.pop}, generations {a.gen}, cycles {a.cycles}, pc {a.pc}, pm {a.pm}, "
             f"D_max {'unfrozen' if a.unfreeze else f'frozen at {a.dmax:g}'} pitches\n"
             f"run time {out['time_s']:.1f} s, distinct phenotypes evaluated {out['n_eval']}\n"
-            f"initial population: mean fresh count {h[0]['mean_n_fresh']:.1f} (batch fraction {h[0]['mean_n_fresh'] / 60:.1%})\n\n"
+            f"initial population: mean fresh count {h[0]['mean_n_fresh']:.1f} (batch fraction {h[0]['mean_n_fresh'] / cl.n:.1%})\n\n"
             + describe("BEST DESIGN (equilibrium, last cycle)", best)
             + f"  GA fitness at selection time: {out['best'][1]['F']:.6f}   D_max {g_best.dmax:.3f}   "
               f"re-decoding the written-back genome gives the same map: {rewrite_ok}\n\n"
@@ -112,7 +114,8 @@ def one_run(args_tuple):
             + "best design's fresh count by generation (every 5th):\n  " + " ".join(str(x["n_fresh"]) for x in h[::5]) + "\n"
             + ("best design's D_max by generation (every 5th, pitches):\n  "
                + " ".join(f"{x['best_dmax']:.2f}" for x in h[::5]) + "\n" if a.unfreeze else "")
-            + "hall of fame F: " + " ".join(f"{r['F']:.4f}" for _, r in out["hof"]) + "\n")
+            + "hall of fame F: " + " ".join(f"{r['F']:.4f}" for _, r in out["hof"]) + "\n"
+            + f"model: {m.version}\n")
     os.makedirs(a.out, exist_ok=True)
     strip = {k: best[k] for k in best if k != "loadings"}
     ld = best["loadings"][-1]
@@ -126,13 +129,15 @@ def one_run(args_tuple):
                                      fresh=dec["fresh"].tolist(), design=dec["design"].tolist(), age=dec["age"].tolist(),
                                      last_cycle_age=ld["age"].tolist(), last_cycle_type=ld["type"].tolist(),
                                      last_cycle_E0=ld["E0"].tolist(), nodes=cl.m.nodes.tolist()),
-                       hof=[dict(genome=g.as_dict(), F=r["F"]) for g, r in out["hof"]], history=h), f, indent=1)
+                       hof=[dict(genome=g.as_dict(), F=r["F"]) for g, r in out["hof"]], history=h,
+                       model_version=m.version), f, indent=1)
     with open(os.path.join(a.out, f"run_seed{seed}{tag(a)}.txt"), "w") as f:
         f.write(text)
     if hook is not None:
         with open(os.path.join(a.out, f"pairs_seed{seed}{tag(a)}.json"), "w") as f:
-            json.dump(hook.as_dict(), f)
-    return dict(seed=seed, time_s=out["time_s"], n_eval=out["n_eval"], **{k: best[k] for k in SCALARS}), text
+            json.dump(dict(hook.as_dict(), model_version=m.version), f)
+    return (dict(seed=seed, time_s=out["time_s"], n_eval=out["n_eval"], **{k: best[k] for k in SCALARS},
+                 model_version=m.version), text)
 
 
 def main(argv=None):
@@ -187,6 +192,7 @@ def main(argv=None):
         for k in ("F", "pbpr", "sdm", "L_efpd", "cost", "n_fresh"):
             v = np.array([r[k] for r in rows], float)
             lines.append(f"{k:7s} mean {v.mean():9.4f}  std {v.std(ddof=1):8.4f}  min {v.min():9.4f}  max {v.max():9.4f}")
+        lines += [f"model: {v}" for v in dict.fromkeys(r["model_version"] for r in rows)]
         summary = "\n".join(lines) + "\n"
         print(summary)
         with open(os.path.join(a.out, f"multiseed_summary{tag(a)}.txt"), "w") as f:

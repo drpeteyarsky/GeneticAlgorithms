@@ -10,12 +10,19 @@ Decoder (once per genome, the same map in every equilibrium cycle):
   reference age (1 = loaded fresh, 2 = loaded once-burned, 3 = loaded twice-burned).
 * Target: r* = r_k + dr_k, th* = th_k + dth_k, folded into the quarter core by mirror reflection.
 * Rules, bundle by bundle in snap order: (1) reference age 3 -> discharged; (2) target outside the
-  fuel outline -> discharged; (3) otherwise the nearest allowed free location (never one of the 8
-  Region 0 locations; inside the periphery, never a face neighbour of a location already taken by a
-  reference-age-1 bundle, unless no such location is left); (4) if that location is farther than
-  D_max from the target and the bundle has reference age 2 -> discharged.
-* Equilibrium repair, until neither occurs: a chain longer than 3 locations loses the bundle in its
-  third location; a closed loop loses its lowest-reference-k-inf bundle.
+  fuel outline -> discharged if reference age 2 (a reference-age-1 bundle is never discharged and
+  goes on to rule 3); (3) otherwise the nearest allowed free location (never one of the 8 Region 0
+  locations; a Region 2 location (twice-burned periphery) only for a reference-age-2 bundle; inside
+  the periphery, never a face neighbour of a location already taken by a reference-age-1 bundle,
+  unless no such location is left); (4) if that location is farther than D_max from the target and
+  the bundle has reference age 2 -> discharged; (5) Region 2 locations still empty take, in location
+  order, the unplaced reference-age-2 bundle whose target is nearest.
+* Equilibrium repair, until none occurs: a chain longer than 3 locations loses the bundle in its
+  third location; a closed loop loses its lowest-reference-k-inf bundle; a chain head (first-cycle
+  bundle) that is discharged moves to the nearest equilibrium-fresh location outside Regions 0 and
+  2 (preferring one whose chain is at most 2 long); a Region 2 location not in the third position
+  of its chain takes the bundle of the nearest second-position location outside Region 2
+  (preferring a discharged one, else one not moving into Region 2).
 * Every location with no incoming bundle is fresh and takes design A or B, whichever is nearer to
   (u_k, d_k) in coordinates scaled to the B-to-A range.
 * Write-back: the moved bundles' (dr, dth) become the exact canonical displacement to the snapped
@@ -49,8 +56,12 @@ DR_INIT = 3.0               # initial dr drawn from [-3, +3] (spec Section 5.3)
 SIG_DR, SIG_DTH, SIG_FRESH, SIG_DMAX = 1.0, 15.0, 0.25, 0.5   # mutation standard deviations (Section 5.2)
 DESIGN_UD = {"A": (4.2, 8.0), "B": (3.6, 5.0)}                  # design values written back
 
-MOVED, FORCED, OFFCORE, POOR, REP_CHAIN, REP_LOOP = range(6)
-REASONS = ("moved", "forced", "off-core", "poor match", "repair chain", "repair loop")
+MOVED, FORCED, OFFCORE, POOR, REP_CHAIN, REP_LOOP, R2_FILL, REP_MOVE = range(8)
+REASONS = ("moved", "forced", "off-core", "poor match", "repair chain", "repair loop", "region 2 fill",
+           "repair move")
+MAX_REPAIRS = 1000          # guard on the equilibrium repair loop
+MAX_EXPRESS = 10            # guard on the decode / write-back fixed point
+EXACT = 1e-6                # a target this close to a location centre is an exact (written-back) move
 
 
 # ---------------------------------------------------------------------------------------------
@@ -78,6 +89,7 @@ class CLayout:
         self.adj = (np.abs(ii[:, None] - ii[None, :]) + np.abs(jj[:, None] - jj[None, :])) == 1
         self.interior = self.lay.region != 2
         self.region0 = self.lay.region == 0
+        self.region2 = self.lay.region == 2
         self.design_ud = np.array([DESIGN_UD[t] for t in m.types], float)
         for t, (u, d) in zip(m.types, self.design_ud):
             lab = m.data["fuel_types"][t].get("label", "")
@@ -172,16 +184,32 @@ def random_genome(cl, rng, dmax=DMAX_FROZEN, freeze=True):
 # ---------------------------------------------------------------------------------------------
 # Decoder
 # ---------------------------------------------------------------------------------------------
-def decode(cl, g):
-    """Decode genome g into its fixed shuffle map (spec Sections 4.2 to 4.5).
+def _chains(dest):
+    """Chains of a shuffle map: (heads, pos) where pos (n,) is the 1-based position of each location
+    in its chain (0 for locations on a closed loop)."""
+    n = len(dest)
+    has_pred = np.zeros(n, bool)
+    has_pred[dest[dest >= 0]] = True
+    pos = np.zeros(n, int)
+    heads = np.flatnonzero(~has_pred)
+    for h in heads:
+        k, a = h, 1
+        while k >= 0:
+            pos[k] = a
+            k, a = dest[k], a + 1
+    return heads, pos
+
+
+def decode(cl, g, trace=None):
+    """Decode genome g into its fixed shuffle map (spec Sections 4.2 to 4.5, revision 2).
 
     Returns a dict: dest (n_pos,) destination of each location's bundle (-1 = discharged);
-    reason (n_pos,) MOVED / FORCED / OFFCORE / POOR / REP_CHAIN / REP_LOOP; snap_dist (n_pos,)
-    distance from the target to the snapped location (nan if not placed); fresh (n_pos,) bool;
-    design (n_pos,) fresh design index (-1 where burned); tdesign (n_pos,) design nearest to each
-    location's (u, d) (used for transient refills in the first cycles); pred (n_pos,) source of each
-    location's bundle (-1 = fresh); age (n_pos,) equilibrium age 1..3; n_fallback (adjacency rule
-    relaxed); n_rep_chain, n_rep_loop; key (hashable phenotype).
+    reason (n_pos,) one of REASONS (index); snap_dist (n_pos,) distance from the target to the
+    location the bundle went to (nan if not placed); fresh (n_pos,) bool; design (n_pos,) fresh
+    design index (-1 where burned); tdesign (n_pos,) design nearest to each location's (u, d) (used
+    for transient refills in the first cycles); pred (n_pos,) source of each location's bundle
+    (-1 = fresh); age (n_pos,) equilibrium age 1..3; n_fallback (adjacency rule relaxed); n_r2_fill,
+    n_rep_chain, n_rep_loop, n_rep_once, n_rep_r2; key (hashable phenotype).
     """
     n = cl.n
     dest = np.full(n, -1)
@@ -189,26 +217,35 @@ def decode(cl, g):
     snap = np.full(n, np.nan)
     taken = np.zeros(n, bool)
     blocked = np.zeros(n, bool)
+    tx = np.zeros(n)
+    ty = np.zeros(n)
     n_fb = 0
+    for k in range(n):
+        rs, ts = fold(cl.r[k] + g.dr[k], cl.th[k] + g.dth[k])
+        tx[k], ty[k] = rs * np.cos(np.radians(ts)), rs * np.sin(np.radians(ts))
     for k in cl.order:
         age = cl.ref_age[k]
         if age >= 3:
             reason[k] = FORCED
             continue
-        rs, ts = fold(cl.r[k] + g.dr[k], cl.th[k] + g.dth[k])
-        tx, ty = rs * np.cos(np.radians(ts)), rs * np.sin(np.radians(ts))
-        if not cl.inside(tx, ty):
+        if age == 2 and not cl.inside(tx[k], ty[k]):
             reason[k] = OFFCORE
             continue
         free = ~taken & ~cl.region0
-        cand = free & ~(blocked & cl.interior)
-        if not cand.any():
-            cand = free
-            n_fb += 1
-        dist = np.hypot(cl.x - tx, cl.y - ty)
-        dist[~cand] = np.inf
-        j = int(np.argmin(dist))
-        if dist[j] > g.dmax and age == 2:
+        dist = np.hypot(cl.x - tx[k], cl.y - ty[k])
+        exact = free & (dist < EXACT)
+        if exact.any():                    # a gene that points exactly at a free location keeps it
+            j = int(np.argmin(np.where(exact, dist, np.inf)))
+        else:
+            if age != 2:
+                free &= ~cl.region2
+            cand = free & ~(blocked & cl.interior)
+            if not cand.any():
+                cand = free
+                n_fb += 1
+            dist[~cand] = np.inf
+            j = int(np.argmin(dist))
+        if age == 2 and dist[j] > g.dmax:
             reason[k] = POOR
             continue
         dest[k] = j
@@ -216,38 +253,88 @@ def decode(cl, g):
         taken[j] = True
         if age == 1:
             blocked |= cl.adj[j]
-    n_chain = n_loop = 0
-    while True:                                   # equilibrium repair (Section 4.4)
-        has_pred = np.zeros(n, bool)
-        has_pred[dest[dest >= 0]] = True
-        seen = np.zeros(n, bool)
-        fixed = False
-        for h in np.flatnonzero(~has_pred):
-            chain = [h]
-            while dest[chain[-1]] >= 0:
-                chain.append(dest[chain[-1]])
-            seen[chain] = True
-            if len(chain) > 3:
-                dest[chain[2]] = -1
-                reason[chain[2]] = REP_CHAIN
-                snap[chain[2]] = np.nan
-                n_chain += 1
-                fixed = True
-                break
-        if fixed:
+    n_fill = 0
+    for j in np.flatnonzero(cl.region2 & ~taken):          # rule 5: fill Region 2
+        cand = np.flatnonzero((cl.ref_age == 2) & (dest < 0))
+        if not len(cand):
+            break
+        dd = np.hypot(tx[cand] - cl.x[j], ty[cand] - cl.y[j])
+        k = int(cand[np.argmin(dd)])
+        dest[k], reason[k], snap[k] = j, R2_FILL, float(dd.min())
+        taken[j] = True
+        n_fill += 1
+    n_chain = n_loop = n_once = n_r2 = 0
+    for _ in range(MAX_REPAIRS):                           # equilibrium repair (Section 4.4)
+        heads, pos = _chains(dest)
+        long_ = np.flatnonzero(pos > 3)
+        if len(long_):                                     # chain longer than 3: cut at position 3
+            k = int(np.flatnonzero(dest == long_[0])[0])   # predecessor of the first position-4 location
+            dest[k], reason[k], snap[k] = -1, REP_CHAIN, np.nan
+            n_chain += 1
+            if trace is not None: trace.append(('chain', k))
             continue
-        rest = np.flatnonzero(~seen)
-        if len(rest):
-            loop = [rest[0]]
-            while dest[loop[-1]] != loop[0]:
-                loop.append(dest[loop[-1]])
-            k = min(loop, key=lambda q: (cl.ref_kinf[q], q))
-            dest[k] = -1
-            reason[k] = REP_LOOP
-            snap[k] = np.nan
+        loop = np.flatnonzero(pos == 0)
+        if len(loop):                                      # closed loop: drop its lowest-k-inf bundle
+            cyc = [int(loop[0])]
+            while dest[cyc[-1]] != cyc[0]:
+                cyc.append(int(dest[cyc[-1]]))
+            k = min(cyc, key=lambda q: (cl.ref_kinf[q], q))
+            dest[k], reason[k], snap[k] = -1, REP_LOOP, np.nan
             n_loop += 1
+            if trace is not None: trace.append(('loop', k))
             continue
+        bad = heads[(dest[heads] < 0) & ~cl.region2[heads]]
+        if len(bad):                                       # first-cycle bundle discharged: move it on
+            k = int(bad[0])
+            clen = np.zeros(n, int)
+            for h in heads:
+                c, q = 0, h
+                while q >= 0:
+                    c, q = c + 1, dest[q]
+                clen[h] = c
+            base = (pos == 1) & ~cl.region0 & ~cl.region2
+            base[k] = False
+            cand = base & (clen <= 2)
+            if not cand.any():
+                # every other chain is 3 long: take the third location of a 3-chain outside Region 2
+                # and discharge that chain's second bundle instead (both chains are then 2 long)
+                cand = (pos == 3) & ~cl.region2
+            if cand.any():
+                dd = np.hypot(cl.x - tx[k], cl.y - ty[k])
+                dd[~cand] = np.inf
+                j = int(np.argmin(dd))
+                if pos[j] == 3:
+                    q = int(np.flatnonzero(dest == j)[0])
+                    dest[q], reason[q], snap[q] = -1, REP_MOVE, np.nan
+                dest[k], reason[k], snap[k] = j, REP_MOVE, float(dd[j])
+                n_once += 1
+                if trace is not None: trace.append(('once', k, j))
+                continue
+        r2bad = np.flatnonzero(cl.region2 & (pos != 3))
+        if len(r2bad):                                     # Region 2 must hold a third-cycle bundle
+            j = int(r2bad[0])
+            sec = (pos == 2) & ~cl.region2
+            cand = sec & (dest < 0)
+            if not cand.any():
+                ok_dest = np.zeros(n, bool)
+                ok_dest[sec] = dest[sec] >= 0
+                ok_dest[ok_dest] = ~cl.region2[dest[ok_dest]]
+                cand = ok_dest
+            if cand.any():
+                old = np.flatnonzero(dest == j)
+                if len(old):                               # its current bundle loses this destination
+                    q = int(old[0])
+                    dest[q], reason[q], snap[q] = -1, REP_MOVE, np.nan
+                dd = np.hypot(tx - cl.x[j], ty - cl.y[j])
+                dd[~cand] = np.inf
+                k = int(np.argmin(dd))
+                dest[k], reason[k], snap[k] = j, REP_MOVE, float(dd[k])
+                n_r2 += 1
+                if trace is not None: trace.append(('r2', k, j))
+                continue
         break
+    else:
+        raise RuntimeError("CPGA equilibrium repair did not converge")
     pred = np.full(n, -1)
     pred[dest[dest >= 0]] = np.flatnonzero(dest >= 0)
     fresh = pred < 0
@@ -260,8 +347,8 @@ def decode(cl, g):
     tdesign = snap_design(cl, g.u, g.d)
     design = np.where(fresh, tdesign, -1)
     return dict(dest=dest, reason=reason, snap_dist=snap, fresh=fresh, design=design, tdesign=tdesign,
-                pred=pred, age=age, n_fallback=n_fb, n_rep_chain=n_chain, n_rep_loop=n_loop,
-                key=(dest.tobytes(), design.tobytes()))
+                pred=pred, age=age, n_fallback=n_fb, n_r2_fill=n_fill, n_rep_chain=n_chain, n_rep_loop=n_loop,
+                n_rep_once=n_once, n_rep_r2=n_r2, key=(dest.tobytes(), design.tobytes()))
 
 
 def write_back(cl, g, dec):
@@ -285,9 +372,28 @@ def write_back(cl, g, dec):
 def express(cl, g):
     """Decode g, write the snapped values back, and return the written-back genome with ``dec`` set.
     The decoded map of the written-back genome is the same as that of g (tested)."""
-    dec = decode(cl, g)
-    h = write_back(cl, g, dec)
-    h.dec = dec
+    h = g
+    for n_pass in range(1, MAX_EXPRESS + 1):
+        dec = decode(cl, h)
+        h2 = write_back(cl, h, dec)
+        dec2 = decode(cl, h2)
+        h = h2
+        if dec2["key"] == dec["key"]:
+            break
+    converged = dec2["key"] == dec["key"]
+    if n_pass > 1:
+        # an earlier pass may have written a move that a later repair discharged: put the original
+        # (unexpressed) value back where that keeps the same map
+        mv = dec2["dest"] >= 0
+        fr = dec2["fresh"]
+        hr = Genome(np.where(mv, h.dr, g.dr), np.where(mv, h.dth, g.dth), np.where(fr, h.u, g.u),
+                    np.where(fr, h.d, g.d), h.dmax)
+        dr_ = decode(cl, hr)
+        if dr_["key"] == dec2["key"]:
+            h, dec2 = hr, dr_
+    dec2["n_pass"] = n_pass
+    dec2["converged"] = bool(converged)
+    h.dec = dec2
     return h
 
 
@@ -420,6 +526,7 @@ def evaluate_population(cl, genomes, n_cycles=N_CYCLES, keep_loadings=False):
                  cyc_sdm=[h[i] for h in hist["sdm"]], cyc_n_fresh=[h[i] for h in hist["nf"]],
                  n_forced=int((rs == FORCED).sum()), n_offcore=int((rs == OFFCORE).sum()),
                  n_poor=int((rs == POOR).sum()), n_rep_chain=dec["n_rep_chain"], n_rep_loop=dec["n_rep_loop"],
+                 n_r2_fill=dec["n_r2_fill"], n_rep_once=dec["n_rep_once"], n_rep_r2=dec["n_rep_r2"], n_pass=dec.get("n_pass", 1), converged=dec.get("converged", True),
                  n_fallback=dec["n_fallback"],
                  mean_snap=float(np.nanmean(dec["snap_dist"][dec["dest"] >= 0])) if (dec["dest"] >= 0).any() else float("nan"),
                  n_adj_once=adjacent_once_pairs(cl, age), n_trans_fresh=int(n_trans[i]), n_old=int(n_old[i]),
