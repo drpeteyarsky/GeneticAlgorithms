@@ -1,0 +1,120 @@
+
+240 core (bwr-toy-2.0.0-dev.1+data.4b40e548443b -> bwr-toy-2.0.0-dev.2+data.4b40e548443b)
+| L_efpd | 728.11 | 717.42 | -10.69 | baseline row0 same at 6g: (True, True)
+| shortfall | 0 | 0 | +0 | baseline row0 same at 6g: (True, True)
+| pbpr | 1.26172 | 1.29642 | +0.03471 | baseline row0 same at 6g: (True, True)
+| rpf_max | 2.46857 | 2.53648 | +0.06791 | baseline row0 same at 6g: (True, True)
+| sdm | -0.00833709 | 0.0140827 | +0.02242 | baseline row0 same at 6g: (False, True)
+| k_stuck | 0.998841 | 0.975336 | -0.0235 | baseline row0 same at 6g: (True, True)
+| R | 0.00949656 | 0.0105809 | +0.001084 | baseline row0 same at 6g: (True, True)
+| cost | 28.8 | 28.8 | +0 | baseline row0 same at 6g: (True, True)
+| n_fresh | 24 | 24 | +0 | baseline row0 same at 6g: (True, True)
+| cv | 2.09542 | 0.296425 | -1.799 | baseline row0 same at 6g: (False, True)
+| violations, bundle power | 0.261716 | 0.296425 | +0.03471 |
+| violations, SDM | 1.83371 | 0 | -1.834 |
+| keff state 0 | 1.062163 | 1.062163 | +0 |
+| keff state 1 | 1.064339 | 1.064631 | +0.0002916 |
+| keff state 2 | 1.068023 | 1.068638 | +0.0006146 |
+| keff state 3 | 1.071659 | 1.072743 | +0.001084 |
+| keff state 4 | 1.067408 | 1.068443 | +0.001034 |
+| keff state 5 | 1.056021 | 1.056147 | +0.0001264 |
+| keff state 6 | 1.039630 | 1.038504 | -0.001126 |
+| keff state 7 | 1.012165 | 1.009632 | -0.002532 |
+| keff_rod state 0 | 0.999963 | 1.000169 | +0.0002057 |
+| keff_rod state 1 | 0.999997 | 0.999942 | -5.566e-05 |
+| keff_rod state 2 | 0.999994 | 0.999909 | -8.494e-05 |
+| keff_rod state 3 | 1.000207 | 0.999968 | -0.0002396 |
+| keff_rod state 4 | 0.999947 | 1.000303 | +0.000356 |
+| keff_rod state 5 | 1.000194 | 0.999994 | -0.0001993 |
+| keff_rod state 6 | 0.999684 | 0.999943 | +0.0002593 |
+| keff_rod state 7 | 0.999938 | 0.999899 | -3.858e-05 |
+| rod_x state 0 | 0.337775 | 0.463736 | +0.126 |
+| rod_x state 1 | 0.333890 | 0.450498 | +0.1166 |
+| rod_x state 2 | 0.327510 | 0.432272 | +0.1048 |
+| rod_x state 3 | 0.327510 | 0.420699 | +0.09319 |
+| rod_x state 4 | 0.378675 | 0.461949 | +0.08327 |
+| rod_x state 5 | 0.378675 | 0.457330 | +0.07866 |
+| rod_x state 6 | 0.311157 | 0.370408 | +0.05925 |
+| rod_x state 7 | 0.088737 | 0.175002 | +0.08626 |
+| n_solve_unconverged | 0 | 0 |
+| search_converged all | True | True |
+
+560 core (bwr-toy-2.0.0-dev.1+data.563ac062b072 -> bwr-toy-2.0.0-dev.2+data.563ac062b072)
+| L_efpd | 880.435 | 880.435 | +0 | baseline row0 same at 6g: (True, True)
+| shortfall | 0 | 0 | +0 | baseline row0 same at 6g: (True, True)
+| pbpr | 1.43005 | 1.33682 | -0.09323 | baseline row0 same at 6g: (True, True)
+| rpf_max | 2.79792 | 2.61551 | -0.1824 | baseline row0 same at 6g: (False, True)
+| sdm | -0.00248643 | 0.0211503 | +0.02364 | baseline row0 same at 6g: (False, True)
+| k_stuck | 0.997955 | 0.973581 | -0.02437 | baseline row0 same at 6g: (True, True)
+| R | 0.00453115 | 0.00526827 | +0.0007371 | baseline row0 same at 6g: (False, False)
+| cost | 67.2 | 67.2 | +0 | baseline row0 same at 6g: (True, True)
+| n_fresh | 56 | 56 | +0 | baseline row0 same at 6g: (True, True)
+| cv | 1.67869 | 0.336816 | -1.342 | baseline row0 same at 6g: (True, True)
+| violations, bundle power | 0.430046 | 0.336816 | -0.09323 |
+| violations, SDM | 1.24864 | 0 | -1.249 |
+| keff state 0 | 1.075447 | 1.075447 | +0 |
+| keff state 1 | 1.077108 | 1.077270 | +0.0001615 |
+| keff state 2 | 1.079978 | 1.080332 | +0.0003543 |
+| keff state 3 | 1.079800 | 1.080715 | +0.0009157 |
+| keff state 4 | 1.075100 | 1.076099 | +0.0009992 |
+| keff state 5 | 1.069997 | 1.070531 | +0.0005339 |
+| keff state 6 | 1.065306 | 1.065561 | +0.0002551 |
+| keff state 7 | 1.057340 | 1.057422 | +8.286e-05 |
+| keff_rod state 0 | 0.999991 | 1.000493 | +0.0005017 |
+| keff_rod state 1 | 0.999574 | 0.999999 | +0.0004253 |
+| keff_rod state 2 | 0.999992 | 0.999995 | +3.35e-06 |
+| keff_rod state 3 | 1.000173 | 0.999999 | -0.0001741 |
+| keff_rod state 4 | 0.999653 | 0.999693 | +4.053e-05 |
+| keff_rod state 5 | 1.000449 | 0.999791 | -0.0006576 |
+| keff_rod state 6 | 0.999985 | 0.999962 | -2.328e-05 |
+| keff_rod state 7 | 1.000255 | 0.999977 | -0.0002778 |
+| rod_x state 0 | 0.496341 | 0.587609 | +0.09127 |
+| rod_x state 1 | 0.473907 | 0.565009 | +0.0911 |
+| rod_x state 2 | 0.416096 | 0.514491 | +0.09839 |
+| rod_x state 3 | 0.445384 | 0.538927 | +0.09354 |
+| rod_x state 4 | 0.529083 | 0.610619 | +0.08154 |
+| rod_x state 5 | 0.522825 | 0.616026 | +0.0932 |
+| rod_x state 6 | 0.456053 | 0.566605 | +0.1106 |
+| rod_x state 7 | 0.408344 | 0.485277 | +0.07693 |
+| n_solve_unconverged | 0 | 0 |
+| search_converged all | True | True |
+
+764 core (bwr-toy-2.0.0-dev.1+data.7aee4f6596df -> bwr-toy-2.0.0-dev.2+data.7aee4f6596df)
+| L_efpd | 880.435 | 880.435 | +0 | baseline row0 same at 6g: (True, True)
+| shortfall | 0 | 0 | +0 | baseline row0 same at 6g: (True, True)
+| pbpr | 1.73666 | 1.55729 | -0.1794 | baseline row0 same at 6g: (True, True)
+| rpf_max | 3.39781 | 3.04687 | -0.3509 | baseline row0 same at 6g: (True, True)
+| sdm | -0.00108511 | 0.0233596 | +0.02444 | baseline row0 same at 6g: (False, True)
+| k_stuck | 0.997239 | 0.972319 | -0.02492 | baseline row0 same at 6g: (True, True)
+| R | 0.00384591 | 0.0043219 | +0.000476 | baseline row0 same at 6g: (False, False)
+| cost | 91.2 | 91.2 | +0 | baseline row0 same at 6g: (True, True)
+| n_fresh | 76 | 76 | +0 | baseline row0 same at 6g: (True, True)
+| cv | 1.84517 | 0.557287 | -1.288 | baseline row0 same at 6g: (True, True)
+| violations, bundle power | 0.736657 | 0.557287 | -0.1794 |
+| violations, SDM | 1.10851 | 0 | -1.109 |
+| keff state 0 | 1.078894 | 1.078894 | +0 |
+| keff state 1 | 1.080489 | 1.080656 | +0.0001668 |
+| keff state 2 | 1.082740 | 1.083216 | +0.000476 |
+| keff state 3 | 1.081347 | 1.082145 | +0.0007983 |
+| keff state 4 | 1.077680 | 1.078126 | +0.0004463 |
+| keff state 5 | 1.073872 | 1.074410 | +0.0005387 |
+| keff state 6 | 1.070468 | 1.070400 | -6.777e-05 |
+| keff state 7 | 1.064978 | 1.065050 | +7.171e-05 |
+| keff_rod state 0 | 1.000338 | 0.999999 | -0.0003387 |
+| keff_rod state 1 | 1.000005 | 0.999994 | -1.176e-05 |
+| keff_rod state 2 | 1.000034 | 1.000015 | -1.942e-05 |
+| keff_rod state 3 | 1.000356 | 1.000050 | -0.0003064 |
+| keff_rod state 4 | 0.999725 | 1.000212 | +0.0004867 |
+| keff_rod state 5 | 0.999560 | 0.999951 | +0.000391 |
+| keff_rod state 6 | 0.999676 | 1.000122 | +0.0004462 |
+| keff_rod state 7 | 0.999762 | 0.999752 | -9.543e-06 |
+| rod_x state 0 | 0.530995 | 0.615558 | +0.08456 |
+| rod_x state 1 | 0.489571 | 0.575613 | +0.08604 |
+| rod_x state 2 | 0.415257 | 0.510629 | +0.09537 |
+| rod_x state 3 | 0.490352 | 0.565320 | +0.07497 |
+| rod_x state 4 | 0.552674 | 0.647179 | +0.09451 |
+| rod_x state 5 | 0.560438 | 0.634356 | +0.07392 |
+| rod_x state 6 | 0.508464 | 0.608318 | +0.09985 |
+| rod_x state 7 | 0.450014 | 0.558409 | +0.1084 |
+| n_solve_unconverged | 0 | 0 |
+| search_converged all | True | True |
