@@ -8,7 +8,7 @@ Citation forms (PROGMAN v2.1 sections 6.1 and 6.3), each with an en dash:
     "`symbol:step` (Appendix X, lines c–d)"   a step of a function or method
 
 The script reads ``appendices/symbol-table.md`` and the listings ``appendices/appendix-*.md`` that
-``make_listings.py`` writes from the tag, then:
+``make_listings.py`` writes from its pinned commit (``COMMIT``), then:
     1. checks every step row of the table: its anchor text occurs exactly once in the enclosing symbol's range of
        the listing, on the row's anchor line; c <= anchor <= d; and c–d lies inside the symbol's range.  Each
        result-key row must name a step row and carry that step's range.
@@ -27,7 +27,7 @@ The script reads ``appendices/symbol-table.md`` and the listings ``appendices/ap
 
 Exit status: 0 if nothing fails and every Section 20 name is cited; 1 if anything fails; 2 if nothing fails but
 some Section 20 name is uncited.  The script reads no git data: run ``make_listings.py --check`` to confirm that
-the listings and the symbol table are those of the tag.
+the listings and the symbol table are those of the pinned commit.
 """
 import glob
 import os

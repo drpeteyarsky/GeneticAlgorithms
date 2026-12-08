@@ -1,12 +1,12 @@
 ---
 title: "Toy Boiling Water Reactor Core-Loading Model"
-subtitle: "Theory, Verification and Reference for the Package toybwr, Model Version 2.0.0"
+subtitle: "Theory, Verification and Reference for the Package toybwr, Model Version 2.1.0"
 date: "December 2026"
 ---
 
 # 1. Summary
 
-The purpose of the current work is to document the toy boiling water reactor (BWR) core-loading model, which is the Python package `toybwr`, at model version 2.0.0.  The model is a computationally cheap surrogate of BWR reload design, built so that methods for loading-pattern design and optimization can be developed and tested without the cost of a production core simulator.  It serves any optimizer: a genetic algorithm that scores many loading patterns in each call is one use, and an optimizer that scores one loading pattern at a time, such as simulated annealing, is another.  This document gives the physics the model represents, states the assumptions and simplifications behind it, states where each key input comes from, describes the package and its interface, and states where its answers can and cannot be trusted.  A separate user guide, `docs/bwr-toy/user-guide/bwr-toy-user-guide.md`, shows each task step by step, with code that runs.  The model gives the flavor of the real problem, with a requirement on cycle length, hard operating limits, and secondary performance measures (fresh-fuel cost and thermal margin) that conflict with the cycle length.  It does so at a cost of about 2 to 3 ms per loading pattern for the base core of 240 assemblies, on the developers' machine, when the patterns are scored in batches.
+The purpose of the current work is to document the toy boiling water reactor (BWR) core-loading model, which is the Python package `toybwr`, at model version 2.1.0.  The model is a computationally cheap surrogate of BWR reload design, built so that methods for loading-pattern design and optimization can be developed and tested without the cost of a production core simulator.  It serves any optimizer: a genetic algorithm that scores many loading patterns in each call is one use, and an optimizer that scores one loading pattern at a time, such as simulated annealing, is another.  This document gives the physics the model represents, states the assumptions and simplifications behind it, states where each key input comes from, describes the package and its interface, and states where its answers can and cannot be trusted.  A separate user guide, `docs/bwr-toy/user-guide/bwr-toy-user-guide.md`, shows each task step by step, with code that runs.  The model gives the flavor of the real problem, with a requirement on cycle length, hard operating limits, and secondary performance measures (fresh-fuel cost and thermal margin) that conflict with the cycle length.  It does so at a cost of about 2 to 3 ms per loading pattern for the base core of 240 assemblies, on the developers' machine, when the patterns are scored in batches.
 
 The developers built the model as a chain of simple physics models.  A two-mode form of the linear reactivity model (Reference 1) gives the hot infinite multiplication factor (i.e., k-inf) of each assembly as a function of exposure, with the gadolinium burnable absorber suppressing reactivity early in life and then burning out.  A two-dimensional (2D), one-group, coarse-mesh finite-difference diffusion solve with one node per assembly (References 2 and 3) gives the core effective multiplication factor (i.e., k-eff) and the radial flux and power.  The model computes a Haling target power distribution for each loading pattern, and at each depletion state a critical search inserts control blades, in octant-symmetric pairs, where the power most exceeds that target, until the hot core is critical.  The rodded power shape drives the depletion and the thermal limit.  In version 2.0.0, a fully inserted blade lowers the hot k-inf of each assembly next to it by 0.22, a value taken from published lattice calculations (Section 5).  The model uses one surrogate thermal limit, the peak bundle power ratio (PBPR), which is the peak bundle power over the cycle divided by an assumed bundle power limit of 9.0 MWt, and one shutdown limit, the cold shutdown margin (SDM) with a stuck rod.  It also reports the radial peaking factor (RPF).
 
@@ -14,7 +14,7 @@ Each core comes with a reference loading pattern that loads 40 percent fresh fue
 
 The diffusion solve matches an independent dense eigenvalue solution to within 6 × 10⁻¹² in k-eff, and the model's own tests pass.  An earlier version of the model, with a 156-assembly core, passed an independent check of all but one of the requirements set for it (Section 10.2).  Therefore, while the model is a toy whose numbers are not plant numbers, it is a fair test problem with realistic conflicting objectives, with the assumptions and limitations stated in Sections 6 and 12.
 
-The rest of this document describes the role of the model (Section 2), its structure (Section 3) and theory (Section 4), where its key inputs come from (Section 5), its assumptions and simplifications (Section 6), its input data (Section 7), the package, its interface and its outputs (Section 8), and its use as an optimization test problem (Section 9).  Section 10 gives the verification results, Section 11 works through the reference loading pattern, Section 12 states the known limits of the model's calculation, and Sections 13 and 14 cover how to reproduce the results and future work.  Appendices B to D describe the larger cores, Appendices E to G give the diffusion parameters, the CPR-equivalent bundle power and the research rationale, Appendix H states what changed in version 2.0.0, and Appendix I is the glossary.  The programmer's manual, `docs/bwr-toy/programmers-manual/bwr-toy-programmers-manual.md`, describes how the code implements the theory and method of this document.
+The rest of this document describes the role of the model (Section 2), its structure (Section 3) and theory (Section 4), where its key inputs come from (Section 5), its assumptions and simplifications (Section 6), its input data (Section 7), the package, its interface and its outputs (Section 8), and its use as an optimization test problem (Section 9).  Section 10 gives the verification results, Section 11 works through the reference loading pattern, Section 12 states the known limits of the model's calculation, and Sections 13 and 14 cover how to reproduce the results and future work.  Appendices B to D describe the larger cores, Appendices E to G give the diffusion parameters, the CPR-equivalent bundle power and the research rationale, Appendix H states what changed in versions 2.0.0 and 2.1.0, Appendix I is the glossary, and Appendix J describes the fuel-type library of 40 further fuel types, with the curve of every type and the basis for how the developers derived the curves.  The programmer's manual, `docs/bwr-toy/programmers-manual/bwr-toy-programmers-manual.md`, describes how the code implements the theory and method of this document.
 
 # 2. Background and Role of the Model
 
@@ -99,7 +99,7 @@ k_\infty^{cold}(E) = k_\infty^{hot}(E) + s_0 - s_1 E
 \tag{2}
 $$
 
-with $s_0 = 0.030$ and $s_1 = 0.0003$ per GWd/t for both fuel types.  The developers chose the parameters to be roughly representative of BWR lattices at a void fraction of 45 percent with all rods out, the average condition of the core during operation.  Both fuel types carry gadolinium: the type with more gadolinium starts lower, burns out later and reaches a higher peak.  The values are made up for the toy model and are not taken from any lattice calculation (Section 5, rows 9 to 11).  Table 3 gives the parameters, and the left panel of Figure 2 shows the two lines.
+with $s_0 = 0.030$ and $s_1 = 0.0003$ per GWd/t for both fuel types.  The developers chose the parameters to be roughly representative of BWR lattices at a void fraction of 45 percent with all rods out, the average condition of the core during operation.  Both fuel types carry gadolinium.  Type A starts lower and burns out later than type B, and it reaches a higher peak because of its higher enrichment (4.2 against 3.6 wt% U-235).  At the same enrichment, more gadolinia gives a later and lower peak (Appendix J, Reference J1).  The values are made up for the toy model and are not taken from any lattice calculation (Section 5, rows 9 to 11).  Table 3 gives the parameters, and the left panel of Figure 2 shows the two lines.  Appendix J gives the curves of the 40 types of the fuel-type library, which a user can choose as fresh fuel (Section 8.1).
 
 Table: **Table 3.**  Two-mode linear reactivity parameters (hot, 45 percent void, rods out).
 
@@ -155,7 +155,7 @@ The relative power in node $i$ is $p_i = k_{\infty,i}\,\phi_i$, normalized to a 
 
 **The name of the solve.**  The model computes k-eff and the power shape with a coarse-mesh finite-difference diffusion solve (one node per assembly, no nodal correction).  Each assembly is one node of a one-group, two-dimensional diffusion problem, neighboring nodes are coupled by a plain finite-difference term, and no finer (nodal or transport) solution corrects that coupling.  The brief for this model calls the solve "CMFD", short for coarse-mesh finite difference.  In this document, "CMFD" means only the plain solve described above.  In the reactor physics literature, "CMFD" usually means something else: an acceleration method in which the coupling terms of the coarse-mesh problem are corrected so that its answer matches a more accurate nodal or transport solution, which goes back to Smith (1983) (Appendix G, R18, R19, R20).  The model's solve is not CMFD acceleration in that sense; it is the older, uncorrected coarse-mesh approach.  Early BWR core simulators, such as GE's FLARE (R29), fitted their adjustable parameters to plant measurements (R28); as the developers describe them, they used about one node per assembly.  Therefore, a user who knows the term from the literature should not expect nodal-level accuracy from this model.  Section 12.3 states the coarse-mesh error in plain numbers.
 
-**The solve method in use.**  The solve method is the numerical procedure that finds k-eff and the flux of the coarse-mesh problem; changing it does not change the problem being solved.  Version 2.0.0 uses power iteration with Chebyshev acceleration, the same method as earlier versions.  Power iteration repeats a flux update until the flux stops changing, and Chebyshev acceleration combines successive updates so that the solve converges in far fewer steps.  The developers timed other methods and kept this one; Appendix G explains why.
+**The solve method in use.**  The solve method is the numerical procedure that finds k-eff and the flux of the coarse-mesh problem; changing it does not change the problem being solved.  Version 2.1.0 uses power iteration with Chebyshev acceleration, the same method as earlier versions.  Power iteration repeats a flux update until the flux stops changing, and Chebyshev acceleration combines successive updates so that the solve converges in far fewer steps.  The developers timed other methods and kept this one; Appendix G explains why.
 
 ## 4.5 Control Rods, the Haling Target and the Critical Search
 
@@ -266,7 +266,7 @@ An optimizer may treat $c$ as the main objective and $s$ as a secondary objectiv
 
 # 5. Where the model inputs come from
 
-The purpose of this section is to list each key input of the model and to give, for each one, the value in version 2.0.0, where the value comes from, and how strong the evidence is.  The same values are used in all three data files (240, 560 and 764 assemblies), and each data file points here in its `about` text.
+The purpose of this section is to list each key input of the model and to give, for each one, the value in version 2.1.0, where the value comes from, and how strong the evidence is.  The same values are used in all three data files (240, 560 and 764 assemblies), and each data file points here in its `about` text.
 
 **How to read the tables**
 
@@ -283,7 +283,7 @@ The purpose of this section is to list each key input of the model and to give, 
 
 ## 5.1 Key inputs
 
-| # | Input | Data key | Value in 2.0.0 | Verdict | Source | Reasoning | Evidence |
+| # | Input | Data key | Value in 2.1.0 | Verdict | Source | Reasoning | Evidence |
 |---|---|---|---|---|---|---|---|
 | 1 | Diffusion coefficient, hot | `diffusion.hot.D_cm` | 1.3 cm | Roughly supports | R15, R25 (published two-group D1 and D2). No one-group source exists. | No published one-group value exists for a BWR. 1.3 cm lies between published two-group values of about 0.4 cm (thermal) and 1.4 to 1.5 cm (fast), close to the fast value, as expected when fast neutrons dominate leakage. See Appendix E, "Diffusion parameters". | Weak |
 | 2 | Absorption cross section, hot | `diffusion.hot.sigma_a_per_cm` | 0.013 /cm (diffusion area 100 cm²) | Roughly supports | R25 (two-group constants used for a migration-area comparison). No direct source. | The diffusion area of 100 cm² is larger than the 55 cm² of a liquid-water core, which is what you expect for a hot core with steam voids. | Weak |
@@ -293,8 +293,9 @@ The purpose of this section is to list each key input of the model and to give, 
 | 6 | Cold blade worth | `limits.rod_worth_dk_inf` | 0.16 Δk on k-inf per fully inserted blade | Roughly supports | R8 (cold lattice worths, CASMO and VIM) | Published cold lattice worths are 0.149 to 0.152. 0.16 is 5 to 7% above that range. It is used for the shutdown margin. | Moderate |
 | 7 | Blade worth linear in insertion | code | Worth proportional to the insertion fraction (0 to 1) | Does not support | assumed, no published source found | No source tests a worth that varies linearly with insertion. Because the model is two-dimensional, the insertion fraction acts as an axial average. For a real rod in a core with an axial flux shape, an S-shaped curve of worth against rod position, not a straight line, follows from R50's description of differential and integral rod worth (R50, given as context only). | Weak |
 | 8 | Full worth on each assembly next to a fully inserted blade | code | Each of the four assemblies around a fully inserted blade loses the full worth | Roughly supports | R8, R9 (single-assembly lattice calculations with reflective boundaries and the blade on the wide-gap faces); mapping: the developers' reading of R8 and R9 (Appendix G.1). | The published lattice calculations place one blade at the corner of each assembly. So their worth is the drop each of the four neighboring assemblies sees, which is how the model applies it. This mapping is the researchers' reading of the lattice geometry, not the sources' own words. | Moderate |
-| 9 | Two-mode k-inf curve form and its parameters | `fuel_types.<T>.k0`, `.k_peak`, `.E_bo`, `.b`, `.cold_swing0`, `.cold_swing_slope` | Fuel without gadolinia: k-inf falls linearly with exposure. Fuel with gadolinia: k-inf rises linearly to a peak, then falls linearly. The released data files use only fuel with gadolinia. Type A: `k0` 1.04, `k_peak` 1.21, `E_bo` 12.0 GWd/t, `b` 0.009 per GWd/t. Type B: `k0` 1.07, `k_peak` 1.17, `E_bo` 9.0 GWd/t, `b` 0.0095 per GWd/t. Both: `cold_swing0` 0.03, `cold_swing_slope` 0.0003 per GWd/t (Table 3) | Roughly supports | Form: R1 to R4 (linear fall, stated in reactivity, not k-inf); R11, R13 (single gadolinia peak, then near-linear fall; R12 consistent). Linear rise to the peak: assumed, no published source found. Parameter values (`k0`, `k_peak`, `b`, `cold_swing0`, `cold_swing_slope`): assumed, no published source found. | A linear fall is the standard linear reactivity model, but that model is linear in reactivity, not in k-inf; the model is linear in k-inf. The difference is small over a cycle. Published gadolinia curves rise to a single peak and then fall almost linearly. The rise is curved, not straight, so the linear rise has only weak support. | Moderate |
+| 9 | Two-mode k-inf curve form and its parameters | `fuel_types.<T>.k0`, `.k_peak`, `.E_bo`, `.b`, `.cold_swing0`, `.cold_swing_slope` | Fuel without gadolinia: k-inf falls linearly with exposure. Fuel with gadolinia: k-inf rises linearly to a peak, then falls linearly. The default fresh types A and B both carry gadolinia; the library types without gadolinia (row 10a) use the falling line alone. Type A: `k0` 1.04, `k_peak` 1.21, `E_bo` 12.0 GWd/t, `b` 0.009 per GWd/t. Type B: `k0` 1.07, `k_peak` 1.17, `E_bo` 9.0 GWd/t, `b` 0.0095 per GWd/t. Both: `cold_swing0` 0.03, `cold_swing_slope` 0.0003 per GWd/t (Table 3) | Roughly supports | Form: R1 to R4 (linear fall, stated in reactivity, not k-inf); R11, R13 (single gadolinia peak, then near-linear fall; R12 consistent). Linear rise to the peak: assumed, no published source found. Parameter values (`k0`, `k_peak`, `b`, `cold_swing0`, `cold_swing_slope`): assumed, no published source found. | A linear fall is the standard linear reactivity model, but that model is linear in reactivity, not in k-inf; the model is linear in k-inf. The difference is small over a cycle. Published gadolinia curves rise to a single peak and then fall almost linearly. The rise is curved, not straight, so the linear rise has only weak support. | Moderate |
 | 10 | Gadolinium burnout exposure | `fuel_types.<T>.E_bo` | 12.0 GWd/t (type A, 8 Gd rods); 9.0 GWd/t (type B, 5 Gd rods); both assumed | Roughly supports | Peak below about 20 GWd/MTU: R11, R13. The values 12.0 and 9.0 themselves: assumed, no published source found. | Published gadolinia lattices peak below about 20 GWd/t, earlier for light and later for heavy gadolinium loadings. Both values lie below that. No source gives 9 or 12 GWd/t itself. | Moderate |
+| 10a | Fuel-type library curves | `fuel_types.<T>` of the 40 library types: `k0`, `k_peak`, `E_bo`, `b`, `cold_swing0`, `cold_swing_slope`, `cost_Musd`, and the descriptors `enrichment_wt_pct`, `gd2o3_wt_pct`, `n_gd_rods` | 40 types, 4.2 to 4.9 wt% U-235, without gadolinia or with 2, 4, 6 or 8 wt% Gd2O3 in each of 12 Gd rods; values in Table J-1 | Roughly supports (trends); values assumed | Trends: Appendix J, References J1 to J3 (single peak, lighter loading peaks earlier and higher, residual below the curve without gadolinia). Scaling rules and their coefficients: assumed, no published source found (Appendix J.5, Table J-2). A calculation notebook of the developers applies the rules and writes the values. | The rules are anchored on type A and follow the published trends; every coefficient is the developers' assumption. See Appendix J, "Fuel-type library", for every type's curve and the basis of each rule. | Weak |
 | 11 | Void condition | `about` text (not a key) | Hot k-inf curves at about 45% void, rods out | Roughly supports | R8, R9, R12, R17 (40% void as a common mid-range case); R10 (depletion at constant 40% void) | No source names 40% or 45% as a standard depletion void, so 45% is a reasonable mid-range choice, not a documented standard. | Weak |
 | 12 | Bundle power limit | `limits.bundle_power_limit_MWt` | 9.0 MWt peak bundle power | Roughly supports | R30 (licensed limits are MCPR, LHGR, MAPLHGR, and no bundle power limit exists; a sample core edit with a highest MFLCPR of 0.874; average bundle power by product line). CPR-equivalent back-calculation (Appendix F): R49 (Table 2-1, average and approximate peak bundle powers of 18 BWRs); R47 (Table 5.2, design margin target MFLCPR 0.93); R48 (Table 2-2, a 10% MCPR design margin, about MFLCPR 0.91, consistent with the middle value 0.90, which is the midpoint of 0.874 and 0.93). A calculation notebook of the developers reproduces the back-calculation (Appendix G.5). | There is no licensed bundle power limit; 9.0 MWt is a surrogate for the licensed thermal limits. A CPR-equivalent peak bundle power is about 8.5 MWt (range 7.4 to 9.8 MWt over the three MFLCPR values assumed); that back-calculated figure has only weak evidence. 9.0 MWt on a 4.6 MWt average is an allowance of 1.96, near the top of the back-calculated range of 1.59 to 2.04 (over the same three MFLCPR values). See Appendix F, "CPR-equivalent bundle power". | Moderate |
 | 13a | Shutdown margin criterion: definition | code | Cold, xenon-free core, highest-worth control rod stuck out, all others inserted | Supports | Definition (cold, xenon-free, highest-worth rod stuck out): R31, R32. | This is the definition in BWR technical specifications. | Strong |
@@ -305,7 +306,7 @@ The purpose of this section is to list each key input of the model and to give, 
 
 These are choices about how the model is built, rather than single input values.
 
-| # | Input | Data key | Value in 2.0.0 | Verdict | Source | Reasoning | Evidence |
+| # | Input | Data key | Value in 2.1.0 | Verdict | Source | Reasoning | Evidence |
 |---|---|---|---|---|---|---|---|
 | 15 | One-group, two-dimensional diffusion, one node per assembly | code | One energy group, 2D, one node per assembly, no nodal correction | Roughly supports | R4 (an LRM-based optimizer); R28 (an early BWR core simulator, FLARE, with adjustable parameters fitted to plant data); R29 (identifies FLARE); R16, R18, R19 (modern practice differs: two-group nodal with corrections) | Early fuel-management optimizers used this simple form. Early BWR core simulators were coarse and were tuned to plant data (R28); that they used one node per assembly is the developers' description, not the sources' words. Modern core codes use two-group nodal methods with corrections. | Moderate |
 | 16 | Assembly pitch | `geometry.node_width_cm` | 15.24 cm | Supports | R16, R9 | Published BWR/4 cores and lattices use a 15.24 cm (6.0 in) pitch. | Strong |
@@ -324,7 +325,7 @@ The developers made the following assumptions in choosing the data:
 
 1. **Made-up fuel.**  The fuel types, k-inf lines, prices and exposures are made up for the toy model and are not taken from any lattice calculation or any plant.
 2. **One void condition.**  The hot k-inf lines are roughly representative of BWR lattices at a void fraction of 45 percent with all rods out (Table 3), which the developers took as the average condition of the core during operation.
-3. **Burnable absorber in every assembly.**  Both fresh fuel types carry gadolinium (8 and 5 rods), so that every assembly in the core, fresh or burned, follows a two-mode k-inf line.  The developers removed the unpoisoned fuel type of the earlier version of the model.
+3. **Burnable absorber in every assembly.**  Both fresh fuel types carry gadolinium (8 and 5 rods), so that every assembly in the core, fresh or burned, follows a two-mode k-inf line.  The developers removed the unpoisoned fuel type of the earlier version of the model.  The fuel-type library of Appendix J holds types without gadolinia; they enter a problem only when a user chooses them as fresh fuel (Section 8.1).
 4. **A 40 percent reload.**  The inventory and the reference loading pattern assume a core that reloads 40 percent of its assemblies each cycle.  The once-burned assemblies have BOC exposures of 15 to 19 GWd/t and the twice-burned assemblies 31 to 37 GWd/t, approximately one and two cycles of the target length (15.84 GWd/t of core-average exposure) at a relative power near 1.
 5. **A conventional reference pattern.**  The reference pattern follows the common practice of a checkerboard of fresh and once-burned fuel in the interior and low-reactivity burned fuel on the periphery to limit leakage.  Because the quarter core is mirror-symmetric about planes between assemblies, an assembly on row 0 or column 0 faces its own mirror image, so that the checkerboard holds within the quarter but not across the symmetry planes.
 6. **One surrogate thermal limit.**  The model represents every thermal limit with a single limit on the bundle power, 9.0 MWt for every bundle at every exposure.  It does not model the critical power ratio, the linear heat generation rate limits (e.g., MAPLHGR), the axial power shape or the dependence of the limits on bundle design and exposure.
@@ -354,7 +355,7 @@ These assumptions and simplifications have three consequences that a user should
 
 # 7. Input Data
 
-All the data of one core live in one JSON file, with the units in the key names.  The base core's file is `toybwr/data/bwr_toy_data.json`, and Section 8.2 lists all three.  The constructor `ToyBWR(path)` reads the file and checks it.  The inventory must hold at least as many candidates as positions, every limit and fuel-type field must be a finite number, $k_0$ and $k_{peak}$ must be positive and $E_{bo}$ non-negative, and candidate exposures must lie in 0 to 70 GWd/t.  In addition, the control fields must be valid, no k-inf line may go non-positive within the exposure range of a cycle, and the reference pattern, if present, must list one distinct candidate for each position.  An inconsistent file raises a `ToyBWRInputError`, which is a kind of `ValueError`, with a message that names the file, the key and the reason (Section 8.7).  Table 5 lists the sections.
+All the data of one core live in one JSON file, with the units in the key names.  The base core's file is `toybwr/data/bwr_toy_data.json`, and Section 8.2 lists all three.  The constructor `ToyBWR(path)` reads the file and checks it.  The inventory must hold at least as many candidates as positions, every limit and fuel-type field must be a finite number, $k_0$ and $k_{peak}$ must be positive and $E_{bo}$ non-negative, and candidate exposures must lie in 0 to 70 GWd/t.  In addition, the control fields must be valid, no k-inf line may go non-positive within the exposure range of a cycle, and the reference pattern, if present, must list one distinct candidate for each position.  A fuel type that carries descriptors must describe itself consistently (Appendix J.2), and the data file's own inventory may use only types that are not library types.  An inconsistent file raises a `ToyBWRInputError`, which is a kind of `ValueError`, with a message that names the file, the key and the reason (Section 8.7).  Table 5 lists the sections.
 
 Table: **Table 5.**  Sections of the data file.
 
@@ -363,11 +364,11 @@ Table: **Table 5.**  Sections of the data file.
 | `about` | a description of the file; the model does not read it, and it is left out of the data hash (Section 8.6) |
 | `geometry` | `quarter_row_lengths` [9, 9, 8, 8, 7, 7, 6, 4, 2], `node_width_cm` 15.24, `control_cell` 2 |
 | `diffusion` | `hot` and `cold`, each with `D_cm`, `sigma_a_per_cm` and `albedo` (Table 4) |
-| `fuel_types` | `A` and `B`, each with `label`, `k0`, `E_bo`, `k_peak`, `b`, `cold_swing0` 0.03, `cold_swing_slope` 0.0003 and `cost_Musd` (Tables 2 and 3) |
+| `fuel_types` | `A`, `B` and the 40 library types `E42G0` to `E49G8`, each with `label`, `library`, `enrichment_wt_pct`, `gd2o3_wt_pct`, `n_gd_rods`, `k0`, `E_bo`, `k_peak`, `b`, `cold_swing0` 0.03, `cold_swing_slope` 0.0003 and `cost_Musd` (Tables 2 and 3; Appendix J, Table J-1) |
 | `cycle` | `assembly_power_MWt` 4.6, `assembly_mass_tHM` 0.18, `dE_step_GWd_t` 2.5, `n_steps` 7, `k_target` 1.0, `target_EFPD` 620.0, `linear_slope_dk_per_GWd_t` 0.008 |
 | `limits` | `bundle_power_limit_MWt` 9.0, `SDM_min` 0.01, `rod_worth_dk_inf` 0.16 (cold blade worth) |
 | `control` | `enabled` true, `mode` "ceiling", `ceiling_width` 0.4, `k_crit` 1.0, `rod_worth_hot_dk_inf` 0.22 (hot blade worth), `search_tol_dk` 0.0005, `max_iter` 16, `x_guess` 4.0, `rank_by` "haling", `pc` true (predictor-corrector) |
-| `inventory` | 78 entries, each with `id`, `type`, `batch` and BOC `exposure` |
+| `inventory` | 78 entries, each with `id`, `type` (A or B), `batch` and BOC `exposure` |
 | `reference_pattern` | 60 candidate ids, one per position in the order of `ToyBWR.nodes` (optional) |
 
 With the shipped data of version 2.0.0, 92 percent of 300 random patterns violate the bundle power limit, and their median cycle length is 527 EFPD.  About one random pattern in ten is feasible (28 of 300 in a second sample), and none of the feasible ones reaches the 620 EFPD target.  The SDM limit decides the feasibility of none of them: 1 of the 300 violates it, which rounds to 0 percent, and that pattern also violates the bundle power limit (Appendix H.2).  One optimization run of 19,100 evaluations found a feasible pattern that meets the target: it loads 26 fresh assemblies (31.40 M\$) and reaches 620 EFPD, with a PBPR of 0.995 (an RPF of 1.95) and an SDM of 0.0281 Δk.  Therefore, the bundle power limit binds but can be met in the base core, with little margin, and the SDM limit does not bind.  Across 300 random patterns, the two changes of version 2.0.0 together made 9 feasible patterns infeasible and 5 infeasible patterns feasible (Appendix H).
@@ -416,6 +417,21 @@ The path of a core's data file can also be obtained from its size (240, 560 or 7
 ToyBWRInputError: core_data_path(n_assemblies): n_assemblies must be 240, 560 or 764; got 300
 ```
 
+**Choose the fresh fuel types.**  A model can also be built with a choice of the fuel types that may be loaded fresh on the problem, with the keyword argument `fresh_types`:
+
+```python
+m = ToyBWR(fresh_types=["E45G4", "E46G4"])     # two library types
+m = ToyBWR(fresh_types="all")                  # all 42 fuel types
+```
+
+| `fresh_types` | Problem |
+|---|---|
+| `None` (the default) | The default problem: the data file's own inventory, with the fresh types A and B. |
+| `"all"` | Every fuel type of the data file may be loaded fresh: A, B and the 40 library types. |
+| a list or tuple of names | Exactly those fuel types, in any order.  A and B may be named or left out. |
+
+A choice changes the candidates of the problem.  For each chosen type, the problem holds as many fresh candidates, at zero exposure, as the data file has fresh entries in all (30, 70 and 95 on the 240-, 560- and 764-assembly cores), followed by the data file's burned candidates, unchanged and in the same order.  Therefore, `n_cand` and the length of a key vector follow from the choice: 78 for one type and 108 for two types on the 240-assembly core, and 1308 for `"all"`.  One chosen type can fill every fresh position that the default problem can fill, and several chosen types together allow more fresh assemblies than the default problem.  Choosing exactly A and B is a different problem from the default problem, with 30 fresh candidates of each type.  The reference loading pattern belongs to the default problem, so a problem with a choice has none: `m.reference_pattern` is `None`.  The attribute `m.fresh_types` gives the fresh types of the problem, sorted, and `m.types` holds them together with the types of the burned fuel (A and B in the shipped files), sorted, so A and B keep the indices 0 and 1.  The order of the names, and `"all"` against the full list written out, make no difference.  A choice does not change any type's physics.  Appendix J lists the 40 library types.
+
 What importing and building do:
 
 - `import toybwr` builds no model and opens no data file.  A model is built only when the user calls `ToyBWR(...)`, which reads and checks the data file once.
@@ -439,10 +455,10 @@ Table: **Table 6.**  Public functions, constants and the class of the package `t
 
 | Name | Call or type | Returns, shape, unit |
 |---|---|---|
-| `toybwr.ToyBWR(path=toybwr.DATA_PATH)` | class | A built model for the data file at `path` (Section 8.1). |
+| `toybwr.ToyBWR(path=toybwr.DATA_PATH, *, fresh_types=None)` | class | A built model for the data file at `path`, with the fresh types `fresh_types` (`None`, `"all"` or a list of names; Section 8.1). |
 | `toybwr.DATA_PATH` | str | Absolute path of `toybwr/data/bwr_toy_data.json`, the 240-assembly core. |
 | `toybwr.core_data_path(n_assemblies)` | 240, 560 or 764 | Absolute path of that core's data file in `toybwr/data/`.  Other values raise `ToyBWRInputError`. |
-| `toybwr.MODEL_VERSION`, `toybwr.__version__` | str | The model version, for example `"2.0.0"` (one object, two names; Section 8.6). |
+| `toybwr.MODEL_VERSION`, `toybwr.__version__` | str | The model version, for example `"2.1.0"` (one object, two names; Section 8.6). |
 | `toybwr.RELEASED_DATA_SHA256` | dict {file name: 64 hex characters} | Data hashes of the three released data files. |
 | `toybwr.data_sha256(data)` | a loaded data dictionary | Its data hash, 64 hexadecimal characters. |
 | `toybwr.ToyBWRInputError` | class, a kind of `ValueError` | Raised for every bad input (Section 8.7). |
@@ -459,7 +475,7 @@ Table: **Table 6 (continued).**  Methods of a built model `m`.
 |---|---|---|
 | `m.decode(keys)` | (P, `n_cand`) or (`n_cand`,) float keys | (P, `n_pos`) int candidate ids per position. |
 | `m.encode(pattern)` | (`n_pos`,) int candidate ids | (`n_cand`,) float keys that decode to `pattern`. |
-| `m.reference_keys()` | — | (`n_cand`,) keys that decode to the reference loading pattern.  Raises `ToyBWRInputError` if the data file has none. |
+| `m.reference_keys()` | — | (`n_cand`,) keys that decode to the reference loading pattern.  Raises `ToyBWRInputError` if the data file has none or the model was built with a choice of fresh types (Section 8.7). |
 | `m.evaluate_patterns(pat)` | (P, `n_pos`) or (`n_pos`,) int candidate ids | The result dictionary (Table 7). |
 | `m.evaluate_loading(t, E0, fresh=None, cost=None, n_fresh=None)` | `t` int fuel-type index and `E0` exposure in GWd/t, each (P, `n_pos`) or (`n_pos`,); `fresh` bool, same shape; `cost` (P,) M\$; `n_fresh` (P,) | The result dictionary (Table 7).  Without `fresh`, `cost` and `n_fresh`, the cost and the fresh count are 0. |
 | `m.kinf_hot(t, E)`, `m.kinf_cold(t, E)` | same-shape int and float arrays | Hot k-inf, and cold unrodded k-inf, of the same shape.  No input checks. |
@@ -468,7 +484,7 @@ Table: **Table 6 (continued).**  Methods of a built model `m`.
 | `m.critical_search(kin, phi_aro, keff_aro, x0, phi0=None, p_target=None)` | (P, `n_pos`), (P, `n_pos`), (P,), (P,) | `(x, keff, phi, f_node)`.  No input checks. |
 | `m.state_solve(kin, phi0=None, x0=None, phi_r0=None, p_target=None)` | as above | `(keff_aro, phi_aro, x, keff_rod, phi_rod, rpf)`.  No input checks. |
 
-A one-dimensional array passed where a batch is expected is a batch of one: `decode`, `evaluate_patterns` and `evaluate_loading` treat it as P = 1, and every result keeps its batch axis.  `evaluate_patterns` and `evaluate_loading` give bit-identical results for the same loading pattern in the same batch.  The attributes of a built model that a user is most likely to need are `m.n_pos`, `m.n_cand`, `m.nodes` and `m.mask` (the row and column of each position, and the map of fuel positions), `m.reference_pattern`, `m.types`, `m.cand_type`, `m.cand_E0`, `m.cand_fresh`, and `m.version`, `m.data_is_released` and `m.data_path` (Section 8.6).
+A one-dimensional array passed where a batch is expected is a batch of one: `decode`, `evaluate_patterns` and `evaluate_loading` treat it as P = 1, and every result keeps its batch axis.  `evaluate_patterns` and `evaluate_loading` give bit-identical results for the same loading pattern in the same batch.  The attributes of a built model that a user is most likely to need are `m.n_pos`, `m.n_cand`, `m.nodes` and `m.mask` (the row and column of each position, and the map of fuel positions), `m.reference_pattern`, `m.types`, `m.fresh_types` (the fuel types that may be loaded fresh on this problem, sorted), `m.cand_type`, `m.cand_E0`, `m.cand_fresh`, and `m.version`, `m.data_is_released` and `m.data_path` (Section 8.6).
 
 ## 8.4 Results (Table 7)
 
@@ -524,6 +540,7 @@ A loading pattern with `n_solve_unconverged` above 0, or any `False` in its row 
 | `python -m toybwr --keys FILE.csv` | Evaluates the loading patterns whose keys are in FILE.csv: one loading pattern per row, one comma-separated value per candidate (78 for the base core), each in [0, 1]. |
 | `python -m toybwr --version` | Prints the version identifier on standard output and stops. |
 | add `--data PATH` | Uses the data file at PATH instead of `toybwr/data/bwr_toy_data.json`. |
+| add `--fresh-types SPEC` | Builds the model with a choice of fresh types (Section 8.1).  SPEC is `all` or names separated by commas, for example `--fresh-types E45G4,E46G4`.  It works with `--random`, `--keys` and `--version`, but not with `--reference`, because the reference loading pattern belongs to the default problem.  Key rows must then hold one value per candidate of the chosen problem. |
 
 Only one of `--reference`, `--keys` and `--random` may be used at a time.  For example:
 
@@ -543,7 +560,7 @@ Every result the model gives carries a version identifier, which allows a user t
 
 **Terms used in this section**
 
-- **Model version:** the version number of the model's code and physics, for example `2.0.0`.  It follows semantic versioning: MAJOR.MINOR.PATCH.
+- **Model version:** the version number of the model's code and physics, for example `2.1.0`.  It follows semantic versioning: MAJOR.MINOR.PATCH.
 - **Version identifier:** a short text string that names the model version and the content of the data file that produced a result.  If the data file changes, even by one value, the identifier changes.
 - **Data hash:** a fingerprint of a data file's content.  The model computes it with SHA-256, a standard hash function, from the numbers and settings in the file.  It leaves out the file's `about` text, so editing only that description does not change the hash.
 - **Released data file:** a data file whose content is exactly that of one of the three data files shipped with this model version, whatever its name or folder.
@@ -551,16 +568,17 @@ Every result the model gives carries a version identifier, which allows a user t
 **How to read an identifier.**  An identifier has this form:
 
 ```
-bwr-toy-<model version>+data.<first 12 characters of the data hash>[.local][.modified]
+bwr-toy-<model version>+data.<first 12 characters of the data hash>[.types.<12 hex>][.local][.modified]
 ```
 
-For example, the 240-assembly data file of version 2.0.0 gives `bwr-toy-2.0.0+data.4b40e548443b`.  The 560-assembly file gives `bwr-toy-2.0.0+data.563ac062b072`, and the 764-assembly file gives `bwr-toy-2.0.0+data.7aee4f6596df`.
+For example, the 240-assembly data file of version 2.1.0 gives `bwr-toy-2.1.0+data.2516412fdf24`.  The 560-assembly file gives `bwr-toy-2.1.0+data.1906666a4259`, and the 764-assembly file gives `bwr-toy-2.1.0+data.a9f9b90bd3d7`.  The same 240-assembly file with the fresh types E45G4 and E46G4 gives `bwr-toy-2.1.0+data.2516412fdf24.types.60c2dbcdee2c`.
 
 | Part | What it tells you |
 |---|---|
 | `bwr-toy-` | The model.  It is the same whichever way the model is imported. |
-| `2.0.0` | The model version. |
+| `2.1.0` | The model version. |
 | `+data.` and 12 characters | Which data content was loaded.  Two files with the same content give the same 12 characters. |
+| `.types.` and 12 characters (optional) | **The selection part**: which fresh types were chosen (Section 8.1).  The 12 characters are the start of the SHA-256 hash of the sorted names joined by commas.  Two models built with the same set of types give the same part.  The default problem has no selection part. |
 | `.local` (optional) | The data file is not a released one: you loaded your own file, or a released file that someone has changed. |
 | `.modified` (optional) | The control or limit settings of the model were changed in Python after it was built.  This part appears only in results, not in `m.version`. |
 
@@ -570,7 +588,7 @@ Results with different identifiers come from different models or different data.
 
 | Where | How | What you get |
 |---|---|---|
-| The package | `toybwr.MODEL_VERSION` | The model version alone, for example `"2.0.0"`.  `toybwr.__version__` is the same object. |
+| The package | `toybwr.MODEL_VERSION` | The model version alone, for example `"2.1.0"`.  `toybwr.__version__` is the same object. |
 | A built model | `m.version` | The full identifier for the data file `m` was built from. |
 | A result | `result["model_version"]` | The full identifier, plus `.modified` if the settings were changed.  There is one value per call, not one per loading pattern. |
 | The command line | `python -m toybwr --version` | The full identifier for the default 240-assembly data file, on standard output. |
@@ -586,12 +604,12 @@ A built model also gives `m.data_is_released` (`True` if the data file loaded is
    python -m toybwr --version
    ```
 
-2. Check the output.  It should be one line, the identifier, for example `bwr-toy-2.0.0+data.<12 hex>`.  The command exits with code 0 and evaluates nothing, and any other option except `--data` is ignored.
+2. Check the output.  It should be one line, the identifier, for example `bwr-toy-2.1.0+data.<12 hex>`.  The command exits with code 0 and evaluates nothing, and any other option except `--data` and `--fresh-types` is ignored.  With `--fresh-types`, the identifier carries the selection part of that problem.
 
 If the data file cannot be loaded, the command prints one line that starts with `error:` and exits with code 2, as for any other run.  Every table run also prints the identifier on the error stream, in a line that starts with `model:`:
 
 ```
-model: bwr-toy-2.0.0+data.<12 hex>
+model: bwr-toy-2.1.0+data.<12 hex>
 ```
 
 The table on standard output is unchanged, so a script that reads the table does not see this line.  If only standard output is redirected to a file, the identifier is not in that file.  Therefore, the identifier should be saved separately, for example with `python -m toybwr --version`.
@@ -600,6 +618,7 @@ The table on standard output is unchanged, so a script that reads the table does
 
 - **A new model version.**  `MODEL_VERSION` changes, so every identifier changes.
 - **A changed data file.**  If any number or setting in a data file changes, its data hash changes, so the 12 characters change.  If the file is no longer a released one, the identifier also ends with `.local`.  This holds whether a user changes a released file or makes a separate copy.  If a released file in the repository is changed, the test suite also fails and names the file.
+- **A choice of fresh types.**  A model built with `fresh_types` adds the selection part, so results scored on different choices, or on a choice and the default problem, carry different identifiers.
 - **Settings changed in Python.**  If a user changes `m.ctl` (the control settings) or `m.lim` (the limit settings) of a built model, each result from that model gets `.modified` at the end of `result["model_version"]`.  `m.version` does not change, because it describes the model as built.  Changes to other attributes, such as the fuel tables, are **not** detected; therefore, the identifier cannot be relied on to show a change to those attributes.
 
 Moving or renaming a data file does not change its identifier, because the model recognizes a released file by its content, not by its name or folder.
@@ -663,7 +682,9 @@ These come from `ToyBWR(path)`.  The model checks the file once, in this order: 
 | Cycle values | `bwr_toy_data.json: cycle.dE_step_GWd_t must be > 0; got 0` | Every cycle value must be above 0; `n_steps` must be a whole number, 1 or more. |
 | Limits | `bwr_toy_data.json: limits.SDM_min must be > 0; got 0` | `bundle_power_limit_MWt` and `SDM_min` must be above 0; `rod_worth_dk_inf` must be 0 or more; every limit must be a finite number. |
 | Control settings | `bwr_toy_data.json: control.ceiling_width must be > 0 in ceiling mode; got 0` | See the rules below this table. |
-| Inventory | `bwr_toy_data.json: inventory[17].type 'C' is not a defined fuel type (defined: A, B)` | Each bundle's `type` must be a fuel type defined in `fuel_types`; `batch` a non-empty text; `exposure` from 0 to 70 GWd/t; `id` equal to its place in the list, counting from 0. |
+| Inventory | `bwr_toy_data.json: inventory[17].type 'C' is not a defined fuel type (the inventory may use: A, B)` | Each bundle's `type` must be a fuel type defined in `fuel_types` and not a library type; the list names the types the inventory may use.  `batch` must be a non-empty text; `exposure` from 0 to 70 GWd/t; `id` equal to its place in the list, counting from 0. |
+| Inventory with a library type | `bwr_toy_data.json: inventory[17].type 'E45G4' is a library type; the data file's inventory uses non-library types only` | Use A or B (or another type without `"library": true`) in the inventory.  Library types enter a problem only as fresh types chosen with `fresh_types`. |
+| Fuel-type descriptors | `bwr_toy_data.json: missing key 'fuel_types.E45G4.n_gd_rods'` | A fuel type that has any of the keys `library`, `enrichment_wt_pct`, `gd2o3_wt_pct` and `n_gd_rods` must have all three descriptors, and they must agree with each other and with the curve.  The other messages are listed below this table. |
 
 Some checks keep the wording they had in earlier versions, without the file name in front:
 
@@ -675,6 +696,20 @@ Some checks keep the wording they had in earlier versions, without the file name
   - `control needs an integer max_iter >= 1 and booleans enabled and pc`
   - `control field 'k_crit' must be a finite number >= 0`, and the same text for `search_tol_dk` and `x_guess`
 - Inventory: `candidate exposures must lie in 0-70 GWd/t`.
+- Fuel-type descriptors.  These checks apply to every fuel type that has at least one of the keys `library`, `enrichment_wt_pct`, `gd2o3_wt_pct` and `n_gd_rods`.  A data file whose fuel types have none of these keys is checked as in version 2.0.0.  The examples use the 240-assembly file:
+  - `bwr_toy_data.json: fuel_types.E45G4.library must be true or false; got 1`
+  - `bwr_toy_data.json: fuel_types.E45G4.enrichment_wt_pct must be a number in (0, 20]; got 45`
+  - `bwr_toy_data.json: fuel_types.E45G4.n_gd_rods must be an integer >= 0; got 12.5`
+  - `bwr_toy_data.json: fuel_types.E45G0.gd2o3_wt_pct must be a number in [0, 20] (null only for a type with Gd rods); got null`
+  - `bwr_toy_data.json: fuel_types.E45G4 has n_gd_rods 0 but gd2o3_wt_pct 4; a type without Gd rods has gd2o3_wt_pct 0`
+  - `bwr_toy_data.json: fuel_types.E45G4 has n_gd_rods 12 but gd2o3_wt_pct 0; a type with Gd rods has gd2o3_wt_pct > 0 (or null when not stated)`
+  - `bwr_toy_data.json: fuel_types.E45G0 has no Gd rods but E_bo 6.0; a type without Gd has E_bo 0`
+  - `bwr_toy_data.json: fuel_types.E45G4 has 12 Gd rods but E_bo 0; a type with Gd has E_bo > 0 (a two-mode curve)`
+  - `bwr_toy_data.json: fuel_types.E45G4 has 12 Gd rods but k_peak 1.02 is not above k0 1.03; a type with Gd has a burnable-absorber rise (k_peak > k0)`
+  - `bwr_toy_data.json: fuel_types.E45G4.cost_Musd must be > 0; got 0`
+  - `bwr_toy_data.json: fuel_types.E45G0 has E_bo 0, so k_peak must equal k0 (a single-mode curve); got k0 1.32, k_peak 1.3`
+
+  A value from the data file is printed as the file's value was read: `null`, `true` and `false` for those JSON words, and otherwise the number as Python reads it, so a file value written `1.30` prints as `1.3`.
 - Three checks run after the model has worked out the core layout:
   - there must be at least as many candidate bundles as core positions: `inventory has 59 candidates, fewer than the 60 core positions`;
   - the reference loading pattern, if the file has one, must list one different candidate for each position: `reference_pattern must list n_pos distinct candidate ids, one per position`;
@@ -689,11 +724,20 @@ These come from the model's public functions, and the checks run on every call, 
 | `decode(keys)`: wrong shape, or values that are not finite numbers | `ToyBWR.decode(keys) [bwr_toy_data.json]: keys must have shape (P, 78); got (5, 247)` | Give one row of keys per loading pattern, with one value per candidate of the loaded core: 78 for 240 assemblies, 182 for 560, 247 for 764.  Here the keys were made for the 764-assembly core. |
 | `encode(pattern)`: a candidate used twice, out of range, or the wrong shape | `ToyBWR.encode(pattern) [bwr_toy_data.json]: candidate 12 appears twice` | Give one candidate id per core position, each from 0 to (number of candidates − 1), with no repeats. |
 | `evaluate_patterns(pat)`: a candidate loaded twice | `ToyBWR.evaluate_patterns(pat) [bwr_toy_data.json]: loading 3 loads candidate 41 at positions 7 and 22` | Each loading pattern must use each candidate at most once.  Loading patterns and positions are counted from 0.  The same function also checks the shape, that the ids are whole numbers and that each is in range. |
-| `evaluate_loading(t, ...)`: a fuel-type index that is not allowed | `ToyBWR.evaluate_loading(t) [bwr_toy_data.json]: fuel-type index must be 0..1 (A, B); got -1 at loading 0, position 5` | Use whole numbers from 0 to (number of fuel types − 1).  A negative index is an error.  A float array of whole numbers is accepted. |
+| `ToyBWR(fresh_types=...)`: not `None`, `"all"` or a list of names | `ToyBWR(fresh_types) [bwr_toy_data.json]: fresh_types must be None, 'all' or a list of fuel-type names; got 3` | Give `None`, `"all"`, or a list or tuple of names. |
+| `ToyBWR(fresh_types=...)`: one name not in a list | `ToyBWR(fresh_types) [bwr_toy_data.json]: fresh_types must be None, 'all' or a list of fuel-type names; got 'E45G4' (put one name in a list: ['E45G4'])` | Put the name in a list, as the message shows. |
+| `ToyBWR(fresh_types=...)`: an element that is not a name | `ToyBWR(fresh_types) [bwr_toy_data.json]: fresh_types[2] must be a fuel-type name (str); got 7` | Give each fuel type by its name, as text. |
+| `ToyBWR(fresh_types=...)`: an empty list | `ToyBWR(fresh_types) [bwr_toy_data.json]: fresh_types must name at least one fuel type; got []` | Name at least one type, or leave `fresh_types` out for the default problem. |
+| `ToyBWR(fresh_types=...)`: a name twice | `ToyBWR(fresh_types) [bwr_toy_data.json]: fresh_types names 'E45G4' twice` | Name each type once. |
+| `ToyBWR(fresh_types=...)`: a name that is not a fuel type of the data file | `ToyBWR(fresh_types) [bwr_toy_data.json]: fresh_types[1] 'E45G9' is not a fuel type of this data file (defined: A, B, E42G0, ..., E49G8)` | Use a name from the list.  The message lists every defined type in full, sorted; the "..." here only shortens the example. |
+| `ToyBWR(fresh_types=...)`: a data file whose inventory has no fresh entry | `ToyBWR(fresh_types) [bwr_toy_data.json]: fresh_types needs at least one fresh entry in the inventory to set the number of fresh candidates per type; this data file has none` | Use a data file whose inventory has at least one entry with the batch `"fresh"`. |
+| `evaluate_loading(t, ...)`: a fuel-type index that is not allowed | `ToyBWR.evaluate_loading(t) [bwr_toy_data.json]: fuel-type index must be 0..1 (A, B); got -1 at loading 0, position 5` | Use whole numbers from 0 to (number of fuel types − 1).  A negative index is an error.  A float array of whole numbers is accepted.  The message lists every fuel type in index order, so it also maps each index to its name; with `fresh_types="all"` it lists all 42 names, with the range `0..41`. |
 | `evaluate_loading(E0)`: an exposure that is negative, not finite, or so large that k-inf is not above 0 | `ToyBWR.evaluate_loading(E0) [bwr_toy_data.json]: exposure 15000 GWd/t at loading 2, position 0 gives non-positive k-inf for type A; exposures are in GWd/t (was MWd/t passed?)` | Give exposures in GWd/t.  The hint about MWd/t appears when the value is above 1000: divide by 1000. |
+| `evaluate_loading(fresh)` on a problem with a choice of fresh types: a fresh position with a type that is not a fresh type of the problem | `ToyBWR.evaluate_loading(fresh) [bwr_toy_data.json]: loading 0, position 5 is marked fresh with type A, which is not a fresh type of this problem (fresh types: E45G4, E46G4)` | Load fresh only the types in `m.fresh_types`.  This check runs only on a problem with a choice, and only when `fresh` is given. |
 | `evaluate_loading(fresh, cost, n_fresh)`: wrong shape or not finite | `ToyBWR.evaluate_loading(fresh) [bwr_toy_data.json]: fresh must have shape (4, 60); got (60,)` | `fresh` must have the same shape as `t`; `cost` and `n_fresh` one value per loading pattern. |
 | No loading patterns at all (an empty batch) | `ToyBWR.evaluate_patterns(pat) [bwr_toy_data.json]: at least one loading is needed; got shape (0, 60)` | Pass at least one loading pattern.  Each function gives its own context.  The last number is the number of core positions (60 for 240 assemblies), or, for `decode`, the number of candidates (78 for 240 assemblies). |
 | `reference_keys()` when the data file has no reference loading pattern | `the data file has no reference_pattern` | Use a data file with a `reference_pattern`, or make your own keys. |
+| `reference_keys()` on a problem with a choice of fresh types | `this model was built with fresh_types and has no reference_pattern; the reference loading belongs to the default problem` | Call `reference_keys()` on a model of the default problem, or make your own keys. |
 | `solve_core(kinf_map, params, tol)`: a bad map | `solve_core(kinf_map): map 2 has NaN at fuel position (3, 4) of map 0` | The map must be 2D or 3D, with k-inf above 0 at every fuel position, NaN only outside the core, the same NaN layout in every map, and no infinities; `tol` must be above 0. |
 | `power_iteration(...)`: sizes that do not match | `power_iteration(kinf): last dimension must be 60 to match Ainv; got 140` | Give k-inf with one value per node of the operator, finite and above 0. |
 | `build_operator(mask, params)`: a bad setting | `build_operator(params): symmetry must be 'quarter' or 'none'; got 'half'` | `D`, `sigma_a` and `h` must be above 0, `albedo` from 0 to 1, and `mask` must mark at least one node. |
@@ -723,6 +767,12 @@ error: <error class>: <message>
 | A negative `--random` | `error: ToyBWRInputError: --random must not be negative` | Give 0 or more.  `--random 0` gives 5 loading patterns. |
 | `--reference` with a data file that has no reference loading pattern | `error: ToyBWRInputError: my_core.json has no reference_pattern` | Use `--keys` or `--random` instead. |
 | `--reference` together with `--keys` or `--random`, or an unknown option | the command line's own usage message and `python -m toybwr: error: ...` | Use one of `--reference`, `--keys` and `--random` at a time. |
+| `--fresh-types` together with `--reference` | `error: ToyBWRInputError: --reference evaluates the data file's own inventory; it cannot be combined with --fresh-types` | Use `--random` or `--keys` on a problem with a choice, or leave out `--fresh-types` to evaluate the reference loading pattern. |
+| `--fresh-types` with an empty name, for example `E45G4,,E46G4` or `""` | `error: ToyBWRInputError: --fresh-types has an empty name; give 'all' or names separated by commas` | Give `all`, or names separated by single commas. |
+| `--fresh-types` with no value | the command line's own usage message and `python -m toybwr: error: argument --fresh-types: expected one argument` | Give `all` or a list of names after the option. |
+| `--fresh-types` with a bad name | `error: ToyBWRInputError: ` followed by one of the `fresh_types` messages above, for example `error: ToyBWRInputError: ToyBWR(fresh_types) [bwr_toy_data.json]: fresh_types[0] 'E45G9' is not a fuel type of this data file (defined: A, B, E42G0, ..., E49G8)` | Use a name from the list. |
+
+The command line checks an empty name first, then `--reference`, then the names.  If `--fresh-types` is given twice, the last value is used, as for every other option.
 
 `--version` reports a data file that cannot be loaded in the same way.
 
@@ -1393,11 +1443,11 @@ The developers kept the records below while they built version 2.0.0.  They are 
 
 # Appendix H. Versions
 
-This document describes model version 2.0.0 and quotes its numbers.  The model version follows semantic versioning, MAJOR.MINOR.PATCH, and every result carries it in its version identifier (Section 8.6).  The developers' internal steps between released versions are not described here.  Results scored before 2.0.0 carry no identifier, or the identifier of an earlier model version, such as 1.0.0; they differ from the results of 2.0.0 by the change below.
+This document describes model version 2.1.0.  Version 2.1.0 gives the numbers of version 2.0.0 on the default problem, bit for bit, so every number this document quotes for version 2.0.0 also holds for version 2.1.0 (Appendix H.8).  The model version follows semantic versioning, MAJOR.MINOR.PATCH, and every result carries it in its version identifier (Section 8.6).  The developers' internal steps between released versions are not described here.  Results scored before 2.0.0 carry no identifier, or the identifier of an earlier model version, such as 1.0.0; they differ from the results of 2.0.0 by the change below.
 
 ## H.1 What Changed in 2.0.0
 
-Version 2.0.0 makes two changes that move numbers.  Appendices H.2 to H.6 give the effect of both changes together, against the versions before 2.0.0.
+Version 2.0.0 makes two changes that move numbers.  Appendix H.8 states the changes of version 2.1.0, which move no number.  Appendices H.2 to H.6 give the effect of both changes together, against the versions before 2.0.0.
 
 **The control cells.**  In earlier versions, the control blades were shifted by one assembly in each direction from the core center, and a blade sat in every cell at the core edge.  In version 2.0.0, the blades are centered on the core, and a cell that holds fewer than four assemblies has no blade (Section 4.1).  This change is in the code; no data value changes.
 
@@ -1480,6 +1530,25 @@ An evaluation still makes the same number of all-rods-out, Haling-target and col
 2. Check the identifier of each result (`result["model_version"]`), and compare only results that carry the same identifier.
 3. Expect a different best loading pattern on the larger cores, because a loading pattern that was best before 2.0.0 is not necessarily best on 2.0.0.
 
+## H.8 What Changed in 2.1.0
+
+Version 2.1.0 is a minor release.  It adds the fuel-type library and the choice of fresh types, and it moves no number of the default problem.
+
+**What changed.**
+
+- **The fuel-type library.**  Each of the three data files now holds 40 further fuel types besides A and B: 4.2 to 4.9 wt% U-235, without gadolinia or with 2, 4, 6 or 8 wt% Gd2O3 in each of 12 gadolinia rods (Appendix J).  Every fuel-type record, A and B included, now carries a `library` key and three descriptors (`enrichment_wt_pct`, `gd2o3_wt_pct`, `n_gd_rods`).  The values of A and B do not change.  The `about` text of each data file now describes the library, and it no longer says that every fuel type carries gadolinium.
+- **The choice of fresh types.**  `ToyBWR(path, fresh_types=...)` and `--fresh-types` build a problem whose fresh fuel is the chosen types, with its own candidate inventory (Section 8.1).  The new attribute `m.fresh_types` gives the fresh types of any problem.
+- **The identifier.**  A model built with a choice adds a selection part, `.types.<12 hex>`, to its identifier (Section 8.6).  The data hash of each data file changes, because the library is in the files, so the `+data.` part of every identifier changes.  A data file of version 2.0.0, loaded by version 2.1.0, is reported as not released (`.local`).
+- **New checks and messages.**  A fuel type that carries descriptors must describe itself consistently, the data file's own inventory may not use a library type, and a bad choice of fresh types, or a fresh position loaded with a type that is not a fresh type of the problem, stops with a message (Section 8.7).  The message for an undefined inventory type now lists the types the inventory may use.  A data file whose fuel types carry none of the new keys is accepted as in version 2.0.0.
+
+**What did not change.**  On the default problem, which is the model built without a choice of fresh types, every result on all three cores is the same as in version 2.0.0, bit for bit on the same machine.  Only the identifier differs: `bwr-toy-2.1.0+data.2516412fdf24` (240 assemblies), `bwr-toy-2.1.0+data.1906666a4259` (560) and `bwr-toy-2.1.0+data.a9f9b90bd3d7` (764).  The model's own lock tests compare the default problem with the stored outputs of version 2.0.0 and keep showing this identity.  The physics, the solve method, the control cells and every value of types A and B are unchanged.
+
+**What to do with earlier results.**
+
+1. Keep results scored on version 2.0.0.  They stay tied to version 2.0.0 by their identifier, and the default problem of version 2.1.0 gives the same numbers.
+2. Do not mix results that carry different identifiers in one comparison, even where the numbers agree: compare a 2.0.0 result with a 2.1.0 result only after rerunning it on version 2.1.0, which gives the same numbers under the new identifier.
+3. Treat a problem with a choice of fresh types as a new problem.  Its candidates differ from those of the default problem, so its results are not comparable with results of the default problem, and its identifier says so.
+
 # Appendix I. Glossary
 
 This glossary defines the terms of art used in this document and in the user guide, in plain language.  Terms that concern only the way in to the model from one particular optimizer's code are left out here; the user guide's glossary holds them.
@@ -1489,7 +1558,7 @@ This glossary defines the terms of art used in this document and in the user gui
 | Albedo (α) | The fraction of neutrons leaving the core at its edge that are sent back in. 1 is a perfect mirror; 0 sends nothing back. | The model uses 0.85. |
 | All-rods-out (ARO) | The state of the core with every control blade withdrawn. | The hot ARO k-eff decides the cycle length. |
 | B0 | The baseline of the original model, before version 2.0.0, stored as the `_v0` baseline files. Version 2.0.0 does not compare its results with it, but its tests check that the files stay as released; their names and descriptions still say B0. | `test_b0_kept_unchanged` |
-| Baseline (`_2.0.0`) | The regression baseline of model version 2.0.0: the stored outputs that the model's own lock tests compare with. Their messages name it `_2.0.0`. | `c240_base/keff: not bit-identical to the baseline _2.0.0` |
+| Baseline (`_2.1.0`, `_2.0.0`) | The regression baseline of a model version: the stored outputs that the model's own lock tests compare with. Version 2.1.0 compares with `_2.1.0`, whose stored outputs are byte-identical to those of `_2.0.0`, the baseline of version 2.0.0. The messages name the baseline by its tag. | `c240_base/keff: not bit-identical to the baseline _2.1.0` |
 | Batch dependence (batch effect) | A loading's results changing slightly with the other loadings evaluated in the same call. It is judged against the same limits as the reproducibility limits, but it is a different check: it compares a loading's results in different batches, not a result with the released baseline. | Up to about 1 × 10⁻³ on relative powers on the 764-assembly core (see "Known limits"). |
 | Batch of one | A single loading passed as a one-dimensional array and treated as a batch with one row. Results keep the batch axis. | `m.decode(keys[0])` gives shape (1, 60). |
 | Batch (P) | The loadings you pass to the model in one call. P is the number of loadings in a batch, 1 or more. | P = 1 for an optimizer that scores one loading at a time. |
@@ -1499,6 +1568,7 @@ This glossary defines the terms of art used in this document and in the user gui
 | Blade worth (hot, cold) | How much a fully inserted control blade lowers the k-inf of the assemblies next to it, as a Δk on k-inf. "Hot" is at operating conditions (about 45% void); "cold" is at shutdown. | Hot 0.22; cold 0.16. |
 | Bladed cell | A control cell that has a control blade. Only the nodes of bladed cells are ever rodded, and only a bladed cell can be the stuck rod. | `m.cell_bladed` |
 | BLAS thread | A worker thread of the linear-algebra library that numpy and scipy use. With more than one thread, the order of additions can change, and so can the last bits of a result. | The model's own tests pin one BLAS thread. |
+| Burnout exposure (`E_bo`) | The exposure at which the gadolinia in the gadolinia rods is essentially used up, so that the bundle's k-inf reaches its peak. | 2.4 GWd/t per wt% Gd2O3 in the library: 9.6 GWd/t for `E45G4`. |
 | Calculation notebook | A rerunnable record of a calculation, from which the same numbers can be obtained again. The developers' notebooks are team records and are not shipped with the code; Appendix G.5 of the manual lists the ones the manual rests on. | The developers' notebook that reproduces the hot blade worth of 0.22. |
 | Candidate | One bundle of the inventory that the model can load into the core. | The 240-assembly core has 78 candidates for 60 positions. |
 | Chebyshev acceleration | A way of combining successive power-iteration results so that the solve converges in far fewer steps. It needs an upper bound on the dominance ratio. | |
@@ -1512,6 +1582,8 @@ This glossary defines the terms of art used in this document and in the user gui
 | Critical power | The bundle power at which boiling transition begins on the fuel rods, for the bundle's flow and conditions. | |
 | Data file | A JSON file that holds every number that describes one core (240, 560 or 764 assemblies). | `toybwr/data/bwr_toy_data.json` |
 | Data hash | A fingerprint (SHA-256) of a data file's numbers and settings, leaving out its `about` text. Any change of a value gives a different hash. | The 12 characters after `+data.` in a version identifier. |
+| Default problem | The model built with no choice of fresh types: the data file's own inventory, with the fresh types A and B. Its identifier has no selection part. | `ToyBWR()` |
+| Descriptors | The three numeric keys of a fuel-type record that say what the fuel type is made of: `enrichment_wt_pct`, `gd2o3_wt_pct` and `n_gd_rods`. The model does not use them in any calculation. | E45G4: 4.5, 4, 12. |
 | Diagnostic keys | The two result keys that say whether each loading's solves and rod searches converged. | `n_solve_unconverged`, `search_converged` |
 | Differential rod worth | The reactivity a control rod removes per unit length of insertion at a given position. | |
 | Diffusion area (L²) | D divided by Σa in one-group theory. It measures how far a neutron spreads before it is absorbed; larger means more leakage. | Hot: 1.3 / 0.013 = 100 cm². |
@@ -1519,13 +1591,19 @@ This glossary defines the terms of art used in this document and in the user gui
 | Dominance ratio | A number between 0 and 1 that measures how quickly the flux iteration of a solve settles. The closer it is to 1, the more iterations the solve needs. | Up to about 0.999 on some rodded loadings of the 764-assembly core. |
 | EFPD | Effective full-power days: the length of a cycle counted as days at full power. | The target cycle length is 620 EFPD. |
 | Eigenvalue solve | One calculation of k-eff and the flux shape for a loading at one depletion state. One evaluation makes many of them. | |
+| Enrichment (wt% U-235) | The weight percent of the fissile isotope U-235 in the uranium of a fuel type. Data key `enrichment_wt_pct`. | 4.2 for type A; 4.2 to 4.9 for the library. |
 | Evaluation-time check | A check that runs each time you call a checked function. | The shape check of `decode`. |
 | Evidence grade | How strong the evidence for a model input is: Strong (several independent sources agree), Moderate (one good source) or Weak (indirect or dated sources, or none). | The boundary albedo: Weak. |
 | Exception | Python's way of stopping a call with an error. Each exception has a class (its kind) and a message. | `ToyBWRInputError` |
 | Feasible | A loading with a constraint violation (`cv`) of 0: it meets both the bundle power limit and the shutdown margin limit. | |
 | Final version | The one model version released to users, on the numbers of the last internal step. | 2.0.0 |
 | Fine-mesh answer | The result of the same diffusion problem solved with each assembly split into many small nodes, used as the accurate reference when measuring the error of one node per assembly. | 8 × 8 sub-nodes per assembly, extrapolated. |
+| Fresh-type choice (`fresh_types`) | The fuel types that a user allows to be loaded fresh on one problem, given when the model is built: `None` (the default problem), `"all"` or a list of names. Also called the fresh-type selection. | `ToyBWR(fresh_types=["E45G4"])`; `--fresh-types E45G4,E46G4` |
+| Fuel-type library | The 40 fuel types, 4.2 to 4.9 wt% U-235, without gadolinia or with 2, 4, 6 or 8 wt% Gd2O3 in each of 12 gadolinia rods, that each data file defines besides A and B and marks `"library": true`. | `E42G0` to `E49G8` (manual Appendix J). |
+| Gadolinia rod (Gd rod) | A fuel rod that holds gadolinium oxide (Gd2O3) as a burnable absorber. Data key `n_gd_rods` counts them per assembly. | 12 in each library type with gadolinia; 8 in type A. |
+| Gd2O3 loading (wt% Gd2O3) | The weight percent of gadolinium oxide in the fuel of each gadolinia rod. Data key `gd2o3_wt_pct`: 0 for a type without gadolinia, and `null` (not stated) for A and B. | `E45G4` has 4 wt% Gd2O3. |
 | Haling target | A power shape that stays constant over the cycle. The model inserts control rods where the power most exceeds it. | The result key `p_haling`. |
+| Hold-down | How much k-inf the gadolinia takes away from a fresh bundle, compared with the same bundle without gadolinia. | About 0.30 for the 12 gadolinia rods of a library type, plus 0.002 per wt% Gd2O3. |
 | Hot path | The functions that one evaluation calls many times. They check no inputs, so that checks cost nothing per call; the checks run once, at the entry points that take user input. | `ToyBWR.critical_search` and `ToyBWR.rod_fraction` are on the hot path. |
 | Import isolation | The rule, checked by a test, that the model package never loads any GA code. | |
 | Integral rod worth | The total reactivity a control rod removes when inserted to a given position. | |
@@ -1537,6 +1615,7 @@ This glossary defines the terms of art used in this document and in the user gui
 | k-inf | The neutron multiplication of one assembly type in an infinite lattice, with no leakage. | |
 | Krylov solver | An eigenvalue solver that builds its answer from a growing set of repeated operator products. | The batched Lanczos solver the developers timed. |
 | Lattice calculation | A calculation of one fuel assembly with mirror boundaries, standing for an infinite array of identical assemblies. | R8, R9 |
+| Library type | One fuel type of the fuel-type library. Its name says what it is: `E`, the enrichment in tenths of a percent, `G` and the Gd2O3 content in wt%. It enters a problem only as a chosen fresh type. | `E45G4`: 4.5 wt% U-235, 4 wt% Gd2O3. |
 | Linear reactivity model | A model of fuel reactivity as a straight line in exposure, used to estimate cycle length. The model uses a two-mode form for fuel with gadolinium. | Equation 1 (Section 4.3). |
 | Loading (loading pattern) | One arrangement of fuel bundles in the core: which candidate sits in each position. | The data file's `reference_pattern`. |
 | Load-time check | A check that runs once, when you build a model from a data file. | The JSON and missing-key checks. |
@@ -1546,10 +1625,11 @@ This glossary defines the terms of art used in this document and in the user gui
 | Mesh refinement | Splitting each node into smaller ones to see how the answer changes as the mesh gets finer. | Halving the node size cuts the model's error to about a quarter. |
 | MFLCPR | Maximum fraction of limiting CPR: the operating limit divided by the bundle's CPR, at the most limiting bundle. 1.0 means at the limit. | 0.874 in a sample core edit. |
 | Migration area (M²) | The two-group counterpart of the diffusion area. It also counts the distance a neutron travels while slowing down. | 55 cm² for the IAEA benchmark fuel. |
-| Model version | The version number of the model's code and physics, in MAJOR.MINOR.PATCH form. | `toybwr.MODEL_VERSION` gives `"2.0.0"`. |
+| Model version | The version number of the model's code and physics, in MAJOR.MINOR.PATCH form. | `toybwr.MODEL_VERSION` gives `"2.1.0"`. |
 | Nodal method | A solver that represents the flux shape inside each assembly-size node with polynomials or analytic functions, giving near-fine-mesh accuracy with one node per assembly. | NEM, ANM |
 | Node | One cell of the diffusion calculation, with one flux value. The model uses one node per assembly. | |
 | Node-average (bundle) power | The relative power of one assembly, averaged over the assembly. The model computes only this, not pin powers. | |
+| Onion-skin depletion | The way a strong absorber such as gadolinia burns from the surface of the pellet inward, leaving a shrinking black core. | Why the burnout exposure depends mainly on how much gadolinia each rod holds. |
 | Optimizer-neutral | Describing and building the model so that any search method can use it, with no GA terms or GA state. | |
 | Package | A folder of Python code that you import by name. | `import toybwr` |
 | Paired timing | Timing the old and new methods one right after the other, many times, alternating which goes first; the median of the ratios is reported. | |
@@ -1560,6 +1640,7 @@ This glossary defines the terms of art used in this document and in the user gui
 | Power iteration | A solve that repeats a flux update until the flux stops changing. | |
 | Predictor-corrector depletion | Depleting each step with the mean of the power shapes at the start of the step and at a predicted end of the step. | The data key `control.pc`. |
 | Pre-release identifier | A version such as `2.0.0-dev.1` that sorts before `2.0.0` and is marked as not final. | |
+| Problem inventory | The candidates a built model offers: the data file's inventory on the default problem, or, with a choice of fresh types, the fresh candidates of each chosen type followed by the data file's burned candidates. | 78 candidates for one chosen type on the 240-assembly core; 1308 for `"all"`. |
 | Project lead | The person who owns the model's goals and decides its open questions, for example how the flux error of the five maps of the manual's Table 12-1 is treated. The project's decision log records each decision. | The project lead accepted the measured flux errors of the five maps. |
 | Provenance table | The manual's table that gives, for each key model input, its value, its source and how strong the evidence is. | "Where the model inputs come from" |
 | Radial peaking factor (RPF) | The largest relative assembly power in the core. | The result key `rpf_max`. |
@@ -1569,16 +1650,21 @@ This glossary defines the terms of art used in this document and in the user gui
 | Regression baseline | The stored outputs of one model version for a fixed set of loadings. Later runs are compared with it. | |
 | Regression lock | The test that evaluates every stored loading again and compares each output with the regression baseline. It fails if any output differs by more than its tolerance. | |
 | Relative assembly power | An assembly's power divided by the core-average assembly power. | 1.0 is an average assembly; an error of 0.036 is 3.6% of an average assembly's power. |
+| Relative cost (cost index) | The fresh-fuel cost `cost_Musd` of a fuel type, read as an index for comparing types, not as a market price. It scales with enrichment through the front-end plus fabrication cost, and gadolinia adds no cost. | Every 4.5 wt% library type costs 1.39 M$. |
 | Released data file | A data file whose content is exactly that of one of the data files shipped with the model version, whatever its name or folder. | `m.data_is_released` is `True`. |
 | Repository root | The top folder of the repository, the one that holds `toybwr/`. Run every command from there. | |
 | Reproducibility limit | The largest difference the model allows between a result and the released baseline for one output, for example on another installation. | 1 × 10⁻⁵ on k-eff. |
+| Residual penalty | The small amount of k-inf a bundle loses for good because of the gadolinia, even after the gadolinia has burned out. | 0.0006 per wt% Gd2O3 in the library: about 0.005 at 8 wt%. |
 | Richardson value | An estimate of the infinitely-fine-mesh answer, made by extrapolating from the answers on two meshes, one with nodes half the size of the other. | R(4, 8): from 4 × 4 and 8 × 8 nodes per assembly. |
 | Rod group | One bladed control cell on the core diagonal, or two bladed cells that are mirror images across it. The rod search always inserts the cells of a group together. | 10 rod groups in the 240-assembly core. |
 | Rod search | The search, at each depletion state, for the control-rod insertion that makes k-eff equal the critical value. | The result key `rod_x`. |
 | Round-off level | Differences no larger than the regression lock's tolerance, the size of floating-point rounding. | |
+| Selection part | The part `.types.<12 hex>` of the version identifier of a model built with a choice of fresh types. It names the set of chosen types, whatever their order. | `bwr-toy-2.1.0+data.2516412fdf24.types.0df3d3f8e58a` for `["E45G4"]` on the 240-assembly core. |
+| Separative work (SWU) | The measure of the effort needed to enrich uranium; its cost is quoted per SWU. | A reference unit cost is 125 dollars per SWU (2017 dollars). |
 | Shortfall | How far a loading's cycle length falls short of the 620 EFPD target; 0 if it reaches it. | The result key `shortfall`. |
 | Shutdown margin (SDM) | How far below critical the cold core is with the highest-worth control rod stuck out, in Δk. | The limit is 0.01 Δk. |
 | Single precision | Storing numbers with about 7 significant digits instead of about 16. Faster but less exact. | |
+| Single-mode curve | A k-inf curve with no burnable-absorber rise, which only falls with exposure: `E_bo` = 0 and `k_peak` = `k0`. Every fuel type without gadolinia has one. | `E45G0` |
 | Solve method | The numerical procedure that finds k-eff and the flux of the coarse-mesh problem. Changing it does not change the problem being solved. | Power iteration with Chebyshev acceleration. |
 | Solver seam | The one method of the model through which every eigenvalue solve of an evaluation goes, so that a solve method can be replaced or wrapped in one place. It also counts the solves that stop at their iteration cap. | `ToyBWR._solve` (private). |
 | Speed-up | Old median time divided by new median time for the same batch on the same machine. | 1.5× means the new method takes two thirds of the time. |
@@ -1592,7 +1678,182 @@ This glossary defines the terms of art used in this document and in the user gui
 | Unrodded node | A node of a control cell without a blade. It is never rodded, hot or cold, and it is never part of the stuck rod. | 11 unrodded nodes in the base core's quarter. |
 | User guide | The how-to document for the model, with code that runs. It is the one document that shows the GA code's way in. | `docs/bwr-toy/user-guide/bwr-toy-user-guide.md` |
 | Verdict | How well published sources back a model input: Supports, Roughly supports or Does not support. | The hot diffusion coefficient: Roughly supports. |
-| Version identifier (version stamp) | A short text string that names the model version and the content of the data file behind a result, with `.local` for a data file that is not released and `.modified` for settings changed after the model was built. | `bwr-toy-2.0.0+data.<12 hex>` |
+| Version identifier (version stamp) | A short text string that names the model version and the content of the data file behind a result, with `.types.` and 12 characters for a choice of fresh types, `.local` for a data file that is not released and `.modified` for settings changed after the model was built. | `bwr-toy-2.1.0+data.<12 hex>` |
 | Void fraction | The share of the coolant volume that is steam. | The hot k-inf curves are for about 45% void. |
 | Warm start | Beginning a solve from an earlier flux instead of a flat guess. | |
 | Wrapper | A function that you put in place of another one. It does something extra, such as counting its calls, and then calls the original function and returns its result unchanged. | A function that counts the model's eigenvalue solves. |
+
+# Appendix J. Fuel-Type Library
+
+## J.1 What This Appendix Covers
+
+The purpose of this appendix is to describe the fuel-type library: the 40 fuel types that each data file holds besides types A and B, the k-inf curve of every type, the values of every type, and the basis for how the developers derived the curves.  The main body of this document uses types A and B as its examples, and everything it says about them holds unchanged.  A **fuel-type library** (i.e., the library) is the set of 40 fuel types, 4.2 to 4.9 wt% U-235 in steps of 0.1 wt%, each without gadolinia or with 2, 4, 6 or 8 wt% Gd2O3 in each of 12 gadolinia rods.  A **gadolinia rod** (i.e., Gd rod) is a fuel rod that holds gadolinium oxide (Gd2O3) as a burnable absorber, and **wt% Gd2O3** is the weight percent of Gd2O3 in the fuel of each Gd rod.  A library type is never loaded unless a user chooses it as a fresh fuel type of a problem (Section 8.1).  Without such a choice, the model is the **default problem**: the data file's own inventory, with the fresh types A and B.
+
+## J.2 Names, Descriptors and the Data File
+
+Each of the three data files holds the same 42 fuel types with the same values: A, B and the 40 library types.  Each library type has a short name of the form `E<ee>G<g>`, where `<ee>` is the enrichment in tenths of a percent and `<g>` is the Gd2O3 content in wt%.  For example, `E45G4` is 4.5 wt% U-235 with 4 wt% Gd2O3 in each of 12 Gd rods, and `E45G0` is 4.5 wt% U-235 without gadolinia.  The names sort by enrichment and then by gadolinia, and they sort after A and B, so A and B keep the fuel-type indices 0 and 1 in every problem that holds them.
+
+Every fuel-type record carries the same keys.  Besides the curve values of Section 4.3 and the cost, each record holds:
+
+- `label`, a description in words.  A library type with gadolinia has a label of the form "4.5 wt% U-235, 12 Gd rods at 4 wt% Gd2O3", and one without gadolinia a label of the form "4.5 wt% U-235, no Gd".  The labels of A and B are unchanged.
+- `library`, `true` for a library type and `false` for A and B.
+- three **descriptors**, the numeric keys that say what a fuel type is made of: `enrichment_wt_pct` (the U-235 enrichment, wt%), `gd2o3_wt_pct` (the Gd2O3 content, wt% in each Gd rod, 0 for a type without gadolinia) and `n_gd_rods` (the number of Gd rods per assembly, 0 or 12 for a library type, 8 for A and 5 for B).
+
+**The null rule.**  No source states the Gd2O3 content of A and B, and none was given for the model.  A number would be made up, and 0 would say "no gadolinia", which is false.  Therefore, `gd2o3_wt_pct` is JSON `null` for A and B, which means "not stated".  A reader that compares this value must treat `null` as unknown: an equality test against a number is safe, because `null` never equals a number, but an ordering comparison (less than, greater than) needs a test for `null` first.
+
+The model does not use the descriptors in any calculation.  They describe each type, they let a program outside the model select types from the data file alone, and the load-time checks hold them consistent with the curve values (Section 8.7).
+
+**The `about` text.**  Each data file's `about` text now reads, apart from the core size: "Made-up toy BWR data, 240-assembly core (quarter core, mirror symmetry).  Not a real plant.  Units in keys.  Hot lattice k-inf curves are for about 45% void, rods out.  Fuel types A and B carry gadolinium and are the default fresh types.  The 40 types marked library are 4.2 to 4.9 wt% U-235 with 0, 2, 4, 6 or 8 wt% Gd2O3 in each of 12 gadolinia rods.  Sources for every input: see the manual, 'Where the model inputs come from'."  The earlier statement that every fuel type carries gadolinium no longer holds, because the library holds eight types without gadolinia.  The `about` text is outside the data hash (Section 8.6).
+
+## J.3 The Curves
+
+Each library type has the same two-mode k-inf curve as types A and B (Equation 1): hot k-inf at about 45% void with the control rods out.  With gadolinia, k-inf rises in a straight line from its beginning-of-life value $k_0$ to a peak $k_{peak}$ at the burnout exposure $E_{bo}$, then falls with slope $b$.  The cold k-inf follows Equation 2, with the cold swing $s_0$ = 0.03 and $s_1$ = 0.0003 per GWd/t for every type.
+
+**The single-mode rule.**  A type without gadolinia has a **single-mode curve** (i.e., a k-inf curve with no burnable-absorber rise, which only falls with exposure): $E_{bo} = 0$ and $k_{peak} = k_0$ exactly, and Equation 1 reduces to the single line $k_\infty^{hot} = k_0 - bE$.  The data file holds the same number in both keys.  If the two values differed, the curve would jump at zero exposure, so the model refuses such a file (Section 8.7).  In the same way, a type with gadolinia must have $E_{bo} > 0$ and $k_{peak} > k_0$, a burnable-absorber rise.
+
+Figures J-1 to J-8 show the hot k-inf curves of the library, one figure per enrichment.  In each figure, the five types share one post-burnout line, less a small residual that grows with the Gd2O3 content (Section J.5).  More gadolinia gives a lower start, a later burnout and a lower peak.
+
+![](figures/fig-library-e42.png){width=80%}
+
+**Figure J-1.**  Hot k-inf (about 45% void, rods out) of the five library types at 4.2 wt% U-235: E42G0 (no gadolinia, a single falling line) and E42G2, E42G4, E42G6 and E42G8 (12 Gd rods at 2, 4, 6 and 8 wt% Gd2O3), against exposure from 0 to 60 GWd/t.
+
+![](figures/fig-library-e43.png){width=80%}
+
+**Figure J-2.**  Hot k-inf (about 45% void, rods out) of the five library types at 4.3 wt% U-235: E43G0 (no gadolinia) and E43G2 to E43G8 (12 Gd rods at 2, 4, 6 and 8 wt% Gd2O3).
+
+![](figures/fig-library-e44.png){width=80%}
+
+**Figure J-3.**  Hot k-inf (about 45% void, rods out) of the five library types at 4.4 wt% U-235: E44G0 (no gadolinia) and E44G2 to E44G8 (12 Gd rods at 2, 4, 6 and 8 wt% Gd2O3).
+
+![](figures/fig-library-e45.png){width=80%}
+
+**Figure J-4.**  Hot k-inf (about 45% void, rods out) of the five library types at 4.5 wt% U-235: E45G0 (no gadolinia) and E45G2 to E45G8 (12 Gd rods at 2, 4, 6 and 8 wt% Gd2O3).
+
+![](figures/fig-library-e46.png){width=80%}
+
+**Figure J-5.**  Hot k-inf (about 45% void, rods out) of the five library types at 4.6 wt% U-235: E46G0 (no gadolinia) and E46G2 to E46G8 (12 Gd rods at 2, 4, 6 and 8 wt% Gd2O3).
+
+![](figures/fig-library-e47.png){width=80%}
+
+**Figure J-6.**  Hot k-inf (about 45% void, rods out) of the five library types at 4.7 wt% U-235: E47G0 (no gadolinia) and E47G2 to E47G8 (12 Gd rods at 2, 4, 6 and 8 wt% Gd2O3).
+
+![](figures/fig-library-e48.png){width=80%}
+
+**Figure J-7.**  Hot k-inf (about 45% void, rods out) of the five library types at 4.8 wt% U-235: E48G0 (no gadolinia) and E48G2 to E48G8 (12 Gd rods at 2, 4, 6 and 8 wt% Gd2O3).
+
+![](figures/fig-library-e49.png){width=80%}
+
+**Figure J-8.**  Hot k-inf (about 45% void, rods out) of the five library types at 4.9 wt% U-235: E49G0 (no gadolinia) and E49G2 to E49G8 (12 Gd rods at 2, 4, 6 and 8 wt% Gd2O3).
+
+## J.4 Values of Every Fuel Type
+
+Table J-1 gives the values of all 42 fuel types, as the data files hold them.  Types A and B are listed first for comparison; they are not library types, and their Gd2O3 content is not stated (`null`, Section J.2).  $s_0$ and $s_1$ are the data keys `cold_swing0` and `cold_swing_slope`, and the cost is the data key `cost_Musd`.
+
+Table: **Table J-1.**  Descriptors and curve values of the 42 fuel types (hot, about 45% void, rods out).
+
+| Name | `library` | Enrichment (wt% U-235) | Gd2O3 (wt% per Gd rod) | Gd rods | $k_0$ | $E_{bo}$ (GWd/t) | $k_{peak}$ | $b$ (per GWd/t) | $s_0$ | $s_1$ (per GWd/t) | Cost (M\$) |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| A | false | 4.2 | null | 8 | 1.04 | 12 | 1.21 | 0.009 | 0.03 | 0.0003 | 1.3 |
+| B | false | 3.6 | null | 5 | 1.07 | 9 | 1.17 | 0.0095 | 0.03 | 0.0003 | 1.1 |
+| E42G0 | true | 4.2 | 0 | 0 | 1.318 | 0 | 1.318 | 0.009 | 0.03 | 0.0003 | 1.3 |
+| E42G2 | true | 4.2 | 2 | 12 | 1.014 | 4.8 | 1.2736 | 0.009 | 0.03 | 0.0003 | 1.3 |
+| E42G4 | true | 4.2 | 4 | 12 | 1.01 | 9.6 | 1.2292 | 0.009 | 0.03 | 0.0003 | 1.3 |
+| E42G6 | true | 4.2 | 6 | 12 | 1.006 | 14.4 | 1.1848 | 0.009 | 0.03 | 0.0003 | 1.3 |
+| E42G8 | true | 4.2 | 8 | 12 | 1.002 | 19.2 | 1.1404 | 0.009 | 0.03 | 0.0003 | 1.3 |
+| E43G0 | true | 4.3 | 0 | 0 | 1.323 | 0 | 1.323 | 0.00893 | 0.03 | 0.0003 | 1.33 |
+| E43G2 | true | 4.3 | 2 | 12 | 1.019 | 4.8 | 1.279 | 0.00893 | 0.03 | 0.0003 | 1.33 |
+| E43G4 | true | 4.3 | 4 | 12 | 1.015 | 9.6 | 1.2349 | 0.00893 | 0.03 | 0.0003 | 1.33 |
+| E43G6 | true | 4.3 | 6 | 12 | 1.011 | 14.4 | 1.1909 | 0.00893 | 0.03 | 0.0003 | 1.33 |
+| E43G8 | true | 4.3 | 8 | 12 | 1.007 | 19.2 | 1.1468 | 0.00893 | 0.03 | 0.0003 | 1.33 |
+| E44G0 | true | 4.4 | 0 | 0 | 1.328 | 0 | 1.328 | 0.00885 | 0.03 | 0.0003 | 1.36 |
+| E44G2 | true | 4.4 | 2 | 12 | 1.024 | 4.8 | 1.2843 | 0.00885 | 0.03 | 0.0003 | 1.36 |
+| E44G4 | true | 4.4 | 4 | 12 | 1.02 | 9.6 | 1.2406 | 0.00885 | 0.03 | 0.0003 | 1.36 |
+| E44G6 | true | 4.4 | 6 | 12 | 1.016 | 14.4 | 1.1969 | 0.00885 | 0.03 | 0.0003 | 1.36 |
+| E44G8 | true | 4.4 | 8 | 12 | 1.012 | 19.2 | 1.1532 | 0.00885 | 0.03 | 0.0003 | 1.36 |
+| E45G0 | true | 4.5 | 0 | 0 | 1.333 | 0 | 1.333 | 0.00879 | 0.03 | 0.0003 | 1.39 |
+| E45G2 | true | 4.5 | 2 | 12 | 1.029 | 4.8 | 1.2896 | 0.00879 | 0.03 | 0.0003 | 1.39 |
+| E45G4 | true | 4.5 | 4 | 12 | 1.025 | 9.6 | 1.2463 | 0.00879 | 0.03 | 0.0003 | 1.39 |
+| E45G6 | true | 4.5 | 6 | 12 | 1.021 | 14.4 | 1.2029 | 0.00879 | 0.03 | 0.0003 | 1.39 |
+| E45G8 | true | 4.5 | 8 | 12 | 1.017 | 19.2 | 1.1595 | 0.00879 | 0.03 | 0.0003 | 1.39 |
+| E46G0 | true | 4.6 | 0 | 0 | 1.338 | 0 | 1.338 | 0.00872 | 0.03 | 0.0003 | 1.42 |
+| E46G2 | true | 4.6 | 2 | 12 | 1.034 | 4.8 | 1.295 | 0.00872 | 0.03 | 0.0003 | 1.42 |
+| E46G4 | true | 4.6 | 4 | 12 | 1.03 | 9.6 | 1.2519 | 0.00872 | 0.03 | 0.0003 | 1.42 |
+| E46G6 | true | 4.6 | 6 | 12 | 1.026 | 14.4 | 1.2089 | 0.00872 | 0.03 | 0.0003 | 1.42 |
+| E46G8 | true | 4.6 | 8 | 12 | 1.022 | 19.2 | 1.1658 | 0.00872 | 0.03 | 0.0003 | 1.42 |
+| E47G0 | true | 4.7 | 0 | 0 | 1.343 | 0 | 1.343 | 0.00865 | 0.03 | 0.0003 | 1.45 |
+| E47G2 | true | 4.7 | 2 | 12 | 1.039 | 4.8 | 1.3003 | 0.00865 | 0.03 | 0.0003 | 1.45 |
+| E47G4 | true | 4.7 | 4 | 12 | 1.035 | 9.6 | 1.2575 | 0.00865 | 0.03 | 0.0003 | 1.45 |
+| E47G6 | true | 4.7 | 6 | 12 | 1.031 | 14.4 | 1.2148 | 0.00865 | 0.03 | 0.0003 | 1.45 |
+| E47G8 | true | 4.7 | 8 | 12 | 1.027 | 19.2 | 1.1721 | 0.00865 | 0.03 | 0.0003 | 1.45 |
+| E48G0 | true | 4.8 | 0 | 0 | 1.348 | 0 | 1.348 | 0.00859 | 0.03 | 0.0003 | 1.48 |
+| E48G2 | true | 4.8 | 2 | 12 | 1.044 | 4.8 | 1.3056 | 0.00859 | 0.03 | 0.0003 | 1.48 |
+| E48G4 | true | 4.8 | 4 | 12 | 1.04 | 9.6 | 1.2631 | 0.00859 | 0.03 | 0.0003 | 1.48 |
+| E48G6 | true | 4.8 | 6 | 12 | 1.036 | 14.4 | 1.2207 | 0.00859 | 0.03 | 0.0003 | 1.48 |
+| E48G8 | true | 4.8 | 8 | 12 | 1.032 | 19.2 | 1.1783 | 0.00859 | 0.03 | 0.0003 | 1.48 |
+| E49G0 | true | 4.9 | 0 | 0 | 1.353 | 0 | 1.353 | 0.00853 | 0.03 | 0.0003 | 1.51 |
+| E49G2 | true | 4.9 | 2 | 12 | 1.049 | 4.8 | 1.3109 | 0.00853 | 0.03 | 0.0003 | 1.51 |
+| E49G4 | true | 4.9 | 4 | 12 | 1.045 | 9.6 | 1.2687 | 0.00853 | 0.03 | 0.0003 | 1.51 |
+| E49G6 | true | 4.9 | 6 | 12 | 1.041 | 14.4 | 1.2266 | 0.00853 | 0.03 | 0.0003 | 1.51 |
+| E49G8 | true | 4.9 | 8 | 12 | 1.037 | 19.2 | 1.1845 | 0.00853 | 0.03 | 0.0003 | 1.51 |
+
+The values of $k_0$ for the 32 types with gadolinia lie from 1.002 (E42G8) to 1.049 (E49G2), and $E_{bo}$ lies from 4.8 to 19.2 GWd/t.  Every type of one enrichment has the same cost (Section J.6).
+
+## J.5 How the Curves Were Derived
+
+All values of the library are assumed.  The developers derived them from a few rules, set out below, anchored on fuel type A (4.2 wt% U-235).  A calculation notebook of the developers applies the rules, writes the values into the three data files and checks that the files hold exactly its output.  This section first states what the published sources show and then what the developers assumed.  The evidence grades follow Section 5: strong, moderate or weak; "assumed, no published source found" marks a value that no source gives.
+
+**What the published sources show.**
+
+- Gadolinia lowers a fresh bundle's k-inf.  Reactivity then rises to a single peak, below about 20 GWd/t in modern designs, and afterwards follows the curve of the same fuel without gadolinia (Reference J1).
+- A lighter gadolinia loading peaks earlier and higher; a heavier loading peaks later and lower (Reference J1).  In Reference J1, a heavier loading means more gadolinia rods at a higher gadolinia concentration; the source does not separate the two.
+- Gadolinia burns from the outside of the pellet inward (Reference J2).  This is why the burnout exposure depends mainly on how much gadolinia each rod holds, and the drop in fresh-fuel k-inf depends mainly on how many rods there are.  That reading is the developers' own, not a statement of the sources.
+- In one study of PWR assemblies, the reactivity with gadolinia was always lower than without, by up to about 0.5% Δk, more so at higher gadolinia loadings, throughout burnup (Reference J3).  The developers found no BWR source for the size of this residual.  Evidence grade: weak to moderate (one PWR report).
+- Modern 10x10 assemblies carry about 12 to 14 gadolinia rods (Reference J4).  Design studies use about 3 to 8 wt% Gd2O3 (Reference J5); a criticality scoping study steps the loading through 2, 4, 6 and 8 wt% (Reference J6), with the unit printed as "wt % Gd".  Gd2O3 is typically kept to about 10 wt% or less (Reference J2).  The library's 12 rods is therefore typical.  Its 4 to 8 wt% types lie inside the design-study range; its 2 wt% types are lighter than any published design loading the developers found.
+- Lattice optimization studies for higher-enrichment fuel (5 to 10 wt% U-235) from one laboratory keep lattices whose beginning-of-cycle (BOC) k-inf is between about 1.03 and 1.05 (Reference J5).  The same body of work also uses other targets: 1.05 to 1.15 for the first cycle (Reference J5), and about 1.1 at BOC (Reference J9).  Evidence grade: weak to moderate as a reference for this library, whose enrichments are lower.
+- Xenon settles within about 2 days and samarium within about 20 days of operation (Reference J7).  At the model's bundle power, that is less than 0.6 GWd/t, inside the first depletion step.
+- Fresh-fuel cost follows the uranium feed, the conversion, the separative work and the fabrication.  Reference unit costs are \$86/kgU, \$13/kgU, \$125/SWU and \$400/kgU (2017 dollars) (Reference J8).
+
+**What the developers assumed.**  Table J-2 gives each rule, with $e$ the enrichment in wt% U-235 and $w$ the Gd2O3 content in wt%.  No published source gives these values.
+
+Table: **Table J-2.**  The rules that give the library values.
+
+| Quantity | Rule | Basis | Evidence | Range and grade |
+|---|---|---|---|---|
+| k-inf of fuel without gadolinia, $k_{U0}(e)$ | $1.318 + 0.05\,(e - 4.2)$; 1.318 is type A's post-burnout line at zero exposure ($1.21 + 0.009 \times 12.0$) | k-inf rises with enrichment by about 0.05 per wt% U-235.  This is the developers' estimate from simple reactor physics. | Assumed, no published source found | Coefficient 0.05 per wt% U-235: range 0.04 to 0.06; weak (estimated) |
+| Post-burnout slope $b(e)$ | $0.009\,(4.2/e)^{0.35}$ per GWd/t | The slope falls slightly as enrichment rises.  It is fitted through types A and B. | Assumed, no published source found | Exponent 0.35: range 0 to 0.5; weak, the exponent assumed |
+| Beginning-of-life k-inf $k_0$ | $k_{U0}(e)$ without gadolinia; $k_{U0}(e) - 0.30 - 0.002\,w$ with gadolinia | Twelve gadolinia rods lower fresh-fuel k-inf by about 0.30, plus a further 0.002 per wt% Gd2O3.  In particular, no published source gives how $k_0$ changes with the concentration at a fixed number of rods. | Assumed, no published source found, for both values | Hold-down 0.30: range 0.27 to 0.33; assumed.  Further 0.002 per wt% Gd2O3: no range given; assumed |
+| Burnout exposure $E_{bo}$ | $2.4\,w$ GWd/t (0 without gadolinia) | Proportional to the Gd2O3 concentration.  This value is consistent with published peaks of about 10 to 14 GWd/t in 10x10 designs (References J4, J9 and J10).  Only Reference J10 states the loading with the peak: 12 rods at 5 wt% Gd2O3. | Assumed; consistent with References J4, J9 and J10 | 2.4 GWd/t per wt% Gd2O3: range 1.8 to 2.9 (below 2.5 keeps the 8 wt% types below 20 GWd/t; 2.5 gives exactly 20.0); weak |
+| Peak k-inf $k_{peak}$ | $k_{U0}(e) - b(e)\,E_{bo} - 0.0006\,w$ with gadolinia; $k_0$ without | The peak lies on the post-burnout line, less a residual penalty of up to about 0.005 at 8 wt%. | Assumed, no published source found, for the linear form; the size is guided by Reference J3 | Residual penalty 0.0006 per wt% Gd2O3: range 0 to 0.001; weak to moderate for the size (one PWR report, Reference J3), weak for the form |
+| Cold swing $s_0$, $s_1$ | 0.03 and 0.0003 per GWd/t for every type | The values of types A and B.  Published fresh-fuel values for two older lattices are larger, about 0.05 to 0.06 (Reference J12).  The developers kept the A and B values so that all types are treated alike.  The difference matters only for the shutdown margin. | Assumed, no published source found | No range given; assumed |
+| Cost `cost_Musd` | $1.3 \times C(e)/C(4.2) + G$, with $C(e)$ the front-end plus fabrication cost at enrichment $e$, and $G = 0$ | Type A's cost, 1.3 M\$, scaled by the ratio of the front-end plus fabrication cost at each enrichment to that at 4.2 wt% (unit costs of Reference J8).  Gadolinia adds no cost. | Unit costs: Reference J8; the scaling and $G = 0$: assumed, no published source found | Cost scaling $C$: follows from the unit costs of Reference J8, no range given; moderate.  $G$: range 0 to 0.01 M\$; assumed |
+
+The library uses the central values; the last column gives the range the developers consider for each coefficient and its evidence grade.  The values are rounded after the rules are applied.  With these rules, $k_0$ of the 32 gadolinia types is 1.002 to 1.049, and 19 of them are below 1.03.  The library therefore sits near the low end of, or below, the published BOC targets (References J5 and J9), which are for higher-enrichment lattices.
+
+**The single line for fuel without gadolinia.**  For fuel without gadolinia, $k_0$ is the value after xenon and samarium have settled.  A single straight line in k-inf then stays within about 0.02 of a straight line in reactivity, the standard linear reactivity model (Reference J11), over 0 to 40 GWd/t.  The 0.02 is the developers' own calculation.
+
+**What the library is not.**  In design studies, the gadolinia loading rises with enrichment to hold reactivity down early in the cycle (Reference J5).  In the library the rod count is fixed, so fresh-fuel k-inf rises with enrichment.  Types A and B (8 and 5 rods) are not members of the library family.
+
+## J.6 Types A and B, the Gadolinia Trend and the Cost
+
+**How A and B relate to the library.**  Type A has 8 Gd rods and the library types 12, so no library type equals A, although the rules are anchored on A's post-burnout line, slope and cost.  Type B, at 3.6 wt% U-235, lies outside the library's range of 4.2 to 4.9 wt%.  The library continues neither type exactly.  At 3.6 wt%, the rules give a post-burnout line of $1.2880 - 0.00950\,E$, while B's own line is $1.2555 - 0.00950\,E$, so the rule line lies 0.0325 above B's at every exposure.  The rule cost at 3.6 wt% is 1.119 M\$, against B's 1.1 M\$.
+
+**The gadolinia trend.**  At the same enrichment, more gadolinia gives a later and lower peak (Reference J1), and the library follows that trend (Figures J-1 to J-8).  Types A and B differ in enrichment as well as in gadolinia, so they do not show this trend directly: A reaches the higher peak because of its higher enrichment (4.2 against 3.6 wt% U-235).
+
+**The cost.**  `cost_Musd` is an assumed relative cost, scaled with enrichment through the front-end plus fabrication cost.  Its absolute level is not a market price: the model's costs are about 3.6 times the reference front-end plus fabrication cost (Reference J8), so they are best read as a relative cost index.  The scaling reproduces type B's cost within 2%.  The model does not price gadolinia (G = 0, assumed, no published source found).  Types of the same enrichment have the same cost.
+
+## J.7 References
+
+References J1 to J12 are cited in this appendix only.  Reference J11 is the same work as Reference 1 of the main body.
+
+- **[J1]** W. J. Marshall et al., *Technical Basis for Peak Reactivity Burnup Credit for BWR Spent Nuclear Fuel in Storage and Transportation Systems*, NUREG/CR-7194, U.S. NRC, April 2015, sec. 2.1.  ADAMS ML15097A186.
+- **[J2]** J. A. Evans, D. D. Keiser Jr., M. D. DeHart, K. D. Weaver, *Burnable Absorbers in Nuclear Reactors – A Review*, INL/JOU-21-61443, Idaho National Laboratory, 2022.  OSTI ID 1908247.
+- **[J3]** C. E. Sanders, J. C. Wagner, *Study of the Effect of Integral Burnable Absorbers for PWR Burnup Credit*, NUREG/CR-6760, U.S. NRC, March 2002, sec. 4.  ADAMS ML020770436.
+- **[J4]** H. Hernandez-Lopez, G. Alonso, "Fuel assembly design symmetry implications for a boiling water reactor," *Journal of Nuclear Engineering* 7(2), 29 (2026).  doi:10.3390/jne7020029.
+- **[J5]** J. W. Bae, U. Mertyurek, M. Asgari, *Light Water Reactor LEU+ Lattice Optimization*, ORNL/TM-2021/2366, Oak Ridge National Laboratory, 2022; and U. Mertyurek, W. A. Wieselquist, *Assessment of Core Physics Characteristics of Extended Enrichment and Higher Burnup LWR Fuels using the Polaris/PARCS Two-Step Approach, Vol. 2: BWR Fuel*, ORNL/TM-2022/2444, 2023, ADAMS ML23279A041.
+- **[J6]** A. M. Shaw, W. A. Metwally, W. J. Marshall, *Scoping Studies on the Impacts of Increased Enrichment on Nuclear Criticality Safety*, ORNL/TM-2024/3350, Oak Ridge National Laboratory, 2024.
+- **[J7]** U.S. Department of Energy, *DOE Fundamentals Handbook: Nuclear Physics and Reactor Theory*, Vol. 2, DOE-HDBK-1019/2-93, Module 3 (xenon and samarium).  OSTI ID 10144945.
+- **[J8]** *Advanced Fuel Cycle Cost Basis – 2017 Edition*, INL/EXT-17-43826, Idaho National Laboratory, 2017 (OSTI ID 1423891), Table S-1, as reproduced in *EPJ Nuclear Sciences & Technologies* 7, 26 (2021), doi:10.1051/epjn/2021024.
+- **[J9]** R. Cumberland et al., *Isotopic and Fuel Lattice Parameter Trends in Extended Enrichment and Higher Burnup LWR Fuel, Vol. II: BWR Fuel*, ORNL/TM-2020/1835, Oak Ridge National Laboratory, 2021.
+- **[J10]** C. Casado, J. Sabater, J. F. Serrano, "Peak reactivity characterization and isotopic inventory calculations for BWR criticality applications," OECD/NEA burnup credit workshop, Córdoba, 2009 (presentation; not peer reviewed).
+- **[J11]** M. J. Driscoll, T. J. Downar, E. E. Pilat, *The Linear Reactivity Model for Nuclear Fuel Management*, American Nuclear Society, 1990.
+- **[J12]** A. S. Pallotta, R. N. Blomquist, "VIM Monte Carlo versus CASMO comparisons for BWR advanced fuel designs," Argonne National Laboratory, ANL/RA/CP--81715, c. 1994, Tables 1 and 2.  OSTI ID 10129674.
