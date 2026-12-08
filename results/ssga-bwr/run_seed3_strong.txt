@@ -1,0 +1,76 @@
+SSGA, seed 3: settings {'pop': 75, 'gen': 75, 'pc': 0.8, 'pm': 0.2, 'cycles': 8, 'top_k': 10, 'p_elite': 0.4, 'k_mate': 5, 'rest_k': 2}
+run time 68.4 s, distinct genomes evaluated 4091
+
+FINAL DESIGN (most appealing of the top-k fittest, final generation)
+  SSGA fitness F_ss = 799.2665   appeal = -0.8715 (cost 25.10 M$)
+  reference GA view:
+  F = 799.0921  (F_raw = -0.9079, F0 = 800.0)
+  terms: f_k = 0.01396  f_pbpr = 0.00041  f_sdm = 0.0000  f_eoc = 0.7271  f_cost = 0.8715
+  weighted: -100 f_k = -1.396  -160 f_pbpr = -0.065  -160 f_sdm = -0.000  +f_eoc = 0.727  -0.2 f_cost = -0.174
+  PBPR (worst state to target) = 1.0032   SDM = +0.04850 dk   cycle length = 450.8 EFPD   fresh cost = 25.10 M$
+  batch sizes (quarter core, last cycle): fresh 21 (A 10, B 11), once 20, twice 19  -> reload fraction 35.0%
+  fixed batch map (used in every cycle): positions changed by the map repair 4
+  convergence residual (BOC exposure change, cycle 7 -> 8): max 0.0910 GWd/t, mean 0.0172 GWd/t
+  per cycle EFPD: 581 505 471 461 455 452 451 451
+  per cycle PBPR: 1.431 1.066 1.068 1.041 1.021 1.009 1.005 1.003
+  per cycle SDM : +0.0165 +0.0428 +0.0454 +0.0474 +0.0481 +0.0483 +0.0484 +0.0485
+  per cycle fresh count: 21 21 21 21 21 21 21 21
+
+  last-cycle core map:
+o23.5* f   B* o22.1* f   A* t33.4  o18.8  t36.8  o16.4  t32.8*
+f   B* o20.0* f   B* o21.4* f   B  f   A  f   B  f   B  t41.1*
+o14.8* f   B* o20.5* f   B* t36.8  o20.4  f   A  t37.1*   .   
+f   B* o24.8* f   B* o20.6* o16.8  f   A  f   A  t35.8*   .   
+t39.3  t29.5  t38.5  t38.3  f   A  o22.8  t41.2*   .      .   
+o19.9  f   B  o21.9  o19.3  o21.7  o21.8  t44.1*   .      .   
+f   A  o24.1  f   A  o16.0  t40.5* t34.6*   .      .      .   
+f   A  f   A  t38.2* t33.8*   .      .      .      .      .   
+t31.0* t39.1*   .      .      .      .      .      .      .   
+
+HIGHEST-F_ss DESIGN OF THE FINAL GENERATION
+  SSGA fitness F_ss = 799.3998   appeal = -0.9167 (cost 26.40 M$)
+  reference GA view:
+  F = 799.2165  (F_raw = -0.7835, F0 = 800.0)
+  terms: f_k = 0.01334  f_pbpr = 0.00000  f_sdm = 0.0000  f_eoc = 0.7334  f_cost = 0.9167
+  weighted: -100 f_k = -1.334  -160 f_pbpr = -0.000  -160 f_sdm = -0.000  +f_eoc = 0.733  -0.2 f_cost = -0.183
+  PBPR (worst state to target) = 0.9749   SDM = +0.04755 dk   cycle length = 454.7 EFPD   fresh cost = 26.40 M$
+  batch sizes (quarter core, last cycle): fresh 22 (A 11, B 11), once 19, twice 19  -> reload fraction 36.7%
+  fixed batch map (used in every cycle): positions changed by the map repair 4
+  convergence residual (BOC exposure change, cycle 7 -> 8): max 0.1198 GWd/t, mean 0.0210 GWd/t
+  per cycle EFPD: 601 531 485 468 461 458 456 455
+  per cycle PBPR: 1.386 1.094 1.101 1.030 1.000 0.990 0.982 0.975
+  per cycle SDM : +0.0153 +0.0395 +0.0436 +0.0461 +0.0469 +0.0473 +0.0474 +0.0475
+  per cycle fresh count: 22 22 22 22 22 22 22 22
+
+HIGHEST-F_ss DESIGN OF THE RUN
+  SSGA fitness F_ss = 799.3998   appeal = -0.9167 (cost 26.40 M$)
+  reference GA view:
+  F = 799.2165  (F_raw = -0.7835, F0 = 800.0)
+  terms: f_k = 0.01334  f_pbpr = 0.00000  f_sdm = 0.0000  f_eoc = 0.7334  f_cost = 0.9167
+  weighted: -100 f_k = -1.334  -160 f_pbpr = -0.000  -160 f_sdm = -0.000  +f_eoc = 0.733  -0.2 f_cost = -0.183
+  PBPR (worst state to target) = 0.9749   SDM = +0.04755 dk   cycle length = 454.7 EFPD   fresh cost = 26.40 M$
+  batch sizes (quarter core, last cycle): fresh 22 (A 11, B 11), once 19, twice 19  -> reload fraction 36.7%
+  fixed batch map (used in every cycle): positions changed by the map repair 4
+  convergence residual (BOC exposure change, cycle 7 -> 8): max 0.1198 GWd/t, mean 0.0210 GWd/t
+  per cycle EFPD: 601 531 485 468 461 458 456 455
+  per cycle PBPR: 1.386 1.094 1.101 1.030 1.000 0.990 0.982 0.975
+  per cycle SDM : +0.0153 +0.0395 +0.0436 +0.0461 +0.0469 +0.0473 +0.0474 +0.0475
+  per cycle fresh count: 22 22 22 22 22 22 22 22
+
+final-generation Pareto front (F_ss, appeal, F_ref, EFPD, cost, PBPR):
+  (np.float64(790.7525), np.float64(-0.7639), 790.5998, 262.0, 22.0, 1.1201)
+  (np.float64(794.7056), np.float64(-0.7708), 794.5514, 262.4, 22.2, 1.0652)
+  (np.float64(794.8949), np.float64(-0.7778), 794.7394, 269.0, 22.4, 1.0872)
+  (np.float64(795.1483), np.float64(-0.7778), 794.9928, 269.4, 22.4, 1.0695)
+  (np.float64(795.4488), np.float64(-0.7847), 795.2919, 276.5, 22.6, 1.0758)
+  (np.float64(796.432), np.float64(-0.7917), 796.2737, 313.3, 22.8, 1.0584)
+  (np.float64(797.8453), np.float64(-0.7986), 797.6856, 326.7, 23.0, 0.9713)
+  (np.float64(798.157), np.float64(-0.8056), 797.9959, 349.5, 23.2, 0.9761)
+  (np.float64(798.2947), np.float64(-0.8125), 798.1322, 361.1, 23.4, 1.0014)
+  (np.float64(798.4435), np.float64(-0.8194), 798.2797, 362.1, 23.6, 0.9581)
+  (np.float64(799.2664), np.float64(-0.8715), 799.0921, 450.8, 25.1, 1.0032)
+  (np.float64(799.3369), np.float64(-0.9097), 799.1549, 449.4, 26.2, 0.9774)
+  (np.float64(799.3998), np.float64(-0.9167), 799.2165, 454.7, 26.4, 0.9749)
+fitness elite F_ss by generation (every 5th): 797.169 799.078 799.078 799.083 799.092 799.142 799.161 799.249 799.249 799.337 799.337 799.337 799.337 799.350 799.350 799.400
+appeal elite cost by generation (every 5th): 23.4 23.6 23.6 23.2 24.9 26.0 23.8 26.2 24.9 24.9 26.2 24.9 26.2 26.2 24.0 25.1
+model: bwr-toy-2.0.0+data.4b40e548443b
