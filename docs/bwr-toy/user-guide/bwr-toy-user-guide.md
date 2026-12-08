@@ -269,7 +269,7 @@ You should see `ToyBWR.decode(keys) [bwr_toy_data_764.json]: keys must have shap
 | `k_stuck` | float (P,) | — | Cold stuck-rod k-eff, used in the SDM. |
 | `cost` | float (P,) | M$ | Fresh-fuel cost (million US dollars). |
 | `n_fresh` | int (P,) | count | Number of fresh bundles loaded. |
-| `violations` | float (P, 2) | ratio | Normalised violations: [bundle power, SDM]. Each is 0 when its limit is met. |
+| `violations` | float (P, 2) | ratio | Normalized violations: [bundle power, SDM]. Each is 0 when its limit is met. |
 | `cv` | float (P,) | ratio | Sum of the two violations. 0 means feasible. |
 | `p_haling` | float (P, n_pos), or `None` when rods are not ranked by the Haling target | relative | Haling target power shape, mean 1. |
 | `rpf_boc` | float (P, n_pos) | relative | All-rods-out relative power at the beginning of the cycle, mean 1. |
@@ -733,7 +733,7 @@ The lock is much tighter than the model's reproducibility limits.  Therefore, th
 | Rod-search parameter | `rod_x` | 1 × 10⁻⁵ | 1 × 10⁻³ |
 | Exposures (GWd/t) | `E_states`, `E_target` | 1 × 10⁻⁵ | 1 × 10⁻³ |
 | Cycle length, shortfall (EFPD) | `L_efpd`, `shortfall` | 1 × 10⁻³ | 0.1 |
-| Normalised violations and their sum | `violations`, `cv` | 1 × 10⁻⁵ | 1 × 10⁻⁴ |
+| Normalized violations and their sum | `violations`, `cv` | 1 × 10⁻⁵ | 1 × 10⁻⁴ |
 | Costs, fresh-bundle count, number of limit states | `cost`, `n_fresh`, `n_lim` | must be identical (0 in messages) | must be identical (0 in messages) |
 | A single core solve: k, and flux and power maps | `solve_core` outputs | 1 × 10⁻⁹ (k), 1 × 10⁻⁸ (maps) | 1 × 10⁻⁵ (k), 1 × 10⁻⁴ (maps) |
 | Unconverged-solve counts and rod-search flags | `n_solve_unconverged`, `search_converged` | must be identical (0 in messages) | must be identical (0 in messages) |

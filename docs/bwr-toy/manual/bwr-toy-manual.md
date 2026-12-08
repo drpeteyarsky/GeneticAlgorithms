@@ -14,7 +14,7 @@ Each core comes with a reference loading pattern that loads 40 percent fresh fue
 
 The diffusion solve matches an independent dense eigenvalue solution to within 6 × 10⁻¹² in k-eff, and the model's own tests pass.  An earlier version of the model, with a 156-assembly core, passed an independent check of all but one of the requirements set for it (Section 10.2).  Therefore, while the model is a toy whose numbers are not plant numbers, it is a fair test problem with realistic conflicting objectives, with the assumptions and limitations stated in Sections 6 and 12.
 
-The rest of this document describes the role of the model (Section 2), its structure (Section 3) and theory (Section 4), where its key inputs come from (Section 5), its assumptions and simplifications (Section 6), its input data (Section 7), the package, its interface and its outputs (Section 8), and its use as an optimization test problem (Section 9).  Section 10 gives the verification results, Section 11 works through the reference loading pattern, Section 12 states the known limits of the model's calculation, and Section 13 states what changed in version 2.0.0.  Sections 14 and 15 cover how to reproduce the results and future work.  Appendices B to D describe the larger cores, Appendices E to G give the diffusion parameters, the CPR-equivalent bundle power and the research rationale, and Appendix H is the glossary.  The programmer's manual, `docs/bwr-toy/programmers-manual/bwr-toy-programmers-manual.md`, describes how the code implements the theory and method of this document.
+The rest of this document describes the role of the model (Section 2), its structure (Section 3) and theory (Section 4), where its key inputs come from (Section 5), its assumptions and simplifications (Section 6), its input data (Section 7), the package, its interface and its outputs (Section 8), and its use as an optimization test problem (Section 9).  Section 10 gives the verification results, Section 11 works through the reference loading pattern, Section 12 states the known limits of the model's calculation, and Sections 13 and 14 cover how to reproduce the results and future work.  Appendices B to D describe the larger cores, Appendices E to G give the diffusion parameters, the CPR-equivalent bundle power and the research rationale, Appendix H states what changed in version 2.0.0, and Appendix I is the glossary.  The programmer's manual, `docs/bwr-toy/programmers-manual/bwr-toy-programmers-manual.md`, describes how the code implements the theory and method of this document.
 
 # 2. Background and Role of the Model
 
@@ -177,7 +177,7 @@ f_g = \min\!\left[1, \max\!\left(0,\; \frac{\kappa_g/\kappa_{max} - 1 + x}{w}\ri
 \tag{7}
 $$
 
-where $\kappa_{max}$ is the largest ratio in the core and $x \in [0, 1 + w]$ is the search parameter.  At $x = 0$, no rods are in; as $x$ grows, the group whose power most exceeds the Haling target goes in first and deepest, and groups closer to their target follow.  The fraction is an axial-average stand-in for the rod depth, and the worth is linear in it (Section 5, row 7).  A rodded node loses $W f_g$ in hot k-inf, with a hot blade worth $W = 0.22$ (Section 5, row 5; earlier versions used 0.16, Section 13):
+where $\kappa_{max}$ is the largest ratio in the core and $x \in [0, 1 + w]$ is the search parameter.  At $x = 0$, no rods are in; as $x$ grows, the group whose power most exceeds the Haling target goes in first and deepest, and groups closer to their target follow.  The fraction is an axial-average stand-in for the rod depth, and the worth is linear in it (Section 5, row 7).  A rodded node loses $W f_g$ in hot k-inf, with a hot blade worth $W = 0.22$ (Section 5, row 5; earlier versions used 0.16, Appendix H):
 
 $$
 k_{\infty,i}^{rod} = k_{\infty,i}^{hot} - W f_{g(i)}
@@ -240,8 +240,6 @@ $$
 $$
 
 The limit is SDM ≥ 0.010 Δk.  The stuck-rod form follows the usual technical-specification requirement that the core be subcritical by a set margin with the highest-worth control rod withdrawn (Reference 10).  Because the quarter core is mirror-symmetric, one stuck cell represents a symmetric set of stuck blades in the full core: one blade for the center cell, two for a cell on a symmetry plane and four for an interior cell.  The model keeps this symmetric set as its stuck rod, which is conservative.
-
-**The SDM limit does not bind in version 2.0.0.**  With the blades centered on the core, the reference loading pattern of every core meets the limit, with an SDM of +0.0141, +0.0212 and +0.0234 Δk on the 240-, 560- and 764-assembly cores.  In the developers' samples of 300 random loading patterns, a few still violate it: up to 5 of 300 on the 240-assembly core, 1 of 300 on the 560-assembly core and none on the 764-assembly core.  Every one of them also violates the bundle power limit, so the SDM limit decides the feasibility of no loading pattern on any core.  Rounded to whole percent, as Section 7 and Table B-1 give them, these shares are 0 percent.  The model still computes the SDM and still reports it in `sdm` and in the second normalized violation, but in practice only the bundle power limit constrains a loading pattern.  The project lead accepted this result rather than retune the data.
 
 ## 4.10 Criteria, Constraints and Instances
 
@@ -330,7 +328,7 @@ The developers made the following assumptions in choosing the data:
 4. **A 40 percent reload.**  The inventory and the reference loading pattern assume a core that reloads 40 percent of its assemblies each cycle.  The once-burned assemblies have BOC exposures of 15 to 19 GWd/t and the twice-burned assemblies 31 to 37 GWd/t, approximately one and two cycles of the target length (15.84 GWd/t of core-average exposure) at a relative power near 1.
 5. **A conventional reference pattern.**  The reference pattern follows the common practice of a checkerboard of fresh and once-burned fuel in the interior and low-reactivity burned fuel on the periphery to limit leakage.  Because the quarter core is mirror-symmetric about planes between assemblies, an assembly on row 0 or column 0 faces its own mirror image, so that the checkerboard holds within the quarter but not across the symmetry planes.
 6. **One surrogate thermal limit.**  The model represents every thermal limit with a single limit on the bundle power, 9.0 MWt for every bundle at every exposure.  It does not model the critical power ratio, the linear heat generation rate limits (e.g., MAPLHGR), the axial power shape or the dependence of the limits on bundle design and exposure.
-7. **A loose limit.**  A bundle power limit of 9.0 MWt allows a radial peaking of 1.96, while a real large BWR operates with a radial peaking closer to 1.4 to 1.5.  The developers set the limit so that the same share of random patterns (96 percent) violated it as violated the critical power limit of the previous version of the model, with the rod rule of that version, which keeps the problem about as hard.  With the Haling rod rule of Section 4.5, 93 percent of 300 random patterns violate it in version 2.0.0 (90 percent with the earlier hot blade worth of 0.16), and the same 93 percent violate at least one limit (Section 13.4).  The limit has to be loose because the model has no void feedback to flatten the power (Section 6.2).  Appendix F compares it with a CPR-equivalent bundle power.
+7. **A loose limit.**  A bundle power limit of 9.0 MWt allows a radial peaking of 1.96, while a real large BWR operates with a radial peaking closer to 1.4 to 1.5.  The developers set the limit so that the same share of random patterns (96 percent) violated it as violated the critical power limit of the previous version of the model, with the rod rule of that version, which keeps the problem about as hard.  With the Haling rod rule of Section 4.5, 93 percent of 300 random patterns violate it in version 2.0.0 (90 percent with the earlier hot blade worth of 0.16), and the same 93 percent violate at least one limit (Appendix H.4).  The limit has to be loose because the model has no void feedback to flatten the power (Section 6.2).  Appendix F compares it with a CPR-equivalent bundle power.
 8. **Cycle and power.**  The cycle-length target is 620 EFPD, with an assembly power of 4.6 MWt and an assembly mass of 0.18 tHM, and the cycle ends where the hot all-rods-out k-eff falls to 1.000.
 9. **Cost.**  Fresh fuel costs a fixed price per assembly (1.30 M\$ for type A and 1.10 M\$ for type B), and burned fuel is free; there is no back-end or carrying cost.
 10. **Blade worth.**  A fully inserted blade reduces the nodal k-inf by 0.22 hot and by 0.16 cold (Section 5, rows 5 and 6).
@@ -372,7 +370,7 @@ Table: **Table 5.**  Sections of the data file.
 | `inventory` | 78 entries, each with `id`, `type`, `batch` and BOC `exposure` |
 | `reference_pattern` | 60 candidate ids, one per position in the order of `ToyBWR.nodes` (optional) |
 
-With the shipped data of version 2.0.0, 92 percent of 300 random patterns violate the bundle power limit, and their median cycle length is 527 EFPD.  About one random pattern in ten is feasible (28 of 300 in a second sample), and none of the feasible ones reaches the 620 EFPD target.  The SDM limit decides the feasibility of none of them: 1 of the 300 violates it, which rounds to 0 percent, and that pattern also violates the bundle power limit (Section 4.9).  One optimization run of 19,100 evaluations found a feasible pattern that meets the target: it loads 26 fresh assemblies (31.40 M\$) and reaches 620 EFPD, with a PBPR of 0.995 (an RPF of 1.95) and an SDM of 0.0281 Δk.  Therefore, the bundle power limit binds but can be met in the base core, with little margin, and the SDM limit does not bind.  Across 300 random patterns, the two changes of version 2.0.0 together made 9 feasible patterns infeasible and 5 infeasible patterns feasible (Section 13).
+With the shipped data of version 2.0.0, 92 percent of 300 random patterns violate the bundle power limit, and their median cycle length is 527 EFPD.  About one random pattern in ten is feasible (28 of 300 in a second sample), and none of the feasible ones reaches the 620 EFPD target.  The SDM limit decides the feasibility of none of them: 1 of the 300 violates it, which rounds to 0 percent, and that pattern also violates the bundle power limit (Appendix H.2).  One optimization run of 19,100 evaluations found a feasible pattern that meets the target: it loads 26 fresh assemblies (31.40 M\$) and reaches 620 EFPD, with a PBPR of 0.995 (an RPF of 1.95) and an SDM of 0.0281 Δk.  Therefore, the bundle power limit binds but can be met in the base core, with little margin, and the SDM limit does not bind.  Across 300 random patterns, the two changes of version 2.0.0 together made 9 feasible patterns infeasible and 5 infeasible patterns feasible (Appendix H).
 
 # 8. The Package `toybwr`: Interface and Outputs
 
@@ -810,7 +808,7 @@ Beyond these unit tests, the suite holds the regression lock, which compares eve
 
 ## 10.2 Independent Check
 
-The independent check described in this section and in Sections 10.3 and 10.4 ran on an earlier version of the model.  That version had a core of 156 assemblies (39 in the quarter) with an inventory that included an unpoisoned fuel type, and k-inf lines of lower reactivity.  It also had three thermal limits (MFLCPR with an OLMCPR of 1.38, a planar linear heat generation rate limit and an RPF limit) and a rod rule that inserted the blades between the highest-power bundles first, without octant symmetry.  The diffusion solve, the reactivity-model form, the critical-search method and the interface have not changed since, and the unit tests of Section 10.1 pass on the current version.  However, the developers have not rerun the physics-trend checks on the current data, which since include the hot blade worth of 0.22 (Section 13).
+The independent check described in this section and in Sections 10.3 and 10.4 ran on an earlier version of the model.  That version had a core of 156 assemblies (39 in the quarter) with an inventory that included an unpoisoned fuel type, and k-inf lines of lower reactivity.  It also had three thermal limits (MFLCPR with an OLMCPR of 1.38, a planar linear heat generation rate limit and an RPF limit) and a rod rule that inserted the blades between the highest-power bundles first, without octant symmetry.  The diffusion solve, the reactivity-model form, the critical-search method and the interface have not changed since, and the unit tests of Section 10.1 pass on the current version.  However, the developers have not rerun the physics-trend checks on the current data, which since include the hot blade worth of 0.22 (Appendix H).
 
 The developers built the base model as a proof of concept, in which one agent built the model and a second agent, which did not build it, planned its checks from the requirements, reran everything from the instructions alone in a fresh copy and set the verdict by a fixed rule (Reference 12).  The check ran twice; the second round followed a repair that added the control-rod treatment.  Table 8 summarizes the second round for the requirements on the model itself.
 
@@ -848,7 +846,7 @@ To show the model at work, the developers evaluated the reference loading patter
 
 The results show the expected behavior of a core in which every assembly carries gadolinium.  The ARO k-eff rises from 1.062 at BOC as the gadolinium burns out in the fresh fuel, because the burnout more than offsets the depletion of the burned fuel; that rise of 0.0106 is the $R$ in the SDM.  Once the poison is gone, k-eff falls.  It is still above 1.000 at the last computed state, and the model extends the last step in a straight line to find where it reaches 1.000, at approximately 18.3 GWd/t.
 
-The Haling rod rule works as intended up to the target exposure.  The Haling target of the reference pattern has a peak relative power of 1.52.  The rodded peak stays between about 1.5 and 1.8 from BOC to 15 GWd/t, inside the bundle power limit (a relative power of 1.96; Figure 3).  In version 2.0.0, a single blade sits at the core center and is fully inserted at BOC, and the rodded BOC peak is 1.54 (Figure 2; Section 13).  The limit is evaluated up to and including the first state at or past the target exposure, which is the state at 17.5 GWd/t.  By then the core has passed the end of the Haling cycle (15.84 GWd/t), the rods are nearly all out, and the power shape has drifted from the target, so the peak rises to 2.54 and the bundle power limit fails.  This is the excess reactivity of the reference pattern at work: a pattern that reaches the target with less excess would end its cycle closer to the Haling shape.  The SDM meets its limit.  Therefore, the reference pattern is a conventional starting point that a designer or a search must improve, for example by trading the excess cycle length for margin.
+The Haling rod rule works as intended up to the target exposure.  The Haling target of the reference pattern has a peak relative power of 1.52.  The rodded peak stays between about 1.5 and 1.8 from BOC to 15 GWd/t, inside the bundle power limit (a relative power of 1.96; Figure 3).  In version 2.0.0, a single blade sits at the core center and is fully inserted at BOC, and the rodded BOC peak is 1.54 (Figure 2; Appendix H).  The limit is evaluated up to and including the first state at or past the target exposure, which is the state at 17.5 GWd/t.  By then the core has passed the end of the Haling cycle (15.84 GWd/t), the rods are nearly all out, and the power shape has drifted from the target, so the peak rises to 2.54 and the bundle power limit fails.  This is the excess reactivity of the reference pattern at work: a pattern that reaches the target with less excess would end its cycle closer to the Haling shape.  The SDM meets its limit.  Therefore, the reference pattern is a conventional starting point that a designer or a search must improve, for example by trading the excess cycle length for margin.
 
 # 12. Known Limits
 
@@ -972,96 +970,7 @@ Sources: the developers' verification of the diffusion solve on the uniform test
 - The first-order choice of the stuck cell can overstate the SDM (Section 10.4).
 - The reference loading pattern is not feasible in any of the three cores (Section 11).
 
-# 13. Versions
-
-This document describes model version 2.0.0 and quotes its numbers.  The model version follows semantic versioning, MAJOR.MINOR.PATCH, and every result carries it in its version identifier (Section 8.6).  The developers' internal steps between released versions are not described here.  Results scored before 2.0.0 carry no identifier, or the identifier of an earlier model version, such as 1.0.0; they differ from the results of 2.0.0 by the change below.
-
-## 13.1 What Changed in 2.0.0
-
-Version 2.0.0 makes two changes that move numbers.  Sections 13.2 to 13.6 give the effect of both changes together, against the versions before 2.0.0.
-
-**The control cells.**  In earlier versions, the control blades were shifted by one assembly in each direction from the core center, and a blade sat in every cell at the core edge.  In version 2.0.0, the blades are centered on the core, and a cell that holds fewer than four assemblies has no blade (Section 4.1).  This change is in the code; no data value changes.
-
-**The hot blade worth.**  Version 2.0.0 also changes one input, the **hot blade worth**, which is the drop in k-inf that a fully inserted control blade causes in each assembly next to it, at operating conditions (about 45% void).  It goes from 0.16 to **0.22 Δk on k-inf**.  The data key is `control.rod_worth_hot_dk_inf`, and the change is the same in all three data files (240, 560 and 764 assemblies).  No other input changes:
-
-- The **cold blade worth** (`limits.rod_worth_dk_inf`, used for the shutdown margin) stays 0.16.
-- Every other data value stays the same.
-- The solve method stays the same: power iteration with Chebyshev acceleration.
-
-**Why.**  Earlier versions used the cold worth, 0.16, at hot conditions too, but published hot lattice worths are higher.  The developers brought six published lattice worths to 45% void; their median is 0.2239, which is 0.22 at two figures, and they range from 0.188 to 0.277.  Section 5 (row 5) and Appendix G give the sources.
-
-**How to tell the versions apart.**  The data hash of each data file changes, so the version identifier of every result changes.  The model version also changes, to `2.0.0`.  Therefore, results scored on the two versions must not be mixed in one comparison.  The 2.0.0 identifiers are `bwr-toy-2.0.0+data.4b40e548443b` (240 assemblies), `bwr-toy-2.0.0+data.563ac062b072` (560) and `bwr-toy-2.0.0+data.7aee4f6596df` (764).
-
-## 13.2 What Happens Physically
-
-The two changes move the rods in opposite directions.  A heavier hot blade removes more reactivity for the same insertion, so on its own it lets the rods sit less deep.  The corrected control cells take the blades out of the edge cells and put a single blade at the core center, so fewer blades hold the core critical, and they sit deeper.  Together, on the 240-assembly reference loading pattern:
-
-- the rod-search parameter rises by 0.02 to 0.12 at every state except state 5, where it falls by 0.01;
-- at the beginning of the cycle, the number of rodded assemblies in the quarter core falls from 56 to 37, and 11 assemblies at the core edge are never rodded;
-- the insertion at the core center rises from 0.96 to 1.00, a fully inserted blade.
-
-The results change as follows:
-
-- **The shutdown margin (`sdm`) rises, and the stuck-rod k-eff (`k_stuck`) falls by about the same amount.**  In earlier versions, the stuck cell with the largest worth was the cell at the core center, which held 16 assemblies of the full core.  With the blades centered on the core, no such cell exists, and the cold core with one rod stuck out is further below critical.  On the reference loading patterns, `k_stuck` falls by 0.023 to 0.025.  Across the random loading patterns, the median rise in `sdm` is 0.024 to 0.029 Δk.
-- **The SDM limit no longer decides the feasibility of any loading pattern** (Section 4.9).
-- **Peaking changes in both directions.**  The peak bundle power ratio of the reference loading patterns rises by 0.02 to 0.04.  Across the random loading patterns, the largest change is 0.28, 1.03 and 1.62 on the 240-, 560- and 764-assembly cores.
-- **Cycle length changes in both directions.**  The 240-assembly reference loading pattern gains 17 EFPD, and a few random loading patterns cross the 620 EFPD target, mostly upward (Section 13.4).
-- **The reactivity rise over the cycle (`R`) changes little,** by at most 0.008 Δk on any loading pattern compared.
-
-These results do not change: `cost`, `n_fresh`, and the beginning-of-cycle all-rods-out k-eff (`keff` at state 0).  With rod control switched off, only `sdm` and `k_stuck` change, because the cold rodded map and the stuck-rod choice still follow the control cells.
-
-## 13.3 The Reference Loading Patterns
-
-| Result | 240 assemblies, before → 2.0.0 | 560 assemblies, before → 2.0.0 | 764 assemblies, before → 2.0.0 |
-|---|---|---|---|
-| Cycle length `L_efpd` (EFPD) | 700.69 → 717.42 | 880.43 → 880.43 | 880.43 → 880.43 |
-| Shortfall (EFPD) | 0 → 0 | 0 → 0 | 0 → 0 |
-| Peak bundle power ratio `pbpr` | 1.2598 → 1.2964 | 1.3163 → 1.3368 | 1.5359 → 1.5573 |
-| Peak relative power `rpf_max` | 2.4648 → 2.5365 | 2.5754 → 2.6155 | 3.0051 → 3.0469 |
-| Shutdown margin `sdm` (Δk) | −0.00933 → +0.01408 | −0.00432 → +0.02115 | −0.00181 → +0.02336 |
-| Stuck-rod k-eff `k_stuck` | 0.99884 → 0.97534 | 0.99796 → 0.97358 | 0.99724 → 0.97232 |
-| Reactivity rise `R` (Δk) | 0.01049 → 0.01058 | 0.00636 → 0.00527 | 0.00458 → 0.00432 |
-| Constraint violation `cv` | 2.193 → 0.296 | 1.748 → 0.337 | 1.717 → 0.557 |
-| Fresh cost `cost` (M\$), fresh bundles `n_fresh` | 28.8, 24 (unchanged) | 67.2, 56 (unchanged) | 91.2, 76 (unchanged) |
-
-All three reference loading patterns are infeasible on both versions.  Before 2.0.0, each broke both the bundle power limit and the shutdown margin limit.  On 2.0.0, each breaks the bundle power limit only.  On every core, no solve stops at its iteration cap and every rod search converges, on both versions.
-
-## 13.4 How Much Results Move across Many Loading Patterns
-
-The developers compared both versions on 300 random loading patterns per core, and on the 149 loading patterns of the regression lock.
-
-| Set | Largest change in `L_efpd` (median) | Largest change in `pbpr` (median) | Feasible → infeasible | Infeasible → feasible | Crossed the 620 EFPD target (up, down) |
-|---|---|---|---|---|---|
-| 240 assemblies, 300 random loading patterns | 21.8 EFPD (5.0) | 0.28 (0.056) | 9 | 5 | 2, 0 |
-| 560 assemblies, 300 random loading patterns | 120 EFPD (7.9) | 1.03 (0.13) | 0 | 0 | 14, 0 |
-| 764 assemblies, 300 random loading patterns | 114 EFPD (14.5) | 1.62 (0.27) | 0 | 0 | 2, 1 |
-| Regression loading patterns, all cores | 67 EFPD (5.3) | 1.66 (0.049) | 4 | 3 | 3, 0 |
-
-On the 240-assembly core, the share of feasible random loading patterns falls from 10.7% to 9.3%.  On the 560- and 764-assembly cores, no random loading pattern is feasible on either version.  The effects of the two changes do not simply add: on the 764-assembly core, for example, the median change in `L_efpd` of both changes together (14.5 EFPD) is smaller than that of the heavier hot blade alone (17.4 EFPD), because the two changes partly cancel.
-
-## 13.5 How the Order of Loading Patterns Changes
-
-The developers ordered the 300 random loading patterns of each core by constraint violation (`cv`), then by `shortfall`, then by fresh-fuel cost or by peak bundle power ratio.  The two orderings came out the same: they differ only in the third key, and no two loading patterns tie on both `cv` and `shortfall`, so the third key never decides.  On the 560- and 764-assembly cores no random loading pattern is feasible, and all 300 `cv` values differ, so `cv` decides every pair.  On the 240-assembly core the feasible loading patterns tie at `cv` = 0, and `shortfall` decides among them, because none of them reaches the target.  They then compared the order before 2.0.0 with the order on 2.0.0:
-
-| Core | Kendall tau | Best 30 loading patterns that stay in the best 30 |
-|---|---|---|
-| 240 assemblies | 0.58 | 24 |
-| 560 assemblies | 0.54 | 24 |
-| 764 assemblies | 0.40 | 13 |
-
-**Kendall tau** measures how well two orderings of the same loading patterns agree: 1 means the same order, and 0 means no relation.  The order changes on every core, because the shutdown margin part of `cv` drops out for almost every loading pattern, and it changes most on the 764-assembly core, where the change moves the peaking most.
-
-## 13.6 Evaluation Work
-
-An evaluation still makes the same number of all-rods-out, Haling-target and cold solves, while the rod searches take a few more or a few fewer steps.  The developers measured the work of each change separately.  The heavier hot blade changed the total solve work of an evaluation of 75 or 100 loading patterns by +0.4% to +2.9% on the 240-assembly core, by +3.3% to +4.5% on the 560-assembly core, and by +1.6% to +7.8% on the 764-assembly core.  The corrected control cells then changed the total iterations of the same evaluations by −0.4% to +10.7%.  The flux error of Section 12.1 depends on the rod pattern, so it changed with both changes; Section 12.1 gives the 2.0.0 figures.
-
-## 13.7 What to Do with Earlier Results
-
-1. Rerun any results scored before version 2.0.0, once, on 2.0.0, before comparing them with new results.
-2. Check the identifier of each result (`result["model_version"]`), and compare only results that carry the same identifier.
-3. Expect a different best loading pattern on the larger cores, because a loading pattern that was best before 2.0.0 is not necessarily best on 2.0.0.
-
-# 14. Reproducing the Results
+# 13. Reproducing the Results
 
 From the repository root:
 
@@ -1078,7 +987,7 @@ python docs/bwr-toy/manual/build_pdf.py
 
 The first four commands install the packages, run the model's own tests and evaluate the reference loading pattern and five random loading patterns of the base core; the fifth does the same for the 764-assembly core.  The `make_figures.py` script draws the figures of the base core, and the `make_variants.py` script computes the results quoted for each core in Appendices B to D, including one optimization run per core, for which it also needs the repository's optimization code.  The characterization of the three cores takes approximately 20 minutes on one core.  The data files are released files and are not regenerated: they change only with a new model version (Section 8.6).  The last command rebuilds this document as a PDF; it needs pandoc, and Node.js with Playwright (Chromium) and KaTeX.  The proof-of-concept record of the earlier 156-assembly version, with the calculations behind every check, both check rounds and the shortcuts register, is in `.quickdev/bwr-toy/bundle/` (Reference 12), and its `README.md` gives the commands that rerun it.
 
-# 15. Future Work
+# 14. Future Work
 
 Future work will build on the current model in five directions.  First, a power (void) feedback on the nodal k-inf would limit the flux tilt in the larger cores (Appendix B) and would allow a move toward a realistic operating point.  Second, a rod pattern designed by search toward the Haling target (sequence exchanges and rod depths, Reference 11), in place of the one-pass rule of Section 4.5, would follow the target more closely, including where the power falls below it.  Third, the developers plan to rerun the independent check on the current data and on the larger cores.  Fourth, a pin-power reconstruction or a two-group solution would allow local peaking to be represented directly rather than through a correlation.  Fifth, per-loading convergence, which was tested but not adopted in 2.0.0, would remove the batch effect of Section 12.2.
 
@@ -1137,7 +1046,7 @@ Each variant keeps every physics model and every fuel, diffusion, cycle, limit a
 2. **The candidate inventory.**  Each batch holds the same share of the positions as in the base core: fresh fuel for 50 percent of the positions (types A and B in equal numbers), and once-burned and twice-burned batches of 40 percent of the positions each.  The exposures of the burned assemblies are drawn uniformly over the base ranges (15 to 19 and 31 to 37 GWd/t) with a fixed seed for each size.
 3. **The reference loading pattern.**  The rules of Section 4.1 apply unchanged: 40 percent fresh fuel in a checkerboard with once-burned fuel in the interior, and twice-burned fuel on the periphery.  In the larger cores, the outer-boundary positions are fewer than the twice-burned assemblies that a 40 percent reload leaves room for (19 of 28 in the 560-assembly core and 21 of 39 in the 764-assembly core).  Therefore, the twice-burned assemblies also fill the outermost positions of the next ring inward.  Where the checkerboard does not give exactly 40 percent fresh fuel, the outermost interior positions change from fresh to once-burned, or the reverse, until it does.
 
-The data files of the three cores are `toybwr/data/bwr_toy_data.json`, `bwr_toy_data_560.json` and `bwr_toy_data_764.json`.  The developers first wrote them with the script `docs/bwr-toy/manual/make_variants.py`, which also computes every result quoted in these appendices (Section 14).  The model reads a variant through its data file:
+The data files of the three cores are `toybwr/data/bwr_toy_data.json`, `bwr_toy_data_560.json` and `bwr_toy_data_764.json`.  The developers first wrote them with the script `docs/bwr-toy/manual/make_variants.py`, which also computes every result quoted in these appendices (Section 13).  The model reads a variant through its data file:
 
 ```python
 import toybwr
@@ -1186,7 +1095,7 @@ Table: **Table B-1.**  Comparison of the base core and the two variants.
 
 The results show two opposing trends.  First, leakage falls as the core grows, so the same fuel gives a longer cycle: the median cycle length of random patterns rises from 527 EFPD in the base core to 642 EFPD in the 560-assembly core and 713 EFPD in the 764-assembly core.  The reference patterns of both larger cores reach 880 EFPD, the longest cycle the model reports (two steps past the last depletion state, Section 4.7), so their true cycle length is longer still.  Second, the power peaking grows with core size.  The uniform-core RPF rises from 1.75 to 1.94, because the flux shape of a larger core with the same reflector albedo approaches the shape of a bare core, and the median RPF of random patterns rises from 2.47 to 5.62.  This is because the dominance ratio rises toward 1 as the core grows (i.e., the core becomes loosely coupled), so a local excess of reactivity produces a large tilt in the flux.  In a real BWR, the strong negative void feedback lowers the reactivity of a node as its power rises and limits that tilt; the toy model does not represent void feedback (Section 6.2).
 
-The Haling rod rule (Section 4.5) limits that tilt where the loading allows it.  The reference patterns, which are balanced checkerboards, stay much closer to their Haling targets than random patterns do: their PBPR is 1.296, 1.337 and 1.557 in the three cores.  With the earlier hot worth, the peak in each core was set late in the cycle, after the target exposure, when the rods are nearly out.  Version 2.0.0 raises the PBPR of the reference patterns by 0.02 to 0.04 (Section 13).  The reference patterns of all three cores meet the SDM limit, with margins of +0.0141, +0.0212 and +0.0234 Δk, and fail only the bundle power limit.  One search of 19,100 evaluations found a feasible pattern that meets the target in the base core.  In the 560-assembly core, the best pattern of every one of five searches with different random seeds is feasible, but its shortfall ranges from 0 to 77 EFPD (median 45.8 EFPD), so one search says little about how close to the target the core can be loaded.  In the 764-assembly core, no search found a feasible pattern: the best patterns of the five searches miss the bundle power limit by 0.6 to 31 percent ($cv$ = 0.006 to 0.308), and the search with seed 1 found a pattern that meets the target but misses that limit by about 5 percent ($cv$ = 0.046).  With the earlier hot worth of 0.16 and the earlier control cells, the same search came within 2 percent of that limit in the 764-assembly core ($cv$ = 0.023).  With the earlier rule that rodded the highest-power cells first, without octant symmetry, the best patterns of the same search missed the limits by much more in the larger cores (a constraint violation of 0.024 and 0.394).
+The Haling rod rule (Section 4.5) limits that tilt where the loading allows it.  The reference patterns, which are balanced checkerboards, stay much closer to their Haling targets than random patterns do: their PBPR is 1.296, 1.337 and 1.557 in the three cores.  With the earlier hot worth, the peak in each core was set late in the cycle, after the target exposure, when the rods are nearly out.  Version 2.0.0 raises the PBPR of the reference patterns by 0.02 to 0.04 (Appendix H).  The reference patterns of all three cores meet the SDM limit, with margins of +0.0141, +0.0212 and +0.0234 Δk, and fail only the bundle power limit.  One search of 19,100 evaluations found a feasible pattern that meets the target in the base core.  In the 560-assembly core, the best pattern of every one of five searches with different random seeds is feasible, but its shortfall ranges from 0 to 77 EFPD (median 45.8 EFPD), so one search says little about how close to the target the core can be loaded.  In the 764-assembly core, no search found a feasible pattern: the best patterns of the five searches miss the bundle power limit by 0.6 to 31 percent ($cv$ = 0.006 to 0.308), and the search with seed 1 found a pattern that meets the target but misses that limit by about 5 percent ($cv$ = 0.046).  With the earlier hot worth of 0.16 and the earlier control cells, the same search came within 2 percent of that limit in the 764-assembly core ($cv$ = 0.023).  With the earlier rule that rodded the highest-power cells first, without octant symmetry, the best patterns of the same search missed the limits by much more in the larger cores (a constraint violation of 0.024 and 0.394).
 
 Therefore, all three cores are usable as constrained problems with the Haling rod rule.  The base core is the easiest; in the 560-assembly core every search finds feasible patterns, and whether it meets the target depends on the search; and the 764-assembly core, where no search of five found a feasible pattern, is the hardest.  The larger cores are also usable as test cases for the diffusion solve on larger, more loosely coupled cores.  However, the missing void feedback still matters most in the 764-assembly core.
 
@@ -1478,11 +1387,100 @@ The developers kept the records below while they built version 2.0.0.  They are 
 | CALC-004 (v4) | Calculation notebook: the developers' controlled timing of the model on the final 2.0.0 | Appendix B (cost per pattern) |
 | CALC-006 (v5) | Calculation notebook "Diffusion solve verification" on the corrected control cells: the flux check on the stored difficult loading patterns | 12.1, Table 12-1 |
 | CALC-012 (v5) | Calculation notebook: the batch effect on the corrected control cells | 12.2, Table 12-2 |
-| CALC-014 (v2.1) | Calculation notebook: the cumulative comparison of the versions before 2.0.0 with 2.0.0, and the characterization numbers of the three cores | 1, 4.1, 4.5, 4.9, 7, 11, 13.2 to 13.5, Appendices B to D |
-| CALC-015 (v1.1) | Calculation notebook: the effect of the corrected control cells alone, the SDM violations of the random samples and the searches with five seeds | 4.9, 13.6, Appendices B to D |
+| CALC-014 (v2.1) | Calculation notebook: the cumulative comparison of the versions before 2.0.0 with 2.0.0, and the characterization numbers of the three cores | 1, 4.1, 4.5, 7, 11, Appendices B to D, H.2 to H.5 |
+| CALC-015 (v1.1) | Calculation notebook: the effect of the corrected control cells alone, the SDM violations of the random samples and the searches with five seeds | Appendices B to D, H.2, H.6 |
 
 
-# Appendix H. Glossary
+# Appendix H. Versions
+
+This document describes model version 2.0.0 and quotes its numbers.  The model version follows semantic versioning, MAJOR.MINOR.PATCH, and every result carries it in its version identifier (Section 8.6).  The developers' internal steps between released versions are not described here.  Results scored before 2.0.0 carry no identifier, or the identifier of an earlier model version, such as 1.0.0; they differ from the results of 2.0.0 by the change below.
+
+## H.1 What Changed in 2.0.0
+
+Version 2.0.0 makes two changes that move numbers.  Appendices H.2 to H.6 give the effect of both changes together, against the versions before 2.0.0.
+
+**The control cells.**  In earlier versions, the control blades were shifted by one assembly in each direction from the core center, and a blade sat in every cell at the core edge.  In version 2.0.0, the blades are centered on the core, and a cell that holds fewer than four assemblies has no blade (Section 4.1).  This change is in the code; no data value changes.
+
+**The hot blade worth.**  Version 2.0.0 also changes one input, the **hot blade worth**, which is the drop in k-inf that a fully inserted control blade causes in each assembly next to it, at operating conditions (about 45% void).  It goes from 0.16 to **0.22 Δk on k-inf**.  The data key is `control.rod_worth_hot_dk_inf`, and the change is the same in all three data files (240, 560 and 764 assemblies).  No other input changes:
+
+- The **cold blade worth** (`limits.rod_worth_dk_inf`, used for the shutdown margin) stays 0.16.
+- Every other data value stays the same.
+- The solve method stays the same: power iteration with Chebyshev acceleration.
+
+**Why.**  Earlier versions used the cold worth, 0.16, at hot conditions too, but published hot lattice worths are higher.  The developers brought six published lattice worths to 45% void; their median is 0.2239, which is 0.22 at two figures, and they range from 0.188 to 0.277.  Section 5 (row 5) and Appendix G give the sources.
+
+**How to tell the versions apart.**  The data hash of each data file changes, so the version identifier of every result changes.  The model version also changes, to `2.0.0`.  Therefore, results scored on the two versions must not be mixed in one comparison.  The 2.0.0 identifiers are `bwr-toy-2.0.0+data.4b40e548443b` (240 assemblies), `bwr-toy-2.0.0+data.563ac062b072` (560) and `bwr-toy-2.0.0+data.7aee4f6596df` (764).
+
+## H.2 What Happens Physically
+
+The two changes move the rods in opposite directions.  A heavier hot blade removes more reactivity for the same insertion, so on its own it lets the rods sit less deep.  The corrected control cells take the blades out of the edge cells and put a single blade at the core center, so fewer blades hold the core critical, and they sit deeper.  Together, on the 240-assembly reference loading pattern:
+
+- the rod-search parameter rises by 0.02 to 0.12 at every state except state 5, where it falls by 0.01;
+- at the beginning of the cycle, the number of rodded assemblies in the quarter core falls from 56 to 37, and 11 assemblies at the core edge are never rodded;
+- the insertion at the core center rises from 0.96 to 1.00, a fully inserted blade.
+
+The results change as follows:
+
+- **The shutdown margin (`sdm`) rises, and the stuck-rod k-eff (`k_stuck`) falls by about the same amount.**  In earlier versions, the stuck cell with the largest worth was the cell at the core center, which held 16 assemblies of the full core.  With the blades centered on the core, no such cell exists, and the cold core with one rod stuck out is further below critical.  On the reference loading patterns, `k_stuck` falls by 0.023 to 0.025.  Across the random loading patterns, the median rise in `sdm` is 0.024 to 0.029 Δk.
+- **The SDM limit no longer binds.**  The reference loading pattern of every core meets it.  A few random loading patterns still violate it, and every one of them also violates the bundle power limit, so the SDM limit no longer decides the feasibility of any loading pattern.
+- **Peaking changes in both directions.**  The peak bundle power ratio of the reference loading patterns rises by 0.02 to 0.04.  Across the random loading patterns, the largest change is 0.28, 1.03 and 1.62 on the 240-, 560- and 764-assembly cores.
+- **Cycle length changes in both directions.**  The 240-assembly reference loading pattern gains 17 EFPD, and a few random loading patterns cross the 620 EFPD target, mostly upward (Appendix H.4).
+- **The reactivity rise over the cycle (`R`) changes little,** by at most 0.008 Δk on any loading pattern compared.
+
+These results do not change: `cost`, `n_fresh`, and the beginning-of-cycle all-rods-out k-eff (`keff` at state 0).  With rod control switched off, only `sdm` and `k_stuck` change, because the cold rodded map and the stuck-rod choice still follow the control cells.
+
+## H.3 The Reference Loading Patterns
+
+| Result | 240 assemblies, before → 2.0.0 | 560 assemblies, before → 2.0.0 | 764 assemblies, before → 2.0.0 |
+|---|---|---|---|
+| Cycle length `L_efpd` (EFPD) | 700.69 → 717.42 | 880.43 → 880.43 | 880.43 → 880.43 |
+| Shortfall (EFPD) | 0 → 0 | 0 → 0 | 0 → 0 |
+| Peak bundle power ratio `pbpr` | 1.2598 → 1.2964 | 1.3163 → 1.3368 | 1.5359 → 1.5573 |
+| Peak relative power `rpf_max` | 2.4648 → 2.5365 | 2.5754 → 2.6155 | 3.0051 → 3.0469 |
+| Shutdown margin `sdm` (Δk) | −0.00933 → +0.01408 | −0.00432 → +0.02115 | −0.00181 → +0.02336 |
+| Stuck-rod k-eff `k_stuck` | 0.99884 → 0.97534 | 0.99796 → 0.97358 | 0.99724 → 0.97232 |
+| Reactivity rise `R` (Δk) | 0.01049 → 0.01058 | 0.00636 → 0.00527 | 0.00458 → 0.00432 |
+| Constraint violation `cv` | 2.193 → 0.296 | 1.748 → 0.337 | 1.717 → 0.557 |
+| Fresh cost `cost` (M\$), fresh bundles `n_fresh` | 28.8, 24 (unchanged) | 67.2, 56 (unchanged) | 91.2, 76 (unchanged) |
+
+All three reference loading patterns are infeasible on both versions.  Before 2.0.0, each broke both the bundle power limit and the shutdown margin limit.  On 2.0.0, each breaks the bundle power limit only.  On every core, no solve stops at its iteration cap and every rod search converges, on both versions.
+
+## H.4 How Much Results Move across Many Loading Patterns
+
+The developers compared both versions on 300 random loading patterns per core, and on the 149 loading patterns of the regression lock.
+
+| Set | Largest change in `L_efpd` (median) | Largest change in `pbpr` (median) | Feasible → infeasible | Infeasible → feasible | Crossed the 620 EFPD target (up, down) |
+|---|---|---|---|---|---|
+| 240 assemblies, 300 random loading patterns | 21.8 EFPD (5.0) | 0.28 (0.056) | 9 | 5 | 2, 0 |
+| 560 assemblies, 300 random loading patterns | 120 EFPD (7.9) | 1.03 (0.13) | 0 | 0 | 14, 0 |
+| 764 assemblies, 300 random loading patterns | 114 EFPD (14.5) | 1.62 (0.27) | 0 | 0 | 2, 1 |
+| Regression loading patterns, all cores | 67 EFPD (5.3) | 1.66 (0.049) | 4 | 3 | 3, 0 |
+
+On the 240-assembly core, the share of feasible random loading patterns falls from 10.7% to 9.3%.  On the 560- and 764-assembly cores, no random loading pattern is feasible on either version.  The effects of the two changes do not simply add: on the 764-assembly core, for example, the median change in `L_efpd` of both changes together (14.5 EFPD) is smaller than that of the heavier hot blade alone (17.4 EFPD), because the two changes partly cancel.
+
+## H.5 How the Order of Loading Patterns Changes
+
+The developers ordered the 300 random loading patterns of each core by constraint violation (`cv`), then by `shortfall`, then by fresh-fuel cost or by peak bundle power ratio.  The two orderings came out the same: they differ only in the third key, and no two loading patterns tie on both `cv` and `shortfall`, so the third key never decides.  On the 560- and 764-assembly cores no random loading pattern is feasible, and all 300 `cv` values differ, so `cv` decides every pair.  On the 240-assembly core the feasible loading patterns tie at `cv` = 0, and `shortfall` decides among them, because none of them reaches the target.  They then compared the order before 2.0.0 with the order on 2.0.0:
+
+| Core | Kendall tau | Best 30 loading patterns that stay in the best 30 |
+|---|---|---|
+| 240 assemblies | 0.58 | 24 |
+| 560 assemblies | 0.54 | 24 |
+| 764 assemblies | 0.40 | 13 |
+
+**Kendall tau** measures how well two orderings of the same loading patterns agree: 1 means the same order, and 0 means no relation.  The order changes on every core, because the shutdown margin part of `cv` drops out for almost every loading pattern, and it changes most on the 764-assembly core, where the change moves the peaking most.
+
+## H.6 Evaluation Work
+
+An evaluation still makes the same number of all-rods-out, Haling-target and cold solves, while the rod searches take a few more or a few fewer steps.  The developers measured the work of each change separately.  The heavier hot blade changed the total solve work of an evaluation of 75 or 100 loading patterns by +0.4% to +2.9% on the 240-assembly core, by +3.3% to +4.5% on the 560-assembly core, and by +1.6% to +7.8% on the 764-assembly core.  The corrected control cells then changed the total iterations of the same evaluations by −0.4% to +10.7%.  The flux error of Section 12.1 depends on the rod pattern, so it changed with both changes; Section 12.1 gives the 2.0.0 figures.
+
+## H.7 What to Do with Earlier Results
+
+1. Rerun any results scored before version 2.0.0, once, on 2.0.0, before comparing them with new results.
+2. Check the identifier of each result (`result["model_version"]`), and compare only results that carry the same identifier.
+3. Expect a different best loading pattern on the larger cores, because a loading pattern that was best before 2.0.0 is not necessarily best on 2.0.0.
+
+# Appendix I. Glossary
 
 This glossary defines the terms of art used in this document and in the user guide, in plain language.  Terms that concern only the way in to the model from one particular optimizer's code are left out here; the user guide's glossary holds them.
 
