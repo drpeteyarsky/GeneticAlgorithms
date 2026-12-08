@@ -48,6 +48,11 @@ Output
     The ``v0_`` arrays are diagnostics of the code that generated the set. The set itself is the
     patterns; later model versions recompute their own DRs and iteration counts.
 
+    The committed ``toybwr/tests/data/bwr_toy_adversarial_set.npz`` is the record made at commit
+    ``2de313f`` under the v0 model. It is not regenerated, because the fast-set records
+    (``V13_FAST_SET``, ``V13_MAP_RECORD``, CALC-006) index it by position; a run under a later model
+    gives other search loadings. Run the script into a scratch folder with ``--out``.
+
 Usage
     python make_bwr_adversarial_set.py [--repo DIR] [--out DIR] [--n-random N] [--n-steps N]
                                        [--top N] [--cores c240 c560 c764] [--commit HASH]
@@ -71,10 +76,10 @@ Assumptions
     * Only public names of ``ssga.bwr_toy`` on main are used: ``ToyBWR`` (its constructor, ``decode``,
       ``kinf_hot``, ``kinf_cold``, ``haling_shape``, ``critical_search``, the attributes ``Ainv_hot``,
       ``Ainv_cold``, ``beta_hot``, ``beta_cold``, ``nodes``, ``mask``, ``cand_*``, ``importance``,
-      ``cell``, ``cell_onehot``, ``lim``, ``ctl``, ``reference_pattern``), ``DATA_PATH`` and
-      ``power_iteration``. The state-0 rodded map and the cold stuck-cell maps are rebuilt exactly as
-      ``evaluate_loading`` builds them; ``check_maps`` confirms bit-for-bit that the rebuilt maps give
-      the k-eff values the model reports.
+      ``cell``, ``cell_onehot``, ``cell_bladed`` (if present), ``n_cells``, ``lim``, ``ctl``,
+      ``reference_pattern``), ``DATA_PATH`` and ``power_iteration``. The state-0 rodded map and the
+      cold stuck-cell maps are rebuilt exactly as ``evaluate_loading`` builds them; ``check_maps``
+      confirms bit-for-bit that the rebuilt maps give the k-eff values the model reports.
 
 Errors
     Exits with status 2 and a message on standard error if the repository has no ``ssga`` package,
@@ -244,8 +249,12 @@ def cold_stuck_maps(m, pat):
     """
     t, E0 = m.cand_type[pat], m.cand_E0[pat]
     kc = m.kinf_cold(t, E0)
-    rodded = kc - m.lim["rod_worth_dk_inf"]
+    # Only bladed nodes are rodded cold and only a bladed cell can be stuck, as in the model since
+    # 2.0.0-dev.2 (F-0550); a model without ``cell_bladed`` (v0) blades every cell.
+    bladed = getattr(m, "cell_bladed", np.ones(m.n_cells, bool))
+    rodded = kc - m.lim["rod_worth_dk_inf"] * bladed[m.cell]
     score = (kc * m.importance) @ m.cell_onehot
+    score[:, ~bladed] = -np.inf
     top = np.argsort(-score, axis=1)[:, :2]
     maps = np.empty((len(pat), 2, m.n_pos))
     for j in range(2):
