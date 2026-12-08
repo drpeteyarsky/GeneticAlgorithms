@@ -1,0 +1,12 @@
+Docs commit 4 (F-0400): 7a5a22ff3bc87d3743f911ad1d74ae996d3fdcab, parent d6145761b45681f285f291436952349038a13e4b
+ docs/bwr-toy/programmers-manual/build_pdf.py       |  76 +++++++++++++++++++--
+ .../bwr-toy-programmers-manual.md                  |   8 +--
+ .../bwr-toy-programmers-manual.pdf                 | Bin 504052 -> 599036 bytes
+ 3 files changed, 75 insertions(+), 9 deletions(-)
+non-docs since dbafa59: none
+check_citations: 326 citations, 0 failures, 0 uncited; make_listings --check: 0 of 8 differ
+pages 66; links: 445 citation, 65 other internal, 0 unresolved, 0 URI (0 to .md)
+appendix pages: {'a': (35, 40), 'b': (40, 50), 'c': (50, 62), 'd': (62, 64), 'e': (64, 65), 'f': (65, 66), 'g': (66, 66)}
+citation links not landing on their line's page: 0 []
+PDF 66 pages, 599036 bytes, 28 bookmarks; listings complete, none past the margin
+user guide and glossary: workspace bodies equal the committed files; nothing else pending
