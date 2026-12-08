@@ -3,20 +3,35 @@ id: TEST-RESULTS-2.0.0
 type: test-results
 author_role: test-engineer
 milestone: M5
-version: 2
+version: 3
 status: in-review
 owner: team
-inputs: ["D-0031 v1.1 (B2a and B3: the head `cdbb624`; decision #17 final)", "SPEC-TECH-001 v7.15 (6.6.1)", "log/decisions.md row 17", "D-0026 (T-M5-2; F-0327 item Q-2)", "SPEC-TECH-001 v7.11 (section 10; 6.4 V-13, 6.6.1, 7.3, 7.6, 9.8, 11.2)", TEST-PLAN-D-0022, TEST-PLAN-D-0023, TEST-PLAN-D-0024, TEST-PLAN-D-0025, "TEST-RESULTS-D-0022 to D-0025", "TEST-RESULTS-WT-g (v2)", "reviews/QA-REVIEW-M4.9", "build/calcs/ (CALC-004 v3, CALC-006 v4.5, CALC-009 v1.2, CALC-012 v4, CALC-014 v1.1)", F-0327, "team branch toybwr-hardening at c477d3b, read through git archive exports only"]
+inputs: ["D-0036 (P2 step 5, T-M4.9b-5: WT-g on T2; v3)", "T2 dbafa59 and its bit-identity record tests/T2-bit-identity-D-0036.md (v3)", "SPEC-COMP-M4.13-CELLS v1.2 (7, 8; v3)", "log/decisions.md rows 18 to 20 (v3)", "CALC-006 v5 and CALC-012 v5 (v3)", "D-0031 v1.1 (B2a and B3: the head `cdbb624`; decision #17 final)", "SPEC-TECH-001 v7.15 (6.6.1)", "log/decisions.md row 17", "D-0026 (T-M5-2; F-0327 item Q-2)", "SPEC-TECH-001 v7.11 (section 10; 6.4 V-13, 6.6.1, 7.3, 7.6, 9.8, 11.2)", TEST-PLAN-D-0022, TEST-PLAN-D-0023, TEST-PLAN-D-0024, TEST-PLAN-D-0025, "TEST-RESULTS-D-0022 to D-0025", "TEST-RESULTS-WT-g (v2)", "reviews/QA-REVIEW-M4.9", "build/calcs/ (CALC-004 v3, CALC-006 v4.5, CALC-009 v1.2, CALC-012 v4, CALC-014 v1.1)", F-0327, "team branch toybwr-hardening at c477d3b, read through git archive exports only"]
 visible_to: [team-lead, liaison, architect, engineer, test-engineer, qa-reviewer, release-manager]
 ---
 
-# Test results for 2.0.0 (T-M5-2), on the build `c477d3b` and the head `cdbb624`
+# Test results for 2.0.0 (T-M5-2), on the build `c477d3b`, the head `cdbb624` and T2 `dbafa59`
 
 **Change note.**
+- **v3 (D-0036 P2 step 5, T-M4.9b-5).** Decision #18 folded the corrected control cells into 2.0.0, so 2.0.0 is now T2 `dbafa59`, and the local tag `2.0.0` moves there.
+  - I added section L, WT-g on T2. It passes in 114.1 s on one core.
+  - The verdict now names T2.
+  - The rows for `c477d3b` and `cdbb624` (sections A to K) stay as the record of the first 2.0.0 build. That build has v0's cells and the eight-map V-13 record. Neither is the released 2.0.0 any more.
 - **v2 (D-0031 B3).** I added "Results on the head `cdbb624`" (section K). Decision #17 is final (option (0), `log/decisions.md` row 17; SPEC-TECH-001 v7.15 6.6.1), so the eight 764 rows of C-3 now read "bound final" instead of "bound provisional". Their values do not change, and CALC-006 v4.7 at `cdbb624` gives them again. Condition 1 is closed. The record for `c477d3b` is otherwise unchanged.
 - **v1 (D-0026).** First version.
 
 ## Verdict
+
+**v3: 2.0.0 is T2 `dbafa59`, and WT-g passes on it.**
+- Both suites pass.
+- Both lock readers pass in separate processes, and they select `_2.0.0`.
+- The `toybwr` suite passes with `ssga` blocked, and again with `ssga` absent from disk.
+- The isolation test passes.
+- The committed suite takes 114.1 s of wall time on one core, within the limit of 5 minutes (section L).
+- On T2 the V-13 record is the five 764 maps of decision #20, as CALC-006 v5 measured them on `2.0.0-dev.2`. The bit-identity record shows that T2's `_2.0.0` carries those numbers byte for byte.
+
+The v1 and v2 verdict below is the record for `c477d3b` and `cdbb624`.
+
 
 **Every test-plan item passes on `c477d3b`, or carries over to it with a recorded reason.** No test failed. I raised no finding.
 
@@ -257,7 +272,47 @@ QA's review (QA-REVIEW-M4.9, section 3.1) is the record for I-1 to I-7 on `c477d
 
 **Not rerun here** (not in my B3 task): I-3 to I-7, the CPGA real runs and the time budget. The Release Manager's tag checks cover the tag. The F-0323 change to `benchmarks/analyze.py` is the Engineer's, under its own finding.
 
+### L. WT-g on T2 `dbafa59` (v3, D-0036 T-M4.9b-5)
+
+**What I ran on.**
+- **Commit:** `dbafa5964614b95a5d227829987c99d0d2407fb8` (T2), the head of `toybwr-hardening`. `MODEL_VERSION` is 2.0.0, and the identifier is `bwr-toy-2.0.0+data.4b40e548443b`. When I ran, the local tag `2.0.0` was still on `c477d3b`; the Release Manager moves it to T2 next.
+- **Exports:** fresh `git archive` exports in my own scratch folder: the whole tree, and `toybwr/` alone for the "ssga absent" run. The worktree was clean and at T2 before and after.
+- **Environment:** Python 3.13.18, numpy 2.5.3, scipy 1.18.1, pytest 9.1.1, Linux x86_64. No `BWR_*` variable set.
+- **One core:** every command ran under `taskset -c 0` on a quiet machine. The load average was 0.63 at the start, and no other heavy job was running.
+- **Window:** 08:37:45Z to about 08:40:20Z, 2026-12-08.
+- **Driver and logs:** `tests/logs-WT-g-T2/run-WT-g-T2.sh`, with the logs in the same folder.
+
+**What changed from `cdbb624`** (`git diff --name-only cdbb624 dbafa59`):
+- Product paths: `toybwr/model.py` (the corrected cells, decision #18) and `ssga/reference_ga.py` (docstrings only, F-0387 (d)). `toybwr/version.py` is back at 2.0.0, so it shows no net change. No data file changed.
+- Tests: `toybwr/tests/`, which is commit B of `2.0.0-dev.2` and T2's pin test.
+- Baselines: `_2.0.0-dev.2` is new, and `_2.0.0` is regenerated.
+- Docs: `docs/`.
+
+| Test | Traces to | Pass/Fail | Evidence | Finding |
+|---|---|---|---|---|
+| L-1 Model-side suite, own process | T-M4.9b-5; 10.1 | Pass | 406 passed, 8 skipped; exit 0; **30.4 s** (`01-model-suite.log`). Every skip is gated on the version or on GA glue: the problem triples (2); the step-baseline metadata test, which applies only to an intermediate version (1); and the 1.x-only checks (5) | none |
+| L-2 GA-side suite, own process | T-M4.9b-5; 10.2 | Pass | 228 passed, 1 skipped; exit 0; **83.7 s** (`02-ga-suite.log`). The skip is `tests/test_bwr_toy_adapter.py:694`, "at 2.x the tag is the version's own baseline". `tests/test_bwr_toy.py` (TB) is unchanged and passes | none |
+| L-3 Lock, model-side reader, own process | 7.3, 7.6 | Pass | 18 passed, 2 skipped (the problem triples); 3.0 s. The reader selects `toybwr/tests/data/bwr_toy_regression_baseline_2.0.0`, and `ssga` is not imported (`03-…`, `07-…`) | none |
+| L-4 Lock, GA-side reader, own process | 7.3, 7.6 | Pass | 19 passed; 2.4 s. The reader selects `…_2.0.0` (`04-…`, `06-…`) | none |
+| L-5 Both readers in one process are refused | 9.8 (by design) | Pass | Exit 2 at collection. The model-side blocker stops `import ssga` in the GA-side reader (`08-…`) | none |
+| L-6 `toybwr` tests with `ssga` blocked | AC-15; 10.1 | Pass | L-1 ran with the `conftest.py` blocker active | none |
+| L-7 `toybwr` tests with `ssga` absent from disk | AC-15; 9.8 | Pass | `find_spec('ssga')` is None (`09-…`). 406 passed, 8 skipped; exit 0; 31.4 s (`10-…`). The skips are the same as L-1's: since F-0344 the isolation check passes here without a skip | none |
+| L-8 Import-isolation test, own process | AC-15; 9.8 checks 1 to 3 | Pass | 8 passed; 1.3 s (`05-isolation.log`) | none |
+| L-9 Time budget: L-1 + L-2 on one core | T-M4.9b-5 (at most 5 minutes) | Pass | 30.4 s + 83.7 s = **114.1 s**, a margin of 185.9 s. On `c477d3b` it was 91.4 s. The GA side is 25.8 s longer because the two integration-test files (committed in `f729ca8`) are now in the suite. The model side is 3.1 s shorter | none |
+| L-10 The baseline T2 carries | CELLS 7; FINAL 3 | Pass | All 218 arrays of `_2.0.0` are byte-identical to `_2.0.0-dev.2` (`tests/T2-bit-identity-D-0036.md`). Through that baseline, T2 carries the V-13 and batch-effect numbers that CALC-006 v5 and CALC-012 v5 measured on `2.0.0-dev.2` | none |
+
+**Counts against the earlier records.**
+- **Model side:** 397 passed, 8 skipped on `c477d3b` and `cdbb624`; 406 passed, 8 skipped on T2. The 9 new tests are `test_control_cells.py`, which has 3 tests on each of 3 cores (commit B of `2.0.0-dev.2`).
+- **GA side:** 228 passed, 1 skipped, the same as on `cdbb624`.
+
+**Not rerun here.** This section does not rerun three things:
+- **I-1 to I-7, WT-h and WT-h2:** these are the Engineer's T-M4.9b-4/12/6 runs on T2.
+- **CALC-006 v5 and CALC-012 v5:** they ran on the tag `2.0.0-dev.2`. Since T2 differs from `2.0.0-dev.2` only in `toybwr/version.py`, `ssga/reference_ga.py` (docstrings) and the test files, they hold for T2.
+- **The CALC-015 check:** it is recorded in `tests/CHECK-CALC-015-D-0035.md`.
+
 ## Findings
+
+v3: none new; I did not use F-0391. F-0378 (the decision #17 set under the corrected cells) is handed to the QA Reviewer with its resolution.
 
 v2: none new; I did not use F-0359. F-0351 is closed (K-8), F-0287 is closed (decision #17 final), and my F-0340 line is added in `tests/results-WT-g.md` v4 (QA closes F-0340). v1: none new. I did not use F-0330. Existing findings that these results touch:
 - F-0325 (I-5 wording; Architect).
@@ -267,7 +322,7 @@ v2: none new; I did not use F-0359. F-0351 is closed (K-8), F-0287 is closed (de
 ## Conditions that remain open (not mine to close)
 
 1. ~~**Decision #17.**~~ **Closed in v2.** The customer chose option (0), so the per-map bounds are final (`log/decisions.md` row 17; SPEC-TECH-001 v7.15 6.6.1). No rerun is needed: `V13_MAP_RECORD` is unchanged.
-2. **At the tag.** If the tag commit is not `c477d3b`, the Release Manager's byte-identity check decides whether G-6 and E-1 to E-7 hold. The same holds for every "`c477d3b`" row here: each holds for the tag only if the tag commit's product paths, data and test files equal `c477d3b`'s. If they do not, rerun `tests/run_T-M5-2.sh` with `T` set to the tag commit.
+2. **At the tag (v3).** The tag `2.0.0` moves to T2 `dbafa59` (D-0036). Section L is the record for T2. If the tag lands on any commit other than `dbafa59`, rerun `tests/logs-WT-g-T2/run-WT-g-T2.sh` on that commit. The v2 text below applies to the old tag on `c477d3b` only. **(v2)** If the tag commit is not `c477d3b`, the Release Manager's byte-identity check decides whether G-6 and E-1 to E-7 hold. The same holds for every "`c477d3b`" row here: each holds for the tag only if the tag commit's product paths, data and test files equal `c477d3b`'s. If they do not, rerun `tests/run_T-M5-2.sh` with `T` set to the tag commit.
 
 ## How to reproduce
 

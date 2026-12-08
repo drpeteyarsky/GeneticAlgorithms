@@ -1,0 +1,2 @@
+$ python benchmarks/run_cpga.py --seed 0 --out /tmp/claude-0/-home-user/4f352537-14f4-51d6-b396-e27e43b22c3a/scratchpad/d36/out/i4b
+start 2026-12-08T08:40:27Z load 2.91 2.16 2.47

@@ -1,0 +1,6 @@
+MODEL_VERSION == '2.0.0': True
+ssga.bwr_toy.ToyBWR is toybwr.ToyBWR: True
+ToyBWR().version: bwr-toy-2.0.0+data.4b40e548443b | model().version: bwr-toy-2.0.0+data.4b40e548443b | equal: True | prefix ok: True | no .local: True
+n_cells: 22 | bladed: 17
+BWR_* set: []
+Python 3.13.18 numpy 2.5.3 scipy 1.18.1 Linux-6.18.44-fc-v1362-x86_64-with-glibc2.39 cpus 4

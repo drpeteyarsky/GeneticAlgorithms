@@ -1,0 +1,12 @@
+model: bwr-toy-2.0.0+data.4b40e548443b
+figure 1: 22 cells (17 bladed), 11 never-rodded nodes; cell sizes {'centre': 1, 'plane': 8, 'interior': 8, 'none': 5}
+example: L_efpd 717.4 shortfall 0.0 cost 28.80 n_fresh 24 PBPR 1.296 RPFmax 2.536 SDM 0.0141 R 0.0106 cv 0.296
+keff ARO [1.0622 1.0646 1.0686 1.0727 1.0684 1.0561 1.0385 1.0096]
+keff rod [1.0002 0.9999 0.9999 1.     1.0003 1.     0.9999 0.9999]
+rod x [0.46 0.45 0.43 0.42 0.46 0.46 0.37 0.18]
+matplotlib 3.11.2 numpy 2.5.3
+44459fb6641f7987c80f5e9f1853e092ee5df9799835061a5a3ff04569edaaed  /home/user/ga/.devteam/bwr-toy-model/docs/bwr-toy/manual/make_figures.py
+a77bc91ea5347b2dd0f8c799de957cbc18125bb151f8b535dd221889144f1db1  /home/user/ga/.devteam/bwr-toy-model/docs/bwr-toy/manual/figures/fig-geometry.png
+26387d731bd5d414f849d1ad2bd31e29fd193b9dd27d486d8df183a5f442a329  /home/user/ga/.devteam/bwr-toy-model/docs/bwr-toy/manual/figures/fig-kinf-and-power.png
+0aafbea9a418b9525809bcd81a4eff77a822322a2ec0411ec9315413b79ac85c  /home/user/ga/.devteam/bwr-toy-model/docs/bwr-toy/manual/figures/fig-cycle-history.png
+run: export of dbafa59, script copied to docs/bwr-toy/manual/, python3 -I docs/bwr-toy/manual/make_figures.py from the export root

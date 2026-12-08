@@ -1,0 +1,7 @@
+$ taskset -c 0 python3 -c import importlib.util as u; print('ssga findable:', u.find_spec('ssga') is not None)
+cwd /tmp/claude-0/-home-user/4f352537-14f4-51d6-b396-e27e43b22c3a/scratchpad/wtg3/modelonly
+start 2026-12-08T08:39:47Z
+ssga findable: False
+exit 0
+end 2026-12-08T08:39:47Z
+wall 0.0 s

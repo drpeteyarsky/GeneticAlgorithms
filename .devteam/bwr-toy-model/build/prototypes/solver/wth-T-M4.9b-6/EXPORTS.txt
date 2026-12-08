@@ -1,0 +1,5 @@
+Exports (T-M4.9b-12, WT-h and WT-h2 on T2; D-0036 P2d), made 2026-12-08T08:38:36Z:
+v0 (R, main before hardening): git -C /home/user/ga archive 2de313f9fd1ecc6d00c83d6e9f746afc47066b52 ssga
+v2 (C, the final 2.0.0, T2): git -C /home/user/ga-team archive dbafa5964614b95a5d227829987c99d0d2407fb8 ssga toybwr
+into slot-a/<v> and slot-b/<v>
+wth_run.py and wth_worker.py are byte-identical copies of wth-T-M4.9-6/ (CALC-004 v3).

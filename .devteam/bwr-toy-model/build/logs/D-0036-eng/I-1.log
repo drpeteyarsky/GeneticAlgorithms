@@ -1,0 +1,5 @@
+$ python -m pytest -q -p no:cacheprovider tests/test_cpga_usage_shim.py
+start 2026-12-08T08:38:27Z load 1.87 1.37 2.28
+..........................                                               [100%]
+26 passed in 0.57s
+exit 0, wall .985884974 s, end 2026-12-08T08:38:28Z

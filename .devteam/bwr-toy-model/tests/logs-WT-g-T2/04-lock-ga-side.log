@@ -1,0 +1,8 @@
+$ taskset -c 0 python3 -m pytest -q -p no:cacheprovider -rs tests/test_bwr_toy_regression.py
+cwd /tmp/claude-0/-home-user/4f352537-14f4-51d6-b396-e27e43b22c3a/scratchpad/wtg3/full
+start 2026-12-08T08:39:43Z
+...................                                                      [100%]
+19 passed in 2.16s
+exit 0
+end 2026-12-08T08:39:45Z
+wall 2.4 s
