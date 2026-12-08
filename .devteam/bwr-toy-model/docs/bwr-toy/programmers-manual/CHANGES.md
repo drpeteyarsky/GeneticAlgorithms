@@ -56,3 +56,20 @@ This file records the revisions of `bwr-toy-programmers-manual.md` in this folde
 - **Manual appendices.**  "Appendix G.2" (7.3 step 4), the Section 16 heading, Section 12 and 16.4 steps 1 and 5 now say "the manual's Appendix G.2" or "the manual's Appendix H".  "The manual" is kept, not "the user manual".
 - **End of the Markdown.**  New "Source Appendices" list that links the seven generated files (PROGMAN v2 5.4).
 - **Checks.**  `check_citations.py`: 316 citations, 0 failures, 0 uncited Section 20 names, exit 0.  `make_listings.py --check`: 8 files, 0 differ.  PDF rebuilt with `build_pdf.py`: 67 pages (60 before), 500,929 bytes.
+
+## Step citations (F-0396 ruling, PROGMAN v2.1 6.3), Technical Writer
+
+- **Result keys.**  The 58 key citations that pointed at the `return` dictionary of `_cycle` (lines 922–926) or of `_finish_diagnostics` (line 546) now cite the step that computes each key, as the symbol table gives it.  `k_stuck`, `R` and `sdm` cite `ToyBWR._cycle:stuck-cell`.
+- **Table 7** has one row per key (23 rows), and each row cites its own step.  The `pbpr` and `shortfall` rows, and their Table 3 notes, say that the step computes only part of the key: the peak or the target, with the ratio or the difference taken in the `return` statement.  The text says the same of `cv`.
+- **Steps cited in the prose.**
+  - 4.2: `loading-order`.
+  - 7.5: `boc-shape`, `state-loop` and `rodded-shape`.
+  - 8.1: `cells`, `bladed-cells` and `rod-groups`.
+  - 9.1 to 9.4: `fixed-point`, `haling-target`, `group-keys`, `rank`, `fraction`, `first-guess`, `search-loop`, `bracket`, `secant`, `search-converged` and `state-loop`.
+  - 10.1 and 10.2: `depletion`, `state-loop`, `interpolation` (both), `extrapolation`, `efpd` and `cycle-length`.
+  - 11: `counted-states` and `peak-power`.
+  - 12: `cold-map`, `importance` and `stuck-cell`.
+  - 13: `efpd`, `violations` and `fresh-fuel`.
+  - 14.3: `cap-count`, `search-converged` and `version-stamp`.
+- **Fix.**  Table 6 now cites the attribute `ToyBWR.data_sha256` (Appendix B, line 456), not the function `data_sha256` (Appendix D).
+- **Checks.**  `check_citations.py`: 32 step rows, 0 table failures; 324 citations, 0 failures, 0 uncited Section 20 names; exit 0.  `make_listings.py --check`: 8 files, 0 differ.  PDF rebuilt: 66 pages, 503,448 bytes.
