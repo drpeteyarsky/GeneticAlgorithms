@@ -9,3 +9,4 @@
 - 09:59Z Writer F-0381 all 9 fixed + found CPGA claim wrong (CPGA at 8f65766 uses blend crossover on per-position genes, not cells; only reference GA uses cells). Docs corrected. Tell Pete at final card: #19 affects reference GA only.
 - 10:12Z QA: docs pass w/ fixes, progman pass, M4.9b pass; F-0382/F-0392 closed; F-0390 confirmed; F-0393 (script ids, calc version cites, grep log). Liaison fixed calc cites + US spellings (kept 'analyse' = program output). Engineer: follow-up docs commit.
 - 10:18Z TL accepted M4.12b/M4.9b/M4.8b/M4.14, gates held (D-0037). Package /mnt/project-files/bwr-toy-model/signoff-2.0.0-final/ (progman PDF review copy built from 74b4848). T-M7-1b card sent to Pete (SDM correction, #19 = reference GA only, presentation rebuild option). F-0144 closes on sign-off.
+- 12:59Z D-0038 accepted on 7a5a22f; fresh card sent to Pete with refreshed package.
