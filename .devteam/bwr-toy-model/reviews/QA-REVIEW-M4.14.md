@@ -3,7 +3,7 @@ id: QA-REVIEW-M4.14
 type: review
 author_role: qa-reviewer
 milestone: M4.14
-version: 1.1
+version: 1.2
 status: in-review
 owner: team
 inputs: ["D-0036 (Phase D step 6; T-M4.14-5)", "D-0038 (T-M4.14-11)", "log/decisions.md row 22", "01-spec/components/programmers-manual.md (v1: sections 2 to 4, done checks 1 to 8; v2.1: sections 4 to 6, done checks 9 to 12)", "docs commit 3, d614576 (parent 74b4848), read by git archive", "build/logs/D-0038-eng/docs-commit-3.txt", "docs commit 4416000 on toybwr-hardening (parent dbafa59, T2), read by git archive", "T2 dbafa59 (tag 2.0.0), read by git archive", "docs/bwr-toy/manual/bwr-toy-manual.md at 4416000", "build/logs/D-0036-eng/docs-commit.txt"]
@@ -11,7 +11,7 @@ visible_to: [team-lead, writer, engineer, test-engineer, architect, qa-reviewer,
 ---
 
 # QA review QA-REVIEW-M4.14 of the programmer's manual (T-M4.14-5)
-Verdict: **pass** (v1, on `4416000`); **pass** (v1.1, on docs commit 3, `d614576`: the source appendices and citations of decision #22, section 4)
+Verdict: **pass** (v1, on `4416000`); **pass** (v1.1, on docs commit 3, `d614576`: the source appendices and citations of decision #22, section 4); **pass** (v1.2, on docs commit 4, `7a5a22f`, section 5)
 
 The programmer's manual matches the code at T2. Every code reference resolves, every signature and claim I checked is right, and the Section 17 example runs as printed. It has no line pointers and no internal ids. I found nothing to fix.
 
@@ -94,4 +94,27 @@ I read each citation's sentence against the cited lines at the tag. Each range l
 - **Links.** There are 65 link annotations, all to named destinations, and all resolve. There are no URI links and no link to a `.md` file. The `#listing-a` to `#listing-g` targets land on the pages that hold each appendix heading (A p. 34, B p. 40, C p. 50, D p. 62, E p. 63, F and G p. 65).
 
 **Verdict, v1.1: pass.** I found nothing to fix, so I raised no F-0397.
+
+## 5. v1.2: docs commit 4, `7a5a22f` (parent `d614576`)
+
+I worked from exports only. The commit changes three files: the programmer's manual Markdown, its `build_pdf.py` and its PDF.
+
+- **Scripts.**
+  - `check_citations.py` exits 0: 326 citations, 0 failures, 0 uncited Section 20 names. That is one more citation than before: the new 8.2 citation `ToyBWR._cycle:stuck-cell` (Appendix B, lines 905–915).
+  - `make_listings.py --check --repo /home/user/ga-team` reports 0 of 8 files differ, so the listings are unchanged.
+- **Text changes.**
+  - Table 7's `cv` row now says that the cited step makes the violations and that the sum is taken in the return statement.
+  - 16.4 now points to the manual's Section 8.6, which does define MAJOR.MINOR.PATCH.
+  - Section 1 adds the ids sentence.
+  - No PENDING, internal ids, "centre" or "user manual" are in the Markdown.
+- **Citation links.**
+  - The PDF has 510 link annotations: 445 citation links to `L-x-n` destinations and 65 other internal links. All resolve, and there are no URI links and none to `.md`. The 445 includes both fragments of citations that wrap across a line.
+  - 326 link rectangles start with the cited first line number, one for each citation. The other 119 are the leading or trailing fragments of wrapped citations, and they carry the same destination.
+  - I checked all 134 `L-` destinations against the listing pages. Each is on the page that holds its line, and each sits about 58 pt (about six listing lines) above that line's number. So a click shows the line near the top of the view, a little below the window's top edge. That is acceptable, and I note it only.
+  - I sampled 12 links by eye (for example `L-b-545`, `L-b-614` `def rod_fraction`, `L-d-18` `MODEL_VERSION`, `L-b-889` and `L-b-332` `class ToyBWR`). Each lands on its line.
+- **Bookmarks.** There are 28: Sections 1 to 20, Source Appendices, and Appendices A to G, each at its page.
+- **Validity.** Since `dbafa59`, only `docs/` changed, except `README.md`. Its programmer's manual row was added in `74b4848`, under the rule "only docs/ and README.md". This commit does not touch it.
+- **Must-not-ship.** `git ls-tree` holds none of the listed files.
+
+**Verdict, v1.2: pass.** I raised no F-0397.
 
