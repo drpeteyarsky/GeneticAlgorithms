@@ -1,6 +1,6 @@
 # Specification: A Configurable Genetic Algorithm Tool for the Toy BWR Model (gatool)
 
-Status: revision 2 for Pete's review (2026-12-08).  Revision 1 was the first draft.  Revision 2 adds Pete's changes of 2026-12-08: the 560- and 764-bundle cores are in scope and in the tests (Section 8); the fitness and the sexual appeal are built from one table of figures of merit, in which each figure has its own role, weights and form, linear or asymmetric (Section 5.2); the checkerboard and twice-burned periphery heuristics can be switched off (Section 5.3); the SS pickiness parameters are split (Section 5.6); the SPE slice order is configurable (Section 5.7); fuel types are generalized (Section 6); and Pete's answers to the five questions of revision 1 are recorded (Section 12).  After approval, the tool goes through quick-dev (prototype and independent check) and then the dev-team lean/fast track (hardening, tests and documentation).
+Status: revision 2, approved by Pete (2026-12-08).  Revision 1 was the first draft.  Revision 2 adds Pete's changes of 2026-12-08: the 560- and 764-bundle cores are in scope and in the tests (Section 8); the fitness and the sexual appeal are built from one table of figures of merit, in which each figure has its own role, weights and form, linear or asymmetric (Section 5.2); the checkerboard and twice-burned periphery heuristics can be switched off (Section 5.3); the SS pickiness parameters are split (Section 5.6); the SPE slice order is configurable (Section 5.7); fuel types are generalized (Section 6); and Pete's answers to the five questions of revision 1 are recorded (Section 12).  After approval, the tool goes through quick-dev (prototype and independent check) and then the dev-team lean/fast track (hardening, tests and documentation).
 
 ## 1. Summary
 
@@ -226,7 +226,7 @@ The SSGA uses one `top_k` for both the appeal elite and the reported design.  Th
 
 For example, `stages = [["fresh"], ["move", "fresh"], ["move", "fresh", "dmax"]]` with `debuts = [20, 45]` slices on the fresh designs first, adds the shuffle at generation 20 and frees D_max at generation 45.
 
-The `frozen_move` setting is new, because the SPECPGA never closes the move genes.  When the fresh genes are sliced first, the shuffle must be fixed for the slice to act only on the fresh designs.  The developers propose `shared`, because a shared shuffle fixes which locations are fresh, so the fresh slice optimizes only which design goes where.  The `zero` option is simpler to describe but loads most bundles back into their own locations, which the decoder then repairs heavily.  The developers will report in quick-dev how many repairs each option triggers.
+The `frozen_move` setting is new, because the SPECPGA never closes the move genes.  When the fresh genes are sliced first, the shuffle must be fixed for the slice to act only on the fresh designs.  Pete chose `shared` (2026-12-08), because a shared shuffle fixes which locations are fresh, so the fresh slice optimizes only which design goes where.  The `zero` option is simpler to describe but loads most bundles back into their own locations, which the decoder then repairs heavily.  The developers will report in quick-dev how many repairs each option triggers.
 
 ### 5.8 Presets
 
@@ -478,7 +478,7 @@ A workable design would therefore slice in the order batch map, then shuffle, th
 4. Verification standard: a statistical match, with figures of merit compared over several seeds within the expected variance (Section 9.1).
 5. New-combination runs: every consistent and viable combination is included and tested (Section 10.3).
 
-On revision 2, Pete chose 10 seeds for every combination on every core, with the seed count configurable and 10 by default (Table 3).
+On revision 2, Pete chose 10 seeds for every combination on every core, with the seed count configurable and 10 by default (Table 3), and the `shared` frozen shuffle when the fresh slice goes first (Table 10).
 
 Pete also asked for the changes listed in the status line at the top of this document.
 
@@ -487,9 +487,3 @@ Pete also asked for the changes listed in the status line at the top of this doc
 1. **Spec approval** (this revision).
 2. **Quick-dev:** build the package, the figures-of-merit table, the heuristic switches, the fuel-type generalization, the validation and the unified loop; reproduce every preset statistically on the 240-bundle core; run the short tests on all three cores; run `cp+ss+spe` for 10 seeds on the 240-bundle core; independent check; short verdict report.
 3. **Dev-team, lean/fast track:** harden the code and tests, run Section 10.3, and write the user guide, the programmer's manual (with one source-listing appendix per module, with line numbers, cross-referenced from the sections) and the verification and performance report, all in Pete's voice.  The work is delivered as one pull request.
-
-## 14. Questions for Pete
-
-The developers propose the answer in brackets and build on it while Pete decides.
-
-1. **Frozen shuffle when the fresh slice goes first** [`shared`: one random shuffle per seed, the same for every individual]: or `zero`?
