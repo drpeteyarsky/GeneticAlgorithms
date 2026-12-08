@@ -38,3 +38,12 @@ These are the team's lessons, for the next project of this kind. Each lesson nam
 - Tag the commit the judged runs used; after the tag, only paths named in advance may change.
 - Public docs and user-visible messages name no internal record.
 - Ask the customer once, with all open questions together, and give the schedule cost of each hour of waiting.
+
+## 4. Addendum (decision #18, after sign-off)
+
+Pete found, from the figure, that the control cells were offset by one assembly: they started at the symmetry plane instead of being centred on a central blade. It was there from the original model and survived every check. The reason is that every test, figure script and calc that touched the cells carried its own copy of the same rule (`node // 2`), so each one agreed with the others. Three lessons follow:
+- **Derive from one source.** Every figure and test now takes the cell map from the model.
+- **Check geometry against an independent statement of the design,** not against the code. Here that statement was a reactor engineer's description: a blade at the core centre, and no blade without a full four-assembly cell.
+- **Show the customer the geometry figure early.** Pete caught it in one look.
+
+The rework went in as one internal step with its own baseline and report (`2.0.0-dev.2`, CALC-015), and it reused the hot-worth pattern unchanged. That is why it fit in one working day.
