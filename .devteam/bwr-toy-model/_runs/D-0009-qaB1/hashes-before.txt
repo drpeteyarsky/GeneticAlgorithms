@@ -1,0 +1,8 @@
+8fd2ca5db4b51760d8e2f5450702dda2fc9042a10d2f309cf91e01594c5502b6  inputs/CALC-006-diffusion-verification.ipynb
+1ec9177a83011d47340f0edb8d727408a559d0f6a7bf428d060f2ec81e3b8075  inputs/CALC-012-batch-dependence.ipynb
+8fd2ca5db4b51760d8e2f5450702dda2fc9042a10d2f309cf91e01594c5502b6  rerun/CALC-006-diffusion-verification.ipynb
+1ec9177a83011d47340f0edb8d727408a559d0f6a7bf428d060f2ec81e3b8075  rerun/CALC-012-batch-dependence.ipynb
+899bd686d55e88ebac86a86c946faa2ba444be3413cea43523826f7210a9a86e  regen/make_bwr_adversarial_set.py
+716419e72525b65a0eb74dfb2dee343635635ca5454373137242ccedad40a620  /home/user/ga/.devteam/bwr-toy-model/build/prototypes/adversarial/bwr_toy_adversarial_set-note.md
+a746c233b8d26ba7866883beadfd67e36ce30994b1533c1f00393def175bc5ff  /home/user/ga/.devteam/bwr-toy-model/build/prototypes/adversarial/bwr_toy_adversarial_set.npz
+899bd686d55e88ebac86a86c946faa2ba444be3413cea43523826f7210a9a86e  /home/user/ga/.devteam/bwr-toy-model/build/prototypes/adversarial/make_bwr_adversarial_set.py

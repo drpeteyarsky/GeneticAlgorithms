@@ -29,9 +29,13 @@ proposal docs/reference-optimizer/proposal.md adapts it to the 240-bundle toy co
 * Fitness on the last cycle only:
       F = -100 f_k - 160 f_pbpr - 160 f_sdm + 1 f_eoc - 0.2 f_cost + F0
   with a small positive floor for selection.
-* GA: fitness-proportional (roulette) selection, region crossover on one 2 x 2 control cell with
+* GA: fitness-proportional (roulette) selection, region crossover on one control cell with
   duplicate-label swap plus two-point crossover on the fresh-type genes, one of six mutation moves,
-  generational replacement with one elite, and a hall of fame.
+  generational replacement with one elite, and a hall of fame.  The crossover regions are the
+  model's control cells, ``m.cell`` / ``m.n_cells``, as decision #18 defines them: cells centred on
+  the core centre, so a quarter-core cell holds 1 node (the centre cell), 2 nodes (a cell on a
+  symmetry plane) or 4 nodes; every cell is a region, bladed or not.  ``m.cell_bladed`` marks the
+  cells that have a blade; the GA does not use it.
 
 Scan order = raster (row-major) order of the quarter-core nodes, which is the order of
 ``ToyBWR.nodes``.  Batch codes: 0 fresh, 1 once-burned, 2 twice-burned.
@@ -430,8 +434,9 @@ def two_point_crossover(rng, x, y):
 
 
 def crossover(lay, rng, ga, gb):
-    """Region crossover on one randomly chosen 2 x 2 control cell (both children use the same
-    cell), then two-point crossover of the two children's fresh-type genes.  Returns two Genomes."""
+    """Region crossover on one randomly chosen control cell, ``m.cell`` / ``m.n_cells`` (1, 2 or 4
+    quarter-core nodes under decision #18; bladed or not; both children use the same cell), then
+    two-point crossover of the two children's fresh-type genes.  Returns two Genomes."""
     cell = int(rng.integers(lay.m.n_cells))
     c1, c2 = region_crossover(lay, ga, gb, cell), region_crossover(lay, gb, ga, cell)
     c1.ftype, c2.ftype = two_point_crossover(rng, c1.ftype, c2.ftype)

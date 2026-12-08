@@ -1,0 +1,37 @@
+{
+ "export": "/home/user/ga/.devteam/bwr-toy-model/build/prototypes/solver/c1",
+ "seam_counted": true,
+ "wall_s": 31.958581686019897,
+ "blas": {
+  "OMP_NUM_THREADS": "1",
+  "OPENBLAS_NUM_THREADS": "1",
+  "MKL_NUM_THREADS": "1",
+  "openblas_threads": 1
+ },
+ "caps": {
+  "r300_c240": {
+   "solves": 160,
+   "row_solves": 33583,
+   "capped_row_solves": 0,
+   "capped_solves": 0,
+   "unobserved_solves": 0,
+   "max_row_iterations": 101
+  },
+  "r300_c560": {
+   "solves": 170,
+   "row_solves": 36522,
+   "capped_row_solves": 0,
+   "capped_solves": 0,
+   "unobserved_solves": 0,
+   "max_row_iterations": 121
+  },
+  "r300_c764": {
+   "solves": 175,
+   "row_solves": 38015,
+   "capped_row_solves": 0,
+   "capped_solves": 0,
+   "unobserved_solves": 0,
+   "max_row_iterations": 325
+  }
+ }
+}

@@ -72,7 +72,11 @@ def describe(name, r):
 
 
 def one_run(args_tuple):
-    """Run one seed and write out/run_seed<seed>.json and .txt.  Returns the summary dict."""
+    """Run one seed and write out/run_seed<seed>.json and .txt.  Returns (summary dict, text report).
+
+    The run JSON and the summary dict carry ``model_version`` (``m.version`` of the model built here),
+    and the text report ends with the line ``model: <identifier>`` (SPEC-TECH-001 5.7).
+    """
     seed, a = args_tuple
     m = bwr_toy.ToyBWR(a.data)
     hook = None
@@ -98,7 +102,8 @@ def one_run(args_tuple):
             + "\n" + describe("DATA-FILE REFERENCE PATTERN, single cycle from the data-file inventory", ref1)
             + "\nconvergence of the best F by generation:\n"
             + "  " + " ".join(f"{h['best_F']:.3f}" for h in out["history"][::5]) + "\n"
-            + "hall of fame F: " + " ".join(f"{r['F']:.4f}" for _, r in out["hof"]) + "\n")
+            + "hall of fame F: " + " ".join(f"{r['F']:.4f}" for _, r in out["hof"]) + "\n"
+            + f"model: {m.version}\n")
     os.makedirs(a.out, exist_ok=True)
     with open(os.path.join(a.out, f"run_seed{seed}{tag(a)}.txt"), "w") as f:
         f.write(text)
@@ -109,11 +114,11 @@ def one_run(args_tuple):
                        ga_best_F=out["best"][1]["F"],
                        hof=[dict(genome=g.as_dict(), F=r["F"]) for g, r in out["hof"]],
                        reference_equilibrium=strip(ref), reference_single_cycle=strip(ref1),
-                       history=out["history"]), f, indent=1)
+                       history=out["history"], model_version=m.version), f, indent=1)
     if hook is not None:
         with open(os.path.join(a.out, f"pairs_seed{seed}{tag(a)}.json"), "w") as f:
             json.dump(hook.as_dict(), f)
-    return dict(seed=seed, time_s=out["time_s"], **{k: best[k] for k in SCALARS}), text
+    return dict(seed=seed, time_s=out["time_s"], **{k: best[k] for k in SCALARS}, model_version=m.version), text
 
 
 def main(argv=None):
@@ -167,6 +172,7 @@ def main(argv=None):
             v = np.array([r[k] for r in rows], float)
             lines.append(f"{k:7s} mean {v.mean():9.4f}  std {v.std(ddof=1) if len(v) > 1 else 0:8.4f}  "
                          f"min {v.min():9.4f}  max {v.max():9.4f}")
+        lines += [f"model: {v}" for v in dict.fromkeys(r["model_version"] for r in rows)]
         summary = "\n".join(lines) + "\n"
         print(summary)
         os.makedirs(a.out, exist_ok=True)

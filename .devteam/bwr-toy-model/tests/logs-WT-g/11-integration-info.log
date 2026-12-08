@@ -1,0 +1,8 @@
+$ taskset -c 0 python -m pytest -q -p no:cacheprovider -rs tests/test_cpga_usage_shim.py tests/test_integration_workers.py
+cwd /tmp/claude-0/-home-user/4f352537-14f4-51d6-b396-e27e43b22c3a/scratchpad/wtg/integ
+start 2026-12-02T06:31:18Z
+..............................                                           [100%]
+30 passed in 28.35s
+exit 0
+end 2026-12-02T06:31:47Z
+wall 28.7 s

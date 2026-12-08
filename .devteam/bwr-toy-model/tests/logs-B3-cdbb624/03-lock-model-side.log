@@ -1,0 +1,10 @@
+# cwd: /tmp/claude-0/-home-user/4f352537-14f4-51d6-b396-e27e43b22c3a/scratchpad/b3/full
+# cmd: python3 -m pytest -q -p no:cacheprovider -rs toybwr/tests/test_regression.py
+# start 2026-12-02T13:01:00Z
+...............ss...                                                     [100%]
+=========================== short test summary info ============================
+SKIPPED [1] toybwr/tests/test_regression.py:284: problem_BWR-cost: this case needs the GA code, which is not part of the model; the repository's full test suite, with the GA code, checks it
+SKIPPED [1] toybwr/tests/test_regression.py:284: problem_BWR-margin: this case needs the GA code, which is not part of the model; the repository's full test suite, with the GA code, checks it
+18 passed, 2 skipped in 3.38s
+exit 0
+# end 2026-12-02T13:01:04Z

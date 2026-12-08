@@ -1,0 +1,76 @@
+{
+ "mode": "slots",
+ "versions": {
+  "v0": {
+   "files": 675,
+   "mismatches": 0,
+   "tree_source": "9ae9360fb4c0107e3e93f6dc234a392d9b67426f11c96e980dc76bf1ab27419e",
+   "tree_slot_a": "9ae9360fb4c0107e3e93f6dc234a392d9b67426f11c96e980dc76bf1ab27419e",
+   "tree_slot_b": "9ae9360fb4c0107e3e93f6dc234a392d9b67426f11c96e980dc76bf1ab27419e"
+  },
+  "c1": {
+   "files": 676,
+   "mismatches": 0,
+   "tree_source": "5e73540477aa23b62e98c21dfa3217f4b9fe503c6367999b4fe3bd8d783e4671",
+   "tree_slot_a": "5e73540477aa23b62e98c21dfa3217f4b9fe503c6367999b4fe3bd8d783e4671",
+   "tree_slot_b": "5e73540477aa23b62e98c21dfa3217f4b9fe503c6367999b4fe3bd8d783e4671"
+  },
+  "c1b": {
+   "files": 676,
+   "mismatches": 0,
+   "tree_source": "64a0ccc8c8ac9be02ce9f363207dd58170685f1721568e28032ff6aeebf6fa0d",
+   "tree_slot_a": "64a0ccc8c8ac9be02ce9f363207dd58170685f1721568e28032ff6aeebf6fa0d",
+   "tree_slot_b": "64a0ccc8c8ac9be02ce9f363207dd58170685f1721568e28032ff6aeebf6fa0d"
+  },
+  "c4": {
+   "files": 676,
+   "mismatches": 0,
+   "tree_source": "144cb7c80da051669417c66f91d68d6d65127738f9476a9a502c61e5e38f6691",
+   "tree_slot_a": "144cb7c80da051669417c66f91d68d6d65127738f9476a9a502c61e5e38f6691",
+   "tree_slot_b": "144cb7c80da051669417c66f91d68d6d65127738f9476a9a502c61e5e38f6691"
+  },
+  "pl-cheb-v0": {
+   "files": 676,
+   "mismatches": 0,
+   "tree_source": "f7d77c0ffbc1c183d6f03f1ab64995926077e14e124302ca8f4442e4d57bdc34",
+   "tree_slot_a": "f7d77c0ffbc1c183d6f03f1ab64995926077e14e124302ca8f4442e4d57bdc34",
+   "tree_slot_b": "f7d77c0ffbc1c183d6f03f1ab64995926077e14e124302ca8f4442e4d57bdc34"
+  },
+  "pl-c1": {
+   "files": 676,
+   "mismatches": 0,
+   "tree_source": "f8af30ff6724ff16a0b78eb3a7c90ff1c8c48297d071748d73f0574272960003",
+   "tree_slot_a": "f8af30ff6724ff16a0b78eb3a7c90ff1c8c48297d071748d73f0574272960003",
+   "tree_slot_b": "f8af30ff6724ff16a0b78eb3a7c90ff1c8c48297d071748d73f0574272960003"
+  }
+ },
+ "hash_list": "/home/user/ga/.devteam/bwr-toy-model/build/prototypes/solver/slot-hashes-D-0011.tsv",
+ "tool": "timing_worker.py",
+ "tool_sha256": "23631eef75bab90c5dff6a7ce3e6b36b66e6e2f33dc06741a55afc392a33a7fe",
+ "args": {
+  "mode": "slots",
+  "versions": [
+   "v0",
+   "c1",
+   "c1b",
+   "c4",
+   "pl-cheb-v0",
+   "pl-c1"
+  ],
+  "hash_list": "slot-hashes-D-0011.tsv",
+  "slot_root": null,
+  "out": "dryrun-D-0011/slots-D-0011.json"
+ },
+ "machine": {
+  "cpu": "Intel(R) Xeon(R) Processor @ 2.10GHz",
+  "logical_cpus": 4,
+  "platform": "Linux-6.18.44-fc-v1045-x86_64-with-glibc2.39",
+  "python": "3.13.18",
+  "numpy": "2.5.3",
+  "scipy": "1.18.1",
+  "blas": "scipy-openblas 0.3.34.106.0"
+ },
+ "session_start": "2026-12-01T19:58:36+0000",
+ "session_end": "2026-12-01T19:58:42+0000",
+ "wall_s": 6.553860425949097
+}

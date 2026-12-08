@@ -1,0 +1,19 @@
+Follow-up docs commit 74b48487761de215bf33b86a53bd58a71e880a27, parent 441600022938b27a65e1cd4452d928ee3586d377
+ README.md                                          |   1 +
+ docs/bwr-toy/manual/bwr-toy-manual.md              |  39 +++++----
+ docs/bwr-toy/manual/bwr-toy-manual.pdf             | Bin 1004554 -> 1006665 bytes
+ docs/bwr-toy/manual/figures/fig-geometry.png       | Bin 166921 -> 168192 bytes
+ docs/bwr-toy/manual/figures/fig-variants.png       | Bin 65865 -> 67203 bytes
+ docs/bwr-toy/manual/make_figures.py                |  18 ++--
+ docs/bwr-toy/manual/make_variants.py               |  10 +--
+ .../bwr-toy-programmers-manual.md                  |  96 +++++++++++----------
+ docs/bwr-toy/user-guide/bwr-toy-user-guide.md      |  20 ++---
+ docs/glossary.md                                   |   8 +-
+ 10 files changed, 99 insertions(+), 93 deletions(-)
+validity (non-docs files changed dbafa59..HEAD):
+none
+PDF: 90 pages; images on pages 8, 11, 50, 65; no PENDING, no raw $$, no KaTeX parse error, no 'centre'
+team headers stripped: user guide and glossary; manual and programmer's manual keep their pandoc title blocks
+README.md from the workspace docs/README.md: one new row (line 13) for the programmer's manual
+not shipped: both CHANGES.md, voice-pass-notes.md, readme-rows.md, __pycache__
+figures: see figures-hatch-followup.log; rule-copy grep: rule-copy-grep.txt (section C at 74b4848)

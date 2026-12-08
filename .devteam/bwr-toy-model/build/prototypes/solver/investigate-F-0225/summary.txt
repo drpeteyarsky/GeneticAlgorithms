@@ -1,0 +1,36 @@
+fresh1.jsonl loadavg start [0.00341796875, 0.1259765625, 0.564453125] end [0.69189453125, 0.3115234375, 0.5986328125]
+  240/P75/1cyc v0                     median 0.1429 s  t_v0/t 1.000  per-process medians [0.158, 0.1395, 0.1389]
+  240/P75/1cyc cheb-v0                median 0.1385 s  t_v0/t 1.032  per-process medians [0.1371, 0.1501, 0.1338]
+  240/P75/1cyc pl-cheb-v0             median 0.2676 s  t_v0/t 0.534  per-process medians [0.2625, 0.3007, 0.2559]
+  240/P75/1cyc pl-cheb-v0:cheb-v0     median 0.1435 s  t_v0/t 0.996  per-process medians [0.1502, 0.1547, 0.1377]
+  240/P75/1cyc c1                     median 0.2731 s  t_v0/t 0.523  per-process medians [0.2564, 0.282, 0.2731]
+  240/P75/1cyc c4                     median 1.0072 s  t_v0/t 0.142  per-process medians [1.0139, 1.0644, 0.9641]
+  240/P1/1cyc v0                     median 0.0262 s  t_v0/t 1.000  per-process medians [0.0283, 0.0262, 0.025]
+  240/P1/1cyc cheb-v0                median 0.0416 s  t_v0/t 0.629  per-process medians [0.0426, 0.0466, 0.0267]
+  240/P1/1cyc pl-cheb-v0             median 0.0928 s  t_v0/t 0.282  per-process medians [0.0937, 0.0952, 0.0888]
+  240/P1/1cyc pl-cheb-v0:cheb-v0     median 0.0257 s  t_v0/t 1.019  per-process medians [0.027, 0.0262, 0.0248]
+  240/P1/1cyc c1                     median 0.1013 s  t_v0/t 0.258  per-process medians [0.1015, 0.1033, 0.0935]
+  240/P1/1cyc c4                     median 0.0981 s  t_v0/t 0.267  per-process medians [0.1411, 0.0913, 0.0981]
+fresh2-slots.jsonl loadavg start [0.3662109375, 0.27783203125, 0.5703125] end [0.67578125, 0.3701171875, 0.58984375]
+  240/P75/1cyc v0                     median 0.1385 s  t_v0/t 1.000  per-process medians [0.1371, 0.1372, 0.1332, 0.151, 0.142]
+  240/P75/1cyc slot-a/v0              median 0.1387 s  t_v0/t 0.998  per-process medians [0.1454, 0.1325, 0.1368, 0.1387, 0.1446]
+  240/P75/1cyc slot-b/v0              median 0.1426 s  t_v0/t 0.971  per-process medians [0.1405, 0.1326, 0.1452, 0.138, 0.1786]
+  240/P75/1cyc cheb-v0                median 0.1362 s  t_v0/t 1.017  per-process medians [0.1486, 0.1362, 0.1345, 0.1356, 0.1337]
+  240/P75/1cyc slot-a/pl-cheb-v0      median 0.2635 s  t_v0/t 0.525  per-process medians [0.2624, 0.2569, 0.2691, 0.2882, 0.2547]
+  240/P1/1cyc v0                     median 0.0270 s  t_v0/t 1.000  per-process medians [0.0257, 0.03, 0.0282, 0.0249, 0.0246]
+  240/P1/1cyc slot-a/v0              median 0.0255 s  t_v0/t 1.059  per-process medians [0.0264, 0.0252, 0.0249, 0.0256, 0.0261]
+  240/P1/1cyc slot-b/v0              median 0.0263 s  t_v0/t 1.027  per-process medians [0.0255, 0.0326, 0.0253, 0.026, 0.0292]
+  240/P1/1cyc cheb-v0                median 0.0272 s  t_v0/t 0.992  per-process medians [0.0267, 0.0247, 0.0429, 0.0288, 0.0346]
+  240/P1/1cyc slot-a/pl-cheb-v0      median 0.0989 s  t_v0/t 0.273  per-process medians [0.1083, 0.0989, 0.0989, 0.1048, 0.088]
+
+micro_step.py ../pl-cheb-v0 (one hot solve, flat start, 240 core, min of 30, 1 BLAS thread):
+P=  1 n=60 iterations=37: power_iteration    6.4 us/step, chebyshev batch   25.9 us/step, chebyshev rowstop   25.3 us/step; ratio power/cheb 0.25, power/rowstop 0.25
+P= 75 n=60 iterations=37: power_iteration   33.9 us/step, chebyshev batch   64.0 us/step, chebyshev rowstop   64.4 us/step; ratio power/cheb 0.53, power/rowstop 0.53
+
+cProfile, one evaluate_population after one warm-up (240 core, 1 cycle):
+v0 P=75:          power_iteration 138 calls, 3738 T() steps, cum 0.142 s of 0.171 s
+pl-cheb-v0 P=75:  _solvers.chebyshev 138 calls, tottime 0.240 s, cum 0.329 s of 0.361 s
+v0 P=1:           power_iteration 120 calls, cum 0.043 s of 0.054 s
+pl-cheb-v0 P=1:   _solvers.chebyshev 120 calls, cum 0.129 s of 0.139 s
+c4 P=75:          lanczos cum 1.012 s of 1.049 s; numpy.linalg.eigh 1922 calls 0.565 s (54%)
+Load average before first run 0.00 (1-min); rises to ~0.7 during runs from this job's own single process.

@@ -1,0 +1,12 @@
+{
+ "old": "/tmp/claude-0/-home-user/4f352537-14f4-51d6-b396-e27e43b22c3a/scratchpad/d12/id/c1.npz",
+ "new": "/tmp/claude-0/-home-user/4f352537-14f4-51d6-b396-e27e43b22c3a/scratchpad/d12/id/L1.npz",
+ "keys": 2402,
+ "log_keys": 52,
+ "bit_identical": true,
+ "log_identical": true,
+ "outputs_identical": true,
+ "only_old": [],
+ "only_new": [],
+ "differing": {}
+}

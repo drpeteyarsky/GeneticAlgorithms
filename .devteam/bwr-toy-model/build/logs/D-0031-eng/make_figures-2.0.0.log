@@ -1,0 +1,10 @@
+model: bwr-toy-2.0.0+data.4b40e548443b
+example: L_efpd 728.1 shortfall 0.0 cost 28.80 n_fresh 24 PBPR 1.262 RPFmax 2.469 SDM -0.0083 R 0.0095 cv 2.095
+keff ARO [1.0622 1.0643 1.068  1.0717 1.0674 1.056  1.0396 1.0122]
+keff rod [1.     1.     1.     1.0002 0.9999 1.0002 0.9997 0.9999]
+rod x [0.34 0.33 0.33 0.33 0.38 0.38 0.31 0.09]
+matplotlib 3.11.2 numpy 2.5.3
+933ed50529909891f5f566f2d6cf56ae0f1b2b639784af03bd2b674d6cd9634e  /home/user/ga/.devteam/bwr-toy-model/docs/bwr-toy/manual/figures/fig-cycle-history.png
+a1233e8a747d75393e722449757abc3930a5989e0a3c898f146e369e7314febf  /home/user/ga/.devteam/bwr-toy-model/docs/bwr-toy/manual/figures/fig-geometry.png
+5c893dfce11633881bfca9dc5dcc3446997c24bce4ce541189b4dcd8b9baaa84  /home/user/ga/.devteam/bwr-toy-model/docs/bwr-toy/manual/figures/fig-kinf-and-power.png
+69fb4dfe206c25b87db2b7b741b65216845a8c1c3bf1067c1ba6081c9b3ae3ec  /home/user/ga/.devteam/bwr-toy-model/docs/bwr-toy/manual/figures/fig-variants.png

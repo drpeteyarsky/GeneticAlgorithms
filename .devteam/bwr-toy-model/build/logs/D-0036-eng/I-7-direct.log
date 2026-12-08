@@ -1,0 +1,133 @@
+$ python benchmarks/run_reference_ga.py --seeds 0 1 --workers 2 --pop 4 --gen 2 --cycles 2 --out /tmp/claude-0/-home-user/4f352537-14f4-51d6-b396-e27e43b22c3a/scratchpad/d36/out/i7
+start 2026-12-08T08:45:06Z load 1.51 1.80 2.23
+Reference GA, seed 0: population 4, generations 2, cycles 2, pc 0.8, pm 0.2, exposure under-relaxation off
+run time 0.1 s, distinct genomes evaluated 6
+
+BEST DESIGN (equilibrium, last cycle)
+  F = 791.1604  (F_raw = -8.8396, F0 = 800.0)
+  terms: f_k = 0.00729  f_pbpr = 0.05516  f_sdm = 0.0000  f_eoc = 0.8853  f_cost = 0.8542
+  weighted: -100 f_k = -0.729  -160 f_pbpr = -8.825  -160 f_sdm = -0.000  +f_eoc = 0.885  -0.2 f_cost = -0.171
+  PBPR (worst state to target) = 1.3157   SDM = +0.02987 dk   cycle length = 548.9 EFPD   fresh cost = 24.60 M$
+  batch sizes (quarter core, last cycle): fresh 20 (A 13, B 7), once 20, twice 20  -> reload fraction 33.3%
+  fixed batch map (used in every cycle): positions changed by the map repair 6
+  convergence residual (BOC exposure change, cycle 1 -> 2): max 8.8017 GWd/t, mean 2.6223 GWd/t
+  per cycle EFPD: 576 549
+  per cycle PBPR: 1.422 1.316
+  per cycle SDM : +0.0251 +0.0299
+  per cycle fresh count: 20 20
+  GA fitness at selection time: 791.160476
+
+  last-cycle core map (quarter core; f/o/t = fresh/once/twice; fresh shows type, burned shows BOC GWd/t; * = Regions 0-2):
+o23.9* f   A* o16.6* f   B* t34.8  o25.8  o21.7  f   A  t30.4*
+f   B* o22.5* f   A* o18.8* f   A  f   A  f   A  f   A  t32.7*
+o24.8* f   A* o20.3* f   A* f   A  t38.2  o23.8  t29.5*   .   
+f   A* o16.9* f   B* o21.4* t35.7  o21.6  o13.0  t36.4*   .   
+t33.5  t35.4  o25.3  o14.6  o23.0  t35.8  t37.6*   .      .   
+f   B  t30.6  t34.1  f   B  o13.4  o18.7  t30.5*   .      .   
+o16.7  f   A  o18.4  f   B  t32.8* t33.3*   .      .      .   
+f   B  f   A  t37.5* t35.5*   .      .      .      .      .   
+t40.9* t31.6*   .      .      .      .      .      .      .   
+
+DATA-FILE REFERENCE PATTERN as an equilibrium genome (same labels every cycle)
+  F = 789.9330  (F_raw = -10.0670, F0 = 800.0)
+  terms: f_k = 0.00023  f_pbpr = 0.06843  f_sdm = 0.0000  f_eoc = 1.1044  f_cost = 1.0000
+  weighted: -100 f_k = -0.023  -160 f_pbpr = -10.949  -160 f_sdm = -0.000  +f_eoc = 1.104  -0.2 f_cost = -0.200
+  PBPR (worst state to target) = 1.5474   SDM = +0.01751 dk   cycle length = 684.7 EFPD   fresh cost = 28.80 M$
+  batch sizes (quarter core, last cycle): fresh 24 (A 12, B 12), once 24, twice 12  -> reload fraction 40.0%
+  fixed batch map (used in every cycle): positions changed by the map repair 0
+  convergence residual (BOC exposure change, cycle 1 -> 2): max 8.3914 GWd/t, mean 1.6775 GWd/t
+  per cycle EFPD: 717 685
+  per cycle PBPR: 1.296 1.547
+  per cycle SDM : +0.0141 +0.0175
+  per cycle fresh count: 24 24
+
+DATA-FILE REFERENCE PATTERN, single cycle from the data-file inventory
+  F = 795.0184  (F_raw = -4.9816, F0 = 800.0)
+  terms: f_k = 0.00010  f_pbpr = 0.03705  f_sdm = 0.0000  f_eoc = 1.1571  f_cost = 1.0000
+  weighted: -100 f_k = -0.010  -160 f_pbpr = -5.928  -160 f_sdm = -0.000  +f_eoc = 1.157  -0.2 f_cost = -0.200
+  PBPR (worst state to target) = 1.2964   SDM = +0.01408 dk   cycle length = 717.4 EFPD   fresh cost = 28.80 M$
+  batch sizes (quarter core, last cycle): fresh 24 (A 12, B 12), once 24, twice 12  -> reload fraction 40.0%
+  fixed batch map (used in every cycle): positions changed by the map repair 0
+  convergence residual: none (one cycle)
+  per cycle EFPD: 717
+  per cycle PBPR: 1.296
+  per cycle SDM : +0.0141
+  per cycle fresh count: 24
+
+convergence of the best F by generation:
+  791.160
+hall of fame F: 791.1605 790.1717 789.6709 787.3776 782.7893
+model: bwr-toy-2.0.0+data.4b40e548443b
+
+Reference GA, seed 1: population 4, generations 2, cycles 2, pc 0.8, pm 0.2, exposure under-relaxation off
+run time 0.2 s, distinct genomes evaluated 8
+
+BEST DESIGN (equilibrium, last cycle)
+  F = 795.6495  (F_raw = -4.3505, F0 = 800.0)
+  terms: f_k = 0.01316  f_pbpr = 0.02273  f_sdm = 0.0000  f_eoc = 0.7663  f_cost = 0.8194
+  weighted: -100 f_k = -1.316  -160 f_pbpr = -3.637  -160 f_sdm = -0.000  +f_eoc = 0.766  -0.2 f_cost = -0.164
+  PBPR (worst state to target) = 1.1818   SDM = +0.03678 dk   cycle length = 475.1 EFPD   fresh cost = 23.60 M$
+  batch sizes (quarter core, last cycle): fresh 20 (A 8, B 12), once 20, twice 20  -> reload fraction 33.3%
+  fixed batch map (used in every cycle): positions changed by the map repair 3
+  convergence residual (BOC exposure change, cycle 1 -> 2): max 9.1955 GWd/t, mean 2.3561 GWd/t
+  per cycle EFPD: 576 475
+  per cycle PBPR: 1.373 1.182
+  per cycle SDM : +0.0091 +0.0368
+  per cycle fresh count: 20 20
+  GA fitness at selection time: 795.649490
+
+  last-cycle core map (quarter core; f/o/t = fresh/once/twice; fresh shows type, burned shows BOC GWd/t; * = Regions 0-2):
+o25.0* f   B* o22.5* f   B* o23.8  o13.2  t34.4  t38.5  t32.6*
+f   B* o23.8* f   B* o21.9* f   A  f   B  t34.5  t37.8  t38.6*
+o20.5* f   B* o22.0* f   B* f   B  f   A  t38.1  t38.2*   .   
+f   B* o16.8* f   B* o21.1* o14.8  f   A  t32.0  t36.7*   .   
+f   A  o18.6  o23.3  o15.7  f   A  f   B  t27.0*   .      .   
+t37.7  t32.7  o22.8  o20.8  o23.4  f   A  t34.7*   .      .   
+o19.0  o18.7  f   A  f   A  t37.8* t35.4*   .      .      .   
+f   B  o22.4  t38.3* t38.4*   .      .      .      .      .   
+t32.9* t37.2*   .      .      .      .      .      .      .   
+
+DATA-FILE REFERENCE PATTERN as an equilibrium genome (same labels every cycle)
+  F = 789.9330  (F_raw = -10.0670, F0 = 800.0)
+  terms: f_k = 0.00023  f_pbpr = 0.06843  f_sdm = 0.0000  f_eoc = 1.1044  f_cost = 1.0000
+  weighted: -100 f_k = -0.023  -160 f_pbpr = -10.949  -160 f_sdm = -0.000  +f_eoc = 1.104  -0.2 f_cost = -0.200
+  PBPR (worst state to target) = 1.5474   SDM = +0.01751 dk   cycle length = 684.7 EFPD   fresh cost = 28.80 M$
+  batch sizes (quarter core, last cycle): fresh 24 (A 12, B 12), once 24, twice 12  -> reload fraction 40.0%
+  fixed batch map (used in every cycle): positions changed by the map repair 0
+  convergence residual (BOC exposure change, cycle 1 -> 2): max 8.3914 GWd/t, mean 1.6775 GWd/t
+  per cycle EFPD: 717 685
+  per cycle PBPR: 1.296 1.547
+  per cycle SDM : +0.0141 +0.0175
+  per cycle fresh count: 24 24
+
+DATA-FILE REFERENCE PATTERN, single cycle from the data-file inventory
+  F = 795.0184  (F_raw = -4.9816, F0 = 800.0)
+  terms: f_k = 0.00010  f_pbpr = 0.03705  f_sdm = 0.0000  f_eoc = 1.1571  f_cost = 1.0000
+  weighted: -100 f_k = -0.010  -160 f_pbpr = -5.928  -160 f_sdm = -0.000  +f_eoc = 1.157  -0.2 f_cost = -0.200
+  PBPR (worst state to target) = 1.2964   SDM = +0.01408 dk   cycle length = 717.4 EFPD   fresh cost = 28.80 M$
+  batch sizes (quarter core, last cycle): fresh 24 (A 12, B 12), once 24, twice 12  -> reload fraction 40.0%
+  fixed batch map (used in every cycle): positions changed by the map repair 0
+  convergence residual: none (one cycle)
+  per cycle EFPD: 717
+  per cycle PBPR: 1.296
+  per cycle SDM : +0.0141
+  per cycle fresh count: 24
+
+convergence of the best F by generation:
+  790.253
+hall of fame F: 795.6495 790.4977 790.4250 790.2526 790.1140
+model: bwr-toy-2.0.0+data.4b40e548443b
+
+Multi-seed summary: seeds [0, 1], population 4, generations 2, cycles 2, under-relaxation off; wall time 0.3 s on 2 workers
+seed      F    PBPR      SDM    EFPD  cost  fresh once twice  resid_max  time_s
+   0  791.160  1.3157 +0.02987   548.9  24.6    20   20    20     8.8017     0.1
+   1  795.649  1.1818 +0.03678   475.1  23.6    20   20    20     9.1955     0.2
+F       mean  793.4050  std   3.1742  min  791.1604  max  795.6495
+pbpr    mean    1.2488  std   0.0947  min    1.1818  max    1.3157
+sdm     mean    0.0333  std   0.0049  min    0.0299  max    0.0368
+L_efpd  mean  511.9963  std  52.1537  min  475.1181  max  548.8745
+cost    mean   24.1000  std   0.7071  min   23.6000  max   24.6000
+n_fresh mean   20.0000  std   0.0000  min   20.0000  max   20.0000
+model: bwr-toy-2.0.0+data.4b40e548443b
+
+exit 0, wall .490518625 s, end 2026-12-08T08:45:06Z

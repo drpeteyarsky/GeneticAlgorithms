@@ -1,0 +1,19 @@
+$ git diff --name-only 4871a68b0e00143b377750f4d25bb51b07226364 c477d3b769c110826707e58f1c3e891a25f1bb75  (all paths)
+docs/bwr-toy/manual/make_figures.py
+docs/bwr-toy/manual/make_variants.py
+toybwr/tests/test_final_baseline_metadata.py
+$ git diff --name-only 4871a68b0e00143b377750f4d25bb51b07226364 c477d3b769c110826707e58f1c3e891a25f1bb75 -- toybwr ssga benchmarks requirements.txt ':(exclude)toybwr/tests'
+(end; empty = product paths byte-identical)
+$ git diff --name-only 2.0.0-dev.1 c477d3b769c110826707e58f1c3e891a25f1bb75 -- toybwr ssga benchmarks ':(exclude)toybwr/tests'
+toybwr/version.py
+(end)
+$ git diff --quiet 2de313f9fd1ecc6d00c83d6e9f746afc47066b52 c477d3b769c110826707e58f1c3e891a25f1bb75 -- tests/test_bwr_toy.py tests/test_cpga.py tests/test_reference_ga.py tests/test_ssga.py
+exit 0
+$ git diff --quiet 1.0.0 c477d3b769c110826707e58f1c3e891a25f1bb75 -- toybwr/tests/data/bwr_toy_regression_baseline_v0.npz toybwr/tests/data/bwr_toy_regression_baseline_v0.json
+exit 0
+$ git diff --quiet 74505f6 c477d3b769c110826707e58f1c3e891a25f1bb75 -- toybwr/tests/data/bwr_toy_regression_baseline_2.0.0-dev.1.npz toybwr/tests/data/bwr_toy_regression_baseline_2.0.0-dev.1.json
+exit 0
+$ git diff --quiet 4871a68b0e00143b377750f4d25bb51b07226364 c477d3b769c110826707e58f1c3e891a25f1bb75 -- toybwr/tests/data/bwr_toy_regression_baseline_2.0.0.npz toybwr/tests/data/bwr_toy_regression_baseline_2.0.0.json
+exit 0
+$ git diff --quiet 2de313f9fd1ecc6d00c83d6e9f746afc47066b52 c477d3b769c110826707e58f1c3e891a25f1bb75 -- .devteam/bwr-toy-model .devteam/sexual-selection-ga
+exit 0

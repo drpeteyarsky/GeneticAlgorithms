@@ -1,0 +1,23 @@
+$ python -m pytest -v -p no:cacheprovider -rs toybwr/tests/test_isolation.py
+cwd /tmp/claude-0/-home-user/4f352537-14f4-51d6-b396-e27e43b22c3a/scratchpad/d0026te/full
+start 2026-12-02T06:50:12Z
+============================= test session starts ==============================
+platform linux -- Python 3.13.18, pytest-9.1.1, pluggy-1.6.0 -- /usr/local/bin/python
+toybwr tests: one BLAS thread (thread variables set to 1; libscipy_openblas64_-f48b354e.so:scipy_openblas_set_num_threads64_(1))
+rootdir: /tmp/claude-0/-home-user/4f352537-14f4-51d6-b396-e27e43b22c3a/scratchpad/d0026te/full
+plugins: anyio-4.15.1, platformdirs-4.14.9
+collecting ... collected 8 items
+
+toybwr/tests/test_isolation.py::test_ga_package_is_importable_from_parent PASSED [ 12%]
+toybwr/tests/test_isolation.py::test_fresh_process_imports_no_ga_module PASSED [ 25%]
+toybwr/tests/test_isolation.py::test_command_line_imports_no_ga_module[random1] PASSED [ 37%]
+toybwr/tests/test_isolation.py::test_command_line_version_imports_no_ga_module PASSED [ 50%]
+toybwr/tests/test_isolation.py::test_static_scan_finds_no_ga_reference PASSED [ 62%]
+toybwr/tests/test_isolation.py::test_static_scan_catches_planted_violations PASSED [ 75%]
+toybwr/tests/test_isolation.py::test_imports_only_standard_library_numpy_scipy PASSED [ 87%]
+toybwr/tests/test_isolation.py::test_model_text_has_no_ga_words PASSED   [100%]
+
+============================== 8 passed in 1.38s ===============================
+exit 0
+end 2026-12-02T06:50:14Z
+wall 1.7 s

@@ -1,0 +1,14 @@
+..F.......F..F.....                                                      [100%]
+=================================== FAILURES ===================================
+__________________ test_case_within_lock_tolerance[c240_base] __________________
+case c240_base (core c240), key pbpr, loading 5: largest difference 3.000e-06 exceeds the lock tolerance 1e-06; numpy 2.5.3 for the baseline, numpy 2.5.3 for this run
+__________________ test_case_within_lock_tolerance[c560_base] __________________
+case c560_base (core c560), key L_efpd, loading 2: largest difference 5.000e-01 exceeds the lock tolerance 0.001; numpy 2.5.3 for the baseline, numpy 2.5.3 for this run
+_______________ test_case_within_lock_tolerance[c764_solve_core] _______________
+case c764_solve_core (core c764), key keff, loading 1: largest difference 5.000e-09 exceeds the lock tolerance 1e-09; numpy 2.5.3 for the baseline, numpy 2.5.3 for this run
+=========================== short test summary info ============================
+FAILED tests/test_bwr_toy_regression.py::test_case_within_lock_tolerance[c240_base]
+FAILED tests/test_bwr_toy_regression.py::test_case_within_lock_tolerance[c560_base]
+FAILED tests/test_bwr_toy_regression.py::test_case_within_lock_tolerance[c764_solve_core]
+3 failed, 16 passed in 3.17s
+exit 1

@@ -1,0 +1,15 @@
+$ python -c 
+import numpy as np
+z = np.load("toybwr/tests/data/bwr_toy_regression_baseline_2.0.0.npz")
+n_u = [k for k in z.files if k.endswith("/n_solve_unconverged")]
+s_c = [k for k in z.files if k.endswith("/search_converged")]
+print("n_solve_unconverged arrays:", len(n_u), "sum of all:", int(sum(z[k].sum() for k in n_u)), "entries:", int(sum(z[k].size for k in n_u)))
+print("search_converged arrays:", len(s_c), "all True:", bool(all(z[k].all() for k in s_c)), "entries:", int(sum(z[k].size for k in s_c)))
+
+cwd /tmp/claude-0/-home-user/4f352537-14f4-51d6-b396-e27e43b22c3a/scratchpad/d0026te/full
+start 2026-12-02T06:51:26Z
+n_solve_unconverged arrays: 9 sum of all: 0 entries: 149
+search_converged arrays: 9 all True: True entries: 1192
+exit 0
+end 2026-12-02T06:51:26Z
+wall 0.1 s

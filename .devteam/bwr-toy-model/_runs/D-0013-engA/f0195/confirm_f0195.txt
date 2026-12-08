@@ -1,0 +1,12 @@
+Part A: fake seam model
+  ok    1. full-batch flags charged to every row; 2. search flags charged to the frame's rows
+  ok    1. seam_solves 2, seam_row_solves 7, none unobserved, max iterations 5000
+  ok    3. a solve that sets no flags is unobserved (stale flag not read); cap hits None
+  ok    4. default_ga_solve: True / None (no flags, stale one cleared) / False
+Part B: real export Lv
+  ok    1. real seam (cheb-v0-rowstop): Tracer reads 6 rows' flags, no cap, iterations = the method's own
+  ok    1. real seam, cap lowered to 9: every row capped, Tracer counts one cap hit per row
+  ok    4. default_ga_solve on the real seam with cap 9: True
+  ok    4. default_ga_solve on the real seam as shipped: False
+  ok    3. real seam with method cheb-v0 (no flags): unobserved, cap hits None
+all checks passed

@@ -1,0 +1,203 @@
+--- a/toybwr/model.py
++++ b/toybwr/model.py
+@@ -183,6 +183,79 @@
+     return keff, fl, pm
+ 
+ 
++#: Private solver seam (SPEC-TECH-001 2.4; SPEC-COMP-M4.4-STAMP 4.1). Name of the eigenvalue-solve
++#: method that ``ToyBWR._solve`` uses; each ``ToyBWR`` copies it to ``self._solver`` when it is built,
++#: so a test or notebook can switch one instance. It is code, not data, so it is not read from the
++#: data file (SPEC-TECH-001 2.3).
++_SOLVER = "cheb-v0"
++#: Iteration cap of every seam solve: the default ``max_iter`` of ``power_iteration`` (SPEC-TECH-001
++#: 8.8), which every call site used in v0.
++_SEAM_MAX_ITER = 5000
++
++
++def _cheb_v0(Ainv, kinf, phi0, tol, max_iter, beta):
++    """Method ``"cheb-v0"`` of the solver seam: a private copy of the Chebyshev branch of ``power_iteration``.
++
++    Every arithmetic operation is the one ``power_iteration(Ainv, kinf, phi0=phi0, tol=tol,
++    max_iter=max_iter, beta=beta)`` makes, in the same order, so keff and phi are bit-identical to it
++    (SPEC-COMP-M4.4-STAMP 4.2). It has its own copy only so that it can also report which rows
++    stopped at the iteration cap; ``power_iteration`` stays the public reference and is not touched.
++
++    Args:
++        Ainv: (n, n) inverse loss matrix (symmetric).
++        kinf: (P, n) nodal k-inf; P is the number of loadings in the batch, 1 or more.
++        phi0: optional (P, n) warm-start flux, or None for a flat start.
++        tol: stop when the largest change of the mean-1 flux over the whole batch is below tol.
++        max_iter: iteration cap.
++        beta: dominance-ratio bound for the Chebyshev acceleration (not None; every seam call
++            passes ``beta_hot`` or ``beta_cold``).
++
++    Returns:
++        (keff (P,), phi (P, n), at_cap) where phi is normalised to mean 1 per row, as
++        ``power_iteration`` returns it, and at_cap is a (P,) bool array, or None when the solve
++        stopped by its stop test. A row is at its cap when the loop ended at ``max_iter`` (not by
++        the stop test) and that row's own last flux change is not below tol (SPEC-COMP-M4.4-STAMP
++        4.4): v0's stop test is over the whole batch, so rows that had converged are not counted.
++
++    Raises:
++        Nothing of its own; no input checks (hot path, SPEC-TECH-001 4.5).
++    """
++    kinf = np.atleast_2d(np.asarray(kinf, float))
++    n = kinf.shape[1]
++    x = np.ones_like(kinf) / n if phi0 is None else phi0 / phi0.sum(axis=1, keepdims=True)
++
++    def T(v):
++        """One power-method step: the mean-1-sum normalised image of v (same as in power_iteration)."""
++        y = (v * kinf) @ Ainv
++        return y / y.sum(axis=1, keepdims=True)
++
++    # Chebyshev semi-iterative acceleration for error modes with ratios in [0, beta]
++    g = 2.0 / (2.0 - beta)
++    rho = beta / (2.0 - beta)
++    xold, x = x, x + g * (T(x) - x)
++    w = 1.0 / (1.0 - rho * rho / 2.0)
++    it = 1
++    stopped = False
++    while it < max_iter:
++        for _ in range(4):
++            xn = xold + w * (g * (T(x) - x) + x - xold)
++            xold, x = x, xn
++            w = 1.0 / (1.0 - rho * rho * w / 4.0)
++            it += 1
++        if np.abs(x - xold).max() * n < tol:
++            stopped = True
++            break
++    # the per-row test runs only when the cap is reached, so a normal solve pays nothing for it
++    at_cap = None if stopped else np.abs(x - xold).max(axis=1) * n >= tol
++    y = (x * kinf) @ Ainv
++    k = y.sum(axis=1) / x.sum(axis=1)
++    return k, x * n, at_cap
++
++
++#: The methods the seam knows, by name (SPEC-COMP-M4.4-STAMP 4.1).
++_SOLVERS = {"cheb-v0": _cheb_v0}
++
++
+ # ----------------------------------------------------------------------------
+ # The core model
+ # ----------------------------------------------------------------------------
+@@ -266,6 +339,9 @@
+         self.ctl = dict(d["control"])
+         ref = d.get("reference_pattern")
+         self.reference_pattern = None if ref is None else np.array(ref, int)
++        self._solver = _SOLVER          # solve method of this instance (seam, SPEC-TECH-001 2.4)
++        self._cap_count = None          # per-loading cap counts while an evaluation runs (4.4)
++        self._last_cap_count = None     # prototype only: the counts of the last evaluation
+         self._validate()
+ 
+     def _validate(self):
+@@ -300,6 +376,48 @@
+         if kmin <= 0:
+             raise ValueError("k-inf curves go non-positive within the exposure range of a cycle")
+ 
++    def _solve(self, which, kin, phi0=None, tol=1e-6, *, rows=None):
++        """Eigenvalue solve of the model's own evaluation: the private solver seam (SPEC-TECH-001 2.4).
++
++        Every eigenvalue solve of an evaluation goes through here: ``haling_shape``, the
++        all-rods-out solve of ``state_solve`` (and so the predictor solves), each step of
++        ``critical_search`` and the two cold stuck-rod solves of ``evaluate_loading``. The public
++        ``power_iteration``, ``solve_core`` and the importance solve in ``__init__`` do not use it.
++
++        Args:
++            which: "hot" (``Ainv_hot``, ``beta_hot``) or "cold" (``Ainv_cold``, ``beta_cold``).
++            kin: (P, n_pos) nodal k-inf of the rows to solve; P is the number of loadings in the
++                batch, 1 or more.
++            phi0: optional (P, n_pos) warm-start flux of the same rows.
++            tol: stopping tolerance on the largest change of the mean-1 flux (1e-6 at every site).
++            rows: keyword only, private. (P,) int array mapping the rows of this call to the rows of
++                the evaluation, used only to count solves at their cap; None means rows 0 to P - 1.
++
++        Returns:
++            (keff (P,), phi (P, n_pos)), phi normalised to mean 1 per row: the contract of
++            ``power_iteration``, bit-identical to it for method "cheb-v0".
++
++        Raises:
++            ValueError: if ``which`` is not "hot" or "cold", or ``self._solver`` names no method.
++
++        Assumes one instance is not used by two threads at once (the cap counter is per instance).
++        No input checks: it is on the hot path (SPEC-TECH-001 4.5).
++        """
++        if which == "hot":
++            Ainv, beta = self.Ainv_hot, self.beta_hot
++        elif which == "cold":
++            Ainv, beta = self.Ainv_cold, self.beta_cold
++        else:
++            raise ValueError(f"which must be 'hot' or 'cold', got {which!r}")
++        method = _SOLVERS.get(self._solver)
++        if method is None:
++            raise ValueError(f"unknown solver {self._solver!r}; known: {', '.join(_SOLVERS)}")
++        k, phi, at_cap = method(Ainv, kin, phi0, tol, _SEAM_MAX_ITER, beta)
++        if at_cap is not None and self._cap_count is not None:
++            idx = np.arange(len(k)) if rows is None else rows
++            np.add.at(self._cap_count, idx[at_cap], 1)
++        return k, phi
++
+     # -- encoding -----------------------------------------------------------
+     def decode(self, keys):
+         """Decode the real vectors ``keys`` (P, n_cand) into loading patterns (P, n_pos) of candidate ids per position.
+@@ -380,7 +498,7 @@
+         phi = None
+         for _ in range(n_iter):
+             kin = self.kinf_hot(t, E0 + p * self.target_E)
+-            _, phi = power_iteration(self.Ainv_hot, kin, phi0=phi, tol=1e-6, beta=self.beta_hot)
++            _, phi = self._solve("hot", kin, phi0=phi)
+             pn = phi * kin
+             p = (1.0 - damp) * p + damp * pn / pn.mean(axis=1, keepdims=True)
+         return p
+@@ -439,8 +557,8 @@
+         todo = np.arange(n)                      # patterns (indices into act) still searching
+         for it in range(ctl["max_iter"]):
+             rows = act[todo]
+-            kt, pt = power_iteration(self.Ainv_hot, kin[rows] - W * self.rod_fraction(xa[todo], rank[rows]),
+-                                     phi0=ph[todo], tol=1e-6, beta=self.beta_hot)
++            kt, pt = self._solve("hot", kin[rows] - W * self.rod_fraction(xa[todo], rank[rows]),
++                                 phi0=ph[todo], rows=rows)
+             ka[todo], ph[todo] = kt, pt
+             above = kt > kc
+             # bracket update (Illinois variant: halve the kept end's offset when one end is kept twice)
+@@ -474,7 +592,7 @@
+         (mean 1), the shape used for depletion and the bundle power limit.
+         P is the number of loadings in the batch, 1 or more.
+         """
+-        k_aro, phi = power_iteration(self.Ainv_hot, kin, phi0=phi0, tol=1e-6, beta=self.beta_hot)
++        k_aro, phi = self._solve("hot", kin, phi0=phi0)
+         if not self.ctl["enabled"]:
+             rpf = phi * kin
+             return k_aro, phi, np.zeros(len(kin)), k_aro, phi, rpf / rpf.mean(axis=1, keepdims=True)
+@@ -495,6 +613,23 @@
+                                      cost=self.cand_cost[pat].sum(axis=1), n_fresh=self.cand_fresh[pat].sum(axis=1))
+ 
+     def evaluate_loading(self, t, E0, fresh=None, cost=None, n_fresh=None):
++        """Run the cycle model for loadings given per position; see ``_evaluate_loading``.
++
++        Prototype seam wrapper (SPEC-COMP-M4.4-STAMP 4.4): counting of solves at their cap is on for
++        the whole evaluation and off again afterwards, even if the evaluation raises. The counts of
++        the last evaluation are left in ``self._last_cap_count`` (int64 (P,)); P is the number of
++        loadings in the batch, 1 or more. The result dict is exactly that of ``_evaluate_loading``.
++        """
++        P = len(np.atleast_2d(np.asarray(t)))
++        self._cap_count = np.zeros(P, np.int64)
++        try:
++            res = self._evaluate_loading(t, E0, fresh, cost, n_fresh)
++            self._last_cap_count = self._cap_count
++        finally:
++            self._cap_count = None
++        return res
++
++    def _evaluate_loading(self, t, E0, fresh=None, cost=None, n_fresh=None):
+         """Run the cycle model for loadings given per position.  Returns a dict of results.
+ 
+         P is the number of loadings in the batch, 1 or more.
+@@ -567,7 +702,7 @@
+         k_stuck = np.zeros(P)
+         for m in range(top.shape[1]):
+             stuck = self.cell[None, :] == top[:, m:m + 1]
+-            kk, _ = power_iteration(self.Ainv_cold, np.where(stuck, kc, rodded), tol=1e-6, beta=self.beta_cold)
++            kk, _ = self._solve("cold", np.where(stuck, kc, rodded))
+             k_stuck = np.maximum(k_stuck, kk)
+         n_lim = n_lim_steps
+         R = np.maximum(0.0, keff[:, :n_lim].max(axis=1) - keff[:, 0])

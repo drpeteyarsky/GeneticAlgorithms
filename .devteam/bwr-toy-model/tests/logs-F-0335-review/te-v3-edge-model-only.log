@@ -1,0 +1,14 @@
+[shape differs] shape (1, 2), baseline shape (2, 2), so no difference can be computed
+[equal values, other dtype] largest difference 0.000e+00 at loading 0; lock tolerance 0: within; reproducibility limit 0: within (the values are equal; data type float64, baseline int64)
+[-0.0 against 0.0] largest difference 0.000e+00 at loading 0; lock tolerance 1e-07: within; reproducibility limit 1e-05: within (the values are equal; data type float64, baseline float64)
+[NaN on one side] largest difference inf at loading 1; lock tolerance 1e-06: exceeded; reproducibility limit 0.0001: exceeded
+[flag changed] largest difference 1.000e+00 at loading 0; lock tolerance 0: exceeded; reproducibility limit 0: exceeded
+[solve_core power_map] largest difference 5.000e-05 at map 0; lock tolerance 1e-08: exceeded; reproducibility limit 0.0001: within
+[key with no bounds] largest difference 5.000e-01 at loading 0; lock tolerance: none set for this output; reproducibility limit: none set for this output
+[missing baseline (model side)] no regression baseline for model version 3.0.0: toybwr/tests/data/ has no bwr_toy_regression_baseline_3.0.0.npz and .json; the full repository, with the GA code, makes them with its baseline generator
+[_v0 with another commit (model side)] baseline _v0 names commit 0000000000000000000000000000000000000000, not 2de313f9fd1ecc6d00c83d6e9f746afc47066b52, the commit of the original model that _v0 was made from
+[blocked import (conftest)] E           ModuleNotFoundError: No module named 'ssga' (blocked: the model's own tests run without the GA code)
+[no stored fast set (test_physics.py)] no stored fast set of check loadings for model version 9.0.0 (major version 9); the developers record one set for each major version, and this one has none
+[model without _solve (test_physics.py skip)] needs the solver interface ToyBWR._solve, which this model version does not have
+internal terms found: none
+exit 0

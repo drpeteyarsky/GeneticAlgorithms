@@ -1,0 +1,22 @@
+$ python -m pytest tests   (cwd: full)
+============================= test session starts ==============================
+platform linux -- Python 3.13.18, pytest-9.1.1, pluggy-1.6.0
+rootdir: /tmp/claude-0/-home-user/4f352537-14f4-51d6-b396-e27e43b22c3a/scratchpad/d0032/full
+plugins: anyio-4.15.1, platformdirs-4.14.9
+collected 229 items
+
+tests/test_bwr_toy.py ...............                                    [  6%]
+tests/test_bwr_toy_adapter.py .......................................... [ 24%]
+.............................................s....................       [ 53%]
+tests/test_bwr_toy_data_copies.py ......                                 [ 56%]
+tests/test_bwr_toy_regression.py ...................                     [ 64%]
+tests/test_cpga.py ............                                          [ 69%]
+tests/test_cpga_usage_shim.py ..........................                 [ 81%]
+tests/test_integration_workers.py ....                                   [ 82%]
+tests/test_reference_ga.py ..................                            [ 90%]
+tests/test_saved_results_stamp.py ........                               [ 94%]
+tests/test_ssga.py ............                                          [ 99%]
+tests/test_toybwr_suite.py .                                             [100%]
+
+================== 228 passed, 1 skipped in 68.25s (0:01:08) ===================
+exit 0

@@ -1,0 +1,14 @@
+$ taskset -c 0 python -c 
+import sys, os
+sys.path.insert(0, 'tests')
+import test_bwr_toy_regression as g
+print('GA-side reader BASELINE:', os.path.relpath(g.BASELINE))
+print('ssga imported:', 'ssga' in sys.modules)
+
+cwd /tmp/claude-0/-home-user/4f352537-14f4-51d6-b396-e27e43b22c3a/scratchpad/wtg/full
+start 2026-12-02T06:30:24Z
+GA-side reader BASELINE: toybwr/tests/data/bwr_toy_regression_baseline_2.0.0
+ssga imported: True
+exit 0
+end 2026-12-02T06:30:25Z
+wall 0.2 s

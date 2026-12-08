@@ -1,0 +1,7 @@
+# cwd: /tmp/claude-0/-home-user/4f352537-14f4-51d6-b396-e27e43b22c3a/scratchpad/b3/full
+# cmd: python3 -m pytest -q -p no:cacheprovider -rs tests/test_bwr_toy_regression.py
+# start 2026-12-02T13:01:04Z
+...................                                                      [100%]
+19 passed in 2.78s
+exit 0
+# end 2026-12-02T13:01:07Z

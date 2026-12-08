@@ -1,0 +1,81 @@
+model bwr-toy-2.0.0+data.4b40e548443b
+240 reference: L_efpd 717.42, PBPR 1.29642, rpf_max 2.53648, SDM 0.0140827, R 0.0105809, k_stuck 0.975336, cost 28.80, n_fresh 24
+hot blade worth (data): 0.22 ; rod mode: ceiling ; rank by: haling
+NUMBERS
+fig-cores	240: quarter-core assemblies	60
+fig-cores	240: control cells	22
+fig-cores	240: bladed cells	17
+fig-cores	240: never-rodded quarter-core assemblies (not printed)	11
+fig-cores	560: quarter-core assemblies	140
+fig-cores	560: control cells	44
+fig-cores	560: bladed cells	39
+fig-cores	560: never-rodded quarter-core assemblies (not printed)	11
+fig-cores	764: quarter-core assemblies	191
+fig-cores	764: control cells	62
+fig-cores	764: bladed cells	52
+fig-cores	764: never-rodded quarter-core assemblies (not printed)	14
+fig-kinf	once-burned BOC exposure band (GWd/t, shaded, not printed)	(15.17, 18.81)
+fig-kinf	twice-burned BOC exposure band (GWd/t, shaded, not printed)	(31.01, 33.72)
+fig-loading	quarter-core fresh assemblies (counted from the map)	24
+fig-loading	quarter-core once assemblies (counted from the map)	24
+fig-loading	quarter-core twice assemblies (counted from the map)	12
+fig-power-boc	BOC all-rods-out hot k-eff	1.062
+fig-power-boc	BOC all-rods-out peak relative power	1.84
+fig-power-boc	BOC rod position x	0.46
+fig-power-boc	BOC rodded peak relative power	1.54
+fig-rods-cycle	state 0: core-average exposure (GWd/t)	0.0
+fig-rods-cycle	state 0: rod position x	0.46
+fig-rods-cycle	state 3: core-average exposure (GWd/t)	7.5
+fig-rods-cycle	state 3: rod position x	0.42
+fig-rods-cycle	state 6: core-average exposure (GWd/t)	15.0
+fig-rods-cycle	state 6: rod position x	0.37
+fig-rods-cycle	line: rod position x at state 0 (plotted, not printed)	0.4637
+fig-rods-cycle	line: rod position x at state 1 (plotted, not printed)	0.4505
+fig-rods-cycle	line: rod position x at state 2 (plotted, not printed)	0.4323
+fig-rods-cycle	line: rod position x at state 3 (plotted, not printed)	0.4207
+fig-rods-cycle	line: rod position x at state 4 (plotted, not printed)	0.4619
+fig-rods-cycle	line: rod position x at state 5 (plotted, not printed)	0.4573
+fig-rods-cycle	line: rod position x at state 6 (plotted, not printed)	0.3704
+fig-rods-cycle	line: rod position x at state 7 (plotted, not printed)	0.175
+fig-burnup	last state's core-average exposure (GWd/t)	17.5
+fig-burnup	exposure gained by fresh assemblies, min-max (GWd/t; node values printed rounded)	(14.6, 26.2)
+fig-burnup	exposure gained by once assemblies, min-max (GWd/t; node values printed rounded)	(10.2, 22.3)
+fig-burnup	exposure gained by twice assemblies, min-max (GWd/t; node values printed rounded)	(8.0, 12.2)
+fig-burnup	exposure gained, min / max / mean (GWd/t; node values printed rounded)	(8.0, 26.2, 17.5)
+fig-keff	end of cycle (GWd/t)	18.3
+fig-keff	cycle length (EFPD)	717
+fig-keff	target (GWd/t)	15.84
+fig-keff	target (EFPD)	620
+fig-keff	line: all-rods-out k-eff at state 0 (plotted, not printed)	1.062163
+fig-keff	line: all-rods-out k-eff at state 1 (plotted, not printed)	1.064631
+fig-keff	line: all-rods-out k-eff at state 2 (plotted, not printed)	1.068638
+fig-keff	line: all-rods-out k-eff at state 3 (plotted, not printed)	1.072743
+fig-keff	line: all-rods-out k-eff at state 4 (plotted, not printed)	1.068443
+fig-keff	line: all-rods-out k-eff at state 5 (plotted, not printed)	1.056147
+fig-keff	line: all-rods-out k-eff at state 6 (plotted, not printed)	1.038504
+fig-keff	line: all-rods-out k-eff at state 7 (plotted, not printed)	1.009632
+fig-pbpr	bundle power limit (MWt)	9.0
+fig-pbpr	PBPR (maximum over the counted states)	1.3
+fig-pbpr	state of the maximum	7
+fig-pbpr	counted states	8
+fig-pbpr	line: peak bundle power / limit at state 0 (plotted, not printed)	0.7856
+fig-pbpr	line: peak bundle power / limit at state 1 (plotted, not printed)	0.7528
+fig-pbpr	line: peak bundle power / limit at state 2 (plotted, not printed)	0.7725
+fig-pbpr	line: peak bundle power / limit at state 3 (plotted, not printed)	0.8489
+fig-pbpr	line: peak bundle power / limit at state 4 (plotted, not printed)	0.8686
+fig-pbpr	line: peak bundle power / limit at state 5 (plotted, not printed)	0.796
+fig-pbpr	line: peak bundle power / limit at state 6 (plotted, not printed)	0.9286
+fig-pbpr	line: peak bundle power / limit at state 7 (plotted, not printed)	1.2964
+fig-sizes	240: BOC rodded peak relative power	1.54
+fig-sizes	240: (not printed) rpf_max over the counted states	2.5365
+fig-sizes	240: PBPR	1.3
+fig-sizes	240: (not printed) L_efpd / SDM	(717.42, 0.0141)
+fig-sizes	560: BOC rodded peak relative power	2.01
+fig-sizes	560: (not printed) rpf_max over the counted states	2.6155
+fig-sizes	560: PBPR	1.34
+fig-sizes	560: (not printed) L_efpd / SDM	(880.43, 0.0212)
+fig-sizes	764: BOC rodded peak relative power	3.0
+fig-sizes	764: (not printed) rpf_max over the counted states	3.0469
+fig-sizes	764: PBPR	1.56
+fig-sizes	764: (not printed) L_efpd / SDM	(880.43, 0.0234)
+fig-power-aro	peak relative power (node values printed)	1.84

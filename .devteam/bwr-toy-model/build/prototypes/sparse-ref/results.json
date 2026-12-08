@@ -1,0 +1,128 @@
+{
+ "m4": [
+  {
+   "case": "BM-02 N=8 uniform hot",
+   "n": 1024,
+   "k_sparse": 1.0772637600440291,
+   "k_inverse_power": 1.0772637600440305,
+   "inverse_power_iterations": 293,
+   "k_code": 1.0772637600336583,
+   "dk_code_sparse": -1.0370815317628512e-11,
+   "dk_paths": 1.3322676295501878e-15,
+   "max_dphi_code_sparse": 1.0599898736529667e-09,
+   "sparse_s": 0.00784401200053253
+  },
+  {
+   "case": "BM-03 N=8 uniform cold",
+   "n": 1024,
+   "k_sparse": 1.082879640823716,
+   "k_inverse_power": 1.082879640823713,
+   "inverse_power_iterations": 392,
+   "k_code": 1.0828796408127899,
+   "dk_code_sparse": -1.0926148874546016e-11,
+   "dk_paths": -3.1086244689504383e-15,
+   "max_dphi_code_sparse": 1.4505554535304555e-09,
+   "sparse_s": 0.013105724000524788
+  },
+  {
+   "case": "two-zone N=8 hot (k-inf 1.25 | 1.05, made up)",
+   "n": 1024,
+   "k_sparse": 1.197804664356887,
+   "k_inverse_power": 1.1978046643568896,
+   "inverse_power_iterations": 293,
+   "k_code": 1.1978046643497253,
+   "dk_code_sparse": -7.161604642647035e-12,
+   "dk_paths": 2.6645352591003757e-15,
+   "max_dphi_code_sparse": 1.0365988067917442e-09,
+   "sparse_s": 0.007683163000365312
+  },
+  {
+   "case": "c240 reference loading BOC hot",
+   "n": 960,
+   "k_sparse": 1.061380774493449,
+   "k_inverse_power": 1.06138077449345,
+   "inverse_power_iterations": 257,
+   "k_code": 1.061380774485789,
+   "dk_code_sparse": -7.659872736098805e-12,
+   "dk_paths": 1.1102230246251565e-15,
+   "max_dphi_code_sparse": 1.0901690661313523e-09,
+   "sparse_s": 0.007031273000393412
+  },
+  {
+   "case": "c560 reference loading BOC hot",
+   "n": 2240,
+   "k_sparse": 1.0748903552701319,
+   "k_inverse_power": 1.0748903552701319,
+   "inverse_power_iterations": 521,
+   "k_code": 1.074890355262533,
+   "dk_code_sparse": -7.598810469744421e-12,
+   "dk_paths": 0.0,
+   "max_dphi_code_sparse": 2.370631468906481e-09,
+   "sparse_s": 0.03377240899953904
+  },
+  {
+   "case": "c764 reference loading BOC hot",
+   "n": 3056,
+   "k_sparse": 1.078359176755343,
+   "k_inverse_power": 1.0783591767553435,
+   "inverse_power_iterations": 625,
+   "k_code": 1.0783591767458767,
+   "dk_code_sparse": -9.46642764176886e-12,
+   "dk_paths": 4.440892098500626e-16,
+   "max_dphi_code_sparse": 2.451475022979821e-09,
+   "sparse_s": 0.025089447000027576
+  }
+ ],
+ "m8_dense": [
+  {
+   "case": "BM-02 N=8 uniform hot",
+   "m": 8,
+   "n": 4096,
+   "k": 1.0772608099404413,
+   "wall_s": 4.94922840199979,
+   "tracemalloc_peak_MiB": 512.1308822631836,
+   "maxrss_MiB": 584.7109375,
+   "maxrss_before_solve_MiB": 382.5703125,
+   "k_sparse": 1.077260809950573,
+   "dk_code_sparse": -1.0131673278124254e-11
+  },
+  {
+   "case": "c240 reference loading BOC hot",
+   "m": 8,
+   "n": 3840,
+   "k": 1.0613344632938564,
+   "wall_s": 3.581381049999436,
+   "tracemalloc_peak_MiB": 450.13436126708984,
+   "maxrss_MiB": 521.36328125,
+   "maxrss_before_solve_MiB": 382.5703125,
+   "k_sparse": 1.0613344633013249,
+   "dk_code_sparse": -7.468470286653428e-12
+  }
+ ],
+ "sparse_only": [
+  {
+   "case": "BM-02 N=8 uniform hot",
+   "m": 16,
+   "n": 16384,
+   "k_sparse": 1.0772600723666048,
+   "sparse_s": 0.19839949299966975
+  },
+  {
+   "case": "c764 reference loading BOC hot",
+   "m": 8,
+   "n": 12224,
+   "k_sparse": 1.0783271005064603,
+   "sparse_s": 0.11523944799955643
+  }
+ ],
+ "env": {
+  "python": "3.13.18",
+  "numpy": "2.5.3",
+  "scipy": "1.18.1",
+  "blas_threads": {
+   "OMP_NUM_THREADS": "1",
+   "OPENBLAS_NUM_THREADS": "1",
+   "MKL_NUM_THREADS": "1"
+  }
+ }
+}

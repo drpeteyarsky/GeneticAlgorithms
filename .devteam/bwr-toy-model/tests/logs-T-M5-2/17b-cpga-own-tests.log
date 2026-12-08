@@ -1,0 +1,8 @@
+$ python -m pytest -q -p no:cacheprovider -rs tests/test_cpga.py tests/test_reference_ga.py
+cwd /tmp/claude-0/-home-user/4f352537-14f4-51d6-b396-e27e43b22c3a/scratchpad/d0026te/shim
+start 2026-12-02T06:51:30Z
+..............................                                           [100%]
+30 passed in 12.79s
+exit 0
+end 2026-12-02T06:51:44Z
+wall 13.1 s

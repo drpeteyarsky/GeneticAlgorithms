@@ -1,0 +1,8 @@
+session start 2026-12-01T20:27:45Z load 0.72 0.64 0.49
+L1 pytest: 57 passed in 11.11s
+Lb pytest: 57 passed in 13.25s
+L4 pytest: 57 passed in 37.27s
+Lv pytest: 57 passed in 12.59s
+Lp pytest: 57 passed in 12.36s
+checks end 2026-12-01T20:30:00Z load 0.98 0.79 0.57
+micro-step end 2026-12-01T20:30:01Z load 0.98 0.79 0.57

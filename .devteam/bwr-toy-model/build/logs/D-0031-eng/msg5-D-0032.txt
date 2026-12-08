@@ -1,0 +1,20 @@
+D-0032: docs commit 2 (fix pass on the manual, user guide, report, glossary)
+
+Documentation only; no code, data or test changes.
+
+- docs/bwr-toy/manual/bwr-toy-manual.md: the Writer's fix pass (F-0360,
+  F-0361, F-0362), with the Liaison's two-space pass. The Figure 3
+  caption describes the extrapolated cycle end. Table 12-1 values carry
+  no-break spaces around the multiplication sign.
+- docs/bwr-toy/manual/bwr-toy-manual.pdf: rebuilt from it with
+  build_pdf.py (88 pages). No Table 12-1 value wraps, so manual.css is
+  unchanged.
+- docs/bwr-toy/user-guide/bwr-toy-user-guide.md, docs/bwr-toy/report.md,
+  docs/glossary.md: the same fix pass. The guide and the glossary are
+  published without the team's YAML header, as in dd78c52.
+
+git diff --name-only c477d3b HEAD -- toybwr ssga benchmarks tests
+requirements.txt is the same before and after this commit.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01BtDN39xkPC92GoNebFY7Zs

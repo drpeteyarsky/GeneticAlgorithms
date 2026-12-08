@@ -1,0 +1,583 @@
+--- a/toybwr/tests/lock_limits.py
++++ b/toybwr/tests/lock_limits.py
+@@ -0,0 +1,106 @@
++"""Lock tolerances, reproducibility limits and the lock's comparison helper, in one place (F-0335).
++
++What it holds
++    ``TOLERANCES`` and ``SOLVE_CORE_TOLERANCES``: the lock tolerances of SPEC-TECH-001 7.4 (absolute).
++    ``B82_CEILING``: the B-8.2 ceiling per physics result key (SPEC-TECH-001 7.4), the bound of the
++    batch-dependence test.
++    ``REPRODUCIBILITY_LIMITS`` and ``SOLVE_CORE_REPRODUCIBILITY_LIMITS``: the reproducibility limit of
++    every locked output, the largest difference the model allows between two evaluations of the same
++    input. They are the B-8.2 ceiling, plus the limits that SPEC-TECH-001 7.4 v7.14 sets from B-8.2's
++    own classes for the two diagnostics and the ``solve_core`` outputs (F-0343).
++    ``largest_difference``: the comparison the whole-suite lock uses (F-0266).
++
++Who uses it
++    The whole-suite lock ``tests/test_bwr_toy_regression.py`` (it loads this file by path from its own
++    checkout), the model-side lock ``toybwr/tests/test_regression.py`` (to explain a bit-identity
++    failure) and ``toybwr/tests/test_batch_dependence.py`` (the B-8.2 ceiling). Before F-0335 the
++    tolerances lived in the whole-suite lock and the ceiling in the batch-dependence test. They live
++    here so that both locks read one source, and so that a user who has the model without the GA code
++    still has them.
++
++Assumptions
++    This module imports only numpy, never the model package or the GA package: the whole-suite lock
++    loads it next to another checkout's model (``BWR_REGRESSION_REPO``), and the model's own tests must
++    not import GA code (SPEC-TECH-001 9.8; ``test_isolation.py`` checks that no file here names the GA
++    package). It is not a test module, so pytest does not collect it.
++"""
++import numpy as np
++
++#: Lock tolerances (absolute), SPEC-TECH-001 7.4 (v7.5; v7.8 adds the two diagnostics, F-0304 (a)).
++#: Each final value is max(starting value, 10 x measured spread); CALC-003
++#: (build/calcs/CALC-003-regression-noise-floor.ipynb) measured spreads of 1e-12 or less, so every
++#: starting value stands. 0 means exact equality. `cost` (and BWR-cost `s`, the same number) is exact
++#: (7.4, F-0150): B-8.2 says costs are identical, and CALC-003 measured a spread of exactly 0 for it in
++#: every variant.
++TOLERANCES = {
++    # k-type, delta-k
++    "keff": 1e-7, "keff_rod": 1e-7, "k_stuck": 1e-7, "R": 1e-7, "sdm": 1e-7,
++    # relative powers and ratios
++    "rpf_boc": 1e-6, "rpf_states": 1e-6, "p_haling": 1e-6, "pbpr": 1e-6, "rpf_max": 1e-6,
++    "rod_x": 1e-5,
++    # exposures, GWd/t
++    "E_states": 1e-5, "E_target": 1e-5,
++    # EFPD
++    "L_efpd": 1e-3, "shortfall": 1e-3,
++    "violations": 1e-5, "cv": 1e-5,
++    "cost": 0,
++    "n_fresh": 0, "n_lim": 0,
++    # Diagnostics of 1.0.0 (SPEC-COMP-M4.4-STAMP 5): a count and a flag, exact like n_fresh (F-0304 (a),
++    # the Team Lead's D-0023 ruling; SPEC-TECH-001 7.4 from v7.8). B0 has neither key; every baseline
++    # made from 1.0.0 or later has both.
++    "n_solve_unconverged": 0, "search_converged": 0,
++}
++#: solve_core outputs (7.4: k 1e-9, maps 1e-8).
++SOLVE_CORE_TOLERANCES = {"keff": 1e-9, "flux_map": 1e-8, "power_map": 1e-8}
++
++#: B-8.2 ceiling per physics result key (SPEC-TECH-001 7.4): k-type 1e-5; powers 1e-4; exposures and
++#: rod_x 1e-3 (GWd/t); cycle length 0.1 EFPD; violations 1e-4; counts and costs identical (0). This is
++#: exactly the bound ``test_batch_dependence.py`` asserts; the diagnostics are added only below, so that
++#: test's pass rule does not change.
++B82_CEILING = {
++    "keff": 1e-5, "keff_rod": 1e-5, "k_stuck": 1e-5, "R": 1e-5, "sdm": 1e-5,
++    "pbpr": 1e-4, "rpf_max": 1e-4, "rpf_boc": 1e-4, "rpf_states": 1e-4, "p_haling": 1e-4,
++    "E_states": 1e-3, "E_target": 1e-3, "rod_x": 1e-3,
++    "L_efpd": 0.1, "shortfall": 0.1,
++    "violations": 1e-4, "cv": 1e-4,
++    "cost": 0.0, "n_fresh": 0.0, "n_lim": 0.0,
++}
++
++#: Reproducibility limit per result key: the B-8.2 ceiling, plus the two 1.0.0 diagnostics, identical
++#: (B-8.2: counts and flags identical; SPEC-TECH-001 7.4 v7.14; the Team Lead's D-0029 ruling on F-0343).
++REPRODUCIBILITY_LIMITS = {**B82_CEILING, "n_solve_unconverged": 0.0, "search_converged": 0.0}
++
++#: Reproducibility limit per solve_core output (SPEC-TECH-001 7.4 v7.14; D-0029 ruling on F-0343):
++#: keff k-type 1e-5; power_map relative powers 1e-4; flux_map 1e-4, V-12's per-solve bound on the
++#: normalised flux.
++SOLVE_CORE_REPRODUCIBILITY_LIMITS = {"keff": 1e-5, "flux_map": 1e-4, "power_map": 1e-4}
++
++
++def largest_difference(base, new):
++    """Return ``(largest absolute difference, loading index or None)`` between two arrays.
++
++    Exactly equal values, equal infinities of the same sign included, give 0 (F-0266; SPEC-COMP-M4.4-
++    STAMP 7.3). NaN counts as equal only where both arrays hold NaN; NaN on one side only, opposite
++    infinities and an infinity against a finite value are an infinite difference.
++
++    Args:
++        base: the baseline array.
++        new: this run's array, of the same shape.
++
++    Returns:
++        The largest absolute difference as a float, and the index on the first axis (the loading
++        axis) where it occurs; the index is None for 0-d arrays.
++
++    Raises:
++        ValueError: if the shapes cannot be broadcast together (callers check the shapes first).
++    """
++    b = np.asarray(base, dtype=float)
++    n = np.asarray(new, dtype=float)
++    with np.errstate(invalid="ignore"):          # inf - inf is NaN; it is replaced below
++        same = (b == n) | (np.isnan(b) & np.isnan(n))
++        d = np.where(same, 0.0, np.abs(b - n))
++    d = np.where(np.isnan(d), np.inf, d)
++    if d.ndim == 0:
++        return float(d), None
++    flat = int(np.argmax(d))
++    return float(d.flat[flat]), int(np.unravel_index(flat, d.shape)[0])
+--- a/toybwr/tests/test_regression.py
++++ b/toybwr/tests/test_regression.py
+@@ -17,6 +17,13 @@
+     4. The command-line text: ``python -m toybwr --random 5 --seed 0 --data toybwr/data/<file>`` must
+        equal the baseline's text byte for byte.
+ 
++    When an output is not bit-identical (F-0335), the failure message also gives the largest
++    difference, the loading where it occurs, and whether it is within the lock tolerance (7.4) and
++    within the reproducibility limit (the B-8.2 ceiling, 7.4). Both come from ``lock_limits.py``, the
++    one source the whole-suite lock ``tests/test_bwr_toy_regression.py`` also reads. This only explains
++    a failure: the pass rule is still bit-identity. User-facing messages name the baseline by its file
++    tag (for example ``_2.0.0``) and use no internal document ids.
++
+ Assumptions
+     One BLAS thread, as for B0. ``conftest.py`` pins it for the in-process cases and sets the thread
+     variables for the command-line runs (F-0274); the failure message names the thread setting.
+@@ -31,6 +38,7 @@
+ import pytest
+ 
+ import toybwr
++from toybwr.tests import lock_limits
+ 
+ HERE = os.path.dirname(os.path.abspath(__file__))
+ #: The commit of B0, recorded in the ``_v0`` metadata (7.3).
+@@ -39,7 +47,7 @@
+ 
+ def _baseline_tag(model_version, data_dir):
+     """Return the tag of the baseline a reader uses for ``model_version`` (SPEC-TECH-001 7.6;
+-    SPEC-COMP-M4.4-STAMP 7.1). The GA-side lock has its own copy of this rule (7.2).
++    SPEC-COMP-M4.4-STAMP 7.1). The GA-side lock has its own copy of this rule (7.6).
+ 
+     Args:
+         model_version: the running ``MODEL_VERSION``, or None on main (v0).
+@@ -60,9 +68,10 @@
+         return str(model_version)
+     if str(model_version).split(".")[0] == "1":
+         return "v0"
+-    raise LookupError(f"no regression baseline for model version {model_version}: generate toybwr/tests/data/"
+-                      f"bwr_toy_regression_baseline_{model_version}.npz and .json with "
+-                      f"tests/make_bwr_regression_baseline.py (SPEC-TECH-001 7.6)")
++    # User terms (F-0344); the GA-side copy has the same text (7.6)
++    raise LookupError(f"no regression baseline for model version {model_version}: toybwr/tests/data/ has no "
++                      f"bwr_toy_regression_baseline_{model_version}.npz and .json; the full repository, "
++                      f"with the GA code, makes them with its baseline generator")
+ 
+ 
+ def _metadata_mismatch(tag, meta, model_version):
+@@ -82,7 +91,8 @@
+     """
+     if tag == "v0":
+         if meta.get("commit") != B0_COMMIT:
+-            return f"baseline _v0 names commit {meta.get('commit')}, not the B0 commit {B0_COMMIT}"
++            return (f"baseline _v0 names commit {meta.get('commit')}, not {B0_COMMIT}, the commit of the "
++                    f"original model that _v0 was made from")
+         return None
+     ident = meta.get("identifier") or meta.get("model_version") or ""
+     if not (str(ident).startswith(f"bwr-toy-{model_version}+data.") or meta.get("model_version") == model_version):
+@@ -173,9 +183,64 @@
+     return a.dtype == b.dtype and a.shape == b.shape and a.tobytes() == b.tobytes()
+ 
+ 
++def _limit_text(diff, bound, name):
++    """Return "<name> <bound>: within" or "<name> <bound>: exceeded", or "<name>: none set".
++
++    Args:
++        diff: the largest absolute difference.
++        bound: the bound, or None when none is set for the output.
++        name: "lock tolerance" or "reproducibility limit".
++
++    Returns:
++        A short phrase for the failure message. "Within" means ``diff <= bound``, the whole-suite
++        lock's rule for the lock tolerance.
++    """
++    if bound is None:
++        return f"{name}: none set for this output"
++    return f"{name} {bound:g}: {'within' if diff <= bound else 'exceeded'}"
++
++
++def explain_difference(kind, key, base_arr, new_arr):
++    """Describe how far one output that is not bit-identical is from the baseline (F-0335).
++
++    Uses the whole-suite lock's comparison and tolerances (``lock_limits``, one source) and the
++    reproducibility limits (the B-8.2 ceiling). It only describes; it decides no pass or fail.
++
++    Args:
++        kind: the case kind in the baseline metadata, "result" or "solve_core".
++        key: the output key, for example ``keff``.
++        base_arr: the baseline array.
++        new_arr: this run's array.
++
++    Returns:
++        One phrase, for example ``largest difference 2.000e-09 at loading 3; lock tolerance 1e-07:
++        within; reproducibility limit 1e-05: within``.
++
++    Assumptions:
++        Every locked output has a reproducibility limit (SPEC-TECH-001 7.4 v7.14, F-0343). A key with
++        none, which would be a new key, is reported as "none set" rather than failing here.
++    """
++    b, n = np.asarray(base_arr), np.asarray(new_arr)
++    if b.shape != n.shape:
++        return f"shape {n.shape}, baseline shape {b.shape}, so no difference can be computed"
++    diff, idx = lock_limits.largest_difference(b, n)
++    where = "" if idx is None else f" at loading {idx}"
++    if kind == "solve_core":
++        tol, lim = lock_limits.SOLVE_CORE_TOLERANCES.get(key), lock_limits.SOLVE_CORE_REPRODUCIBILITY_LIMITS.get(key)
++        where = "" if idx is None else f" at map {idx}"
++    else:
++        tol, lim = lock_limits.TOLERANCES.get(key), lock_limits.REPRODUCIBILITY_LIMITS.get(key)
++    text = (f"largest difference {diff:.3e}{where}; {_limit_text(diff, tol, 'lock tolerance')}; "
++            f"{_limit_text(diff, lim, 'reproducibility limit')}")
++    if diff == 0:
++        # Equal values whose bytes differ: a data type change, -0.0 against 0.0, or another NaN pattern
++        text += f" (the values are equal; data type {n.dtype}, baseline {b.dtype})"
++    return text
++
++
+ @pytest.fixture(scope="module")
+ def base():
+-    """The B0 arrays."""
++    """The baseline arrays (the tag ``TAG`` chose)."""
+     with np.load(BASELINE + ".npz") as z:
+         return {k: z[k] for k in z.files}
+ 
+@@ -207,7 +272,7 @@
+     """SPEC-TECH-001 7.1: the decoded loadings, ``solve_core`` maps and key vectors equal B0 bit for bit."""
+     names = [k for k in base if k.startswith("inputs/")]
+     bad = [k for k in names if k not in current or not bit_identical(base[k], current[k])]
+-    assert not bad, f"inputs differ from B0: {bad}"
++    assert not bad, f"inputs differ from the baseline _{TAG}: {bad}"
+ 
+ 
+ @pytest.mark.parametrize("case", CASES)
+@@ -215,18 +280,22 @@
+     """SPEC-TECH-001 9.9, 7.2: every output of one case is bit-identical to B0 (problem triples skipped, 7.3)."""
+     info = META["cases"][case]
+     if info["kind"] == "problem":
+-        pytest.skip(f"{case}: the problem triples are GA glue (SPEC-TECH-001 7.3); the GA-side reader checks them")
++        # The problem triples are GA glue (7.3); the reason is in user terms (F-0335)
++        pytest.skip(f"{case}: this case needs the GA code, which is not part of the model; the "
++                    "repository's full test suite, with the GA code, checks it")
+     msgs = []
+     for k in info["keys"]:
+         name = f"{case}/{k}"
+         if name not in current:
+             msgs.append(f"{name}: missing from this run")
+         elif not bit_identical(base[name], current[name]):
+-            msgs.append(f"{name}: not bit-identical to B0 (numpy {META['numpy']} for B0, {np.__version__} now; "
+-                        f"B0 used one BLAS thread, OPENBLAS_NUM_THREADS={os.environ.get('OPENBLAS_NUM_THREADS')} now)")
++            msgs.append(f"{name}: not bit-identical to the baseline _{TAG}; "
++                        f"{explain_difference(info['kind'], k, base[name], current[name])}; "
++                        f"numpy {META['numpy']} for the baseline, {np.__version__} now; the baseline used one "
++                        f"BLAS thread, OPENBLAS_NUM_THREADS={os.environ.get('OPENBLAS_NUM_THREADS')} now")
+     for k in info["none_keys"]:
+         if f"{case}/{k}" in current:
+-            msgs.append(f"{case}/{k}: B0 has None, this run has an array")
++            msgs.append(f"{case}/{k}: the baseline _{TAG} has None, this run has an array")
+     assert not msgs, "\n".join(msgs)
+ 
+ 
+@@ -240,4 +309,4 @@
+     p = subprocess.run([sys.executable, "-m", "toybwr", "--random", "5", "--seed", "0", "--data", data],
+                        cwd=str(tmp_path), env=env, capture_output=True, timeout=600)
+     assert p.returncode == rec["returncode"] == 0, p.stderr.decode()[-2000:]
+-    assert p.stdout == rec["stdout"].encode("utf-8"), "standard output differs from B0"
++    assert p.stdout == rec["stdout"].encode("utf-8"), f"standard output differs from the baseline _{TAG}"
+--- a/toybwr/tests/test_batch_dependence.py
++++ b/toybwr/tests/test_batch_dependence.py
+@@ -20,20 +20,15 @@
+ import pytest
+ 
+ import toybwr
++from toybwr.tests import lock_limits
+ 
+ HERE = os.path.dirname(os.path.abspath(__file__))
+ BATCH_SET = os.path.join(HERE, "data", "bwr_toy_batch_set.json")
+ 
+ #: B-8.2 ceiling per result key (SPEC-TECH-001 7.4): k-type 1e-5; powers 1e-4; exposures and rod_x
+-#: 1e-3 (GWd/t); cycle length 0.1 EFPD; violations 1e-4; counts and costs identical (0).
+-CEILING = {
+-    "keff": 1e-5, "keff_rod": 1e-5, "k_stuck": 1e-5, "R": 1e-5, "sdm": 1e-5,
+-    "pbpr": 1e-4, "rpf_max": 1e-4, "rpf_boc": 1e-4, "rpf_states": 1e-4, "p_haling": 1e-4,
+-    "E_states": 1e-3, "E_target": 1e-3, "rod_x": 1e-3,
+-    "L_efpd": 0.1, "shortfall": 0.1,
+-    "violations": 1e-4, "cv": 1e-4,
+-    "cost": 0.0, "n_fresh": 0.0, "n_lim": 0.0,
+-}
++#: 1e-3 (GWd/t); cycle length 0.1 EFPD; violations 1e-4; counts and costs identical (0). One source:
++#: ``lock_limits.B82_CEILING`` (F-0335), which the model-side lock also reports.
++CEILING = lock_limits.B82_CEILING
+ 
+ 
+ @pytest.fixture(scope="module")
+--- a/toybwr/tests/test_version.py
++++ b/toybwr/tests/test_version.py
+@@ -127,7 +127,7 @@
+     """5.3, SPEC-COMP-M4.4-STAMP 3.1, B-5.6: the independent 5.3 hash of each shipped file equals the
+     3.1 table and the B0 baseline metadata, while the model is at MAJOR version 1 (runs today)."""
+     if _major(getattr(toybwr, "MODEL_VERSION", "1.0.0")) != 1:
+-        pytest.skip("the 3.1 table holds for 1.x; from 2.0.0-dev.1 the files change (5.6)")
++        pytest.skip("applies to model version 1 only; the data files changed in version 2")
+     assert _hash(_load(os.path.join(DATA_DIR, name))) == RELEASED_1_0_0[name]
+     meta = _load(os.path.join(os.path.dirname(__file__), "data", "bwr_toy_regression_baseline_v0.json"))
+     assert meta["data_files"][name]["sha256_canonical"] == RELEASED_1_0_0[name]
+@@ -152,7 +152,7 @@
+     base names, 64 lower-case hex each)."""
+     _need_stamp()
+     if _major(toybwr.MODEL_VERSION) != 1:
+-        pytest.skip("RELEASED_DATA_SHA256 is replaced at 2.0.0-dev.1 (SPEC-COMP-M4.4-STAMP 3.1)")
++        pytest.skip("applies to model version 1 only; version 2 has its own data-file hashes")
+     assert toybwr.RELEASED_DATA_SHA256 == RELEASED_1_0_0
+ 
+ 
+@@ -222,7 +222,7 @@
+     """SPEC-COMP-M4.4-STAMP 3.1: the 240-core identifier of 1.0.0 is ``bwr-toy-1.0.0+data.45cbb63666ac``."""
+     _need_stamp()
+     if toybwr.MODEL_VERSION != "1.0.0":
+-        pytest.skip("this literal is the 1.0.0 identifier")
++        pytest.skip("checks the identifier of model version 1.0.0 only")
+     assert toybwr.ToyBWR().version == "bwr-toy-1.0.0+data.45cbb63666ac"
+ 
+ 
+@@ -476,9 +476,9 @@
+         _fake_baseline(tmp_path, f)
+     with pytest.raises(LookupError) as e:              # the built reader raises LookupError (d1c39b0)
+         rd._baseline_tag(v, str(tmp_path))
+-    assert (f"no regression baseline for model version {v}: generate toybwr/tests/data/"
+-            f"bwr_toy_regression_baseline_{v}.npz and .json with tests/make_bwr_regression_baseline.py "
+-            f"(SPEC-TECH-001 7.6)") in str(e.value)
++    assert (f"no regression baseline for model version {v}: toybwr/tests/data/ has no "
++            f"bwr_toy_regression_baseline_{v}.npz and .json; the full repository, with the GA code, makes "
++            f"them with its baseline generator") in str(e.value)
+ 
+ 
+ def test_baseline_tag_one_file_of_the_pair_is_not_enough(tmp_path):
+--- a/toybwr/tests/test_step_baseline_metadata.py
++++ b/toybwr/tests/test_step_baseline_metadata.py
+@@ -98,7 +98,7 @@
+     """7.6: at ``2.0.0-dev.1`` the baseline's hashes are ``RELEASED_DATA_SHA256`` and its identifier is
+     the running model's (shipped 240 file, no ``.local``)."""
+     if getattr(toybwr, "MODEL_VERSION", None) != STEP:
+-        pytest.skip("checked only while the running version is 2.0.0-dev.1")
++        pytest.skip("applies only to an intermediate development version of the model, not to this version")
+     m = _meta()
+     assert dict(toybwr.RELEASED_DATA_SHA256) == STEP_DATA_SHA256
+     assert toybwr.ToyBWR().version == m["identifier"]
+--- a/toybwr/tests/test_isolation.py
++++ b/toybwr/tests/test_isolation.py
+@@ -58,9 +58,14 @@
+ 
+ def test_ga_package_is_importable_from_parent():
+     """9.8 check 1 precondition: in this checkout the GA package sits next to ``toybwr``, so check 1
+-    is meaningful (``ssga`` could be imported, and must not be). Skipped where the model was lifted."""
++    is meaningful (the GA package could be imported, and must not be).
++
++    Where the model was lifted out without the GA code, the precondition does not apply and the test
++    passes without output. Before F-0344 it skipped there, and every model-only run printed a skip
++    reason in internal terms; check 1 itself runs in both layouts, in the next test.
++    """
+     if not os.path.isdir(os.path.join(PARENT, GA)):
+-        pytest.skip("the GA package is not next to toybwr here; check 1 still runs")
++        return      # model-only layout: nothing to check here, and nothing to report (F-0344)
+ 
+ 
+ def test_fresh_process_imports_no_ga_module(tmp_path):
+--- a/toybwr/tests/conftest.py
++++ b/toybwr/tests/conftest.py
+@@ -57,8 +57,9 @@
+             ModuleNotFoundError: for ``ssga`` and every ``ssga.*`` module.
+         """
+         if _is_blocked(fullname):
+-            raise ModuleNotFoundError(f"No module named {fullname!r} (blocked: the toybwr tests run "
+-                                      "without the GA code, SPEC-TECH-001 9.8)", name=fullname)
++            # User terms (F-0344): no internal document id in a message a user can meet
++            raise ModuleNotFoundError(f"No module named {fullname!r} (blocked: the model's own tests run "
++                                      "without the GA code)", name=fullname)
+         return None
+ 
+ 
+--- a/toybwr/tests/test_cli.py
++++ b/toybwr/tests/test_cli.py
+@@ -110,7 +110,10 @@
+     assert set(want) == set(FILES)
+     if tag != "v0":
+         b0 = _cli_text("v0")
+-        assert all(want[name] != b0[name] for name in FILES), f"_{tag} holds B0's command-line text"
++        # User terms (F-0351): the message names both baselines by their tags
++        assert all(want[name] != b0[name] for name in FILES), (
++            f"_{tag}, the baseline of this model version, holds the same command-line text as _v0, "
++            f"the baseline of the original model")
+ 
+ 
+ def test_baseline_lookup_is_lazy(monkeypatch):
+--- a/toybwr/tests/test_physics.py
++++ b/toybwr/tests/test_physics.py
+@@ -898,9 +898,11 @@
+     """
+     rec = V13_FAST_SET.get(_major())
+     if rec is None:
+-        raise LookupError(f"no stored fast V-13 set for MAJOR {_major()} (toybwr.MODEL_VERSION "
+-                          f"{getattr(toybwr, 'MODEL_VERSION', None)}): CALC-006 picks and records it "
+-                          f"(FAST_SET there, V13_FAST_SET here; SPEC-TECH-001 6.6.1, F-0306)")
++        # User terms (F-0351). For developers: CALC-006 picks the set (FAST_SET there, V13_FAST_SET
++        # here; SPEC-TECH-001 6.6.1, F-0306)
++        raise LookupError(f"no stored fast set of check loadings for model version "
++                          f"{getattr(toybwr, 'MODEL_VERSION', None)} (major version {_major()}); the "
++                          f"developers record one set for each major version, and this one has none")
+     return list(rec[core])
+ 
+ 
+@@ -1122,7 +1124,8 @@
+     """
+     m = models[core]
+     if not hasattr(type(m), "_solve"):
+-        pytest.skip("needs the M4.4 seam ToyBWR._solve (SPEC-TECH-001 2.4; SPEC-COMP-M4.2-VERIF 5)")
++        # User terms (F-0351); the seam is the M4.4 one (SPEC-TECH-001 2.4; SPEC-COMP-M4.2-VERIF 5)
++        pytest.skip("needs the solver interface ToyBWR._solve, which this model version does not have")
+     with np.load(ADVERSARIAL) as z:
+         pats, v0_dr = z[f"{core}/patterns"], z[f"{core}/v0_dr"]
+     old_style = m._solver == "cheb-v0"
+--- a/tests/test_bwr_toy_regression.py
++++ b/tests/test_bwr_toy_regression.py
+@@ -31,6 +31,7 @@
+     The run uses one BLAS thread unless the caller sets the thread variables (the generator pins
+     them to 1 before numpy is imported, as for B0).
+ """
++import importlib.util
+ import json
+ import os
+ import sys
+@@ -50,7 +51,7 @@
+ 
+ def _baseline_tag(model_version, data_dir):
+     """Return the tag of the baseline the lock uses for ``model_version`` (SPEC-TECH-001 7.6;
+-    SPEC-COMP-M4.4-STAMP 7.1). ``toybwr/tests/test_regression.py`` has its own copy (7.2).
++    SPEC-COMP-M4.4-STAMP 7.1). ``toybwr/tests/test_regression.py`` has its own copy (7.6).
+ 
+     Args:
+         model_version: ``ssga.bwr_toy.MODEL_VERSION``, or None on main (v0).
+@@ -71,9 +72,10 @@
+         return str(model_version)
+     if str(model_version).split(".")[0] == "1":
+         return "v0"
+-    raise LookupError(f"no regression baseline for model version {model_version}: generate toybwr/tests/data/"
+-                      f"bwr_toy_regression_baseline_{model_version}.npz and .json with "
+-                      f"tests/make_bwr_regression_baseline.py (SPEC-TECH-001 7.6)")
++    # User terms (F-0344); the model-side copy has the same text (7.6)
++    raise LookupError(f"no regression baseline for model version {model_version}: toybwr/tests/data/ has no "
++                      f"bwr_toy_regression_baseline_{model_version}.npz and .json; the full repository, "
++                      f"with the GA code, makes them with its baseline generator")
+ 
+ 
+ def _metadata_mismatch(tag, meta, model_version):
+@@ -93,7 +95,8 @@
+     """
+     if tag == "v0":
+         if meta.get("commit") != B0_COMMIT:
+-            return f"baseline _v0 names commit {meta.get('commit')}, not the B0 commit {B0_COMMIT}"
++            return (f"baseline _v0 names commit {meta.get('commit')}, not {B0_COMMIT}, the commit of the "
++                    f"original model that _v0 was made from")
+         return None
+     ident = meta.get("identifier") or meta.get("model_version") or ""
+     if not (str(ident).startswith(f"bwr-toy-{model_version}+data.") or meta.get("model_version") == model_version):
+@@ -113,31 +116,32 @@
+         _TAG_ERROR = str(_e)
+     BASELINE = os.path.join(DATA_DIR, f"bwr_toy_regression_baseline_{_TAG or 'v0'}")
+ 
+-#: Lock tolerances (absolute), SPEC-TECH-001 7.4 (v7.5; v7.8 adds the two diagnostics, F-0304 (a)). Each final value is max(starting value, 10 x measured
+-#: spread); CALC-003 (build/calcs/CALC-003-regression-noise-floor.ipynb) measured spreads of 1e-12 or
+-#: less, so every starting value stands. 0 means exact equality. `cost` (and BWR-cost `s`, the same
+-#: number) is exact (7.4, F-0150): B-8.2 says costs are identical, and CALC-003 measured a spread of
+-#: exactly 0 for it in every variant.
+-TOLERANCES = {
+-    # k-type, delta-k
+-    "keff": 1e-7, "keff_rod": 1e-7, "k_stuck": 1e-7, "R": 1e-7, "sdm": 1e-7,
+-    # relative powers and ratios
+-    "rpf_boc": 1e-6, "rpf_states": 1e-6, "p_haling": 1e-6, "pbpr": 1e-6, "rpf_max": 1e-6,
+-    "rod_x": 1e-5,
+-    # exposures, GWd/t
+-    "E_states": 1e-5, "E_target": 1e-5,
+-    # EFPD
+-    "L_efpd": 1e-3, "shortfall": 1e-3,
+-    "violations": 1e-5, "cv": 1e-5,
+-    "cost": 0,
+-    "n_fresh": 0, "n_lim": 0,
+-    # Diagnostics of 1.0.0 (SPEC-COMP-M4.4-STAMP 5): a count and a flag, exact like n_fresh (F-0304 (a),
+-    # the Team Lead's D-0023 ruling; SPEC-TECH-001 7.4 from v7.8). B0 has neither key; every baseline
+-    # made from 1.0.0 or later has both.
+-    "n_solve_unconverged": 0, "search_converged": 0,
+-}
+-#: solve_core outputs (7.4: k 1e-9, maps 1e-8).
+-SOLVE_CORE_TOLERANCES = {"keff": 1e-9, "flux_map": 1e-8, "power_map": 1e-8}
++def _load_limits():
++    """Load ``toybwr/tests/lock_limits.py`` of this file's own checkout, by path (F-0335).
++
++    The lock tolerances live there, in one place, so that the model-side lock can report them to a
++    user who has the model without the GA code. The file is loaded by path, not imported as
++    ``toybwr.tests``, so that the tolerances are always this lock's own, also when
++    ``BWR_REGRESSION_REPO`` points at another checkout (one without ``toybwr/``, such as main).
++
++    Returns:
++        The loaded module.
++
++    Raises:
++        FileNotFoundError: if ``toybwr/tests/lock_limits.py`` is missing next to this file's folder.
++    """
++    path = os.path.join(os.path.dirname(HERE), "toybwr", "tests", "lock_limits.py")
++    spec = importlib.util.spec_from_file_location("_bwr_toy_lock_limits", path)
++    mod = importlib.util.module_from_spec(spec)
++    spec.loader.exec_module(mod)
++    return mod
++
++
++_LIMITS = _load_limits()
++#: Lock tolerances (absolute), SPEC-TECH-001 7.4, and the solve_core ones (7.4: k 1e-9, maps 1e-8).
++#: One source: ``toybwr/tests/lock_limits.py`` (F-0335), which records their basis (CALC-003).
++TOLERANCES = _LIMITS.TOLERANCES
++SOLVE_CORE_TOLERANCES = _LIMITS.SOLVE_CORE_TOLERANCES
+ #: Problem triples: c is the shortfall; s is the cost (BWR-cost) or the PBPR (BWR-margin); cv.
+ PROBLEM_TOLERANCES = {
+     "BWR-cost": {"c": TOLERANCES["shortfall"], "s": TOLERANCES["cost"], "cv": TOLERANCES["cv"]},
+@@ -168,24 +172,8 @@
+     return TOLERANCES[key]
+ 
+ 
+-def largest_difference(base, new):
+-    """Return ``(largest absolute difference, loading index or None)`` between two arrays.
+-
+-    Exactly equal values, equal infinities of the same sign included, give 0 (F-0266; SPEC-COMP-M4.4-
+-    STAMP 7.3). NaN counts as equal only where both arrays hold NaN; NaN on one side only, opposite
+-    infinities and an infinity against a finite value are an infinite difference. The loading index is the index on the first axis (the loading axis) of the largest
+-    difference; it is None for 0-d arrays. Shapes must already match.
+-    """
+-    b = np.asarray(base, dtype=float)
+-    n = np.asarray(new, dtype=float)
+-    with np.errstate(invalid="ignore"):          # inf - inf is NaN; it is replaced below
+-        same = (b == n) | (np.isnan(b) & np.isnan(n))
+-        d = np.where(same, 0.0, np.abs(b - n))
+-    d = np.where(np.isnan(d), np.inf, d)
+-    if d.ndim == 0:
+-        return float(d), None
+-    flat = int(np.argmax(d))
+-    return float(d.flat[flat]), int(np.unravel_index(flat, d.shape)[0])
++#: The comparison helper (F-0266), from the same source, so both locks compare the same way.
++largest_difference = _LIMITS.largest_difference
+ 
+ 
+ def compare_case(meta, base, current, case):
+--- a/tests/test_bwr_toy_adapter.py
++++ b/tests/test_bwr_toy_adapter.py
+@@ -456,7 +456,10 @@
+     assert set(want) == set(DATA_NAMES)
+     if tag != "v0":
+         b0 = _b0_cli()
+-        assert all(want[name] != b0[name] for name in DATA_NAMES), f"_{tag} holds B0's command-line text"
++        # Same text as the model-side test of this name (F-0351)
++        assert all(want[name] != b0[name] for name in DATA_NAMES), (
++            f"_{tag}, the baseline of this model version, holds the same command-line text as _v0, "
++            f"the baseline of the original model")
+ 
+ 
+ def _error_lines(err):
+@@ -677,9 +680,9 @@
+     lock = _lock()
+     with pytest.raises(LookupError) as e:   # the built reader raises LookupError (d1c39b0)
+         lock._baseline_tag(v, str(tmp_path))
+-    assert (f"no regression baseline for model version {v}: generate toybwr/tests/data/"
+-            f"bwr_toy_regression_baseline_{v}.npz and .json with tests/make_bwr_regression_baseline.py "
+-            f"(SPEC-TECH-001 7.6)") in str(e.value)
++    assert (f"no regression baseline for model version {v}: toybwr/tests/data/ has no "
++            f"bwr_toy_regression_baseline_{v}.npz and .json; the full repository, with the GA code, makes "
++            f"them with its baseline generator") in str(e.value)
+ 
+ 
+ def test_lock_running_version_uses_v0_at_1_x():

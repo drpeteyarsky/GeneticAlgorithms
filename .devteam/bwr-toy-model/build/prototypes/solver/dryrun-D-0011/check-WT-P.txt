@@ -1,0 +1,14 @@
+dryrun-WT-P.json: window WT-P, 10 series, 4 configuration x comparison summaries; dry run True
+  ok    raw-file layout: layout id, plan, slots, machine, tool hash, every series key  (15/15)
+  ok    rule 1: every child at 1 OpenBLAS thread, thread variables 1, no void series  (10/10)
+  ok    rule 2c: fresh worker pair per series (2 new pids each, none reused in the window)  (11/11)
+  ok    rule 2c: spawn order and R's slot follow the cycle (series j -> cell j mod 4); C in the other slot  (10/10)
+  ok    rule 2c: both spawn orders and both slots occur in every configuration and comparison  (4/4)
+  ok    rules 2 and 2c: events = start/load/pop of the first worker, then the second, warm-ups in start order, R first in odd pairs, close in reverse  (10/10)
+  ok    rule 2 (v6): each series stops at max(min pairs, n_s) pairs (min time 0 in the dry run)  (10/10)
+  ok    export slots: each child imported ssga from its cell's slot folder; bwr_toy.py SHA-256 = source export's  (20/20)
+  ok    export slots: slot-a and slot-b tree digests equal for every version in the window  (5/5)
+  ok    rule 2c windows: series 1 of each comparison, then series 2 of each; same comparison order everywhere  (3/3)
+  ok    rule 2c stability: series above the limit replaced once, after the planned series, in the same cell (2 replacements)  (9/9)
+  ok    rule 2c / rule 3: flag set exactly when a replacement is also above the limit (1 flagged)  (4/4)
+result: all checks pass

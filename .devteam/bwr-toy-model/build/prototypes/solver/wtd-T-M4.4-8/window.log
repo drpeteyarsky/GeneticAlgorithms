@@ -1,0 +1,72 @@
+window opened 2026-12-02T01:28:57Z; load 1.35 1.25 0.97 3/147 17973
+idle check done 2026-12-02T01:30:37Z; load 0.28 0.91 0.88 1/144 18472
+pre  1 v0 slot a median 0.1384 s
+pre  2 hd slot b median 0.1605 s
+pre  3 hd slot a median 0.1418 s
+pre  4 v0 slot b median 0.1445 s
+pre  5 v0 slot a median 0.1410 s
+pre  6 hd slot b median 0.1353 s
+pre  7 hd slot a median 0.1360 s
+pre  8 v0 slot b median 0.1641 s
+pre  9 v0 slot a median 0.1343 s
+pre 10 hd slot b median 0.1354 s
+pre-check t_ref / t_test = 1.0092 -> PASS
+WT-d start 2026-12-02T01:30:48Z; load 0.39 0.91 0.88 1/148 18529
+series       patterns   240/75  s1 cell0 n=66 c=0.9867 iqr/med=0.034 2026-12-02T01:31:09+00:00
+series       patterns   240/75  s2 cell1 n=64 c=0.9901 iqr/med=0.090 2026-12-02T01:31:31+00:00
+series       patterns   240/75  s3 cell2 n=66 c=1.0032 iqr/med=0.084 2026-12-02T01:31:52+00:00
+series       patterns   240/100 s1 cell0 n=51 c=1.0231 iqr/med=0.047 2026-12-02T01:32:14+00:00
+series       patterns   240/100 s2 cell1 n=51 c=1.0072 iqr/med=0.109 2026-12-02T01:32:36+00:00
+series       patterns   240/100 s3 cell2 n=50 c=0.9926 iqr/med=0.103 2026-12-02T01:32:57+00:00
+series       patterns   560/75  s1 cell0 n=11 c=0.9832 iqr/med=0.090 2026-12-02T01:33:21+00:00
+series       patterns   560/75  s2 cell1 n=11 c=1.0240 iqr/med=0.050 2026-12-02T01:33:44+00:00
+series       patterns   560/75  s3 cell2 n=11 c=0.9499 iqr/med=0.081 2026-12-02T01:34:07+00:00
+series       patterns   560/100 s1 cell0 n=9 c=1.0162 iqr/med=0.027 2026-12-02T01:34:32+00:00
+series       patterns   560/100 s2 cell1 n=9 c=1.0469 iqr/med=0.051 2026-12-02T01:34:56+00:00
+series       patterns   560/100 s3 cell2 n=9 c=1.0194 iqr/med=0.048 2026-12-02T01:35:20+00:00
+series       patterns   764/75  s1 cell0 n=7 c=0.9812 iqr/med=0.036 2026-12-02T01:35:49+00:00
+series       patterns   764/75  s2 cell1 n=7 c=1.0000 iqr/med=0.028 2026-12-02T01:36:18+00:00
+series       patterns   764/75  s3 cell2 n=7 c=0.9802 iqr/med=0.051 2026-12-02T01:36:46+00:00
+series       patterns   764/100 s1 cell0 n=7 c=1.0206 iqr/med=0.021 2026-12-02T01:37:23+00:00
+series       patterns   764/100 s2 cell1 n=7 c=1.0235 iqr/med=0.052 2026-12-02T01:38:00+00:00
+series       patterns   764/100 s3 cell2 n=7 c=1.0094 iqr/med=0.016 2026-12-02T01:38:36+00:00
+series       population 240/75  s1 cell0 n=75 c=1.0143 iqr/med=0.041 2026-12-02T01:38:57+00:00
+series       population 240/75  s2 cell1 n=76 c=1.0109 iqr/med=0.041 2026-12-02T01:39:19+00:00
+series       population 240/75  s3 cell2 n=74 c=1.0124 iqr/med=0.057 2026-12-02T01:39:41+00:00
+series       population 560/75  s1 cell0 n=11 c=0.9984 iqr/med=0.059 2026-12-02T01:40:05+00:00
+series       population 560/75  s2 cell1 n=11 c=1.0235 iqr/med=0.034 2026-12-02T01:40:30+00:00
+series       population 560/75  s3 cell2 n=11 c=1.0196 iqr/med=0.053 2026-12-02T01:40:54+00:00
+series       population 764/75  s1 cell0 n=7 c=1.0277 iqr/med=0.022 2026-12-02T01:41:26+00:00
+series       population 764/75  s2 cell1 n=7 c=1.0235 iqr/med=0.022 2026-12-02T01:41:57+00:00
+series       population 764/75  s3 cell2 n=7 c=0.9696 iqr/med=0.025 2026-12-02T01:42:29+00:00
+series       checks     240/75  s1 slot a n=68 F=0.000547 iqr/med=0.083 2026-12-02T01:42:40+00:00
+series       checks     240/75  s2 slot b n=69 F=0.000546 iqr/med=0.112 2026-12-02T01:42:52+00:00
+series       checks     240/75  s3 slot a n=69 F=0.000578 iqr/med=0.183 2026-12-02T01:43:03+00:00
+series       checks     240/100 s1 slot a n=53 F=0.000504 iqr/med=0.146 2026-12-02T01:43:14+00:00
+series       checks     240/100 s2 slot b n=53 F=0.000486 iqr/med=0.140 2026-12-02T01:43:25+00:00
+series       checks     240/100 s3 slot a n=54 F=0.000495 iqr/med=0.100 2026-12-02T01:43:36+00:00
+series       checks     560/75  s1 slot a n=12 F=0.000167 iqr/med=0.104 2026-12-02T01:43:48+00:00
+series       checks     560/75  s2 slot b n=12 F=0.000163 iqr/med=0.181 2026-12-02T01:44:00+00:00
+series       checks     560/75  s3 slot a n=12 F=0.000159 iqr/med=0.251 2026-12-02T01:44:12+00:00
+series       checks     560/100 s1 slot a n=9 F=0.000150 iqr/med=0.062 2026-12-02T01:44:24+00:00
+series       checks     560/100 s2 slot b n=9 F=0.000145 iqr/med=0.023 2026-12-02T01:44:36+00:00
+series       checks     560/100 s3 slot a n=9 F=0.000150 iqr/med=0.051 2026-12-02T01:44:48+00:00
+series       checks     764/75  s1 slot a n=7 F=0.000098 iqr/med=0.023 2026-12-02T01:45:02+00:00
+series       checks     764/75  s2 slot b n=7 F=0.000109 iqr/med=0.238 2026-12-02T01:45:16+00:00
+series       checks     764/75  s3 slot a n=7 F=0.000097 iqr/med=0.019 2026-12-02T01:45:29+00:00
+series       checks     764/100 s1 slot a n=7 F=0.000084 iqr/med=0.095 2026-12-02T01:45:47+00:00
+series       checks     764/100 s2 slot b n=7 F=0.000090 iqr/med=0.085 2026-12-02T01:46:05+00:00
+series       checks     764/100 s3 slot a n=7 F=0.000089 iqr/med=0.051 2026-12-02T01:46:22+00:00
+replacement  checks     560/75  s3 slot a n=12 F=0.000161 iqr/med=0.305 2026-12-02T01:46:33+00:00
+WT-d end / WT-d2 start 2026-12-02T01:46:34Z; load 1.00 1.00 0.99 1/140 19921
+series       patterns   240/1   s1 cell0 n=446 c=1.0189 iqr/med=0.091 2026-12-02T01:46:57+00:00
+series       patterns   240/10  s1 cell1 n=229 c=1.0153 iqr/med=0.067 2026-12-02T01:47:19+00:00
+series       patterns   240/300 s1 cell2 n=21 c=0.9902 iqr/med=0.059 2026-12-02T01:47:41+00:00
+series       patterns   560/1   s1 cell3 n=129 c=1.0559 iqr/med=0.057 2026-12-02T01:48:03+00:00
+series       patterns   560/10  s1 cell0 n=61 c=1.0733 iqr/med=0.081 2026-12-02T01:48:25+00:00
+series       patterns   560/300 s1 cell1 n=7 c=1.0140 iqr/med=0.023 2026-12-02T01:49:11+00:00
+series       patterns   764/1   s1 cell2 n=77 c=0.9509 iqr/med=0.069 2026-12-02T01:49:31+00:00
+series       patterns   764/10  s1 cell3 n=33 c=0.9982 iqr/med=0.064 2026-12-02T01:49:53+00:00
+series       patterns   764/300 s1 cell0 n=7 c=1.0328 iqr/med=0.019 2026-12-02T01:51:34+00:00
+WT-d2 end 2026-12-02T01:51:34Z; load 1.00 1.00 1.00 1/135 20204
+WINDOW-OPEN removed 2026-12-02T01:51:34Z

@@ -1,0 +1,11 @@
+$ taskset -c 0 python -m pytest -q -p no:cacheprovider -rs toybwr/tests/test_regression.py
+cwd /tmp/claude-0/-home-user/4f352537-14f4-51d6-b396-e27e43b22c3a/scratchpad/wtg/full
+start 2026-12-02T06:30:17Z
+...............ss...                                                     [100%]
+=========================== short test summary info ============================
+SKIPPED [1] toybwr/tests/test_regression.py:218: problem_BWR-cost: the problem triples are GA glue (SPEC-TECH-001 7.3); the GA-side reader checks them
+SKIPPED [1] toybwr/tests/test_regression.py:218: problem_BWR-margin: the problem triples are GA glue (SPEC-TECH-001 7.3); the GA-side reader checks them
+18 passed, 2 skipped in 2.62s
+exit 0
+end 2026-12-02T06:30:20Z
+wall 3.0 s

@@ -1,0 +1,7 @@
+compare the six overlay files: export of 8f657667efee7e564e8d437bc19a70f54c65aa90 against export of c477d3b769c110826707e58f1c3e891a25f1bb75
+identical  ssga/cpga.py  3d6d106b2e0e16bf
+identical  ssga/pairlog.py  5acf421e11b348b9
+identical  ssga/reference_ga.py  1c22209ddf1a3305
+identical  tests/test_cpga.py  ec975dd641cd2ba6
+identical  tests/test_reference_ga.py  b22e91944f20e4be
+identical  benchmarks/run_cpga.py  1c8a2a728b2e08dc

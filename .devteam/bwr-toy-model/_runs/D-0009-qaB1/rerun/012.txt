@@ -1,0 +1,308 @@
+##### cell [6] exec_count=1
+seam option: cheb-v0
+code root: /home/user/ga/.devteam/bwr-toy-model/build/prototypes/v0 | commit: 2de313f9fd1ecc6d00c83d6e9f746afc47066b52
+adversarial set sha256: a746c233b8d26ba7866883beadfd67e36ce30994b1533c1f00393def175bc5ff
+data file c240 sha256 (bytes): 5d7719efc8d1a742332575ff06dace82a64c16e73a1a056c43a410cadd996998
+data file c560 sha256 (bytes): 8f500d7965f1b2cfc98ad948ef35e32a95d5db1312278af8dc40e3002220d581
+data file c764 sha256 (bytes): 94a09b7863cc0876426abafc6c37633f65f0483de485c9dc0b7779bc7310dc06
+Python 3.13.18 | numpy 2.5.3 | scipy 1.18.1 | BLAS threads env 1 | workers 3
+##### cell [8] exec_count=2
+##### cell [10] exec_count=3
+c240: beta_hot 0.9570, beta_cold 0.9751
+   #  set idx  reason               DR aro   DR rod   DR cold  it aro it rod it cold  label
+   0     310  DR search hot_aro    0.97942  0.96511  0.98604      93     45     109  search:hot_aro[0]
+   1     330  DR search hot_rod    0.95976  0.98430  0.93985      37    113      49  search:hot_rod[0]
+   2     350  DR search cold       0.97169  0.96354  0.98843      73     45     125  search:cold[0]
+   3     312  iterations hot ARO   0.97762  0.96406  0.98351      81     41      93  search:hot_aro[2]
+   4     311  iterations cold      0.97807  0.96062  0.98838      69     37     125  search:hot_aro[1]
+   5     313  DR search hot_aro    0.97707  0.96247  0.98347      73     37      89  search:hot_aro[3]
+   6     331  DR search hot_rod    0.95360  0.98366  0.92571      37     93      49  search:hot_rod[1]
+   7     351  DR search cold       0.96636  0.95425  0.98681      61     37     105  search:cold[1]
+   8     316  iterations hot ARO   0.97523  0.95607  0.98488      77     33     101  search:hot_aro[6]
+   9     314  iterations cold      0.97685  0.95862  0.98688      73     37     109  search:hot_aro[4]
+  10     315  DR search hot_aro    0.97526  0.95560  0.98520      65     37      93  search:hot_aro[5]
+  11     332  DR search hot_rod    0.95745  0.98348  0.92916      37     97      49  search:hot_rod[2]
+  12     352  DR search cold       0.97453  0.96101  0.98669      77     37      97  search:cold[2]
+  13     317  iterations hot ARO   0.97520  0.96069  0.98167      73     37      81  search:hot_aro[7]
+  14     354  iterations cold      0.96103  0.94698  0.98536      49     33      97  search:cold[4]
+  15     318  DR search hot_aro    0.97510  0.95485  0.98447      65     33      85  search:hot_aro[8]
+  16     333  DR search hot_rod    0.94853  0.98339  0.92675      37     93      53  search:hot_rod[3]
+  17     353  DR search cold       0.97427  0.94947  0.98570      49     37      89  search:cold[3]
+  18     319  iterations hot ARO   0.97505  0.95307  0.98491      69     37      85  search:hot_aro[9]
+  19     357  iterations cold      0.96645  0.94855  0.98398      57     37      85  search:cold[7]
+c560: beta_hot 0.9933, beta_cold 0.9950
+   #  set idx  reason               DR aro   DR rod   DR cold  it aro it rod it cold  label
+   0     310  DR search hot_aro    0.99288  0.96008  0.99595      89     85     149  search:hot_aro[0]
+   1     330  DR search hot_rod    0.96423  0.99734  0.93872      85    245     113  search:hot_rod[0]
+   2     350  DR search cold       0.98907  0.95865  0.99670      89     89     169  search:cold[0]
+   3      66  iterations hot ARO   0.97162  0.97051  0.93268      93     89     117  random[66]
+   4     316  iterations cold      0.99170  0.96925  0.99696      85     85     189  search:hot_aro[6]
+   5     311  DR search hot_aro    0.99273  0.96150  0.99499      89     89     105  search:hot_aro[1]
+   6     331  DR search hot_rod    0.96782  0.99728  0.95264      89    245     113  search:hot_rod[1]
+   7     351  DR search cold       0.96674  0.96938  0.99654      89     89     173  search:cold[1]
+   8     260  iterations hot ARO   0.97109  0.97960  0.94296      93     85     109  random[260]
+   9     314  iterations cold      0.99224  0.96715  0.99651      85     85     173  search:hot_aro[4]
+  10     312  DR search hot_aro    0.99240  0.96566  0.99612      89     85     161  search:hot_aro[2]
+  11     332  DR search hot_rod    0.96899  0.99721  0.95678      89    269     105  search:hot_rod[2]
+  12     352  DR search cold       0.97275  0.95925  0.99625      89     89     133  search:cold[2]
+  13     115  iterations hot ARO   0.96212  0.96956  0.93108      93     85     109  random[115]
+  14     317  iterations cold      0.99160  0.96006  0.99621      85     89     161  search:hot_aro[7]
+  15     313  DR search hot_aro    0.99231  0.96939  0.99411      85     85     105  search:hot_aro[3]
+  16     333  DR search hot_rod    0.96624  0.99720  0.95158      89    233     113  search:hot_rod[3]
+  17     353  DR search cold       0.98678  0.96541  0.99608      89     89     153  search:cold[3]
+  18     295  iterations hot ARO   0.96203  0.97669  0.93148      93     85     113  random[295]
+  19     321  iterations cold      0.99133  0.96486  0.99556      89     85     133  search:hot_aro[11]
+c764: beta_hot 0.9950, beta_cold 0.9950
+   #  set idx  reason               DR aro   DR rod   DR cold  it aro it rod it cold  label
+   0     310  DR search hot_aro    0.99555  0.96707  0.99380     109    105     105  search:hot_aro[0]
+   1     330  DR search hot_rod    0.97150  0.99934  0.95108     105    765     113  search:hot_rod[0]
+   2     350  DR search cold       0.99373  0.97506  0.99784     101     97     213  search:cold[0]
+   3     127  iterations hot ARO   0.96117  0.98863  0.92959     109     97     113  random[127]
+   4     311  iterations cold      0.99543  0.97312  0.99770     101    105     305  search:hot_aro[1]
+   5     312  DR search hot_aro    0.99501  0.96729  0.99621     101    101     181  search:hot_aro[2]
+   6     331  DR search hot_rod    0.97094  0.99931  0.94266     101    833     113  search:hot_rod[1]
+   7     351  DR search cold       0.98606  0.96272  0.99776     101    105     265  search:cold[1]
+   8     329  iterations hot ARO   0.99168  0.97265  0.96115     105    101     113  search:hot_aro[19]
+   9     313  iterations cold      0.99500  0.96871  0.99787     101    105     301  search:hot_aro[3]
+  10     314  DR search hot_aro    0.99494  0.96562  0.99631     101    109     185  search:hot_aro[4]
+  11     332  DR search hot_rod    0.97197  0.99925  0.95564     101    641     117  search:hot_rod[2]
+  12     352  DR search cold       0.99298  0.97613  0.99774      97    101     225  search:cold[2]
+  13     180  iterations hot ARO   0.98157  0.98004  0.93770     105    101     121  random[180]
+  14     353  iterations cold      0.97666  0.98565  0.99733     101    101     273  search:cold[3]
+  15     315  DR search hot_aro    0.99476  0.97150  0.99596     101    105     149  search:hot_aro[5]
+  16     333  DR search hot_rod    0.97340  0.99922  0.96698     101    637     117  search:hot_rod[3]
+  17     354  DR search cold       0.99313  0.95705  0.99722     101    105     189  search:cold[4]
+  18     104  iterations hot ARO   0.98074  0.99163  0.97833     105    101     105  random[104]
+  19     317  iterations cold      0.99432  0.98305  0.99777     101    101     269  search:hot_aro[7]
+##### cell [12] exec_count=4
+c240: 22 contexts, 685 batches
+c560: 22 contexts, 685 batches
+c764: 22 contexts, 685 batches
+##### cell [14] exec_count=5
+scored 66 contexts in 19.7 min
+##### cell [16] exec_count=6
+1. GA triples equal the result-dictionary triples in every context: OK
+2. GA scoring with and without the cache is bit-identical on a 240-core GA batch: OK
+3. alone context repeated: bit-identical on all three cores: OK
+4. c240: n_lim = 8 in every batch: OK
+4. c560: n_lim = 8 in every batch: OK
+4. c764: n_lim = 8 in every batch: OK
+##### cell [18] exec_count=7
+
+c240          limit |  fixed: max   context  ld | random: max   context  ld | verdict
+keff               1e-05 |   2.068e-08   set-fwd   4 |   3.356e-08       ga9  23 | within
+keff_rod           1e-05 |   3.056e-08   set-fwd   1 |   1.327e-07   set-fwd  28 | within
+k_stuck            1e-05 |   1.213e-08   set-fwd   8 |   6.436e-08       ga0  30 | within
+R                  1e-05 |   2.192e-08   set-fwd   7 |   2.388e-08   set-fwd  20 | within
+sdm                1e-05 |   1.878e-08   set-fwd   7 |   6.109e-08       ga7  30 | within
+rpf_boc            1e-04 |   7.213e-06   set-fwd   5 |   2.209e-06   set-fwd  20 | within
+rpf_states         1e-04 |   7.995e-06       ga1   5 |   3.261e-06   set-fwd  31 | within
+p_haling           1e-04 |   3.587e-07       ga4  16 |   2.154e-07       ga4  34 | within
+pbpr               1e-04 |   1.237e-06       ga8  15 |   1.176e-06       ga2  23 | within
+rpf_max            1e-04 |   2.420e-06       ga8  15 |   2.300e-06       ga2  23 | within
+E_states           1e-03 |   1.898e-05   set-fwd   1 |   1.710e-05       ga9  23 | within
+E_target           1e-03 |   8.827e-06       ga6  19 |   1.646e-05       ga9  23 | within
+rod_x              1e-03 |   5.323e-07       ga0   5 |   8.197e-07       ga4  35 | within
+L_efpd             1e-01 |   7.389e-05   set-fwd   3 |   9.665e-05       ga7  27 | within
+shortfall          1e-01 |   7.389e-05   set-fwd   3 |   9.665e-05       ga7  27 | within
+violations         1e-04 |   1.237e-06       ga8  15 |   6.109e-06       ga7  30 | within
+cv                 1e-04 |   1.314e-06   set-fwd  16 |   6.584e-06       ga9  30 | within
+cost               0e+00 |   0.000e+00         -  -1 |   0.000e+00         -  -1 | within
+n_fresh            0e+00 |   0.000e+00         -  -1 |   0.000e+00         -  -1 | within
+BWR-cost c         1e-01 |   7.389e-05   set-fwd   3 |   9.665e-05       ga7  27 | within
+BWR-cost s         0e+00 |   0.000e+00         -  -1 |   0.000e+00         -  -1 | within
+BWR-cost cv        1e-04 |   1.314e-06   set-fwd  16 |   6.584e-06       ga9  30 | within
+BWR-margin c       1e-01 |   7.389e-05   set-fwd   3 |   9.665e-05       ga7  27 | within
+BWR-margin s       1e-04 |   1.237e-06       ga8  15 |   1.176e-06       ga2  23 | within
+BWR-margin cv      1e-04 |   1.314e-06   set-fwd  16 |   6.584e-06       ga9  30 | within
+
+c560          limit |  fixed: max   context  ld | random: max   context  ld | verdict
+keff               1e-05 |   2.002e-07       ga6   6 |   9.566e-08       ga9  24 | within
+keff_rod           1e-05 |   2.002e-07       ga6   6 |   9.607e-08       ga1  32 | within
+k_stuck            1e-05 |   2.879e-08       ga0   8 |   7.719e-08       ga3  29 | within
+R                  1e-05 |   4.991e-08       ga6  15 |   3.018e-08       ga3  25 | within
+sdm                1e-05 |   5.772e-08   set-fwd   1 |   7.719e-08       ga3  29 | within
+rpf_boc            1e-04 |   2.689e-06       ga0   1 |   4.833e-06   set-fwd  36 | within
+rpf_states         1e-04 |   3.190e-04   set-fwd  11 |   1.187e-05       ga3  32 | EXCEEDS
+p_haling           1e-04 |   7.682e-07       ga7   1 |   3.869e-07       ga7  26 | within
+pbpr               1e-04 |   1.399e-05       ga6  15 |   6.065e-06       ga3  32 | within
+rpf_max            1e-04 |   2.736e-05       ga6  15 |   1.187e-05       ga3  32 | within
+E_states           1e-03 |   2.176e-04   set-fwd  11 |   3.683e-05       ga3  32 | within
+E_target           1e-03 |   8.383e-05   set-fwd  11 |   2.230e-05       ga3  32 | within
+rod_x              1e-03 |   3.274e-06   set-fwd  11 |   1.405e-06       ga9  37 | within
+L_efpd             1e-01 |   3.255e-04       ga6   6 |   2.772e-04       ga9  24 | within
+shortfall          1e-01 |   3.062e-04       ga6  15 |   1.946e-04       ga9  27 | within
+violations         1e-04 |   1.399e-05       ga6  15 |   7.719e-06       ga3  29 | within
+cv                 1e-04 |   1.399e-05       ga6  15 |   6.065e-06       ga3  32 | within
+cost               0e+00 |   0.000e+00         -  -1 |   0.000e+00         -  -1 | within
+n_fresh            0e+00 |   0.000e+00         -  -1 |   0.000e+00         -  -1 | within
+BWR-cost c         1e-01 |   3.062e-04       ga6  15 |   1.946e-04       ga9  27 | within
+BWR-cost s         0e+00 |   0.000e+00         -  -1 |   0.000e+00         -  -1 | within
+BWR-cost cv        1e-04 |   1.399e-05       ga6  15 |   6.065e-06       ga3  32 | within
+BWR-margin c       1e-01 |   3.062e-04       ga6  15 |   1.946e-04       ga9  27 | within
+BWR-margin s       1e-04 |   1.399e-05       ga6  15 |   6.065e-06       ga3  32 | within
+BWR-margin cv      1e-04 |   1.399e-05       ga6  15 |   6.065e-06       ga3  32 | within
+
+c764          limit |  fixed: max   context  ld | random: max   context  ld | verdict
+keff               1e-05 |   1.931e-07   set-fwd  16 |   9.499e-08       ga2  22 | within
+keff_rod           1e-05 |   2.633e-07   set-fwd  16 |   1.125e-07       ga0  37 | within
+k_stuck            1e-05 |   2.539e-08   set-fwd  19 |   4.000e-08   set-fwd  29 | within
+R                  1e-05 |   5.193e-08       ga9   1 |   2.557e-08       ga0  20 | within
+sdm                1e-05 |   6.279e-08       ga9   1 |   6.003e-08       ga6  29 | within
+rpf_boc            1e-04 |   2.433e-06       ga1  12 |   3.005e-06       ga0  23 | within
+rpf_states         1e-04 |   1.022e-03   set-fwd  16 |   4.853e-05   set-fwd  22 | EXCEEDS
+p_haling           1e-04 |   4.740e-07       ga9   3 |   7.629e-07       ga2  37 | within
+pbpr               1e-04 |   5.225e-04   set-fwd  16 |   1.486e-05       ga8  32 | EXCEEDS
+rpf_max            1e-04 |   1.022e-03   set-fwd  16 |   2.907e-05       ga8  32 | EXCEEDS
+E_states           1e-03 |   2.062e-03   set-fwd  16 |   9.286e-05   set-fwd  22 | EXCEEDS
+E_target           1e-03 |   5.835e-04   set-fwd  16 |   5.133e-05   set-fwd  22 | within
+rod_x              1e-03 |   9.779e-06   set-fwd  16 |   4.415e-06   set-fwd  22 | within
+L_efpd             1e-01 |   6.002e-04   set-fwd   6 |   1.094e-03       ga2  22 | within
+shortfall          1e-01 |   1.698e-04       ga3  14 |   1.405e-04       ga9  21 | within
+violations         1e-04 |   5.225e-04   set-fwd  16 |   1.486e-05       ga8  32 | EXCEEDS
+cv                 1e-04 |   5.225e-04   set-fwd  16 |   1.486e-05       ga8  32 | EXCEEDS
+cost               0e+00 |   0.000e+00         -  -1 |   0.000e+00         -  -1 | within
+n_fresh            0e+00 |   0.000e+00         -  -1 |   0.000e+00         -  -1 | within
+BWR-cost c         1e-01 |   1.698e-04       ga3  14 |   1.405e-04       ga9  21 | within
+BWR-cost s         0e+00 |   0.000e+00         -  -1 |   0.000e+00         -  -1 | within
+BWR-cost cv        1e-04 |   5.225e-04   set-fwd  16 |   1.486e-05       ga8  32 | EXCEEDS
+BWR-margin c       1e-01 |   1.698e-04       ga3  14 |   1.405e-04       ga9  21 | within
+BWR-margin s       1e-04 |   5.225e-04   set-fwd  16 |   1.486e-05       ga8  32 | EXCEEDS
+BWR-margin cv      1e-04 |   5.225e-04   set-fwd  16 |   1.486e-05       ga8  32 | EXCEEDS
+
+n_lim: identical in every context (sanity check 4)
+
+keys over their B-8.2 limit, all cores: 10
+##### cell [20] exec_count=8
+
+c240: largest change against alone (all 40 loadings)
+quantity          limit        ga (10 batches)   ga reversed/shuffled  set (all 40 together)
+keff              1e-05              3.356e-08              3.102e-08              2.995e-08
+keff_rod          1e-05              1.285e-07              1.285e-07              1.327e-07
+k_stuck           1e-05              6.436e-08              6.436e-08              6.310e-08
+L_efpd            1e-01              9.665e-05              9.405e-05              9.080e-05
+BWR-cost c        1e-01              9.665e-05              9.405e-05              9.080e-05
+BWR-cost s        0e+00              0.000e+00              0.000e+00              0.000e+00
+BWR-cost cv       1e-04              6.584e-06              6.260e-06              6.482e-06
+BWR-margin c      1e-01              9.665e-05              9.405e-05              9.080e-05
+BWR-margin s      1e-04              1.237e-06              1.176e-06              1.135e-06
+BWR-margin cv     1e-04              6.584e-06              6.260e-06              6.482e-06
+rpf_states        1e-04              7.995e-06              7.995e-06              7.883e-06
+pbpr              1e-04              1.237e-06              1.176e-06              1.135e-06
+E_states          1e-03              1.710e-05              1.644e-05              1.898e-05
+
+c560: largest change against alone (all 40 loadings)
+quantity          limit        ga (10 batches)   ga reversed/shuffled  set (all 40 together)
+keff              1e-05              2.002e-07              1.840e-07              1.931e-07
+keff_rod          1e-05              2.002e-07              1.840e-07              1.611e-07
+k_stuck           1e-05              7.719e-08              6.668e-08              7.085e-08
+L_efpd            1e-01              3.255e-04              3.073e-04              3.049e-04
+BWR-cost c        1e-01              3.062e-04              2.341e-04              2.482e-04
+BWR-cost s        0e+00              0.000e+00              0.000e+00              0.000e+00
+BWR-cost cv       1e-04              1.399e-05              1.079e-05              1.151e-05
+BWR-margin c      1e-01              3.062e-04              2.341e-04              2.482e-04
+BWR-margin s      1e-04              1.399e-05              1.079e-05              1.151e-05
+BWR-margin cv     1e-04              1.399e-05              1.079e-05              1.151e-05
+rpf_states        1e-04              1.225e-04              1.212e-04              3.190e-04
+pbpr              1e-04              1.399e-05              1.079e-05              1.151e-05
+E_states          1e-03              1.435e-04              1.410e-04              2.176e-04
+
+c764: largest change against alone (all 40 loadings)
+quantity          limit        ga (10 batches)   ga reversed/shuffled  set (all 40 together)
+keff              1e-05              1.404e-07              1.297e-07              1.931e-07
+keff_rod          1e-05              2.390e-07              2.179e-07              2.633e-07
+k_stuck           1e-05              3.795e-08              3.795e-08              4.000e-08
+L_efpd            1e-01              1.094e-03              1.094e-03              6.002e-04
+BWR-cost c        1e-01              1.698e-04              1.348e-04              1.260e-04
+BWR-cost s        0e+00              0.000e+00              0.000e+00              0.000e+00
+BWR-cost cv       1e-04              9.455e-05              9.247e-05              5.225e-04
+BWR-margin c      1e-01              1.698e-04              1.348e-04              1.260e-04
+BWR-margin s      1e-04              9.455e-05              9.247e-05              5.225e-04
+BWR-margin cv     1e-04              9.455e-05              9.247e-05              5.225e-04
+rpf_states        1e-04              1.850e-04              1.809e-04              1.022e-03
+pbpr              1e-04              9.455e-05              9.247e-05              5.225e-04
+E_states          1e-03              3.549e-04              3.461e-04              2.062e-03
+##### cell [22] exec_count=9
+
+c240
+  fixed  BWR-cost   lex     : most flipped pairs in one context   0 (-); flipped pairs over all 21 contexts    0 (of which tie changes 0); smallest Kendall tau 1.000000
+  fixed  BWR-cost   weighted: most flipped pairs in one context   0 (-); flipped pairs over all 21 contexts    0 (of which tie changes 0); smallest Kendall tau 1.000000
+  fixed  BWR-margin lex     : most flipped pairs in one context   0 (-); flipped pairs over all 21 contexts    0 (of which tie changes 0); smallest Kendall tau 1.000000
+  fixed  BWR-margin weighted: most flipped pairs in one context   0 (-); flipped pairs over all 21 contexts    0 (of which tie changes 0); smallest Kendall tau 1.000000
+  random BWR-cost   lex     : most flipped pairs in one context   0 (-); flipped pairs over all 21 contexts    0 (of which tie changes 0); smallest Kendall tau 1.000000
+  random BWR-cost   weighted: most flipped pairs in one context   0 (-); flipped pairs over all 21 contexts    0 (of which tie changes 0); smallest Kendall tau 1.000000
+  random BWR-margin lex     : most flipped pairs in one context   0 (-); flipped pairs over all 21 contexts    0 (of which tie changes 0); smallest Kendall tau 1.000000
+  random BWR-margin weighted: most flipped pairs in one context   0 (-); flipped pairs over all 21 contexts    0 (of which tie changes 0); smallest Kendall tau 1.000000
+
+c560
+  fixed  BWR-cost   lex     : most flipped pairs in one context   0 (-); flipped pairs over all 21 contexts    0 (of which tie changes 0); smallest Kendall tau 1.000000
+  fixed  BWR-cost   weighted: most flipped pairs in one context   0 (-); flipped pairs over all 21 contexts    0 (of which tie changes 0); smallest Kendall tau 1.000000
+  fixed  BWR-margin lex     : most flipped pairs in one context   0 (-); flipped pairs over all 21 contexts    0 (of which tie changes 0); smallest Kendall tau 1.000000
+  fixed  BWR-margin weighted: most flipped pairs in one context   0 (-); flipped pairs over all 21 contexts    0 (of which tie changes 0); smallest Kendall tau 1.000000
+  random BWR-cost   lex     : most flipped pairs in one context   0 (-); flipped pairs over all 21 contexts    0 (of which tie changes 0); smallest Kendall tau 1.000000
+  random BWR-cost   weighted: most flipped pairs in one context   0 (-); flipped pairs over all 21 contexts    0 (of which tie changes 0); smallest Kendall tau 1.000000
+  random BWR-margin lex     : most flipped pairs in one context   0 (-); flipped pairs over all 21 contexts    0 (of which tie changes 0); smallest Kendall tau 1.000000
+  random BWR-margin weighted: most flipped pairs in one context   0 (-); flipped pairs over all 21 contexts    0 (of which tie changes 0); smallest Kendall tau 1.000000
+
+c764
+  fixed  BWR-cost   lex     : most flipped pairs in one context   0 (-); flipped pairs over all 21 contexts    0 (of which tie changes 0); smallest Kendall tau 1.000000
+  fixed  BWR-cost   weighted: most flipped pairs in one context   0 (-); flipped pairs over all 21 contexts    0 (of which tie changes 0); smallest Kendall tau 1.000000
+  fixed  BWR-margin lex     : most flipped pairs in one context   0 (-); flipped pairs over all 21 contexts    0 (of which tie changes 0); smallest Kendall tau 1.000000
+  fixed  BWR-margin weighted: most flipped pairs in one context   0 (-); flipped pairs over all 21 contexts    0 (of which tie changes 0); smallest Kendall tau 1.000000
+  random BWR-cost   lex     : most flipped pairs in one context   0 (-); flipped pairs over all 21 contexts    0 (of which tie changes 0); smallest Kendall tau 1.000000
+  random BWR-cost   weighted: most flipped pairs in one context   0 (-); flipped pairs over all 21 contexts    0 (of which tie changes 0); smallest Kendall tau 1.000000
+  random BWR-margin lex     : most flipped pairs in one context   0 (-); flipped pairs over all 21 contexts    0 (of which tie changes 0); smallest Kendall tau 1.000000
+  random BWR-margin weighted: most flipped pairs in one context   0 (-); flipped pairs over all 21 contexts    0 (of which tie changes 0); smallest Kendall tau 1.000000
+##### cell [24] exec_count=10
+
+c240: loading, kind, max |d keff_rod|, context, (DR aro, rod, cold), (iters aro, rod, cold)
+  28 random 1.327e-07   set-fwd (random contrast loading)
+   1 fixed  3.056e-08   set-fwd (0.9598, 0.9843, 0.9399) (37, 113, 49)
+   5 fixed  2.770e-08       ga0 (0.9771, 0.9625, 0.9835) (73, 37, 89)
+  27 random 2.761e-08   set-fwd (random contrast loading)
+  16 fixed  2.694e-08   set-fwd (0.9485, 0.9834, 0.9268) (37, 93, 53)
+  median over the 20 fixed 1.21e-08; over the 20 random 1.30e-08
+
+c560: loading, kind, max |d keff_rod|, context, (DR aro, rod, cold), (iters aro, rod, cold)
+   6 fixed  2.002e-07       ga6 (0.9678, 0.9973, 0.9526) (89, 245, 113)
+  11 fixed  1.611e-07   set-fwd (0.9690, 0.9972, 0.9568) (89, 269, 105)
+   4 fixed  9.621e-08       ga0 (0.9917, 0.9693, 0.9970) (85, 85, 189)
+  32 random 9.607e-08       ga1 (random contrast loading)
+  37 random 9.109e-08       ga8 (random contrast loading)
+  median over the 20 fixed 5.12e-08; over the 20 random 4.31e-08
+
+c764: loading, kind, max |d keff_rod|, context, (DR aro, rod, cold), (iters aro, rod, cold)
+  16 fixed  2.633e-07   set-fwd (0.9734, 0.9992, 0.9670) (101, 637, 117)
+  19 fixed  2.390e-07       ga7 (0.9943, 0.9830, 0.9978) (101, 101, 269)
+  37 random 1.125e-07       ga0 (random contrast loading)
+  13 fixed  1.045e-07       ga7 (0.9816, 0.9800, 0.9377) (105, 101, 121)
+  28 random 9.327e-08       ga1 (random contrast loading)
+  median over the 20 fixed 5.61e-08; over the 20 random 4.47e-08
+##### cell [26] exec_count=11
+
+c240  [seam option cheb-v0]
+  largest change keff      3.356e-08 (k)  (limit 1e-05)
+  largest change keff_rod  1.327e-07 (k)  (limit 1e-05)
+  largest change k_stuck   6.436e-08 (k)  (limit 1e-05)
+  largest change L_efpd    9.665e-05 EFPD  (limit 1e-01)
+  BWR-cost: largest change c 9.665e-05, s 0.000e+00, cv 6.584e-06; flips among the 20 fixed (lex) worst 0, total 0, min tau 1.0000; (weighted) worst 0, total 0, min tau 1.0000
+  BWR-margin: largest change c 9.665e-05, s 1.237e-06, cv 6.584e-06; flips among the 20 fixed (lex) worst 0, total 0, min tau 1.0000; (weighted) worst 0, total 0, min tau 1.0000
+  keys over B-8.2: none
+
+c560  [seam option cheb-v0]
+  largest change keff      2.002e-07 (k)  (limit 1e-05)
+  largest change keff_rod  2.002e-07 (k)  (limit 1e-05)
+  largest change k_stuck   7.719e-08 (k)  (limit 1e-05)
+  largest change L_efpd    3.255e-04 EFPD  (limit 1e-01)
+  BWR-cost: largest change c 3.062e-04, s 0.000e+00, cv 1.399e-05; flips among the 20 fixed (lex) worst 0, total 0, min tau 1.0000; (weighted) worst 0, total 0, min tau 1.0000
+  BWR-margin: largest change c 3.062e-04, s 1.399e-05, cv 1.399e-05; flips among the 20 fixed (lex) worst 0, total 0, min tau 1.0000; (weighted) worst 0, total 0, min tau 1.0000
+  keys over B-8.2: ['rpf_states']
+
+c764  [seam option cheb-v0]
+  largest change keff      1.931e-07 (k)  (limit 1e-05)
+  largest change keff_rod  2.633e-07 (k)  (limit 1e-05)
+  largest change k_stuck   4.000e-08 (k)  (limit 1e-05)
+  largest change L_efpd    1.094e-03 EFPD  (limit 1e-01)
+  BWR-cost: largest change c 1.698e-04, s 0.000e+00, cv 5.225e-04; flips among the 20 fixed (lex) worst 0, total 0, min tau 1.0000; (weighted) worst 0, total 0, min tau 1.0000
+  BWR-margin: largest change c 1.698e-04, s 5.225e-04, cv 5.225e-04; flips among the 20 fixed (lex) worst 0, total 0, min tau 1.0000; (weighted) worst 0, total 0, min tau 1.0000
+  keys over B-8.2: ['rpf_states', 'pbpr', 'rpf_max', 'E_states', 'violations', 'cv', 'BWR-cost cv', 'BWR-margin s', 'BWR-margin cv']

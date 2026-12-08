@@ -1,0 +1,8 @@
+  paired 240/P1/1cyc: cheb-v0 vs cheb-v0
+  paired 240/P75/1cyc: cheb-v0 vs cheb-v0
+  reran 240/P75/1cyc: cheb-v0 vs cheb-v0
+      config   pass              R / C  pairs  ratio med      Q1      Q3     IQR  IQR/med   RSE  R med s  R IQR/med  C med s  C IQR/med  flag
+------------  -----  -----------------  -----  ---------  ------  ------  ------  -------  ----  -------  ---------  -------  ---------  ----
+ 240/P1/1cyc  first  cheb-v0 / cheb-v0    292     1.0125  0.9461  1.0922  0.1461    14.4%  0.8%   0.0298      53.0%   0.0297      50.8%      
+240/P75/1cyc  first  cheb-v0 / cheb-v0     59     0.9658  0.8404  1.2171  0.3767    39.0%  4.7%   0.1668      27.5%   0.1621      23.9%      
+240/P75/1cyc  rerun  cheb-v0 / cheb-v0     63     1.0040  0.9268  1.1641  0.2373    23.6%  2.8%   0.1512      23.3%   0.1504      13.2%      

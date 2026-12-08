@@ -1,0 +1,5 @@
+$ python -m pytest -q -p no:cacheprovider tests/test_cpga.py tests/test_reference_ga.py
+start 2026-12-08T08:38:28Z load 1.87 1.37 2.28
+..............................                                           [100%]
+30 passed in 10.95s
+exit 0, wall 11.229247587 s, end 2026-12-08T08:38:40Z

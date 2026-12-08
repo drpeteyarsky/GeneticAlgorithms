@@ -1,0 +1,395 @@
+...F.......FFFFssFFFFFFF............F..                                  [100%]
+=================================== FAILURES ===================================
+______________________ test_case_bit_identical[c240_base] ______________________
+
+case = 'c240_base'
+base = {'inputs/c240_patterns': array([[53,  0, 51, ..., 60, 56, 54],
+       [35,  0, 43, ..., 37, 69, 68],
+       [33, 57, 1...       [0.12708891, 0.14047157, 0.15677199, 0.17600953, 0.21025826,
+        0.12889821, 0.        , 0.        ]]), ...}
+current = {'inputs/c240_patterns': array([[53,  0, 51, ..., 60, 56, 54],
+       [35,  0, 43, ..., 37, 69, 68],
+       [33, 57, 1...       [0.12708891, 0.14047157, 0.15677199, 0.17600953, 0.21025826,
+        0.12889821, 0.        , 0.        ]]), ...}
+
+    @pytest.mark.parametrize("case", CASES)
+    def test_case_bit_identical(case, base, current):
+        """SPEC-TECH-001 9.9, 7.2: every output of one case is bit-identical to B0 (problem triples skipped, 7.3)."""
+        info = META["cases"][case]
+        if info["kind"] == "problem":
+            # The problem triples are GA glue (7.3); the reason is in user terms (F-0335)
+            pytest.skip(f"{case}: this case needs the GA code, which is not part of the model; the "
+                        "repository's full test suite, with the GA code, checks it")
+        msgs = []
+        for k in info["keys"]:
+            name = f"{case}/{k}"
+            if name not in current:
+                msgs.append(f"{name}: missing from this run")
+            elif not bit_identical(base[name], current[name]):
+                msgs.append(f"{name}: not bit-identical to the baseline _{TAG}; "
+                            f"{explain_difference(info['kind'], k, base[name], current[name])}; "
+                            f"numpy {META['numpy']} for the baseline, {np.__version__} now; the baseline used one "
+                            f"BLAS thread, OPENBLAS_NUM_THREADS={os.environ.get('OPENBLAS_NUM_THREADS')} now")
+        for k in info["none_keys"]:
+            if f"{case}/{k}" in current:
+                msgs.append(f"{case}/{k}: the baseline _{TAG} has None, this run has an array")
+>       assert not msgs, "\n".join(msgs)
+E       AssertionError: c240_base/keff: not bit-identical to the baseline _2.0.0; largest difference 2.000e-09 at loading 3; lock tolerance 1e-07: within; reproducibility limit 1e-05: within; numpy 2.5.3 for the baseline, 2.5.3 now; the baseline used one BLAS thread, OPENBLAS_NUM_THREADS=1 now
+E         c240_base/pbpr: not bit-identical to the baseline _2.0.0; largest difference 3.000e-06 at loading 5; lock tolerance 1e-06: exceeded; reproducibility limit 0.0001: within; numpy 2.5.3 for the baseline, 2.5.3 now; the baseline used one BLAS thread, OPENBLAS_NUM_THREADS=1 now
+E       assert not ['c240_base/keff: not bit-identical to the baseline _2.0.0; largest difference 2.000e-09 at loading 3; lock tolerance ....0001: within; numpy 2.5.3 for the baseline, 2.5.3 now; the baseline used one BLAS thread, OPENBLAS_NUM_THREADS=1 now']
+
+toybwr/tests/test_regression.py:299: AssertionError
+______________________ test_case_bit_identical[c560_base] ______________________
+
+case = 'c560_base'
+base = {'inputs/c240_patterns': array([[53,  0, 51, ..., 60, 56, 54],
+       [35,  0, 43, ..., 37, 69, 68],
+       [33, 57, 1...       [0.12708891, 0.14047157, 0.15677199, 0.17600953, 0.21025826,
+        0.12889821, 0.        , 0.        ]]), ...}
+current = {'inputs/c240_patterns': array([[53,  0, 51, ..., 60, 56, 54],
+       [35,  0, 43, ..., 37, 69, 68],
+       [33, 57, 1...       [0.12708891, 0.14047157, 0.15677199, 0.17600953, 0.21025826,
+        0.12889821, 0.        , 0.        ]]), ...}
+
+    @pytest.mark.parametrize("case", CASES)
+    def test_case_bit_identical(case, base, current):
+        """SPEC-TECH-001 9.9, 7.2: every output of one case is bit-identical to B0 (problem triples skipped, 7.3)."""
+        info = META["cases"][case]
+        if info["kind"] == "problem":
+            # The problem triples are GA glue (7.3); the reason is in user terms (F-0335)
+            pytest.skip(f"{case}: this case needs the GA code, which is not part of the model; the "
+                        "repository's full test suite, with the GA code, checks it")
+        msgs = []
+        for k in info["keys"]:
+            name = f"{case}/{k}"
+            if name not in current:
+                msgs.append(f"{name}: missing from this run")
+            elif not bit_identical(base[name], current[name]):
+                msgs.append(f"{name}: not bit-identical to the baseline _{TAG}; "
+                            f"{explain_difference(info['kind'], k, base[name], current[name])}; "
+                            f"numpy {META['numpy']} for the baseline, {np.__version__} now; the baseline used one "
+                            f"BLAS thread, OPENBLAS_NUM_THREADS={os.environ.get('OPENBLAS_NUM_THREADS')} now")
+        for k in info["none_keys"]:
+            if f"{case}/{k}" in current:
+                msgs.append(f"{case}/{k}: the baseline _{TAG} has None, this run has an array")
+>       assert not msgs, "\n".join(msgs)
+E       AssertionError: c560_base/L_efpd: not bit-identical to the baseline _2.0.0; largest difference 5.000e-01 at loading 2; lock tolerance 0.001: exceeded; reproducibility limit 0.1: exceeded; numpy 2.5.3 for the baseline, 2.5.3 now; the baseline used one BLAS thread, OPENBLAS_NUM_THREADS=1 now
+E       assert not ['c560_base/L_efpd: not bit-identical to the baseline _2.0.0; largest difference 5.000e-01 at loading 2; lock toleranc...0.1: exceeded; numpy 2.5.3 for the baseline, 2.5.3 now; the baseline used one BLAS thread, OPENBLAS_NUM_THREADS=1 now']
+
+toybwr/tests/test_regression.py:299: AssertionError
+___________________ test_case_bit_identical[c560_solve_core] ___________________
+
+case = 'c560_solve_core'
+base = {'inputs/c240_patterns': array([[53,  0, 51, ..., 60, 56, 54],
+       [35,  0, 43, ..., 37, 69, 68],
+       [33, 57, 1...       [0.12708891, 0.14047157, 0.15677199, 0.17600953, 0.21025826,
+        0.12889821, 0.        , 0.        ]]), ...}
+current = {'inputs/c240_patterns': array([[53,  0, 51, ..., 60, 56, 54],
+       [35,  0, 43, ..., 37, 69, 68],
+       [33, 57, 1...       [0.12708891, 0.14047157, 0.15677199, 0.17600953, 0.21025826,
+        0.12889821, 0.        , 0.        ]]), ...}
+
+    @pytest.mark.parametrize("case", CASES)
+    def test_case_bit_identical(case, base, current):
+        """SPEC-TECH-001 9.9, 7.2: every output of one case is bit-identical to B0 (problem triples skipped, 7.3)."""
+        info = META["cases"][case]
+        if info["kind"] == "problem":
+            # The problem triples are GA glue (7.3); the reason is in user terms (F-0335)
+            pytest.skip(f"{case}: this case needs the GA code, which is not part of the model; the "
+                        "repository's full test suite, with the GA code, checks it")
+        msgs = []
+        for k in info["keys"]:
+            name = f"{case}/{k}"
+            if name not in current:
+                msgs.append(f"{name}: missing from this run")
+            elif not bit_identical(base[name], current[name]):
+                msgs.append(f"{name}: not bit-identical to the baseline _{TAG}; "
+                            f"{explain_difference(info['kind'], k, base[name], current[name])}; "
+                            f"numpy {META['numpy']} for the baseline, {np.__version__} now; the baseline used one "
+                            f"BLAS thread, OPENBLAS_NUM_THREADS={os.environ.get('OPENBLAS_NUM_THREADS')} now")
+        for k in info["none_keys"]:
+            if f"{case}/{k}" in current:
+                msgs.append(f"{case}/{k}: the baseline _{TAG} has None, this run has an array")
+>       assert not msgs, "\n".join(msgs)
+E       AssertionError: c560_solve_core/flux_map: not bit-identical to the baseline _2.0.0; largest difference 3.000e-04 at map 2; lock tolerance 1e-08: exceeded; reproducibility limit 0.0001: exceeded; numpy 2.5.3 for the baseline, 2.5.3 now; the baseline used one BLAS thread, OPENBLAS_NUM_THREADS=1 now
+E       assert not ['c560_solve_core/flux_map: not bit-identical to the baseline _2.0.0; largest difference 3.000e-04 at map 2; lock tole...001: exceeded; numpy 2.5.3 for the baseline, 2.5.3 now; the baseline used one BLAS thread, OPENBLAS_NUM_THREADS=1 now']
+
+toybwr/tests/test_regression.py:299: AssertionError
+______________________ test_case_bit_identical[c764_base] ______________________
+
+case = 'c764_base'
+base = {'inputs/c240_patterns': array([[53,  0, 51, ..., 60, 56, 54],
+       [35,  0, 43, ..., 37, 69, 68],
+       [33, 57, 1...       [0.12708891, 0.14047157, 0.15677199, 0.17600953, 0.21025826,
+        0.12889821, 0.        , 0.        ]]), ...}
+current = {'inputs/c240_patterns': array([[53,  0, 51, ..., 60, 56, 54],
+       [35,  0, 43, ..., 37, 69, 68],
+       [33, 57, 1...       [0.12708891, 0.14047157, 0.15677199, 0.17600953, 0.21025826,
+        0.12889821, 0.        , 0.        ]]), ...}
+
+    @pytest.mark.parametrize("case", CASES)
+    def test_case_bit_identical(case, base, current):
+        """SPEC-TECH-001 9.9, 7.2: every output of one case is bit-identical to B0 (problem triples skipped, 7.3)."""
+        info = META["cases"][case]
+        if info["kind"] == "problem":
+            # The problem triples are GA glue (7.3); the reason is in user terms (F-0335)
+            pytest.skip(f"{case}: this case needs the GA code, which is not part of the model; the "
+                        "repository's full test suite, with the GA code, checks it")
+        msgs = []
+        for k in info["keys"]:
+            name = f"{case}/{k}"
+            if name not in current:
+                msgs.append(f"{name}: missing from this run")
+            elif not bit_identical(base[name], current[name]):
+                msgs.append(f"{name}: not bit-identical to the baseline _{TAG}; "
+                            f"{explain_difference(info['kind'], k, base[name], current[name])}; "
+                            f"numpy {META['numpy']} for the baseline, {np.__version__} now; the baseline used one "
+                            f"BLAS thread, OPENBLAS_NUM_THREADS={os.environ.get('OPENBLAS_NUM_THREADS')} now")
+        for k in info["none_keys"]:
+            if f"{case}/{k}" in current:
+                msgs.append(f"{case}/{k}: the baseline _{TAG} has None, this run has an array")
+>       assert not msgs, "\n".join(msgs)
+E       AssertionError: c764_base/n_solve_unconverged: not bit-identical to the baseline _2.0.0; largest difference 1.000e+00 at loading 4; lock tolerance 0: exceeded; reproducibility limit 0: exceeded; numpy 2.5.3 for the baseline, 2.5.3 now; the baseline used one BLAS thread, OPENBLAS_NUM_THREADS=1 now
+E       assert not ['c764_base/n_solve_unconverged: not bit-identical to the baseline _2.0.0; largest difference 1.000e+00 at loading 4; ...t 0: exceeded; numpy 2.5.3 for the baseline, 2.5.3 now; the baseline used one BLAS thread, OPENBLAS_NUM_THREADS=1 now']
+
+toybwr/tests/test_regression.py:299: AssertionError
+___________________ test_case_bit_identical[c764_solve_core] ___________________
+
+case = 'c764_solve_core'
+base = {'inputs/c240_patterns': array([[53,  0, 51, ..., 60, 56, 54],
+       [35,  0, 43, ..., 37, 69, 68],
+       [33, 57, 1...       [0.12708891, 0.14047157, 0.15677199, 0.17600953, 0.21025826,
+        0.12889821, 0.        , 0.        ]]), ...}
+current = {'inputs/c240_patterns': array([[53,  0, 51, ..., 60, 56, 54],
+       [35,  0, 43, ..., 37, 69, 68],
+       [33, 57, 1...       [0.12708891, 0.14047157, 0.15677199, 0.17600953, 0.21025826,
+        0.12889821, 0.        , 0.        ]]), ...}
+
+    @pytest.mark.parametrize("case", CASES)
+    def test_case_bit_identical(case, base, current):
+        """SPEC-TECH-001 9.9, 7.2: every output of one case is bit-identical to B0 (problem triples skipped, 7.3)."""
+        info = META["cases"][case]
+        if info["kind"] == "problem":
+            # The problem triples are GA glue (7.3); the reason is in user terms (F-0335)
+            pytest.skip(f"{case}: this case needs the GA code, which is not part of the model; the "
+                        "repository's full test suite, with the GA code, checks it")
+        msgs = []
+        for k in info["keys"]:
+            name = f"{case}/{k}"
+            if name not in current:
+                msgs.append(f"{name}: missing from this run")
+            elif not bit_identical(base[name], current[name]):
+                msgs.append(f"{name}: not bit-identical to the baseline _{TAG}; "
+                            f"{explain_difference(info['kind'], k, base[name], current[name])}; "
+                            f"numpy {META['numpy']} for the baseline, {np.__version__} now; the baseline used one "
+                            f"BLAS thread, OPENBLAS_NUM_THREADS={os.environ.get('OPENBLAS_NUM_THREADS')} now")
+        for k in info["none_keys"]:
+            if f"{case}/{k}" in current:
+                msgs.append(f"{case}/{k}: the baseline _{TAG} has None, this run has an array")
+>       assert not msgs, "\n".join(msgs)
+E       AssertionError: c764_solve_core/keff: not bit-identical to the baseline _2.0.0; largest difference 5.000e-09 at map 1; lock tolerance 1e-09: exceeded; reproducibility limit 1e-05: within; numpy 2.5.3 for the baseline, 2.5.3 now; the baseline used one BLAS thread, OPENBLAS_NUM_THREADS=1 now
+E       assert not ['c764_solve_core/keff: not bit-identical to the baseline _2.0.0; largest difference 5.000e-09 at map 1; lock toleranc...1e-05: within; numpy 2.5.3 for the baseline, 2.5.3 now; the baseline used one BLAS thread, OPENBLAS_NUM_THREADS=1 now']
+
+toybwr/tests/test_regression.py:299: AssertionError
+______________________ test_cli_text_bit_identical[c240] _______________________
+
+core = 'c240'
+tmp_path = PosixPath('/tmp/pytest-of-root/pytest-415/test_cli_text_bit_identical_c20')
+
+    @pytest.mark.parametrize("core", CLI_CORES)
+    def test_cli_text_bit_identical(core, tmp_path):
+        """SPEC-TECH-001 7.3 (model-side CLI case), 9.7, B-3.8: ``python -m toybwr --random 5 --seed 0
+        --data toybwr/data/<file>`` prints the B0 text byte for byte."""
+        rec = META["cli"][core]
+        data = os.path.join(DATA_DIR, rec["argv"][-1])
+        env = dict(os.environ, PYTHONPATH=PARENT, OMP_NUM_THREADS="1", OPENBLAS_NUM_THREADS="1", MKL_NUM_THREADS="1")
+        p = subprocess.run([sys.executable, "-m", "toybwr", "--random", "5", "--seed", "0", "--data", data],
+                           cwd=str(tmp_path), env=env, capture_output=True, timeout=600)
+        assert p.returncode == rec["returncode"] == 0, p.stderr.decode()[-2000:]
+>       assert p.stdout == rec["stdout"].encode("utf-8"), f"standard output differs from the baseline _{TAG}"
+E       AssertionError: standard output differs from the baseline _2.0.0
+E       assert b'pattern  L_...0149  0.339\n' == b'pattern  L_...0146  0.223\n'
+E         
+E         At index 85 diff: b'3' != b'2'
+E         Use -v to get more diff
+
+toybwr/tests/test_regression.py:312: AssertionError
+______________________ test_cli_text_bit_identical[c560] _______________________
+
+core = 'c560'
+tmp_path = PosixPath('/tmp/pytest-of-root/pytest-415/test_cli_text_bit_identical_c50')
+
+    @pytest.mark.parametrize("core", CLI_CORES)
+    def test_cli_text_bit_identical(core, tmp_path):
+        """SPEC-TECH-001 7.3 (model-side CLI case), 9.7, B-3.8: ``python -m toybwr --random 5 --seed 0
+        --data toybwr/data/<file>`` prints the B0 text byte for byte."""
+        rec = META["cli"][core]
+        data = os.path.join(DATA_DIR, rec["argv"][-1])
+        env = dict(os.environ, PYTHONPATH=PARENT, OMP_NUM_THREADS="1", OPENBLAS_NUM_THREADS="1", MKL_NUM_THREADS="1")
+        p = subprocess.run([sys.executable, "-m", "toybwr", "--random", "5", "--seed", "0", "--data", data],
+                           cwd=str(tmp_path), env=env, capture_output=True, timeout=600)
+        assert p.returncode == rec["returncode"] == 0, p.stderr.decode()[-2000:]
+>       assert p.stdout == rec["stdout"].encode("utf-8"), f"standard output differs from the baseline _{TAG}"
+E       AssertionError: standard output differs from the baseline _2.0.0
+E       assert b'pattern  L_...0154  1.099\n' == b'pattern  L_...0154  0.858\n'
+E         
+E         At index 85 diff: b'9' != b'5'
+E         Use -v to get more diff
+
+toybwr/tests/test_regression.py:312: AssertionError
+______________________ test_cli_text_bit_identical[c764] _______________________
+
+core = 'c764'
+tmp_path = PosixPath('/tmp/pytest-of-root/pytest-415/test_cli_text_bit_identical_c70')
+
+    @pytest.mark.parametrize("core", CLI_CORES)
+    def test_cli_text_bit_identical(core, tmp_path):
+        """SPEC-TECH-001 7.3 (model-side CLI case), 9.7, B-3.8: ``python -m toybwr --random 5 --seed 0
+        --data toybwr/data/<file>`` prints the B0 text byte for byte."""
+        rec = META["cli"][core]
+        data = os.path.join(DATA_DIR, rec["argv"][-1])
+        env = dict(os.environ, PYTHONPATH=PARENT, OMP_NUM_THREADS="1", OPENBLAS_NUM_THREADS="1", MKL_NUM_THREADS="1")
+        p = subprocess.run([sys.executable, "-m", "toybwr", "--random", "5", "--seed", "0", "--data", data],
+                           cwd=str(tmp_path), env=env, capture_output=True, timeout=600)
+        assert p.returncode == rec["returncode"] == 0, p.stderr.decode()[-2000:]
+>       assert p.stdout == rec["stdout"].encode("utf-8"), f"standard output differs from the baseline _{TAG}"
+E       AssertionError: standard output differs from the baseline _2.0.0
+E       assert b'pattern  L_...0149  3.130\n' == b'pattern  L_...0147  2.894\n'
+E         
+E         At index 85 diff: b'8' != b'2'
+E         Use -v to get more diff
+
+toybwr/tests/test_regression.py:312: AssertionError
+_________ test_random_table_equals_version_baseline[bwr_toy_data.json] _________
+
+name = 'bwr_toy_data.json'
+capsys = <_pytest.capture.CaptureFixture object at 0x7fbcc4b3c1a0>
+
+    @pytest.mark.parametrize("name", FILES)
+    def test_random_table_equals_version_baseline(name, capsys):
+        """B-3.1, B-3.2, TP-20; F-0304 (b): ``--random 5 --seed 0 --data <core>`` prints the table of the
+        running version's baseline (``_baseline``; B0 on v0 and 1.x), exit 0."""
+        tag, want = _baseline()
+        rc, out, _ = run(["--random", "5", "--seed", "0", "--data", os.path.join(DATA_DIR, name)], capsys)
+        assert rc == 0
+>       assert out == want[name], f"differs from the _{tag} baseline text"
+E       AssertionError: differs from the _2.0.0 baseline text
+E       assert 'pattern  L_E...0149  0.339\n' == 'pattern  L_E...0146  0.223\n'
+E         
+E         Skipping 75 identical leading characters in diff, use -v to show
+E         -      0   523.6      96.4       22    26.20   1.602   3.135  0.0149  0.602
+E         ?           -  ^^^^^^^ - ^                        ^^      ^^      ^^     ^^
+E         +      0   530.1      89.9       22    26.20   1.619   3.168  0.0125  0.619
+E         ?            + ^^^^^^^^  ^                        ^^      ^^      ^^     ^^
+E         -       1   384.0     236.0       19    23.10   1.144   2.238  0.0234  0.144...
+E         
+E         ...Full output truncated (15 lines hidden), use '-vv' to show
+
+toybwr/tests/test_cli.py:96: AssertionError
+_______ test_random_table_equals_version_baseline[bwr_toy_data_560.json] _______
+
+name = 'bwr_toy_data_560.json'
+capsys = <_pytest.capture.CaptureFixture object at 0x7fbcc4bfc410>
+
+    @pytest.mark.parametrize("name", FILES)
+    def test_random_table_equals_version_baseline(name, capsys):
+        """B-3.1, B-3.2, TP-20; F-0304 (b): ``--random 5 --seed 0 --data <core>`` prints the table of the
+        running version's baseline (``_baseline``; B0 on v0 and 1.x), exit 0."""
+        tag, want = _baseline()
+        rc, out, _ = run(["--random", "5", "--seed", "0", "--data", os.path.join(DATA_DIR, name)], capsys)
+        assert rc == 0
+>       assert out == want[name], f"differs from the _{tag} baseline text"
+E       AssertionError: differs from the _2.0.0 baseline text
+E       assert 'pattern  L_E...0154  1.099\n' == 'pattern  L_E...0154  0.858\n'
+E         
+E         Skipping 75 identical leading characters in diff, use -v to show
+E         -      0   750.8       0.0       59    70.70   2.810   5.499  0.0131  1.810
+E         ?            ---                                 ^^^      --       ^    ^^^
+E         +      0   791.5       0.0       59    70.70   2.639   5.164  0.0139  1.639
+E         ?           +++                                  ^^^     ++        ^    ^^^
+E         -       1   638.9       0.0       54    65.40   2.144   4.194  0.0318  1.144...
+E         
+E         ...Full output truncated (13 lines hidden), use '-vv' to show
+
+toybwr/tests/test_cli.py:96: AssertionError
+_______ test_random_table_equals_version_baseline[bwr_toy_data_764.json] _______
+
+name = 'bwr_toy_data_764.json'
+capsys = <_pytest.capture.CaptureFixture object at 0x7fbcbafb4190>
+
+    @pytest.mark.parametrize("name", FILES)
+    def test_random_table_equals_version_baseline(name, capsys):
+        """B-3.1, B-3.2, TP-20; F-0304 (b): ``--random 5 --seed 0 --data <core>`` prints the table of the
+        running version's baseline (``_baseline``; B0 on v0 and 1.x), exit 0."""
+        tag, want = _baseline()
+        rc, out, _ = run(["--random", "5", "--seed", "0", "--data", os.path.join(DATA_DIR, name)], capsys)
+        assert rc == 0
+>       assert out == want[name], f"differs from the _{tag} baseline text"
+E       AssertionError: differs from the _2.0.0 baseline text
+E       assert 'pattern  L_E...0149  3.130\n' == 'pattern  L_E...0147  2.894\n'
+E         
+E         Skipping 75 identical leading characters in diff, use -v to show
+E         -      0   728.7       0.0       74    89.20   3.652   7.144  0.0242  2.652
+E         ?           -  ^                                  ^^^^^ ^^^^       ^    ^ ^
+E         +      0   780.3       0.0       74    89.20   3.458   6.766  0.0243  2.458
+E         ?            + ^                                 ++++++ ^ ^^       ^    ^ ^
+E         -       1   636.2       0.0       68    81.20   2.423   4.741  0.0135  1.423...
+E         
+E         ...Full output truncated (11 lines hidden), use '-vv' to show
+
+toybwr/tests/test_cli.py:96: AssertionError
+__________________ test_cli_baseline_follows_running_version ___________________
+
+    def test_cli_baseline_follows_running_version():
+        """F-0304 (b) regression test (SPEC-TECH-001 7.6): the table tests read the baseline that the
+        running ``toybwr.MODEL_VERSION`` selects: ``v0`` with no version or at MAJOR 1, the version's own
+        file otherwise; that file holds the text for all three cores. Where it is not B0, each core's text
+        differs from B0's, so a step baseline that held B0's text would fail here (F-0302 item 5; the same
+        check as the GA side's test of this name)."""
+        v = getattr(toybwr, "MODEL_VERSION", None)
+        tag, want = _baseline()
+        assert tag == ("v0" if v is None or v.split(".")[0] == "1" else v)
+        assert set(want) == set(FILES)
+        if tag != "v0":
+            b0 = _cli_text("v0")
+            # User terms (F-0351): the message names both baselines by their tags
+>           assert all(want[name] != b0[name] for name in FILES), (
+                f"_{tag}, the baseline of this model version, holds the same command-line text as _v0, "
+                f"the baseline of the original model")
+E           AssertionError: _2.0.0, the baseline of this model version, holds the same command-line text as _v0, the baseline of the original model
+E           assert False
+E            +  where False = all(<generator object test_cli_baseline_follows_running_version.<locals>.<genexpr> at 0x7fbcbafebd80>)
+
+toybwr/tests/test_cli.py:114: AssertionError
+___________________________ test_module_entry_point ____________________________
+
+tmp_path = PosixPath('/tmp/pytest-of-root/pytest-415/test_module_entry_point0')
+
+    def test_module_entry_point(tmp_path):
+        """B-3.8, TP-23; F-0304 (b): ``python -m toybwr --random 5 --seed 0`` from another folder prints the
+        running version's baseline table (``_baseline``) for the 240 core and exits 0; a missing
+        ``--data`` file exits 2 with one ``error:`` line."""
+        tag, want = _baseline()
+        p = subprocess.run([sys.executable, "-m", "toybwr", "--random", "5", "--seed", "0"], cwd=str(tmp_path),
+                           env=_env(), capture_output=True, text=True, timeout=600)
+>       assert p.returncode == 0 and p.stdout == want["bwr_toy_data.json"], (tag, p.stderr[-800:])
+E       AssertionError: ('2.0.0', 'model: bwr-toy-2.0.0+data.4b40e548443b
+E         ')
+E       assert (0 == 0 and 'pattern  L_E...0149  0.339\n' == 'pattern  L_E...0146  0.223\n'
+E        +  where 0 = CompletedProcess(args=['/usr/local/bin/python', '-m', 'toybwr', '--random', '5', '--seed', '0'], returncode=0, stdout=...539.1      80.9       23    27.50   1.339   2.620  0.0149  0.339\n', stderr='model: bwr-toy-2.0.0+data.4b40e548443b\n').returncode
+E         
+E         Skipping 75 identical leading characters in diff, use -v to show
+E         -      0   523.6      96.4       22    26.20   1.602   3.135  0.0149  0.602
+E         ?           -  ^^^^^^^ - ^                        ^^      ^^      ^^     ^^
+E         +      0   530.1      89.9       22    26.20   1.619   3.168  0.0125  0.619
+E         ?            + ^^^^^^^^  ^                        ^^      ^^      ^^     ^^
+E         -       1   384.0     236.0       19    23.10   1.144   2.238  0.0234  0.144...
+E         
+E         ...Full output truncated (15 lines hidden), use '-vv' to show)
+
+toybwr/tests/test_cli.py:204: AssertionError
+=========================== short test summary info ============================
+SKIPPED [1] toybwr/tests/test_regression.py:284: problem_BWR-cost: this case needs the GA code, which is not part of the model; the repository's full test suite, with the GA code, checks it
+SKIPPED [1] toybwr/tests/test_regression.py:284: problem_BWR-margin: this case needs the GA code, which is not part of the model; the repository's full test suite, with the GA code, checks it
+13 failed, 24 passed, 2 skipped in 3.74s
+exit 1

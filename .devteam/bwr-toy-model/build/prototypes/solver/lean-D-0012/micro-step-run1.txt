@@ -1,0 +1,11 @@
+micro-step, 240 core hot, flat start, tol 1e-6, min of 30; numpy 2.5.3; 1-min load average 0.98 before, 0.98 after
+P=  1  power_iteration   10.6 us/step (37 steps)
+       batch    D-0009    25.4  lean     6.4 us/step (37 steps; lean/D-0009 0.25; power_iteration/lean 1.66); bit-identical True
+       rowstop  D-0009    23.8  lean     7.1 us/step (37 steps; lean/D-0009 0.30; power_iteration/lean 1.49); bit-identical True
+       float32  D-0009    28.6  lean     8.1 us/step (37 steps; lean/D-0009 0.28; power_iteration/lean 1.31); bit-identical True
+       lanczos  D-0009    58.7  lean    41.7 us/step (17 steps; lean/D-0009 0.71; power_iteration/lean 0.25); same iterations True, max|dk| 4.4e-16, max|dphi| 6.7e-16
+P= 75  power_iteration   34.0 us/step (37 steps)
+       batch    D-0009    63.0  lean    32.2 us/step (37 steps; lean/D-0009 0.51; power_iteration/lean 1.06); bit-identical True
+       rowstop  D-0009    62.3  lean    37.0 us/step (37 steps; lean/D-0009 0.59; power_iteration/lean 0.92); bit-identical True
+       float32  D-0009    57.2  lean    29.9 us/step (41 steps; lean/D-0009 0.52; power_iteration/lean 1.14); bit-identical True
+       lanczos  D-0009   767.9  lean   627.8 us/step (19 steps; lean/D-0009 0.82; power_iteration/lean 0.05); same iterations True, max|dk| 8.9e-16, max|dphi| 7.5e-15

@@ -1,0 +1,6 @@
+# cwd: /tmp/claude-0/-home-user/4f352537-14f4-51d6-b396-e27e43b22c3a/scratchpad/b3/mo
+# cmd: python3 -c import importlib.util;print('ssga findable:', importlib.util.find_spec('ssga') is not None)
+# start 2026-12-02T13:01:39Z
+ssga findable: False
+exit 0
+# end 2026-12-02T13:01:39Z

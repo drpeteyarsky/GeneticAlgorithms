@@ -1,0 +1,68 @@
+--- old/toybwr/model.py	2026-12-02 13:20:18.000000000 +0000
++++ new/toybwr/model.py	2026-12-08 03:13:45.730239768 +0000
+@@ -383,22 +383,36 @@
+         # fixed loading order: positions from the core centre outward
+         r = np.hypot(self.nodes[:, 0] + 0.5, self.nodes[:, 1] + 0.5)
+         self.order = np.lexsort((self.nodes[:, 1], self.nodes[:, 0], np.round(r, 6)))
+-        # control cells: 2 x 2 blocks
++        # control cells (decision #18, PROTOTYPE T-M4.13-3): the blades are centred on the core
++        # centre, so the cell blocks are offset by one node: block = (node + 1) // 2 in each
++        # direction. The centre cell holds 1 quarter node, the cells on a symmetry plane 2, the
++        # interior cells 4. Assumes geometry.control_cell == 2 (all three data files).
+         cs = g["control_cell"]
+-        cell_id = (self.nodes[:, 0] // cs) * 100 + self.nodes[:, 1] // cs
+-        _, self.cell = np.unique(cell_id, return_inverse=True)
++        blk = np.stack([(self.nodes[:, 0] + 1) // cs, (self.nodes[:, 1] + 1) // cs], axis=1)
++        _, self.cell = np.unique(blk[:, 0] * 1000 + blk[:, 1], return_inverse=True)
+         self.n_cells = self.cell.max() + 1
+         self.cell_onehot = np.eye(self.n_cells)[self.cell]            # (n_pos, n_cells)
+         self.cell_size = self.cell_onehot.sum(axis=0)                  # nodes per cell in the quarter
+-        # octant symmetry of the rod pattern: a cell and its mirror image across the diagonal form
+-        # one rod group and always share one insertion fraction
+-        blk = np.stack([self.nodes[:, 0] // cs, self.nodes[:, 1] // cs], axis=1)
+         cell_blk = np.array([blk[self.cell == c][0] for c in range(self.n_cells)])
++        # assemblies per cell in the full core: a cell on both planes (the centre) appears once in
++        # the quarter for 4 full-core copies of its node, a cell on one plane for 2, others for 1
++        mult = np.where((cell_blk == 0).all(axis=1), 4, np.where((cell_blk == 0).any(axis=1), 2, 1))
++        self.cell_assemblies = self.cell_size * mult
++        # a cell gets a blade only if it holds 4 assemblies in the full core; the nodes of the other
++        # (edge) cells are never rodded, hot or cold
++        self.cell_bladed = self.cell_assemblies == 4
++        self.node_bladed = self.cell_bladed[self.cell]
++        # octant symmetry of the rod pattern: a bladed cell and its mirror image across the diagonal
++        # form one rod group and always share one insertion fraction. Unbladed cells are in no group.
+         lookup = {tuple(b_): c for c, b_ in enumerate(cell_blk)}
+         mirror = np.array([lookup[(b_[1], b_[0])] for b_ in cell_blk])
+-        _, self.cell_group = np.unique(np.minimum(np.arange(self.n_cells), mirror), return_inverse=True)
+-        self.n_groups = self.cell_group.max() + 1
+-        self.group_onehot = np.eye(self.n_groups)[self.cell_group]     # (n_cells, n_groups)
++        assert np.array_equal(self.cell_bladed, self.cell_bladed[mirror])   # octant symmetry kept
++        rep_ = np.minimum(np.arange(self.n_cells), mirror)
++        gkeys = np.unique(rep_[self.cell_bladed])
++        self.cell_group = np.searchsorted(gkeys, rep_)              # meaningful for bladed cells only
++        self.cell_group[~self.cell_bladed] = 0
++        self.n_groups = len(gkeys)
++        self.group_onehot = np.eye(self.n_groups)[self.cell_group] * self.cell_bladed[:, None]   # (n_cells, n_groups); 0 rows for unbladed
+         # first-order importance (flux^2 of a uniform cold core) for picking the stuck rod
+         _, phi0 = _power_iteration(self.Ainv_cold, np.ones((1, self.n_pos)), tol=1e-12, max_iter=20000)
+         self.importance = phi0[0] ** 2
+@@ -607,7 +621,7 @@
+             f = np.clip(x[:, None] - rank, 0.0, 1.0)
+         else:
+             f = np.clip((rank - 1.0 + x[:, None]) / self.ctl["ceiling_width"], 0.0, 1.0)
+-        return f[:, self.cell_group][:, self.cell]
++        return f[:, self.cell_group][:, self.cell] * self.node_bladed    # unbladed nodes are never rodded
+ 
+     def haling_shape(self, t, E0, n_iter=60, damp=0.1):
+         """Haling target power shape (P, n_pos), mean 1, for fuel types t and BOC exposures E0.
+@@ -872,8 +886,9 @@
+         L = self._cycle_length(keff)
+         # cold shutdown margin at BOC with the highest-worth rod stuck out, minus R
+         kc = self.kinf_cold(t, E0)
+-        rodded = kc - lim["rod_worth_dk_inf"]
++        rodded = kc - lim["rod_worth_dk_inf"] * self.node_bladed    # unbladed nodes stay unrodded
+         score = (kc * self.importance) @ self.cell_onehot        # (P, n_cells) first-order worth estimate
++        score[:, ~self.cell_bladed] = -np.inf                      # only a bladed cell has a rod to stick
+         top = np.argsort(-score, axis=1)[:, :2]
+         k_stuck = np.zeros(P)
+         for m in range(top.shape[1]):

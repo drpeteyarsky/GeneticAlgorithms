@@ -1,0 +1,15 @@
+........................................................................ [ 17%]
+........................................................................ [ 35%]
+........................................................................ [ 53%]
+........................................................................ [ 71%]
+............................ss.......s.........................sss.s.... [ 88%]
+..s..........................................                            [100%]
+=========================== short test summary info ============================
+SKIPPED [1] toybwr/tests/test_regression.py:284: problem_BWR-cost: this case needs the GA code, which is not part of the model; the repository's full test suite, with the GA code, checks it
+SKIPPED [1] toybwr/tests/test_regression.py:284: problem_BWR-margin: this case needs the GA code, which is not part of the model; the repository's full test suite, with the GA code, checks it
+SKIPPED [1] toybwr/tests/test_step_baseline_metadata.py:101: applies only to an intermediate development version of the model, not to this version
+SKIPPED [3] toybwr/tests/test_version.py:130: applies to model version 1 only; the data files changed in version 2
+SKIPPED [1] toybwr/tests/test_version.py:155: applies to model version 1 only; version 2 has its own data-file hashes
+SKIPPED [1] toybwr/tests/test_version.py:225: checks the identifier of model version 1.0.0 only
+397 passed, 8 skipped in 33.80s
+exit 0

@@ -1,0 +1,115 @@
+--- a/ssga/bwr_toy.py	2026-12-01 06:14:45.000000000 +0000
++++ b/ssga/bwr_toy.py	2026-12-01 13:53:16.790788425 +0000
+@@ -33,6 +33,15 @@
+ 
+ DATA_PATH = os.path.join(os.path.dirname(os.path.abspath(__file__)), "data", "bwr_toy_data.json")
+ 
++# Private solver seam (SPEC-TECH-001 2.4; M3.3 prototype, build/prototypes/solver/seam.patch).
++# _SOLVER names the eigenvalue-solve method that ToyBWR._solve uses; each ToyBWR copies it to
++# self._solver when it is built, so a test or notebook can switch one instance. It is code, not
++# data, so it is not read from the data file (SPEC-TECH-001 2.3).
++#   "cheb-v0":         today's Chebyshev-accelerated power iteration (bit-identical to v0).
++#   "cheb-v0-rowstop": per-loading convergence (SPEC-TECH-001 2.5); reserved, built in M3.6.
++_SOLVER = "cheb-v0"
++_SOLVERS = ("cheb-v0", "cheb-v0-rowstop")
++
+ 
+ # ----------------------------------------------------------------------------
+ # Physics building blocks
+@@ -267,6 +276,7 @@
+         self.ctl = dict(d["control"])
+         ref = d.get("reference_pattern")
+         self.reference_pattern = None if ref is None else np.array(ref, int)
++        self._solver = _SOLVER                  # solve method of this instance (seam, SPEC-TECH-001 2.4)
+         self._validate()
+ 
+     def _validate(self):
+@@ -301,6 +311,50 @@
+         if kmin <= 0:
+             raise ValueError("k-inf curves go non-positive within the exposure range of a cycle")
+ 
++    def _solve(self, which, kin, phi0=None, tol=1e-6):
++        """Eigenvalue solve of the model's own evaluation: the private solver seam (SPEC-TECH-001 2.4).
++
++        Every eigenvalue solve made during an evaluation goes through this method (the call sites
++        of SPEC-TECH-001 8.9: haling_shape, the all-rods-out solve in state_solve, each step of
++        critical_search, the predictor solves through state_solve, and the two cold stuck-rod
++        solves in evaluate_loading). The public power_iteration, solve_core and the importance
++        solve in __init__ do not use it.
++
++        Args:
++            which: "hot" (Ainv_hot, beta_hot) or "cold" (Ainv_cold, beta_cold).
++            kin: (P, n_pos) nodal k-inf of the rows to solve.
++            phi0: optional (P, n_pos) warm-start flux of the same rows.
++            tol: stopping tolerance on the largest change of the mean-1 flux (1e-6 at every site).
++
++        Returns:
++            (keff (P,), phi (P, n_pos)) with phi normalised to mean 1 per row, the contract of
++            power_iteration.
++
++        Raises:
++            ValueError: if ``which`` is not "hot" or "cold", or ``self._solver`` names no method.
++            NotImplementedError: for "cheb-v0-rowstop", which is reserved and not built yet.
++
++        Assumes the method named by ``self._solver`` keeps the rules of SPEC-TECH-001 2.4
++        (deterministic, no added batch dependence, warm starts only from the same loading).
++        """
++        if which == "hot":
++            Ainv, beta = self.Ainv_hot, self.beta_hot
++        elif which == "cold":
++            Ainv, beta = self.Ainv_cold, self.beta_cold
++        else:
++            raise ValueError(f"which must be 'hot' or 'cold', got {which!r}")
++        method = self._solver
++        if method == "cheb-v0":
++            # exactly the call every site made in v0, so outputs stay bit-identical
++            return power_iteration(Ainv, kin, phi0=phi0, tol=tol, beta=beta)
++        if method == "cheb-v0-rowstop":
++            # Stub only (D-0008 item 4): per-loading convergence is designed in SPEC-TECH-001 v4
++            # section 2.5 and built in M3.6. Refuse rather than fall back, so a run that selects
++            # it can never time or compare the v0 method by mistake.
++            raise NotImplementedError("solver 'cheb-v0-rowstop' (per-loading convergence, SPEC-TECH-001 2.5) "
++                                      "is reserved and not implemented yet; it is built in M3.6")
++        raise ValueError(f"unknown solver {method!r}; known: {', '.join(_SOLVERS)}")
++
+     # -- encoding -----------------------------------------------------------
+     def decode(self, keys):
+         """Random keys (P, n_cand) -> loading patterns (P, n_pos) of candidate ids per position.
+@@ -366,7 +420,7 @@
+         phi = None
+         for _ in range(n_iter):
+             kin = self.kinf_hot(t, E0 + p * self.target_E)
+-            _, phi = power_iteration(self.Ainv_hot, kin, phi0=phi, tol=1e-6, beta=self.beta_hot)
++            _, phi = self._solve("hot", kin, phi0=phi, tol=1e-6)
+             pn = phi * kin
+             p = (1.0 - damp) * p + damp * pn / pn.mean(axis=1, keepdims=True)
+         return p
+@@ -424,8 +478,8 @@
+         todo = np.arange(n)                      # patterns (indices into act) still searching
+         for it in range(ctl["max_iter"]):
+             rows = act[todo]
+-            kt, pt = power_iteration(self.Ainv_hot, kin[rows] - W * self.rod_fraction(xa[todo], rank[rows]),
+-                                     phi0=ph[todo], tol=1e-6, beta=self.beta_hot)
++            kt, pt = self._solve("hot", kin[rows] - W * self.rod_fraction(xa[todo], rank[rows]),
++                                 phi0=ph[todo], tol=1e-6)
+             ka[todo], ph[todo] = kt, pt
+             above = kt > kc
+             # bracket update (Illinois variant: halve the kept end's offset when one end is kept twice)
+@@ -458,7 +512,7 @@
+         Returns (keff_aro, phi_aro, x, keff_rod, phi_rod, rpf) with rpf the rodded power shape
+         (mean 1), the shape used for depletion and the bundle power limit.
+         """
+-        k_aro, phi = power_iteration(self.Ainv_hot, kin, phi0=phi0, tol=1e-6, beta=self.beta_hot)
++        k_aro, phi = self._solve("hot", kin, phi0=phi0, tol=1e-6)
+         if not self.ctl["enabled"]:
+             rpf = phi * kin
+             return k_aro, phi, np.zeros(len(kin)), k_aro, phi, rpf / rpf.mean(axis=1, keepdims=True)
+@@ -549,7 +603,7 @@
+         k_stuck = np.zeros(P)
+         for m in range(top.shape[1]):
+             stuck = self.cell[None, :] == top[:, m:m + 1]
+-            kk, _ = power_iteration(self.Ainv_cold, np.where(stuck, kc, rodded), tol=1e-6, beta=self.beta_cold)
++            kk, _ = self._solve("cold", np.where(stuck, kc, rodded), tol=1e-6)
+             k_stuck = np.maximum(k_stuck, kk)
+         n_lim = n_lim_steps
+         R = np.maximum(0.0, keff[:, :n_lim].max(axis=1) - keff[:, 0])

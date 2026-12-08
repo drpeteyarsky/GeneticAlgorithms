@@ -1,0 +1,19 @@
+$ python -c 
+import json, sys
+import numpy as np
+new = sys.argv[1] + "/bwr_toy_regression_baseline_2.0.0"
+old = "toybwr/tests/data/bwr_toy_regression_baseline_2.0.0"
+a, b = np.load(new + ".npz"), np.load(old + ".npz")
+same = [k for k in b.files if k in a.files and a[k].dtype == b[k].dtype and a[k].shape == b[k].shape and a[k].tobytes() == b[k].tobytes()]
+print("arrays: regenerated", len(a.files), "stored", len(b.files), "byte-identical", len(same))
+ma, mb = json.load(open(new + ".json")), json.load(open(old + ".json"))
+print("metadata fields that differ (regenerated at c477d3b vs stored):", sorted(k for k in set(ma) | set(mb) if ma.get(k) != mb.get(k)))
+sys.exit(0 if len(same) == len(b.files) == len(a.files) else 1)
+ /tmp/claude-0/-home-user/4f352537-14f4-51d6-b396-e27e43b22c3a/scratchpad/d0026te/regen
+cwd /tmp/claude-0/-home-user/4f352537-14f4-51d6-b396-e27e43b22c3a/scratchpad/d0026te/full
+start 2026-12-02T06:51:25Z
+arrays: regenerated 218 stored 218 byte-identical 218
+metadata fields that differ (regenerated at c477d3b vs stored): ['commit', 'date_utc']
+exit 0
+end 2026-12-02T06:51:26Z
+wall 0.2 s

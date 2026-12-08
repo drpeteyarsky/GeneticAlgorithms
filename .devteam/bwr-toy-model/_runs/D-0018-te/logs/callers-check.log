@@ -1,0 +1,127 @@
+# 1. Existing tests, unchanged
+[PASS] tests/test_bwr_toy.py byte-identical to the export
+    compared with build/prototypes/cpga/
+[PASS] tests/test_reference_ga.py byte-identical to the export
+    compared with build/prototypes/cpga/
+[PASS] tests/test_ssga.py byte-identical to the export
+    compared with build/prototypes/cpga/
+[PASS] tests/test_cpga.py byte-identical to the export
+    compared with build/prototypes/cpga/
+[PASS] existing tests pass in the split export
+    $ /usr/local/bin/python -m pytest -q -p no:cacheprovider tests/test_bwr_toy.py tests/test_reference_ga.py tests/test_ssga.py tests/test_cpga.py   (cwd branch; exit 0)
+    .........................................................                [100%]
+    57 passed in 11.67s
+
+# 2. New tests
+[PASS] adapter, data-copy and suite-runner tests
+    $ /usr/local/bin/python -m pytest -q -p no:cacheprovider tests/test_bwr_toy_adapter.py tests/test_bwr_toy_data_copies.py tests/test_toybwr_suite.py   (cwd branch; exit 0)
+    .......sssss.....................................................ss..... [ 97%]
+    s.                                                                       [100%]
+    66 passed, 8 skipped in 11.94s
+[PASS] python -m pytest toybwr/tests (ssga blocked by conftest)
+    $ /usr/local/bin/python -m pytest -q -p no:cacheprovider toybwr/tests   (cwd branch; exit 0)
+    ..................ss...................ss.............sss...s........... [ 73%]
+    .....................ss...                                               [100%]
+    88 passed, 10 skipped in 5.90s
+[PASS] toybwr/tests on a copy of toybwr/ alone (no ssga anywhere)
+    $ /usr/local/bin/python -m pytest -q -p no:cacheprovider toybwr/tests   (cwd work/lifted; exit 0)
+    ..................ss...................ss.............ssss..s........... [ 73%]
+    .....................ss...                                               [100%]
+    87 passed, 11 skipped in 6.08s
+[PASS] ssga not importable in the lifted folder
+    find_spec('ssga') -> None
+[PASS] pytest refuses to run toybwr/tests in a process that already imported ssga
+    $ /usr/local/bin/python -c import sys; sys.path.insert(0, '.'); import ssga; import pytest; sys.exit(pytest.main(['-q', '-p', 'no:cacheprovider', 'toybwr/tests']))   (cwd branch; exit 4)
+    ImportError while loading conftest '/tmp/claude-0/-home-user/4f352537-14f4-51d6-b396-e27e43b22c3a/scratchpad/proto/branch/toybwr/tests/conftest.py'.
+    toybwr/tests/conftest.py:112: in <module>
+        pytest.exit(OWN_PROCESS_MESSAGE, returncode=4)
+    E   _pytest.outcomes.Exit: toybwr tests must run in their own process (ssga is already imported): python -m pytest toybwr/tests
+
+# 3. GA-side regression lock against B0
+[PASS] regression lock (GA side) on the split export
+    $ /usr/local/bin/python -m pytest -q -p no:cacheprovider test_bwr_toy_regression.py   (cwd regression; exit 0)
+    ...................                                                      [100%]
+    19 passed in 2.67s
+
+# 4. run_bwr_benchmark.py run with pool workers
+[PASS] run_bwr_benchmark.py run on split, start method default
+    $ /usr/local/bin/python benchmarks/run_bwr_benchmark.py run --seeds 2 --gens 3 --pop 12 --problems BWR-cost BWR-margin --out ../work/rbb_split_default.json.gz   (cwd branch; exit 0)
+    wrote 40 runs to /tmp/claude-0/-home-user/4f352537-14f4-51d6-b396-e27e43b22c3a/scratchpad/proto/work/rbb_split_default.json.gz
+[PASS] run_bwr_benchmark.py run on split, start method spawn
+    $ /usr/local/bin/python ../work/spawn_launcher.py benchmarks/run_bwr_benchmark.py run --seeds 2 --gens 3 --pop 12 --problems BWR-cost BWR-margin --out ../work/rbb_split_spawn.json.gz   (cwd branch; exit 0)
+    wrote 40 runs to /tmp/claude-0/-home-user/4f352537-14f4-51d6-b396-e27e43b22c3a/scratchpad/proto/work/rbb_split_spawn.json.gz
+[PASS] run_bwr_benchmark.py run on v0, start method default
+    $ /usr/local/bin/python benchmarks/run_bwr_benchmark.py run --seeds 2 --gens 3 --pop 12 --problems BWR-cost BWR-margin --out ../work/rbb_v0_default.json.gz   (cwd v0; exit 0)
+    wrote 40 runs to /tmp/claude-0/-home-user/4f352537-14f4-51d6-b396-e27e43b22c3a/scratchpad/proto/work/rbb_v0_default.json.gz
+[PASS] run_bwr_benchmark.py run on v0, start method spawn
+    $ /usr/local/bin/python ../work/spawn_launcher.py benchmarks/run_bwr_benchmark.py run --seeds 2 --gens 3 --pop 12 --problems BWR-cost BWR-margin --out ../work/rbb_v0_spawn.json.gz   (cwd v0; exit 0)
+    wrote 40 runs to /tmp/claude-0/-home-user/4f352537-14f4-51d6-b396-e27e43b22c3a/scratchpad/proto/work/rbb_v0_spawn.json.gz
+[PASS] run_bwr_benchmark rows equal to v0 (default)
+    40 runs; problems ['BWR-cost', 'BWR-margin']; algorithms ['EpsLex', 'FeasFirst', 'GA', 'GA-plain', 'Lex', 'NSGA-II', 'SSGA', 'SSGA-2sex', 'SSGA-anneal', 'Weighted']
+[PASS] run_bwr_benchmark rows equal to v0 (spawn)
+    40 runs; problems ['BWR-cost', 'BWR-margin']; algorithms ['EpsLex', 'FeasFirst', 'GA', 'GA-plain', 'Lex', 'NSGA-II', 'SSGA', 'SSGA-2sex', 'SSGA-anneal', 'Weighted']
+
+# 5. run_reference_ga.py, two seeds on two workers
+[PASS] run_reference_ga.py on split
+    $ /usr/local/bin/python benchmarks/run_reference_ga.py --seeds 0 1 --workers 2 --pop 8 --gen 2 --cycles 2 --out ../work/rrg_split   (cwd branch; exit 0)
+    sdm     mean    0.0083  std   0.0029  min    0.0063  max    0.0103
+    L_efpd  mean  513.8423  std  66.3183  min  466.9482  max  560.7364
+    cost    mean   25.2000  std   0.5657  min   24.8000  max   25.6000
+    n_fresh mean   21.0000  std   1.4142  min   20.0000  max   22.0000
+[PASS] run_reference_ga.py on v0
+    $ /usr/local/bin/python benchmarks/run_reference_ga.py --seeds 0 1 --workers 2 --pop 8 --gen 2 --cycles 2 --out ../work/rrg_v0   (cwd v0; exit 0)
+    sdm     mean    0.0083  std   0.0029  min    0.0063  max    0.0103
+    L_efpd  mean  513.8423  std  66.3183  min  466.9482  max  560.7364
+    cost    mean   25.2000  std   0.5657  min   24.8000  max   25.6000
+    n_fresh mean   21.0000  std   1.4142  min   20.0000  max   22.0000
+[PASS] run_reference_ga seed 0 result equal to v0
+    best F 732.951121; n_eval 19
+[PASS] run_reference_ga seed 1 result equal to v0
+    best F 788.086951; n_eval 14
+
+# 6. The CPGA branch's own calls on the split
+[PASS] overlay ssga/cpga.py is the CPGA branch's file
+    byte comparison
+[PASS] overlay ssga/pairlog.py is the CPGA branch's file
+    byte comparison
+[PASS] overlay ssga/reference_ga.py is the CPGA branch's file
+    byte comparison
+[PASS] overlay benchmarks/run_cpga.py is the CPGA branch's file
+    byte comparison
+[PASS] overlay tests/test_cpga.py is the CPGA branch's file
+    byte comparison
+[PASS] CPGA's tests/test_cpga.py on the split adapter
+    $ /usr/local/bin/python -m pytest -q -p no:cacheprovider tests/test_cpga.py   (cwd work/cpga-on-split; exit 0)
+    ............                                                             [100%]
+    12 passed in 5.66s
+[PASS] run_cpga.py on split, two seeds on two workers
+    $ /usr/local/bin/python benchmarks/run_cpga.py --seeds 0 1 --workers 2 --pop 8 --gen 2 --cycles 3 --out ../cpga_split   (cwd work/cpga-on-split; exit 0)
+    sdm     mean   -0.0067  std   0.0001  min   -0.0068  max   -0.0066
+    L_efpd  mean  713.8588  std  33.5827  min  690.1122  max  737.6053
+    cost    mean   34.3500  std   2.0506  min   32.9000  max   35.8000
+    n_fresh mean   28.5000  std   2.1213  min   27.0000  max   30.0000
+[PASS] run_cpga.py on cpga-unsplit, two seeds on two workers
+    $ /usr/local/bin/python benchmarks/run_cpga.py --seeds 0 1 --workers 2 --pop 8 --gen 2 --cycles 3 --out ../work/cpga_cpga-unsplit   (cwd cpga; exit 0)
+    sdm     mean   -0.0067  std   0.0001  min   -0.0068  max   -0.0066
+    L_efpd  mean  713.8588  std  33.5827  min  690.1122  max  737.6053
+    cost    mean   34.3500  std   2.0506  min   32.9000  max   35.8000
+    n_fresh mean   28.5000  std   2.1213  min   27.0000  max   30.0000
+[PASS] run_cpga seed 0 result equal to the unsplit CPGA export
+    best F 531.446829; n_eval 12
+[PASS] run_cpga seed 1 result equal to the unsplit CPGA export
+    best F 528.151707; n_eval 15
+[PASS] EXT-CPGA-001 calls on split
+    $ /usr/local/bin/python cpga_calls.py cpga-on-split cpga_calls_split.npz   (cwd work; exit 0)
+    CPGA_CALLS_OK 75 ToyBWR module: toybwr.model
+[PASS] EXT-CPGA-001 calls on cpga-unsplit
+    $ /usr/local/bin/python cpga_calls.py ../cpga cpga_calls_cpga-unsplit.npz   (cwd work; exit 0)
+    CPGA_CALLS_OK 75 ToyBWR module: ssga.bwr_toy
+[PASS] EXT-CPGA-001 call outputs bit-identical to the unsplit export
+    75 arrays compared; differing: []
+
+# 7. Pickle round trips across a spawn worker (9.6)
+[PASS] ToyBWR and Problem through a spawn pool worker
+    $ /usr/local/bin/python spawn_pickle.py ../branch   (cwd work; exit 0)
+    SPAWN_PICKLE_OK
+
+RESULT: 35 of 35 checks pass

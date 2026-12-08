@@ -1,0 +1,125 @@
+{
+ "export": "/home/user/ga/.devteam/bwr-toy-model/build/prototypes/solver/c1a",
+ "seam_counted": true,
+ "wall_s": 163.4093132019043,
+ "blas": {
+  "OMP_NUM_THREADS": "1",
+  "OPENBLAS_NUM_THREADS": "1",
+  "MKL_NUM_THREADS": "1",
+  "openblas_threads": 1
+ },
+ "caps": {
+  "c240_base": {
+   "solves": 145,
+   "row_solves": 2346,
+   "capped_row_solves": 0,
+   "capped_solves": 0,
+   "unobserved_solves": 0,
+   "max_row_iterations": 79
+  },
+  "c560_base": {
+   "solves": 154,
+   "row_solves": 1391,
+   "capped_row_solves": 0,
+   "capped_solves": 0,
+   "unobserved_solves": 0,
+   "max_row_iterations": 231
+  },
+  "c764_base": {
+   "solves": 156,
+   "row_solves": 1410,
+   "capped_row_solves": 0,
+   "capped_solves": 0,
+   "unobserved_solves": 0,
+   "max_row_iterations": 495
+  },
+  "c240_mode_sequence": {
+   "solves": 148,
+   "row_solves": 2381,
+   "capped_row_solves": 0,
+   "capped_solves": 0,
+   "unobserved_solves": 0,
+   "max_row_iterations": 99
+  },
+  "c240_rank_power": {
+   "solves": 81,
+   "row_solves": 1070,
+   "capped_row_solves": 0,
+   "capped_solves": 0,
+   "unobserved_solves": 0,
+   "max_row_iterations": 79
+  },
+  "c240_rank_kinf": {
+   "solves": 72,
+   "row_solves": 1012,
+   "capped_row_solves": 0,
+   "capped_solves": 0,
+   "unobserved_solves": 0,
+   "max_row_iterations": 75
+  },
+  "c240_rods_off": {
+   "solves": 70,
+   "row_solves": 1470,
+   "capped_row_solves": 0,
+   "capped_solves": 0,
+   "unobserved_solves": 0,
+   "max_row_iterations": 71
+  },
+  "c240_pc_off": {
+   "solves": 108,
+   "row_solves": 1898,
+   "capped_row_solves": 0,
+   "capped_solves": 0,
+   "unobserved_solves": 0,
+   "max_row_iterations": 79
+  },
+  "c240_fresh_given": {
+   "solves": 120,
+   "row_solves": 120,
+   "capped_row_solves": 0,
+   "capped_solves": 0,
+   "unobserved_solves": 0,
+   "max_row_iterations": 55
+  },
+  "problem_BWR-cost": {
+   "solves": 145,
+   "row_solves": 2346,
+   "capped_row_solves": 0,
+   "capped_solves": 0,
+   "unobserved_solves": 0,
+   "max_row_iterations": 79
+  },
+  "problem_BWR-margin": {
+   "solves": 145,
+   "row_solves": 2346,
+   "capped_row_solves": 0,
+   "capped_solves": 0,
+   "unobserved_solves": 0,
+   "max_row_iterations": 79
+  },
+  "adv_c240": {
+   "solves": 156,
+   "row_solves": 41349,
+   "capped_row_solves": 0,
+   "capped_solves": 0,
+   "unobserved_solves": 0,
+   "max_row_iterations": 279
+  },
+  "adv_c560": {
+   "solves": 176,
+   "row_solves": 44900,
+   "capped_row_solves": 0,
+   "capped_solves": 0,
+   "unobserved_solves": 0,
+   "max_row_iterations": 867
+  },
+  "adv_c764": {
+   "solves": 176,
+   "row_solves": 46670,
+   "capped_row_solves": 0,
+   "capped_solves": 0,
+   "unobserved_solves": 0,
+   "max_row_iterations": 3263
+  }
+ }
+}

@@ -1,0 +1,7 @@
+figure 4, 240: 22 cells (17 bladed), 11 never-rodded nodes
+figure 4, 560: 44 cells (39 bladed), 11 never-rodded nodes
+figure 4, 764: 62 cells (52 bladed), 14 never-rodded nodes
+variants.json unchanged by the figure command: sha256 d4bb2bc4... before and after
+run: export of dbafa59, script copied in, python3 -I docs/bwr-toy/manual/make_variants.py figure from the export root
+c5b43a5ae48ff4c1e229193ab119fb5c58be4b95347195be608cc1a0c307c4d7  /home/user/ga/.devteam/bwr-toy-model/docs/bwr-toy/manual/make_variants.py
+d7c17d970cc90ae53214415706572dfc5c0ee499ae5c4d16f695da2c842395f3  /home/user/ga/.devteam/bwr-toy-model/docs/bwr-toy/manual/figures/fig-variants.png

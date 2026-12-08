@@ -1,0 +1,6 @@
+same ssga/cpga.py
+same ssga/pairlog.py
+overlay differs ssga/reference_ga.py
+same tests/test_cpga.py
+same tests/test_reference_ga.py
+same benchmarks/run_cpga.py

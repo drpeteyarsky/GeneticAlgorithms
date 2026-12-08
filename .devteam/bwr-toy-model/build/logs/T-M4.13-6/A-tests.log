@@ -1,0 +1,562 @@
+......................................................................FF [ 31%]
+FFFFF..F......................s..........................EEEEEEEEEEEEEEE [ 62%]
+EEEE.................................................................... [ 94%]
+............F                                                            [100%]
+==================================== ERRORS ====================================
+_______________ ERROR at setup of test_data_files_match_baseline _______________
+no regression baseline for model version 2.0.0-dev.2: toybwr/tests/data/ has no bwr_toy_regression_baseline_2.0.0-dev.2.npz and .json; the full repository, with the GA code, makes them with its baseline generator
+___________________ ERROR at setup of test_inputs_unchanged ____________________
+no regression baseline for model version 2.0.0-dev.2: toybwr/tests/data/ has no bwr_toy_regression_baseline_2.0.0-dev.2.npz and .json; the full repository, with the GA code, makes them with its baseline generator
+_________ ERROR at setup of test_case_within_lock_tolerance[c240_base] _________
+no regression baseline for model version 2.0.0-dev.2: toybwr/tests/data/ has no bwr_toy_regression_baseline_2.0.0-dev.2.npz and .json; the full repository, with the GA code, makes them with its baseline generator
+_____ ERROR at setup of test_case_within_lock_tolerance[c240_fresh_given] ______
+no regression baseline for model version 2.0.0-dev.2: toybwr/tests/data/ has no bwr_toy_regression_baseline_2.0.0-dev.2.npz and .json; the full repository, with the GA code, makes them with its baseline generator
+____ ERROR at setup of test_case_within_lock_tolerance[c240_mode_sequence] _____
+no regression baseline for model version 2.0.0-dev.2: toybwr/tests/data/ has no bwr_toy_regression_baseline_2.0.0-dev.2.npz and .json; the full repository, with the GA code, makes them with its baseline generator
+________ ERROR at setup of test_case_within_lock_tolerance[c240_pc_off] ________
+no regression baseline for model version 2.0.0-dev.2: toybwr/tests/data/ has no bwr_toy_regression_baseline_2.0.0-dev.2.npz and .json; the full repository, with the GA code, makes them with its baseline generator
+______ ERROR at setup of test_case_within_lock_tolerance[c240_rank_kinf] _______
+no regression baseline for model version 2.0.0-dev.2: toybwr/tests/data/ has no bwr_toy_regression_baseline_2.0.0-dev.2.npz and .json; the full repository, with the GA code, makes them with its baseline generator
+______ ERROR at setup of test_case_within_lock_tolerance[c240_rank_power] ______
+no regression baseline for model version 2.0.0-dev.2: toybwr/tests/data/ has no bwr_toy_regression_baseline_2.0.0-dev.2.npz and .json; the full repository, with the GA code, makes them with its baseline generator
+_______ ERROR at setup of test_case_within_lock_tolerance[c240_rods_off] _______
+no regression baseline for model version 2.0.0-dev.2: toybwr/tests/data/ has no bwr_toy_regression_baseline_2.0.0-dev.2.npz and .json; the full repository, with the GA code, makes them with its baseline generator
+______ ERROR at setup of test_case_within_lock_tolerance[c240_solve_core] ______
+no regression baseline for model version 2.0.0-dev.2: toybwr/tests/data/ has no bwr_toy_regression_baseline_2.0.0-dev.2.npz and .json; the full repository, with the GA code, makes them with its baseline generator
+_________ ERROR at setup of test_case_within_lock_tolerance[c560_base] _________
+no regression baseline for model version 2.0.0-dev.2: toybwr/tests/data/ has no bwr_toy_regression_baseline_2.0.0-dev.2.npz and .json; the full repository, with the GA code, makes them with its baseline generator
+______ ERROR at setup of test_case_within_lock_tolerance[c560_solve_core] ______
+no regression baseline for model version 2.0.0-dev.2: toybwr/tests/data/ has no bwr_toy_regression_baseline_2.0.0-dev.2.npz and .json; the full repository, with the GA code, makes them with its baseline generator
+_________ ERROR at setup of test_case_within_lock_tolerance[c764_base] _________
+no regression baseline for model version 2.0.0-dev.2: toybwr/tests/data/ has no bwr_toy_regression_baseline_2.0.0-dev.2.npz and .json; the full repository, with the GA code, makes them with its baseline generator
+______ ERROR at setup of test_case_within_lock_tolerance[c764_solve_core] ______
+no regression baseline for model version 2.0.0-dev.2: toybwr/tests/data/ has no bwr_toy_regression_baseline_2.0.0-dev.2.npz and .json; the full repository, with the GA code, makes them with its baseline generator
+_____ ERROR at setup of test_case_within_lock_tolerance[problem_BWR-cost] ______
+no regression baseline for model version 2.0.0-dev.2: toybwr/tests/data/ has no bwr_toy_regression_baseline_2.0.0-dev.2.npz and .json; the full repository, with the GA code, makes them with its baseline generator
+____ ERROR at setup of test_case_within_lock_tolerance[problem_BWR-margin] _____
+no regression baseline for model version 2.0.0-dev.2: toybwr/tests/data/ has no bwr_toy_regression_baseline_2.0.0-dev.2.npz and .json; the full repository, with the GA code, makes them with its baseline generator
+____________________ ERROR at setup of test_cli_text[c240] _____________________
+no regression baseline for model version 2.0.0-dev.2: toybwr/tests/data/ has no bwr_toy_regression_baseline_2.0.0-dev.2.npz and .json; the full repository, with the GA code, makes them with its baseline generator
+____________________ ERROR at setup of test_cli_text[c560] _____________________
+no regression baseline for model version 2.0.0-dev.2: toybwr/tests/data/ has no bwr_toy_regression_baseline_2.0.0-dev.2.npz and .json; the full repository, with the GA code, makes them with its baseline generator
+____________________ ERROR at setup of test_cli_text[c764] _____________________
+no regression baseline for model version 2.0.0-dev.2: toybwr/tests/data/ has no bwr_toy_regression_baseline_2.0.0-dev.2.npz and .json; the full repository, with the GA code, makes them with its baseline generator
+=================================== FAILURES ===================================
+_________________ test_cli_equivalence[ssga/bwr_toy_data.json] _________________
+
+case = 'ssga/bwr_toy_data.json'
+args = ['--random', '5', '--seed', '0', '--data', '/tmp/claude-0/-home-user/4f352537-14f4-51d6-b396-e27e43b22c3a/scratchpad/d35/x/ssga/data/bwr_toy_data.json']
+
+    @pytest.mark.parametrize("case, args", CLI_CASES, ids=[c for c, _ in CLI_CASES])
+    def test_cli_equivalence(case, args):
+        """9.7 and 9.4 row ``main``/CLI: ``python -m ssga.bwr_toy`` and ``python -m toybwr`` give byte-identical
+        standard output, equal to the running version's baseline text where the baseline has it (B0 on
+        v0 and 1.x; F-0304 (b), the Team Lead's D-0023 ruling), the same error stream and exit code 0.
+        (The ``model:`` line arrives with the version stamp at M4.4; until then neither command prints
+        one.)"""
+        rc1, out1, err1 = _cli("ssga.bwr_toy", args)
+        rc2, out2, err2 = _cli("toybwr", args)
+        assert rc1 == rc2 == 0, (err1[-800:], err2[-800:])
+        assert out1 == out2
+        assert [ln for ln in err1.splitlines() if ln.startswith(("model:", "error:"))] == \
+               [ln for ln in err2.splitlines() if ln.startswith(("model:", "error:"))]
+        name = os.path.basename(args[-1]) if "--data" in args else "bwr_toy_data.json"
+>       tag, want = _baseline_cli()
+                    ^^^^^^^^^^^^^^^
+
+tests/test_bwr_toy_adapter.py:393: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/test_bwr_toy_adapter.py:439: in _baseline_cli
+    tag = lock._baseline_tag(getattr(b, "MODEL_VERSION", None), data)
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+model_version = '2.0.0-dev.2'
+data_dir = '/tmp/claude-0/-home-user/4f352537-14f4-51d6-b396-e27e43b22c3a/scratchpad/d35/x/toybwr/tests/data'
+
+    def _baseline_tag(model_version, data_dir):
+        """Return the tag of the baseline the lock uses for ``model_version`` (SPEC-TECH-001 7.6;
+        SPEC-COMP-M4.4-STAMP 7.1). ``toybwr/tests/test_regression.py`` has its own copy (7.6).
+    
+        Args:
+            model_version: ``ssga.bwr_toy.MODEL_VERSION``, or None on main (v0).
+            data_dir: the folder of the baseline files.
+    
+        Returns:
+            "v0" when there is no version; the version itself when both
+            ``bwr_toy_regression_baseline_<v>.npz`` and ``.json`` exist; "v0" for a MAJOR 1 version
+            without its own pair.
+    
+        Raises:
+            LookupError: any other version without its own pair (never a fallback to v0 for 2.x).
+        """
+        if model_version is None:
+            return "v0"
+        stem = os.path.join(data_dir, f"bwr_toy_regression_baseline_{model_version}")
+        if os.path.isfile(stem + ".npz") and os.path.isfile(stem + ".json"):
+            return str(model_version)
+        if str(model_version).split(".")[0] == "1":
+            return "v0"
+        # User terms (F-0344); the model-side copy has the same text (7.6)
+>       raise LookupError(f"no regression baseline for model version {model_version}: toybwr/tests/data/ has no "
+                          f"bwr_toy_regression_baseline_{model_version}.npz and .json; the full repository, "
+                          f"with the GA code, makes them with its baseline generator")
+E       LookupError: no regression baseline for model version 2.0.0-dev.2: toybwr/tests/data/ has no bwr_toy_regression_baseline_2.0.0-dev.2.npz and .json; the full repository, with the GA code, makes them with its baseline generator
+
+tests/test_bwr_toy_regression.py:76: LookupError
+_______________ test_cli_equivalence[ssga/bwr_toy_data_560.json] _______________
+
+case = 'ssga/bwr_toy_data_560.json'
+args = ['--random', '5', '--seed', '0', '--data', '/tmp/claude-0/-home-user/4f352537-14f4-51d6-b396-e27e43b22c3a/scratchpad/d35/x/ssga/data/bwr_toy_data_560.json']
+
+    @pytest.mark.parametrize("case, args", CLI_CASES, ids=[c for c, _ in CLI_CASES])
+    def test_cli_equivalence(case, args):
+        """9.7 and 9.4 row ``main``/CLI: ``python -m ssga.bwr_toy`` and ``python -m toybwr`` give byte-identical
+        standard output, equal to the running version's baseline text where the baseline has it (B0 on
+        v0 and 1.x; F-0304 (b), the Team Lead's D-0023 ruling), the same error stream and exit code 0.
+        (The ``model:`` line arrives with the version stamp at M4.4; until then neither command prints
+        one.)"""
+        rc1, out1, err1 = _cli("ssga.bwr_toy", args)
+        rc2, out2, err2 = _cli("toybwr", args)
+        assert rc1 == rc2 == 0, (err1[-800:], err2[-800:])
+        assert out1 == out2
+        assert [ln for ln in err1.splitlines() if ln.startswith(("model:", "error:"))] == \
+               [ln for ln in err2.splitlines() if ln.startswith(("model:", "error:"))]
+        name = os.path.basename(args[-1]) if "--data" in args else "bwr_toy_data.json"
+>       tag, want = _baseline_cli()
+                    ^^^^^^^^^^^^^^^
+
+tests/test_bwr_toy_adapter.py:393: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/test_bwr_toy_adapter.py:439: in _baseline_cli
+    tag = lock._baseline_tag(getattr(b, "MODEL_VERSION", None), data)
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+model_version = '2.0.0-dev.2'
+data_dir = '/tmp/claude-0/-home-user/4f352537-14f4-51d6-b396-e27e43b22c3a/scratchpad/d35/x/toybwr/tests/data'
+
+    def _baseline_tag(model_version, data_dir):
+        """Return the tag of the baseline the lock uses for ``model_version`` (SPEC-TECH-001 7.6;
+        SPEC-COMP-M4.4-STAMP 7.1). ``toybwr/tests/test_regression.py`` has its own copy (7.6).
+    
+        Args:
+            model_version: ``ssga.bwr_toy.MODEL_VERSION``, or None on main (v0).
+            data_dir: the folder of the baseline files.
+    
+        Returns:
+            "v0" when there is no version; the version itself when both
+            ``bwr_toy_regression_baseline_<v>.npz`` and ``.json`` exist; "v0" for a MAJOR 1 version
+            without its own pair.
+    
+        Raises:
+            LookupError: any other version without its own pair (never a fallback to v0 for 2.x).
+        """
+        if model_version is None:
+            return "v0"
+        stem = os.path.join(data_dir, f"bwr_toy_regression_baseline_{model_version}")
+        if os.path.isfile(stem + ".npz") and os.path.isfile(stem + ".json"):
+            return str(model_version)
+        if str(model_version).split(".")[0] == "1":
+            return "v0"
+        # User terms (F-0344); the model-side copy has the same text (7.6)
+>       raise LookupError(f"no regression baseline for model version {model_version}: toybwr/tests/data/ has no "
+                          f"bwr_toy_regression_baseline_{model_version}.npz and .json; the full repository, "
+                          f"with the GA code, makes them with its baseline generator")
+E       LookupError: no regression baseline for model version 2.0.0-dev.2: toybwr/tests/data/ has no bwr_toy_regression_baseline_2.0.0-dev.2.npz and .json; the full repository, with the GA code, makes them with its baseline generator
+
+tests/test_bwr_toy_regression.py:76: LookupError
+_______________ test_cli_equivalence[ssga/bwr_toy_data_764.json] _______________
+
+case = 'ssga/bwr_toy_data_764.json'
+args = ['--random', '5', '--seed', '0', '--data', '/tmp/claude-0/-home-user/4f352537-14f4-51d6-b396-e27e43b22c3a/scratchpad/d35/x/ssga/data/bwr_toy_data_764.json']
+
+    @pytest.mark.parametrize("case, args", CLI_CASES, ids=[c for c, _ in CLI_CASES])
+    def test_cli_equivalence(case, args):
+        """9.7 and 9.4 row ``main``/CLI: ``python -m ssga.bwr_toy`` and ``python -m toybwr`` give byte-identical
+        standard output, equal to the running version's baseline text where the baseline has it (B0 on
+        v0 and 1.x; F-0304 (b), the Team Lead's D-0023 ruling), the same error stream and exit code 0.
+        (The ``model:`` line arrives with the version stamp at M4.4; until then neither command prints
+        one.)"""
+        rc1, out1, err1 = _cli("ssga.bwr_toy", args)
+        rc2, out2, err2 = _cli("toybwr", args)
+        assert rc1 == rc2 == 0, (err1[-800:], err2[-800:])
+        assert out1 == out2
+        assert [ln for ln in err1.splitlines() if ln.startswith(("model:", "error:"))] == \
+               [ln for ln in err2.splitlines() if ln.startswith(("model:", "error:"))]
+        name = os.path.basename(args[-1]) if "--data" in args else "bwr_toy_data.json"
+>       tag, want = _baseline_cli()
+                    ^^^^^^^^^^^^^^^
+
+tests/test_bwr_toy_adapter.py:393: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/test_bwr_toy_adapter.py:439: in _baseline_cli
+    tag = lock._baseline_tag(getattr(b, "MODEL_VERSION", None), data)
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+model_version = '2.0.0-dev.2'
+data_dir = '/tmp/claude-0/-home-user/4f352537-14f4-51d6-b396-e27e43b22c3a/scratchpad/d35/x/toybwr/tests/data'
+
+    def _baseline_tag(model_version, data_dir):
+        """Return the tag of the baseline the lock uses for ``model_version`` (SPEC-TECH-001 7.6;
+        SPEC-COMP-M4.4-STAMP 7.1). ``toybwr/tests/test_regression.py`` has its own copy (7.6).
+    
+        Args:
+            model_version: ``ssga.bwr_toy.MODEL_VERSION``, or None on main (v0).
+            data_dir: the folder of the baseline files.
+    
+        Returns:
+            "v0" when there is no version; the version itself when both
+            ``bwr_toy_regression_baseline_<v>.npz`` and ``.json`` exist; "v0" for a MAJOR 1 version
+            without its own pair.
+    
+        Raises:
+            LookupError: any other version without its own pair (never a fallback to v0 for 2.x).
+        """
+        if model_version is None:
+            return "v0"
+        stem = os.path.join(data_dir, f"bwr_toy_regression_baseline_{model_version}")
+        if os.path.isfile(stem + ".npz") and os.path.isfile(stem + ".json"):
+            return str(model_version)
+        if str(model_version).split(".")[0] == "1":
+            return "v0"
+        # User terms (F-0344); the model-side copy has the same text (7.6)
+>       raise LookupError(f"no regression baseline for model version {model_version}: toybwr/tests/data/ has no "
+                          f"bwr_toy_regression_baseline_{model_version}.npz and .json; the full repository, "
+                          f"with the GA code, makes them with its baseline generator")
+E       LookupError: no regression baseline for model version 2.0.0-dev.2: toybwr/tests/data/ has no bwr_toy_regression_baseline_2.0.0-dev.2.npz and .json; the full repository, with the GA code, makes them with its baseline generator
+
+tests/test_bwr_toy_regression.py:76: LookupError
+________________ test_cli_equivalence[toybwr/bwr_toy_data.json] ________________
+
+case = 'toybwr/bwr_toy_data.json'
+args = ['--random', '5', '--seed', '0', '--data', '/tmp/claude-0/-home-user/4f352537-14f4-51d6-b396-e27e43b22c3a/scratchpad/d35/x/toybwr/data/bwr_toy_data.json']
+
+    @pytest.mark.parametrize("case, args", CLI_CASES, ids=[c for c, _ in CLI_CASES])
+    def test_cli_equivalence(case, args):
+        """9.7 and 9.4 row ``main``/CLI: ``python -m ssga.bwr_toy`` and ``python -m toybwr`` give byte-identical
+        standard output, equal to the running version's baseline text where the baseline has it (B0 on
+        v0 and 1.x; F-0304 (b), the Team Lead's D-0023 ruling), the same error stream and exit code 0.
+        (The ``model:`` line arrives with the version stamp at M4.4; until then neither command prints
+        one.)"""
+        rc1, out1, err1 = _cli("ssga.bwr_toy", args)
+        rc2, out2, err2 = _cli("toybwr", args)
+        assert rc1 == rc2 == 0, (err1[-800:], err2[-800:])
+        assert out1 == out2
+        assert [ln for ln in err1.splitlines() if ln.startswith(("model:", "error:"))] == \
+               [ln for ln in err2.splitlines() if ln.startswith(("model:", "error:"))]
+        name = os.path.basename(args[-1]) if "--data" in args else "bwr_toy_data.json"
+>       tag, want = _baseline_cli()
+                    ^^^^^^^^^^^^^^^
+
+tests/test_bwr_toy_adapter.py:393: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/test_bwr_toy_adapter.py:439: in _baseline_cli
+    tag = lock._baseline_tag(getattr(b, "MODEL_VERSION", None), data)
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+model_version = '2.0.0-dev.2'
+data_dir = '/tmp/claude-0/-home-user/4f352537-14f4-51d6-b396-e27e43b22c3a/scratchpad/d35/x/toybwr/tests/data'
+
+    def _baseline_tag(model_version, data_dir):
+        """Return the tag of the baseline the lock uses for ``model_version`` (SPEC-TECH-001 7.6;
+        SPEC-COMP-M4.4-STAMP 7.1). ``toybwr/tests/test_regression.py`` has its own copy (7.6).
+    
+        Args:
+            model_version: ``ssga.bwr_toy.MODEL_VERSION``, or None on main (v0).
+            data_dir: the folder of the baseline files.
+    
+        Returns:
+            "v0" when there is no version; the version itself when both
+            ``bwr_toy_regression_baseline_<v>.npz`` and ``.json`` exist; "v0" for a MAJOR 1 version
+            without its own pair.
+    
+        Raises:
+            LookupError: any other version without its own pair (never a fallback to v0 for 2.x).
+        """
+        if model_version is None:
+            return "v0"
+        stem = os.path.join(data_dir, f"bwr_toy_regression_baseline_{model_version}")
+        if os.path.isfile(stem + ".npz") and os.path.isfile(stem + ".json"):
+            return str(model_version)
+        if str(model_version).split(".")[0] == "1":
+            return "v0"
+        # User terms (F-0344); the model-side copy has the same text (7.6)
+>       raise LookupError(f"no regression baseline for model version {model_version}: toybwr/tests/data/ has no "
+                          f"bwr_toy_regression_baseline_{model_version}.npz and .json; the full repository, "
+                          f"with the GA code, makes them with its baseline generator")
+E       LookupError: no regression baseline for model version 2.0.0-dev.2: toybwr/tests/data/ has no bwr_toy_regression_baseline_2.0.0-dev.2.npz and .json; the full repository, with the GA code, makes them with its baseline generator
+
+tests/test_bwr_toy_regression.py:76: LookupError
+______________ test_cli_equivalence[toybwr/bwr_toy_data_560.json] ______________
+
+case = 'toybwr/bwr_toy_data_560.json'
+args = ['--random', '5', '--seed', '0', '--data', '/tmp/claude-0/-home-user/4f352537-14f4-51d6-b396-e27e43b22c3a/scratchpad/d35/x/toybwr/data/bwr_toy_data_560.json']
+
+    @pytest.mark.parametrize("case, args", CLI_CASES, ids=[c for c, _ in CLI_CASES])
+    def test_cli_equivalence(case, args):
+        """9.7 and 9.4 row ``main``/CLI: ``python -m ssga.bwr_toy`` and ``python -m toybwr`` give byte-identical
+        standard output, equal to the running version's baseline text where the baseline has it (B0 on
+        v0 and 1.x; F-0304 (b), the Team Lead's D-0023 ruling), the same error stream and exit code 0.
+        (The ``model:`` line arrives with the version stamp at M4.4; until then neither command prints
+        one.)"""
+        rc1, out1, err1 = _cli("ssga.bwr_toy", args)
+        rc2, out2, err2 = _cli("toybwr", args)
+        assert rc1 == rc2 == 0, (err1[-800:], err2[-800:])
+        assert out1 == out2
+        assert [ln for ln in err1.splitlines() if ln.startswith(("model:", "error:"))] == \
+               [ln for ln in err2.splitlines() if ln.startswith(("model:", "error:"))]
+        name = os.path.basename(args[-1]) if "--data" in args else "bwr_toy_data.json"
+>       tag, want = _baseline_cli()
+                    ^^^^^^^^^^^^^^^
+
+tests/test_bwr_toy_adapter.py:393: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/test_bwr_toy_adapter.py:439: in _baseline_cli
+    tag = lock._baseline_tag(getattr(b, "MODEL_VERSION", None), data)
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+model_version = '2.0.0-dev.2'
+data_dir = '/tmp/claude-0/-home-user/4f352537-14f4-51d6-b396-e27e43b22c3a/scratchpad/d35/x/toybwr/tests/data'
+
+    def _baseline_tag(model_version, data_dir):
+        """Return the tag of the baseline the lock uses for ``model_version`` (SPEC-TECH-001 7.6;
+        SPEC-COMP-M4.4-STAMP 7.1). ``toybwr/tests/test_regression.py`` has its own copy (7.6).
+    
+        Args:
+            model_version: ``ssga.bwr_toy.MODEL_VERSION``, or None on main (v0).
+            data_dir: the folder of the baseline files.
+    
+        Returns:
+            "v0" when there is no version; the version itself when both
+            ``bwr_toy_regression_baseline_<v>.npz`` and ``.json`` exist; "v0" for a MAJOR 1 version
+            without its own pair.
+    
+        Raises:
+            LookupError: any other version without its own pair (never a fallback to v0 for 2.x).
+        """
+        if model_version is None:
+            return "v0"
+        stem = os.path.join(data_dir, f"bwr_toy_regression_baseline_{model_version}")
+        if os.path.isfile(stem + ".npz") and os.path.isfile(stem + ".json"):
+            return str(model_version)
+        if str(model_version).split(".")[0] == "1":
+            return "v0"
+        # User terms (F-0344); the model-side copy has the same text (7.6)
+>       raise LookupError(f"no regression baseline for model version {model_version}: toybwr/tests/data/ has no "
+                          f"bwr_toy_regression_baseline_{model_version}.npz and .json; the full repository, "
+                          f"with the GA code, makes them with its baseline generator")
+E       LookupError: no regression baseline for model version 2.0.0-dev.2: toybwr/tests/data/ has no bwr_toy_regression_baseline_2.0.0-dev.2.npz and .json; the full repository, with the GA code, makes them with its baseline generator
+
+tests/test_bwr_toy_regression.py:76: LookupError
+______________ test_cli_equivalence[toybwr/bwr_toy_data_764.json] ______________
+
+case = 'toybwr/bwr_toy_data_764.json'
+args = ['--random', '5', '--seed', '0', '--data', '/tmp/claude-0/-home-user/4f352537-14f4-51d6-b396-e27e43b22c3a/scratchpad/d35/x/toybwr/data/bwr_toy_data_764.json']
+
+    @pytest.mark.parametrize("case, args", CLI_CASES, ids=[c for c, _ in CLI_CASES])
+    def test_cli_equivalence(case, args):
+        """9.7 and 9.4 row ``main``/CLI: ``python -m ssga.bwr_toy`` and ``python -m toybwr`` give byte-identical
+        standard output, equal to the running version's baseline text where the baseline has it (B0 on
+        v0 and 1.x; F-0304 (b), the Team Lead's D-0023 ruling), the same error stream and exit code 0.
+        (The ``model:`` line arrives with the version stamp at M4.4; until then neither command prints
+        one.)"""
+        rc1, out1, err1 = _cli("ssga.bwr_toy", args)
+        rc2, out2, err2 = _cli("toybwr", args)
+        assert rc1 == rc2 == 0, (err1[-800:], err2[-800:])
+        assert out1 == out2
+        assert [ln for ln in err1.splitlines() if ln.startswith(("model:", "error:"))] == \
+               [ln for ln in err2.splitlines() if ln.startswith(("model:", "error:"))]
+        name = os.path.basename(args[-1]) if "--data" in args else "bwr_toy_data.json"
+>       tag, want = _baseline_cli()
+                    ^^^^^^^^^^^^^^^
+
+tests/test_bwr_toy_adapter.py:393: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/test_bwr_toy_adapter.py:439: in _baseline_cli
+    tag = lock._baseline_tag(getattr(b, "MODEL_VERSION", None), data)
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+model_version = '2.0.0-dev.2'
+data_dir = '/tmp/claude-0/-home-user/4f352537-14f4-51d6-b396-e27e43b22c3a/scratchpad/d35/x/toybwr/tests/data'
+
+    def _baseline_tag(model_version, data_dir):
+        """Return the tag of the baseline the lock uses for ``model_version`` (SPEC-TECH-001 7.6;
+        SPEC-COMP-M4.4-STAMP 7.1). ``toybwr/tests/test_regression.py`` has its own copy (7.6).
+    
+        Args:
+            model_version: ``ssga.bwr_toy.MODEL_VERSION``, or None on main (v0).
+            data_dir: the folder of the baseline files.
+    
+        Returns:
+            "v0" when there is no version; the version itself when both
+            ``bwr_toy_regression_baseline_<v>.npz`` and ``.json`` exist; "v0" for a MAJOR 1 version
+            without its own pair.
+    
+        Raises:
+            LookupError: any other version without its own pair (never a fallback to v0 for 2.x).
+        """
+        if model_version is None:
+            return "v0"
+        stem = os.path.join(data_dir, f"bwr_toy_regression_baseline_{model_version}")
+        if os.path.isfile(stem + ".npz") and os.path.isfile(stem + ".json"):
+            return str(model_version)
+        if str(model_version).split(".")[0] == "1":
+            return "v0"
+        # User terms (F-0344); the model-side copy has the same text (7.6)
+>       raise LookupError(f"no regression baseline for model version {model_version}: toybwr/tests/data/ has no "
+                          f"bwr_toy_regression_baseline_{model_version}.npz and .json; the full repository, "
+                          f"with the GA code, makes them with its baseline generator")
+E       LookupError: no regression baseline for model version 2.0.0-dev.2: toybwr/tests/data/ has no bwr_toy_regression_baseline_2.0.0-dev.2.npz and .json; the full repository, with the GA code, makes them with its baseline generator
+
+tests/test_bwr_toy_regression.py:76: LookupError
+________________________ test_cli_equivalence[no-data] _________________________
+
+case = 'no-data', args = ['--random', '5', '--seed', '0']
+
+    @pytest.mark.parametrize("case, args", CLI_CASES, ids=[c for c, _ in CLI_CASES])
+    def test_cli_equivalence(case, args):
+        """9.7 and 9.4 row ``main``/CLI: ``python -m ssga.bwr_toy`` and ``python -m toybwr`` give byte-identical
+        standard output, equal to the running version's baseline text where the baseline has it (B0 on
+        v0 and 1.x; F-0304 (b), the Team Lead's D-0023 ruling), the same error stream and exit code 0.
+        (The ``model:`` line arrives with the version stamp at M4.4; until then neither command prints
+        one.)"""
+        rc1, out1, err1 = _cli("ssga.bwr_toy", args)
+        rc2, out2, err2 = _cli("toybwr", args)
+        assert rc1 == rc2 == 0, (err1[-800:], err2[-800:])
+        assert out1 == out2
+        assert [ln for ln in err1.splitlines() if ln.startswith(("model:", "error:"))] == \
+               [ln for ln in err2.splitlines() if ln.startswith(("model:", "error:"))]
+        name = os.path.basename(args[-1]) if "--data" in args else "bwr_toy_data.json"
+>       tag, want = _baseline_cli()
+                    ^^^^^^^^^^^^^^^
+
+tests/test_bwr_toy_adapter.py:393: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/test_bwr_toy_adapter.py:439: in _baseline_cli
+    tag = lock._baseline_tag(getattr(b, "MODEL_VERSION", None), data)
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+model_version = '2.0.0-dev.2'
+data_dir = '/tmp/claude-0/-home-user/4f352537-14f4-51d6-b396-e27e43b22c3a/scratchpad/d35/x/toybwr/tests/data'
+
+    def _baseline_tag(model_version, data_dir):
+        """Return the tag of the baseline the lock uses for ``model_version`` (SPEC-TECH-001 7.6;
+        SPEC-COMP-M4.4-STAMP 7.1). ``toybwr/tests/test_regression.py`` has its own copy (7.6).
+    
+        Args:
+            model_version: ``ssga.bwr_toy.MODEL_VERSION``, or None on main (v0).
+            data_dir: the folder of the baseline files.
+    
+        Returns:
+            "v0" when there is no version; the version itself when both
+            ``bwr_toy_regression_baseline_<v>.npz`` and ``.json`` exist; "v0" for a MAJOR 1 version
+            without its own pair.
+    
+        Raises:
+            LookupError: any other version without its own pair (never a fallback to v0 for 2.x).
+        """
+        if model_version is None:
+            return "v0"
+        stem = os.path.join(data_dir, f"bwr_toy_regression_baseline_{model_version}")
+        if os.path.isfile(stem + ".npz") and os.path.isfile(stem + ".json"):
+            return str(model_version)
+        if str(model_version).split(".")[0] == "1":
+            return "v0"
+        # User terms (F-0344); the model-side copy has the same text (7.6)
+>       raise LookupError(f"no regression baseline for model version {model_version}: toybwr/tests/data/ has no "
+                          f"bwr_toy_regression_baseline_{model_version}.npz and .json; the full repository, "
+                          f"with the GA code, makes them with its baseline generator")
+E       LookupError: no regression baseline for model version 2.0.0-dev.2: toybwr/tests/data/ has no bwr_toy_regression_baseline_2.0.0-dev.2.npz and .json; the full repository, with the GA code, makes them with its baseline generator
+
+tests/test_bwr_toy_regression.py:76: LookupError
+__________________ test_cli_baseline_follows_running_version ___________________
+
+    def test_cli_baseline_follows_running_version():
+        """F-0304 (b) regression test (SPEC-TECH-001 7.6): ``_baseline_cli`` reads the baseline that the
+        running ``MODEL_VERSION`` selects: ``v0`` with no version or at MAJOR 1, the version's own file
+        otherwise. Where that is not B0, each core's text differs from B0's, so the CLI comparison really
+        follows the version (at ``2.0.0-dev.1`` the hot worth changes the table). The model side's test of
+        this name makes the same check (F-0302 item 5)."""
+        v = getattr(b, "MODEL_VERSION", None)
+>       tag, want = _baseline_cli()
+                    ^^^^^^^^^^^^^^^
+
+tests/test_bwr_toy_adapter.py:454: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/test_bwr_toy_adapter.py:439: in _baseline_cli
+    tag = lock._baseline_tag(getattr(b, "MODEL_VERSION", None), data)
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+model_version = '2.0.0-dev.2'
+data_dir = '/tmp/claude-0/-home-user/4f352537-14f4-51d6-b396-e27e43b22c3a/scratchpad/d35/x/toybwr/tests/data'
+
+    def _baseline_tag(model_version, data_dir):
+        """Return the tag of the baseline the lock uses for ``model_version`` (SPEC-TECH-001 7.6;
+        SPEC-COMP-M4.4-STAMP 7.1). ``toybwr/tests/test_regression.py`` has its own copy (7.6).
+    
+        Args:
+            model_version: ``ssga.bwr_toy.MODEL_VERSION``, or None on main (v0).
+            data_dir: the folder of the baseline files.
+    
+        Returns:
+            "v0" when there is no version; the version itself when both
+            ``bwr_toy_regression_baseline_<v>.npz`` and ``.json`` exist; "v0" for a MAJOR 1 version
+            without its own pair.
+    
+        Raises:
+            LookupError: any other version without its own pair (never a fallback to v0 for 2.x).
+        """
+        if model_version is None:
+            return "v0"
+        stem = os.path.join(data_dir, f"bwr_toy_regression_baseline_{model_version}")
+        if os.path.isfile(stem + ".npz") and os.path.isfile(stem + ".json"):
+            return str(model_version)
+        if str(model_version).split(".")[0] == "1":
+            return "v0"
+        # User terms (F-0344); the model-side copy has the same text (7.6)
+>       raise LookupError(f"no regression baseline for model version {model_version}: toybwr/tests/data/ has no "
+                          f"bwr_toy_regression_baseline_{model_version}.npz and .json; the full repository, "
+                          f"with the GA code, makes them with its baseline generator")
+E       LookupError: no regression baseline for model version 2.0.0-dev.2: toybwr/tests/data/ has no bwr_toy_regression_baseline_2.0.0-dev.2.npz and .json; the full repository, with the GA code, makes them with its baseline generator
+
+tests/test_bwr_toy_regression.py:76: LookupError
+___________________ test_toybwr_suite_passes_in_own_process ____________________
+
+    def test_toybwr_suite_passes_in_own_process():
+        """SPEC-TECH-001 10.2 ``test_toybwr_suite.py``: the model suite passes in its own process."""
+        env = dict(os.environ)
+        for v in ("OMP_NUM_THREADS", "OPENBLAS_NUM_THREADS", "MKL_NUM_THREADS"):
+            env.setdefault(v, "1")   # one BLAS thread, as for the B0 baseline
+        p = subprocess.run([sys.executable, "-m", "pytest", "-q", "-p", "no:cacheprovider", "toybwr/tests"],
+                           cwd=ROOT, env=env, capture_output=True, text=True, timeout=1200)
+        tail = "\n".join((p.stdout + p.stderr).splitlines()[-40:])
+>       assert p.returncode == 0, f"python -m pytest toybwr/tests exited {p.returncode}:\n{tail}"
+E       AssertionError: python -m pytest toybwr/tests exited 2:
+E         
+E         ==================================== ERRORS ====================================
+E         _______________ ERROR collecting toybwr/tests/test_regression.py _______________
+E         toybwr/tests/test_regression.py:103: in <module>
+E             TAG = _baseline_tag(getattr(toybwr, "MODEL_VERSION", None), os.path.join(HERE, "data"))
+E                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E         toybwr/tests/test_regression.py:72: in _baseline_tag
+E             raise LookupError(f"no regression baseline for model version {model_version}: toybwr/tests/data/ has no "
+E         E   LookupError: no regression baseline for model version 2.0.0-dev.2: toybwr/tests/data/ has no bwr_toy_regression_baseline_2.0.0-dev.2.npz and .json; the full repository, with the GA code, makes them with its baseline generator
+E         =========================== short test summary info ============================
+E         ERROR toybwr/tests/test_regression.py - LookupError: no regression baseline f...
+E         !!!!!!!!!!!!!!!!!!!! Interrupted: 1 error during collection !!!!!!!!!!!!!!!!!!!!
+E         1 error in 0.11s
+E       assert 2 == 0
+E        +  where 2 = CompletedProcess(args=['/usr/local/bin/python', '-m', 'pytest', '-q', '-p', 'no:cacheprovider', 'toybwr/tests'], retur...f...\n!!!!!!!!!!!!!!!!!!!! Interrupted: 1 error during collection !!!!!!!!!!!!!!!!!!!!\n1 error in 0.11s\n', stderr='').returncode
+
+tests/test_toybwr_suite.py:23: AssertionError
+=========================== short test summary info ============================
+SKIPPED [1] tests/test_bwr_toy_adapter.py:694: at 2.x the tag is the version's own baseline
+9 failed, 200 passed, 1 skipped, 19 errors in 44.11s
+exit 1

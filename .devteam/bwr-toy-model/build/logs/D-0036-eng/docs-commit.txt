@@ -1,0 +1,20 @@
+Docs commit 441600022938b27a65e1cd4452d928ee3586d377, parent dbafa5964614b95a5d227829987c99d0d2407fb8
+ docs/bwr-toy/manual/bwr-toy-manual.md              | 204 ++++----
+ docs/bwr-toy/manual/bwr-toy-manual.pdf             | Bin 932307 -> 1004554 bytes
+ docs/bwr-toy/manual/figures/fig-cycle-history.png  | Bin 103301 -> 102021 bytes
+ docs/bwr-toy/manual/figures/fig-geometry.png       | Bin 130637 -> 166921 bytes
+ docs/bwr-toy/manual/figures/fig-kinf-and-power.png | Bin 151585 -> 149948 bytes
+ docs/bwr-toy/manual/figures/fig-variants.png       | Bin 32574 -> 65865 bytes
+ docs/bwr-toy/manual/make_figures.py                |  48 +-
+ docs/bwr-toy/manual/make_variants.py               |  50 +-
+ docs/bwr-toy/presentation/README.md                |   2 +
+ .../bwr-toy-programmers-manual.md                  | 582 +++++++++++++++++++++
+ docs/bwr-toy/user-guide/bwr-toy-user-guide.md      |  53 +-
+ docs/glossary.md                                   |  11 +-
+ 12 files changed, 827 insertions(+), 123 deletions(-)
+validity (non-docs files changed dbafa59..HEAD):
+none
+PDF: 90 pages; images on pages 8, 11, 50, 65; no PENDING, no raw $$, no KaTeX parse error, no 'centre'
+team headers stripped: user guide and glossary (11 lines each); manual and programmer's manual keep their pandoc title blocks
+not shipped: both CHANGES.md, voice-pass-notes.md, readme-rows.md, __pycache__
+unchanged against dbafa59, so not in the commit: README.md (readme-rows.md v2 rows already applied in dd78c52), docs/bwr-toy/report.md, build_pdf.py, manual.css, variants*.json

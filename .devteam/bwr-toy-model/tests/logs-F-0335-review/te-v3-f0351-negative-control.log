@@ -1,0 +1,6 @@
+test_f0344_no_internal_terms_in_messages[toybwr/tests/test_cli.py-test_cli_baseline_follows_running_version]
+test_f0344_no_internal_terms_in_messages[tests/test_bwr_toy_adapter.py-test_cli_baseline_follows_running_version]
+test_f0344_no_internal_terms_in_messages[toybwr/tests/test_physics.py-_v13_picks]
+test_f0344_no_internal_terms_in_messages[toybwr/tests/test_physics.py-test_v13b_seam_fast_subset]
+test_f0351_cli_message_names_both_baselines
+5 failed, 25 passed, 3 xfailed in 0.27s

@@ -1,0 +1,11 @@
+date 2026-12-02T06:47:58Z
+ 06:47:58 up  4:54,  0 user,  load average: 8.28, 3.44, 1.71
+logical processors 1
+python 3.13.18
+numpy 2.5.3 scipy 1.18.1 pytest 9.1.1
+Linux-6.18.44-fc-v1098-x86_64-with-glibc2.39
+worktree HEAD c477d3b769c110826707e58f1c3e891a25f1bb75
+worktree status (empty = clean):
+tags: 1.0.0 2.0.0-dev.1 
+BWR_* variables: 0
+done 2026-12-02T06:58:54Z

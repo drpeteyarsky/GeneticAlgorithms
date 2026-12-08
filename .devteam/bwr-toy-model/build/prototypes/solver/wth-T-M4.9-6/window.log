@@ -1,0 +1,9 @@
+2026-12-02T06:03:16Z load 0.74 1.35 1.63 WINDOW-OPEN created
+2026-12-02T06:04:16Z load 0.29 1.12 1.54 idle wait done after 60 s
+2026-12-02T06:04:16Z load 0.27 1.10 1.53 pre-check start
+2026-12-02T06:04:28Z load 0.38 1.09 1.52 pre-check end, exit 0
+2026-12-02T06:04:28Z load 0.38 1.09 1.52 WT-h start
+2026-12-02T06:17:00Z load 1.00 1.00 1.21 WT-h end, exit 0
+2026-12-02T06:17:00Z load 1.00 1.00 1.21 WT-h2 start
+2026-12-02T06:23:27Z load 1.00 1.00 1.12 WT-h2 end, exit 0
+2026-12-02T06:23:27Z load 1.00 1.00 1.12 WINDOW-OPEN removed

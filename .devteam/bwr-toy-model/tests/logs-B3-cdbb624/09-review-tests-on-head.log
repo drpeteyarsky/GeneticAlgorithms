@@ -1,0 +1,15 @@
+============================= test session starts ==============================
+platform linux -- Python 3.13.18, pytest-9.1.1, pluggy-1.6.0
+rootdir: /home/user/ga/.devteam/bwr-toy-model/tests/F-0335
+plugins: anyio-4.15.1, platformdirs-4.14.9
+collected 33 items
+
+../../../../../../home/user/ga/.devteam/bwr-toy-model/tests/F-0335/test_f0335_explain_difference.py . [  3%]
+.............................xxx                                         [100%]
+
+=========================== short test summary info ============================
+XFAIL ../../../../../../home/user/ga/.devteam/bwr-toy-model/tests/F-0335/test_f0335_explain_difference.py::test_f0355_verification_failure_messages[toybwr/tests/test_physics.py-test_v13a_fast_subset_of_adversarial_set] - F-0355 open: V-13 and B-8.2 ids remain in three failure messages
+XFAIL ../../../../../../home/user/ga/.devteam/bwr-toy-model/tests/F-0335/test_f0335_explain_difference.py::test_f0355_verification_failure_messages[toybwr/tests/test_physics.py-test_v13b_seam_fast_subset] - F-0355 open: V-13 and B-8.2 ids remain in three failure messages
+XFAIL ../../../../../../home/user/ga/.devteam/bwr-toy-model/tests/F-0335/test_f0335_explain_difference.py::test_f0355_verification_failure_messages[toybwr/tests/test_batch_dependence.py-test_in_batch_within_b82_ceiling] - F-0355 open: V-13 and B-8.2 ids remain in three failure messages
+======================== 30 passed, 3 xfailed in 0.48s =========================
+exit 0

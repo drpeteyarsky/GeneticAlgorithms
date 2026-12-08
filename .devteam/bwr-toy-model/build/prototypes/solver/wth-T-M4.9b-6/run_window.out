@@ -1,0 +1,56 @@
+2026-12-08T08:45:16Z load 1.35 1.75 2.21 WINDOW-OPEN created
+2026-12-08T08:46:51Z load 0.27 1.27 1.99 idle wait done after 95 s
+2026-12-08T08:46:51Z load 0.27 1.27 1.99 pre-check start
+process     v0 
+process     v2 
+process     v2 
+process     v0 
+process     v0 
+process     v2 
+process     v2 
+process     v0 
+process     v0 
+process     v2 
+t_ref 0.12724 t_test 0.14146 ratio 0.8995 -> PASS
+2026-12-08T08:47:02Z load 0.64 1.31 1.99 pre-check end, exit 0
+2026-12-08T08:47:02Z load 0.64 1.31 1.99 WT-h start
+series patterns 240 75 1   n 68 median c 1.0724 IQR/med 0.124
+series patterns 240 100 1   n 46 median c 1.1381 IQR/med 0.170
+series patterns 560 75 1   n 9 median c 0.9864 IQR/med 0.135
+series patterns 560 100 1   n 8 median c 1.0994 IQR/med 0.082
+series patterns 764 75 1   n 7 median c 1.1119 IQR/med 0.156
+series patterns 764 100 1   n 7 median c 1.0566 IQR/med 0.143
+series population 240 75 1   n 72 median c 1.1074 IQR/med 0.096
+series population 560 75 1   n 8 median c 1.0286 IQR/med 0.190
+series population 764 75 1   n 7 median c 1.0829 IQR/med 0.059
+series patterns 240 75 2   n 64 median c 1.1054 IQR/med 0.139
+series patterns 240 100 2   n 49 median c 1.0475 IQR/med 0.081
+series patterns 560 75 2   n 10 median c 1.0178 IQR/med 0.058
+series patterns 560 100 2   n 8 median c 1.0716 IQR/med 0.141
+series patterns 764 75 2   n 7 median c 1.1010 IQR/med 0.057
+series patterns 764 100 2   n 7 median c 1.1302 IQR/med 0.081
+series population 240 75 2   n 73 median c 1.0907 IQR/med 0.071
+series population 560 75 2   n 9 median c 1.1428 IQR/med 0.077
+series population 764 75 2   n 7 median c 1.0378 IQR/med 0.095
+series patterns 240 75 3   n 65 median c 1.0563 IQR/med 0.148
+series patterns 240 100 3   n 51 median c 1.1139 IQR/med 0.158
+series patterns 560 75 3   n 10 median c 1.1532 IQR/med 0.231
+series patterns 560 100 3   n 8 median c 1.0624 IQR/med 0.079
+series patterns 764 75 3   n 7 median c 1.0694 IQR/med 0.118
+series patterns 764 100 3   n 7 median c 1.0855 IQR/med 0.097
+series population 240 75 3   n 73 median c 1.0821 IQR/med 0.153
+series population 560 75 3   n 9 median c 1.0384 IQR/med 0.143
+series population 764 75 3   n 7 median c 1.0356 IQR/med 0.191
+2026-12-08T09:00:10Z load 1.00 1.02 1.40 WT-h end, exit 0
+2026-12-08T09:00:10Z load 1.00 1.02 1.40 WT-h2 start
+series patterns 240 1 1   n 405 median c 1.0269 IQR/med 0.128
+series patterns 240 10 1   n 233 median c 0.9515 IQR/med 0.118
+series patterns 240 300 1   n 17 median c 1.0646 IQR/med 0.056
+series patterns 560 1 1   n 112 median c 1.0840 IQR/med 0.195
+series patterns 560 10 1   n 51 median c 1.0491 IQR/med 0.054
+series patterns 560 300 1   n 7 median c 1.0930 IQR/med 0.152
+series patterns 764 1 1   n 75 median c 1.0379 IQR/med 0.184
+series patterns 764 10 1   n 29 median c 1.0444 IQR/med 0.125
+series patterns 764 300 1   n 7 median c 1.1880 IQR/med 0.094
+2026-12-08T09:06:14Z load 1.00 1.00 1.26 WT-h2 end, exit 0
+2026-12-08T09:06:14Z load 1.00 1.00 1.26 WINDOW-OPEN removed

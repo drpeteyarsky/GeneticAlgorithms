@@ -1,0 +1,7 @@
+differs: ssga/bwr_toy.py
+differs: ssga/data/bwr_toy_data_560.json
+differs: ssga/data/bwr_toy_data.json
+differs: ssga/data/bwr_toy_data_764.json
+differs: benchmarks/analyze.py
+differs: benchmarks/run_reference_ga.py
+differs: benchmarks/run_benchmark.py

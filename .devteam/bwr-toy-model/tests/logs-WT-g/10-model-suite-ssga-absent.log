@@ -1,0 +1,21 @@
+$ taskset -c 0 python -m pytest -q -p no:cacheprovider -rs toybwr/tests
+cwd /tmp/claude-0/-home-user/4f352537-14f4-51d6-b396-e27e43b22c3a/scratchpad/wtg/modelonly
+start 2026-12-02T06:30:34Z
+........................................................................ [ 17%]
+........................................................................ [ 35%]
+........................................................................ [ 53%]
+.....................s.................................................. [ 71%]
+............................ss.......s.........................sss.s.... [ 88%]
+..s..........................................                            [100%]
+=========================== short test summary info ============================
+SKIPPED [1] toybwr/tests/test_isolation.py:63: the GA package is not next to toybwr here; check 1 still runs
+SKIPPED [1] toybwr/tests/test_regression.py:218: problem_BWR-cost: the problem triples are GA glue (SPEC-TECH-001 7.3); the GA-side reader checks them
+SKIPPED [1] toybwr/tests/test_regression.py:218: problem_BWR-margin: the problem triples are GA glue (SPEC-TECH-001 7.3); the GA-side reader checks them
+SKIPPED [1] toybwr/tests/test_step_baseline_metadata.py:101: checked only while the running version is 2.0.0-dev.1
+SKIPPED [3] toybwr/tests/test_version.py:130: the 3.1 table holds for 1.x; from 2.0.0-dev.1 the files change (5.6)
+SKIPPED [1] toybwr/tests/test_version.py:155: RELEASED_DATA_SHA256 is replaced at 2.0.0-dev.1 (SPEC-COMP-M4.4-STAMP 3.1)
+SKIPPED [1] toybwr/tests/test_version.py:225: this literal is the 1.0.0 identifier
+396 passed, 9 skipped in 32.63s
+exit 0
+end 2026-12-02T06:31:07Z
+wall 33.0 s

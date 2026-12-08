@@ -1,0 +1,10 @@
+F-0400 citation links (workspace, not committed), 2026-12-08T12:55:58Z
+build: 325 citation links into the listings; 28 bookmarks
+pages 66; links: 444 citation, 65 other internal, 0 unresolved, 0 URI (0 to .md)
+appendix pages: {'a': (35, 40), 'b': (40, 50), 'c': (50, 62), 'd': (62, 64), 'e': (64, 65), 'f': (65, 66), 'g': (66, 66)}
+citation links not landing on their line's page: 0 []
+listing lines on the pages: 2097; max right edge 425.7 pt; text block ends at 547.2 pt
+PDF listings OK
+check_citations: 32 step rows, 0 table failures; 325 citations, 0 failures (0 of them result-key citations), 0 uncited Section 20 names
+make_listings --check: 8 files, 0 differ
+PDF size 598810 bytes; docs/bwr-toy/manual/build_pdf.py unchanged since d614576

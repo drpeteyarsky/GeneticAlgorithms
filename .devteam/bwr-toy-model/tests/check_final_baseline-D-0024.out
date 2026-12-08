@@ -1,0 +1,228 @@
+  array c240_base/E_states                       shape (21, 8, 60)    dtype float64  byte-identical
+  array c240_base/E_target                       shape (21, 60)       dtype float64  byte-identical
+  array c240_base/L_efpd                         shape (21,)          dtype float64  byte-identical
+  array c240_base/R                              shape (21,)          dtype float64  byte-identical
+  array c240_base/cost                           shape (21,)          dtype float64  byte-identical
+  array c240_base/cv                             shape (21,)          dtype float64  byte-identical
+  array c240_base/k_stuck                        shape (21,)          dtype float64  byte-identical
+  array c240_base/keff                           shape (21, 8)        dtype float64  byte-identical
+  array c240_base/keff_rod                       shape (21, 8)        dtype float64  byte-identical
+  array c240_base/n_fresh                        shape (21,)          dtype int64    byte-identical
+  array c240_base/n_lim                          shape ()             dtype int64    byte-identical
+  array c240_base/n_solve_unconverged            shape (21,)          dtype int64    byte-identical
+  array c240_base/p_haling                       shape (21, 60)       dtype float64  byte-identical
+  array c240_base/pbpr                           shape (21,)          dtype float64  byte-identical
+  array c240_base/rod_x                          shape (21, 8)        dtype float64  byte-identical
+  array c240_base/rpf_boc                        shape (21, 60)       dtype float64  byte-identical
+  array c240_base/rpf_max                        shape (21,)          dtype float64  byte-identical
+  array c240_base/rpf_states                     shape (21, 8, 60)    dtype float64  byte-identical
+  array c240_base/sdm                            shape (21,)          dtype float64  byte-identical
+  array c240_base/search_converged               shape (21, 8)        dtype bool     byte-identical
+  array c240_base/shortfall                      shape (21,)          dtype float64  byte-identical
+  array c240_base/violations                     shape (21, 2)        dtype float64  byte-identical
+  array c240_fresh_given/E_states                shape (1, 8, 60)     dtype float64  byte-identical
+  array c240_fresh_given/E_target                shape (1, 60)        dtype float64  byte-identical
+  array c240_fresh_given/L_efpd                  shape (1,)           dtype float64  byte-identical
+  array c240_fresh_given/R                       shape (1,)           dtype float64  byte-identical
+  array c240_fresh_given/cost                    shape (1,)           dtype float64  byte-identical
+  array c240_fresh_given/cv                      shape (1,)           dtype float64  byte-identical
+  array c240_fresh_given/k_stuck                 shape (1,)           dtype float64  byte-identical
+  array c240_fresh_given/keff                    shape (1, 8)         dtype float64  byte-identical
+  array c240_fresh_given/keff_rod                shape (1, 8)         dtype float64  byte-identical
+  array c240_fresh_given/n_fresh                 shape (1,)           dtype int64    byte-identical
+  array c240_fresh_given/n_lim                   shape ()             dtype int64    byte-identical
+  array c240_fresh_given/n_solve_unconverged     shape (1,)           dtype int64    byte-identical
+  array c240_fresh_given/p_haling                shape (1, 60)        dtype float64  byte-identical
+  array c240_fresh_given/pbpr                    shape (1,)           dtype float64  byte-identical
+  array c240_fresh_given/rod_x                   shape (1, 8)         dtype float64  byte-identical
+  array c240_fresh_given/rpf_boc                 shape (1, 60)        dtype float64  byte-identical
+  array c240_fresh_given/rpf_max                 shape (1,)           dtype float64  byte-identical
+  array c240_fresh_given/rpf_states              shape (1, 8, 60)     dtype float64  byte-identical
+  array c240_fresh_given/sdm                     shape (1,)           dtype float64  byte-identical
+  array c240_fresh_given/search_converged        shape (1, 8)         dtype bool     byte-identical
+  array c240_fresh_given/shortfall               shape (1,)           dtype float64  byte-identical
+  array c240_fresh_given/violations              shape (1, 2)         dtype float64  byte-identical
+  array c240_mode_sequence/E_states              shape (21, 8, 60)    dtype float64  byte-identical
+  array c240_mode_sequence/E_target              shape (21, 60)       dtype float64  byte-identical
+  array c240_mode_sequence/L_efpd                shape (21,)          dtype float64  byte-identical
+  array c240_mode_sequence/R                     shape (21,)          dtype float64  byte-identical
+  array c240_mode_sequence/cost                  shape (21,)          dtype float64  byte-identical
+  array c240_mode_sequence/cv                    shape (21,)          dtype float64  byte-identical
+  array c240_mode_sequence/k_stuck               shape (21,)          dtype float64  byte-identical
+  array c240_mode_sequence/keff                  shape (21, 8)        dtype float64  byte-identical
+  array c240_mode_sequence/keff_rod              shape (21, 8)        dtype float64  byte-identical
+  array c240_mode_sequence/n_fresh               shape (21,)          dtype int64    byte-identical
+  array c240_mode_sequence/n_lim                 shape ()             dtype int64    byte-identical
+  array c240_mode_sequence/n_solve_unconverged   shape (21,)          dtype int64    byte-identical
+  array c240_mode_sequence/p_haling              shape (21, 60)       dtype float64  byte-identical
+  array c240_mode_sequence/pbpr                  shape (21,)          dtype float64  byte-identical
+  array c240_mode_sequence/rod_x                 shape (21, 8)        dtype float64  byte-identical
+  array c240_mode_sequence/rpf_boc               shape (21, 60)       dtype float64  byte-identical
+  array c240_mode_sequence/rpf_max               shape (21,)          dtype float64  byte-identical
+  array c240_mode_sequence/rpf_states            shape (21, 8, 60)    dtype float64  byte-identical
+  array c240_mode_sequence/sdm                   shape (21,)          dtype float64  byte-identical
+  array c240_mode_sequence/search_converged      shape (21, 8)        dtype bool     byte-identical
+  array c240_mode_sequence/shortfall             shape (21,)          dtype float64  byte-identical
+  array c240_mode_sequence/violations            shape (21, 2)        dtype float64  byte-identical
+  array c240_pc_off/E_states                     shape (21, 8, 60)    dtype float64  byte-identical
+  array c240_pc_off/E_target                     shape (21, 60)       dtype float64  byte-identical
+  array c240_pc_off/L_efpd                       shape (21,)          dtype float64  byte-identical
+  array c240_pc_off/R                            shape (21,)          dtype float64  byte-identical
+  array c240_pc_off/cost                         shape (21,)          dtype float64  byte-identical
+  array c240_pc_off/cv                           shape (21,)          dtype float64  byte-identical
+  array c240_pc_off/k_stuck                      shape (21,)          dtype float64  byte-identical
+  array c240_pc_off/keff                         shape (21, 8)        dtype float64  byte-identical
+  array c240_pc_off/keff_rod                     shape (21, 8)        dtype float64  byte-identical
+  array c240_pc_off/n_fresh                      shape (21,)          dtype int64    byte-identical
+  array c240_pc_off/n_lim                        shape ()             dtype int64    byte-identical
+  array c240_pc_off/n_solve_unconverged          shape (21,)          dtype int64    byte-identical
+  array c240_pc_off/p_haling                     shape (21, 60)       dtype float64  byte-identical
+  array c240_pc_off/pbpr                         shape (21,)          dtype float64  byte-identical
+  array c240_pc_off/rod_x                        shape (21, 8)        dtype float64  byte-identical
+  array c240_pc_off/rpf_boc                      shape (21, 60)       dtype float64  byte-identical
+  array c240_pc_off/rpf_max                      shape (21,)          dtype float64  byte-identical
+  array c240_pc_off/rpf_states                   shape (21, 8, 60)    dtype float64  byte-identical
+  array c240_pc_off/sdm                          shape (21,)          dtype float64  byte-identical
+  array c240_pc_off/search_converged             shape (21, 8)        dtype bool     byte-identical
+  array c240_pc_off/shortfall                    shape (21,)          dtype float64  byte-identical
+  array c240_pc_off/violations                   shape (21, 2)        dtype float64  byte-identical
+  array c240_rank_kinf/E_states                  shape (21, 8, 60)    dtype float64  byte-identical
+  array c240_rank_kinf/E_target                  shape (21, 60)       dtype float64  byte-identical
+  array c240_rank_kinf/L_efpd                    shape (21,)          dtype float64  byte-identical
+  array c240_rank_kinf/R                         shape (21,)          dtype float64  byte-identical
+  array c240_rank_kinf/cost                      shape (21,)          dtype float64  byte-identical
+  array c240_rank_kinf/cv                        shape (21,)          dtype float64  byte-identical
+  array c240_rank_kinf/k_stuck                   shape (21,)          dtype float64  byte-identical
+  array c240_rank_kinf/keff                      shape (21, 8)        dtype float64  byte-identical
+  array c240_rank_kinf/keff_rod                  shape (21, 8)        dtype float64  byte-identical
+  array c240_rank_kinf/n_fresh                   shape (21,)          dtype int64    byte-identical
+  array c240_rank_kinf/n_lim                     shape ()             dtype int64    byte-identical
+  array c240_rank_kinf/n_solve_unconverged       shape (21,)          dtype int64    byte-identical
+  array c240_rank_kinf/pbpr                      shape (21,)          dtype float64  byte-identical
+  array c240_rank_kinf/rod_x                     shape (21, 8)        dtype float64  byte-identical
+  array c240_rank_kinf/rpf_boc                   shape (21, 60)       dtype float64  byte-identical
+  array c240_rank_kinf/rpf_max                   shape (21,)          dtype float64  byte-identical
+  array c240_rank_kinf/rpf_states                shape (21, 8, 60)    dtype float64  byte-identical
+  array c240_rank_kinf/sdm                       shape (21,)          dtype float64  byte-identical
+  array c240_rank_kinf/search_converged          shape (21, 8)        dtype bool     byte-identical
+  array c240_rank_kinf/shortfall                 shape (21,)          dtype float64  byte-identical
+  array c240_rank_kinf/violations                shape (21, 2)        dtype float64  byte-identical
+  array c240_rank_power/E_states                 shape (21, 8, 60)    dtype float64  byte-identical
+  array c240_rank_power/E_target                 shape (21, 60)       dtype float64  byte-identical
+  array c240_rank_power/L_efpd                   shape (21,)          dtype float64  byte-identical
+  array c240_rank_power/R                        shape (21,)          dtype float64  byte-identical
+  array c240_rank_power/cost                     shape (21,)          dtype float64  byte-identical
+  array c240_rank_power/cv                       shape (21,)          dtype float64  byte-identical
+  array c240_rank_power/k_stuck                  shape (21,)          dtype float64  byte-identical
+  array c240_rank_power/keff                     shape (21, 8)        dtype float64  byte-identical
+  array c240_rank_power/keff_rod                 shape (21, 8)        dtype float64  byte-identical
+  array c240_rank_power/n_fresh                  shape (21,)          dtype int64    byte-identical
+  array c240_rank_power/n_lim                    shape ()             dtype int64    byte-identical
+  array c240_rank_power/n_solve_unconverged      shape (21,)          dtype int64    byte-identical
+  array c240_rank_power/pbpr                     shape (21,)          dtype float64  byte-identical
+  array c240_rank_power/rod_x                    shape (21, 8)        dtype float64  byte-identical
+  array c240_rank_power/rpf_boc                  shape (21, 60)       dtype float64  byte-identical
+  array c240_rank_power/rpf_max                  shape (21,)          dtype float64  byte-identical
+  array c240_rank_power/rpf_states               shape (21, 8, 60)    dtype float64  byte-identical
+  array c240_rank_power/sdm                      shape (21,)          dtype float64  byte-identical
+  array c240_rank_power/search_converged         shape (21, 8)        dtype bool     byte-identical
+  array c240_rank_power/shortfall                shape (21,)          dtype float64  byte-identical
+  array c240_rank_power/violations               shape (21, 2)        dtype float64  byte-identical
+  array c240_rods_off/E_states                   shape (21, 8, 60)    dtype float64  byte-identical
+  array c240_rods_off/E_target                   shape (21, 60)       dtype float64  byte-identical
+  array c240_rods_off/L_efpd                     shape (21,)          dtype float64  byte-identical
+  array c240_rods_off/R                          shape (21,)          dtype float64  byte-identical
+  array c240_rods_off/cost                       shape (21,)          dtype float64  byte-identical
+  array c240_rods_off/cv                         shape (21,)          dtype float64  byte-identical
+  array c240_rods_off/k_stuck                    shape (21,)          dtype float64  byte-identical
+  array c240_rods_off/keff                       shape (21, 8)        dtype float64  byte-identical
+  array c240_rods_off/keff_rod                   shape (21, 8)        dtype float64  byte-identical
+  array c240_rods_off/n_fresh                    shape (21,)          dtype int64    byte-identical
+  array c240_rods_off/n_lim                      shape ()             dtype int64    byte-identical
+  array c240_rods_off/n_solve_unconverged        shape (21,)          dtype int64    byte-identical
+  array c240_rods_off/p_haling                   shape (21, 60)       dtype float64  byte-identical
+  array c240_rods_off/pbpr                       shape (21,)          dtype float64  byte-identical
+  array c240_rods_off/rod_x                      shape (21, 8)        dtype float64  byte-identical
+  array c240_rods_off/rpf_boc                    shape (21, 60)       dtype float64  byte-identical
+  array c240_rods_off/rpf_max                    shape (21,)          dtype float64  byte-identical
+  array c240_rods_off/rpf_states                 shape (21, 8, 60)    dtype float64  byte-identical
+  array c240_rods_off/sdm                        shape (21,)          dtype float64  byte-identical
+  array c240_rods_off/search_converged           shape (21, 8)        dtype bool     byte-identical
+  array c240_rods_off/shortfall                  shape (21,)          dtype float64  byte-identical
+  array c240_rods_off/violations                 shape (21, 2)        dtype float64  byte-identical
+  array c240_solve_core/flux_map                 shape (5, 9, 9)      dtype float64  byte-identical
+  array c240_solve_core/keff                     shape (5,)           dtype float64  byte-identical
+  array c240_solve_core/power_map                shape (5, 9, 9)      dtype float64  byte-identical
+  array c560_base/E_states                       shape (11, 8, 140)   dtype float64  byte-identical
+  array c560_base/E_target                       shape (11, 140)      dtype float64  byte-identical
+  array c560_base/L_efpd                         shape (11,)          dtype float64  byte-identical
+  array c560_base/R                              shape (11,)          dtype float64  byte-identical
+  array c560_base/cost                           shape (11,)          dtype float64  byte-identical
+  array c560_base/cv                             shape (11,)          dtype float64  byte-identical
+  array c560_base/k_stuck                        shape (11,)          dtype float64  byte-identical
+  array c560_base/keff                           shape (11, 8)        dtype float64  byte-identical
+  array c560_base/keff_rod                       shape (11, 8)        dtype float64  byte-identical
+  array c560_base/n_fresh                        shape (11,)          dtype int64    byte-identical
+  array c560_base/n_lim                          shape ()             dtype int64    byte-identical
+  array c560_base/n_solve_unconverged            shape (11,)          dtype int64    byte-identical
+  array c560_base/p_haling                       shape (11, 140)      dtype float64  byte-identical
+  array c560_base/pbpr                           shape (11,)          dtype float64  byte-identical
+  array c560_base/rod_x                          shape (11, 8)        dtype float64  byte-identical
+  array c560_base/rpf_boc                        shape (11, 140)      dtype float64  byte-identical
+  array c560_base/rpf_max                        shape (11,)          dtype float64  byte-identical
+  array c560_base/rpf_states                     shape (11, 8, 140)   dtype float64  byte-identical
+  array c560_base/sdm                            shape (11,)          dtype float64  byte-identical
+  array c560_base/search_converged               shape (11, 8)        dtype bool     byte-identical
+  array c560_base/shortfall                      shape (11,)          dtype float64  byte-identical
+  array c560_base/violations                     shape (11, 2)        dtype float64  byte-identical
+  array c560_solve_core/flux_map                 shape (5, 13, 13)    dtype float64  byte-identical
+  array c560_solve_core/keff                     shape (5,)           dtype float64  byte-identical
+  array c560_solve_core/power_map                shape (5, 13, 13)    dtype float64  byte-identical
+  array c764_base/E_states                       shape (11, 8, 191)   dtype float64  byte-identical
+  array c764_base/E_target                       shape (11, 191)      dtype float64  byte-identical
+  array c764_base/L_efpd                         shape (11,)          dtype float64  byte-identical
+  array c764_base/R                              shape (11,)          dtype float64  byte-identical
+  array c764_base/cost                           shape (11,)          dtype float64  byte-identical
+  array c764_base/cv                             shape (11,)          dtype float64  byte-identical
+  array c764_base/k_stuck                        shape (11,)          dtype float64  byte-identical
+  array c764_base/keff                           shape (11, 8)        dtype float64  byte-identical
+  array c764_base/keff_rod                       shape (11, 8)        dtype float64  byte-identical
+  array c764_base/n_fresh                        shape (11,)          dtype int64    byte-identical
+  array c764_base/n_lim                          shape ()             dtype int64    byte-identical
+  array c764_base/n_solve_unconverged            shape (11,)          dtype int64    byte-identical
+  array c764_base/p_haling                       shape (11, 191)      dtype float64  byte-identical
+  array c764_base/pbpr                           shape (11,)          dtype float64  byte-identical
+  array c764_base/rod_x                          shape (11, 8)        dtype float64  byte-identical
+  array c764_base/rpf_boc                        shape (11, 191)      dtype float64  byte-identical
+  array c764_base/rpf_max                        shape (11,)          dtype float64  byte-identical
+  array c764_base/rpf_states                     shape (11, 8, 191)   dtype float64  byte-identical
+  array c764_base/sdm                            shape (11,)          dtype float64  byte-identical
+  array c764_base/search_converged               shape (11, 8)        dtype bool     byte-identical
+  array c764_base/shortfall                      shape (11,)          dtype float64  byte-identical
+  array c764_base/violations                     shape (11, 2)        dtype float64  byte-identical
+  array c764_solve_core/flux_map                 shape (5, 16, 16)    dtype float64  byte-identical
+  array c764_solve_core/keff                     shape (5,)           dtype float64  byte-identical
+  array c764_solve_core/power_map                shape (5, 16, 16)    dtype float64  byte-identical
+  array inputs/c240_patterns                     shape (21, 60)       dtype int64    byte-identical
+  array inputs/c240_solve_core_kinf              shape (5, 9, 9)      dtype float64  byte-identical
+  array inputs/c560_patterns                     shape (11, 140)      dtype int64    byte-identical
+  array inputs/c560_solve_core_kinf              shape (5, 13, 13)    dtype float64  byte-identical
+  array inputs/c764_patterns                     shape (11, 191)      dtype int64    byte-identical
+  array inputs/c764_solve_core_kinf              shape (5, 16, 16)    dtype float64  byte-identical
+  array inputs/problem_keys                      shape (21, 78)       dtype float64  byte-identical
+  array problem_BWR-cost/c                       shape (21,)          dtype float64  byte-identical
+  array problem_BWR-cost/cv                      shape (21,)          dtype float64  byte-identical
+  array problem_BWR-cost/s                       shape (21,)          dtype float64  byte-identical
+  array problem_BWR-margin/c                     shape (21,)          dtype float64  byte-identical
+  array problem_BWR-margin/cv                    shape (21,)          dtype float64  byte-identical
+  array problem_BWR-margin/s                     shape (21,)          dtype float64  byte-identical
+arrays: 218 in _2.0.0, 218 in _2.0.0-dev.1; 218 byte-identical, 0 differ
+metadata fields allowed to differ (generator's names): ['identifier', 'model_version', 'date_utc', 'commit', 'decision']; environment, printed only: ['python', 'numpy', 'scipy', 'platform', 'machine', 'blas']
+  field 'commit' differs [allowed]: _2.0.0 '7975a4e194021b4c296273541dad18dfcca37a90' | _2.0.0-dev.1 '7ec93efdd336c74d0cf5daab75e907aeaa0629b9'
+  field 'date_utc' differs [allowed]: _2.0.0 '2026-12-02T04:04:08+00:00' | _2.0.0-dev.1 '2026-12-02T02:41:02+00:00'
+  field 'decision' differs [allowed]: _2.0.0 "#16 (log/decisions.md row 16: the final version as authorised at the M3 gate: v0's solv..." | _2.0.0-dev.1 '#3 (log/decisions.md row 3: update the hot worth to be consistent with literature; cont...'
+  field 'identifier' differs [allowed]: _2.0.0 'bwr-toy-2.0.0+data.4b40e548443b' | _2.0.0-dev.1 'bwr-toy-2.0.0-dev.1+data.4b40e548443b'
+  field 'model_version' differs [allowed]: _2.0.0 '2.0.0' | _2.0.0-dev.1 '2.0.0-dev.1'
+metadata: 22 fields; equal: ['array_names', 'batch_order', 'blas', 'cases', 'cli', 'commit_source', 'data_files', 'data_hash_rule', 'generator', 'machine', 'numpy', 'platform', 'python', 'scipy', 'seeds', 'spec', 'tolerances_spec']
+identifier bwr-toy-2.0.0+data.4b40e548443b against bwr-toy-2.0.0-dev.1+data.4b40e548443b; same +data part and model versions 2.0.0 / 2.0.0-dev.1: yes
+CHECK PASSES

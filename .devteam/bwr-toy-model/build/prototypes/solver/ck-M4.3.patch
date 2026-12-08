@@ -1,0 +1,785 @@
+--- a/toybwr/__init__.py
++++ b/toybwr/__init__.py
+@@ -18,9 +18,10 @@
+ To change or instrument the model, patch the name where it is defined, ``toybwr.model.<name>``
+ (SPEC-TECH-001 9.5).
+ """
+-from .model import (DATA_PATH, ToyBWR, build_operator, dominance_estimate, kinf_two_mode,
++from .checks import ToyBWRInputError
++from .model import (DATA_PATH, ToyBWR, build_operator, core_data_path, dominance_estimate, kinf_two_mode,
+                     power_iteration, solve_core)
+ from .cli import main
+ 
+-__all__ = ["DATA_PATH", "ToyBWR", "kinf_two_mode", "build_operator", "dominance_estimate",
++__all__ = ["DATA_PATH", "ToyBWR", "ToyBWRInputError", "core_data_path", "kinf_two_mode", "build_operator", "dominance_estimate",
+            "power_iteration", "solve_core", "main"]
+--- a/toybwr/model.py
++++ b/toybwr/model.py
+@@ -30,8 +30,31 @@
+ 
+ import numpy as np
+ 
++from . import checks
++from .checks import ToyBWRInputError
++
+ DATA_PATH = os.path.join(os.path.dirname(os.path.abspath(__file__)), "data", "bwr_toy_data.json")
+ 
++#: Shipped data file of each core size (B-4.2).
++_CORE_FILES = {240: "bwr_toy_data.json", 560: "bwr_toy_data_560.json", 764: "bwr_toy_data_764.json"}
++
++
++def core_data_path(n_assemblies):
++    """Return the absolute path of the shipped data file for a core of ``n_assemblies`` (B-4.2).
++
++    Args:
++        n_assemblies: 240, 560 or 764 (an int, not a bool or float).
++
++    Returns:
++        the path of that file in ``toybwr/data/``.
++
++    Raises:
++        ToyBWRInputError: for any other value.
++    """
++    if isinstance(n_assemblies, bool) or not isinstance(n_assemblies, int) or n_assemblies not in _CORE_FILES:
++        raise ToyBWRInputError(f"core_data_path(n_assemblies): n_assemblies must be 240, 560 or 764; got {n_assemblies!r}")
++    return os.path.join(os.path.dirname(DATA_PATH), _CORE_FILES[n_assemblies])
++
+ 
+ # ----------------------------------------------------------------------------
+ # Physics building blocks
+@@ -77,7 +100,9 @@
+     The node balance, divided by sigma_a*h^2, is
+         phi_i + (M^2/h^2) * sum_j (phi_i - phi_j) + b * n_out_i * phi_i = (kinf_i / k) phi_i
+     with M^2 = D/sigma_a.  Returns (A, node index array (n, 2)).
++    Raises ToyBWRInputError when mask or params break rule E-E10 (SPEC-TECH-001 4.3).
+     """
++    checks.check_build_operator(mask, params)
+     D, sa, h = params["D"], params["sigma_a"], params["h"]
+     sym = params.get("symmetry", "quarter")
+     nodes = np.argwhere(mask)
+@@ -107,7 +132,18 @@
+ 
+ 
+ def power_iteration(Ainv, kinf, phi0=None, tol=1e-7, max_iter=5000, beta=None):
+-    """Fundamental mode of A phi = (1/k) diag(kinf) phi, batched over rows.
++    """Checked public power iteration: rule E-E09, then ``_power_iteration`` (same results bit for bit).
++
++    See ``_power_iteration`` for the arguments and the return value. Raises ToyBWRInputError when an
++    argument breaks E-E09 (SPEC-TECH-001 4.3). Internal callers use ``_power_iteration`` directly, so
++    the GA path pays no check per solve.
++    """
++    checks.check_power_iteration(Ainv, kinf, phi0, tol, max_iter, beta)
++    return _power_iteration(Ainv, kinf, phi0, tol, max_iter, beta)
++
++
++def _power_iteration(Ainv, kinf, phi0=None, tol=1e-7, max_iter=5000, beta=None):
++    """Unchecked core of ``power_iteration`` (no input checks; called on the hot path). Fundamental mode of A phi = (1/k) diag(kinf) phi, batched over rows.
+ 
+     Ainv:  (n, n) inverse loss matrix (symmetric).  kinf: (P, n) nodal k-inf.
+     phi0:  optional (P, n) starting flux (warm start).
+@@ -164,6 +200,7 @@
+     input and a (P,) array for a 3D input.  Power is kinf*flux (sigma_a is the
+     same in every node, so nu*Sigma_f is proportional to kinf).
+     """
++    checks.check_solve_core(kinf_map, params, tol)
+     K = np.asarray(kinf_map, float)
+     single = K.ndim == 2
+     K = K[None] if single else K
+@@ -171,7 +208,7 @@
+     A, nodes = build_operator(mask, params)
+     Ainv = np.linalg.inv(A)
+     kin = K[:, mask]
+-    keff, phi = power_iteration(Ainv, kin, tol=tol, max_iter=20000)
++    keff, phi = _power_iteration(Ainv, kin, tol=tol, max_iter=20000)
+     pw = phi * kin
+     pw /= pw.mean(axis=1, keepdims=True)
+     fl = np.full(K.shape, np.nan)
+@@ -191,9 +228,18 @@
+     """Holds the geometry, operators and inventory, and evaluates loading patterns."""
+ 
+     def __init__(self, path=DATA_PATH):
+-        """Load the data file at ``path`` and precompute operators and tables."""
++        """Load the data file at ``path`` and precompute operators and tables.
++
++        Raises OSError when the file cannot be opened (E-L01) and ToyBWRInputError when it is not
++        valid JSON (E-L02) or breaks a load rule E-L03 to E-L15 (SPEC-TECH-001 4.2).
++        """
++        self._data_name = os.path.basename(path)
+         with open(path) as f:
+-            d = json.load(f)
++            try:
++                d = json.load(f)
++            except json.JSONDecodeError as e:
++                raise ToyBWRInputError(f"{self._data_name}: not valid JSON at line {e.lineno} column {e.colno} ({e.msg})") from None
++        checks.check_data(d, self._data_name)
+         self.data = d
+         g = d["geometry"]
+         if "quarter_row_lengths" in g:
+@@ -201,7 +247,7 @@
+             # symmetry plane outward (used by the larger core variants)
+             rows = [int(r) for r in g["quarter_row_lengths"]]
+             if not rows or min(rows) < 1 or any(a < b for a, b in zip(rows, rows[1:])):
+-                raise ValueError("quarter_row_lengths must be positive and non-increasing")
++                raise ToyBWRInputError("quarter_row_lengths must be positive and non-increasing")
+             n = max(len(rows), rows[0])
+             self.mask = np.zeros((n, n), bool)
+             for i, r in enumerate(rows):
+@@ -241,7 +287,7 @@
+         self.n_groups = self.cell_group.max() + 1
+         self.group_onehot = np.eye(self.n_groups)[self.cell_group]     # (n_cells, n_groups)
+         # first-order importance (flux^2 of a uniform cold core) for picking the stuck rod
+-        _, phi0 = power_iteration(self.Ainv_cold, np.ones((1, self.n_pos)), tol=1e-12, max_iter=20000)
++        _, phi0 = _power_iteration(self.Ainv_cold, np.ones((1, self.n_pos)), tol=1e-12, max_iter=20000)
+         self.importance = phi0[0] ** 2
+         # fuel tables
+         self.types = sorted(d["fuel_types"])
+@@ -269,36 +315,36 @@
+         self._validate()
+ 
+     def _validate(self):
+-        """Raise ValueError when the data file is inconsistent or out of range."""
++        """Raise ToyBWRInputError (a ValueError) when the data file is inconsistent or out of range."""
+         if self.n_cand < self.n_pos:
+-            raise ValueError(f"inventory has {self.n_cand} candidates, fewer than the {self.n_pos} core positions")
++            raise ToyBWRInputError(f"inventory has {self.n_cand} candidates, fewer than the {self.n_pos} core positions")
+         for k, v in self.lim.items():
+             if not isinstance(v, (int, float)) or not np.isfinite(v):
+-                raise ValueError(f"limit {k!r} must be a finite number, got {v!r}")
++                raise ToyBWRInputError(f"limit {k!r} must be a finite number, got {v!r}")
+         for k, v in self.tp.items():
+             if not np.all(np.isfinite(v)):
+-                raise ValueError(f"fuel-type field {k!r} must be finite numbers")
++                raise ToyBWRInputError(f"fuel-type field {k!r} must be finite numbers")
+         if np.any(self.tp["k0"] <= 0) or np.any(self.tp["k_peak"] <= 0) or np.any(self.tp["E_bo"] < 0):
+-            raise ValueError("fuel types need k0 > 0, k_peak > 0 and E_bo >= 0")
++            raise ToyBWRInputError("fuel types need k0 > 0, k_peak > 0 and E_bo >= 0")
+         if np.any(self.cand_E0 < 0) or np.any(self.cand_E0 > 70):
+-            raise ValueError("candidate exposures must lie in 0-70 GWd/t")
++            raise ToyBWRInputError("candidate exposures must lie in 0-70 GWd/t")
+         c = self.ctl
+         if c.get("mode") not in ("sequence", "ceiling"):
+-            raise ValueError("control mode must be 'sequence' or 'ceiling'")
++            raise ToyBWRInputError("control mode must be 'sequence' or 'ceiling'")
+         if c.get("rank_by", "haling") not in ("haling", "kinf", "power"):
+-            raise ValueError("control rank_by must be 'haling', 'kinf' or 'power'")
++            raise ToyBWRInputError("control rank_by must be 'haling', 'kinf' or 'power'")
+         for k in ("k_crit", "rod_worth_hot_dk_inf", "search_tol_dk", "x_guess", "ceiling_width"):
+             if not isinstance(c.get(k), (int, float)) or not np.isfinite(c[k]) or c[k] < 0:
+-                raise ValueError(f"control field {k!r} must be a finite number >= 0")
++                raise ToyBWRInputError(f"control field {k!r} must be a finite number >= 0")
+         if not isinstance(c.get("max_iter"), int) or c["max_iter"] < 1 or not all(isinstance(c.get(k), bool) for k in ("enabled", "pc")):
+-            raise ValueError("control needs an integer max_iter >= 1 and booleans enabled and pc")
++            raise ToyBWRInputError("control needs an integer max_iter >= 1 and booleans enabled and pc")
+         rp = self.reference_pattern
+         if rp is not None and (rp.shape != (self.n_pos,) or rp.min() < 0 or rp.max() >= self.n_cand
+                                or len(np.unique(rp)) != self.n_pos):
+-            raise ValueError("reference_pattern must list n_pos distinct candidate ids, one per position")
++            raise ToyBWRInputError("reference_pattern must list n_pos distinct candidate ids, one per position")
+         kmin = self.kinf_hot(self.cand_type, self.cand_E0 + self.n_steps * self.dE * 3).min()
+         if kmin <= 0:
+-            raise ValueError("k-inf curves go non-positive within the exposure range of a cycle")
++            raise ToyBWRInputError("k-inf curves go non-positive within the exposure range of a cycle")
+ 
+     # -- encoding -----------------------------------------------------------
+     def decode(self, keys):
+@@ -311,6 +357,7 @@
+         The candidate with the smallest value goes to the first position of the
+         fixed centre-outward order, and so on; the remaining candidates are not loaded.
+         """
++        keys = checks.as_keys(keys, self.n_cand, f"ToyBWR.decode(keys) [{self._data_name}]")
+         ranked = np.argsort(keys, axis=1, kind="stable")[:, : self.n_pos]
+         pat = np.empty_like(ranked)
+         pat[:, self.order] = ranked
+@@ -322,6 +369,7 @@
+         The result is an encoding of a loading as a real vector, for optimizers that search a
+         continuous space; ``decode`` maps it back to the same pattern.
+         """
++        pattern = self._check_pattern(pattern)
+         keys = np.full(self.n_cand, 0.99)
+         unused = np.setdiff1d(np.arange(self.n_cand), pattern)
+         keys[unused] = np.linspace(0.6, 0.99, len(unused))
+@@ -333,12 +381,30 @@
+ 
+         The result is an encoding of a loading as a real vector, for optimizers that search a
+         continuous space (see ``encode``); ``decode`` maps it back to the reference pattern.
+-        Raises ValueError if the data file has no reference_pattern.
++        Raises ToyBWRInputError (a ValueError) if the data file has no reference_pattern.
+         """
+         if self.reference_pattern is None:
+-            raise ValueError("the data file has no reference_pattern")
++            raise ToyBWRInputError("the data file has no reference_pattern")
+         return self.encode(self.reference_pattern)
+ 
++    def _check_pattern(self, pattern):
++        """E-E03 for ``encode(pattern)``: return the pattern as an int (n_pos,) array.
++
++        Raises ToyBWRInputError when the pattern is not (n_pos,) integer ids in 0..n_cand-1, all distinct.
++        """
++        ctx = "ToyBWR.encode(pattern)"
++        a = np.asarray(pattern)
++        if a.ndim != 1 or a.shape[0] != self.n_pos:
++            raise ToyBWRInputError(f"{ctx}: pattern must have shape ({self.n_pos},); got {tuple(a.shape)}")
++        if a.dtype.kind not in "iu":
++            raise ToyBWRInputError(f"{ctx}: pattern must be integer candidate ids; got dtype {a.dtype}")
++        if a.min() < 0 or a.max() >= self.n_cand:
++            raise ToyBWRInputError(f"{ctx}: candidate ids must be 0..{self.n_cand - 1}; got {a.min() if a.min() < 0 else a.max()}")
++        u, c = np.unique(a, return_counts=True)
++        if (c > 1).any():
++            raise ToyBWRInputError(f"{ctx}: candidate {u[c > 1][0]} appears twice")
++        return a
++
+     # -- physics ------------------------------------------------------------
+     def kinf_hot(self, t, E):
+         """Hot k-inf of fuel type index t at exposure E (arrays of the same shape)."""
+@@ -380,7 +446,7 @@
+         phi = None
+         for _ in range(n_iter):
+             kin = self.kinf_hot(t, E0 + p * self.target_E)
+-            _, phi = power_iteration(self.Ainv_hot, kin, phi0=phi, tol=1e-6, beta=self.beta_hot)
++            _, phi = _power_iteration(self.Ainv_hot, kin, phi0=phi, tol=1e-6, beta=self.beta_hot)
+             pn = phi * kin
+             p = (1.0 - damp) * p + damp * pn / pn.mean(axis=1, keepdims=True)
+         return p
+@@ -439,8 +505,8 @@
+         todo = np.arange(n)                      # patterns (indices into act) still searching
+         for it in range(ctl["max_iter"]):
+             rows = act[todo]
+-            kt, pt = power_iteration(self.Ainv_hot, kin[rows] - W * self.rod_fraction(xa[todo], rank[rows]),
+-                                     phi0=ph[todo], tol=1e-6, beta=self.beta_hot)
++            kt, pt = _power_iteration(self.Ainv_hot, kin[rows] - W * self.rod_fraction(xa[todo], rank[rows]),
++                                      phi0=ph[todo], tol=1e-6, beta=self.beta_hot)
+             ka[todo], ph[todo] = kt, pt
+             above = kt > kc
+             # bracket update (Illinois variant: halve the kept end's offset when one end is kept twice)
+@@ -474,7 +540,7 @@
+         (mean 1), the shape used for depletion and the bundle power limit.
+         P is the number of loadings in the batch, 1 or more.
+         """
+-        k_aro, phi = power_iteration(self.Ainv_hot, kin, phi0=phi0, tol=1e-6, beta=self.beta_hot)
++        k_aro, phi = _power_iteration(self.Ainv_hot, kin, phi0=phi0, tol=1e-6, beta=self.beta_hot)
+         if not self.ctl["enabled"]:
+             rpf = phi * kin
+             return k_aro, phi, np.zeros(len(kin)), k_aro, phi, rpf / rpf.mean(axis=1, keepdims=True)
+@@ -490,12 +556,25 @@
+         ``evaluate_loading``; see there for the keys.  P is the number of loadings in the batch,
+         1 or more.
+         """
+-        pat = np.atleast_2d(pat)
+-        return self.evaluate_loading(self.cand_type[pat], self.cand_E0[pat],
+-                                     cost=self.cand_cost[pat].sum(axis=1), n_fresh=self.cand_fresh[pat].sum(axis=1))
++        pat = checks.as_patterns(pat, self.n_pos, self.n_cand, f"ToyBWR.evaluate_patterns(pat) [{self._data_name}]")
++        # valid candidate ids give valid types and exposures, so the unchecked core is called directly
++        return self._evaluate_loading(self.cand_type[pat], self.cand_E0[pat],
++                                      cost=self.cand_cost[pat].sum(axis=1), n_fresh=self.cand_fresh[pat].sum(axis=1))
+ 
+     def evaluate_loading(self, t, E0, fresh=None, cost=None, n_fresh=None):
+-        """Run the cycle model for loadings given per position.  Returns a dict of results.
++        """Checked public evaluation: rules E-E05 to E-E07, then ``_evaluate_loading``.
++
++        Accepts a batch (P, n_pos) or one loading as (n_pos,) arrays (F-0022 A; P is the number of
++        loadings in the batch, 1 or more). See ``_evaluate_loading`` for the arguments and keys.
++        Raises ToyBWRInputError when an argument breaks E-E05 to E-E07 (SPEC-TECH-001 4.3).
++        """
++        t, E0, fresh, cost, n_fresh = checks.as_loading(
++            t, E0, fresh, cost, n_fresh, self.n_pos, self.types, self.kinf_hot, self.kinf_cold,
++            "ToyBWR.evaluate_loading({}) [" + self._data_name + "]")
++        return self._evaluate_loading(t, E0, fresh, cost, n_fresh)
++
++    def _evaluate_loading(self, t, E0, fresh=None, cost=None, n_fresh=None):
++        """Unchecked core of ``evaluate_loading`` (no input checks).  Returns a dict of results.
+ 
+         P is the number of loadings in the batch, 1 or more.
+         t:  (P, n_pos) fuel-type index per position (index into ``self.types``).
+@@ -567,7 +646,7 @@
+         k_stuck = np.zeros(P)
+         for m in range(top.shape[1]):
+             stuck = self.cell[None, :] == top[:, m:m + 1]
+-            kk, _ = power_iteration(self.Ainv_cold, np.where(stuck, kc, rodded), tol=1e-6, beta=self.beta_cold)
++            kk, _ = _power_iteration(self.Ainv_cold, np.where(stuck, kc, rodded), tol=1e-6, beta=self.beta_cold)
+             k_stuck = np.maximum(k_stuck, kk)
+         n_lim = n_lim_steps
+         R = np.maximum(0.0, keff[:, :n_lim].max(axis=1) - keff[:, 0])
+--- a/toybwr/checks.py
++++ b/toybwr/checks.py
+@@ -0,0 +1,470 @@
++"""Input checks of the toy BWR core model (SPEC-TECH-001 section 4, AC-6; SPEC-COMP-M4.3-CHECKS).
++
++M4.3 prototype (T-M4.3-12, workspace export ``build/prototypes/solver/ck``). It holds:
++
++* ``ToyBWRInputError``: the one exception class of the checks, a ``ValueError`` (4.1).
++* ``check_data(d, name)``: the load-time rules E-L03 to E-L12 on a loaded data dict (4.2).
++* ``as_keys``, ``as_patterns``, ``as_loading``: the evaluation-time rules E-E01 to E-E07 (4.3). Each
++  returns its input in batch form, so a one-dimensional loading is a batch of one (F-0022 A).
++* ``check_power_iteration``, ``check_solve_core``, ``check_build_operator``: E-E09, E-E08, E-E10.
++
++Message pattern (4.1): ``<context>: <what> must be <rule>; got <value or shape>``, where ``<context>``
++is the data file's base name and key path, or the function and argument.
++
++Assumptions: called with the sizes of a model that has already loaded (n_cand, n_pos, n_types); the
++checks keep no state. P, wherever it appears, is the number of loadings in the batch, 1 or more.
++"""
++import math
++import numbers
++
++import numpy as np
++
++
++class ToyBWRInputError(ValueError):
++    """Bad input to the toy BWR model: a data file, an argument or a command-line value (SPEC-TECH-001 4.1).
++
++    A subclass of ``ValueError``, so every caller that catches ``ValueError`` still catches it.
++    """
++
++
++EMPTY = "at least one loading is needed"
++
++
++def _shape(a):
++    """Return the shape of ``a`` as text, for messages."""
++    return str(tuple(np.shape(a)))
++
++
++def _is_num(v):
++    """True for an int or float that is not a bool (E-L05)."""
++    return isinstance(v, numbers.Real) and not isinstance(v, bool)
++
++
++def _is_int(v):
++    """True for an int that is not a bool (E-L05)."""
++    return isinstance(v, numbers.Integral) and not isinstance(v, bool)
++
++
++# ----------------------------------------------------------------------------- load time (4.2)
++
++SECTIONS = ("geometry", "diffusion", "fuel_types", "cycle", "limits", "control", "inventory")
++CYCLE_POS = ("assembly_power_MWt", "assembly_mass_tHM", "dE_step_GWd_t", "k_target", "target_EFPD",
++             "linear_slope_dk_per_GWd_t")
++FUEL_KEYS = ("k0", "E_bo", "k_peak", "b", "cold_swing0", "cold_swing_slope", "cost_Musd")
++LIMIT_KEYS = ("bundle_power_limit_MWt", "SDM_min", "rod_worth_dk_inf")
++CONTROL_NUM = ("k_crit", "rod_worth_hot_dk_inf", "search_tol_dk", "x_guess", "ceiling_width")
++
++
++def check_data(d, name):
++    """Run the load-time rules E-L03 to E-L12 on a loaded data dict (SPEC-COMP-M4.3-CHECKS 3).
++
++    Args:
++        d: the dict that ``json.load`` returned.
++        name: the data file's base name, for message contexts.
++
++    Returns:
++        None.
++
++    Raises:
++        ToyBWRInputError: at the first rule that fails, naming the key.
++
++    Assumes E-L13 to E-L15 run later in ``ToyBWR._validate`` (they need derived values). Existing
++    messages keep their wording where 4.2 says so.
++    """
++    def err(msg):
++        """Raise the error with this file's context."""
++        raise ToyBWRInputError(f"{name}: {msg}")
++
++    def num(sec, key, v, rule="a finite number"):
++        """E-L05 for one value: a finite int or float, not a bool."""
++        if not _is_num(v) or not math.isfinite(v):
++            err(f"{sec}.{key} must be {rule}; got {v!r}")
++
++    # E-L03 sections
++    if not isinstance(d, dict):
++        err(f"the top level must be an object; got {type(d).__name__}")
++    for s in SECTIONS:
++        if s not in d:
++            err(f"missing section {s!r}")
++        want = list if s == "inventory" else dict
++        if not isinstance(d[s], want):
++            err(f"section {s!r} must be {'a list' if want is list else 'an object'}; got {type(d[s]).__name__}")
++
++    # E-L04 and E-L06: geometry
++    g = d["geometry"]
++    for k in ("node_width_cm", "control_cell"):
++        if k not in g:
++            err(f"missing key 'geometry.{k}'")
++    if "quarter_row_lengths" in g:
++        rows = g["quarter_row_lengths"]
++        if (not isinstance(rows, list) or not rows or not all(_is_int(r) for r in rows) or min(rows) < 1
++                or any(a < b for a, b in zip(rows, rows[1:]))):
++            raise ToyBWRInputError("quarter_row_lengths must be positive and non-increasing")  # existing wording
++        n = max(len(rows), rows[0])
++        mask = np.zeros((n, n), bool)
++        for i, r in enumerate(rows):
++            mask[i, :r] = True
++    else:
++        for k in ("quarter_grid", "core_radius_nodes"):
++            if k not in g:
++                err(f"missing key 'geometry.{k}' (or give geometry.quarter_row_lengths)")
++        if not _is_int(g["quarter_grid"]) or g["quarter_grid"] < 1:
++            err(f"geometry.quarter_grid must be an integer >= 1; got {g['quarter_grid']!r}")
++        num("geometry", "core_radius_nodes", g["core_radius_nodes"], "a finite number > 0")
++        if g["core_radius_nodes"] <= 0:
++            err(f"geometry.core_radius_nodes must be > 0; got {g['core_radius_nodes']!r}")
++        n, R = g["quarter_grid"], g["core_radius_nodes"]
++        ii, jj = np.meshgrid(np.arange(n), np.arange(n), indexing="ij")
++        mask = (ii + 0.5) ** 2 + (jj + 0.5) ** 2 <= R * R
++    if not mask.any():
++        err("geometry gives no fuel node")
++    if not np.array_equal(mask, mask.T):
++        err("geometry.quarter_row_lengths must give an outline symmetric about the diagonal (octant symmetry)")
++    num("geometry", "node_width_cm", g["node_width_cm"], "a finite number > 0")
++    if g["node_width_cm"] <= 0:
++        err(f"geometry.node_width_cm must be > 0; got {g['node_width_cm']!r}")
++    if not _is_int(g["control_cell"]) or g["control_cell"] < 1:
++        err(f"geometry.control_cell must be an integer >= 1; got {g['control_cell']!r}")
++
++    # E-L07 diffusion
++    for side in ("hot", "cold"):
++        if side not in d["diffusion"] or not isinstance(d["diffusion"][side], dict):
++            err(f"missing key 'diffusion.{side}'")
++        sd = d["diffusion"][side]
++        for k in ("D_cm", "sigma_a_per_cm", "albedo"):
++            if k not in sd:
++                err(f"missing key 'diffusion.{side}.{k}'")
++            num(f"diffusion.{side}", k, sd[k])
++        for k in ("D_cm", "sigma_a_per_cm"):
++            if sd[k] <= 0:
++                err(f"diffusion.{side}.{k} must be > 0; got {sd[k]!r}")
++        if not 0 <= sd["albedo"] <= 1:
++            err(f"diffusion.{side}.albedo must be in [0, 1]; got {sd['albedo']!r}")
++
++    # E-L08 fuel types
++    ft = d["fuel_types"]
++    if not ft:
++        err("fuel_types must define at least one fuel type; got none")
++    for t, p in ft.items():
++        if not isinstance(p, dict):
++            err(f"fuel_types.{t} must be an object; got {type(p).__name__}")
++        for k in FUEL_KEYS:
++            if k not in p:
++                err(f"missing key 'fuel_types.{t}.{k}'")
++            if not _is_num(p[k]) or not math.isfinite(p[k]):
++                raise ToyBWRInputError(f"fuel-type field {k!r} must be finite numbers")  # existing wording
++        if p["k0"] <= 0 or p["k_peak"] <= 0 or p["E_bo"] < 0:
++            raise ToyBWRInputError("fuel types need k0 > 0, k_peak > 0 and E_bo >= 0")  # existing wording
++        for k in ("b", "cost_Musd"):
++            if p[k] < 0:
++                err(f"fuel_types.{t}.{k} must be a finite number >= 0; got {p[k]!r}")
++        if "label" in p and not isinstance(p["label"], str):
++            err(f"fuel_types.{t}.label must be a string; got {p['label']!r}")
++
++    # E-L09 cycle
++    cy = d["cycle"]
++    for k in CYCLE_POS + ("n_steps",):
++        if k not in cy:
++            err(f"missing key 'cycle.{k}'")
++    if not _is_int(cy["n_steps"]) or cy["n_steps"] < 1:
++        err(f"cycle.n_steps must be an integer >= 1; got {cy['n_steps']!r}")
++    for k in CYCLE_POS:
++        num("cycle", k, cy[k], "a finite number > 0")
++        if cy[k] <= 0:
++            err(f"cycle.{k} must be > 0; got {cy[k]!r}")
++
++    # E-L10 limits
++    lim = d["limits"]
++    for k in LIMIT_KEYS:
++        if k not in lim:
++            err(f"missing key 'limits.{k}'")
++    for k, v in lim.items():
++        if not _is_num(v) or not math.isfinite(v):
++            raise ToyBWRInputError(f"limit {k!r} must be a finite number, got {v!r}")  # existing wording
++    for k in ("bundle_power_limit_MWt", "SDM_min"):
++        if lim[k] <= 0:
++            err(f"limits.{k} must be > 0; got {lim[k]!r}")
++    if lim["rod_worth_dk_inf"] < 0:
++        err(f"limits.rod_worth_dk_inf must be >= 0; got {lim['rod_worth_dk_inf']!r}")
++
++    # E-L11 control (existing checks stay in _validate; the new divisor rule here)
++    c = d["control"]
++    for k in CONTROL_NUM + ("mode", "max_iter", "enabled", "pc"):
++        if k not in c:
++            err(f"missing key 'control.{k}'")
++    if c.get("mode") == "ceiling" and _is_num(c["ceiling_width"]) and c["ceiling_width"] <= 0:
++        err(f"control.ceiling_width must be > 0 in ceiling mode; got {c['ceiling_width']!r}")
++
++    # E-L12 inventory
++    inv = d["inventory"]
++    if not inv:
++        err("inventory must list at least one candidate; got none")
++    for i, a in enumerate(inv):
++        if not isinstance(a, dict):
++            err(f"inventory[{i}] must be an object; got {type(a).__name__}")
++        for k in ("id", "type", "batch", "exposure"):
++            if k not in a:
++                err(f"missing key 'inventory[{i}].{k}'")
++        if a["type"] not in ft:
++            err(f"inventory[{i}].type {a['type']!r} is not a defined fuel type (defined: {', '.join(sorted(ft))})")
++        if not isinstance(a["batch"], str) or not a["batch"]:
++            err(f"inventory[{i}].batch must be a non-empty string; got {a['batch']!r}")
++        num(f"inventory[{i}]", "exposure", a["exposure"])
++        if not 0 <= a["exposure"] <= 70:
++            raise ToyBWRInputError("candidate exposures must lie in 0-70 GWd/t")  # existing wording
++        if not _is_int(a["id"]) or a["id"] != i:
++            err(f"inventory[{i}].id must equal its index {i}; got {a['id']!r}")
++
++
++# ----------------------------------------------------------------------------- evaluation time (4.3)
++
++def as_keys(keys, n_cand, ctx):
++    """E-E01 and E-E02 for ``ToyBWR.decode(keys)``: return the keys as a float (P, n_cand) array.
++
++    Args:
++        keys: (P, n_cand) or, for a batch of one, (n_cand,) numbers. Values outside [0, 1] are
++            allowed (E-E02).
++        n_cand: number of candidates of the model.
++        ctx: message context, for example ``ToyBWR.decode(keys) [bwr_toy_data.json]``.
++
++    Returns:
++        float (P, n_cand) array. A float64 input of the right shape is returned as the same array.
++
++    Raises:
++        ToyBWRInputError: not numeric, wrong shape, P = 0 or a value not finite.
++    """
++    a = np.asarray(keys)
++    if a.dtype.kind not in "iuf":
++        raise ToyBWRInputError(f"{ctx}: keys must be numbers; got dtype {a.dtype}")
++    if a.ndim == 1:
++        if a.shape[0] != n_cand:
++            raise ToyBWRInputError(f"{ctx}: keys must have shape (P, {n_cand}) or ({n_cand},); got {_shape(a)}")
++        a = a[None, :]
++    if a.ndim != 2 or a.shape[1] != n_cand:
++        if a.ndim == 2 and a.shape[0] == 0:
++            raise ToyBWRInputError(f"{ctx}: {EMPTY}")
++        raise ToyBWRInputError(f"{ctx}: keys must have shape (P, {n_cand}); got {_shape(a)}")
++    if a.shape[0] == 0:
++        raise ToyBWRInputError(f"{ctx}: {EMPTY}")
++    a = a.astype(float, copy=False)
++    if not np.isfinite(a).all():
++        i, j = np.argwhere(~np.isfinite(a))[0]
++        raise ToyBWRInputError(f"{ctx}: keys must be finite numbers; got {a[i, j]} at loading {i}, candidate {j}")
++    return a
++
++
++def as_patterns(pat, n_pos, n_cand, ctx):
++    """E-E04 for ``ToyBWR.evaluate_patterns(pat)``: return the patterns as an integer (P, n_pos) array.
++
++    Args:
++        pat: (P, n_pos) or, for a batch of one, (n_pos,) candidate ids, integer dtype.
++        n_pos, n_cand: positions and candidates of the model.
++        ctx: message context.
++
++    Returns:
++        integer (P, n_pos) array (a view of the input where possible).
++
++    Raises:
++        ToyBWRInputError: not integer, wrong shape, P = 0, an id outside 0..n_cand-1, or one id twice
++        in one loading.
++    """
++    a = np.asarray(pat)
++    if a.dtype.kind not in "iu":
++        raise ToyBWRInputError(f"{ctx}: pat must be integer candidate ids; got dtype {a.dtype}")
++    if a.ndim == 1 and a.shape[0] == n_pos:
++        a = a[None, :]
++    if a.ndim != 2 or a.shape[1] != n_pos:
++        raise ToyBWRInputError(f"{ctx}: pat must have shape (P, {n_pos}) or ({n_pos},); got {_shape(a)}")
++    if a.shape[0] == 0:
++        raise ToyBWRInputError(f"{ctx}: {EMPTY}")
++    lo, hi = a.min(), a.max()
++    if lo < 0 or hi >= n_cand:
++        i, j = np.argwhere((a < 0) | (a >= n_cand))[0]
++        raise ToyBWRInputError(f"{ctx}: candidate ids must be 0..{n_cand - 1}; got {a[i, j]} at loading {i}, position {j}")
++    s = np.sort(a, axis=1)
++    dup = s[:, 1:] == s[:, :-1]
++    if dup.any():
++        i, j = np.argwhere(dup)[0]
++        c = s[i, j]
++        p1, p2 = np.flatnonzero(a[i] == c)[:2]
++        raise ToyBWRInputError(f"{ctx}: loading {i} loads candidate {c} at positions {p1} and {p2}")
++    return a
++
++
++def as_loading(t, E0, fresh, cost, n_fresh, n_pos, types, kinf_hot, kinf_cold, ctx):
++    """E-E05 to E-E07 for ``ToyBWR.evaluate_loading``: return (t, E0, fresh, cost, n_fresh) in batch form.
++
++    Args:
++        t: (P, n_pos) fuel-type indexes (integer, or float with whole values), or (n_pos,) for a
++            batch of one.
++        E0: BOC exposures (GWd/t), the same shape as t.
++        fresh: None, or bool-like of the same shape as t.
++        cost, n_fresh: None, or shape (P,) (a scalar or (1,) for a batch of one), finite.
++        n_pos: positions of the model. types: the model's fuel-type names (sorted).
++        kinf_hot, kinf_cold: the model's k-inf functions of (t, E).
++        ctx: message context with one ``{}`` for the argument name, for example
++            ``ToyBWR.evaluate_loading({}) [bwr_toy_data.json]``.
++
++    Returns:
++        (t (P, n_pos) integer, E0 (P, n_pos) float, fresh (P, n_pos) bool or None, cost, n_fresh).
++        cost and n_fresh are returned as given for a batch input, and as (1,) arrays for a batch
++        of one, so the result holds them as they are (3.4).
++
++    Raises:
++        ToyBWRInputError: at the first rule that fails.
++    """
++    ta = np.asarray(t)
++    Ea = np.asarray(E0)
++    one = ta.ndim == 1
++    if ta.ndim != Ea.ndim:
++        raise ToyBWRInputError(f"{ctx.format('E0')}: E0 must have the same shape as t {_shape(ta)}; got {_shape(Ea)}")
++    if one:
++        ta, Ea = ta[None, :], Ea[None, :]
++    if ta.ndim != 2 or ta.shape[1] != n_pos:
++        raise ToyBWRInputError(f"{ctx.format('t')}: t must have shape (P, {n_pos}) or ({n_pos},); got {_shape(t)}")
++    if ta.shape[0] == 0:
++        raise ToyBWRInputError(f"{ctx.format('t')}: {EMPTY}")
++    if Ea.shape != ta.shape:
++        raise ToyBWRInputError(f"{ctx.format('E0')}: E0 must have the same shape as t {_shape(ta)}; got {_shape(Ea)}")
++    # E-E05: integer type index (a float array of whole values is converted, 4.3)
++    if ta.dtype.kind == "f":
++        if not (np.isfinite(ta).all() and (ta == np.floor(ta)).all()):
++            raise ToyBWRInputError(f"{ctx.format('t')}: fuel-type index must be whole numbers; got dtype {ta.dtype} with fractions")
++        ta = ta.astype(np.int64)
++    elif ta.dtype.kind not in "iu":
++        raise ToyBWRInputError(f"{ctx.format('t')}: fuel-type index must be integers; got dtype {ta.dtype}")
++    nt = len(types)
++    if ta.min() < 0 or ta.max() >= nt:
++        i, j = np.argwhere((ta < 0) | (ta >= nt))[0]
++        raise ToyBWRInputError(f"{ctx.format('t')}: fuel-type index must be 0..{nt - 1} ({', '.join(types)}); "
++                               f"got {ta[i, j]} at loading {i}, position {j}")
++    # E-E06: exposures
++    if Ea.dtype.kind not in "iuf":
++        raise ToyBWRInputError(f"{ctx.format('E0')}: exposures must be numbers; got dtype {Ea.dtype}")
++    Ea = Ea.astype(float, copy=False)
++    bad = ~np.isfinite(Ea) | (Ea < 0)
++    if bad.any():
++        i, j = np.argwhere(bad)[0]
++        raise ToyBWRInputError(f"{ctx.format('E0')}: exposure must be a finite number >= 0 GWd/t; got {Ea[i, j]} "
++                               f"at loading {i}, position {j}")
++    kneg = (kinf_hot(ta, Ea) <= 0) | (kinf_cold(ta, Ea) <= 0)
++    if kneg.any():
++        i, j = np.argwhere(kneg)[0]
++        hint = "; exposures are in GWd/t (was MWd/t passed?)" if Ea[i, j] > 1000 else ""
++        raise ToyBWRInputError(f"{ctx.format('E0')}: exposure {Ea[i, j]:g} GWd/t at loading {i}, position {j} gives "
++                               f"non-positive k-inf for type {types[ta[i, j]]}{hint}")
++    # E-E07: fresh, cost, n_fresh
++    P = ta.shape[0]
++    fr = None
++    if fresh is not None:
++        fa = np.asarray(fresh)
++        if one:
++            fa = fa[None, :] if fa.ndim == 1 else fa
++        if fa.shape != ta.shape:
++            raise ToyBWRInputError(f"{ctx.format('fresh')}: fresh must have shape {_shape(t)}; got {_shape(fresh)}")
++        if fa.dtype.kind != "b":
++            if fa.dtype.kind not in "iuf" or not np.isin(fa, (0, 1)).all():
++                raise ToyBWRInputError(f"{ctx.format('fresh')}: fresh must be bool (or 0 and 1); got dtype {fa.dtype}")
++        fr = fa.astype(bool, copy=False)
++    out = []
++    for nm, v in (("cost", cost), ("n_fresh", n_fresh)):
++        if v is None:
++            out.append(None)
++            continue
++        va = np.asarray(v)
++        if one and va.ndim == 0:
++            va = va[None]
++        if va.shape != (P,):
++            raise ToyBWRInputError(f"{ctx.format(nm)}: {nm} must have shape ({P},); got {_shape(v)}")
++        if va.dtype.kind not in "iuf" or not np.isfinite(va).all():
++            raise ToyBWRInputError(f"{ctx.format(nm)}: {nm} must be finite numbers")
++        out.append(va if one else v)
++    return ta, Ea, fr, out[0], out[1]
++
++
++# ----------------------------------------------------------------------------- physics functions
++
++def check_power_iteration(Ainv, kinf, phi0, tol, max_iter, beta):
++    """E-E09 for ``power_iteration``; returns nothing.
++
++    Args: the arguments of ``power_iteration``.
++
++    Raises:
++        ToyBWRInputError: Ainv not square 2D; kinf not (P, n) or (n,) with n matching, not finite or
++        not > 0; phi0 not (P, n) with positive row sums; tol not > 0; max_iter not an integer >= 1;
++        beta not None and not in [0, 1).
++    """
++    A = np.asarray(Ainv)
++    if A.ndim != 2 or A.shape[0] != A.shape[1]:
++        raise ToyBWRInputError(f"power_iteration(Ainv): Ainv must be a square 2D array; got {_shape(A)}")
++    n = A.shape[0]
++    k = np.asarray(kinf)
++    if k.ndim not in (1, 2) or k.shape[-1] != n:
++        raise ToyBWRInputError(f"power_iteration(kinf): last dimension must be {n} to match Ainv; got {_shape(k)}")
++    if k.dtype.kind not in "iuf" or not np.isfinite(k).all() or (k <= 0).any():
++        raise ToyBWRInputError("power_iteration(kinf): kinf must be finite numbers > 0")
++    if phi0 is not None:
++        p = np.asarray(phi0)
++        if p.shape != np.atleast_2d(k).shape:
++            raise ToyBWRInputError(f"power_iteration(phi0): phi0 must have shape {_shape(np.atleast_2d(k))}; got {_shape(p)}")
++        if not (p.sum(axis=1) > 0).all():
++            raise ToyBWRInputError("power_iteration(phi0): every row of phi0 must have a positive sum")
++    if not _is_num(tol) or not tol > 0:
++        raise ToyBWRInputError(f"power_iteration(tol): tol must be > 0; got {tol!r}")
++    if not _is_int(max_iter) or max_iter < 1:
++        raise ToyBWRInputError(f"power_iteration(max_iter): max_iter must be an integer >= 1; got {max_iter!r}")
++    if beta is not None and (not _is_num(beta) or not 0 <= beta < 1):
++        raise ToyBWRInputError(f"power_iteration(beta): beta must be None or in [0, 1); got {beta!r}")
++
++
++def check_build_operator(mask, params, fn="build_operator"):
++    """E-E10 for ``build_operator(mask, params)``; returns nothing.
++
++    Raises:
++        ToyBWRInputError: mask not 2D bool with a True; params without D > 0, sigma_a > 0, h > 0,
++        0 <= albedo <= 1, or a symmetry other than "quarter" or "none".
++    """
++    m = np.asarray(mask)
++    if m.ndim != 2 or m.dtype.kind != "b" or not m.any():
++        raise ToyBWRInputError(f"{fn}(mask): mask must be a 2D bool array with at least one True; got {_shape(m)} {m.dtype}")
++    for k in ("D", "sigma_a", "h"):
++        v = params.get(k)
++        if not _is_num(v) or not v > 0 or not math.isfinite(v):
++            raise ToyBWRInputError(f"{fn}(params): {k} must be > 0; got {v!r}")
++    a = params.get("albedo")
++    if not _is_num(a) or not 0 <= a <= 1:
++        raise ToyBWRInputError(f"{fn}(params): albedo must be in [0, 1]; got {a!r}")
++    if params.get("symmetry", "quarter") not in ("quarter", "none"):
++        raise ToyBWRInputError(f"{fn}(params): symmetry must be 'quarter' or 'none'; got {params.get('symmetry')!r}")
++
++
++def check_solve_core(kinf_map, params, tol):
++    """E-E08 for ``solve_core(kinf_map, params, tol)``; returns nothing.
++
++    Raises:
++        ToyBWRInputError: map not 2D or 3D; no finite node; an infinity; fuel k-inf not > 0; 3D maps
++        with different NaN layouts; params as E-E10; tol not > 0.
++    """
++    K = np.asarray(kinf_map, float)
++    if K.ndim not in (2, 3):
++        raise ToyBWRInputError(f"solve_core(kinf_map): kinf_map must be 2D or 3D; got {_shape(K)}")
++    K3 = K[None] if K.ndim == 2 else K
++    if K3.shape[0] == 0:
++        raise ToyBWRInputError(f"solve_core(kinf_map): {EMPTY}")
++    if np.isinf(K3).any():
++        raise ToyBWRInputError("solve_core(kinf_map): kinf_map must not hold +-inf")
++    fuel = np.isfinite(K3[0])
++    if not fuel.any():
++        raise ToyBWRInputError("solve_core(kinf_map): kinf_map must have at least one finite node")
++    for i in range(1, K3.shape[0]):
++        diff = np.isfinite(K3[i]) != fuel
++        if diff.any():
++            a, b = np.argwhere(diff)[0]
++            raise ToyBWRInputError(f"solve_core(kinf_map): map {i} has NaN at fuel position ({a}, {b}) of map 0"
++                                   if fuel[a, b] else
++                                   f"solve_core(kinf_map): map {i} has fuel at ({a}, {b}), where map 0 has NaN")
++    if (K3[:, fuel] <= 0).any():
++        raise ToyBWRInputError("solve_core(kinf_map): fuel k-inf must be > 0")
++    check_build_operator(fuel, params, "solve_core")
++    if not _is_num(tol) or not tol > 0:
++        raise ToyBWRInputError(f"solve_core(tol): tol must be > 0; got {tol!r}")
+--- a/ssga/bwr_toy.py
++++ b/ssga/bwr_toy.py
+@@ -27,6 +27,8 @@
+ import numpy as np
+ 
+ import toybwr.cli
++from toybwr.checks import ToyBWRInputError  # noqa: F401  (M4.3 prototype: 9.4 re-export, the same class)
++from toybwr.model import core_data_path  # noqa: F401  (M4.3 prototype: 9.4 re-export)
+ from toybwr.model import (ToyBWR, _albedo_coeff, build_operator, dominance_estimate,  # noqa: F401
+                           kinf_two_mode, power_iteration, solve_core)
+ 

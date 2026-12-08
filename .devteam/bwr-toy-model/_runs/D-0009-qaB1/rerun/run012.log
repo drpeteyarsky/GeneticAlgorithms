@@ -1,0 +1,6 @@
+1796139320
+[NbConvertApp] Converting notebook CALC-012-batch-dependence.ipynb to notebook
+[IPKernelApp] WARNING | Kernel is running over TCP without encryption. All communication (including code and outputs) is sent in plain text and is susceptible to eavesdropping. Use IPC transport or launch with kernel manager-provisioned CurveZMQ keys to enable transport encryption.
+[NbConvertApp] Writing 78064 bytes to CALC-012-batch-dependence.ipynb
+exit 0
+1796140514

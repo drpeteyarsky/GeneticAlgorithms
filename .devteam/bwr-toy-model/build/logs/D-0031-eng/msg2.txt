@@ -1,0 +1,22 @@
+T-M4.9-4: the M4.9 integration tests (shim test and pool-worker test)
+
+Adds the two GA-side integration tests from the T-M4.9-4 export
+(SPEC-COMP-M4.9-INTEG v2 7.3 and 8.2; committed after the 2.0.0 tag, as
+ruled). Test code only; no model code, data or script changes.
+
+- tests/test_cpga_usage_shim.py (I-1): each line of EXT-CPGA-001 checked
+  through ssga.bwr_toy. The 8.2 version: no hard-coded version (the shim's
+  MODEL_VERSION is toybwr's, the identifier is released), and the
+  reference_pattern assertion comes before its shape.
+- tests/test_integration_workers.py (I-6, I-7): the benchmark harness and
+  the reference GA script with two pool workers, default start method and
+  spawn, and the model identifier stamps. Includes the F-0327 fix (the
+  I-7 test asserts the start method its workers ran under) and the F-0329
+  fix (the same assertion for I-6). I-6 uses population 10 and five
+  generations because of F-0323.
+
+Run as I-1 and I-2 on this commit (INTEG 7.3); the counts are in the
+Engineer's run note for D-0031.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01BtDN39xkPC92GoNebFY7Zs

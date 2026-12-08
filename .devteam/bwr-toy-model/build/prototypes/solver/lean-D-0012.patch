@@ -1,0 +1,387 @@
+--- a/ssga/_solvers.py
++++ b/ssga/_solvers.py
+@@ -1,5 +1,18 @@
+ """Private eigenvalue-solve methods behind the solver seam ``ToyBWR._solve`` (M3.3 / M3.6 prototype).
+ 
++Change note (D-0012, F-0225 option 1; version 2 of this module)
++    Lean fast paths, results unchanged in float64. ``chebyshev`` is now a dispatcher: the cases
++    with one scalar bound and no estimation phase run a lean loop with scalar constants
++    (``_cheb_batch64`` for C1, ``_cheb_rowstop64`` for the float64 PL variants, ``_cheb_batch32``
++    for C1b); every other case runs ``_chebyshev_general``, which is the D-0009 ``chebyshev``
++    unchanged. The fast paths make the same floating-point operations as the general path, so their
++    results are bit-identical to it. ``lanczos`` (C4) takes its largest Ritz pair from LAPACK's
++    tridiagonal routines ``dstebz`` and ``dstein`` (the drivers of
++    ``scipy.linalg.eigh_tridiagonal(..., select="i")``), one row at a time, instead of a full
++    ``numpy.linalg.eigh`` of every row's tridiagonal matrix. Its steps and stopping rule are
++    unchanged; its round-off is not, so C4's results are not bit-identical to D-0009's.
++    The D-0009 version of this module is kept in the D-0009 exports (SHA-256 2333835420fc...4b43).
++
+ This module holds the candidate methods of SPEC-TECH-001 v5 section 11.4 and the per-loading
+ convergence ("PL", per-row stopping) variants of section 2.5. It is a prototype module for the
+ workspace exports in ``build/prototypes/solver/`` (dispatch D-0009, tasks T-M3.3-3 to T-M3.3-7 and
+@@ -157,9 +170,12 @@
+     st["rho"] = b / (2.0 - b)
+ 
+ 
+-def chebyshev(Ainv, kin, phi0=None, tol=1e-6, beta=0.95, max_iter=5000, rowstop=False,
+-              adaptive=False, Ainv32=None):
+-    """Chebyshev-accelerated power iteration (v0's method and the C1, C1a, C1b and PL variants).
++def _chebyshev_general(Ainv, kin, phi0=None, tol=1e-6, beta=0.95, max_iter=5000, rowstop=False,
++                       adaptive=False, Ainv32=None):
++    """Chebyshev-accelerated power iteration, general path with per-row state (the D-0009 ``chebyshev``).
++
++    ``chebyshev`` calls this for the cases its fast paths do not cover (an adaptive bound, or float32
++    with per-row stopping). Its code is that of D-0009, unchanged.
+ 
+     The recurrence is that of SPEC-TECH-001 8.8: with g = 2/(2 - b) and rho = b/(2 - b),
+     x1 = x0 + g (T(x0) - x0), w1 = 1/(1 - rho^2/2); then x_{m+1} = x_{m-1} + w_m [g (T(x_m) - x_m)
+@@ -344,6 +360,302 @@
+     return k, out_x * n, info
+ 
+ 
++# ---------------------------------------------------------------------------------------------
++# Lean fast paths (dispatch D-0012, F-0225 option 1). They cover the cases that need no per-row
++# state: one scalar bound for the whole batch, no estimation phase, and either batch-wide stopping
++# (C1, C1b) or per-row stopping in float64 (PL on v0's method, PL on C1). In these cases every
++# active row takes the same step with the same constants, so the constants are Python floats (or
++# numpy float32 scalars for C1b) and the per-row masks of ``_chebyshev_general`` are not needed.
++# Each fast path does the same floating-point operations, in the same order and on the same
++# arrays, as ``_chebyshev_general`` does for that case, so its results are bit-identical to it
++# (checked on the regression cases and the adversarial set; build note D-0012).
++# ---------------------------------------------------------------------------------------------
++
++def _cheb_constants(beta):
++    """Return the Chebyshev constants (g, rho) of SPEC-TECH-001 8.8 for one scalar bound.
++
++    Args:
++        beta: the bound (a float, or a numpy float64 scalar).
++
++    Returns:
++        (g, rho) as Python floats: g = 2 / (2 - beta), rho = beta / (2 - beta). These are the same
++        IEEE double operations that ``_set_bound`` makes element by element.
++    """
++    b = float(beta)
++    return 2.0 / (2.0 - b), b / (2.0 - b)
++
++
++def _cheb_batch64(Ainv, kin, x0, tol, beta, max_iter):
++    """Batch-wide Chebyshev iteration in float64 (C1, and v0's method from any start).
++
++    This is v0's ``power_iteration`` loop (8.8) with Python-float constants: first step, then
++    blocks of 4 steps, the test after each block, and the cap checked at the tests as in
++    ``_chebyshev_general`` (a batch is stopped at the first test at or after ``max_iter``).
++
++    Args:
++        Ainv: (n, n) float64 inverse loss matrix.
++        kin: (P, n) float64 nodal k-inf.
++        x0: (P, n) float64 start vector, each row summing to 1.
++        tol: stopping tolerance on max |x_m - x_{m-1}| * n.
++        beta: the model's bound (scalar).
++        max_iter: iteration cap.
++
++    Returns:
++        (x (P, n) final iterate, iterations (int), capped (bool)), the same for every row.
++
++    The test uses the largest change over the whole batch. Because rounding is monotone,
++    ``max(a) * n < tol`` holds exactly when every row's ``max(a_p) * n < tol`` holds, which is the
++    batch-wide test of ``_chebyshev_general``.
++    """
++    n = kin.shape[1]
++    g, rho = _cheb_constants(beta)
++    x = x0
++    y = (x * kin) @ Ainv
++    Tx = y / y.sum(axis=1, keepdims=True)
++    xold, x = x, x + g * (Tx - x)
++    w = 1.0 / (1.0 - rho * rho / 2.0)
++    it = 1
++    while True:
++        for _ in range(4):
++            y = (x * kin) @ Ainv
++            Tx = y / y.sum(axis=1, keepdims=True)
++            xn = xold + w * (g * (Tx - x) + x - xold)
++            xold, x = x, xn
++            w = 1.0 / (1.0 - rho * rho * w / 4.0)
++        it += 4
++        if np.abs(x - xold).max() * n < tol:
++            return x, it, False
++        if it >= max_iter:
++            return x, it, True
++
++
++def _cheb_rowstop64(Ainv, kin, x0, tol, beta, max_iter):
++    """Per-row-stopping Chebyshev iteration in float64 (PL on v0's method, PL on C1; 2.5).
++
++    All rows start together and use the model's one bound, so every active row has the same step
++    number s, the same weight w and the same g and rho. These stay scalars. A row is tested only on
++    test steps (s = 5, 9, 13, ...; 2.5 rule 1); there the rows that pass, or that reach the cap,
++    keep their iterate and are removed from the active arrays (rule 2), in their original order, as
++    ``_Group.take`` does. Between tests the loop makes no mask or compaction work.
++
++    Args:
++        Ainv, kin, x0, tol, beta, max_iter: as ``_cheb_batch64``.
++
++    Returns:
++        (x (P, n) final iterates, iterations (P,) int64, capped (P,) bool).
++    """
++    P, n = kin.shape
++    g, rho = _cheb_constants(beta)
++    out_x = np.empty((P, n))
++    iters = np.zeros(P, np.int64)
++    capped_out = np.zeros(P, bool)
++    rows = np.arange(P)
++    k = kin
++    x = x0
++    y = (x * k) @ Ainv
++    Tx = y / y.sum(axis=1, keepdims=True)
++    xold, x = x, x + g * (Tx - x)
++    w = 1.0 / (1.0 - rho * rho / 2.0)
++    s = 1
++    while True:
++        for _ in range(4):
++            y = (x * k) @ Ainv
++            Tx = y / y.sum(axis=1, keepdims=True)
++            xn = xold + w * (g * (Tx - x) + x - xold)
++            xold, x = x, xn
++            w = 1.0 / (1.0 - rho * rho * w / 4.0)
++        s += 4
++        c = np.abs(x - xold).max(axis=1) * n
++        passed = c < tol
++        if s >= max_iter:
++            capped = ~passed
++            stop = passed | capped
++        else:
++            capped = None
++            stop = passed
++        if stop.any():
++            r = rows[stop]
++            out_x[r] = x[stop]
++            iters[r] = s
++            if capped is not None:
++                capped_out[r] = capped[stop]
++            if stop.all():
++                return out_x, iters, capped_out
++            keep = ~stop
++            rows, x, xold, k = rows[keep], x[keep], xold[keep], k[keep]
++
++
++def _cheb_batch32(Ainv, Ainv32, kin, x0, tol, beta, max_iter):
++    """Batch-wide C1b: float32 iteration, then float64 steps until the float64 test holds.
++
++    The float32 steps use the float32 copy of A^-1 and the constants g and w rounded to float32
++    (numpy float32 scalars, as ``_chebyshev_general`` rounds its (m, 1) arrays with ``astype``).
++    Under numpy 2 promotion (NEP 50) a float32 array combined with a float32 scalar or a Python
++    number stays float32, so every float32 step is float32 arithmetic, as in D-0009. The weight
++    recurrence itself stays in float64. The switch rule, the stall tracker and the batch-wide
++    decision are those of ``_chebyshev_general``: the batch leaves float32 together, at a test,
++    when every row is below max(tol, ``TOL32_SWITCH``) or has stalled. Then the same recurrence
++    continues in float64 (same s, w and g) until the float64 test holds for every row.
++
++    Args:
++        Ainv: (n, n) float64 inverse loss matrix.
++        Ainv32: its float32 copy, built once at model build.
++        kin, x0, tol, beta, max_iter: as ``_cheb_batch64``.
++
++    Returns:
++        (x (P, n) float64 final iterate, iterations (int), capped (bool), it_f32 (int)), the
++        counts being the same for every row.
++    """
++    P, n = kin.shape
++    g, rho = _cheb_constants(beta)
++    g32 = np.float32(g)
++    lim32 = max(tol, TOL32_SWITCH)
++    k32 = kin.astype(np.float32)
++    x = x0.astype(np.float32)
++    xold = x0.astype(np.float32)
++    best = np.full(P, np.inf)
++    nobest = np.zeros(P, np.int64)
++    # first step, float32
++    y = (x * k32) @ Ainv32
++    Tx = y / y.sum(axis=1, keepdims=True)
++    xold, x = x, x + g32 * (Tx - x)
++    w = 1.0 / (1.0 - rho * rho / 2.0)
++    s = 1
++    while True:
++        for _ in range(4):
++            y = (x * k32) @ Ainv32
++            Tx = y / y.sum(axis=1, keepdims=True)
++            xn = xold + np.float32(w) * (g32 * (Tx - x) + x - xold)
++            xold, x = x, xn
++            w = 1.0 / (1.0 - rho * rho * w / 4.0)
++        s += 4
++        c = np.abs(x - xold).max(axis=1) * n
++        passed = c < lim32
++        better = c < 0.98 * best
++        best = np.where(better, c, best)
++        nobest = np.where(better, 0, nobest + 1)
++        passed = passed | (nobest >= STALL_BLOCKS)
++        if bool(passed.all()):
++            break
++        if s >= max_iter:                        # cap reached in float32: stop with its last iterate
++            return x.astype(np.float64), s, True, s
++    it_f32 = s
++    x, xold = x.astype(np.float64), xold.astype(np.float64)
++    while True:
++        y = (x * kin) @ Ainv
++        Tx = y / y.sum(axis=1, keepdims=True)
++        xn = xold + w * (g * (Tx - x) + x - xold)
++        xold, x = x, xn
++        w = 1.0 / (1.0 - rho * rho * w / 4.0)
++        s += 1
++        if s >= 5 and (s - 1) % 4 == 0:
++            if np.abs(x - xold).max() * n < tol:
++                return x, s, False, it_f32
++            if s >= max_iter:
++                return x, s, True, it_f32
++
++
++def chebyshev(Ainv, kin, phi0=None, tol=1e-6, beta=0.95, max_iter=5000, rowstop=False,
++              adaptive=False, Ainv32=None):
++    """Chebyshev-accelerated power iteration (v0's method and the C1, C1a, C1b and PL variants).
++
++    The method, arguments and results are those of ``_chebyshev_general`` (see its docstring). This
++    function picks a lean fast path when the case needs no per-row state (D-0012, F-0225):
++
++    * float64, batch-wide (C1, or v0's method through the seam): ``_cheb_batch64``;
++    * float64, per-row stopping (``cheb-v0-rowstop``, ``c1-rowstop``): ``_cheb_rowstop64``;
++    * float32, batch-wide (C1b): ``_cheb_batch32``.
++
++    Every other case (an adaptive bound, or float32 with per-row stopping) runs
++    ``_chebyshev_general``, the D-0009 code, unchanged. The fast paths give results bit-identical
++    to ``_chebyshev_general``, with the same iteration counts.
++
++    Raises:
++        ValueError: if ``kin`` and ``phi0`` shapes differ.
++    """
++    if adaptive or np.ndim(beta) != 0 or (Ainv32 is not None and rowstop):
++        return _chebyshev_general(Ainv, kin, phi0=phi0, tol=tol, beta=beta, max_iter=max_iter,
++                                  rowstop=rowstop, adaptive=adaptive, Ainv32=Ainv32)
++    kin = np.atleast_2d(np.asarray(kin, float))
++    P, n = kin.shape
++    if phi0 is not None and np.shape(phi0) != kin.shape:
++        raise ValueError(f"phi0 has shape {np.shape(phi0)}, expected {kin.shape}")
++    if P == 0:                                   # nothing to iterate; the general path handles it
++        return _chebyshev_general(Ainv, kin, phi0=phi0, tol=tol, beta=beta, max_iter=max_iter,
++                                  rowstop=rowstop, adaptive=adaptive, Ainv32=Ainv32)
++    # start: flat, or the warm-start flux rescaled to sum 1 per row (v0's arithmetic)
++    x0 = np.ones_like(kin) / n if phi0 is None else phi0 / phi0.sum(axis=1, keepdims=True)
++    info = _empty_info(P)
++    if Ainv32 is not None:
++        x, it, cap, it32 = _cheb_batch32(Ainv, Ainv32, kin, x0, tol, beta, max_iter)
++        info["iterations"][:], info["capped"][:] = it, cap
++        info["it_f32"] = np.full(P, it32, np.int64)
++    elif rowstop:
++        x, info["iterations"], info["capped"] = _cheb_rowstop64(Ainv, kin, x0, tol, beta, max_iter)
++    else:
++        x, it, cap = _cheb_batch64(Ainv, kin, x0, tol, beta, max_iter)
++        info["iterations"][:], info["capped"][:] = it, cap
++    # v0's end step (8.8), in float64 for every method
++    y = (x * kin) @ Ainv
++    k = y.sum(axis=1) / x.sum(axis=1)
++    return k, x * n, info
++
++# C4: the largest Ritz pair of each row's tridiagonal matrix (D-0012). The LAPACK routines are
++# looked up once, on the first Lanczos solve, so that the exports that never run C4 do not load
++# scipy.
++_TRIDIAG = None
++
++
++def _tridiag_drivers():
++    """Return LAPACK's float64 (``dstebz``, ``dstein``) from ``scipy.linalg.lapack``, imported once."""
++    global _TRIDIAG
++    if _TRIDIAG is None:
++        from scipy.linalg import lapack
++        _TRIDIAG = (lapack.dstebz, lapack.dstein)
++    return _TRIDIAG
++
++
++def _largest_ritz(a, b):
++    """Largest eigenvalue and its unit eigenvector of each row's symmetric tridiagonal matrix.
++
++    Row i's matrix has diagonal ``a[i]`` and off-diagonal ``b[i]``. For a matrix of order 1 the pair
++    is (a, [1]). Otherwise ``dstebz`` finds the largest eigenvalue by bisection (index range
++    il = iu = order, absolute tolerance 0, which LAPACK replaces by its default for that matrix)
++    and ``dstein`` its eigenvector by inverse iteration. These are the calls and arguments of
++    ``scipy.linalg.eigh_tridiagonal(a[i], b[i], select="i", select_range=(j, j))`` without its
++    argument checks. Each call sees one row only, so no row's result depends on another row's
++    matrix, and LAPACK's own tolerances are per matrix.
++
++    Args:
++        a: (m, j) diagonals (alpha), j >= 1.
++        b: (m, j - 1) off-diagonals (beta).
++
++    Returns:
++        (theta (m,), s (m, j)): the largest eigenvalue and its eigenvector, per row. The sign of s
++        is LAPACK's choice; ``lanczos`` uses s only through |s_j|, |s . u| and the mean-1
++        rescaling of K^-1/2 Q s, so the sign does not matter.
++
++    Raises:
++        numpy.linalg.LinAlgError: if LAPACK reports a failure (as ``eigh_tridiagonal`` would).
++    """
++    m, jj = a.shape
++    if jj == 1:
++        return a[:, 0].copy(), np.ones((m, 1))
++    stebz, stein = _tridiag_drivers()
++    theta = np.empty(m)
++    s = np.empty((m, jj))
++    for i in range(m):
++        d, e = a[i], b[i]
++        cnt, w, iblock, isplit, info = stebz(d, e, 2, 0.0, 1.0, jj, jj, 0.0, "B")
++        if info != 0 or cnt != 1:
++            raise np.linalg.LinAlgError(f"dstebz failed (info {info}, {cnt} eigenvalues)")
++        z, info = stein(d, e, w[:1], iblock, isplit)
++        if info != 0:
++            raise np.linalg.LinAlgError(f"dstein failed (info {info})")
++        theta[i] = w[0]
++        s[i] = z[:, 0]
++    return theta, s
++
+ def lanczos(Ainv, kin, phi0=None, tol=1e-6, max_iter=5000, max_basis=LANCZOS_MAX_BASIS):
+     """Batched Lanczos on the symmetrised operator, with per-row residual stopping (C4).
+ 
+@@ -354,8 +666,8 @@
+ 
+     Per step: w = S q_j - beta_{j-1} q_{j-1}; alpha_j = q_j . w; w -= alpha_j q_j; full
+     re-orthogonalisation against every basis vector, two passes of classical Gram-Schmidt; beta_j =
+-    |w|. The tridiagonal matrix of each row is diagonalised (``numpy.linalg.eigh``, one small matrix
+-    per row) and its largest Ritz pair (theta, s) taken. The row stops when its residual, expressed
++    |w|. The largest Ritz pair (theta, s) of each row's tridiagonal matrix is taken with
++    ``_largest_ritz`` (LAPACK ``dstebz`` and ``dstein``, one row at a time; D-0012). The row stops when its residual, expressed
+     on the mean-1 flux scale, is below ``tol``:
+ 
+         beta_j |s_j| / (sqrt(min k_p) * |mean(K^-1/2 y)| * theta) < tol,
+@@ -387,7 +699,7 @@
+ 
+     Assumes Ainv is symmetric to round-off (it is the inverse of the symmetric loss matrix). The
+     start vector is deterministic, so the method is. Each row's basis, Ritz pair and test use only
+-    that row's arrays; the batched ``matmul``/``eigh`` calls work one row's matrix at a time.
++    that row's arrays; the batched ``matmul`` calls and ``_largest_ritz`` work one row's matrix at a time.
+     """
+     kin = np.atleast_2d(np.asarray(kin, float))
+     P, n = kin.shape
+@@ -407,7 +719,6 @@
+ 
+     act = np.arange(P)
+     q = start / np.linalg.norm(start, axis=1, keepdims=True)
+-    idx = np.arange(m_max)
+     while act.size:
+         # one Lanczos run of up to m_max steps for the active rows; rows that stop are compacted out
+         m = act.size
+@@ -433,15 +744,9 @@
+                 w = w - np.matmul(c.transpose(0, 2, 1), Qa)[:, 0, :]
+             b = np.linalg.norm(w, axis=1)
+             alpha[:, j], betas[:, j] = a, b
+-            # largest Ritz pair of each row's (j+1) x (j+1) tridiagonal matrix
+-            Tm = np.zeros((len(rows), j + 1, j + 1))
+-            ii = idx[:j + 1]
+-            Tm[:, ii, ii] = alpha[:, :j + 1]
+-            if j > 0:
+-                Tm[:, ii[:-1], ii[1:]] = betas[:, :j]
+-                Tm[:, ii[1:], ii[:-1]] = betas[:, :j]
+-            evals, evecs = np.linalg.eigh(Tm)
+-            theta, s = evals[:, -1], evecs[:, :, -1]
++            # largest Ritz pair of each row's (j+1) x (j+1) tridiagonal matrix (D-0012: LAPACK's
++            # tridiagonal routines, row by row, in place of a full numpy.linalg.eigh; F-0225)
++            theta, s = _largest_ritz(alpha[:, :j + 1], betas[:, :j])
+             mean_x = np.einsum("ij,ij->i", s, U[:, :j + 1])
+             res = b * np.abs(s[:, -1]) / (smin * np.abs(mean_x) * theta)
+             done = res < tol

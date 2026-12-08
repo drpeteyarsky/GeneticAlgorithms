@@ -1,0 +1,51 @@
+2026-12-08T09:11:53Z load 1.12 0.91 1.09 WINDOW-OPEN created
+2026-12-08T09:13:38Z load 0.27 0.66 0.98 idle wait done after 105 s
+2026-12-08T09:13:38Z load 0.27 0.66 0.98 pre-check start
+pre  1 v0 slot a median 0.1257 s
+pre  2 hd slot b median 0.1402 s
+pre  3 hd slot a median 0.1871 s
+pre  4 v0 slot b median 0.1676 s
+pre  5 v0 slot a median 0.1255 s
+pre  6 hd slot b median 0.1701 s
+pre  7 hd slot a median 0.1487 s
+pre  8 v0 slot b median 0.1484 s
+pre  9 v0 slot a median 0.1680 s
+pre 10 hd slot b median 0.1383 s
+pre-check t_ref / t_test = 1.0388 -> PASS
+2026-12-08T09:13:50Z load 0.39 0.67 0.98 pre-check end, exit 0
+2026-12-08T09:13:50Z load 0.39 0.67 0.98 checks-alone start
+series       checks     240/75  s1 slot a n=50 F=0.000959 iqr/med=0.283 2026-12-08T09:14:02+00:00
+series       checks     240/75  s2 slot b n=60 F=0.000948 iqr/med=0.481 2026-12-08T09:14:14+00:00
+series       checks     240/75  s3 slot a n=60 F=0.000722 iqr/med=0.362 2026-12-08T09:14:25+00:00
+series       checks     240/100 s1 slot a n=41 F=0.000699 iqr/med=0.462 2026-12-08T09:14:36+00:00
+series       checks     240/100 s2 slot b n=45 F=0.000727 iqr/med=0.429 2026-12-08T09:14:48+00:00
+series       checks     240/100 s3 slot a n=37 F=0.000918 iqr/med=0.396 2026-12-08T09:14:59+00:00
+series       checks     560/75  s1 slot a n=9 F=0.000192 iqr/med=0.355 2026-12-08T09:15:12+00:00
+series       checks     560/75  s2 slot b n=10 F=0.000236 iqr/med=0.200 2026-12-08T09:15:25+00:00
+series       checks     560/75  s3 slot a n=9 F=0.000205 iqr/med=0.189 2026-12-08T09:15:37+00:00
+series       checks     560/100 s1 slot a n=7 F=0.000219 iqr/med=0.151 2026-12-08T09:15:52+00:00
+series       checks     560/100 s2 slot b n=7 F=0.000177 iqr/med=0.240 2026-12-08T09:16:05+00:00
+series       checks     560/100 s3 slot a n=7 F=0.000184 iqr/med=0.101 2026-12-08T09:16:19+00:00
+series       checks     764/75  s1 slot a n=7 F=0.000121 iqr/med=0.227 2026-12-08T09:16:41+00:00
+series       checks     764/75  s2 slot b n=7 F=0.000133 iqr/med=0.381 2026-12-08T09:17:02+00:00
+series       checks     764/75  s3 slot a n=7 F=0.000107 iqr/med=0.198 2026-12-08T09:17:24+00:00
+series       checks     764/100 s1 slot a n=7 F=0.000125 iqr/med=0.139 2026-12-08T09:17:53+00:00
+series       checks     764/100 s2 slot b n=7 F=0.000105 iqr/med=0.094 2026-12-08T09:18:21+00:00
+series       checks     764/100 s3 slot a n=7 F=0.000092 iqr/med=0.322 2026-12-08T09:18:49+00:00
+replacement  checks     240/75  s1 slot a n=53 F=0.001055 iqr/med=0.440 2026-12-08T09:19:01+00:00
+replacement  checks     240/75  s2 slot b n=43 F=0.000985 iqr/med=0.346 2026-12-08T09:19:13+00:00
+replacement  checks     240/75  s3 slot a n=51 F=0.001152 iqr/med=0.307 2026-12-08T09:19:25+00:00
+replacement  checks     240/100 s1 slot a n=43 F=0.000961 iqr/med=0.267 2026-12-08T09:19:37+00:00
+replacement  checks     240/100 s2 slot b n=44 F=0.000952 iqr/med=0.197 2026-12-08T09:19:49+00:00
+replacement  checks     240/100 s3 slot a n=38 F=0.000916 iqr/med=0.343 2026-12-08T09:20:00+00:00
+replacement  checks     560/75  s1 slot a n=8 F=0.000264 iqr/med=0.205 2026-12-08T09:20:12+00:00
+replacement  checks     764/75  s2 slot b n=7 F=0.000120 iqr/med=0.358 2026-12-08T09:20:36+00:00
+replacement  checks     764/100 s3 slot a n=7 F=0.000088 iqr/med=0.216 2026-12-08T09:21:05+00:00
+verdict ('checks', 240, 75): F 0.001064 SE 0.000038 pass
+verdict ('checks', 240, 100): F 0.000943 SE 0.000030 pass
+verdict ('checks', 560, 75): F 0.000235 SE 0.000010 pass
+verdict ('checks', 560, 100): F 0.000193 SE 0.000008 pass
+verdict ('checks', 764, 75): F 0.000116 SE 0.000007 pass
+verdict ('checks', 764, 100): F 0.000106 SE 0.000004 pass
+2026-12-08T09:21:05Z load 1.02 1.01 1.03 checks-alone end, exit 0
+2026-12-08T09:21:05Z load 1.02 1.01 1.03 WINDOW-OPEN removed

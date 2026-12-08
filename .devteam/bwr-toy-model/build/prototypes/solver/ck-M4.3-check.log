@@ -1,0 +1,30 @@
+PASS  E-E01 shape: ToyBWR.decode(keys) [bwr_toy_data.json]: keys must have shape (P, 78); got (5, 79)
+PASS  E-E01 finite: ToyBWR.decode(keys) [bwr_toy_data.json]: keys must be finite numbers; got nan at loading 0, candidate 0
+PASS  E-E01 empty: ToyBWR.decode(keys) [bwr_toy_data.json]: at least one loading is needed
+PASS  E-E02 values outside [0, 1] allowed
+PASS  E-E04 duplicate: ToyBWR.evaluate_patterns(pat) [bwr_toy_data.json]: loading 3 loads candidate 54 at positions 7 and 22
+PASS  E-E04 dtype: ToyBWR.evaluate_patterns(pat) [bwr_toy_data.json]: pat must be integer candidate ids; got dtype float64
+PASS  E-E05 range: ToyBWR.evaluate_loading(t) [bwr_toy_data.json]: fuel-type index must be 0..1 (A, B); got -1 at loading 0, position 5
+PASS  E-E06 MWd/t hint: ToyBWR.evaluate_loading(E0) [bwr_toy_data.json]: exposure 15000 GWd/t at loading 2, position 0 gives non-positive k-inf for type A; exposures are in GWd/t (was MWd/t passed?)
+PASS  E-E07 fresh shape: ToyBWR.evaluate_loading(fresh) [bwr_toy_data.json]: fresh must have shape (4, 60); got (60,)
+PASS  E-E03 encode: ToyBWR.encode(pattern): candidate 58 appears twice
+PASS  E-E09: power_iteration(kinf): last dimension must be 60 to match Ainv; got (1, 140)
+PASS  E-E10: build_operator(params): symmetry must be 'quarter' or 'none'; got 'half'
+PASS  core_data_path: core_data_path(n_assemblies): n_assemblies must be 240, 560 or 764; got 241
+PASS  ToyBWRInputError is a ValueError
+PASS  1D evaluate_patterns == (1, n_pos) bit for bit
+PASS  1D evaluate_loading == (1, n_pos) bit for bit
+PASS  1D decode == (1, n_cand)
+PASS  power_iteration == _power_iteration
+PASS  shipped 240 loads
+PASS  shipped 560 loads
+PASS  shipped 764 loads
+PASS  E-L03: bwr_toy_data.json: missing section 'cycle'
+PASS  E-L04: bwr_toy_data.json: missing key 'cycle.k_target'
+PASS  E-L05/09: bwr_toy_data.json: cycle.n_steps must be an integer >= 1; got 0
+PASS  E-L07: bwr_toy_data.json: diffusion.hot.albedo must be in [0, 1]; got 1.2
+PASS  E-L08: bwr_toy_data.json: fuel_types.B.b must be a finite number >= 0; got -0.01
+PASS  E-L10: bwr_toy_data.json: limits.SDM_min must be > 0; got 0
+PASS  E-L12: bwr_toy_data.json: inventory[17].type 'C' is not a defined fuel type (defined: A, B)
+PASS  E-L02: bwr_toy_data.json: not valid JSON at line 2 column 6 (Expecting ':' delimiter)
+ALL PASS

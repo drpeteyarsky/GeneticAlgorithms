@@ -1,0 +1,134 @@
+{
+ "mode": "plan",
+ "window": "WT-P",
+ "plan": {
+  "window": "WT-P",
+  "comparisons": [
+   [
+    "v0",
+    "pl-cheb-v0"
+   ],
+   [
+    "c1",
+    "pl-c1"
+   ]
+  ],
+  "configurations": [
+   {
+    "core": 240,
+    "P": 75,
+    "cycles": 1,
+    "k": 4,
+    "n_s": 65,
+    "planned_s": 86,
+    "judged": "11.7, 1.05"
+   },
+   {
+    "core": 560,
+    "P": 75,
+    "cycles": 1,
+    "k": 1,
+    "n_s": null,
+    "planned_s": 24.5,
+    "judged": null,
+    "comparisons": [
+     0
+    ]
+   },
+   {
+    "core": 764,
+    "P": 75,
+    "cycles": 1,
+    "k": 1,
+    "n_s": null,
+    "planned_s": 45.333333333333336,
+    "judged": null,
+    "comparisons": [
+     0
+    ]
+   },
+   {
+    "core": 240,
+    "P": 1,
+    "cycles": 1,
+    "k": 1,
+    "n_s": null,
+    "planned_s": null,
+    "judged": null,
+    "comparisons": [
+     0
+    ]
+   },
+   {
+    "core": 560,
+    "P": 1,
+    "cycles": 1,
+    "k": 1,
+    "n_s": null,
+    "planned_s": null,
+    "judged": null,
+    "comparisons": [
+     0
+    ]
+   },
+   {
+    "core": 764,
+    "P": 1,
+    "cycles": 1,
+    "k": 1,
+    "n_s": null,
+    "planned_s": null,
+    "judged": null,
+    "comparisons": [
+     0
+    ]
+   }
+  ]
+ },
+ "planned_length": {
+  "known_s": 241.83333333333334,
+  "unknown": [
+   "240/P1/1cyc v0 / pl-cheb-v0",
+   "560/P1/1cyc v0 / pl-cheb-v0",
+   "764/P1/1cyc v0 / pl-cheb-v0"
+  ]
+ },
+ "tool": "timing_worker.py",
+ "tool_sha256": "23631eef75bab90c5dff6a7ce3e6b36b66e6e2f33dc06741a55afc392a33a7fe",
+ "args": {
+  "mode": "session",
+  "threads": "1",
+  "out": "dryrun-D-0011/plan-WT-P.json",
+  "min_time": 10.0,
+  "stability_limit": 0.25,
+  "min_pairs": 7,
+  "max_pairs": 2000,
+  "min_time_on": "reference",
+  "slots": false,
+  "slot_root": null,
+  "window": "WT-P",
+  "compare": [
+   "v0=pl-cheb-v0",
+   "c1=pl-c1"
+  ],
+  "info": null,
+  "plan_only": true,
+  "dry_run": false,
+  "k": 2,
+  "n_s": 2,
+  "configs": null,
+  "limit_at": null
+ },
+ "machine": {
+  "cpu": "Intel(R) Xeon(R) Processor @ 2.10GHz",
+  "logical_cpus": 4,
+  "platform": "Linux-6.18.44-fc-v1045-x86_64-with-glibc2.39",
+  "python": "3.13.18",
+  "numpy": "2.5.3",
+  "scipy": "1.18.1",
+  "blas": "scipy-openblas 0.3.34.106.0"
+ },
+ "session_start": "2026-12-01T19:58:52+0000",
+ "session_end": "2026-12-01T19:58:52+0000",
+ "wall_s": 0.011527776718139648
+}
