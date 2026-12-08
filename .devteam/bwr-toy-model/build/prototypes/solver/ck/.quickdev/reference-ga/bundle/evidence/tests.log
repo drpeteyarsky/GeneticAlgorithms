@@ -1,4 +1,0 @@
-$ (cd src && python3 -m pytest -q tests/)
-.................................                                        [100%]
-33 passed in 4.85s
-exit: 0

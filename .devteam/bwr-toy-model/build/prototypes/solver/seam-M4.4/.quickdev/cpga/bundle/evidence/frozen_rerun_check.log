@@ -1,7 +1,0 @@
-Frozen seed 0 rerun with the relaunch code (python3 src/run_cpga.py --seed 0 --out <scratch> --no-pairs)
-compared with out/run_seed0.json (made before the history field best_dmax was added)
-history identical apart from best_dmax: True
-best_dmax values in the rerun: [2.0]
-best genome identical: True
-best design result identical: True
-hall of fame identical: True ; n_eval 2925 2925

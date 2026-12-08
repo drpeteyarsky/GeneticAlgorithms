@@ -1,5 +1,0 @@
-(1) max |dk| 1.23e-08, max |dRPF| 7.02e-07
-(2) ToyBWR accepted a no-poison type with k_peak = k0 + 0.10; C k-inf at E=0, 0.5: [1.15    1.24525]
-(3) states 16000; rodded k-eff off k_crit by > 0.0005: 5474 (all rods in and still above: 0; rods left but stopped: 0; max |dk| among stopped: 0.00e+00); patterns affected: 0; within the limit-check states: 0
-(4) model's 2-candidate stuck-rod k-eff below the all-cells worst in 16 of 200 patterns; max SDM overstatement 2.86e-02 dk; patterns whose SDM feasibility flips: 3
-(exit 0)

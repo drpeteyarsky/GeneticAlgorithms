@@ -529,3 +529,7 @@ Plan v1.6 section 4: remove the prototype export copies from the PR branch in on
 
 Neither point changes a shipped file or blocks the merge.
 
+
+## 10. Trim record (T-M7-2, Liaison, 2026-12-08)
+
+The Liaison removed the 20 prototype export roots in section 9.3 and the workspace copy of the narrated MP4, which matches `docs/bwr-toy/presentation/toy-bwr-core-models.mp4` byte for byte.  Each root can be rebuilt from its listed tree hash.  A rerun of CALC-016 first rebuilds `build/prototypes/cells/export/` with `git archive 25ca531` plus `cells-prototype.patch`.
