@@ -102,7 +102,7 @@ Every parameter has a default equal to the value in the existing module, so a co
 | Parameter | Default | Range | Meaning |
 |---|---|---|---|
 | `run.variant` | `ref` | Table 2 rows 1–12, or a preset name | Combination of concepts |
-| `run.seeds` | `[0]` | non-negative integers | One independent run per seed |
+| `run.seeds` | `[0, 1, ..., 9]` (10 seeds) | non-negative integers | One independent run per seed (Pete's choice: 10 by default, configurable) |
 | `run.workers` | 1 | ≥ 1 | Seeds run in parallel processes; results do not depend on the worker count |
 | `run.out` | `runs/<variant>-<core>-<date>` | path | Output folder |
 | `run.core` | 240 | 240, 560, 764 | Core size; picks `toybwr`'s released data file for that core |
@@ -455,7 +455,7 @@ Pete asked (2026-12-08) that every consistent and viable combination be included
 
 1. The statistical reproduction of Section 9.1 for every preset.
 2. Every valid combination (Table 2, rows 1 to 12) with default parameters on the 240-bundle core, 10 seeds each (the five verified ones come from item 1), in the form of Table 16, with the seven new combinations flagged as first results.
-3. Every valid combination on the 560- and 764-bundle cores with default parameters.  At the estimated run times, 10 seeds of all 12 combinations on both cores would take about 32 hours of computing on one core.  The developers propose 5 seeds per combination on the larger cores (about 21 hours on one core with the extra seeds below, or about 5 to 6 hours on four), with 10 seeds for `ref`, `cp+spe` and `cp+ss+spe`, so that each larger core has a 10-seed comparison of the baseline, the strongest variant to date and Pete's combination.
+3. Every valid combination on the 560- and 764-bundle cores with default parameters, 10 seeds each (Pete's choice, 2026-12-08).  At the estimated run times, this is 240 runs and about 32 hours of computing on one core, or about 8 hours on four.
 4. Parameter-set demonstrations on the 240-bundle core, 10 seeds each, for `cp+ss+spe`: (a) `fom.pbpr.states = worst`; (b) the fresh slice first (`stages = [["fresh"], ["move", "fresh", "dmax"]]`); (c) `ss.top_k_elite` = 3; and, for `ref` and `cp`, (d) both heuristics off.
 
 ## 11. Future Work: SPE on the Reference Genome
@@ -470,13 +470,15 @@ The reference genome has four parts: the Region 3 batch genes (which locations g
 
 A workable design would therefore slice in the order batch map, then shuffle, then fresh types.  The first stage opens only the batch genes, with one default shuffle and fresh-type assignment (for example, the reference pattern's), and selects a batch map; the first debut freezes the repaired map for the rest of the run and opens the permutations; and the second debut opens the fresh types.  In this order, every later slice acts on a fixed set of locations, which gives each frozen part a fixed meaning.  However, freezing the batch map at the first debut would remove the batch map from the search for the rest of the run, which is a larger change to the GA than the CP slice is.  The developers recommend revisiting this only if SPE on the CP genome keeps its lead once the thermal limit is enforced (Section 10.3, item 4a).
 
-## 12. Pete's Decisions on Revision 1 (2026-12-08)
+## 12. Pete's Decisions (2026-12-08)
 
 1. SPE on the reference genome: not compatible as built; reserved for future work, with the analysis recorded in Section 11.
 2. SS with SPE at the debut: keep both elites.
 3. Worst-state PBPR option: include it, off by default (Section 5.2).
 4. Verification standard: a statistical match, with figures of merit compared over several seeds within the expected variance (Section 9.1).
 5. New-combination runs: every consistent and viable combination is included and tested (Section 10.3).
+
+On revision 2, Pete chose 10 seeds for every combination on every core, with the seed count configurable and 10 by default (Table 3).
 
 Pete also asked for the changes listed in the status line at the top of this document.
 
@@ -488,7 +490,6 @@ Pete also asked for the changes listed in the status line at the top of this doc
 
 ## 14. Questions for Pete
 
-The developers propose the answers in brackets and can build on them while Pete decides.
+The developers propose the answer in brackets and build on it while Pete decides.
 
-1. **Seeds on the larger cores** [5 seeds per combination, 10 for `ref`, `cp+spe` and `cp+ss+spe`]: or 10 seeds for every combination (about 32 hours of computing on one core, or about 8 hours on four)?
-2. **Frozen shuffle when the fresh slice goes first** [`shared`: one random shuffle per seed, the same for every individual]: or `zero`?
+1. **Frozen shuffle when the fresh slice goes first** [`shared`: one random shuffle per seed, the same for every individual]: or `zero`?
