@@ -3,16 +3,22 @@ id: SPEC-COMP-M4.14-PROGMAN
 type: component
 author_role: architect
 milestone: M4.14
-version: 2
+version: 2.1
 status: in-review
 owner: team
-inputs: ["D-0038 (T-M4.14-8)", "log/decisions.md (row 22)", "toybwr/ at tag 2.0.0 (dbafa59), read only", "D-0034 (T-M4.14-1)", "D-0035", "log/decisions.md (row 18: Pete's request for a stand-alone programmer's manual, 2026-12-02 20:32Z)", "docs/bwr-toy/manual/bwr-toy-manual.md (at 25ca531: sections 3, 4, 8, 10, 12; Equations 1 to 15)", "SPEC-COMP-M4.8-DOCS (v1.1)", "SPEC-TECH-001 (v7.18: 2, 3, 4, 5, 7, 8, 9, 10)", "SPEC-COMP-M4.13-CELLS (v1)", "toybwr/ at 25ca531 (file and function names, read only)"]
+inputs: ["findings/F-0396 (Team Lead ruling)", "D-0038 (T-M4.14-8)", "log/decisions.md (row 22)", "toybwr/ at tag 2.0.0 (dbafa59), read only", "D-0034 (T-M4.14-1)", "D-0035", "log/decisions.md (row 18: Pete's request for a stand-alone programmer's manual, 2026-12-02 20:32Z)", "docs/bwr-toy/manual/bwr-toy-manual.md (at 25ca531: sections 3, 4, 8, 10, 12; Equations 1 to 15)", "SPEC-COMP-M4.8-DOCS (v1.1)", "SPEC-TECH-001 (v7.18: 2, 3, 4, 5, 7, 8, 9, 10)", "SPEC-COMP-M4.13-CELLS (v1)", "toybwr/ at 25ca531 (file and function names, read only)"]
 visible_to: [team-lead, architect, writer, engineer, test-engineer, qa-reviewer, beta-tester, liaison]
 ---
 
 # Component note: the programmer's manual (T-M4.14-1)
 
 ## 0. Change note
+
+**v2.1 (F-0396 ruling, 2026-12-08).** Text only.
+- New section 6.3 adds step citations, so a section can point at a step inside a long method. It sets the step rows of the symbol table and the checker's rule.
+- Section 6.2 now says that a result key cites the step that computes it, not the return dictionary.
+- Section 5.3 adds a header line on the internal ids in the source's comments. The listings keep them.
+- Check 10 adds the step rule. Check 12 adds two PDF checks: Table 3's smaller font, and the links.
 
 **v2 (D-0038, decision #22, 2026-12-08).** Text only. Pete asked (row 22) for source appendices with line numbers, and for the sections to cross-reference them by line number. This replaces v1's "no line numbers" rule (sections 1 and 4 item 7).
 - New section 5 sets out the appendices: the split, the letters, the headers and the listing format.
@@ -105,7 +111,9 @@ The rows the Writer starts from (to be checked against the code at T2; the Write
     - the appendix letter exists;
     - a ≤ b;
     - both a and b lie within that appendix's range;
-    - the range contains the symbol's anchor line (section 6.2).
+    - the range contains the symbol's anchor line (section 6.2);
+    - for a step citation, the rule of section 6.3 holds;
+    - every line range in the text carries a symbol or a step name; a bare "lines c–d" is a failure.
 11. **Coverage.**
     - `check_citations.py` lists every section 20 name with no citation; the list must be empty.
     - Every section from 4 to 17 that describes code has at least one citation (QA checks by eye).
@@ -116,6 +124,8 @@ The rows the Writer starts from (to be checked against the code at T2; the Write
     - A line too long for the page wraps with a visible continuation mark and no new line number. At the tag, 51 lines of `model.py` and 36 of `checks.py` are longer than 100 characters; the longest has 159.
     - The line numbers stay aligned.
     - The PDF ships in the repository.
+    - **Table 3** (the programmer's manual's Table 3) is set in a smaller font, through a CSS rule that applies to that table only. No other table changes.
+    - **Links.** The PDF has no link that points at a `.md` file; `build_pdf.py` rewrites each such link into an in-document anchor. Every internal link in the PDF resolves to an anchor that exists (the Engineer checks the build; QA checks again in T-M4.14-11).
 
 ## 5. The source appendices (decision #22)
 
@@ -153,6 +163,7 @@ Each appendix gives, in this order:
 3. the full SHA-256 of the whole file at the tag. A and B both give the hash of `model.py`;
 4. the range listed and the file's total line count, e.g. "lines 328 to 974 of 974";
 5. one sentence: "This listing is exact for version 2.0.0. It is generated from the tag by `make_listings.py` and is regenerated for any later version; do not edit it by hand."
+6. one line on the ids (F-0396 ruling), written by the generator and never added by hand: "Comments in the source cite the developers' internal design records by identifier; those records are not part of this document." The listings keep those ids, because a listing is byte-identical to the tag. This is the one place where internal ids appear, and check 7 does not apply inside a listing or to this line. The Liaison may adjust the wording of this line to Pete's voice once, in the generator's source; the meaning stays.
 
 The hashes at the tag, for the generator to assert:
 
@@ -188,7 +199,7 @@ The hashes at the tag, for the generator to assert:
   - `ToyBWR.cell_bladed` for an attribute;
   - `kinf_two_mode` or `checks.as_keys` for a module-level name.
 - A name re-exported by `__init__.py` is cited where it is defined, not in Appendix F.
-- The range is the whole definition, taken from the Engineer's symbol table: from the `def` or `class` line (or its first decorator) to its last line. A narrower range inside a function is allowed when the text describes one step, provided it still contains the anchor line. Where the anchor is far from the step, cite the definition and then the step, e.g. "`ToyBWR._cycle` (Appendix B, lines a–b); the stuck-rod choice is lines c–d".
+- The range is the whole definition, taken from the Engineer's symbol table: from the `def` or `class` line (or its first decorator) to its last line. To point at one step inside a long function or method, use a step citation (section 6.3), not a narrower symbol range.
 - The Writer takes every range from the table and never counts lines by hand.
 
 ### 6.2 The anchor line the range must contain
@@ -198,9 +209,43 @@ The hashes at the tag, for the generator to assert:
 | function, method, class | its `def` or `class` line |
 | module-level constant (`DATA_PATH`, `_SOLVERS`, `MODEL_VERSION`, `SECTIONS`, …) | its top-level assignment line |
 | `ToyBWR` attribute (`cell`, `cell_bladed`, `n_groups`, …) | the first line in `ToyBWR` that assigns `self.<name>`. If it is first assigned in a method other than `__init__`, the table says which |
-| result key (`keff`, `sdm`, `cv`, …) | the line that puts the key into the result dictionary |
+| result key (`keff`, `sdm`, `cv`, …) | **not cited as a symbol.** A result key cites the step that computes it (section 6.3), never the line of the return dictionary. Its row in the symbol table names that step |
 
 The Engineer's symbol table gives, for each symbol: the appendix, the anchor line, the full range and the kind. `check_citations.py` reads the anchors from that table, which is regenerated from the tag with the listings. The checker treats a symbol missing from the table as a failure.
+
+### 6.3 Step citations (F-0396 ruling)
+
+**Form.** "`symbol:step` (Appendix X, lines c–d)". For example: "`ToyBWR._cycle:stuck-cell` (Appendix B, lines c–d)".
+- `step` is a short name in lower case, with words joined by hyphens.
+- The form is the 6.1 form with ":step" added inside the backticks, so the checker reads both forms with one pattern.
+- In running text, a step citation may follow the symbol's own citation: "`ToyBWR._cycle` (Appendix B, lines a–b); the stuck-rod choice is `ToyBWR._cycle:stuck-cell` (Appendix B, lines c–d)". A bare "lines c–d" with no step name is not a citation, and the checker reports it as a failure. That keeps every line number checkable.
+
+**Step rows in the symbol table.** Each step row has five fields:
+
+| Field | What it holds |
+|---|---|
+| name | `symbol:step`, e.g. `ToyBWR._cycle:stuck-cell` |
+| symbol | the enclosing function or method, which is itself a row of the table |
+| anchor | **a source line held as text**: the line's exact content with leading and trailing spaces removed. It must occur exactly once within the symbol's range. Never a line number |
+| range | c–d, the lines of the step, produced by the generator from the tag |
+| kind | `step` |
+
+**Checker rule.** For each step row, the checker:
+1. finds the anchor text within the enclosing symbol's range, and fails if it occurs there zero times or more than once;
+2. fails unless c ≤ anchor line ≤ d;
+3. fails unless c–d lies inside the symbol's range.
+
+A step citation in the text must match a step row's range exactly, or be a sub-range of it that still contains the anchor.
+
+**Required steps.** At least these:
+- `ToyBWR._cycle`: `stuck-cell` (the choice among bladed cells, k_stuck, R and SDM), `cold-map` (the cold rodded map) and `depletion` (the predictor-corrector update);
+- `ToyBWR.rod_fraction`: `fraction`;
+- `ToyBWR.critical_search`: `search-loop`;
+- `ToyBWR._cycle_length`: `extrapolation`.
+
+The Engineer adds a step for each result key that has none (see below), and may add others where a section describes a step.
+
+**Result keys.** Every result key in section 20 and in the manual's result table cites the step that computes it. Several keys may share one step, e.g. `k_stuck`, `R` and `sdm` → `ToyBWR._cycle:stuck-cell`. A key that is only copied from an argument or a constant cites the step that copies it. No key cites the return dictionary.
 
 ## 7. Riskiest assumption
 
