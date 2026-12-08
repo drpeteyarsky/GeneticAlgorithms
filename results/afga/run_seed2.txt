@@ -1,0 +1,53 @@
+AFGA, seed 2: population 75, generations 75, cycles 8, pc 0.8, pm 0.2; w- 160.0, w+ PBPR 1.0, w+ SDM 0.2, x_c 0.5
+run time 74.7 s, distinct genomes evaluated 4643
+
+BEST DESIGN BY F_AF (equilibrium, last cycle)
+  F = 799.1699  (F_raw = -0.8301, F0 = 800.0)
+  terms: f_k = 0.01665  f_pbpr = 0.00000  f_sdm = 0.0000  f_eoc = 0.6917  f_cost = 0.8576
+  weighted: -100 f_k = -1.665  -160 f_pbpr = -0.000  -160 f_sdm = -0.000  +f_eoc = 0.692  -0.2 f_cost = -0.172
+  PBPR (worst state to target) = 0.9875   SDM = +0.04526 dk   cycle length = 428.8 EFPD   fresh cost = 24.70 M$
+  batch sizes (quarter core, last cycle): fresh 21 (A 8, B 13), once 20, twice 19  -> reload fraction 35.0%
+  fixed batch map (used in every cycle): positions changed by the map repair 3
+  convergence residual (BOC exposure change, cycle 7 -> 8): max 0.0809 GWd/t, mean 0.0097 GWd/t
+  per cycle EFPD: 562 482 451 437 432 430 429 429
+  per cycle PBPR: 1.304 1.162 1.070 1.020 1.001 0.991 0.988 0.987
+  per cycle SDM : +0.0283 +0.0434 +0.0433 +0.0447 +0.0451 +0.0452 +0.0452 +0.0453
+  per cycle fresh count: 21 21 21 21 21 21 21 21
+  AFGA: F_AF = 799.1699  F_ref = 798.8554  (F_AF - F_ref = +0.3144)
+  AFGA parts: -160 p_pbpr = -0.000  +1 r_pbpr = 0.0124  -160 p_sdm = -0.000  +0.2 r_sdm = 0.3020
+  GA fitness at selection time: 799.169871
+
+  last-cycle core map (quarter core; f/o/t = fresh/once/twice; fresh shows type, burned shows BOC GWd/t; * = Regions 0-2):
+o20.8* f   B* o22.5* f   B* o17.9  o16.3  f   B  f   A  t36.3*
+f   B* o14.2* f   A* o25.2* o13.5  f   B  o22.7  f   B  t40.1*
+o22.4* f   B* o21.9* f   A* t35.2  o19.1  t29.7  t47.3*   .   
+f   B* o21.9* f   B* o25.4* o25.8  t37.3  f   B  t36.0*   .   
+o23.5  t43.6  t38.0  f   A  f   A  f   B  t39.2*   .      .   
+t43.5  f   A  t29.8  f   B  f   A  o16.9  t41.3*   .      .   
+f   B  f   A  o22.9  o17.6  t34.6* t40.4*   .      .      .   
+o20.9  o18.6  t38.4* t37.7*   .      .      .      .      .   
+t30.8* t34.2*   .      .      .      .      .      .      .   
+
+DATA-FILE REFERENCE PATTERN as an equilibrium genome
+  F = 786.9505  (F_raw = -13.0495, F0 = 800.0)
+  terms: f_k = 0.00116  f_pbpr = 0.06486  f_sdm = 0.0000  f_eoc = 1.0700  f_cost = 1.0000
+  weighted: -100 f_k = -0.116  -160 f_pbpr = -10.377  -160 f_sdm = -0.000  +f_eoc = 1.070  -0.2 f_cost = -0.200
+  PBPR (worst state to target) = 1.4831   SDM = +0.01855 dk   cycle length = 663.4 EFPD   fresh cost = 28.80 M$
+  batch sizes (quarter core, last cycle): fresh 24 (A 12, B 12), once 24, twice 12  -> reload fraction 40.0%
+  fixed batch map (used in every cycle): positions changed by the map repair 0
+  convergence residual (BOC exposure change, cycle 7 -> 8): max 0.0219 GWd/t, mean 0.0057 GWd/t
+  per cycle EFPD: 717 685 670 666 664 664 663 663
+  per cycle PBPR: 1.296 1.547 1.493 1.488 1.485 1.484 1.483 1.483
+  per cycle SDM : +0.0141 +0.0175 +0.0181 +0.0183 +0.0185 +0.0185 +0.0185 +0.0186
+  per cycle fresh count: 24 24 24 24 24 24 24 24
+  AFGA: F_AF = 786.9505  F_ref = 790.3767  (F_AF - F_ref = -3.4262)
+  AFGA parts: -160 p_pbpr = -13.927  +1 r_pbpr = 0.0000  -160 p_sdm = -0.000  +0.2 r_sdm = 0.1236
+
+convergence of the best F_AF by generation:
+  798.372 798.372 799.154 799.170 799.170 799.170 799.170 799.170 799.170 799.170 799.170 799.170 799.170 799.170 799.170 799.170
+F_ref of that design by generation:
+  798.054 798.054 798.826 798.855 798.855 798.855 798.855 798.855 798.855 798.855 798.855 798.855 798.855 798.855 798.855 798.855
+hall of fame F_AF: 799.1699 799.1699 799.1699 799.1699 799.1699
+hall of fame F_ref: 798.8554 798.8554 798.8554 798.8554 798.8554
+best F_ref in the hall of fame: 798.8554
+model: bwr-toy-2.0.0+data.4b40e548443b

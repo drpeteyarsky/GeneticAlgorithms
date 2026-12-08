@@ -308,8 +308,12 @@ def fitness_terms(m, r):
 # ---------------------------------------------------------------------------------------------
 # Equilibrium evaluation
 # ---------------------------------------------------------------------------------------------
-def evaluate_population(lay, genomes, n_cycles=N_CYCLES, keep_loadings=False, relax=RELAX):
+def evaluate_population(lay, genomes, n_cycles=N_CYCLES, keep_loadings=False, relax=RELAX, fitness=None):
     """Evaluate genomes over n_cycles equilibrium cycles, the whole population per cycle in one batch.
+
+    fitness (optional, default None = this module's ``fitness_terms``): a callable fitness(m, r) with
+    the same return keys as ``fitness_terms``; any further (P,) arrays it returns (for example the
+    AFGA's F_ref and safety parts, ssga/afga.py) are copied into each result dict as floats.
 
     Each genome's batch map is repaired once (``fixed_batch_map``) and used in every cycle.
     Cycle 1 loads from the data-file inventory; each cycle is depleted to the target and its EOC
@@ -362,11 +366,13 @@ def evaluate_population(lay, genomes, n_cycles=N_CYCLES, keep_loadings=False, re
             if keep_loadings:
                 h["loads"].append(dict(ld, E_eoc=Eeoc[i].copy(), E_carry=Ecar))
         once, twice = new_once, new_twice
-    ft = fitness_terms(m, r)
+    ft = (fitness or fitness_terms)(m, r)
+    keys = ["F", "F_raw", "f_k", "f_pbpr", "f_sdm", "f_eoc", "f_cost"]
+    keys += [k for k in ft if k not in keys and k != "pbpr_states"]
     out = []
     for i in range(P):
         b = loads[i]["batch"]
-        d = {k: float(ft[k][i]) for k in ("F", "F_raw", "f_k", "f_pbpr", "f_sdm", "f_eoc", "f_cost")}
+        d = {k: float(ft[k][i]) for k in keys}
         d["F_sel"] = max(d["F"], F_FLOOR)
         d.update(pbpr=float(r["pbpr"][i]), sdm=float(r["sdm"][i]), L_efpd=float(r["L_efpd"][i]),
                  cost=float(r["cost"][i]), n_fresh=int((b == 0).sum()), n_once=int((b == 1).sum()),
@@ -487,9 +493,11 @@ class Evaluator:
     """Evaluates genomes with a cache keyed by genome, so an unchanged genome (e.g. the elite)
     keeps its fitness exactly; counts the distinct evaluations."""
 
-    def __init__(self, lay, n_cycles=N_CYCLES, relax=RELAX):
-        """Store the layout, cycle count and relaxation switch; start an empty cache."""
+    def __init__(self, lay, n_cycles=N_CYCLES, relax=RELAX, fitness=None):
+        """Store the layout, cycle count, relaxation switch and fitness (None = ``fitness_terms``);
+        start an empty cache."""
         self.lay, self.n_cycles, self.relax, self.cache, self.n_eval = lay, n_cycles, relax, {}, 0
+        self.fitness = fitness
 
     def __call__(self, genomes):
         """Return the list of result dicts for genomes, evaluating the new ones in one batch."""
@@ -500,14 +508,15 @@ class Evaluator:
                 new.append(g)
                 seen.add(k)
         if new:
-            for g, res in zip(new, evaluate_population(self.lay, new, self.n_cycles, relax=self.relax)):
+            for g, res in zip(new, evaluate_population(self.lay, new, self.n_cycles, relax=self.relax,
+                                                           fitness=self.fitness)):
                 self.cache[g.key()] = res
             self.n_eval += len(new)
         return [self.cache[k] for k in keys]
 
 
 def run(seed=0, pop_size=POP_SIZE, n_gen=N_GEN, p_cross=P_CROSS, p_mut=P_MUT, n_hof=N_HOF,
-        n_cycles=N_CYCLES, model=None, verbose=False, relax=RELAX, hook=None):
+        n_cycles=N_CYCLES, model=None, verbose=False, relax=RELAX, hook=None, fitness=None):
     """Run the reference GA.  Returns a dict with best (genome, result), hof (list of
     (genome, result)), history (per generation: best F, mean F, best terms), n_eval and time_s.
 
@@ -520,12 +529,16 @@ def run(seed=0, pop_size=POP_SIZE, n_gen=N_GEN, p_cross=P_CROSS, p_mut=P_MUT, n_
     where lineage[i] = (index of parent a, index of parent b or None, crossed, mutation move or None)
     for child i (the elite is (elite, None, False, None)).  The hook only reads; it uses no random
     numbers, so the results are the same with or without it.
+    fitness (optional, default None = ``fitness_terms``): the fitness used for selection, the elite
+    and the hall of fame (the AFGA, ssga/afga.py, passes its own).  When the results carry F_ref
+    (the reference fitness of the same design), the history also records best_F_ref (best F_ref in
+    the population) and F_ref_of_best (F_ref of the design with the best F).
     """
     t0 = time.perf_counter()
     m = model if model is not None else ToyBWR()
     lay = Layout(m)
     rng = np.random.default_rng(seed)
-    ev = Evaluator(lay, n_cycles, relax)
+    ev = Evaluator(lay, n_cycles, relax, fitness)
     pop = [random_genome(lay, rng) for _ in range(pop_size)]
     res = ev(pop)
     hof = {}
@@ -542,6 +555,8 @@ def run(seed=0, pop_size=POP_SIZE, n_gen=N_GEN, p_cross=P_CROSS, p_mut=P_MUT, n_
         history.append(dict(best_F=float(F[i]), mean_F=float(F.mean()), n_feasible=int(sum(
             r["f_pbpr"] == 0 and r["f_sdm"] == 0 and r["f_k"] < 1e-3 for r in res)),
             pbpr=res[i]["pbpr"], sdm=res[i]["sdm"], L_efpd=res[i]["L_efpd"], cost=res[i]["cost"]))
+        if "F_ref" in res[i]:
+            history[-1].update(best_F_ref=float(max(r["F_ref"] for r in res)), F_ref_of_best=res[i]["F_ref"])
         if verbose:
             h = history[-1]
             print(f"gen {len(history) - 1:3d}  best F {h['best_F']:9.4f}  mean F {h['mean_F']:9.3f}  "
