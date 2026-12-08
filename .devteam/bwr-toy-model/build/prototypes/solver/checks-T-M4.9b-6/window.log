@@ -1,1 +1,5 @@
 2026-12-08T09:11:53Z load 1.12 0.91 1.09 WINDOW-OPEN created
+2026-12-08T09:13:38Z load 0.27 0.66 0.98 idle wait done after 105 s
+2026-12-08T09:13:38Z load 0.27 0.66 0.98 pre-check start
+2026-12-08T09:13:50Z load 0.39 0.67 0.98 pre-check end, exit 0
+2026-12-08T09:13:50Z load 0.39 0.67 0.98 checks-alone start

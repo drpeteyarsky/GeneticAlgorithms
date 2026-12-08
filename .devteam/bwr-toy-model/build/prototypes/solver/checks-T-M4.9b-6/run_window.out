@@ -1,1 +1,17 @@
 2026-12-08T09:11:53Z load 1.12 0.91 1.09 WINDOW-OPEN created
+2026-12-08T09:13:38Z load 0.27 0.66 0.98 idle wait done after 105 s
+2026-12-08T09:13:38Z load 0.27 0.66 0.98 pre-check start
+pre  1 v0 slot a median 0.1257 s
+pre  2 hd slot b median 0.1402 s
+pre  3 hd slot a median 0.1871 s
+pre  4 v0 slot b median 0.1676 s
+pre  5 v0 slot a median 0.1255 s
+pre  6 hd slot b median 0.1701 s
+pre  7 hd slot a median 0.1487 s
+pre  8 v0 slot b median 0.1484 s
+pre  9 v0 slot a median 0.1680 s
+pre 10 hd slot b median 0.1383 s
+pre-check t_ref / t_test = 1.0388 -> PASS
+2026-12-08T09:13:50Z load 0.39 0.67 0.98 pre-check end, exit 0
+2026-12-08T09:13:50Z load 0.39 0.67 0.98 checks-alone start
+series       checks     240/75  s1 slot a n=50 F=0.000959 iqr/med=0.283 2026-12-08T09:14:02+00:00

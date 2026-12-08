@@ -2,3 +2,4 @@
 - 09:09Z Engineer P2d: I-reruns pass, WT-h pass (c max 1.0998), figs 1-3 redrawn; F-0390 Figure 4 old 2x2 shading -> TL. QA started T-M4.9b-7/T-M4.13-11; Writer started D2 (fig 4 caption held).
 - 09:09Z TL F-0390: option A widened (Fig 4, make_figures.py:44, grep docs scripts; presentation/ gets README note, ask Pete at T-M7-1b re rebuild of slides/video). Checks-alone: code-path argument in CALC-004 v4 C or re-time that row alone. Routed Engineer/Writer/QA.
 - 09:13Z Writer D2 done (0 PENDING; presentation README note). Liaison T-M4.8b-14 pass: two-space clean (only R-list lines, kept single by rule); US spelling center/centered normalized in manual, guide, progman, glossary, presentation README. Waiting: Fig 4 PNG to check caption; RM release notes then voice pass.
+- 09:14Z QA T-M4.9b-7 pass with fixes; checks-alone pending (needs re-time: t_eval runs changed code); F-0392 CALC-004 header -> Engineer. Closed F-0387, F-0377, F-0378; F-0385 stays closed.
