@@ -3,10 +3,10 @@ id: REL-NOTES-2.0.0
 type: release-notes
 author_role: release-manager
 milestone: M6
-version: 2
+version: 2.1
 status: in-review
 owner: team
-inputs: [D-0036 (T-M6-2b), D-0034, "log/decisions.md rows 17 to 20", 01-spec/behaviour.md v5.6, 01-spec/components/control-cells.md v1.2, build/calcs/CALC-014 v2, build/calcs/CALC-015 v1.1, build/calcs/CALC-012 v5, build/calcs/CALC-006 v5, tests/T2-bit-identity-D-0036.md, release/team-branch.md v5.2, "docs/ (workspace, Writer's D-0036 pass)", release/release-notes.md v1, findings/F-0355.md, findings/F-0362.md, "toybwr-hardening at dbafa59 (tag 2.0.0)"]
+inputs: [D-0036 (T-M6-2b), D-0034, "log/decisions.md rows 17 to 20", 01-spec/behaviour.md v5.6, 01-spec/components/control-cells.md v1.2, build/calcs/CALC-014 v2, build/calcs/CALC-015 v1.1, build/calcs/CALC-012 v5, build/calcs/CALC-006 v5, tests/T2-bit-identity-D-0036.md, release/team-branch.md v5.2, "docs/ (workspace, Writer's D-0036 pass)", release/release-notes.md v1, findings/F-0355.md, findings/F-0362.md, "toybwr-hardening at dbafa59 (tag 2.0.0)", "D-0038 (T-M6-2c)", "log/decisions.md rows 21 and 22", "docs commit 3 d614576", build/logs/D-0038-eng/docs-commit-3.txt]
 visible_to: [team-lead, liaison, release-manager, writer, qa-reviewer, beta-tester, engineer, test-engineer, architect, customer]
 ---
 
@@ -32,8 +32,8 @@ It covers three core sizes: 240, 560 and 764 assemblies.  It is a toy problem fo
 |---|---|---|
 | The model package | `toybwr/` | The model, its three data files, its command line (`python -m toybwr`) and its own tests.  It has no GA code in it, so you can use it with any optimizer. |
 | The GA-side name | `ssga/bwr_toy.py` | The old name `ssga.bwr_toy` still works.  It gives you the same objects as `toybwr`, and it keeps the GA problem wrappers (`BWR_PROBLEMS`, `register()`).  The old data paths under `ssga/data/` still work. |
-| The manual | `docs/bwr-toy/manual/bwr-toy-manual.md` and `.pdf` | Physics, interface, where each input comes from, verification, known limits and versions.  Figures 1 to 4 show the corrected control cells.  Appendix H is the glossary. |
-| The programmer's manual | `docs/bwr-toy/programmers-manual/bwr-toy-programmers-manual.md` | New.  It maps each part of the manual's theory to the code that implements it, for when you need to change the rod search, add an optimizer or read the control-cell code. |
+| The manual | `docs/bwr-toy/manual/bwr-toy-manual.md` and `.pdf` | Physics, interface, where each input comes from, verification and known limits.  Figures 1 to 4 show the corrected control cells.  Appendix H, "Versions", says what changed in 2.0.0, and Appendix I is the glossary. |
+| The programmer's manual | `docs/bwr-toy/programmers-manual/bwr-toy-programmers-manual.md` and `.pdf` | New.  It maps each part of the manual's theory to the code that implements it, for when you need to change the rod search, add an optimizer or read the control-cell code.  Its text cites the code by file and line number.  Source Appendices A to G, in `appendices/`, list the code of the `toybwr` package line by line, as it is at version 2.0.0, and a symbol table there gives the file, appendix and lines of each function, class and constant they cite.  The PDF holds the text and the listings in one document.  `make_listings.py` regenerates the listings from the code, and `check_citations.py` checks that every line citation in the text still points at the right code.  Run them if you change the model's code. |
 | The user guide | `docs/bwr-toy/user-guide/bwr-toy-user-guide.md` | How to build the model, score loadings, read results, check that the model is healthy, and use it from GA code.  Appendices A to F walk through the six use cases.  Appendix G is the glossary. |
 | The glossary | `docs/glossary.md` | Every term the manual and the guide define. |
 | The presentation | `docs/bwr-toy/presentation/` | The narrated slides of the original model.  Its `README.md` now opens with a note: the slides and video show the model before 2.0.0, with the old control cells and old numbers. |
@@ -84,7 +84,7 @@ The shutdown margin (SDM) is computed as before.  In 2.0.0 it decides no loading
 - They remain infeasible, now through bundle power alone.
 - In the developers' samples of 300 random loadings, up to 5 of 300 violate the SDM limit on the 240-assembly core, 1 of 300 on the 560-assembly core and none on the 764-assembly core.  Before 2.0.0, about a third of random loadings violated it.
 
-The manual's Section 4.9 explains why: the old worst stuck cell was a 4 × 4 block at the core center, and that cell no longer exists.
+The manual's Appendix H.2 explains why: in earlier versions the stuck cell with the largest worth was the cell at the core center, which held 16 assemblies of the full core, and that cell no longer exists.
 
 ### Both changes together
 
@@ -98,7 +98,7 @@ Over 300 random loadings per core, from the model before 2.0.0 to 2.0.0:
 | 560 | 120 EFPD (7.9) | 1.03 (0.13) | 0% → 0% | 0.54 |
 | 764 | 114 EFPD (14.5) | 1.62 (0.27) | 0% → 0% | 0.40 |
 
-Kendall tau measures how alike the old and new orders of the same loadings are (1 means the same order).  Rankings move much more than under the hot worth alone.  On the 764-assembly core, only 13 of the best 30 loadings stay in the best 30.  Expect a different best loading on every core.  The manual's Section 13, "Versions", gives the full comparison.
+Kendall tau measures how alike the old and new orders of the same loadings are (1 means the same order).  Rankings move much more than under the hot worth alone.  On the 764-assembly core, only 13 of the best 30 loadings stay in the best 30.  Expect a different best loading on every core.  The manual's Appendix H, "Versions", gives the full comparison.
 
 ### For GA code
 
@@ -130,7 +130,7 @@ The user guide's Section 13.10 and the programmer's manual's Section 8 give the 
 
 ## What you need to do
 
-- **Rerun your comparisons once on 2.0.0.**  Results scored before 2.0.0 carry no identifier, so you can tell them apart.  Do not mix them with 2.0.0 results in one comparison.  The user guide's Section 13.9 and the manual's Section 13.7 say what a rerun changes.
+- **Rerun your comparisons once on 2.0.0.**  Results scored before 2.0.0 carry no identifier, so you can tell them apart.  Do not mix them with 2.0.0 results in one comparison.  The user guide's Section 13.9 and the manual's Appendix H.7 say what a rerun changes.
 - **Save the identifier with every result** (guide Section 6.5).
 - **To change the model's functions in a test, patch `toybwr.model`,** not `ssga.bwr_toy` (guide Section 13.4).
 - **If your own code reads the control cells,** use `cell_bladed` to tell cells with a blade from cells without one, and do not assume every cell holds four nodes.
@@ -147,7 +147,7 @@ The user guide's Section 13.10 and the programmer's manual's Section 8 give the 
 
 The project lead made these decisions during the work.  The manual gives the reasons.
 
-- **The hot blade worth was raised to 0.22** to match the literature (manual Sections 13.1 and G.1).
+- **The hot blade worth was raised to 0.22** to match the literature (manual Appendices H.1 and G.1).
 - **The control cells were corrected and the fix was folded into 2.0.0.**  The project lead found the error in the original Figure 1.  The blades are now centered on the core, with no blade in a partial edge cell (manual Section 4.1).
 - **GA crossover regions follow the corrected cells,** with no change to the GA code.  `cell_bladed` was added so GA code can tell the cells apart.
 - **The new results were accepted as measured.**  No data value was retuned to make the SDM limit bind again.  The stuck rod keeps its symmetric-set definition (manual Section 4.9).
