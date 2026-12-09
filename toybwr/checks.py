@@ -488,8 +488,8 @@ def _check_inventory(inv, ft, name):
 LOADING_KEYS = ("u235_kg_per_m", "gd2o3_kg_per_m")
 #: Keys of the top-level ``loading_basis`` block, in check order (SPEC-COMP-MC02-LOADINGS 3.2).
 BASIS_KEYS = ("active_height_m", "n_fuel_rods")
-#: Molar masses, g/mol: U-235 and U-238 from the atomic mass evaluation AME2020, O the IUPAC
-#: conventional atomic weight (SPEC-COMP-MC02-LOADINGS 3.2 formula 1).
+#: Molar masses, g/mol: U-235 and U-238 from the atomic mass evaluation AME2003 (Audi, Wapstra and
+#: Thibault 2003), O the IUPAC conventional atomic weight (SPEC-COMP-MC02-LOADINGS 3.2 formula 1).
 M_U235, M_U238, M_O = 235.0439299, 238.0507882, 15.999
 #: E-L20 tolerance, kg/m: stored values have 6 decimals, so a correct file is off by at most 5e-7
 #: (SPEC-COMP-MC02-LOADINGS 3.4; margins in CALC-020).
