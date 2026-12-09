@@ -101,6 +101,18 @@ The comparison table is in `out/long/compare/comparison.txt`; its first row is c
 | matplotlib is not installed here, so `compare --out` writes no figure (`compare.py`) | Environment | None: the table holds the mean best F_ref by generation | Install matplotlib |
 | Hard-coded values: the per-generation feasibility count in the run history uses a fixed criterion f_pbpr = 0, f_sdm = 0 and f_k < 1e-3 (`src/gatool/loop.py`) (added by the Checker, round 1) | Not stated; not configurable and not in the spec | None: no success-test item uses the feasibility count | State the criterion in the spec, or take it from the figures-of-merit limits |
 | Generality: the compare command's reader of stored module runs maps the fresh counts to exactly two types, A and B (`n_A`, `n_B`) (`src/gatool/compare.py`) (added by the Checker, round 1) | Stored runs have only A and B | None: stored results exist only for the two-type 240 core | Read whatever per-type counts a stored run holds |
+
+**Status in the dev-team build** (technical spec v8 Section 5; checked at 3bee2b0, confirmed at the M4.5 commit 73bf5bc):
+
+| Row and item | Status | Settled by |
+|---|---|---|
+| 1e. Hard-coded values: compare's generation columns (`GENS`) | Settled: the columns follow the runs (every 10th generation, the last one, each SPE debut −1, 0, +1) | M4.3a, 0b4b57b |
+| 6e. Generality: `n_elite > 1`, `debut_parent = both`, `debut_mode = random`, `cp.mutation = gaussian` | Settled in part: each has a short-run wiring test (test 12); none is run at length (spec Section 10.3) | M4.3a, 0b4b57b |
+| 8. matplotlib not installed, so no figure | Settled: `compare --out` writes `fitness_vs_generation.png` when matplotlib imports | M4.3a, 0b4b57b |
+| 9. Feasibility count criterion f_pbpr = 0, f_sdm = 0, f_k < 1e-3 | Settled: `n_feasible` counts designs with f_pbpr = 0 and f_sdm = 0 (spec rev 3 Δ10) | M4.3a, 0b4b57b |
+| 10. compare's stored-run reader maps counts to A and B | Settled: per-type counts from `n_fresh_by_type`, else every `n_<Capital>` key, which must sum to `n_fresh` (Δ8.1); one column per type | M4.3a, 0b4b57b |
+
+The other rows' dispositions are in technical spec v8 Section 5; the kept shortcuts carry `shortcut:` comments in the code (programmer's manual Section 12).
 ## 5. Calculations index
 - `calcs/preset_match.py`: does each preset reproduce the stored 240-core results (Welch t of F_ref, EFPD, cost, PBPR, SDM; same seeds; mean best F_ref at generations 10, 25, 50, 75)?  (S2)
 - `calcs/short_runs.py`: does every valid combination run the short configuration through the command line on every core and on a three-type library, with the resolved configuration, the model identifier, valid loadings and one fresh count per type in the run file?  (S1, S5)

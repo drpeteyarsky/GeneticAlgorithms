@@ -3,19 +3,19 @@ id: DOCS-GEN-002
 type: docs
 author_role: technical-writer
 milestone: M4.6
-version: 1
+version: 2
 status: draft
 owner: team
-inputs: [BRIEF-001 version 2, SPEC-REV3-DELTA v7, SPEC-BEH-001 v7, SPEC-TECH-001 v7, docs/gatool/spec.md rev 2, BN-M3.3, BN-M4.1, BN-M4.1b, BN-M4.1d, BN-M4.2a, BN-M4.2b, BN-M4.3a, BN-M4.3b, NOTE-TOYBWR-220, F-0100, gatool/, ssga/ and tests/gatool/ at 3bee2b0 (M4.3b)]
+inputs: [BRIEF-001 version 2, SPEC-REV3-DELTA v8, SPEC-BEH-001 v8, SPEC-TECH-001 v8 (Sections 3.7, 3.11, 7.3, 8, 13), BN-M4.4 (freeze record, with its addendum), BN-M4.5a, F-0123, F-0137, F-0139, F-0140, gatool/, benchmarks/gatool_matrix.py and tests/gatool/ at 73bf5bc (the M4.5 commit), SPEC-REV3-DELTA v7, SPEC-BEH-001 v7, SPEC-TECH-001 v7, docs/gatool/spec.md rev 2, BN-M3.3, BN-M4.1, BN-M4.1b, BN-M4.1d, BN-M4.2a, BN-M4.2b, BN-M4.3a, BN-M4.3b, NOTE-TOYBWR-220, F-0100, gatool/, ssga/ and tests/gatool/ at 3bee2b0 (M4.3b)]
 visible_to: [team-lead, technical-writer, liaison, engineer, qa-reviewer, test-engineer, release-manager]
 ---
 # gatool Programmer's Manual (draft)
 
-Draft for milestone M4.6.  Every line range in this manual refers to the code at commit 3bee2b0 (M4.3b), whose `gatool/`, `ssga/` and `toybwr/` equal those of 025f323.  The source-listing appendices, and every line range, are regenerated from the frozen commit at M4.4: **[freeze record]**.  Items that depend on the freeze are marked **[freeze record]**.
+Draft for milestone M4.6, version 2.  The numerics were frozen at commit 88d908d on toybwr 2.2.0 (commit 576c314), and the long runs of M4.5 run on the M4.5 commit 73bf5bc, which changes no number against 88d908d (Section 13).  Every line range in this manual refers to the code at 73bf5bc.  Between 3bee2b0 (M4.3b) and 73bf5bc only `gatool/cli.py`, `gatool/runner.py` and `gatool/settings.py` changed, so the ranges of the other modules are also those of 3bee2b0.  The source-listing appendices are generated from 73bf5bc at M5.
 
 ## 1. Purpose and Scope
 
-The purpose of the current work is to describe how `gatool` is built, so that a developer can find, check, extend or repair any part of it.  `gatool` runs every GA variant the developers built for the toy BWR model, and every compatible combination of them, through one generation loop with four plug-ins: the genome, the fitness, the mating and the schedule.  The user guide (`docs/general/user-guide.md`) describes the commands, the parameters, the outputs and every error and warning; this manual does not repeat those, and it cites the user guide as "UG Section n".  The spec is cited as "spec Section n" (revision 2) and "revision 3" (the delta, version 7), with Pete's decisions as "decision #n".
+The purpose of the current work is to describe how `gatool` is built, so that a developer can find, check, extend or repair any part of it.  `gatool` runs every GA variant the developers built for the toy BWR model, and every compatible combination of them, through one generation loop with four plug-ins: the genome, the fitness, the mating and the schedule.  The user guide (`docs/general/user-guide.md`) describes the commands, the parameters, the outputs and every error and warning; this manual does not repeat those, and it cites the user guide as "UG Section n".  The spec is cited as "spec Section n" (revision 2) and "revision 3" (the delta, version 8), with Pete's decisions as "decision #n".
 
 The manual covers the ten modules of `gatool/`, the additive changes the tool makes to `ssga/`, the configuration internals, the random-number order, the output files and resume, the workers and BLAS threads, the extrapolation flag, the run-file schema, the tests and the shortcut register.
 
@@ -30,11 +30,11 @@ The manual covers the ten modules of `gatool/`, the additive changes the tool ma
 
 ### 2.2 Data Flow of One Command
 
-1. `cli.main` (Appendix B, lines 149–171) parses the command and builds the user configuration (`cli.user_config`, lines 37–64): the TOML file first, then the options, then each `--set` in turn.
-2. `runner.prepare` (Appendix H, lines 38–48) calls `settings.resolve` (Appendix C, lines 289–323), which merges the user configuration over the variant's and preset's defaults, and then `settings.validate` (lines 374–642), which checks every rule and returns the errors, the warnings and the model of the problem.  Validation builds the models (`fuel.build_models`) and resolves the fuel record (`fuel.resolve_fuel`) into the derived `[fuel]` keys.
-3. `runner.run` (Appendix H, lines 242–334) prints the warnings, gives each seed its state (`settings.seed_state`), skips the complete seeds, removes the partial seeds' files, and runs the remaining seeds in one process or in a pool.
-4. Each seed runs `runner._seed` (lines 187–223), which builds the models again, calls `loop.run_seed` (Appendix G, lines 39–153), and writes the text file and then the JSON file atomically.
-5. `runner.write_summary` (lines 337–412) rewrites `summary.json` and `summary.txt` over every complete seed in the folder.
+1. `cli.main` (Appendix B, lines 149–173) parses the command and builds the user configuration (`cli.user_config`, lines 37–64): the TOML file first, then the options, then each `--set` in turn.
+2. `runner.prepare` (Appendix H, lines 38–48) calls `settings.resolve` (Appendix C, lines 304–338), which merges the user configuration over the variant's and preset's defaults, and then `settings.validate` (lines 389–657), which checks every rule and returns the errors, the warnings and the model of the problem.  Validation builds the models (`fuel.build_models`) and resolves the fuel record (`fuel.resolve_fuel`) into the derived `[fuel]` keys.
+3. `runner.run` (Appendix H, lines 245–337) prints the warnings, gives each seed its state (`settings.seed_state`), skips the complete seeds, removes the partial seeds' files, and runs the remaining seeds in one process or in a pool.
+4. Each seed runs `runner._seed` (lines 187–226), which builds the models again, calls `loop.run_seed` (Appendix G, lines 39–153), and writes the text file and then the JSON file atomically.
+5. `runner.write_summary` (lines 340–415) rewrites `summary.json` and `summary.txt` over every complete seed in the folder.
 6. `compare.compare` (Appendix I, lines 189–306) reads folders with `compare.load` (lines 151–172) and writes the table and the figure.
 
 ### 2.3 The Two Models
@@ -51,7 +51,7 @@ The package's public interface: `config`, `run`, `ConfigError` and `__version__`
 
 Calls `cli.main` and exits with its code, so `python3 -m gatool` works.
 
-### 3.3 `gatool/cli.py` (Appendix B, 171 lines)
+### 3.3 `gatool/cli.py` (Appendix B, 173 lines)
 
 | Function | Lines | Role |
 |---|---|---|
@@ -62,32 +62,32 @@ Calls `cli.main` and exits with its code, so `python3 -m gatool` works.
 | `cmd_check` | 88–118 | The `check` command: `prepare(check_out=bool(--out))`, then the fuel and gene report, the hash and the JSON |
 | `cmd_run` | 121–132 | The `run` command; exit 1 when any row has an error |
 | `cmd_compare` | 135–146 | The `compare` command; a `CompareError` gives exit 2 |
-| `main` | 149–171 | The argument parser and dispatch |
+| `main` | 149–173 | The argument parser and dispatch; one `help=` string for each option of `check` and `run` (F-0140) |
 
-The options of `check` and `run` have no help strings except `--fresh-types`; UG Section 5.4 describes them.
+Since the M4.5 commit every option of `check` and `run` has a short help string (F-0140); UG Section 5.4 quotes `run --help` and gives each option's full description.  The `check`, `run` and `compare` sub-parsers have no `help=` of their own, so `python3 -m gatool --help` describes only `list`, and `compare`'s positional argument has no help string (F-0152).
 
-### 3.4 `gatool/settings.py` (Appendix C, 693 lines)
+### 3.4 `gatool/settings.py` (Appendix C, 708 lines)
 
 The configuration: defaults, presets, parsing, merging, validation, the hash and the seed states.
 
 | Name | Lines | Role |
 |---|---|---|
-| `PRESETS`, `VERIFIED_240`, `VERIFIED_240_IDS` | about 30–46 | Presets with their changes; combinations with stored results and their seed counts; identifiers under which the stored results count |
-| `verified_240` | 48–67 | Whether a combination on an identifier has stored results (not on a selection, and for `cp` only on the old gene) |
-| `FIGURES`, `SIGN`, `DEFAULTS`, `TOKEN_FOM`, `_RANGES` | 24–150 | Every default of spec Section 5 (equal to the module constants, except `cp.fresh_gene`), the ranges of E7, the `af` and `ss` token changes of spec Table 5 |
-| `ConfigError` | 152–158 | Exception with `errors` and `warnings` lists of (code, message) |
-| `parse_variant`, `variant_name`, `all_combinations` | 164–193 | Token parsing (E7 on an unknown token), the canonical name, the 16 combinations with E1 status |
-| `load_toml`, `parse_set`, `set_path`, `merge`, `flatten` | 199–253 | TOML loading, `--set` values (TOML, else text), dotted paths, recursive merge |
-| `config` | 256–268 | `gatool.config` |
-| `variant_defaults` | 274–286 | DEFAULTS with the token changes and, when the run is named by a preset that keeps its variant, the preset's changes; this is the W3 base |
-| `resolve` | 289–323 | User configuration to the full configuration and the `info` dict (tokens, user paths, preset, named and table `af`, parse errors, base) |
-| `effective_tokens` | 326–331 | The `af` token follows the figures-of-merit table (W5) |
-| `config_hash` | 334–343 | Section 4.1 |
-| `data_path`, `default_out` | 346–357 | The data file of the run; `runs/<variant>-<core>-<date>` |
-| `_typed` | 363–371 | Type check helper for E7 |
-| `validate` | 374–642 | Every check of spec Section 7 and revision 3: E1 to E17 (no E12 (c)) and W1 to W7; builds the models and the fuel record; sets the default `spe.frozen_design`; checks E9 over the output folder |
-| `_json_state`, `seed_state` | 645–681 | Section 7.1 |
-| `_get` | 687–693 | Nested lookup helper |
+| `PRESETS`, `VERIFIED_240`, `VERIFIED_240_IDS` | 31–52 | Presets with their changes; combinations with stored results and their seed counts; identifiers under which the stored results count |
+| `verified_240` | 55–75 | Whether a combination on an identifier has stored results (not on a selection, and for `cp` only on the old gene) |
+| `FIGURES`, `SIGN`, `DEFAULTS`, `TOKEN_FOM`, `_RANGES` | 24–157 | Every default of spec Section 5 (equal to the module constants, except `cp.fresh_gene`), the ranges of E7, the `af` and `ss` token changes of spec Table 5 |
+| `ConfigError` | 160–166 | Exception with `errors` and `warnings` lists of (code, message) |
+| `parse_variant`, `variant_name`, `all_combinations` | 172–208 | Token parsing (E7 on an unknown token), the canonical name, the 16 combinations with their status for `list` (`cp` and `cp+spe` name the old-gene preset from `PRESETS`, F-0139) |
+| `load_toml`, `parse_set`, `set_path`, `merge`, `flatten` | 214–268 | TOML loading, `--set` values (TOML, else text), dotted paths, recursive merge |
+| `config` | 271–283 | `gatool.config` |
+| `variant_defaults` | 289–301 | DEFAULTS with the token changes and, when the run is named by a preset that keeps its variant, the preset's changes; this is the W3 base |
+| `resolve` | 304–338 | User configuration to the full configuration and the `info` dict (tokens, user paths, preset, named and table `af`, parse errors, base) |
+| `effective_tokens` | 341–346 | The `af` token follows the figures-of-merit table (W5) |
+| `config_hash` | 349–358 | Section 4.1 |
+| `data_path`, `default_out` | 361–372 | The data file of the run; `runs/<variant>-<core>-<date>` |
+| `_typed` | 378–386 | Type check helper for E7 |
+| `validate` | 389–657 | Every check of spec Section 7 and revision 3: E1 to E17 (no E12 (c)) and W1 to W7; builds the models and the fuel record; sets the default `spe.frozen_design`; checks E9 over the output folder |
+| `_json_state`, `seed_state` | 660–696 | Section 7.1 |
+| `_get` | 702–708 | Nested lookup helper |
 
 `resolve` puts `"A"` in `spe.frozen_design` when it is None; `validate` replaces it by the first pickable fresh type of the problem (R8), after the selection and the gene are resolved, and does not count the default as a W3 change.
 
@@ -160,7 +160,7 @@ The one generation loop (spec Sections 3 and 4).
 
 The history's `n_feasible` counts designs with `f_pbpr == 0` and `f_sdm == 0` (revision 3, Δ10); `k` has no limit, so it has no term in the count.
 
-### 3.9 `gatool/runner.py` (Appendix H, 412 lines)
+### 3.9 `gatool/runner.py` (Appendix H, 415 lines)
 
 | Function | Lines | Role |
 |---|---|---|
@@ -171,11 +171,11 @@ The history's `n_feasible` counts designs with `f_pbpr == 0` and `f_sdm == 0` (r
 | `_design` | 125–150 | The record of one design (Section 10.2); the figures come from the design evaluated alone (a `shortcut:` at line 131, register row 6f) |
 | `_text` | 153–171 | The seed's text report |
 | `_one` | 174–184 | One seed in a worker: any exception becomes `run_seed<k>.error.txt` and an error row |
-| `_seed` | 187–223 | Builds the models, runs the loop, writes the text file and then the JSON file |
-| `_row` | 226–233 | The summary row of a run record; `efpd_extrapolated` is None only for a run file older than the flag |
-| `out_tokens` | 236–239 | Tokens of a validated configuration |
-| `run` | 242–334 | `gatool.run`: seed states, skip and clean-up, the pool, the summary, the failed-seed messages (no folder lock: a `shortcut:` at line 287) |
-| `write_summary` | 337–412 | `summary.json` and `summary.txt` over every complete seed; the two times (decision #10); `n_efpd_extrapolated` |
+| `_seed` | 187–226 | Builds the models, runs the loop, writes the text file and then the JSON file; the hall of fame's genomes through the plug-in's `genome_record` when it has one (lines 216–219, F-0125) |
+| `_row` | 229–236 | The summary row of a run record; `efpd_extrapolated` is None only for a run file older than the flag |
+| `out_tokens` | 239–242 | Tokens of a validated configuration |
+| `run` | 245–337 | `gatool.run`: seed states, skip and clean-up, the pool, the summary, the failed-seed messages (no folder lock: a `shortcut:` at line 290) |
+| `write_summary` | 340–415 | `summary.json` and `summary.txt` over every complete seed; the two times (decision #10); `n_efpd_extrapolated` |
 
 ### 3.10 `gatool/compare.py` (Appendix I, 306 lines)
 
@@ -191,15 +191,34 @@ The history's `n_feasible` counts designs with `f_pbpr == 0` and `f_sdm == 0` (r
 | `_col` | 182–186 | Column helper |
 | `compare` | 189–306 | The refusal of mixed identifiers, the six tables, `comparison.txt` and, when matplotlib imports, `fitness_vs_generation.png` |
 
-### 3.11 `benchmarks/gatool_matrix.py` (planned, M4.5)
+### 3.11 `benchmarks/gatool_matrix.py` (M4.5 commit, 172 lines)
 
-The matrix runner of the 12 valid combinations on the three cores (spec Section 10.3, AC-6) is built at M4.5 and is not in the repository at 3bee2b0.  This section is filled from its build note.
+The driver of the M4.5 long runs (technical Sections 3.11 and 7.3; spec Section 10.3, AC-6).  One command runs one chunk of one block:
+```bash
+python3 benchmarks/gatool_matrix.py --block {240,240-demo,560,764} --budget-min 95 --workers 4
+```
+Its options are `--block` (required), `--budget-min` (the chunk budget in minutes, default 95) and `--workers` (seeds per wave, default 4).
+
+| Name | Lines | Role |
+|---|---|---|
+| `ROOT` | 26 | The checkout that holds the script; `gatool`, `ssga` and `toybwr` are imported from it, and `gatool` before numpy |
+| `SEEDS`, `EST_MIN`, `VALID`, `HEURISTICS_OFF`, `DEMO`, `BLOCKS` | 37–48 | Seeds 0 to 9; spec Table 20's slowest per-seed time per core (240: 2.1 min; 560: 8; 764: 13); the 12 valid combinations from `settings.all_combinations`; the five demonstrations; the four blocks |
+| `block_configs` | 51–69 | The configurations of a block: the 12 valid combinations at the defaults on the core (`240`, `560`, `764`), or the five demonstrations on the 240 core (`240-demo`) |
+| `out_dir` | 72–74 | `results/gatool/<block>/<name>/` under the checkout |
+| `missing_seeds` | 77–84 | Every seed not `complete` by `settings.seed_state`, after `runner.prepare` (so E9 and every other error stop the chunk with exit 2 before any run) |
+| `run_waves` | 87–114 | The wave rule: a wave starts only if elapsed time plus the wave estimate is within the budget; the estimate is `EST_MIN` for the core, then the mean wall time of this chunk's waves |
+| `_run_group`, `run_wave` | 117–137 | One wave: each configuration's seeds of the wave run through `gatool.run` in a forked process of their own, one worker per seed, so a wave can span two configurations and no two processes write into one folder |
+| `main` | 140–168 | Options, the block, the waves and the closing lines: the wave times, "seeds done N of M; still missing K", the missing seeds per configuration, and "ALL DONE" or "relaunch the same command to continue"; exit 0 (complete), 3 (seeds missing) or 2 (configuration error) |
+
+The five demonstrations of the `240-demo` block are `cp+ss+spe_pbpr-worst` (`fom.pbpr.states = worst`), `cp+ss+spe_fresh-first` (`spe.stages = [["fresh"], ["move", "fresh", "dmax"]]`), `cp+ss+spe_top-k-elite-3` (`ss.top_k_elite = 3`), `ref_heuristics-off` and `cp_heuristics-off` (`heuristics.checkerboard` and `heuristics.twice_burned_periphery` false).  Each warns W3.  Because each wave calls `gatool.run` with at most 4 seeds of a configuration, every driver run file carries W4 and the wave's `config.run.seeds` and `config.run.workers` (F-0141); the configuration hash leaves those out, and no number changes.
+
+The driver runs in a detached worktree at the M4.5 commit, outside the repository's working tree (technical Section 7.3, item 6), so that every run file records 73bf5bc.  Tests: `tests/gatool/test_matrix_driver.py` (Section 11).
 
 ## 4. Configuration Internals
 
 ### 4.1 The Configuration Hash
 
-`config_hash` (Appendix C, lines 334–343) is the first 16 hex digits of the SHA-256 of the resolved configuration as sorted JSON, without `run.seeds`, `run.workers` and `run.out`, and without the derived `[fuel]` keys (`fuel.DERIVED`: the fuel record follows from the hashed configuration and the data file, which the model identifier names).  Therefore, seeds can be added to a folder and the worker count can change, while any other change makes a foreign seed (E9).  The hash alone does not tell two problems apart; E9 also compares the model identifier.
+`config_hash` (Appendix C, lines 349–358) is the first 16 hex digits of the SHA-256 of the resolved configuration as sorted JSON, without `run.seeds`, `run.workers` and `run.out`, and without the derived `[fuel]` keys (`fuel.DERIVED`: the fuel record follows from the hashed configuration and the data file, which the model identifier names).  Therefore, seeds can be added to a folder and the worker count can change, while any other change makes a foreign seed (E9).  The hash alone does not tell two problems apart; E9 also compares the model identifier.
 
 ### 4.2 The W3 Base
 
@@ -207,11 +226,18 @@ W3 compares each user-set path with `variant_defaults(tokens, preset)`.  When th
 
 ### 4.3 The `verified` Flag and `VERIFIED_240_IDS`
 
-`verified_240` (Appendix C, lines 48–67) is true when the combination has stored results (`VERIFIED_240`), the identifier is in `VERIFIED_240_IDS` and has no `.types.` part, and a `cp` run uses the old gene.  `runner.run` adds the W3 condition: `verified` is true only with no W3.  W1 is given when `verified_240` is false; W3 alone does not give W1 (F-0048).  `VERIFIED_240_IDS` holds only `bwr-toy-2.0.0+data.4b40e548443b` at 3bee2b0.  The M4.4 freeze commit adds the frozen 240 identifier, with a comment citing the freeze record, for `ref`, `cp`, `af` and `ss`, and for `cp+spe` only if `specpga` passes spec Section 9.1 on the frozen toybwr (decision #16): **[freeze record]**.
+`verified_240` (Appendix C, lines 55–75) is true when the combination has stored results (`VERIFIED_240`), `VERIFIED_240_IDS` lists the combination under the identifier, the identifier has no `.types.` part, and a `cp` run uses the old gene.  `runner.run` adds the W3 condition: `verified` is true only with no W3.  W1 is given when `verified_240` is false; W3 alone does not give W1 (F-0048).  `VERIFIED_240_IDS` (lines 49–52) maps each identifier to the frozen set of combinations whose stored results count under it (technical Section 8, item 4).  At 3bee2b0 it was a set holding only `bwr-toy-2.0.0+data.4b40e548443b`.  The freeze commit 88d908d made it a mapping, with a comment citing the freeze record and decision #16:
+```python
+VERIFIED_240_IDS = {
+    "bwr-toy-2.0.0+data.4b40e548443b": frozenset(VERIFIED_240),
+    "bwr-toy-2.2.0+data.ad4809074f80": frozenset({"ref", "cp", "af", "ss", "cp+spe"}),
+}
+```
+`ref`, `cp`, `af` and `ss` joined the frozen 240 identifier on freeze step 3 (a), bit identity with toybwr 2.0.0; `cp+spe` joined on `specpga`'s pass of spec Section 9.1 on the frozen toybwr (decision #16).  The entry holds only for toybwr commit 576c314, because the identifier does not tell toybwr commits apart.  Test 1 (M4.4 part, `test_validation.py`) checks both entries, the other branch of decision #16 (an entry without `cp+spe`), and that `cp` on the loading gene is never verified on any listed identifier.
 
 ### 4.4 Validation Order
 
-`validate` collects every error and warning before returning, so the user sees all of them at once.  A selection error (E13, E14, E16) is found by `fuel.check_selection` before toybwr loads the selection; the default model is then still built (`build_models(selection=False)`) so the other checks run.  E9 runs last, only when `run.out` is set, and reads every `run_seed*.json` in the folder (a `shortcut:` at line 626: other files carry no configuration).
+`validate` collects every error and warning before returning, so the user sees all of them at once.  A selection error (E13, E14, E16) is found by `fuel.check_selection` before toybwr loads the selection; the default model is then still built (`build_models(selection=False)`) so the other checks run.  E9 runs last, only when `run.out` is set, and reads every `run_seed*.json` in the folder (a `shortcut:` at line 641: other files carry no configuration).
 
 ## 5. Additive Changes to `ssga`
 
@@ -245,7 +271,7 @@ Every change keeps the module's defaults and its run scripts' results (spec Sect
 
 ### 7.1 Seed States
 
-`seed_state` (Appendix C, lines 661–681) gives a seed one of five states from its files, with `_json_state` (lines 645–658) reading `run_seed<k>.json`: `unreadable` if it is not a JSON object, `foreign` if its `config_hash` or `model_version` differs, else own.  Own with the text file is `complete`; own without it, or no JSON file but the text file, a `.tmp` file or the error file, is `partial`; no file is `absent`.  `validate` turns foreign and unreadable into E9 before any seed starts; `runner.run` skips complete seeds and removes partial seeds' files (Appendix H, lines 287–303).  Only this run's own files are ever removed.
+`seed_state` (Appendix C, lines 676–696) gives a seed one of five states from its files, with `_json_state` (lines 660–673) reading `run_seed<k>.json`: `unreadable` if it is not a JSON object, `foreign` if its `config_hash` or `model_version` differs, else own.  Own with the text file is `complete`; own without it, or no JSON file but the text file, a `.tmp` file or the error file, is `partial`; no file is `absent`.  `validate` turns foreign and unreadable into E9 before any seed starts; `runner.run` skips complete seeds and removes partial seeds' files (Appendix H, lines 290–307).  Only this run's own files are ever removed.
 
 ### 7.2 Write Order
 
@@ -261,11 +287,11 @@ A resume after a code change is allowed and not warned about (decision #9).  Eac
 
 ## 8. Workers and BLAS Threads
 
-Seeds run in parallel processes, and each process should use one BLAS thread, or the processes compete for cores.  `gatool/__init__.py` sets the three thread variables before numpy loads, which works when `gatool` is imported first.  If numpy was imported first, its BLAS has already read its thread count.  Therefore, `runner.run` (Appendix H, about lines 306–318) picks the start method from `_NUMPY_FIRST`: `fork` when `gatool` came first (each forked worker inherits one thread), `spawn` when numpy came first (each spawned worker is a new interpreter whose numpy reads the variables `gatool` set).  A spawned worker re-imports the main script, so a numpy-first script must guard its run with `if __name__ == "__main__":` (technical Section 3.6, F-0063; UG Section 5.6).  With one worker the seeds run in the calling process.  The numbers do not depend on the start method; test 13 (`test_start_method.py`) checks both paths.
+Seeds run in parallel processes, and each process should use one BLAS thread, or the processes compete for cores.  `gatool/__init__.py` sets the three thread variables before numpy loads, which works when `gatool` is imported first.  If numpy was imported first, its BLAS has already read its thread count.  Therefore, `runner.run` (Appendix H, lines 309–321) picks the start method from `_NUMPY_FIRST`: `fork` when `gatool` came first (each forked worker inherits one thread), `spawn` when numpy came first (each spawned worker is a new interpreter whose numpy reads the variables `gatool` set).  A spawned worker re-imports the main script, so a numpy-first script must guard its run with `if __name__ == "__main__":` (technical Section 3.6, F-0063; UG Section 5.6).  With one worker the seeds run in the calling process.  The numbers do not depend on the start method; test 13 (`test_start_method.py`) checks both paths.
 
 ## 9. The Extrapolation Flag
 
-`fom.extrapolated` (Appendix E, lines 25–41) returns toybwr's own `L_extrapolated` where the evaluation result has it (toybwr 2.2.0 and later), else toybwr's extrapolation condition `keff[:, -1] >= m.k_target`, under which toybwr 2.0.0 and 2.1.0 extrapolate too (F-0081).  The flag is never None in a new run file.  `make_fitness` carries it as 1.0 or 0.0 for the last scored cycle, and `runner._design` writes it as `efpd_extrapolated`.  `fom.window` gives `window_efpd`; the tool fixes no window of its own and adds no cap.  UG Section 9 gives toybwr's measured accuracy and the effect on the fitness.
+`fom.extrapolated` (Appendix E, lines 25–41) returns toybwr's own `L_extrapolated` where the evaluation result has it (toybwr 2.2.0 and later), else toybwr's extrapolation condition `keff[:, -1] >= m.k_target`, under which toybwr 2.0.0 and 2.1.0 extrapolate too (F-0081).  The flag is never None in a new run file.  `make_fitness` carries it as 1.0 or 0.0 for the last scored cycle, and `runner._design` writes it as `efpd_extrapolated`.  `fom.window` gives `window_efpd`; the tool fixes no window of its own and adds no cap.  A seed without a flag (a stored module run, or a run file older than M4.3b) is never guessed from its cycle length (technical Section 3.7, F-0123): `compare.compare` (Appendix I, lines 246–252) prints `n/a: <k> of <n> seeds carry no flag (stored module run or a run file older than the flag)` for a configuration with such a seed and marks `[x]` only a seed whose flag is true, and `write_summary` counts only true flags in `n_efpd_extrapolated` and shows `yes`, `no` or `n/a` per seed.  UG Section 9 gives toybwr's measured accuracy and the effect on the fitness.
 
 ## 10. Run-File Schema
 
@@ -279,7 +305,7 @@ Seeds run in parallel processes, and each process should use one BLAS thread, or
 
 The CP genome in a design record is R12's form: `{dr, dth, fresh: {<name 1>: [...], <name 2>: [...]}, dmax}`, with the gene's two names (`u235_kg_per_m`, `gd2o3_kg_per_m`, or `enrichment_wt_pct`, `n_gd_rods`).  The reference genome is `{batch3, ftype, perm1, perm2}`.
 
-**Known difference (F-0137).**  The hall of fame (`hof[i].genome`) is written with `Genome.as_dict()` (Appendix H, line 216), which gives the CP genome's fresh part as `u` and `d`, not R12's `fresh` form.  Until F-0137 is settled, a reader of the hall of fame maps `u` and `d` to the gene's first and second names (`config.fuel.gene.names`).
+**The hall of fame (F-0125, F-0137).**  Since the M4.5 commit 73bf5bc, `runner._seed` (Appendix H, lines 216–219) writes each hall-of-fame genome (`hof[i].genome`) with the plug-in's `genome_record` when it has one, so a CP genome is in R12's form, as in the reported and fittest designs, and the reference genome keeps `Genome.as_dict()`.  Every hall-of-fame F and F_ref is unchanged (BN-M4.5a, item 7).  A run file written before 73bf5bc records the hall of fame's CP genomes in the prototype's form `{dr, dth, u, d, dmax}`; its reader maps `u` and `d` to the gene's first and second names (`config.fuel.gene.names`).  `test_genes.py::test_genome_record_in_run_file` checks every `hof` member's keys and that `hof[0]` equals `fittest`.
 
 ### 10.3 History Rows
 
@@ -291,53 +317,63 @@ The CP genome in a design record is R12's form: `{dr, dth, fresh: {<name 1>: [..
 
 ## 11. Tests
 
-The tests are in `tests/gatool/` and run with `python3 -m pytest -q tests/gatool` from the repository root (about 9 minutes; the M4.2b suite had 531 passing tests including the `ssga` and `toybwr` tests).  `conftest.py` defines the `slow` marker; slow tests run only with `GATOOL_SLOW=1`.
+The tests are in `tests/gatool/` and run with `python3 -m pytest -q tests/gatool` from the repository root (about 9 minutes).  `conftest.py` defines the `slow` marker; slow tests run only with `GATOOL_SLOW=1`.  On the M4.5 commit the repository's whole suite with every slow test but test 16 (`GATOOL_SLOW=1 python3 -m pytest -q -rs tests --deselect tests/gatool/test_preset_match.py`) gives 569 passed, 6 skipped and 5 deselected, in about 18 minutes.  The 6 skips are the two `specpga` identity cases (decision #16), three `no_adjacent_once` cases for the reference genome and one toybwr adapter tag case.
 
 | File | Covers |
 |---|---|
-| `test_validation.py` | Every error and warning code and its message; the fuel-table cases of E12 and W7 |
+| `test_validation.py` | Every error and warning code and its message; the fuel-table cases of E12 and W7; `VERIFIED_240_IDS` per combination (test 1, M4.4 part); the `list` rows of `cp` and `cp+spe` and the 16-row count (`test_list_old_gene_rows`, F-0139) |
 | `test_presets.py` | Preset identity against the stored runs (slow; `cpga`, `reference`, `afga`, `ssga`; `specpga` skipped on toybwr 2.2.0, decision #16) |
 | `test_wiring.py` | Each parameter reaches the code; the untried options' short-run wiring (test 12) |
 | `test_fuel.py`, `test_selection.py` | The fuel record (R1 to R8, R11, R15) and selections on both genomes |
-| `test_genes.py` | The loading gene: bounds, the even draw and its random stream, snap and step ties, one-type rules, W6, the old gene (test 9b) |
+| `test_genes.py` | The loading gene: bounds, the even draw and its random stream, snap and step ties, one-type rules, W6, the old gene (test 9b); R12's genome record in the reported, fittest and hall-of-fame designs |
 | `test_cores.py` | Every combination on every core in a short configuration |
 | `test_outputs.py` | Run files, summary, strict JSON, compare tables and figure |
 | `test_resume.py` | The five seed states, skip line, partial rerun, added seeds, E9, failed seeds |
 | `test_start_method.py` | Fork and spawn paths (test 13) |
 | `test_extrapolation.py`, `test_toybwr220.py` | The flag on toybwr 2.2.0 and its fallback; toybwr 2.2.0's interface |
 | `test_hardening.py` | Malformed inputs and messages |
+| `test_preset_match.py` | Test 16 (slow): the five presets on the repository's toybwr against the stored seeds by spec Section 9.1 as decided (F-0107 option 1); `VERIFIED_240_IDS` must agree with `specpga`'s result.  Workers from `GATOOL_SLOW_WORKERS` (default 2); about 31 minutes with 4 workers and about an hour with 2 |
+| `test_matrix_driver.py` | The driver of Section 3.11: block lists, cores, seeds, folders, the five demonstrations (each valid with W3), an unknown block refused, and the wave rule with a stub wave and a stub clock |
 | `data/` | `bwr_toy_data_3types.json` (synthetic type C) and `fuel3.toml` (made-up data for generality tests; a `shortcut:` on line 2) |
 
-Test 16, the presets' statistical match on the frozen toybwr (`test_preset_match.py`), belongs to the M4.4 freeze: **[freeze record]**.
+Test 16 passed on the freeze commit 88d908d (5 passed, 1866 s with 4 workers): `reference`, `cpga`, `afga` and `ssga` with every t +0.00 and every generation +0.00 standard errors, and `specpga` with t −0.90, +0.78, +0.85, +0.68 and −0.63, generations +0.10, −0.23, −0.37 and −1.43 standard errors, no rerun and 9 reported designs extrapolated.  It was not rerun on 73bf5bc, which cannot move a number; BN-M4.5a shows seed 0 of the five presets unchanged leaf by leaf.  The full suite with test 16 takes about 50 minutes with `GATOOL_SLOW_WORKERS=4` and about 80 minutes with 2.
 
 ## 12. Shortcut Register
 
-Each kept shortcut carries a `shortcut:` comment in the code.  At 3bee2b0 they are:
+Each kept shortcut carries a `shortcut:` comment in the code.  At 73bf5bc they are:
 
 | Where | What | Register row |
 |---|---|---|
 | `settings.py:39` | Presets checked against stored runs on the 240 core only | 2a |
-| `settings.py:69` | Every default equals the module constant, except `cp.fresh_gene` | 1a |
-| `settings.py:478` | SPE only on the CP genome | 6c |
-| `settings.py:626` | E9 reads `run_seed*.json` only | 3d |
+| `settings.py:77` | Every default equals the module constant, except `cp.fresh_gene` | 1a |
+| `settings.py:493` | SPE only on the CP genome | 6c |
+| `settings.py:641` | E9 reads `run_seed*.json` only | 3d |
 | `fom.py:67` | Reference cost rounded to 1e-9 M$ | 1d |
 | `fom.py:92` | The appeal's floor 1e-6 on f_eoc | 1c |
 | `loop.py:119` | `debut_parent = both`: first half rounded up from the fitness elite | 6d |
 | `runner.py:131` | Reported figures from the design evaluated alone | 6f |
-| `runner.py:287` | No lock against two runs into one folder | (resume) |
+| `runner.py:290` | No lock against two runs into one folder | (resume) |
 | `tests/gatool/data/fuel3.toml:2` | Made-up fuel data for tests | 4 |
+| `tests/gatool/test_presets.py:131` | The `ssga` history's selection F compared with the stored `F_ss` values to 1e-9, not bit for bit (F-0122, option 1) | (test 10) |
 
-The register rows settled by the code (technical Section 5) are 1b, 1e, 1f, 2b (M4.5), 3a, 3b, 3c, 3e, 3f, 6a, 6b, 6e (in part), 7, 8, 9, 10 and 11.  F-0100's Resolution gives the README §4 status table.
+The register rows settled by the code (technical Section 5) are 1b, 1e, 1f, 2b (M4.5), 3a, 3b, 3c, 3e, 3f, 6a, 6b, 6e (in part), 7, 8, 9, 10 and 11.  The README of the proof-of-concept bundle (`.quickdev/gatool/bundle/README.md`, §4) carries a status table of rows 1e, 6e, 8, 9 and 10, confirmed at 73bf5bc (F-0100).
 
-## 13. Freeze Placeholders
+## 13. Freeze Record
+
+From build note M4.4 (`build/notes/M4.4-freeze.md`) and its addendum:
 
 | Item | Value |
 |---|---|
-| Frozen gatool commit | [freeze record] |
-| Frozen toybwr version and model identifiers (240, 560, 764) | [freeze record] |
-| `VERIFIED_240_IDS` at the freeze | [freeze record] |
-| `specpga` result of spec Section 9.1 on the frozen toybwr (decision #16) | [freeze record] |
-| Line ranges and source listings (Appendices A to I) | [freeze record] |
+| Frozen gatool commit | 88d908d (`88d908d1f53c41f0323dc8028d7ab900e3aa4850`); it touches `gatool/settings.py` and `tests/gatool/` only; `git status --porcelain -- gatool ssga toybwr` empty |
+| M4.5 commit | 73bf5bc (`73bf5bc96c2fc9827e382d15fbe3c0326798d35d`): `gatool/cli.py` (help), `gatool/runner.py` (hall of fame), `gatool/settings.py` (`list` text), tests and `benchmarks/gatool_matrix.py`; `toybwr/` and `ssga/` unchanged; no number changes against 88d908d (BN-M4.5a, item 7) |
+| Frozen toybwr | toybwr 2.2.0 (`toybwr.version.MODEL_VERSION`), commit 576c314 (tag 2.2.0), imported from the repository's own `toybwr/`; `git diff 576c314 88d908d -- toybwr` empty |
+| Model identifiers (default problems) | 240: `bwr-toy-2.2.0+data.ad4809074f80`; 560: `bwr-toy-2.2.0+data.dcbc85aa4eff`; 764: `bwr-toy-2.2.0+data.8493e4f321f0` |
+| 2.2.0 names the tool uses | `fuel.LOADING_KEYS` = (`u235_kg_per_m`, `gd2o3_kg_per_m`); `fom.EXTRAPOLATED_KEY = "L_extrapolated"`; no cap |
+| `VERIFIED_240_IDS` at the freeze | `bwr-toy-2.0.0+data.4b40e548443b`: `ref`, `cp`, `af`, `ss`, `cp+spe`; `bwr-toy-2.2.0+data.ad4809074f80`: `ref`, `cp`, `af`, `ss`, `cp+spe` (Section 4.3) |
+| Freeze checks | Step 2 (extrapolation, row-level and at-cap checks): pass.  Step 3 (a), seed 0 of the four presets bit-identical between toybwr 2.0.0 and the frozen toybwr: pass, at 025f323 and at 88d908d |
+| `specpga` result of spec Section 9.1 on the frozen toybwr (decision #16) | Pass: Welch t −0.90 to +0.85; generations within +0.10 to −1.43 standard errors; no rerun; 9 of 10 reported designs extrapolated.  So `cp+spe` is in the frozen identifier's entry |
+| The other four presets (spec Section 9.1) | Pass, every t 0.00 and every generation mean equal to the stored one |
+| Line ranges | At 73bf5bc (this manual); source listings (Appendices A to K) generated from 73bf5bc at M5 |
 
 ## Appendices: Source Listings
 
@@ -345,32 +381,22 @@ The appendices hold the full source of each module, with line numbers, from the 
 ```bash
 git show <frozen commit>:gatool/<module>.py | cat -n
 ```
-and each appendix states its commit.  Until the freeze they are stubs; the line ranges above are at 3bee2b0.
+and each appendix states its commit, 73bf5bc.  The script generates them at M5; until then they are stubs.  The line ranges above are at 73bf5bc.
 
-| Appendix | Module | Lines at 3bee2b0 |
+| Appendix | Module | Lines at 73bf5bc |
 |---|---|---|
 | A | `gatool/__init__.py` (with `__main__.py`, 6 lines) | 32 |
-| B | `gatool/cli.py` | 171 |
-| C | `gatool/settings.py` | 693 |
+| B | `gatool/cli.py` | 173 |
+| C | `gatool/settings.py` | 708 |
 | D | `gatool/fuel.py` | 307 |
 | E | `gatool/fom.py` | 183 |
 | F | `gatool/genomes.py` | 330 |
 | G | `gatool/loop.py` | 153 |
-| H | `gatool/runner.py` | 412 |
+| H | `gatool/runner.py` | 415 |
 | I | `gatool/compare.py` | 306 |
-| J | `ssga/` changes (Section 5): `reference_ga.py`, `cpga.py`, `specpga.py` excerpts | [freeze record] |
-| K | `benchmarks/gatool_matrix.py` | M4.5 |
+| J | `ssga/` changes (Section 5): `reference_ga.py`, `cpga.py`, `specpga.py` excerpts | excerpts, generated at M5 (`ssga/` unchanged since 3bee2b0) |
+| K | `benchmarks/gatool_matrix.py` | 172 |
 
-## Glossary Proposals
+## Appendix: Glossary
 
-| Term | Definition (plain language) | Example |
-|---|---|---|
-| Plug-in | One of the four parts the generation loop calls: genome, fitness, mating and schedule. | `CPGenome` |
-| Resolved configuration | The user configuration merged over the variant's and preset's defaults, with the derived `[fuel]` keys, as written in every run file. | `config` in `run_seed0.json` |
-| Configuration hash | The first 16 hex digits of the SHA-256 of the resolved configuration without the seeds, workers, output folder and derived keys. | `2443543aa9537cef` |
-| W3 base | The defaults that W3 compares against: the variant's, plus the preset's changes when the run is named by the preset. | `cpga`'s old gene is not a change |
-| Derived `[fuel]` keys | The fuel record the tool computes from the data file and the table: fresh types, descriptors, loadings, sources and the gene. | `config.fuel.gene.bounds` |
-| Atomic write | Writing a file to a temporary name and moving it into place, so the real name never holds a half-written file. | `run_seed0.json.tmp` |
-| Start method | How the worker pool starts its processes: fork (a copy of the parent) or spawn (a new interpreter). | spawn after `import numpy` first |
-| `shortcut:` comment | A code comment that marks a kept simplification of the README §4 register, with its reason and what would replace it. | `runner.py:287` |
-| Freeze record | The M4.4 record of the frozen commit, identifiers and preset results that the documentation cites. | — |
+The glossary of the GA Improvement project, `docs/glossary.md`, defines the terms of this manual and ships with it as an appendix.

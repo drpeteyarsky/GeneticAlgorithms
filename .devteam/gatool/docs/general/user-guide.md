@@ -3,15 +3,15 @@ id: DOCS-GEN-001
 type: docs
 author_role: technical-writer
 milestone: M4.6
-version: 1
+version: 2
 status: draft
 owner: team
-inputs: [BRIEF-001 version 2, UC-001, SPEC-REV3-DELTA v7, SPEC-BEH-001 v7, SPEC-TECH-001 v7, docs/gatool/spec.md rev 2, BN-M3.3, BN-M4.1, BN-M4.1b, BN-M4.1d, BN-M4.2a, BN-M4.2b, BN-M4.3a, BN-M4.3b, NOTE-TOYBWR-220, F-0015, F-0100, F-0105, gatool at 3bee2b0 (M4.3b; CLI help and runs checked at 025f323, whose gatool/, ssga/ and toybwr/ equal 3bee2b0's)]
+inputs: [BRIEF-001 version 2, UC-001, SPEC-REV3-DELTA v8 (Section 9.1), SPEC-BEH-001 v8, SPEC-TECH-001 v8 (Sections 3.7, 8, 13), BN-M4.4 (freeze record, with its addendum), BN-M4.5a, F-0123, F-0137, F-0139, F-0140, gatool at 73bf5bc (the M4.5 commit; `--help` of each command and `list` checked there), SPEC-REV3-DELTA v7, SPEC-BEH-001 v7, SPEC-TECH-001 v7, docs/gatool/spec.md rev 2, BN-M3.3, BN-M4.1, BN-M4.1b, BN-M4.1d, BN-M4.2a, BN-M4.2b, BN-M4.3a, BN-M4.3b, NOTE-TOYBWR-220, F-0015, F-0100, F-0105, gatool at 3bee2b0 (M4.3b; CLI help and runs checked at 025f323, whose gatool/, ssga/ and toybwr/ equal 3bee2b0's)]
 visible_to: [team-lead, technical-writer, liaison, beta-tester, engineer, qa-reviewer, release-manager]
 ---
 # gatool User Guide (draft)
 
-Draft for milestone M4.6.  Items that depend on the M4.4 numerics freeze are marked **[freeze record]** and are filled in after the freeze: the frozen gatool commit, the frozen model identifiers, the frozen content of `VERIFIED_240_IDS` and the result of the `specpga` statistical match.  Every command and every printed line in this guide was checked against the code at commit 3bee2b0 (M4.3b) on toybwr 2.2.0.
+Draft for milestone M4.6, version 2.  The numerics were frozen at commit 88d908d on toybwr 2.2.0 (commit 576c314); Section 12 gives the freeze record.  The long runs of M4.5 run on the M4.5 commit 73bf5bc, which changes no number against 88d908d.  The developers checked every command and every printed line in this guide against the code at commit 3bee2b0 (M4.3b) on toybwr 2.2.0, and checked the command-line help, the `list` output, the hall-of-fame record and the comparison display of Section 8.4 again at 73bf5bc.
 
 ## 1. Purpose and Scope
 
@@ -94,7 +94,9 @@ Every evaluated design also carries **F_ref**, the reference GA fitness with the
 
 ### 3.5 Verified Combinations and Stored Results
 
-"Verified" means that a combination has stored 240-core results that the tool reproduces: `ref`, `cp`, `ss` and `cp+spe` with 10 seeds, and `af` with 5 seeds, all made on toybwr 2.0.0 (identifier `bwr-toy-2.0.0+data.4b40e548443b`).  A run has stored results only when it uses the 240-bundle core's default problem, under an identifier that the developers have verified, with one of these combinations and, with `cp`, the old gene.  Any other run warns W1 ("no stored results").  The developers add the frozen toybwr version's identifier at the M4.4 freeze, after checking that the presets reproduce the stored runs there: **[freeze record]**.  Until then, every preset on toybwr 2.2.0 warns W1.  Each run file carries a flag `verified`, which is true only when the run has stored results and no W3 warning.
+"Verified" means that a combination has stored 240-core results that the tool reproduces: `ref`, `cp`, `ss` and `cp+spe` with 10 seeds, and `af` with 5 seeds, all made on toybwr 2.0.0 (identifier `bwr-toy-2.0.0+data.4b40e548443b`).  A run has stored results only when it uses the 240-bundle core's default problem, under an identifier that the developers have verified for its combination, with one of these combinations and, with `cp`, the old gene.  Any other run warns W1 ("no stored results").
+
+The tool keeps the verified identifiers in one constant, `VERIFIED_240_IDS`, which maps each identifier to the combinations whose stored results count under it.  At the M4.4 freeze (commit 88d908d) the developers added the frozen toybwr 2.2.0 identifier of the 240-bundle core, `bwr-toy-2.2.0+data.ad4809074f80`, with all five combinations: `ref`, `cp`, `af` and `ss` because their runs on toybwr 2.2.0 are bit-identical to their runs on toybwr 2.0.0 and pass the statistical match, and `cp+spe` because `specpga` passes the statistical match (decision #16; Section 12).  Therefore, the five presets on the 240-bundle core's default problem on toybwr 2.2.0 have stored results and do not warn W1.  The entry holds only for the toybwr commit that the freeze recorded (576c314), because the identifier does not tell toybwr commits apart.  Each run file carries a flag `verified`, which is true only when the run has stored results and no W3 warning.
 
 ### 3.6 Seeds and Workers
 
@@ -106,7 +108,7 @@ Each seed is one independent run of the GA; the default is 10 seeds (0 to 9).  A
    ```bash
    python3 -m gatool run --preset reference --workers 4 --out runs/ref-240
    ```
-   The tool prints each warning once, for example W1 before the freeze, then the summary.  Each seed takes about 1 to 1.5 minutes on the 240-bundle core (spec Table 20).
+   The `reference` preset has stored results under the frozen identifier (Section 3.5), so the tool prints no warning; it prints one line per complete seed it skips, if any, and then the summary.  Each seed takes about 1 to 1.5 minutes on the 240-bundle core (spec Table 20).
 2. Look at the results in `runs/ref-240/`: one `run_seed<k>.json` and `run_seed<k>.txt` per seed, and `summary.json` and `summary.txt` (Section 8).
 3. Run Pete's combination on the 560-bundle core with 5 seeds:
    ```bash
@@ -137,7 +139,33 @@ The command line is `python3 -m gatool <command>`.  Every command ends with one 
 
 ### 5.1 `list`
 
-`python3 -m gatool list` prints the axes, the presets, each figure of merit with its default role, form and weights, and the 16 combinations of spec Table 2 with their status ("verified on 240 (n seeds)", "new" or "rejected (E1: SPE needs the CP genome)").  The status is the combination's; a `cp` configuration on the loading gene has no stored results even though `cp` is listed as verified (Section 3.5).
+`python3 -m gatool list` prints the axes, the presets, each figure of merit with its default role, form and weights, and the 16 combinations of spec Table 2 with their status, and ends with exit code 0.  The status is one of four kinds:
+- "verified on 240 (n seeds)": the combination has n stored seeds on the 240-bundle core (`ref`, `af`, `ss`);
+- "verified on 240 as the P preset (old gene, n seeds); new with the default loading gene": the stored seeds are those of preset P, which uses the old gene (Section 7.7), so the combination at its defaults, on the loading gene, has no stored results (`cp` and `cp+spe`);
+- "new": no stored results;
+- "rejected (E1: SPE needs the CP genome)".
+
+The combinations part reads, at the M4.5 commit:
+```text
+Combinations (spec Table 2):
+   1  ref            verified on 240 (10 seeds)
+   2  cp             verified on 240 as the cpga preset (old gene, 10 seeds); new with the default loading gene
+   3  af             verified on 240 (5 seeds)
+   4  ss             verified on 240 (10 seeds)
+   5  cp+spe         verified on 240 as the specpga preset (old gene, 10 seeds); new with the default loading gene
+   6  cp+af          new
+   7  cp+ss          new
+   8  af+ss          new
+   9  cp+af+ss       new
+  10  cp+af+spe      new
+  11  cp+ss+spe      new
+  12  cp+af+ss+spe   new
+  13  spe            rejected (E1: SPE needs the CP genome)
+  14  af+spe         rejected (E1: SPE needs the CP genome)
+  15  ss+spe         rejected (E1: SPE needs the CP genome)
+  16  af+ss+spe      rejected (E1: SPE needs the CP genome)
+```
+The status describes stored results; whether a given run has them also depends on the core, the identifier and the gene (Section 3.5).  For example, `--variant cp` at its defaults warns W1, while `--preset cpga` does not.
 
 ### 5.2 `check`
 
@@ -171,7 +199,41 @@ python3 -m gatool run [config.toml] [options]
 | `--set KEY=VALUE` | any parameter | repeatable; `KEY` is `section.key` (for example `ss.top_k_elite`), and `VALUE` is read as a TOML value, else kept as text |
 | `--verbose` | — | prints one line per generation of each seed (best F, F_ref of the best design, EFPD) |
 
-The values combine in this order: the configuration file first, then the options, then each `--set` in turn, so a later value wins.  A `--set` value follows TOML: `--set ga.p_mut=0.3`, `--set ref.relax=true`, `--set spe.debuts=[20,45]`, `--set 'spe.stages=[["fresh"],["move","fresh","dmax"]]'`.  A value that is not valid TOML is kept as text, so `--set spe.frozen_design=E45G4` sets the text `E45G4`.  The command-line help (`--help`) lists the options without describing them; this table is their description.
+The values combine in this order: the configuration file first, then the options, then each `--set` in turn, so a later value wins.  A `--set` value follows TOML: `--set ga.p_mut=0.3`, `--set ref.relax=true`, `--set spe.debuts=[20,45]`, `--set 'spe.stages=[["fresh"],["move","fresh","dmax"]]'`.  A value that is not valid TOML is kept as text, so `--set spe.frozen_design=E45G4` sets the text `E45G4`.
+
+**Command-line help.**  `python3 -m gatool --help` lists the four commands, and `python3 -m gatool <command> --help` lists a command's options.  `check --help` and `run --help` print the same options; at the M4.5 commit `run --help` prints:
+```text
+usage: python -m gatool run [-h] [--preset PRESET] [--variant VARIANT]
+                            [--core CORE] [--data DATA]
+                            [--fresh-types FRESH_TYPES] [--seeds SEEDS]
+                            [--workers WORKERS] [--out OUT] [--set KEY=VALUE]
+                            [--verbose]
+                            [config]
+
+positional arguments:
+  config                TOML configuration file (optional)
+
+options:
+  -h, --help            show this help message and exit
+  --preset PRESET       start from a preset: reference, cpga, afga, ssga or
+                        specpga
+  --variant VARIANT     combination of options, for example cp or cp+ss+spe
+                        (see list)
+  --core CORE           core size: 240 (default), 560 or 764
+  --data DATA           toy model data file to use instead of the core's
+                        released file
+  --fresh-types FRESH_TYPES
+                        fresh fuel types of the problem: "all" or names
+                        separated by commas
+  --seeds SEEDS         seeds to run: a range such as 0-9, or numbers
+                        separated by commas (default 0-9)
+  --workers WORKERS     number of seeds run at once (default 1)
+  --out OUT             output folder (default runs/<variant>-<core>-<date>)
+  --set KEY=VALUE       set one parameter, for example ga.n_gen=20; the value
+                        is read as TOML; repeatable
+  --verbose             print the log of every generation
+```
+The help is a reminder; the table above gives each option's full description.  `--seeds` also takes ranges and numbers together, for example `0-4,7`.  `compare --help` describes `--out` ("folder for comparison.txt and the figure (default: print only)") and names the folder argument `[LABEL=]DIR[,DIR...]` without a description (Section 5.5 describes it).  The top-level help describes only `list` (Section 15, item 14).
 
 ### 5.5 `compare`
 
@@ -382,7 +444,7 @@ However, a selection is a different problem from the default one, in three ways:
 
 A fuel type's **descriptors** are the three numbers that describe its design in the data file: its U-235 enrichment (`enrichment_wt_pct`), its Gd2O3 concentration (`gd2o3_wt_pct`) and its number of Gd rods (`n_gd_rods`).  The tool reads and records the descriptors of every fresh type of the problem and never drops one; a missing descriptor is shown as `missing`, which is not an error.  Descriptors set no gene, except the presets' old gene (Section 7.7).
 
-A fuel type's **assembly loading** is two numbers: the mass of U-235 and the mass of Gd2O3 in one assembly per metre of active height, in kg/m (`u235_kg_per_m` and `gd2o3_kg_per_m`).  The loading describes the assembly as a whole, whatever its enrichment, Gd concentration and Gd rod count.  In the toybwr 2.2.0 data files, U-235 spans 1.70 to 2.31 kg/m and Gd2O3 0 to 0.61 kg/m over the 42 types; type A has 1.98 and 0.25 kg/m, and type B 1.70 and 0.11 kg/m.  A toybwr 2.2.0 data file carries both loadings for every type; a data file of toybwr 2.0.0 or 2.1.0 carries none, also when toybwr 2.2.0 reads it.
+A fuel type's **assembly loading** is two numbers: the mass of U-235 and the mass of Gd2O3 in one assembly per meter of active height, in kg/m (`u235_kg_per_m` and `gd2o3_kg_per_m`).  The loading describes the assembly as a whole, whatever its enrichment, Gd concentration and Gd rod count.  In the toybwr 2.2.0 data files, U-235 spans 1.70 to 2.31 kg/m and Gd2O3 0 to 0.61 kg/m over the 42 types; type A has 1.98 and 0.25 kg/m, and type B 1.70 and 0.11 kg/m.  A toybwr 2.2.0 data file carries both loadings for every type; a data file of toybwr 2.0.0 or 2.1.0 carries none, also when toybwr 2.2.0 reads it.
 
 ### 7.5 The Fuel Table `[fuel.<type>]` and Warning W7
 
@@ -472,7 +534,7 @@ Each `run_seed<k>.json` records:
 - **The fuel record** in `config.fuel`: `fresh` (fresh types of the problem), `descriptors`, `loadings` (every type of the data file), `source` (`data`, `table` or `missing` for each value) and, with `cp`, `gene` (the gene's `kind`, `names`, per-type `design` values, `bounds` and `unpickable` types).
 - **The reported and the fittest design** (`reported`, `fittest`): F_ref, the selection fitness `F` (and `F_at_selection`, the value the GA saw), `appeal` with `ss`, every figure's value and term, PBPR (and per state), SDM, EFPD (`L_efpd`), cost, the fresh, once- and twice-burned counts, `n_fresh_by_type` (one count per fresh type of the problem, in data-file order, zeros included, summing to `n_fresh`), the settling residual, `efpd_extrapolated` (Section 9), the genome, the last cycle's loading map, the regions, `valid` and `invalid_reasons` (the loading-validity check over every equilibrium cycle), and, with `cp`, the decoder's repair counts.  With `ss`, the reported design is the most appealing of the `top_k_final` fittest designs of the final generation, and the fittest design is the hall-of-fame best; without `ss`, both are the hall-of-fame best.
 - **The CP genome** under the gene's names: `fresh` = {`u235_kg_per_m`: [...], `gd2o3_kg_per_m`: [...]} for the loading gene, or {`enrichment_wt_pct`, `n_gd_rods`} for the old gene, beside `dr`, `dth` and `dmax`; the loading map names each fresh location's type (`map.design_type`).
-- **The hall of fame** (`hof`): F, F_ref and genome of each member.
+- **The hall of fame** (`hof`): F, F_ref and genome of each member.  A CP genome is recorded in the same form as in the reported and fittest designs (`dr`, `dth`, `fresh`, `dmax`), since the M4.5 commit 73bf5bc; a run file written before it records the hall of fame's CP genomes as `dr`, `dth`, `u`, `d`, `dmax`, where `u` and `d` are the gene's first and second names (`config.fuel.gene.names`).
 - **The history** per generation: `best_F`, `mean_F`, `best_F_ref`, `F_ref_of_best`, `n_feasible` (designs with no PBPR excess in any state up to the target and an SDM at or above SDM_min), and the best design's PBPR, SDM, EFPD, cost and fresh count; with `spe` the `stage` and the `debut` flag; with `ss` the elite-pair count and the appeal elite's figures.
 - **SPE:** `stages`, `debuts` and `debut_draws` (mean and largest number of draws a debut newcomer needed).
 
@@ -486,8 +548,8 @@ The reported design's figures come from the design evaluated alone, as the modul
 - one line per seed: F_ref, F, PBPR, SDM, EFPD, cost, the fresh count by type, the validity, whether the cycle length was extrapolated (`yes`, `no`, or `n/a` for a run file older than the flag) and the run time;
 - the mean, standard deviation, minimum and maximum over seeds of every quantity, including one statistic per fresh type (`n_fresh_<type>`);
 - the thermal-limit block: how many reported designs exceed the PBPR limit of 1.0 in any state up to the target, the largest PBPR, and the mean F_ref of the designs within the limit;
-- `n_efpd_extrapolated`: how many reported designs have an extrapolated cycle length;
-- **two times** (decision #10): the wall time of the last command, labelled "wall time of the last command" (`wall_time_last_command_s`), and the total compute time, the sum of the seeds' run times (`compute_time_s`).  After a resume, the wall time covers only the last command; the compute time covers every seed in the summary.
+- `n_efpd_extrapolated`: how many reported designs have an extrapolated cycle length; a seed whose run file is older than the flag (`n/a`) is not counted;
+- **two times** (decision #10): the wall time of the last command, labeled "wall time of the last command" (`wall_time_last_command_s`), and the total compute time, the sum of the seeds' run times (`compute_time_s`).  After a resume, the wall time covers only the last command; the compute time covers every seed in the summary.
 
 For example:
 ```text
@@ -501,10 +563,14 @@ designs with a cycle length extrapolated past the depletion window 1 of 3
 `compare` writes a table in the form of `results/specpga/comparison/comparison.txt`:
 1. **The main table:** per configuration, the mean ± standard deviation of F_ref, EFPD, cost, PBPR, SDM, the fresh count, one column per fresh type (`n_<type>`) and the cost per 100 EFPD.  The type columns cover every type that any listed configuration has, in order of first appearance; a configuration without a type shows 0.
 2. **Thermal limit and criticality:** the designs over the limit, the largest PBPR, the mean criticality penalty, the mean PBPR penalty and the mean F_ref within the limit.
-3. **Extrapolated cycle lengths:** per configuration, "k of n" reported designs with `efpd_extrapolated`.  A configuration with a seed that carries no flag (a stored module run, or a run file older than the flag) shows "n/a" with the number of such seeds.
+3. **Extrapolated cycle lengths:** per configuration, "k of n" reported designs with `efpd_extrapolated`.  **Runs without a flag.**  A stored module run (`multiseed_summary.json`) carries no flag and no k-eff, and a `gatool` run file written before M4.3b (a folder resumed across that code change, Section 11.1) carries no flag.  Such a seed cannot be counted either way, and the tool does not guess the flag from the cycle length, because the file lacks the window and the k-eff.  Therefore, for a configuration in which at least one seed has no flag, `compare` prints, in place of "k of n":
+   ```text
+   n/a: <k> of <n> seeds carry no flag (stored module run or a run file older than the flag)
+   ```
+   where k is the number of seeds without a flag and n the number of seeds.  `compare` meets a stored module run only on toybwr 2.0.0's identifier, because it refuses mixed identifiers (Section 5.5).
 4. **Welch t** of F_ref, EFPD, cost, PBPR, SDM and cost per 100 EFPD of each configuration against the first one (|t| > 2.1 is roughly significant at 5% for 10 against 10 seeds).
 5. **Mean best F_ref by generation.**  The columns follow the runs: every 10th generation, the last one, and each SPE debut minus one, the debut and the debut plus one.  With 75 generations and a debut at 25 this is the stored table's columns (0, 10, 20, 24, 25, 26, 30, 40, 50, 60, 75) plus 70.
-6. **Per seed:** F_ref, EFPD and cost of each configuration, with `[x]` on a design whose cycle length was extrapolated.
+6. **Per seed:** F_ref, EFPD and cost of each configuration, with `[x]` on a design whose cycle length was extrapolated.  A seed is marked `[x]` only when its flag is true, so a seed without a flag is never marked; in a configuration that holds both kinds of seed, the seeds whose flag is true are still marked.
 
 A configuration with a W3 warning is marked `*`.  The figure `fitness_vs_generation.png` plots the mean best F_ref over seeds by generation when matplotlib imports.
 
@@ -526,11 +592,17 @@ The summary counts the flagged reported designs and marks each seed; `compare` c
 
 ### 9.3 How Good the Estimate Is, and What It Does to the Fitness
 
-An extrapolated cycle length is an estimate from the linear-reactivity assumption, not a depletion result.  The toybwr team measured it against lengths from longer depletion calculations (final figures, 2026-12-09).  The estimate is too long, and more so the further it reaches: on the default problem the median overestimate is 14 EFPD up to one depletion step past the window, 92 EFPD at one to two steps, 187 EFPD at two to three, 300 EFPD at three to four and 370 EFPD at four to six steps (one step is 97.83 EFPD on the default problem).  The ranking of designs by cycle length holds well: the rank correlation (Spearman) between extrapolated and resolved cycle lengths is 0.970 on the 560 core and 0.962 on the 764 core.
+An extrapolated cycle length is an estimate from the linear-reactivity assumption, not a depletion result.  The toybwr team measured it against lengths resolved by depleting further, and answered at 08:18Z on 2026-12-09 which designs their figures cover (F-0105).  The spec states the result in these words (revision 3, Section 9.1, as version 8 of the delta words it):
 
-The fitness rewards the cycle length through `eoc` (cycle length / target) with no upper limit, and F_ref does the same.  Therefore, an extrapolated cycle length raises a design's score, and an overestimate raises it more than the design deserves.  `cost_per_efpd` (off by default; the appeal with `ss`) falls as the cycle length grows.  No figure uses the toy model's shortfall.  On the 240-bundle core, among the stored preset runs, only `specpga`'s designs reach more than two steps past the window.  On the 560 and 764 cores, whose reference patterns are already past the window, many designs will be extrapolated, and some may rank higher partly because of an overestimate.  The user should read the extrapolated count beside every result on those cores.  A limit on the `eoc` reward would be a new decision.
+> **How good the estimate is, and what it does to the fitness.** [F-0056] The toybwr team measured the extrapolated cycle lengths against lengths resolved by depleting further (final figures, 2026-12-09). On each core, the designs they measured are the shipped reference and regression loadings plus 300 loadings from random keys; no design found by a GA is among them. Two of their sets matter here, and both stand:
+> - **The default problem.** The estimate is too long, and more so the further it reaches. Pooled over the three cores, the median overestimate is 14 EFPD up to one depletion step past the window, 92 EFPD at one to two steps, 187 EFPD at two to three, 300 EFPD at three to four and 370 EFPD at four to six steps (one step is 97.83 EFPD on the default problem). The ranking of these designs by cycle length holds well: over the extrapolated designs, the rank correlation (Spearman) between extrapolated and resolved cycle lengths is 0.970 on the 560 core and 0.962 on the 764 core.
+> - **A selection of A and B** (`["A", "B"]`, a 7-step window). Pooled over the three cores, the median overestimate is 7, 52, 127, 189 and 291 EFPD in the same five step bins, and 406 EFPD beyond six steps. The ranking is much weaker on the larger cores: the rank correlation is 0.692 on the 560 core and 0.526 on the 764 core (0.969 on the 240 core).
+>
+> The toybwr team's view is that designs a GA finds on the 560 and 764 cores, far past the window, probably behave like the A and B set, because their gadolinia is still burning at the last depletion state. There, the amount past the window is better read as a measure of how reactive a design still is than as a predicted cycle length.
+>
+> The tool's fitness rewards the cycle length through `eoc` (cycle length / target, Section 9.2) with no upper limit, so an extrapolated cycle length raises a design's score, and an overestimate raises it more than the design deserves. On the 240 core, among the stored preset runs only `specpga`'s reach more than two steps past the window, where toybwr 2.2.0 differs from 2.1.0 (prototype M3.4). On the 560 and 764 cores, whose reference patterns are already past the window, many designs will be extrapolated, and some may rank higher partly because of an overestimate. The tool changes nothing here: it flags and counts every extrapolated cycle length (Sections 9.3 and 9.4), and the report states these figures. A limit on the `eoc` reward would be a new decision.
 
-**[pending F-0105]**  The toybwr thread answered F-0105 at 08:18Z on 2026-12-09, after spec version 7.  It says that the rank correlations above cover the default problem (shipped and random-key loadings), that for random A and B loadings the rank correlation is 0.692 on the 560 core and 0.526 on the 764 core, and that GA designs far past the window on those cores probably behave like that weaker set, so that the extrapolated amount there is better read as a measure of how reactive a design is than as a predicted length.  This paragraph is replaced by the spec's text once the Architect writes the answer into revision 3, Section 9.1.
+The quote's Sections 9.2 to 9.4 are the delta's; in this guide the flag and its counts are in Sections 8.2 to 8.4 and 9.2.  `cost_per_efpd` (off by default; the appeal with `ss`) falls as the cycle length grows, and no figure uses the toy model's shortfall.  The user should read the extrapolated count beside every result on the 560 and 764 cores, and read the amount past the window (the EFPD minus `window_efpd`) there as how reactive a design still is.
 
 ## 10. Heuristics and the Batch-Map Repair
 
@@ -610,16 +682,29 @@ The cloud session stops background work after 2 hours.  The developers run long 
 
 On the 560- and 764-bundle cores a seed takes about 5 to 13 minutes (spec Table 20), so an interruption costs at most the seeds in progress.
 
+The developers' driver for the M4.5 long runs, `benchmarks/gatool_matrix.py`, follows these rules for a whole block of runs: `python3 benchmarks/gatool_matrix.py --block {240,240-demo,560,764} --budget-min 95 --workers 4` runs the missing seeds of a block in waves of 4 seeds, starts a wave only while it fits in the budget, writes each configuration into `results/gatool/<block>/<name>/` under its checkout, and ends with exit code 0 (the block is complete), 3 (seeds still missing: launch the same command again) or 2 (a configuration error).  The programmer's manual (Section 3.11) describes it.
+
 **Do not run two commands into one folder at the same time.**  The tool has no lock, and two runs into one folder at once could remove each other's files.
 
 ## 12. Verification Status of the Presets
 
 The developers verify the five presets against the stored 240-core results by a statistical match (spec Section 9.1): Welch |t| < 2.1 on F_ref, EFPD, cost, PBPR and SDM of the reported designs, with a failing figure rerun with 10 more seeds (which join the first 10), and the mean best F_ref at generations 10, 25, 50 and 75 within two standard errors of the stored mean.
 
-- **`reference`, `cpga`, `afga` and `ssga`.**  These four never reach toybwr 2.1.0's old cap, so toybwr 2.2.0 changes none of their evaluations.  At the freeze the developers check that seed 0 of each gives bit-identical results on toybwr 2.0.0 and on the frozen version, and then run the statistical match.  `cpga` runs on its old gene.
-- **`specpga`** (decision #16).  Every stored `specpga` run reaches the old cap, so toybwr 2.2.0 changes its runs.  It is verified by the statistical match alone, on the frozen toybwr version, as a pass or a fail: seeds 0 to 9 against the 10 stored runs, with the number of reported designs whose cycle length is extrapolated.  There is no exact check at the freeze.  A failure is reported as the effect of toybwr's change, not as a fault of the tool.  If `specpga` passes, its stored results count under the frozen identifier, as for the other four presets; if it fails, `specpga` on the frozen version warns W1 and is not verified.  Result: **[freeze record]**.
+- **`reference`, `cpga`, `afga` and `ssga`.**  These four never reach toybwr 2.1.0's old cap, so toybwr 2.2.0 changes none of their evaluations.  At the freeze the developers checked that seed 0 of each gives bit-identical run files on toybwr 2.0.0 and on the frozen version (apart from the identifier, the fuel record of the data file and the run times), and then ran the statistical match.  `cpga` runs on its old gene.  **Result: all four pass**, with every Welch t 0.00 and every generation mean equal to the stored one, because each seed equals its stored run; no rerun was needed.
+- **`specpga`** (decision #16).  Every stored `specpga` run reaches the old cap, so toybwr 2.2.0 changes its runs.  It is verified by the statistical match alone, on the frozen toybwr version, as a pass or a fail: seeds 0 to 9 against the 10 stored runs, with the number of reported designs whose cycle length is extrapolated.  There is no exact check at the freeze.  A failure would have been reported as the effect of toybwr's change, not as a fault of the tool, and would have left `specpga` on the frozen version with W1.  **Result: `specpga` passes.**  The Welch t of the five figures lies between −0.90 and +0.85, and the mean best F_ref at generations 10, 25, 50 and 75 lies between +0.10 and −1.43 standard errors of the stored mean, with no rerun.  The cycle length of 9 of the 10 reported designs is extrapolated.  Therefore, `cp+spe` joins the frozen identifier, and `specpga` on the frozen version has stored results.
 
-The frozen gatool commit, the frozen identifiers of the three cores and the identifiers under which the stored results count (`VERIFIED_240_IDS`): **[freeze record]**.
+The developers ran the statistical match again as test 16 on the freeze commit, with the same result.  The freeze record (build note M4.4, `build/notes/M4.4-freeze.md`, with its addendum) gives:
+
+| Item | Value |
+|---|---|
+| Frozen gatool commit | 88d908d (`88d908d1f53c41f0323dc8028d7ab900e3aa4850`) |
+| M4.5 commit (the long runs) | 73bf5bc (`73bf5bc96c2fc9827e382d15fbe3c0326798d35d`): the hall-of-fame record, the `list` status text and the option help change; no number changes against 88d908d |
+| Frozen toybwr | toybwr 2.2.0, commit 576c314, the repository's own `toybwr/` (unchanged at 88d908d and 73bf5bc) |
+| Model identifiers (default problems) | 240: `bwr-toy-2.2.0+data.ad4809074f80`; 560: `bwr-toy-2.2.0+data.dcbc85aa4eff`; 764: `bwr-toy-2.2.0+data.8493e4f321f0` |
+| `VERIFIED_240_IDS` | `bwr-toy-2.0.0+data.4b40e548443b`: `ref`, `cp`, `af`, `ss`, `cp+spe`; `bwr-toy-2.2.0+data.ad4809074f80`: `ref`, `cp`, `af`, `ss`, `cp+spe` (`cp+spe` by `specpga`'s pass, decision #16) |
+| Statistical match on the frozen toybwr (spec Section 9.1) | `reference`, `cpga`, `afga`, `ssga`: pass; `specpga`: pass (9 of 10 reported designs extrapolated) |
+
+Every run file records `git_commit` and `model_version`, so a user can check that a result was made on the frozen setup: a run file of the M4.5 matrix carries 73bf5bc (without `-dirty`) and its core's identifier above.
 
 ## 13. Errors and Warnings
 
@@ -669,7 +754,7 @@ Letter (c) of E12 is no longer used: fresh types that the gene cannot tell apart
 | `error: configuration file F is not valid TOML: ... (at line L, column C)` | A TOML syntax error | Correct the file at that line and column |
 | `error: --seeds '...': give integers >= 0 and ranges, for example 0-4,7` | A bad `--seeds` value | Correct the option |
 | `error: refusing to compare runs with different toy model identifiers: ...` | `compare` was given more than one identifier | Compare only runs of one core, one selection and one toybwr version |
-| `error: ... the per-type counts ... sum to ..., not to n_fresh = ...` | A stored row whose capitalised `n_` keys are not exactly the fresh counts | Check the stored file |
+| `error: ... the per-type counts ... sum to ..., not to n_fresh = ...` | A stored row whose capitalized `n_` keys are not exactly the fresh counts | Check the stored file |
 | `error: D holds neither summary.json (gatool) nor multiseed_summary.json (stored run)`, `... is not a folder`, `... is not valid JSON`, `... is not a gatool or stored run file this version can read (missing or bad field ...)` | A `compare` argument that is not a run folder, or a damaged run file | Check the folder and the named file |
 | `no complete seed in D: no summary written` | Every seed of the folder failed | Read the error files and rerun |
 | `note: matplotlib is not installed; fitness_vs_generation.png not written` | matplotlib is missing | Install it, or use the table |
@@ -682,7 +767,7 @@ Letter (c) of E12 is no longer used: fresh types that the gene cannot tell apart
    ```bash
    python3 -m gatool run --preset specpga --workers 4 --out runs/specpga-240
    ```
-   The tool prints W1 until the freeze adds the frozen identifier (Section 12), then the summary.
+   On toybwr 2.2.0 the preset has stored results under the frozen identifier (Sections 3.5 and 12), so the tool prints no W1; it prints the summary.
 2. If the run stops, repeat the same command (Section 11.1).
 
 Common mistakes: forgetting `--workers` runs the 10 seeds one after another (about 20 minutes for `specpga` instead of about 5 on four workers); an output folder that already holds other results is refused (E9), with the names of the foreign files.
@@ -735,7 +820,7 @@ See Section 10.1.
 ## 15. Limitations
 
 1. SPE runs only on the CP genome (E1).
-2. Stored results exist only on the 240-bundle core, for the five presets, on toybwr 2.0.0.  The larger cores, the selections and the seven new combinations have no stored results; the 560 and 764 cores are checked internally (spec Section 9.2).
+2. Stored results exist only on the 240-bundle core, for the five presets, made on toybwr 2.0.0; they also count under the frozen toybwr 2.2.0 identifier (Section 12).  The larger cores, the selections, the seven new combinations and `cp` on the loading gene have no stored results; the 560 and 764 cores are checked internally (spec Section 9.2).
 3. `compare` refuses mixed identifiers.  Therefore, runs on toybwr 2.2.0 cannot be put in one table with the stored 2.0.0 results; the developers' preset match does that comparison in a notebook.
 4. An extrapolated cycle length is an estimate that tends to be too long, and the fitness rewards it with no limit (Section 9.3).
 5. A selection is a different problem from the default one, with its own identifier and window; it cannot be compared with the default problem.
@@ -747,40 +832,8 @@ See Section 10.1.
 11. The reported design's figures come from the design evaluated alone and can differ from the GA's batch value by up to about 1e-5 in F.
 12. `ga.n_elite` > 1, `spe.debut_parent = "both"`, `spe.debut_mode = "random"` and `cp.mutation = "gaussian"` have short-run tests only; they are not part of the long runs of spec Section 10.3.
 13. With one worker and numpy imported before `gatool`, a run may use several BLAS threads; the numbers do not change.
-14. The command-line help lists the options without describing them; Section 5.4 describes them.
+14. The command-line help describes every option of `check` and `run`, but the top-level help describes only the `list` command, and `compare`'s folder argument has no description; Sections 5.4 and 5.5 describe them.
 
-## Glossary Proposals
+## Appendix: Glossary
 
-| Term | Definition (plain language) | Example |
-|---|---|---|
-| Axis | One of the four independent choices that make a GA variant: genome, fitness form, mating and schedule. | Mating: roulette or SS |
-| Variant (combination) | One choice on each axis, named by its tokens joined with "+", or `ref` for none. | `cp+ss+spe` |
-| Preset | One of the five existing GAs, named as a variant with its own changes from the defaults. | `specpga` = `cp+spe` on the old gene |
-| F_ref | The reference GA fitness with the default figures-of-merit table and the per-core normalizations, carried by every design so that every run on one core is scored on one scale. | 799.236 ± 0.277 for the reference GA on the 240 core |
-| Figure of merit | One quantity the model reports (criticality, PBPR, SDM, cycle length, cost, cost per energy), with its role, form and weights in the fitness and the appeal. | `fom.pbpr` |
-| Appeal | The SS score that steers mate choice, the sum of the figures with role `appeal`. | `cost_per_efpd` with `ss` |
-| Problem | A data file together with the fresh fuel types allowed in a run. | The 240 core with fresh types E45G4 and E46G4 |
-| Model identifier | `toybwr`'s name for a problem: model version, data hash and any selection part. | `bwr-toy-2.2.0+data.ad4809074f80` |
-| Fresh type of the problem | A fuel type the GA may load fresh in the run. | A and B on the default problem |
-| Selection | The list of fresh types the user allows for one problem (`fuel.fresh_types`); an explicit list is always a selection, even `["A", "B"]`. | `--fresh-types all` |
-| Default model | The toy model built from the data file with no selection; it gives the regions, the CP reference state and the normalizations. | `ToyBWR(path)` |
-| Data-file order | The order of the fuel types in the data file's `fuel_types` section. | A, B, E42G0, ... |
-| Descriptor | One of the data file's three design numbers of a fuel type: enrichment, Gd2O3 concentration, number of Gd rods; recorded, and used only by the old gene. | `enrichment_wt_pct` = 4.2 for A |
-| Assembly loading | The mass of U-235, and of Gd2O3, in one assembly per metre of active height (kg/m). | A: 1.98 and 0.25 kg/m |
-| Loading gene | The CP genome's default fresh gene: the two assembly loadings at each location, on a library-wide scale. | `cp.fresh_gene = "loading"` |
-| Old gene | Revision 2's CP fresh gene (enrichment, Gd-rod count), kept for the `cpga` and `specpga` presets on problems without a selection. | `cp.fresh_gene = "enrichment_gd"` |
-| Library-wide scale | The loading gene's bounds: the smallest and largest value of each loading over every fuel type of the data file, never over the selection. | U-235 1.70 to 2.31 kg/m |
-| Snap | The CP decoder's step that loads each fresh location with the fresh type nearest to its two gene values. | — |
-| Pickable fresh type | A fresh type the snap can load; a type whose two gene values equal a preferred type's is not pickable (W6). | A and B on the default problem |
-| Even first-generation draw | Where the loading gene is drawn from scratch, a pickable fresh type is drawn with equal chances and the gene starts on its loadings. | Generation 0 of `cp`: about half A, half B |
-| Generation 0 | The first generation of a run: random designs made under the same heuristic rules as later generations, before any selection, crossover or mutation. | — |
-| Override (of a loading) | A `[fuel.<type>]` loading used in place of a different data-file value; W7 shows both values. | `fuel.E45G4.u235_kg_per_m = 2.0` |
-| Depletion window | The exposure range the toy model follows a cycle over; set per problem. | 684.78 EFPD (7 steps); 1076.09 EFPD (11 steps) |
-| Extrapolated cycle length | A cycle length the toy model estimates past its depletion window because the core is still supercritical there; an estimate, flagged by `efpd_extrapolated`. | The 764 reference pattern, 1146.28 EFPD |
-| Old cap | toybwr 2.1.0's upper limit on an extrapolated cycle length, two steps past the window; toybwr 2.2.0 has none. | 880.43 EFPD with 7 steps |
-| Seed state | The state of one seed's files in an output folder: complete, foreign, unreadable, partial or absent. | A seed with only its text file is partial |
-| Resume | Repeating the same command into the same output folder: complete seeds are skipped, unfinished ones rerun from scratch. | — |
-| Batch-map repair rule 3 | The tool's rule that moves excess once- or twice-burned locations of a reference-genome map to the next younger batch when the periphery is off. | (25, 25, 10) to (26, 24, 10) on the 240 core |
-| Verified | A run with stored results (combination, core, identifier and gene) and no W3 change. | `--preset cpga` on a verified identifier |
-| Wall time of the last command | The summary's run time of the command that wrote it; after a resume it covers only that command. | — |
-| Total compute time | The sum of the seeds' run times over the seeds of a summary. | — |
+The glossary of the GA Improvement project, `docs/glossary.md`, defines the terms of this guide and ships with it as an appendix.

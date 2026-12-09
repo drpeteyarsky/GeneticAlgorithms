@@ -3,98 +3,91 @@ id: REV-M2-spec
 type: review
 author_role: qa-reviewer
 milestone: M2
-version: 5
+version: 6
 status: draft
 owner: team
-inputs: [D-0007 (QA task for REV-M2-spec v5), BRIEF-001 version 2, SPEC-REV3-DELTA v7 and v6, SPEC-BEH-001 v7 and v6, SPEC-TECH-001 v7 and v6, REV-M2-spec v4, F-0098, F-0099, F-0105, F-0106, F-0107, F-0111, F-0112, F-0117, docs/cpga/report.md]
+inputs: [D-0008 (QA task B, REV-M2-spec v6; the Architect's items 1 to 9 of group A), BRIEF-001 version 2, PLAN-MS-001 v9, SPEC-REV3-DELTA v8 and v7, SPEC-BEH-001 v8 and v7, SPEC-TECH-001 v8 and v7, REV-M2-spec v5, REV-M4.4, BN-M4.4 (with its addendum), BN-M4.5a, NOTE-TOYBWR-220 (with its 08:18Z update), F-0105, F-0111, F-0122, F-0123, F-0128, F-0134, F-0136, gatool at 88d908d (read-only git show, for the names in technical Sections 3.7 and 9.1)]
 visible_to: [team-lead, architect, engineer, test-engineer, qa-reviewer, liaison]
 ---
-# QA review REV-M2-spec of the three M2 documents (spec revision 3 delta, behaviour, technical), version 5
-Verdict: pass with fixes
+# QA review REV-M2-spec of the three M2 documents (spec revision 3 delta, behaviour, technical), version 6
+Verdict: pass
 
 ## Summary (first person)
-This is my review of the Architect's version 7 of `01-spec/spec-rev3-delta.md`, `01-spec/behaviour.md` and `01-spec/technical.md`. I compared each document with its version 6 sentence by sentence. Version 6 is commit d0f71ec and version 7 is commit bd226f9, which is also the working tree. I used read-only `git show` and `git diff` for this.
-
-**A gap in my inputs.** The task asks me to check v7 against "the Architect's items 1 to 9", which it says it gives. They were not in my task file. I rebuilt the list from the D-0007 triage lines of the eight findings I was given, and from the version 7 notes that the documents carry. The Team Lead should compare my nine rows below with the real task. If an item is missing from my list, I have not checked it.
+This review covers the Architect's version 8 of the delta, behaviour and technical documents. I compared each one with its version 7 line by line (`diff` of the copies in my run folder). I checked each of the Architect's nine items that D-0008 names. I checked the F-0105 text against NOTE-TOYBWR-220's 08:18Z update. I checked the names that Sections 3.7 and 9.1 take from the code against the code at 88d908d (read-only `git show` and `git grep`). I ran no tool and no test.
 
 What I found:
-- All nine items are done as their triages ask, except F-0105, which stays open on purpose (below).
-- **F-0111 is reopened (minor).** The two fixes it asked for are in. But the new third bullet of Δ3.4 item 2 says that the old gene draws uniformly "(the `cpga` and `specpga` presets)". `specpga` is `cp+spe`, so its generation 0 holds the frozen design, as the bullet just above says. B-3.31 also still says "no exact check on any toybwr version", the wording F-0111 changed in the delta. Both are one-phrase fixes, and neither changes a decision.
-- **F-0105.** Version 7 writes no new accuracy figures. Delta 9.1, technical [B7] (h), T14, Section 6 item 4 and risk 5 are word for word version 6's. So there are no figures for me to check against the toybwr thread's answer. The commit that carries v7 also changes the toybwr interface note, and its message mentions "toybwr F-0105 answer". That note is not among my inputs, so I did not read it. If the answer is there, F-0105's five-place text update is no longer blocked. It must be done before check-in 2.
-- **Every other change is text, with no decision changed.** Most are status updates (M4.1d and M4.2b done, plan v8), the interface as built, and the Team Lead's choices on F-0106 and F-0107 written in. One technical rule is new, the `n_feasible` exclusion. It follows from delta Section 10, which Pete confirmed (decision #15).
-- **One new polish finding, F-0134.** All three documents say version 6 was approved "on decisions #8 to #18", but none of them names a decision #18.
-- No major finding is open.
+- **All nine items are done as their rulings ask.** Every figure in the F-0105 text matches the 08:18Z note.
+- **F-0111 is closed.** The two remaining points and the optional pointer are fixed with the wording I asked for.
+- **F-0134 is closed.** Decision #18 is named as Pete's M3 go-ahead. It changes no spec text.
+- **Every other v8 change is text.** No customer decision, acceptance criterion or quotation of Pete's words changed. The brief is unchanged.
+- **No new finding** on the documents. No major or blocker is open.
+
+**For the Team Lead.** Delta v8 Section 9.1 is customer-owned text that Pete confirmed (decision #15). Version 8 adds measured facts to it: the A and B figures and the toybwr thread's view of GA designs far past the window. It changes no decision, and plan v9 says "Pete hears it at the next contact". So that contact should name the new Δ9.1 paragraph. Otherwise the user guide would quote Δ9.1 text that Pete has not seen.
 
 ## Spec compliance
 
-### The Architect's items, rebuilt from the D-0007 triages
+### The Architect's items 1 to 9 (D-0008 group A)
 
-| # | Item (from the triage or version note) | Where in v7 | Result |
+| # | Item | Where in v8 | Result |
 |---|---|---|---|
-| 1 | Approval of version 6 by the Team Lead (D-0007). The three documents become version 7 with `status: approved`. The delta stays `owner: customer`. | Front matter of all three; delta Δ0 items 1 and 13; behaviour note 10; technical version 7 note and [B2] | pass. "Decisions #8 to #18" cites a #18 that none of the three documents names (F-0134, polish). |
-| 2 | F-0111: both wording fixes as the finding gives them, with no decision changed | Δ3.4 items 2 and 10; Δ11 item 4 (c); Section 3's and Section 11's source lines; Δ0 item 13 | Item 10 and item 4 (c) pass. Item 2 is mostly right, but its old-gene bullet names `specpga` wrongly. B-3.31 keeps the old "on any toybwr version". F-0111 is reopened (below). |
-| 3 | F-0098: test 8b names all eight `cp` combinations | Technical Section 9, test 8b | pass. The eight names match S-Table 2 as F-0098 lists them, and 8a with 8b cover 12. I did not open `tests/gatool/test_genes.py` (not my input) to check `CP_COMBOS`; the Test Engineer confirms. |
-| 4 | F-0099: the S§9.2 settling procedure and the generation-0 improvement figure, from the CPGA report Section 3.1 and the convergence script | New technical Section 9.1, parts 2 and 5; M4.5 row; `run_matrix` row of Section 11; glossary | pass. The settling test (8 against 24 cycles, \|ΔF\| < 0.01, \|ΔEFPD\| < 2 EFPD), the consistency check first, the generation-0 improvement, and what a failure does are all stated. I checked the CPGA report's figures that Section 9.1 and the glossary quote: 3 of 5 CPGA designs settle, seeds 0 and 2 change by −0.012 and +0.028, and the BOC exposure changes by 0.15 to 0.34 GWd/t. All agree with report Section 3.1. I could not check `TOL_F` and `TOL_EFPD` in the script, which was not my input. The "every seed" reading is put to the Team Lead in F-0128, and alternative 32 records the other readings. |
-| 5 | F-0117: how the reference-pattern comparison is run and reported on 560 and 764 | Section 9.1, parts 3 and 4; risk 5a; alternative 32 | pass. All four of F-0117's Expected items are there. Pete's criterion is unchanged, and the window-end line is "for information, not a pass criterion". The Cell R1 figures (396.90 and 461.49 EFPD past the window; 4.1 and 4.7 steps) agree with F-0117. |
-| 6 | F-0105: write the toybwr thread's answer into delta 9.1 and four technical places, or leave the finding open | Δ0 item 13 ("Not changed"); technical version 7 note | pass as "left open": all five places are unchanged from v6, and both version notes say why. No figure was written, so there is no quotation to check. |
-| 7 | F-0106: record the Team Lead's reading; the recordings check comes first at M4.4; no copy into the repo | Section 8, item 1 and step 2 (b); M4.4 row; Section 10 item 30; risk 11; Section 11 | pass. The check names the two folders, the command, "differences: 0" and Cell R2's counts (547 calls; 32,110 + 32,250 = 64,360 rows, which add up). |
-| 8 | F-0107: option 1 as decided | Section 8 step 4; test 16; M4.4 row; risk 2a; alternative 31 | pass. The rerun covers the Welch figures only, the new seeds join the first 10, and a generation outside two standard errors fails the preset. B-3.31 already says that a failed figure is rerun, which agrees. |
-| 9 | F-0112: moot. The M4.2b row says it was built on 2.2.0, and the 2.1.0 route is removed | Section 4 rows M4.1d and M4.2b; Section 3.2 milestone paragraph; fact 9; Section 9 introduction; test 10's data column | pass. No text is left that lets M4.2b run on 2.1.0. F-0112 was already closed in REV-M4.2b. |
+| 1 | F-0111's remaining fixes: the old-gene bullet limited to the `cpga` preset; B-3.31 "at the freeze"; item 10's pointer | Δ3.4 item 2, third bullet; B-3.31; Δ3.4 item 10; Δ0 item 14; Section 3's source line; behaviour note 11 | pass. The bullet reads "the old gene, where the fresh genes are open (the `cpga` preset), draws its two values uniformly". B-3.31 reads "with no exact check at the freeze". Item 10 points to Section 11 item 4 (b) and to technical test 10. No other words changed. |
+| 2 | F-0134: one clause on decision #18 (Pete's M3 go-ahead, no spec text) | Δ0 item 1; behaviour note 11; technical version 8 note; the inputs of all three | pass. Plan v9's M3 row agrees ("M3 go-ahead given (decision #18)"). Δ0 item 2 ("D6 to D17") and the Section 0 table are rightly unchanged. |
+| 3 | F-0105: the 08:18Z answer in delta 9.1, [B7] (h), T14, Section 6 item 4 and risk 5, quoted from NOTE-TOYBWR-220 | Those five places; Δ9.1's source line; technical Section 11's last paragraph | pass. I checked every figure against the note (below). |
+| 4 | F-0122: test 10's 1e-9 reading for `ssga`'s selection F | Technical test 10; Section 8 item 6; M4.3b row | pass. Test 10 says `best_F`, `mean_F` and `app_F` against the stored `*_F_ss` to 1e-9 absolute, and every other field exactly. It gives the reason (the order of terms, up to 2 ulp, no selection changes) and says the test's `shortcut:` comment names F-0122. This is option 1 as ruled. The finder has already closed F-0122 against the built test. |
+| 5 | F-0123: the "n/a" display in Section 3.7 | Technical Section 3.7, "Runs without a flag"; M4.6 row | pass. The text matches the code at 88d908d. `compare.py` line 251 prints `n/a: <k> of <n> seeds carry no flag ...`, and `[x]` is printed only when the flag is true (line 274). `runner.py` line 395 maps the flag to `yes`, `no` or `n/a` (`{True: "yes", False: "no", None: "n/a"}`). The text also corrects the finding's "marks no seed": in a mixed configuration, a seed whose flag is true is still marked. |
+| 6 | F-0128: option 1 cited | Section 9.1 introduction, parts 2 and 3, "What a failure does"; alternative 32; M4.5 and M4.5c rows | pass. Every seed must pass parts 2 and 3. A failure is a result that goes to the Team Lead. Options 2 and 3 are Pete's, with M4.5's numbers. Pete's S§9.2 quotation is word for word unchanged. |
+| 7 | F-0136: option 2 in Section 9.1 part 1, with a named callable | Section 9.1 part 1; Section 11 `run_matrix` row; M4.5c row | pass. No new run-file key. The named callables exist at 88d908d: `RefGenome.report` (genomes.py line 90) and `CPGenome.report` (line 226), both with `keep_loadings=True`; `check_ref(lay, loadings)` (line 252); `check_cp(cl, dec, loadings)` (line 281); and `ssga.cpga.express(cl, g)` (cpga.py line 460). `runner._design` calls `comp.report(g)` and stores its record, as the text says. The added rule that the re-applied result equal the stored `valid` and `invalid_reasons` is stricter than the ruling, but it follows from the stored fields and does not change S§9.2. |
+| 8 | The M4.5 worktree and M4.5-commit text in Sections 7.3 and 8 | Section 7.3 items 3, 5 and new item 6; Section 8 step 1, items 3 and 5; Section 3.11; glossary "M4.5 commit"; risks 6 and 12 | pass. It agrees with plan v9 (the M4.5 split and the worktree), with BN-M4.4's addendum and with BN-M4.5a: the commit 73bf5bc; `gatool/`, `ssga/` and `toybwr/` changed only by the record and text changes; the driver imports from its own checkout. The reason given (workspace commits move HEAD, and `git_commit` records HEAD) is sound. Section 8 item 3 keeps "Any later change ... that can change a number forces a rerun". |
+| 9 | Sections 4 and 12 to plan v9 | Section 4 rows M4.3b to M4.6, new rows M4.5a, M4.5b and M4.5c; Section 12; [B6] | pass. The M4.5a, M4.5b and M4.5c rows match plan v9's table and done-when criteria. In Section 12, risks 2a, 4 and 11 are closed, 12 and 13 are new, 5a stands, and the design's own risks are renumbered 14 to 16, as plan v9's risk list gives. The freeze figures (t −0.90 to +0.85; +0.10 to −1.43 SE; 9 of 10 extrapolated; 63,308 and 1,052 rows) agree with BN-M4.4. |
 
-### F-0111 confirmation: reopened
-What is fixed:
-- Δ3.4 item 2 now has three bullets: the loading gene with open fresh genes (among the *pickable* types, item 7), closed fresh genes (`spe.frozen_design`), and the old gene. The checkerboard, periphery and burnup clauses are unchanged.
-- Δ3.4 item 10: `cpga` gives revision 2's numbers wherever the default problem's evaluations are unchanged, and `specpga` does so on toybwr 2.0.0 and 2.1.0. On 2.2.0, `specpga` is verified by Δ11 item 4 (c). Its bit-for-bit regression test runs on 2.1.0 only.
-- Δ11 item 4 (c) now reads "no exact check at the freeze".
+### F-0105's text against NOTE-TOYBWR-220, update 08:18Z
+I checked each figure in delta Δ9.1, [B7] (h), T14, Section 6 item 4 and risk 5:
+- **The design sets.** Shipped reference and regression loadings plus 300 random-key loadings per core (321 on 240; 311 on 560 and 764), and no GA designs. Three sets: the default problem, `["E45G4","E46G4"]` (11-step window) and `["A","B"]` (7-step window). Spearman is taken over the extrapolated rows only. All of these match.
+- **The default problem.** Medians +14, +92, +187, +300 and +370 EFPD, pooled over the three cores (267 rows). Spearman 0.970 on 560 (67 rows) and 0.962 on 764 (197 rows). These match.
+- **`["A","B"]`.** Medians +7, +52, +127, +189 and +291 EFPD, and +406 beyond 6 steps. Spearman 0.692 on 560 (306 rows), 0.526 on 764 (307 rows) and 0.969 on 240 (216 rows). These match.
+- **The library pair.** 0.980 on 764 (29 rows), and too few rows on 240 and 560. This is in [B7] (h) only, which is enough. Δ9.1 says "Two of their sets matter here", which is a fair choice for Pete.
+- **The correction.** The 03:41Z "+145 at 2-3 steps" was pooled over all sets. This matches.
+- **The toybwr thread's view.** GA designs far past the window on 560 and 764 probably behave like the A and B set. `L_extrap_efpd` there measures "how reactive" a design still is, not a predicted length. Δ9.1 and Section 6 item 4 paraphrase this faithfully. Section 6 item 4 writes the amount as `L_efpd − window_efpd`. For an extrapolated design this equals toybwr's `L_extrap_efpd` ([B7] (f)), so the meaning is the same.
+- The F-0056 sentence on `eoc` is kept word for word in Δ9.1. The M3.4b `specpga` span (+14 to +187 EFPD) in Section 6 item 4 is unchanged and still right.
 
-What is still wrong:
-1. **Δ3.4 item 2, third bullet:** "the old gene (the `cpga` and `specpga` presets) draws its two values uniformly". Δ3.8's Table 11 makes `specpga` the `cp+spe` variant with only the gene changed. Its first SPE stage therefore keeps the fresh genes closed, and generation 0 holds `spe.frozen_design`. That is what the second bullet says, and what technical R13 item 1 says ("not where the fresh genes are closed ... no draw"). The user guide is told to quote this sentence (M4.6 row), so a `specpga` user would expect uniform fresh fuel in generation 0 and see all A. Fix: "the old gene, where the fresh genes are open (the `cpga` preset), draws ...". My own Expected text in F-0111 did not name the presets; the Architect added the parenthesis.
-2. **B-3.31** still says "with no exact check on any toybwr version". It cites Δ11 item 4 (c), whose words F-0111 changed. The behaviour note 10 says that B-3.24 and B-3.25 "already say the same", but it does not mention B-3.31. Fix: "with no exact check at the freeze".
-3. Optional: Δ3.4 item 10's pointer for `cpga`'s bit-for-bit test "against the stored runs" is Section 11, item 4 (b). That item compares toybwr 2.0.0 with the frozen version, not with the stored runs. Technical test 10 is the comparison with the stored runs.
+### Every other v8 change: text only, no decision changed
+- **Status and history** (plan v8 to v9; M4.3b and M4.4 accepted; the freeze stands at 88d908d; the M4.4 notebooks done; risk 8's mitigation built). These agree with plan v9, REV-M4.4 and BN-M4.4.
+- **Text slip.** Section 6 item 6 now points to risk 6, which is the right risk for toybwr changes.
+- **Section 8 item 5's added clause** (a toybwr change on main now touches only M4.5) follows from the freeze standing.
+- **Section 8 step 1's import rule** moves from the repo's `toybwr/` to the M4.5 worktree's `toybwr/`. This is the Team Lead's planning decision in plan v9 (risk 12), not a customer decision. The worktree's `toybwr/` is the same tree as 576c314's, and BN-M4.4's addendum and BN-M4.5a both say `toybwr/` is unchanged.
+- **Test 10's data and milestone columns** gain M4.3b, which matches F-0122.
 
-### Every other change: text only, no decision changed
-I went through every changed sentence of the three documents. They fall into these groups:
-- **Status and history.** Plan v7 → v8; M4.1d and M4.2b done, with their commits and results; M4.2a and M4.3a accepted; risks 1, 3 and 3a closed; risk numbering moved by one; the [B6] and [B7] rows; the notebooks' status. These record facts from build notes and plan v8, which I did not have. I checked only that they agree with one another and with F-0112's Resolution (f0cfd33 before eb8ba5c; 531 passed). They do.
-- **Interface as built (Sections 3.2 and 3.4).** `resolve_fuel(cfg, m, m0, frozen=None)`; `pickable(record)` replaces `gene_table`; `RefGenome` and `CPGenome` take `model0` as a trailing keyword. REV-M4.2b recorded that the Team Lead accepted these two differences. `resolve_fuel` no longer lists E6 and E17. Both are still specified elsewhere: E6 under R1, R2 and R4, and E17 "before any model is built" in Section 3.2's other responsibilities. No rule is lost.
-- **The `n_feasible` rule (Section 8, item 6; tests 10 and 18; M4.1d and M4.4 rows).** Every comparison of a run file with the stored runs leaves out the history's `n_feasible`. I checked the reason against delta Section 10.1, which Pete confirmed with the rest of the delta (decision #15). It drops the prototype's `f_k < 1e-3` term and says "No stored result uses this count". So the stored runs' count can never match, and leaving it out of the comparison follows. Step 3 (a), frozen code against frozen code, still compares it, so Δ11 item 4 (b)'s "bit-identical" holds there in full. S§9.1's preset match uses no feasibility count. I accept this as a technical consequence, not a new decision. **For the Team Lead:** test 10 and the M4.4 identity checks are now "bit-identical except one history column". The documents say so openly. Check-in 2 should not describe them as fully bit-identical.
-- **Section 9.1 and the M4.5 row (F-0099, F-0117).** The done-when changed from "S§9.2 checks pass" to "pass, or each failure is reported in `run_matrix` and raised as a finding to the Team Lead". This does not soften Pete's criterion: a failure is still a failure, and the Team Lead decides whether it goes to Pete. It does let M4.5 finish with a failed S§9.2 part. That is a planning choice. F-0099's and F-0117's triages gave it to the Architect, and F-0128 asks the Team Lead about it.
-- **Risk 2a** adds "If it fails, the Team Lead puts F-0097 to Pete at check-in 2". F-0097 was not among my inputs. I take it as copied from plan v8.
-- **The Δ0 item 13 and behaviour note 10 summaries** match the text changes.
-
-I found no change to a customer decision, an acceptance criterion or Pete's wording in the S§9.1 and S§9.2 quotations. Brief version 2 is unchanged.
-
-### F-0105's figures
-Not written in v7, so there is nothing to compare with the toybwr thread's answer. Delta 9.1, [B7] (h), T14, Section 6 item 4 and risk 5 are identical to v6 (I checked them in the sentence diff). Section 9.1 part 4 uses toybwr's step bins and Cell R1's distances, not the disputed medians or rank correlations, so it does not depend on F-0105's answer. F-0105 is correctly `in-progress`. It is the finder's to close, before check-in 2.
+I found no change to a customer decision, an acceptance criterion, B-rule behaviour or Pete's quoted words. The only customer-owned text with new content is Δ9.1, which holds measured facts (see "For the Team Lead" above).
 
 ## Quality and security
-- **Trust boundaries.** The E6, E12 and E17 rules are unchanged. Only the function that reports them is renamed in the text. Pass.
-- **Freeze evidence outside the repo.** Section 8 step 2 (b) now checks the recordings before the freeze, and risk 11 records where they live. This closes the gap my v4 review accepted. Pass.
-- **Section 9.1's consistency check.** Each settling re-evaluation is first required to reproduce the run file's F_ref and EFPD. This guards against comparing the wrong genome or configuration. It is good practice. Pass.
-- No secrets, no code. No side effects: the review is read-only.
+- No code and no secrets. My review was read-only. The `git` commands I used were `show`, `grep` and `branch -r --contains`.
+- Section 9.1 part 1's check against the stored `valid` and `invalid_reasons` adds a guard against a wrong genome rebuild. It is good practice.
 
 ## House standards (docstrings, voice, terms)
-- **Voice.** All three documents are in the first person ("I wrote the literal reading", "I state the one I use"). Pass.
-- **Terms.** Settling test, settling residual and generation-0 improvement are defined in the technical glossary and where they first appear in Section 9.1. Pass.
-- **Readability.** "Decisions #8 to #18" cannot be traced inside the documents (F-0134).
-- **Docstrings.** Not applicable (no code).
+- **Voice.** All three documents use the first person. Pass.
+- **Terms.** "M4.5 commit" is defined in the technical glossary and where it first appears (Section 8 item 3). "Detached worktree" is used without a glossary entry. It is a standard git term and is explained in context ("outside the repo working tree"), so I raise no finding. I propose a glossary entry to the Writer: "detached worktree: a second checkout of one commit, outside the repository's working folder, that no branch moves".
+- **Docstrings.** Not applicable.
 
 ## Notebook audit (reproduced: not assigned)
-No notebook was in scope. I checked the quoted CPGA-report figures and Cell R2's row sum by hand.
+No notebook was in scope.
 
 ## Test coverage
-- Test 8b now names all eight `cp` combinations (F-0098). Test 10 and test 18 state the `n_feasible` exclusion. Test 16 states F-0107's rule.
-- Section 9.1 is a notebook procedure, not a unit test. That is right for a long-run check. No gap that I can make concrete.
+- Test 10 now states the exact form of the `ssga` tolerance (F-0122).
+- Section 9.1 part 1 now has a callable that a test plan can name. The Test Engineer confirms F-0136 in test plan v3.
+- No gap that I can make concrete.
 
 ## Load and lean (the load I assumed; lean findings)
-- **Load assumed.** Unchanged from version 4: one person runs the tool, with up to 4 worker processes on one machine, in chunks under the 2-hour session limit. Section 9.1 adds 120 designs per core, each evaluated at 8 and 24 cycles, inside the notebook. The CPGA report gives one full 75 × 75 run at about 90 s on four cores, so 240 single-design evaluations per core are small. Pass.
-- **Lean.** No finding. Section 9.1 reuses the CPGA mission's settling test and tolerances (rung 2), and no new option or run-file key is added.
+- **Load assumed.** One person runs the tool, with up to 4 worker processes on one machine, in chunks under the 2-hour session limit (unchanged from v5). The worktree rule adds no load.
+- **Lean.** No finding. Part 1 reuses `report(g)` and part 2's re-evaluation (rung 2), and no new run-file key is added.
 
 ## Findings raised
 
 | Id | Severity | Owner | Routed to | Summary | Status after this review |
 |---|---|---|---|---|---|
-| F-0111 (mine) | minor | team | architect | The two fixes are in. Still wrong: Δ3.4 item 2's old-gene bullet names `specpga`, whose generation 0 holds the frozen design, and B-3.31 still says "on any toybwr version". Optional: Δ3.4 item 10's pointer | reopened (reopen_count 1) |
-| F-0134 (new) | polish | team | architect | "Approved on decisions #8 to #18": no decision #18 is named in the three documents | open |
-| F-0098, F-0099, F-0117 | minor | team | — | Text confirmed against the triage. Their finders confirm and close. | unchanged |
-| F-0105 | minor | team | — | v7 correctly writes no figures. The text update is still owed before check-in 2. | unchanged (in-progress) |
-| F-0106, F-0107, F-0112 | minor | team | — | Already closed. The v7 text agrees with their Resolutions. | closed |
+| F-0111 (mine) | minor | team | architect | The old-gene bullet, B-3.31 and item 10's pointer are fixed as asked | closed |
+| F-0134 (mine) | polish | team | architect | Decision #18 is named (the M3 go-ahead; no spec text) | closed |
+| F-0105 | minor | team | — | The 08:18Z answer is written in all five places, and every figure matches the note. The Architect closed it as finder. | closed (confirmed) |
+| F-0122, F-0128 | minor | team | — | The rulings are written in as decided | closed (unchanged) |
+| F-0123, F-0136 | polish, minor | team | — | Text confirmed against the ruling and the code at 88d908d. The finders close them. | unchanged (fixed-pending-confirmation) |
+
+No new finding from this review.
