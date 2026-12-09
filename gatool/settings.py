@@ -39,10 +39,17 @@ PRESETS = {
 # shortcut: presets are checked against stored runs on the 240 core only, because stored results exist only
 # there (spec 9.1, 9.2); the 560 and 764 cores get the internal checks; add entries if stored runs appear
 VERIFIED_240 = {"ref": 10, "cp": 10, "af": 5, "ss": 10, "cp+spe": 10}
-# model identifiers under which the stored 240-core results count (technical Section 8, item 4; F-0020).
-# An identifier is added only in the M4.4 freeze commit, after the toybwr identity check has shown every
-# preset bit-identical under it, with a comment citing the freeze record (2.1.0's is added there, not here).
-VERIFIED_240_IDS = frozenset({"bwr-toy-2.0.0+data.4b40e548443b"})
+# model identifier -> the combinations whose stored 240-core results count under it (technical Section 8, item 4;
+# F-0020, decision #16).  The stored runs are toybwr 2.0.0's, so its identifier has all five.  The M4.4 freeze
+# (.devteam/gatool/build/notes/M4.4-freeze.md; toybwr 2.2.0 at commit 576c314) adds the frozen 240 identifier:
+# ref, cp, af and ss gave run files bit-identical to toybwr 2.0.0's (freeze step 3 (a)).
+# cp+spe joins on specpga's S§9.1 pass on the frozen toybwr, not on identity (decision #16).
+# The entry holds for that toybwr commit only: the identifier does not tell toybwr commits apart.  toybwr
+# 2.1.0's identifier and any identifier with a selection part are never added.
+VERIFIED_240_IDS = {
+    "bwr-toy-2.0.0+data.4b40e548443b": frozenset(VERIFIED_240),
+    "bwr-toy-2.2.0+data.ad4809074f80": frozenset({"ref", "cp", "af", "ss", "cp+spe"}),
+}
 
 
 def verified_240(name, model_id, fresh_gene="enrichment_gd"):
@@ -55,15 +62,16 @@ def verified_240(name, model_id, fresh_gene="enrichment_gd"):
             runs used revision 2's gene, so a cp run with the loading gene has none [D17].
 
     Returns:
-        True when ``name`` has stored results (``VERIFIED_240``), ``model_id`` is in ``VERIFIED_240_IDS``
-        and has no selection part (``.types.``: a fresh-type selection is a different problem and never
-        qualifies), and a cp run uses the old gene (technical Section 8, item 4).  The W3 condition of
-        the ``verified`` flag is applied by the caller.
+        True when ``name`` has stored results (``VERIFIED_240``), ``VERIFIED_240_IDS`` lists ``name`` under
+        ``model_id`` (the entry is per combination, decision #16), ``model_id`` has no selection part
+        (``.types.``: a fresh-type selection is a different problem and never qualifies), and a cp run uses
+        the old gene (technical Section 8, item 4).  The W3 condition of the ``verified`` flag is applied by
+        the caller.
 
     Raises:
         Nothing; assumes the arguments are ``str``.
     """
-    return (name in VERIFIED_240 and model_id in VERIFIED_240_IDS and ".types." not in model_id
+    return (name in VERIFIED_240 and name in VERIFIED_240_IDS.get(model_id, ()) and ".types." not in model_id
             and ("cp" not in name.split("+") or fresh_gene == "enrichment_gd"))
 
 # shortcut: every default equals the existing module's constant (spec Section 5), the verified baseline, except

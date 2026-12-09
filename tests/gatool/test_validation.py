@@ -30,18 +30,18 @@ def check(user, model=None):
 
 def test_defaults_clean(m240):
     """Every preset at its defaults validates with no error (10 seeds, 240 core).  Its only warning is W1,
-    exactly when the 240 default problem's identifier is not in VERIFIED_240_IDS (technical Section 8,
-    item 4; F-0020): on toybwr 2.1.0 before the M4.4 freeze every preset warns W1."""
-    expected = [] if m240.version in VERIFIED_240_IDS else ["W1"]
-    for p in ("reference", "cpga", "afga", "ssga", "specpga"):
-        assert check({"preset": p}, m240) == ([], expected), (p, m240.version)
+    exactly when VERIFIED_240_IDS does not list the preset's combination under the 240 default problem's
+    identifier (technical Section 8, item 4; F-0020): before the M4.4 freeze every preset warned W1 there."""
+    combos = VERIFIED_240_IDS.get(m240.version, ())
+    for p, name in (("reference", "ref"), ("cpga", "cp"), ("afga", "af"), ("ssga", "ss"), ("specpga", "cp+spe")):
+        assert check({"preset": p}, m240) == ([], [] if name in combos else ["W1"]), (p, m240.version)
 
 
 def test_selection_identifier_never_verified():
     """An identifier with a selection part (.types.<12 hex>) is never verified, even on a verified data
     hash and a stored-result combination (technical Section 8, item 4)."""
-    for vid in VERIFIED_240_IDS:
-        assert all(verified_240(n, vid) for n in VERIFIED_240)
+    for vid, combos in VERIFIED_240_IDS.items():
+        assert combos <= set(VERIFIED_240) and all(verified_240(n, vid) for n in combos)
         sel = vid + ".types.0123456789ab"
         assert not any(verified_240(n, sel) for n in VERIFIED_240), sel
     assert not verified_240("cp", "bwr-toy-2.0.0+data.4b40e548443b.types.0123456789ab")
@@ -207,10 +207,10 @@ def test_w1_and_verified_by_identifier(monkeypatch, tmp_path, m240):
     verified.  The 240 identifier is added to VERIFIED_240_IDS in this test process only."""
     from gatool import settings
     user = {"preset": "ssga", "run": {"seeds": list(range(5))}}
-    if m240.version not in VERIFIED_240_IDS:
+    if "ss" not in VERIFIED_240_IDS.get(m240.version, ()):
         warns, meta = run_meta(monkeypatch, tmp_path / "a", user)
         assert warns == ["W1"] and meta["verified"] is False
-    monkeypatch.setattr(settings, "VERIFIED_240_IDS", VERIFIED_240_IDS | {m240.version})
+    monkeypatch.setattr(settings, "VERIFIED_240_IDS", {**VERIFIED_240_IDS, m240.version: frozenset(VERIFIED_240)})
     warns, meta = run_meta(monkeypatch, tmp_path / "b", user)
     assert warns == [] and meta["verified"] is True and meta["model_version"] == m240.version
     warns, meta = run_meta(monkeypatch, tmp_path / "c", dict(user, run=dict(user["run"], core=560)))
@@ -221,7 +221,7 @@ def test_w3_alone_gives_no_w1_and_not_verified(monkeypatch, tmp_path, m240):
     """F-0048: on a verified identifier, a stored-result preset with one changed parameter warns W3 only
     (no W1), and its run files say verified false."""
     from gatool import settings
-    monkeypatch.setattr(settings, "VERIFIED_240_IDS", VERIFIED_240_IDS | {m240.version})
+    monkeypatch.setattr(settings, "VERIFIED_240_IDS", {**VERIFIED_240_IDS, m240.version: frozenset(VERIFIED_240)})
     warns, meta = run_meta(monkeypatch, tmp_path, {"preset": "ssga", "run": {"seeds": list(range(5))},
                                                    "ss": {"top_k_elite": 5}})
     assert warns == ["W3"] and meta["verified"] is False
@@ -230,9 +230,60 @@ def test_w3_alone_gives_no_w1_and_not_verified(monkeypatch, tmp_path, m240):
 def test_w1_without_stored_results(monkeypatch, tmp_path, m240):
     """A combination with no stored results warns W1 even on a verified identifier."""
     from gatool import settings
-    monkeypatch.setattr(settings, "VERIFIED_240_IDS", VERIFIED_240_IDS | {m240.version})
+    monkeypatch.setattr(settings, "VERIFIED_240_IDS", {**VERIFIED_240_IDS, m240.version: frozenset(VERIFIED_240)})
     warns, meta = run_meta(monkeypatch, tmp_path, {"run": {"variant": "cp+ss", "seeds": list(range(5))}})
     assert warns == ["W1"] and meta["verified"] is False
+
+
+# Test 1, M4.4 part (T1.d): VERIFIED_240_IDS as the freeze commit sets it (technical Section 8, item 4) ------
+#: the frozen toybwr's 240 identifier and its combinations, as the freeze record states
+#: (.devteam/gatool/build/notes/M4.4-freeze.md; cp+spe only after the specpga S§9.1 pass, decision #16)
+FROZEN_240_ID = "bwr-toy-2.2.0+data.ad4809074f80"
+FROZEN_240_COMBOS = frozenset({"ref", "cp", "af", "ss", "cp+spe"})
+PRESET_COMBO = {"reference": "ref", "cpga": "cp", "afga": "af", "ssga": "ss", "specpga": "cp+spe"}
+
+
+def test_freeze_entry(m240):
+    """The freeze commit adds the frozen 240 identifier with the combinations of the freeze record, keeps
+    2.0.0's entry with all five, and adds no identifier with a selection part; the repo's toybwr is the
+    frozen one."""
+    assert m240.version == FROZEN_240_ID
+    assert VERIFIED_240_IDS[FROZEN_240_ID] == FROZEN_240_COMBOS
+    assert VERIFIED_240_IDS["bwr-toy-2.0.0+data.4b40e548443b"] == frozenset(VERIFIED_240)
+    assert not any(".types." in vid or vid.startswith("bwr-toy-2.1.0") for vid in VERIFIED_240_IDS)
+
+
+@pytest.mark.parametrize("preset", list(PRESET_COMBO))
+def test_presets_on_frozen_identifier(monkeypatch, tmp_path, m240, preset):
+    """T1.d: on the frozen identifier reference, cpga, afga and ssga warn no W1 and are verified; specpga
+    does the same if the freeze added cp+spe, and otherwise warns W1 and is not verified."""
+    warns, meta = run_meta(monkeypatch, tmp_path, {"preset": preset})
+    listed = PRESET_COMBO[preset] in FROZEN_240_COMBOS
+    assert meta["model_version"] == FROZEN_240_ID
+    assert (warns, meta["verified"]) == (([], True) if listed else (["W1"], False)), preset
+
+
+def test_specpga_without_cp_spe_entry(monkeypatch, tmp_path, m240):
+    """T1.d, the other branch of decision #16: with cp+spe left out of the frozen entry, specpga warns W1
+    and is not verified, and cpga is still verified (the entry is per combination)."""
+    from gatool import settings
+    monkeypatch.setattr(settings, "VERIFIED_240_IDS",
+                        {**VERIFIED_240_IDS, FROZEN_240_ID: FROZEN_240_COMBOS - {"cp+spe"}})
+    warns, meta = run_meta(monkeypatch, tmp_path / "s", {"preset": "specpga"})
+    assert warns == ["W1"] and meta["verified"] is False
+    warns, meta = run_meta(monkeypatch, tmp_path / "c", {"preset": "cpga"})
+    assert warns == [] and meta["verified"] is True
+
+
+def test_loading_gene_never_verified(monkeypatch, tmp_path, m240):
+    """T1.d: --preset cpga --set cp.fresh_gene=loading warns W3 and W1 on the frozen identifier; cp with the
+    loading gene has no stored results on any identifier of VERIFIED_240_IDS."""
+    warns, meta = run_meta(monkeypatch, tmp_path, {"preset": "cpga", "cp": {"fresh_gene": "loading"}})
+    assert sorted(warns) == ["W1", "W3"] and meta["verified"] is False
+    warns, meta = run_meta(monkeypatch, tmp_path / "v", {"run": {"variant": "cp"}})
+    assert warns == ["W1"] and meta["verified"] is False
+    for vid in list(VERIFIED_240_IDS) + [m240.version]:
+        assert not verified_240("cp", vid, "loading") and not verified_240("cp+spe", vid, "loading"), vid
 
 
 @pytest.mark.parametrize("user,code", [

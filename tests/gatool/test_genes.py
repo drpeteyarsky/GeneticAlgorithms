@@ -319,7 +319,7 @@ def test_w1_and_verified_follow_the_gene(monkeypatch):
     results (no W1); a cp run with the loading gene has none (W1); the preset with the loading gene warns
     W3 and W1; verified_240 says the same."""
     m = ToyBWR()
-    monkeypatch.setattr(K, "VERIFIED_240_IDS", frozenset({m.version}))
+    monkeypatch.setattr(K, "VERIFIED_240_IDS", {m.version: frozenset(K.VERIFIED_240)})
     codes = lambda u: [c for c, _ in validate(*resolve(u), m)[1]]    # noqa: E731
     assert codes({"preset": "cpga"}) == [] and codes({"preset": "specpga"}) == []
     assert codes({"run": {"variant": "cp"}}) == ["W1"]
