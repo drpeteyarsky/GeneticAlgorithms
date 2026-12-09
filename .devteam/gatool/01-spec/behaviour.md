@@ -3,10 +3,10 @@ id: SPEC-BEH-001
 type: spec-behaviour
 author_role: architect
 milestone: M2
-version: 2
+version: 3
 status: draft
 owner: customer
-inputs: [BRIEF-001, UC-001, docs/gatool/spec.md rev 2, SPEC-REV3-DELTA v2, F-0001, F-0002, F-0003, F-0009, F-0014, F-0015, F-0019, F-0020, F-0023, F-0024, F-0025, F-0026, F-0029, F-0030, F-0038, decision #6, decision #7, toybwr 2.1.0 (commit 119ea0c)]
+inputs: [BRIEF-001, UC-001, docs/gatool/spec.md rev 2, SPEC-REV3-DELTA v3, F-0001, F-0002, F-0003, F-0009, F-0014, F-0015, F-0019, F-0020, F-0023, F-0024, F-0025, F-0026, F-0029, F-0030, F-0038, F-0043, decision #6, decision #7, toybwr 2.1.0 on main (merge b1a28ca; `toybwr/` identical to commit 119ea0c)]
 visible_to: [team-lead, liaison, architect, engineer, test-engineer, qa-reviewer, technical-writer, release-manager]
 ---
 # Behaviour specification
@@ -18,6 +18,7 @@ visible_to: [team-lead, liaison, architect, engineer, test-engineer, qa-reviewer
 3. I keep implementation out of this file. The technical layer (`01-spec/technical.md`) says how each behaviour is built and tested.
 4. Items that depend on a point Pete has not yet decided are marked with its finding number: **[F-0003]** (with F-0019 and F-0026), **[F-0009]**, **[F-0014]**, **[F-0015]** and **[F-0025]**. The delta's Section 0 lists these points with their options and my recommendation; each marked item here states the recommended option.
 5. **Version 2.** I changed no behaviour that revision 2 approved. The changes follow the M2 review and the dispatch D-0002: the resume and E9 items use the delta's five seed states (F-0023); the descriptor items cite the delta's single place for those rules (Δ3.3, Δ3.4; F-0024); B-4.7 names F-0002 and Δ9 as its source instead of AC-6 (F-0025); the cap wording follows toybwr 2.1.0 at commit 119ea0c (F-0038); new marked items B-3.34 (F-0014) and the summary times in B-4.3 (F-0015); the use-case index is completed (F-0029); terms are added (F-0030). Every item that rests on the delta stays marked *(rev 3)* until Pete confirms it.
+6. **Version 3.** Traceability only; no behaviour and no marked item changed (F-0043, dispatch D-0003). The constraint rows B-6.1, B-6.2 and B-6.9 now read "brief constraint" in the AC column, because no acceptance criterion contains them, and table 8.1 lists them in their own row instead of under AC-4, AC-5, AC-7 and AC-8.
 
 ## 2. Inputs
 
@@ -139,15 +140,15 @@ Every error below is found before any seed starts, listed together with all othe
 
 | Id | Constraint | Source | AC | UC |
 |---|---|---|---|---|
-| B-6.1 | Python 3.13 with numpy, scipy, matplotlib and pytest (requirements.txt); no new package. | Brief constraints | AC-8 | all |
-| B-6.2 | `toybwr` is used and never changed; the tool stays separate from the model. | Brief constraints; S§2.2 item 1 | AC-4, AC-5 | all |
+| B-6.1 | Python 3.13 with numpy, scipy, matplotlib and pytest (requirements.txt); no new package. | Brief constraints | brief constraint | all |
+| B-6.2 | `toybwr` is used and never changed; the tool stays separate from the model. | Brief constraints; S§2.2 item 1 | brief constraint | all |
 | B-6.3 | The variant modules' results at default arguments are unchanged, and the repo's existing tests pass. | S§2.2 item 2 | AC-8 | UC-001 |
 | B-6.4 | Every result file records the toy model identifier, and results from different identifiers are never mixed in one folder, one summary or one comparison table. | Brief constraints; S§8.2 | AC-3, AC-6 | UC-005 |
 | B-6.5 | The depletion window and the EFPD cap come from `toybwr`'s model of the problem (at toybwr 2.1.0, 7 depletion steps, or 11 on a selection that holds a library type); the tool fixes neither. | Δ2.3 item 6; Δ9; F-0002 | AC-4, AC-5, AC-6 | UC-004 |
 | B-6.6 | Long runs run in the cloud and can be resumed (B-3.28). | Brief constraints | AC-6 | UC-001 |
 | B-6.7 | SPE on the reference genome stays out of scope (E1). | S§2.2 item 3; S§11 | AC-1 | UC-002 |
 | B-6.8 | Every README §4 shortcut of the quick-dev bundle is replaced or kept with a written reason. | Brief AC-9 | AC-9 | — |
-| B-6.9 | The work is delivered as one pull request (PR 18). | Brief constraints | AC-7 | — |
+| B-6.9 | The work is delivered as one pull request (PR 18). | Brief constraints | brief constraint | — |
 
 ## 7. Terms defined
 
@@ -177,12 +178,13 @@ Every error below is found before any seed starts, listed together with all othe
 | AC-1 | B-2.1 to B-2.6, B-2.9, B-3.1 to B-3.13, B-3.15 to B-3.17, B-4.1, B-4.3, B-4.4, B-4.6, B-4.8, B-6.7 |
 | AC-2 | B-3.27, B-4.9, B-5.1 to B-5.23 |
 | AC-3 | B-3.25, B-3.31, B-3.32, B-6.4 |
-| AC-4 | B-2.8, B-3.14, B-3.18, B-3.22 to B-3.26, B-4.2 to B-4.5, B-5.12, B-5.22, B-6.2, B-6.5 |
-| AC-5 | B-2.7, B-3.11, B-3.14, B-3.17, B-3.19 to B-3.21, B-3.26, B-5.13 to B-5.16, B-6.2, B-6.5 |
+| AC-4 | B-2.8, B-3.14, B-3.18, B-3.22 to B-3.26, B-4.2 to B-4.5, B-5.12, B-5.22, B-6.5 |
+| AC-5 | B-2.7, B-3.11, B-3.14, B-3.17, B-3.19 to B-3.21, B-3.26, B-5.13 to B-5.16, B-6.5 |
 | AC-6 | B-2.9, B-3.1, B-3.28, B-3.29, B-3.33, B-3.34, B-4.10, B-6.4 to B-6.6 |
-| AC-7 | B-4.10, B-4.11, B-6.9 |
-| AC-8 | B-3.25, B-6.1, B-6.3 |
+| AC-7 | B-4.10, B-4.11 |
+| AC-8 | B-3.25, B-6.3 |
 | AC-9 | B-3.13, B-3.30, B-4.8, B-4.9, B-5.23, B-6.8 |
+| Brief constraints | B-6.1, B-6.2, B-6.9 |
 | No AC | B-4.7: a new output from F-0002 and Δ9, for Pete to confirm or decline at check-in 1 ([F-0025]) |
 
 ### 8.2 Use cases to behaviours

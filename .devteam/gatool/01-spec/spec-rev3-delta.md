@@ -3,10 +3,10 @@ id: SPEC-REV3-DELTA
 type: spec-behaviour
 author_role: architect
 milestone: M2
-version: 2
+version: 3
 status: draft
 owner: customer
-inputs: [BRIEF-001, UC-001, docs/gatool/spec.md rev 2, .quickdev/gatool/bundle, F-0001, F-0002, F-0003, F-0008, F-0009, F-0014, F-0015, F-0019, F-0023, F-0024, F-0025, F-0026, F-0029, F-0030, F-0038, decision #6, decision #7, REV-M2-spec, toybwr 2.1.0 (commit 119ea0c; M3.2 evidence at 2a4b439)]
+inputs: [BRIEF-001, UC-001, docs/gatool/spec.md rev 2, .quickdev/gatool/bundle, F-0001, F-0002, F-0003, F-0008, F-0009, F-0014, F-0015, F-0019, F-0023, F-0024, F-0025, F-0026, F-0029, F-0030, F-0038, F-0043, decision #6, decision #7, REV-M2-spec, toybwr 2.1.0 on main (PR 19, merge b1a28ca; `toybwr/` identical to commit 119ea0c; M3.2 evidence at 2a4b439)]
 visible_to: [team-lead, liaison, architect, engineer, test-engineer, qa-reviewer, technical-writer, release-manager]
 ---
 # Spec revision 3: changes to `docs/gatool/spec.md` revision 2
@@ -29,6 +29,7 @@ visible_to: [team-lead, liaison, architect, engineer, test-engineer, qa-reviewer
    - **Depletion window**: the exposure range over which the toy model follows a cycle, `n_steps` steps of `dE` GWd/t. The toy model sets it for each problem (Section 6.2, item 6).
    - **Cap**: the longest cycle length the toy model reports, two depletion steps past the end of its window.
 7. **Changes in version 2.** The descriptor and fresh-gene rules are gathered in one place (Section 3, with the reason in Section 3.0; old Section 4 is merged into it). The resume rules use five named seed states (Section 7, F-0023). Topic (h) follows the toybwr change at commit 119ea0c and toybwr's own wording for a cycle length at the cap (Section 9, F-0038). Every point for Pete is marked, with options (item 5).
+8. **Changes in version 3.** Two source lines only; no proposed text and no point for Pete changed. Section 2.3's source line adds AC-1 and revision 2 Section 5.2 for the per-core normalizations of item 2 (c) (F-0043). Section 2.4's source line no longer says that toybwr 2.0.0 may still be on main: toybwr 2.1.0 is on main since 2026-12-09 (PR 19), and E16 stays as a guard for a toybwr older than 2.1.0.
 
 ### What Pete is asked to confirm
 
@@ -78,7 +79,7 @@ Source: AC-5, D6, UC-004.
 5. **The verified status.** A run with a selection has no stored results (W1), and `fuel.fresh_types` set is a change from the preset (W3).
 6. **The depletion window follows the problem.** `toybwr` sets the depletion window of each problem, and the tool reads it from the model (Section 8.2, item 1). At toybwr 2.1.0, a selection that holds at least one library type depletes 11 steps instead of the data file's 7, so its cycle lengths are resolved up to 1271.74 EFPD instead of 880.43 EFPD; the default problem and a selection of A and B only keep 7 steps. Each evaluation under an 11-step window costs up to about 1.5 times as much."
 
-Source: AC-5, D6, OQ-2 (as approved by D7), toybwr 2.1.0 (`ToyBWR.__init__`, user guide sections 2.1 and 2.2, manual Section 4.6, release notes at commit 119ea0c), F-0038.
+Source: AC-5, D6, OQ-2 (as approved by D7), AC-1 (per-core normalizations) and spec rev 2 Section 5.2 for item 2 (c), toybwr 2.1.0 (`ToyBWR.__init__`, user guide sections 2.1 and 2.2, manual Section 4.6, release notes at commit 119ea0c, the toybwr now on main), F-0038.
 
 ### 2.4 Section 7.2, Table 14 (add rows)
 
@@ -91,7 +92,7 @@ Source: AC-5, D6, OQ-2 (as approved by D7), toybwr 2.1.0 (`ToyBWR.__init__`, use
 
 Every one of E13 to E16 is found before any seed starts, listed with every other error, and stops the tool with exit code 2 (Section 7.1, unchanged).
 
-Source: AC-2, AC-5, UC-004 (edge cases: a type name not in the library; a selection without the frozen SPE design), OQ-1 (the runs may still use toybwr 2.0.0 on main).
+Source: AC-2, AC-5, UC-004 (edge cases: a type name not in the library; a selection without the frozen SPE design), OQ-1 (the runs use the toybwr on main, which is 2.1.0 since PR 19; E16 guards against a toybwr older than 2.1.0, such as 2.0.0).
 
 ### 2.5 Section 7.2, E8 (replace the condition)
 "E8: A data file that `toybwr` cannot load (the message gives `toybwr`'s own text), a default model with no reference pattern, or a default model whose reference pattern has no 4 x 4 central fresh/once-burned checkerboard while `heuristics.checkerboard` is on."

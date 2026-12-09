@@ -3,15 +3,15 @@ id: CALC-M3.2b-WINDOW11
 type: calc-notebook
 author_role: engineer
 milestone: M3.2b
-version: 1
+version: 2
 status: draft
 owner: team
-inputs: [PLAN-MS-001 v3, F-0018, F-0038, BN-M3.2, CALC-M3.2-FUEL-SELECTION v2, toybwr 2.1.0 at 119ea0c and its release notes, toybwr 2.1.0 at 2a4b439 (M3.2 outputs), toybwr 2.0.0]
+inputs: [PLAN-MS-001 v3, F-0018, F-0038, F-0044, F-0045, REV-M3-prototypes v2, BN-M3.2, CALC-M3.2-FUEL-SELECTION v2, toybwr 2.1.0 at 119ea0c and its release notes, toybwr 2.1.0 at 2a4b439 (M3.2 outputs), toybwr 2.0.0]
 visible_to: [team-lead, architect, engineer, test-engineer, qa-reviewer]
 ---
 # Calculation notebook: the EFPD cap under a fuel selection on toybwr 119ea0c (11-step window) (M3.2b)
 
-Format: Markdown with fenced code blocks (Jupyter is not installed; house standard B0.2 item 4). Each "Code" block is a cell. Run it from the worktree root `/home/user/gatool-proto/m3.2b` with `PYTHONPATH=.` and `PYTHONDONTWRITEBYTECODE=1`, so nothing is written into the read-only toybwr checkout. Each "Output" block is what the cell wrote in my final clean rerun (`proto/m32b_rerun_all.sh`, chunks A and B, Cell 11), committed at `a3bea73`.
+Format: Markdown with fenced code blocks (Jupyter is not installed; house standard B0.2 item 4). Each "Code" block is a cell. Run it from the worktree root `/home/user/gatool-proto/m3.2b` with `PYTHONPATH=.` and `PYTHONDONTWRITEBYTECODE=1`, so nothing is written into the read-only toybwr checkout. Each "Output" block is what the cell wrote in my final clean rerun (`proto/m32b_rerun_all.sh`, chunks A and B, Cell 11), committed at `a3bea73`. The exception is the timing part of Cell 2: since version 2 it comes from five standalone runs of the corrected `proto/m32b_window.py`, committed at `271a380` (F-0044).
 
 ## 1. Header
 
@@ -21,10 +21,10 @@ Format: Markdown with fenced code blocks (Jupyter is not installed; house standa
 | purpose | Repeat the M3.2 cap measurements (CALC-M3.2-FUEL-SELECTION, Cells 4 to 7) on toybwr 2.1.0 at commit 119ea0c, where a library selection gets an 11-step depletion window, and answer F-0018: is the cycle length still at the EFPD cap under the UC-004 selection? |
 | supports | Milestone M3.2b (PLAN-MS-001 v3, dispatch D-0002); F-0018 (Resolution); F-0002 (cap); F-0038 item 1 (window per problem); UC-004; AC-5, AC-6; F-0001 option 2 (cross-version check repeated on 119ea0c) |
 | toybwr | **2.1.0 at commit `119ea0ce2b52ed735d0668416a888fe7e8ec86c7`**, detached read-only worktree `/home/user/gatool-proto/toybwr-2.1.0-119ea0c`; its `git status` is clean after all runs. Comparison: 2.1.0 at `2a4b439` (the M3.2 outputs in `proto_out32/`, not rerun) and 2.0.0 (git tree `938d381`, kept at `proto/tb200/toybwr`) |
-| code | Worktree `/home/user/gatool-proto/m3.2b`, local branch `proto/m3.2b` (not pushed). Product code (`gatool/`, `ssga/`) as M3.2 at `c2f3d14`, unchanged. Scripts and the `toybwr` link at `759549b`; the outputs of the final clean rerun at `a3bea73` |
-| author | Engineer (dispatch D-0002) |
-| version | 1 |
-| change note | First version. The outputs are from the final clean rerun of the driver at `759549b` (chunk A ran 00:10 to 00:22, chunk B 00:26 to 00:44 on 2026-12-09), committed at `a3bea73`. They equal the earlier run committed at `759549b` in every result; only wall times, the timing columns (Cell 2 and Cell 6) and the `git_commit` field of the run files differ. The per-check table of Cell 8 is new in this notebook (code in the notebook only; it reads the committed run files). |
+| code | Worktree `/home/user/gatool-proto/m3.2b`, local branch `proto/m3.2b` (not pushed). Product code (`gatool/`, `ssga/`) as M3.2 at `c2f3d14`, unchanged. Scripts and the `toybwr` link at `759549b`; the outputs of the final clean rerun at `a3bea73`; the interleaved timing of Cell 2 and its outputs at `271a380` |
+| author | Engineer (dispatch D-0002); version 2: Engineer (dispatch D-0003) |
+| version | 2 |
+| change note | **Version 2 (2026-12-09, dispatch D-0003, F-0044 and F-0045).** Cell 2 now times the four problems in 5 interleaved rounds, each round starting at the next problem, and takes each problem's median over the rounds; it gives the ratio against the default problem and against AB. I ran it five times on a quiet machine (`271a380`); the new Cell 2 output, the spread table after it, and Sections 4, 5, 7 and 8 state the cost from those runs: about 1.2 times per evaluation in toybwr, single runs 1.1 to 1.4 (version 1 said 1.24 to 1.29 from one run). Section 8 now says the EFPD range is for the 16 non-SPE designs (F-0045 item 2). The Cell 4 header comment names Cell 4 (F-0045 item 3). No other result changed. **Version 1:** first version. The outputs are from the final clean rerun of the driver at `759549b` (chunk A ran 00:10 to 00:22, chunk B 00:26 to 00:44 on 2026-12-09), committed at `a3bea73`. They equal the earlier run committed at `759549b` in every result; only wall times, the timing columns (Cell 2 and Cell 6) and the `git_commit` field of the run files differ. The per-check table of Cell 8 is new in this notebook (code in the notebook only; it reads the committed run files). |
 
 ## 2. Purpose
 
@@ -76,7 +76,7 @@ Terms used below:
 - **Method and seeds as M3.2.** I changed the M3.2 scripts only to take their output root from `M32_OUT`, to add the depletion-state check and a beyond-window column, and to print `n_steps` and the evaluation time (Cell 5). So every 119ea0c number is directly comparable with the 2a4b439 number of `fuel_selection_smoke.md`.
 - **The 2a4b439 numbers are not rerun.** I read them from M3.2's committed outputs `proto_out32/`.
 - **Regions, CP reference state and cost normalization come from the default model** (M3.2). On 119ea0c the default model keeps 7 steps, so the CP's cycle 1 (the reference pattern, depleted on the default model) has 8 states while cycles 2 onward under S1 or S2 have 12. The run file's `pbpr_states` has 12 states in every run under S1 and S2 (Cells 7 and 8), short (2 cycles) and full (8 cycles).
-- **Timing is wall time on a shared 4-core machine.** Ratios vary by a few hundredths between runs (the earlier run at `759549b` gave toybwr ratios 1.16 to 1.24).
+- **Timing is wall time on a shared 4-core machine.** Other processes slow single calls at random, so one median per problem is not enough (F-0044: in QA's rerun the default problem, then timed first, came out at 38 ms instead of about 24 ms, and every ratio fell below 1). Cell 2 therefore interleaves 5 rounds and takes medians over them. Over five runs on a quiet machine (1-minute load average below 1.0 at the start of each run), the toybwr ratio of S1 and S2 against the default problem was 1.11 to 1.39 (medians of the five runs 1.19 to 1.26). Against AB, which is the same size of problem as default, it was 1.12 to 1.28 for batch 1 and 0.98 to 1.33 for batch 75 (Cell 2). Batch 75 is noisier: it is a median of 5 calls per round, against 30 for batch 1. Under load (four runs while other agents' test suites ran; the 1-minute load average rose from near 0 to about 6 on the 4 cores) the same ratios were 1.04 to 1.86. So I give the cost as about 1.2 times, not as a precise figure.
 - **The step-count search (Cell 4) is a text search with a manual review.** The functional test is that 48 runs under S1 and S2 (12 short and 12 full on each) pass with 12 states in their run files.
 - **Broader selections and larger cores are not measured here,** apart from the random-key check of Cell 3.
 - I did not open `research/benchmarks.md` or the literature review (not in my inputs). No benchmark applies to these measurements.
@@ -88,7 +88,7 @@ Terms used below:
    - window = `n_steps * dE * efpd_per_gwdt`;
    - cap = `(n_steps + 2) * dE * efpd_per_gwdt`.
 
-   I evaluate one loading and check that `keff`, `E_states` and `rpf_states` have `n_steps + 1` states. Then I time `evaluate_loading` on one loading (median of 30 calls) and on a batch of 75 copies (median of 5), after one warm-up call, and divide by the default problem's time.
+   I evaluate one loading and check that `keff`, `E_states` and `rpf_states` have `n_steps + 1` states. Then I time `evaluate_loading` on one loading (median of 30 calls) and on a batch of 75 copies (median of 5), each after one warm-up call. I do this in 5 interleaved rounds over the four problems; each round starts at the next problem, so no problem is always timed first. A problem's time is the median of its 5 round times. I divide by the default problem's time and by AB's time. I ran the script five times and report the spread of the ratios over the runs.
 3. **The computed cap against toybwr's own (Cell 3).** 200 random-key loadings per problem (toybwr's `decode` of uniform keys) through `evaluate_patterns`. Where some loading reaches the cap, the largest `L_efpd` must equal the computed cap within 1e-6 EFPD.
 4. **Fixed step count (Cell 4).** A text search of `gatool/` and the ssga modules it calls for the window's names, for the literals 7, 8, 9, 11 and 12, and for the cap and window values; I review every hit.
 5. **Generation 0 (Cell 6).** As M3.2 Cell 4: the GA's own generation 0 for seeds 0 to 3, ref genome and CP, on the default problem, S1 and S2; the share with last-cycle EFPD at the cap and beyond the window. I also time the evaluation of the 300 loadings.
@@ -155,7 +155,10 @@ Timing loading: the default problem's reference pattern given per position (type
 fresh flags), with every fresh bundle of type A or B on default and AB, E47G4 on S1 and E43G4 on S2
 (one mid-range type of each subset); the burned bundles are the same on all four.  Each problem
 evaluates it with ``evaluate_loading``: batch of 1 (median of 30 calls) and batch of 75 (median of 5
-calls), after one warm-up call; one process.
+calls), after one warm-up call; one process.  The four problems are timed in ROUNDS interleaved rounds,
+each round starting at the next problem (so no problem is always timed first, F-0044); a problem's
+time is the median of its round times.  Ratios are given against the default problem and against AB
+(the same size of problem as default: 7 steps, 2 fresh types).
 Run from the worktree root:  PYTHONDONTWRITEBYTECODE=1 PYTHONPATH=. python3 proto/m32b_window.py
 Prints the tables; exit code 0 if every check holds, else 1.  Raises what ToyBWR raises.
 Assumption: the worktree's toybwr is the read-only 119ea0c checkout.
@@ -173,6 +176,7 @@ S1 = [f"E4{e}G{g}" for e in range(5, 10) for g in (2, 4, 6, 8)]
 S2 = [f"E4{e}G{g}" for e in range(2, 5) for g in (2, 4, 6, 8)]
 PROBLEMS = {"default": (None, None, 7, 880.43), "AB": (["A", "B"], None, 7, 880.43),
             "S1": (S1, "E47G4", 11, 1271.74), "S2": (S2, "E43G4", 11, 1271.74)}
+ROUNDS = 5
 FAILS = []
 
 
@@ -205,13 +209,13 @@ def median_time(f, n):
 
 
 def main():
-    """Print the window table and the timing table.  Returns the exit code."""
+    """Print the window table, the per-round timing lines and the timing table.  Returns the exit code."""
     path = core_data_path(240)
     m0 = ToyBWR(path)
     print(f"240 core, data file {path}")
     print(f"{'problem':8s} {'identifier':52s} {'fresh':>5s} {'n_cand':>6s} {'n_steps':>7s} {'dE':>4s} "
           f"{'EFPD/(GWd/t)':>12s} {'window EFPD':>11s} {'cap EFPD':>11s} {'n_lim':>5s} {'states':>6s}")
-    times = {}
+    calls = {}
     for name, (sel, ftype, n_exp, cap_exp) in PROBLEMS.items():
         m = m0 if sel is None else ToyBWR(path, fresh_types=sel)
         win = m.n_steps * m.dE * m.efpd_per_gwdt
@@ -228,13 +232,27 @@ def main():
         print(f"         timing loading: L_efpd {r['L_efpd'][0]:.4f} EFPD, n_fresh {int(r['n_fresh'][0])}, fresh type "
               f"{ftype or 'A/B as in the reference pattern'}")
         t75, E75, f75 = (np.repeat(x, 75, axis=0) for x in (t, E0, fresh))
-        times[name] = (median_time(lambda: m.evaluate_loading(t, E0, fresh=fresh), 30),
-                       median_time(lambda: m.evaluate_loading(t75, E75, fresh=f75), 5))
-    print("\nEvaluation time of the timing loading (evaluate_loading, one cycle, one process; median)")
-    print(f"{'problem':8s} {'batch 1 (ms)':>12s} {'ratio':>6s} {'batch 75 (ms)':>13s} {'ratio':>6s}")
-    b1, b75 = times["default"]
+        # default arguments bind this problem's model and arrays (the loop rebinds the names)
+        calls[name] = (lambda m=m, t=t, E0=E0, fresh=fresh: m.evaluate_loading(t, E0, fresh=fresh),
+                       lambda m=m, t=t75, E0=E75, fresh=f75: m.evaluate_loading(t, E0, fresh=fresh))
+    names = list(calls)
+    rounds = {name: [] for name in names}
+    print("\nEvaluation time per round (ms; batch 1 median of 30, batch 75 median of 5)")
+    for k in range(ROUNDS):
+        order = names[k % len(names):] + names[:k % len(names)]
+        for name in order:
+            rounds[name].append((median_time(calls[name][0], 30), median_time(calls[name][1], 5)))
+        print(f"round {k + 1}, order {' '.join(order):20s} " + "  ".join(
+            f"{n} {1e3 * rounds[n][k][0]:.2f}/{1e3 * rounds[n][k][1]:.1f}" for n in names))
+    times = {n: tuple(statistics.median(x[i] for x in rounds[n]) for i in (0, 1)) for n in names}
+    print(f"\nEvaluation time of the timing loading (evaluate_loading, one cycle, one process; "
+          f"median over {ROUNDS} interleaved rounds)")
+    print(f"{'problem':8s} {'batch 1 (ms)':>12s} {'/default':>8s} {'/AB':>6s} "
+          f"{'batch 75 (ms)':>13s} {'/default':>8s} {'/AB':>6s}")
+    (d1, d75), (a1, a75) = times["default"], times["AB"]
     for name, (x1, x75) in times.items():
-        print(f"{name:8s} {1e3 * x1:12.2f} {x1 / b1:6.2f} {1e3 * x75:13.1f} {x75 / b75:6.2f}")
+        print(f"{name:8s} {1e3 * x1:12.2f} {x1 / d1:8.2f} {x1 / a1:6.2f} "
+              f"{1e3 * x75:13.1f} {x75 / d75:8.2f} {x75 / a75:6.2f}")
     print(f"\n{len(FAILS)} failed checks")
     return 1 if FAILS else 0
 
@@ -243,7 +261,7 @@ if __name__ == "__main__":
     sys.exit(main())
 ```
 
-Output (`proto_out32b/window.txt`):
+Output (`proto_out32b/window.txt`, run 5 of the five F-0044 runs at `271a380`; runs 1 to 5 are `proto_out32b/window_f0044_run1.txt` to `run5.txt`). The window part (everything before the timing lines) is identical in all five runs and in the `a3bea73` driver run:
 
 ```text
 240 core, data file /home/user/gatool-proto/m3.2b/toybwr/data/bwr_toy_data.json
@@ -269,15 +287,98 @@ PASS S2: cap 1271.7391 EFPD rounds to 1271.74 (release notes)
 PASS S2: keff, E_states and rpf_states have n_steps + 1 = 12 states
          timing loading: L_efpd 792.5242 EFPD, n_fresh 24, fresh type E43G4
 
-Evaluation time of the timing loading (evaluate_loading, one cycle, one process; median)
-problem  batch 1 (ms)  ratio batch 75 (ms)  ratio
-default         23.11   1.00         116.6   1.00
-AB              22.61   0.98         117.1   1.00
-S1              28.74   1.24         150.7   1.29
-S2              29.60   1.28         145.7   1.25
+Evaluation time per round (ms; batch 1 median of 30, batch 75 median of 5)
+round 1, order default AB S1 S2     default 27.65/166.6  AB 23.95/118.9  S1 29.30/147.5  S2 33.66/153.1
+round 2, order AB S1 S2 default     default 23.70/121.4  AB 26.86/118.7  S1 32.68/145.7  S2 32.95/153.4
+round 3, order S1 S2 default AB     default 23.58/124.2  AB 34.72/148.8  S1 28.89/151.5  S2 30.20/151.8
+round 4, order S2 default AB S1     default 35.67/135.8  AB 35.05/135.9  S1 30.05/147.6  S2 30.70/153.9
+round 5, order default AB S1 S2     default 23.33/118.7  AB 23.58/136.4  S1 36.79/191.4  S2 53.00/267.3
+
+Evaluation time of the timing loading (evaluate_loading, one cycle, one process; median over 5 interleaved rounds)
+problem  batch 1 (ms) /default    /AB batch 75 (ms) /default    /AB
+default         23.70     1.00   0.88         124.2     1.00   0.91
+AB              26.86     1.13   1.00         135.9     1.09   1.00
+S1              30.05     1.27   1.12         147.6     1.19   1.09
+S2              32.95     1.39   1.23         153.4     1.24   1.13
 
 0 failed checks
 ```
+
+The next code reads the final timing table of each of the five runs and prints every ratio, its median and its range. A ratio of a problem against itself (1.00) is left out.
+
+Code (in this notebook only; save it as `spread.py` and run it from the worktree root):
+
+```python
+"""Spread of the Cell 2 evaluation-time ratios over repeated runs of proto/m32b_window.py (F-0044).
+
+Reads the final timing table of each file given on the command line (proto_out32b/window_f0044_run*.txt)
+and prints, for each problem and measure, the ratio in every run and its median, minimum and maximum.
+Usage (worktree root):  python3 - proto_out32b/window_f0044_run[1-5].txt < spread.py
+Raises StopIteration if a file has no timing table.  Assumption: the table format of m32b_window.py.
+"""
+import statistics
+import sys
+
+COLS = ["b1/default", "b1/AB", "b75/default", "b75/AB"]
+ratios = {}                                   # (problem, column) -> list of ratios, one per run
+for fn in sys.argv[1:]:
+    lines = open(fn).read().splitlines()
+    head = next(i for i, x in enumerate(lines) if x.startswith("problem  batch 1"))
+    for row in lines[head + 1: head + 5]:
+        p, _, r1d, r1a, _, r75d, r75a = row.split()
+        for c, v in zip(COLS, (r1d, r1a, r75d, r75a)):
+            ratios.setdefault((p, c), []).append(float(v))
+print(f"{len(sys.argv) - 1} runs; ratio of the median evaluation time (5 interleaved rounds per run)")
+print(f"{'problem':8s} {'measure':12s} {'per run':32s} {'median':>6s} {'min':>5s} {'max':>5s}")
+for (p, c), v in ratios.items():
+    if p in ("default", "AB") and c.endswith(p):
+        continue                              # a problem against itself is 1.00 by definition
+    print(f"{p:8s} {c:12s} {' '.join(f'{x:.2f}' for x in v):32s} {statistics.median(v):6.2f} {min(v):5.2f} {max(v):5.2f}")
+```
+
+```bash
+python3 - proto_out32b/window_f0044_run[1-5].txt < spread.py
+```
+
+Output (`proto_out32b/window_f0044_spread.txt`; `b1` is the batch of 1, `b75` the batch of 75):
+
+```text
+5 runs; ratio of the median evaluation time (5 interleaved rounds per run)
+problem  measure      per run                          median   min   max
+default  b1/AB        1.01 0.99 1.02 1.07 0.88           1.01  0.88  1.07
+default  b75/AB       0.84 1.13 0.97 0.88 0.91           0.91  0.84  1.13
+AB       b1/default   0.99 1.01 0.98 0.94 1.13           0.99  0.94  1.13
+AB       b75/default  1.20 0.89 1.03 1.14 1.09           1.09  0.89  1.20
+S1       b1/default   1.23 1.26 1.16 1.11 1.27           1.23  1.11  1.27
+S1       b1/AB        1.24 1.25 1.18 1.18 1.12           1.18  1.12  1.25
+S1       b75/default  1.17 1.15 1.22 1.31 1.19           1.19  1.15  1.31
+S1       b75/AB       0.98 1.29 1.18 1.15 1.09           1.15  0.98  1.29
+S2       b1/default   1.28 1.26 1.19 1.11 1.39           1.26  1.11  1.39
+S2       b1/AB        1.28 1.26 1.21 1.18 1.23           1.23  1.18  1.28
+S2       b75/default  1.20 1.18 1.34 1.33 1.24           1.24  1.18  1.34
+S2       b75/AB       1.00 1.33 1.30 1.17 1.13           1.17  1.00  1.33
+```
+
+For comparison, the same script on the four runs I made first, while other agents' test suites ran (the 1-minute load average rose from near 0 to about 6 on the 4 cores) (`proto_out32b/window_f0044_loaded_run1.txt` to `run4.txt`; not used for the cost figure):
+
+```text
+4 runs; ratio of the median evaluation time (5 interleaved rounds per run)
+problem  measure      per run                          median   min   max
+default  b1/AB        0.87 0.92 0.95 0.73                0.90  0.73  0.95
+default  b75/AB       1.21 1.09 0.90 0.89                1.00  0.89  1.21
+AB       b1/default   1.14 1.08 1.05 1.37                1.11  1.05  1.37
+AB       b75/default  0.83 0.92 1.11 1.13                1.02  0.83  1.13
+S1       b1/default   1.54 1.13 1.54 1.74                1.54  1.13  1.74
+S1       b1/AB        1.35 1.04 1.47 1.27                1.31  1.04  1.47
+S1       b75/default  1.32 1.37 1.53 1.31                1.35  1.31  1.53
+S1       b75/AB       1.59 1.49 1.38 1.16                1.44  1.16  1.59
+S2       b1/default   1.61 1.44 1.61 1.86                1.61  1.44  1.86
+S2       b1/AB        1.40 1.33 1.53 1.36                1.38  1.33  1.53
+S2       b75/default  1.43 1.49 1.32 1.39                1.41  1.32  1.49
+S2       b75/AB       1.73 1.63 1.19 1.24                1.44  1.19  1.73
+```
+
+The window and the checks are the same in all nine runs (`0 failed checks`). The runs were started by a loop that waits until the 1-minute load average is below 1.0 (`proto_out32b/logs/window_f0044_quiet.log`); runs 1 to 4 used the script before two text-only edits (a docstring and a print literal without placeholders), run 5 the committed script.
 
 ### Cell 3: the computed cap against toybwr's own cap
 
@@ -360,7 +461,7 @@ Code:
 ```bash
 #!/usr/bin/env bash
 # Search gatool/ and the ssga modules gatool calls for a fixed depletion step or state count (M3.2b,
-# build/calcs/fuel_selection_window11.md, Cell 3).
+# build/calcs/fuel_selection_window11.md, Cell 4).
 # Run from the worktree root:  bash proto/m32b_step_search.sh
 # Files searched: gatool/*.py, and the ssga modules gatool imports directly or through them:
 #   ssga/reference_ga.py, ssga/cpga.py, ssga/specpga.py, ssga/ssga_bwr.py (gatool.loop),
@@ -1374,16 +1475,19 @@ No cycle of any generation-0 loading is at the cap on 119ea0c (0 of 2400 ref cyc
 
 The summaries differ in the same fields plus the wall-time statistics. These are the same values as on 2a4b439 (CALC-M3.2-FUEL-SELECTION, Section 7). No preset's seed-0 design is at the 880.43 EFPD cap; one is beyond the window (specpga, 824.71 EFPD), as on 2a4b439.
 
-**Evaluation time, S1 against the default problem.**
+**Evaluation time, S1 and S2 against the default problem and against AB.** toybwr rows: median over the five quiet runs of Cell 2, with the range over the runs in brackets. Each run's value is itself a median over 5 interleaved rounds.
 
-| Measure | default | AB | S1 | S2 | S1 / default | S2 / default |
-|---|---|---|---|---|---|---|
-| toybwr `evaluate_loading`, 1 loading (ms, median of 30) | 23.11 | 22.61 | 28.74 | 29.60 | 1.24 | 1.28 |
-| toybwr `evaluate_loading`, 75 loadings (ms, median of 5) | 116.6 | 117.1 | 150.7 | 145.7 | 1.29 | 1.25 |
-| gatool generation 0, ref genome, 300 loadings, 8 cycles (s) | 4.2 | — | 6.4 | 5.6 | 1.52 | 1.33 |
-| gatool generation 0, CP, 300 loadings, 8 cycles (s) | 3.6 | — | 5.5 | 4.8 | 1.53 | 1.33 |
+| Measure | S1 / default | S2 / default | S1 / AB | S2 / AB | AB / default |
+|---|---|---|---|---|---|
+| toybwr `evaluate_loading`, 1 loading (30 calls per round) | 1.23 (1.11 to 1.27) | 1.26 (1.11 to 1.39) | 1.18 (1.12 to 1.25) | 1.23 (1.18 to 1.28) | 0.99 (0.94 to 1.13) |
+| toybwr `evaluate_loading`, 75 loadings (5 calls per round) | 1.19 (1.15 to 1.31) | 1.24 (1.18 to 1.34) | 1.15 (0.98 to 1.29) | 1.17 (1.00 to 1.33) | 1.09 (0.89 to 1.20) |
 
-One evaluation under S1 takes about 1.25 times as long as on the default problem in toybwr (11 steps against 7), and about 1.5 times as long in gatool's generation-0 evaluation (S2: about 1.3). The full-length S1 runs took 647 s wall time for the 12 combinations on 2 workers (2a4b439: 692 s; S2: 649 s, 2a4b439: 685 s), so the longer window did not lengthen the full runs measurably. The generation-0 ratio also contains other differences between the problems (more fresh candidates, a different loading mix), not only the longer window.
+| Measure (Cell 6, one run, not repeated) | default | S1 | S2 | S1 / default | S2 / default |
+|---|---|---|---|---|---|
+| gatool generation 0, ref genome, 300 loadings, 8 cycles (s) | 4.2 | 6.4 | 5.6 | 1.52 | 1.33 |
+| gatool generation 0, CP, 300 loadings, 8 cycles (s) | 3.6 | 5.5 | 4.8 | 1.53 | 1.33 |
+
+One evaluation under S1 or S2 takes about 1.2 times as long as on the default problem in toybwr (11 steps against 7). Single runs give 1.1 to 1.4 against the default problem. AB, the same size of problem as default, times the same as default within the noise (0.89 to 1.20), and S1 and S2 against AB give about the same ratios (one batch-75 run gave 0.98 and 1.00). In gatool's generation-0 evaluation the ratio was about 1.5 (S1) and 1.3 (S2) in the one run of Cell 6; I did not repeat that measurement, so I give it as an indication only. The generation-0 ratio also contains other differences between the problems (more fresh candidates, a different loading mix), not only the longer window. The better evidence for the cost of a whole run is the full-run wall time, which does not depend on one timing: the full-length S1 runs took 647 s wall time for the 12 combinations on 2 workers (2a4b439: 692 s; S2: 649 s, 2a4b439: 685 s; QA's rerun 678 s for each), so the longer window did not lengthen the full runs measurably.
 
 **Fixed step-count search (Cell 4).** No fixed step or state count in `gatool/` or the ssga modules it calls. Every window-related hit reads `n_steps`, `dE` or `n_lim` from the model or its result. So I raised no F-0041 and changed no product code.
 
@@ -1398,11 +1502,11 @@ One evaluation under S1 takes about 1.25 times as long as on the default problem
   - Generation 0: 0 of 1200 loadings (S1 and S2, both genomes) are at the cap or beyond the window. At 2a4b439 92.0 % and 99.3 % of S1 loadings were at the cap.
   - Full-length runs: 0 of 24 reported designs are at the cap or beyond the window. At 2a4b439 it was 9 of 12 on S1 and 8 of 12 on S2 at the cap.
   - The largest reported EFPD is 135.58 EFPD below the 11-step window, so the margin is large.
-- **The EFPD term of F has a gradient again under a selection.** The reported designs spread over 817.82 to 940.51 EFPD instead of all sitting at 880.4348. 5 of 24 have EFPD at or above the old 7-step cap, so the 7-step window was binding at 2a4b439.
+- **The EFPD term of F has a gradient again under a selection.** The 16 non-SPE reported designs spread over 817.82 to 940.51 EFPD instead of all sitting at 880.4348. 5 of 24 have EFPD at or above the old 7-step cap, so the 7-step window was binding at 2a4b439.
 - **The tool needed no change.** It follows the model's window. No fixed step or state count was found, and 48 runs under S1 and S2 pass with 12 states. This is option 1 of F-0018's Expected.
 - **The default problem is unchanged.** It keeps 7 steps, and the five presets are bit-identical on 2.0.0 and 119ea0c apart from the identifier fields.
 - **The cap is not gone.** toybwr's random-key loadings reach the 11-step cap under S1 (200 of 200) and S2 (117 of 200), and `["A", "B"]` keeps the 7-step cap (31 of 200 at the cap). Broader selections or larger cores may reach it with GA loadings too. So the cap flags and counts of the F-0002 resolution are still needed. The meaning of a capped EFPD is as F-0038 states.
-- **Cost:** about 1.25 times the toybwr evaluation time per loading under S1, about 1.5 times in gatool's generation 0; no measurable change in full-run wall time.
+- **Cost:** about 1.2 times the toybwr evaluation time per loading under S1 or S2 (five runs of 5 interleaved rounds: medians 1.19 to 1.26, single runs 1.1 to 1.4 against the default problem); about 1.5 times in gatool's generation 0 (one run, an indication only); no measurable change in full-run wall time. No budget depends on the per-evaluation figure (M4.4 and M4.5 run no selection).
 
 ## 9. How to reproduce
 
@@ -1414,8 +1518,10 @@ $ cd /home/user/gatool-proto/m3.2b       # branch proto/m3.2b (local, not pushed
 $ nohup bash proto/m32b_rerun_all.sh A > /tmp/m32b_rerun_A.log 2>&1 &    # about 12 min; removes and rewrites proto_out32b
 $ nohup bash proto/m32b_rerun_all.sh B > /tmp/m32b_rerun_B.log 2>&1 &    # after A prints "== chunk A done"; about 18 min
 $ PYTHONDONTWRITEBYTECODE=1 PYTHONPATH=. python3 - < cell8.py           # Cell 8, saved from this notebook
+$ for i in 1 2 3 4 5; do PYTHONDONTWRITEBYTECODE=1 PYTHONPATH=. python3 proto/m32b_window.py > /tmp/window_run$i.txt; done   # Cell 2 timing, about 40 s each, on a quiet machine
+$ python3 - /tmp/window_run[1-5].txt < spread.py                         # the spread table of Cell 2
 ```
 
 The worktree's `toybwr` link is absolute, so the 119ea0c checkout must be at `/home/user/gatool-proto/toybwr-2.1.0-119ea0c`. Chunk B needs the 2.0.0 package at `proto/tb200/toybwr` and M3.2's `proto_out32/sel_full_S1.json` and `sel_full_S2.json` (committed on the branch). Do not edit the driver while it runs.
 
-Expected: `0 failed checks` in `proto_out32b/window.txt` and `cap_check.txt`; `passed 12 of 12` at the end of each `proto_out32b/sel_*.txt`; the shares above in `cap_share.txt` and `cap_share_reported.txt`; `RESULT: every preset bit-identical across versions apart from the expected fields` in `cross_version.txt`; and `0 failed checks` from Cell 8. Generation 0 and the runs are deterministic for the same code and seeds. Wall times, the timing columns and the `git_commit` field of the run files will differ. After the run, `git status` in the worktree shows only those differences, and the toybwr checkout's `git status --porcelain` is empty.
+Expected: `0 failed checks` in `proto_out32b/window.txt` and `cap_check.txt`; `passed 12 of 12` at the end of each `proto_out32b/sel_*.txt`; the shares above in `cap_share.txt` and `cap_share_reported.txt`; `RESULT: every preset bit-identical across versions apart from the expected fields` in `cross_version.txt`; and `0 failed checks` from Cell 8. Generation 0 and the runs are deterministic for the same code and seeds. Wall times, the timing columns and the `git_commit` field of the run files will differ. The Cell 2 ratios will differ from run to run: on a quiet machine expect S1 and S2 at about 1.1 to 1.4 against the default problem; on a loaded machine they scatter more. After the run, `git status` in the worktree shows only those differences, and the toybwr checkout's `git status --porcelain` is empty.
