@@ -175,3 +175,76 @@ def test_warnings_stored_in_run_file(tmp_path):
     codes = [c for c, _ in rec["warnings"]]
     assert {"W1", "W3", "W4"} <= set(codes)
     assert "warning W1" in p.stdout
+
+
+# W1 and verified (technical Section 8, item 4; F-0020, F-0048; M4.3a) ------------------------------
+def run_meta(monkeypatch, tmp_path, user):
+    """(warning codes, run-file fields common to every seed) of ``gatool.run(user)``, with the seed itself
+    replaced by a stub, so a full-length preset is checked in no time (nothing is written but the folder)."""
+    import gatool
+    from gatool import runner
+    seen = {}
+
+    def stub(cfg, seed, warns, meta, verbose):
+        """Record the run's warnings and common fields instead of running the seed."""
+        seen.update(meta=meta, warns=[c for c, _ in warns])
+        return dict(seed=seed)
+    monkeypatch.setattr(runner, "_seed", stub)
+    gatool.run(dict(user, run=dict(user.get("run", {}), out=str(tmp_path / "o"))))
+    return seen["warns"], seen["meta"]
+
+
+def test_w1_and_verified_by_identifier(monkeypatch, tmp_path, m240):
+    """A preset on an identifier in VERIFIED_240_IDS has no W1 and is verified; the same preset on an
+    identifier not in it (the repo's toybwr before the freeze, or the 560 core) warns W1 and is not
+    verified.  The 240 identifier is added to VERIFIED_240_IDS in this test process only."""
+    from gatool import settings
+    user = {"preset": "ssga", "run": {"seeds": list(range(5))}}
+    if m240.version not in VERIFIED_240_IDS:
+        warns, meta = run_meta(monkeypatch, tmp_path / "a", user)
+        assert warns == ["W1"] and meta["verified"] is False
+    monkeypatch.setattr(settings, "VERIFIED_240_IDS", VERIFIED_240_IDS | {m240.version})
+    warns, meta = run_meta(monkeypatch, tmp_path / "b", user)
+    assert warns == [] and meta["verified"] is True and meta["model_version"] == m240.version
+    warns, meta = run_meta(monkeypatch, tmp_path / "c", dict(user, run=dict(user["run"], core=560)))
+    assert warns == ["W1"] and meta["verified"] is False
+
+
+def test_w3_alone_gives_no_w1_and_not_verified(monkeypatch, tmp_path, m240):
+    """F-0048: on a verified identifier, a stored-result preset with one changed parameter warns W3 only
+    (no W1), and its run files say verified false."""
+    from gatool import settings
+    monkeypatch.setattr(settings, "VERIFIED_240_IDS", VERIFIED_240_IDS | {m240.version})
+    warns, meta = run_meta(monkeypatch, tmp_path, {"preset": "ssga", "run": {"seeds": list(range(5))},
+                                                   "ss": {"top_k_elite": 5}})
+    assert warns == ["W3"] and meta["verified"] is False
+
+
+def test_w1_without_stored_results(monkeypatch, tmp_path, m240):
+    """A combination with no stored results warns W1 even on a verified identifier."""
+    from gatool import settings
+    monkeypatch.setattr(settings, "VERIFIED_240_IDS", VERIFIED_240_IDS | {m240.version})
+    warns, meta = run_meta(monkeypatch, tmp_path, {"run": {"variant": "cp+ss", "seeds": list(range(5))}})
+    assert warns == ["W1"] and meta["verified"] is False
+
+
+@pytest.mark.parametrize("user,code", [
+    ({"run": {"variant": "cp+spe"}, "spe": {"debut_mode": "sometimes"}}, "E7"),
+    ({"run": {"variant": "cp+ss+spe"}, "spe": {"debut_parent": "appeal"}}, "E7"),
+    ({"run": {"variant": "cp"}, "cp": {"dmax": 9.0}}, "E7"),
+    ({"run": {"seeds": []}}, "E7"),
+    ({"run": {"seeds": [-1]}}, "E7"),
+    ({"run": {"core": 300}}, "E7"),
+    ({"ga": {"n_elite": 75}}, "E7"),
+    ({"run": {"variant": "ss"}, "ga": {"n_elite": 74}}, "E7"),
+    ({"run": {"variant": "ref"}, "cp": {"dmax": 2.5}}, "E6"),
+    ({"run": {"variant": "ref"}, "spe": {"debuts": [10]}}, "E6"),
+    ({"run": {"variant": "ss"}, "fom": {"cost_per_efpd": {"role": "fitness"}}}, "E10"),
+    ({"run": {"variant": "cp"}, "fom": {"cost": {"form": "asym"}}}, "E11"),
+])
+def test_more_errors(m240, user, code):
+    """Further cases of the errors built so far (spec Table 14): ranges of the options not run at length,
+    the seed list, the core, the elite count, parameters of a concept that is off, the appeal and the asym
+    form."""
+    errors, _ = check(user, None if "core" in user.get("run", {}) else m240)
+    assert code in errors, errors

@@ -231,3 +231,85 @@ def test_workers_same_result(tmp_path):
             d["config"]["run"].pop("out")
             recs[w][s] = d
     assert recs[1] == recs[4]
+
+
+# (f) every GA, heuristic, ref, cp, ss and spe parameter reaches its component (test 2, M4.3a) -------
+def signature(cfg, m, seed=0):
+    """What a short run produces: history, hall-of-fame F values, reported genome and evaluation count."""
+    o = run_seed(cfg, m, seed)
+    return json.dumps(dict(h=o["history"], hof=[r["F"] for _, r in o["hof"]], rep=o["reported"][0].as_dict(),
+                           n=o["n_eval"]), default=str)
+
+
+def merged(a, b):
+    """Copy of nested dict a with b's values laid over it."""
+    out = copy.deepcopy(a)
+    for k, v in b.items():
+        out[k] = merged(out.get(k, {}), v) if isinstance(v, dict) else v
+    return out
+
+
+@pytest.mark.parametrize("base,change", [
+    ({"run": {"variant": "ref"}}, {"ga": {"pop_size": 12}}),
+    ({"run": {"variant": "ref"}}, {"ga": {"n_gen": 4}}),
+    ({"run": {"variant": "ref"}}, {"ga": {"p_cross": 0.3}}),
+    ({"run": {"variant": "ref"}}, {"ga": {"p_mut": 0.9}}),
+    ({"run": {"variant": "ref"}}, {"ga": {"n_elite": 3}}),
+    ({"run": {"variant": "ref"}}, {"ga": {"n_hof": 2}}),
+    ({"run": {"variant": "ref"}}, {"ga": {"n_cycles": 3}}),
+    ({"run": {"variant": "ref"}, "ga": {"n_cycles": 4}}, {"ref": {"relax": True}}),
+    ({"run": {"variant": "ref"}}, {"heuristics": {"checkerboard": False}}),
+    ({"run": {"variant": "ref"}}, {"heuristics": {"twice_burned_periphery": False}}),
+    ({"run": {"variant": "cp"}}, {"heuristics": {"no_adjacent_once": False}}),
+    ({"run": {"variant": "cp"}}, {"cp": {"mutation": "gaussian"}}),
+    ({"run": {"variant": "cp"}}, {"cp": {"sig_dr": 3.0}}),
+    ({"run": {"variant": "cp"}}, {"cp": {"sig_dth": 40.0}}),
+    ({"run": {"variant": "cp"}}, {"cp": {"mut_draws": 1}}),
+    ({"run": {"variant": "cp"}, "cp": {"mut_draws": 1}}, {"cp": {"mut_parts": 1}}),
+    ({"run": {"variant": "cp"}}, {"cp": {"dmax": 3.0}}),
+    ({"run": {"variant": "cp"}}, {"cp": {"freeze_dmax": False}}),
+    ({"run": {"variant": "cp"}}, {"cp": {"dr_init": 6.0}}),
+    ({"run": {"variant": "ss"}}, {"ss": {"top_k_elite": 3}}),
+    ({"run": {"variant": "ss"}}, {"ss": {"top_k_final": 2}}),
+    ({"run": {"variant": "ss"}}, {"ss": {"p_elite": 0.9}}),
+    ({"run": {"variant": "ss"}}, {"ss": {"k_mate": 6}}),
+    ({"run": {"variant": "ss"}}, {"ss": {"rest_k": 4}}),
+    ({"run": {"variant": "cp+spe"}}, {"spe": {"stages": [["move", "dmax"], ["move", "fresh", "dmax"]]}}),
+    ({"run": {"variant": "cp+spe"}}, {"spe": {"debuts": [1]}}),
+    ({"run": {"variant": "cp+spe"}}, {"spe": {"frozen_design": "B"}}),
+    ({"run": {"variant": "cp+spe"}, "spe": {"stages": [["fresh"], ["move", "fresh", "dmax"]]}},
+     {"spe": {"frozen_move": "zero"}}),
+    ({"run": {"variant": "cp+spe"}}, {"spe": {"debut_mode": "random"}}),
+    ({"run": {"variant": "cp+ss+spe"}}, {"spe": {"debut_parent": "both"}}),
+])
+def test_parameter_reaches_component(models, base, change):
+    """Each parameter changes what a short run produces (same seed), so it reaches the component it names
+    (S§8.3 item 2).  The fom parameters are tested above against F_ref; cp.sig_fresh and cp.sig_dmax in
+    the next test; fuel.fresh_types in test_selection.py; run.core in the heuristic test; run.seeds and
+    run.workers by the default-seed and determinism tests."""
+    m = models[240]
+    base = merged({"ga": SHORT}, base)
+    if "spe" in base["run"]["variant"]:
+        base = merged({"spe": {"debuts": [2]}}, base)
+    assert signature(resolved(base, m), m) != signature(resolved(merged(base, change), m), m)
+
+
+@pytest.mark.parametrize("key,kind", [("sig_fresh", "fresh"), ("sig_dmax", "dmax")])
+def test_gaussian_step_sizes_reach_mutation(models, key, kind):
+    """cp.sig_fresh and cp.sig_dmax set the CP genome's Gaussian step sizes: the same random draw on the
+    same part moves the gene three times as far with three times the setting (before clipping)."""
+    m = models[240]
+    steps = []
+    for s in (0.01, 0.03):
+        cfg = resolved({"run": {"variant": "cp"}, "ga": SHORT, "cp": {"mutation": "gaussian", key: s,
+                                                                         "freeze_dmax": False}}, m)
+        comp = CPGenome(m, cfg, make_fitness(cfg["fom"], m))
+        assert getattr(comp.cl, key) == s
+        g = comp.init_population(np.random.default_rng(0), 1, ("move", "fresh", "dmax"))[0]
+        rng = np.random.default_rng(7)
+        while True:                               # draw until the mutation picks a part of this kind
+            h, (k, loc) = C.mutate(comp.cl, rng, g, freeze=False)
+            if k == kind:
+                break
+        steps.append((h.dmax - g.dmax) if kind == "dmax" else (h.u[loc] - g.u[loc]))
+    assert steps[1] == pytest.approx(3 * steps[0], rel=1e-9) and steps[0] != 0

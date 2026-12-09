@@ -78,11 +78,10 @@ def run_seed(cfg, model, seed, verbose=False, model0=None):
         F, _, A = scores(res)
         i = int(np.argmax(F))
         b = res[i]
-        # shortcut: n_feasible uses the prototype's criterion f_pbpr = 0, f_sdm = 0 and f_k < 1e-3; the Delta-10 criterion
-        # (both Table 4 limits only) waits for the customer's check-in 1 and is built in M4.3
+        # n_feasible (spec rev 3 Delta 10, B-4.8): designs within both limits of Table 4, no PBPR excess in any
+        # state up to the target (f_pbpr = 0) and SDM >= SDM_min (f_sdm = 0); k has no limit, so no k term
         h = dict(gen=gen, best_F=float(F[i]), mean_F=float(F.mean()), best_F_ref=float(max(r["F_ref"] for r in res)),
-                 F_ref_of_best=b["F_ref"], n_feasible=int(sum(r["f_pbpr"] == 0 and r["f_sdm"] == 0 and r["f_k"] < 1e-3
-                                                               for r in res)),
+                 F_ref_of_best=b["F_ref"], n_feasible=int(sum(r["f_pbpr"] == 0 and r["f_sdm"] == 0 for r in res)),
                  pbpr=b["pbpr"], sdm=b["sdm"], L_efpd=b["L_efpd"], cost=b["cost"], n_fresh=b["n_fresh"],
                  n_eval=gen_c.n_eval)
         if spe:

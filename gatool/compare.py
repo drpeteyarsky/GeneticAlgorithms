@@ -4,7 +4,9 @@ Each argument is [LABEL=]DIR[,DIR...]: one configuration, from one or more folde
 gatool run files (summary.json and run_seed<k>.json) or a stored module run (multiseed_summary.json
 and run_seed<k>.json, as benchmarks/run_*.py wrote them).  Folders of one argument are pooled (for
 example the stored CPGA seeds 0-4 and 5-9).  The command refuses to compare runs with different toy
-model identifiers, and marks configurations with a W3 warning.
+model identifiers, and marks configurations with a W3 warning.  Per-type fresh counts come from
+``n_fresh_by_type`` or, in stored rows without it, from the ``n_<Name>`` keys (spec rev 3 Delta 8.1); the
+generation columns follow the runs' length and SPE debuts (technical Section 3.7).
 """
 import glob
 import json
@@ -14,7 +16,49 @@ import numpy as np
 
 from .fom import PBPR_LIMIT
 
-GENS = (0, 10, 20, 24, 25, 26, 30, 40, 50, 60, 75)   # shortcut: generation columns fixed to the stored comparison's; make configurable for other n_gen
+
+def generation_columns(n_g, debuts):
+    """Generation columns of the 'mean best F_ref by generation' block (technical Section 3.7).
+
+    Args:
+        n_g: the number of history entries every listed seed has (generations 0 to n_g - 1).
+        debuts: the SPE debut generations of the listed runs (any iterable of int; may be empty).
+
+    Returns:
+        Sorted list of every 10th generation, the last one (n_g - 1), and each debut minus one, the debut
+        and the debut plus one, all within 0 to n_g - 1.  With 75 generations and a debut at 25 this is the
+        stored table's columns (0, 10, 20, 24, 25, 26, 30, 40, 50, 60, 75) plus 70.  Empty if n_g is 0.
+    """
+    if n_g <= 0:
+        return []
+    cols = set(range(0, n_g, 10)) | {n_g - 1} | {g + d for g in debuts for d in (-1, 0, 1)}
+    return sorted(g for g in cols if 0 <= g < n_g)
+
+
+def by_type_counts(row, fn):
+    """Per-type fresh counts of one stored row (spec rev 3 Delta 8.1, the stored-run reader rule).
+
+    Args:
+        row: one row of a stored ``multiseed_summary.json``.
+        fn: the file name, for the message.
+
+    Returns:
+        ``row["n_fresh_by_type"]`` if the row has it; otherwise {name: row["n_<name>"]} over every key
+        ``n_<name>`` whose name begins with a capital letter (``n_A``, ``n_B`` in the stored results), in
+        the row's key order.
+
+    Raises:
+        CompareError naming the file and seed when the counts do not sum to the row's ``n_fresh`` (a
+        capitalised ``n_`` key that is not a fuel type, or a missing type, is caught this way).
+    """
+    if "n_fresh_by_type" in row:
+        counts = dict(row["n_fresh_by_type"])
+    else:
+        counts = {k[2:]: row[k] for k in row if k.startswith("n_") and k[2:3].isupper()}
+    if sum(counts.values()) != row["n_fresh"]:
+        raise CompareError(f"{fn}, seed {row['seed']}: the per-type counts {counts} sum to {sum(counts.values())}, "
+                           f"not to n_fresh = {row['n_fresh']}")
+    return counts
 
 
 class CompareError(Exception):
@@ -40,14 +84,24 @@ def _field_error(fn, e):
     return CompareError(f"{fn} is not a gatool or stored run file this version can read (missing or bad {what})")
 
 
+def _debuts(history):
+    """SPE debut generations of one run's history (entries flagged ``debut``, as gatool and the stored
+    SPECPGA runs both write them; none for runs without SPE)."""
+    return {g for g, h in enumerate(history) if isinstance(h, dict) and h.get("debut")}
+
+
 def _load_folder(d):
-    """Rows, histories, model identifiers, W3 flag and variant of one folder."""
+    """Rows, histories, model identifiers, W3 flag, variant and SPE debut generations of one folder.
+
+    Raises CompareError naming the file and the reason when a file cannot be read, lacks a field, or a
+    stored row's per-type counts do not sum to its fresh count."""
     runs = {}
     # the folder is escaped so a '[', ']', '*' or '?' in its path is not read as a pattern (F-0046)
     for fn in glob.glob(os.path.join(glob.escape(d), "run_seed*.json")):
         base = os.path.basename(fn)[8:-5]
         if base.isdigit():
             runs[int(base)] = _read(fn)
+    debuts = set()
     if os.path.exists(os.path.join(d, "summary.json")):
         rows, hist, models, w3, variant = [], {}, set(), False, None
         for s in sorted(runs):
@@ -58,12 +112,13 @@ def _load_folder(d):
                                  pbpr=r["pbpr"], sdm=r["sdm"], n_fresh=r["n_fresh"], by_type=r["n_fresh_by_type"],
                                  f_k=r["f_k"], f_pbpr=r["f_pbpr"]))
                 hist[s] = [h["F_ref_of_best"] for h in rec["history"]]
+                debuts |= _debuts(rec["history"])
                 models.add(rec["model_version"])
                 w3 |= any(c == "W3" for c, _ in rec["warnings"])
                 variant = rec["variant"]
             except (KeyError, TypeError, IndexError) as e:
                 raise _field_error(os.path.join(d, f"run_seed{s}.json"), e) from None
-        return rows, hist, models, w3, variant
+        return rows, hist, models, w3, variant, debuts
     if os.path.exists(os.path.join(d, "multiseed_summary.json")):
         fn = os.path.join(d, "multiseed_summary.json")
         stored = _read(fn)
@@ -73,7 +128,7 @@ def _load_folder(d):
                 s = x["seed"]
                 rows.append(dict(seed=s, F_ref=x.get("F_ref", x["F"]), F=x["F"], L_efpd=x["L_efpd"], cost=x["cost"],
                                  pbpr=x["pbpr"], sdm=x["sdm"], n_fresh=x["n_fresh"],
-                                 by_type={"A": x["n_A"], "B": x["n_B"]}, f_k=x["f_k"], f_pbpr=x["f_pbpr"]))
+                                 by_type=by_type_counts(x, fn), f_k=x["f_k"], f_pbpr=x["f_pbpr"]))
                 models.add(x["model_version"])
             except (KeyError, TypeError, IndexError) as e:
                 raise _field_error(fn, e) from None
@@ -82,22 +137,25 @@ def _load_folder(d):
                     h = runs[s]["history"]
                     key = "F_ref_of_best" if "F_ref_of_best" in h[0] else "fit_F_ref" if "fit_F_ref" in h[0] else "best_F"
                     hist[s] = [g[key] for g in h]
+                    debuts |= _debuts(h)
                 except (KeyError, TypeError, IndexError) as e:
                     raise _field_error(os.path.join(d, f"run_seed{s}.json"), e) from None
-        return rows, hist, models, False, "stored"
+        return rows, hist, models, False, "stored", debuts
     raise CompareError(f"{d} holds neither summary.json (gatool) nor multiseed_summary.json (stored run)")
 
 
 def load(spec):
-    """Load one [LABEL=]DIR[,DIR...] argument into a dict: label, rows, hist, models, w3, variant."""
+    """Load one [LABEL=]DIR[,DIR...] argument into a dict: label, rows, hist, models, w3, variant, debuts.
+    Raises CompareError (see ``_load_folder``) or when no run is found."""
     label, _, dirs = spec.rpartition("=")
     dirs = dirs.split(",")
     label = label or os.path.basename(os.path.normpath(dirs[0]))
-    rows, hist, models, w3, variants = [], {}, set(), False, set()
+    rows, hist, models, w3, variants, debuts = [], {}, set(), False, set(), set()
     for d in dirs:
         if not os.path.isdir(d):
             raise CompareError(f"{d} is not a folder")
-        r, h, m, w, v = _load_folder(d)
+        r, h, m, w, v, db = _load_folder(d)
+        debuts |= db
         rows += r
         hist.update(h)
         models |= m
@@ -106,7 +164,8 @@ def load(spec):
     if not rows:
         raise CompareError(f"{spec}: no runs found")
     rows.sort(key=lambda x: x["seed"])
-    return dict(label=label, rows=rows, hist=hist, models=models, w3=w3, variant="/".join(sorted(map(str, variants))))
+    return dict(label=label, rows=rows, hist=hist, models=models, w3=w3, variant="/".join(sorted(map(str, variants))),
+                debuts=debuts)
 
 
 def welch(a, b):
@@ -124,14 +183,29 @@ def _col(c, k):
 
 
 def compare(specs, out=None):
-    """Build the comparison text (and figure if out is given); print it and return it."""
+    """Build the comparison text (and, if out is given, write it and the figure); print it and return it.
+
+    Args:
+        specs: the [LABEL=]DIR[,DIR...] arguments, one per configuration; the first is the Welch baseline.
+        out: folder for comparison.txt and fitness_vs_generation.png (None: print only).
+
+    Returns:
+        The table text.  Columns: F_ref, EFPD, cost, PBPR, SDM, the fresh count and one count per fresh
+        type over every type of any listed configuration, in order of first appearance (0 where a
+        configuration lacks a type; Delta 8.1); generation columns from ``generation_columns``.  The
+        figure is written when matplotlib imports; otherwise a note says it was not.
+
+    Raises:
+        CompareError: mixed model identifiers, an unreadable or incomplete run file, or stored per-type
+            counts that do not sum to the fresh count (the command line exits with code 2).
+    """
     cs = [load(s) for s in specs]
     models = set().union(*(c["models"] for c in cs))
     if len(models) != 1:
         raise CompareError("refusing to compare runs with different toy model identifiers: "
                            + "; ".join(f"{c['label']}: {sorted(c['models'])}" for c in cs))
     model = models.pop()
-    types = sorted(set().union(*(set(x["by_type"]) for c in cs for x in c["rows"])))
+    types = list(dict.fromkeys(t for c in cs for x in c["rows"] for t in x["by_type"]))   # order of first appearance
     for c in cs:
         for x in c["rows"]:
             for t in types:
@@ -172,7 +246,7 @@ def compare(specs, out=None):
                 (("F_ref", "F_ref"), ("L_efpd", "L_efpd"), ("cost", "cost"), ("pbpr", "pbpr"), ("sdm", "sdm"),
                  ("M$/100 EFPD", "cpe"))))
     n_g = min(len(h) for c in cs for h in c["hist"].values()) if all(c["hist"] for c in cs) else 0
-    gens = [g for g in GENS if g < n_g] + ([n_g - 1] if n_g and n_g - 1 not in GENS else [])
+    gens = generation_columns(n_g, set().union(*(c["debuts"] for c in cs)))
     if gens:
         L += ["", f"{'Mean best F_ref by generation':{w + 2}s}" + "".join(f"{g:>9d}" for g in gens)]
         for c in cs:
@@ -197,7 +271,7 @@ def compare(specs, out=None):
             f.write(text)
         try:
             import matplotlib
-        except ImportError:          # shortcut: no figure without matplotlib (not installed here); the table has the data
+        except ImportError:          # the figure is optional (B-4.4); the table holds the same data
             matplotlib = None
             print("note: matplotlib is not installed; fitness_vs_generation.png not written")
         if n_g and matplotlib is not None:

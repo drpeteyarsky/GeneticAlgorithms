@@ -9,6 +9,11 @@ with os.replace, the text file first and the JSON file last, so a stop at any in
 complete, partial or absent (settings.seed_state).  JSON files are strict JSON (RFC 8259): a quantity
 with no value is written as null, never as NaN.  A seed whose process raises writes
 run_seed<k>.error.txt; the other seeds go on.  Warnings are printed once, by ``run``.
+
+Resume (spec rev 3 Section 8.4): repeating a command into the same folder skips its complete seeds, runs
+its partial seeds again from scratch and runs its absent ones; the summary is rewritten over every complete
+seed with the wall time of the last command and the total compute time (decision #10).  Each run file
+carries the git commit that made it, and a resume after a code change is allowed (decision #9).
 """
 import glob
 import json
@@ -232,13 +237,28 @@ def out_tokens(cfg):
 def run(user, verbose=False):
     """Validate and run every seed of a configuration (Python interface, ``gatool.run``).
 
-    user: a user configuration dict (``gatool.config``) or an already resolved dict.  Raises
-    ConfigError if validation fails.  Returns a list of summary rows, one per seed, and writes the run
-    files and the summary into run.out.  Prints each warning once (the command line does not print
-    them again, F-0027).  A seed that raised has the row dict(seed=k, error=...) and its traceback in
-    run_seed<k>.error.txt; ``run`` then prints the failed seeds to stderr and the command line ends
-    with exit code 1.  Before a seed runs, the files of a partial seed (settings.seed_state) are
-    removed; E9 has already refused a folder with a foreign or unreadable run file."""
+    Args:
+        user: a user configuration dict (``gatool.config``) or an already resolved dict.
+        verbose: print the generation log of the GA loop.
+
+    Returns:
+        A list of summary rows, one per seed of run.seeds in that order.  A seed that raised has the row
+        dict(seed=k, error=...) and its traceback in run_seed<k>.error.txt; ``run`` then prints the failed
+        seeds to stderr and the command line ends with exit code 1.
+
+    Raises:
+        ConfigError: validation failed (nothing in the folder is changed).
+
+    Resume (spec Section 8.4, technical Section 7.1): every seed of the command gets its state
+    (settings.seed_state).  A complete seed is skipped with one printed line, its row read back from its
+    run file, and a leftover temporary or error file of it removed; a partial seed's files are removed and
+    the seed runs from scratch; an absent seed runs.  E9 has already refused a folder with a foreign or
+    unreadable run file, so only this run's own files are ever removed.  A resume after a code change is
+    allowed and not warned about (decision #9): each run file records the git commit that made it.  Prints
+    each warning once (the command line does not print them again, F-0027).  The summary is rewritten
+    over every complete seed in the folder, with the wall time of this command (decision #10).
+    """
+    t0 = time.perf_counter()
     cfg, warns, model = prepare(user)
     od = cfg["run"]["out"]
     os.makedirs(od, exist_ok=True)
@@ -251,30 +271,39 @@ def run(user, verbose=False):
     for c, m in warns:
         print(f"warning {c}: {m}", flush=True)
     seeds = cfg["run"]["seeds"]
-    t0 = time.perf_counter()
     # shortcut: no lock against two runs writing into one folder at once (they could remove each other's
     # files); the user guide forbids it; add a lock file if concurrent launches into one folder are needed
+    done, todo = {}, []
     for s in seeds:
-        # shortcut: a complete seed is run again and overwritten; skipping it is resume (B-3.28), which waits for
-        # the customer's answers (M4.3)
-        if seed_state(od, s, meta["config_hash"], meta["model_version"]) == "partial":
-            base = os.path.join(od, f"run_seed{s}")
-            for fn in [base + ".json", base + ".txt", base + ".error.txt"] + glob.glob(glob.escape(base) + ".*.tmp"):
-                if os.path.exists(fn):
-                    os.remove(fn)          # this run's own leftovers only: E9 refused foreign files
-    jobs = [(cfg, s, warns, meta, verbose) for s in seeds]
-    workers = min(cfg["run"]["workers"], len(seeds))
+        base = os.path.join(od, f"run_seed{s}")
+        state = seed_state(od, s, meta["config_hash"], meta["model_version"])
+        if state == "complete":
+            junk = [base + ".error.txt"] + glob.glob(glob.escape(base) + ".*.tmp")
+            with open(base + ".json") as f:
+                done[s] = _row(json.load(f))
+            print(f"seed {s}: complete in {od}; skipped", flush=True)
+        else:
+            todo.append(s)
+            junk = ([base + ".json", base + ".txt", base + ".error.txt"] + glob.glob(glob.escape(base) + ".*.tmp")
+                    if state == "partial" else [])
+        for fn in junk:
+            if os.path.exists(fn):
+                os.remove(fn)              # this run's own leftovers only: E9 refused foreign files
+    jobs = [(cfg, s, warns, meta, verbose) for s in todo]
+    workers = min(cfg["run"]["workers"], len(todo))
     if workers > 1:
         from multiprocessing import get_context
         with get_context("fork").Pool(workers) as pool:
-            rows = pool.map(_one, jobs, chunksize=1)
+            new = pool.map(_one, jobs, chunksize=1)
     else:
-        rows = [_one(j) for j in jobs]
-    for r in rows:
+        new = [_one(j) for j in jobs]
+    for r in new:
         if "error" not in r:               # a stale error file of an earlier failed run of this seed
             fn = os.path.join(od, f"run_seed{r['seed']}.error.txt")
             if os.path.exists(fn):
                 os.remove(fn)
+    done.update((r["seed"], r) for r in new)
+    rows = [done[s] for s in seeds]
     write_summary(od, time.perf_counter() - t0)
     failed = [r for r in rows if "error" in r]
     for r in failed:
@@ -290,8 +319,22 @@ def run(user, verbose=False):
 def write_summary(od, wall=None):
     """Write summary.txt, then summary.json (both atomically, strict JSON) over every complete seed in
     folder od: a run_seed<k>.json with its run_seed<k>.txt (all share one configuration hash and model,
-    E9).  Prints the summary without its warnings (``run`` has printed them).  Returns the summary dict,
-    or None (no file written) when the folder holds no complete seed."""
+    E9).  Prints the summary without its warnings (``run`` has printed them).
+
+    Args:
+        od: the output folder.
+        wall: the wall time of the command that writes the summary, in seconds (None if not known).
+
+    Returns:
+        The summary dict, or None (no file written) when the folder holds no complete seed.  It carries
+        statistics of every quantity and of each fresh type's count (``n_fresh_<type>``), and the two
+        times of decision #10: ``wall_time_last_command_s`` (``wall``, labelled 'wall time of the last
+        command') and ``compute_time_s``, the sum of ``time_s`` over the seeds it covers.
+
+    Raises:
+        OSError if a file cannot be read or written; ValueError if a run file is not valid JSON (E9 and
+        the atomic writes prevent both in a folder that only gatool writes).
+    """
     recs = []
     # the folder is escaped so a '[', ']', '*' or '?' in its path is not read as a pattern (F-0046)
     for fn in sorted(glob.glob(os.path.join(glob.escape(od), "run_seed*.json")),
@@ -321,15 +364,17 @@ def write_summary(od, wall=None):
                 warnings=rec0.get("warnings"), seeds=[x["seed"] for x in rows], rows=rows, stats=stats,
                 n_over_limit=sum(x["over_limit"] for x in rows), max_pbpr=max((x["pbpr"] for x in rows), default=None),
                 mean_F_ref_within_limit=float(np.mean(within)) if within else None,
-                all_valid=all(x["valid"] for x in rows), wall_time_s=wall)
+                all_valid=all(x["valid"] for x in rows), wall_time_last_command_s=wall,
+                compute_time_s=float(sum(x["time_s"] for x in rows)))
     lines = [f"gatool summary: variant {summ['variant']}, core {summ['core']}, seeds {summ['seeds']}, model "
-             f"{summ['model_version']}, config hash {summ['config_hash']}"
-             + (f", wall time {wall:.1f} s" if wall is not None else ""),
+             f"{summ['model_version']}, config hash {summ['config_hash']}",
+             (f"wall time of the last command {wall:.1f} s; " if wall is not None else "")
+             + f"total compute time {summ['compute_time_s']:.1f} s (sum of the seeds' run times)",
              "seed    F_ref        F    PBPR      SDM    EFPD   cost  fresh by type   valid  time_s"]
     for x in rows:
         lines.append(f"{x['seed']:4d} {x['F_ref']:8.3f} {x['F']:8.3f} {x['pbpr']:7.4f} {x['sdm']:+8.5f} {x['L_efpd']:7.1f} "
                      f"{x['cost']:6.2f}  {x['n_fresh_by_type']}  {x['valid']}  {x['time_s']:6.1f}")
-    for k in ("F_ref", "F", "pbpr", "sdm", "L_efpd", "cost", "n_fresh"):
+    for k in ("F_ref", "F", "pbpr", "sdm", "L_efpd", "cost", "n_fresh") + tuple(f"n_fresh_{t}" for t in types):
         s = stats[k]
         lines.append(f"{k:7s} mean {s['mean']:9.4f}  std {s['std']:8.4f}  min {s['min']:9.4f}  max {s['max']:9.4f}")
     lines.append(f"designs over the PBPR limit {summ['n_over_limit']} of {len(rows)}; max PBPR {summ['max_pbpr']:.4f}; "
