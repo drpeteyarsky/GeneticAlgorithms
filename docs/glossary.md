@@ -74,7 +74,7 @@ Terms marked **(GA code)** concern only the GA code's way in to the model.  They
 | Library type | One fuel type of the fuel-type library. Its name says what it is: `E`, the enrichment in tenths of a percent, `G` and the Gd2O3 content in wt%. It enters a problem only as a chosen fresh type. | `E45G4`: 4.5 wt% U-235, 4 wt% Gd2O3. |
 | Linear reactivity model | A model of fuel reactivity as a straight line in exposure, used to estimate cycle length. The model uses a two-mode form for fuel with gadolinium. | Equation 1 (Section 4.3). |
 | Loading basis | The assembly dimensions on which the assembly loadings are derived: the active height and the number of fuel rods, in the data file's section `loading_basis`, with the uranium mass of `cycle.assembly_mass_tHM`. | 3.81 m, 92 rods, 180 kg of uranium. |
-| Loading (loading pattern) | One arrangement of fuel bundles in the core: which candidate sits in each position. | The data file's `reference_pattern`. |
+| Loading (loading pattern) | One arrangement of fuel bundles in the core: which candidate sits in each position. Not the same as an assembly loading, which is the U-235 or Gd2O3 of one fuel assembly per meter (see "Assembly loading"). | The data file's `reference_pattern`. |
 | Load-time check | A check that runs once, when you build a model from a data file. | The JSON and missing-key checks. |
 | Lock tolerance | The largest difference the regression lock accepts for one output. It is much tighter than the reproducibility limit. | 1 × 10⁻⁷ on k-eff. |
 | Manual | The reference description of the model package `toybwr`, for any optimizer. | `docs/bwr-toy/manual/bwr-toy-manual.md` |

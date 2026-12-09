@@ -195,11 +195,11 @@ Therefore:
 
   A cycle longer than that is extrapolated past the last state, with no upper limit, and the result flags it (`L_extrapolated`, section 5.1).
 
-  The table is for the shipped data files.  A data file of your own whose fuel types have no `library` key keeps its own `cycle.n_steps` for any choice.  On a choice that holds a library type, the window is 11 steps whatever the data file's `cycle.n_steps` says, so a data file of your own with a `cycle.n_steps` larger than 11 follows fewer steps on such a choice than on its own default problem, so more of its cycle lengths are extrapolated.  The physics stays the same: a loading of A and B evaluated by fuel type and exposure gives the same numbers on a problem with an 11-step window as on the default problem for the first 7 depletion steps, and the same cycle length whenever the cycle ends within those 7 steps.  The 7-step window ends at 684.78 EFPD (7 × 2.5 GWd/t × 39.13 EFPD per GWd/t).  The model finds a cycle longer than that past the last state of the 7-step window, by extrapolation (Table 7), so the same loading can give a cycle length a few EFPD different on the 11-step window.  For example, the reference loading of the 240-assembly core gives 717.42 EFPD on the default problem and 711.51 EFPD on a choice that holds a library type.  The 11-step window makes each evaluation cost up to about 1.5 times as much as a 7-step evaluation of the same loading.
+  The table is for the shipped data files.  A data file of your own whose fuel types have no `library` key keeps its own `cycle.n_steps` for any choice.  On a choice that holds a library type, the window is 11 steps whatever the data file's `cycle.n_steps` says, so a data file of your own with a `cycle.n_steps` larger than 11 follows fewer steps on such a choice than on its own default problem, so more of its cycle lengths are extrapolated.  The physics stays the same: a loading of A and B evaluated by fuel type and exposure gives the same numbers on a problem with an 11-step window as on the default problem for the first 7 depletion steps, and the same cycle length whenever the cycle ends within those 7 steps.  The 7-step window ends at 684.78 EFPD (7 × 2.5 GWd/t × 39.13 EFPD per GWd/t).  The model finds a cycle longer than that past the last state of the 7-step window, by extrapolation (Table 7), so the same loading can give a different cycle length on the 11-step window.  The difference is small only where the cycle ends inside the 7-step window or just past it.  For example, the reference loading of the 240-assembly core, 0.33 steps past the 7-step window, gives 717.42 EFPD on the default problem and 711.51 EFPD on a choice that holds a library type.  However, where the 7-step cycle length is extrapolated well past the window, the 11-step cycle length can be hundreds of EFPD shorter, because the extrapolation overestimates more the further it reaches (section 5.1, and the manual, Table 4-1).  The reference loading of the 560-assembly core, 4.06 steps past the 7-step window, gives 1081.68 EFPD on the default problem and 839.32 EFPD on a choice that holds a library type, and that of the 764-assembly core, 4.72 steps past it, gives 1146.28 and 870.01 EFPD.  Therefore, do not read such a drop as an effect of the library choice.  The 11-step window makes each evaluation cost up to about 1.5 times as much as a 7-step evaluation of the same loading.
 
 **`"all"` and random keys: every cycle length is extrapolated.**  With `"all"`, the problem offers 30 fresh candidates of each of the 42 types on the 240-assembly core, which makes 1260 of its 1308 candidates fresh.  A loading made from random keys by `m.decode` takes the candidates in key order, so nearly every position gets a fresh bundle: the median is 58 of 60 positions on the 240-assembly core, 135 of 140 on the 560-assembly core and 184 of 191 on the 764-assembly core.  Such a core is still above the target k-eff at the end of the 11-step window.  Therefore, the cycle length of every such loading is extrapolated far past the window: `L_extrapolated` is `True`, and `L_efpd` is at least 1271.74 EFPD.  Such a cycle length says that the loading is very reactive, not how long its cycle is, and it is expected to order such loadings only coarsely (section 5.1).  The model does not limit the number of fresh bundles.  Whatever generates your loadings must control the number of fresh bundles, for example by placing a chosen number of fresh bundles and filling the rest with burned bundles, or you can choose fewer types.
 
-**A choice of A and B only and random keys: many cycle lengths extrapolated far past the window.**  `["A", "B"]` keeps the 7-step window, but it offers twice the fresh candidates of the default problem, so a loading made from random keys gets more fresh bundles: 30 to 40 on the 240-assembly core (19 to 28 on the default problem), 76 to 84 on the 560-assembly core (52 to 61) and 98 to 109 on the 764-assembly core (68 to 81).  Many such loadings are still above the target k-eff two steps past the end of the 7-step window, so their cycle length is extrapolated at least that far, to 880.43 EFPD or more: 17% of 300 random loadings on the 240-assembly core, and 10 of 10 on each of the 560- and 764-assembly cores.  On the larger cores, the cycle length therefore orders random loadings only coarsely (section 5.1).  The same advice holds as for `"all"`: whatever generates your loadings must control the number of fresh bundles.
+**A choice of A and B only and random keys: many cycle lengths extrapolated far past the window.**  `["A", "B"]` keeps the 7-step window, but it offers twice the fresh candidates of the default problem, so a loading made from random keys gets more fresh bundles.  With the keys `np.random.default_rng(0).random((300, m.n_cand))` on the 240-assembly core and `np.random.default_rng(0).random((10, m.n_cand))` on the larger cores, the developers got 27 to 42 fresh bundles on the 240-assembly core (18 to 28 on the default problem), 76 to 84 on the 560-assembly core (52 to 61) and 98 to 109 on the 764-assembly core (68 to 81).  Many such loadings are still above the target k-eff two steps past the end of the 7-step window, so their cycle length is extrapolated at least that far, to 880.43 EFPD or more: 39 of the 300 loadings (13%) on the 240-assembly core, and 10 of 10 on each of the 560- and 764-assembly cores.  Another seed or sample size gives somewhat different counts on the 240-assembly core.  On the larger cores, the cycle length therefore orders random loadings only coarsely (section 5.1).  The same advice holds as for `"all"`: whatever generates your loadings must control the number of fresh bundles.
 
 **Build your loadings from the problem.**  If you write an optimizer, or adapt one, for a problem with a choice, build its loadings from the problem's own inventory (`m.n_cand`, `m.cand_type`, `m.cand_E0`, `m.cand_fresh`), for example with keys or candidate ids.  If you build loadings by fuel type and exposure instead, take the fresh choices from `m.fresh_types`, not from `m.types`, because `m.types` also holds the types of the burned fuel, and pass `fresh` so that the model checks each fresh position and prices it:
 
@@ -311,6 +311,28 @@ Every fuel type has two **assembly loadings**: the U-235 and the Gd2O3 in one as
    ```
 
 2. Leave out the argument, `m.fuel_loadings()`, to get all 42 fuel types of the data file, sorted by name.  You get all 42 whatever your choice of fresh types.
+
+3. To get the loading of each candidate, or of each position of a loading, map the fuel types onto the candidates through `m.cand_type` and `m.types`:
+
+   ```python
+   import numpy as np
+   from toybwr import ToyBWR
+
+   m = ToyBWR()
+   fl = m.fuel_loadings()                                              # every fuel type, by name
+   gd = np.array([fl[name]["gd2o3_kg_per_m"] for name in m.types])     # by fuel-type index
+   gd_cand = gd[m.cand_type]                                           # one value per candidate
+   gd_pos = gd_cand[m.reference_pattern]                               # one value per position of a loading
+   print(gd_cand.shape, gd_pos.shape, gd_pos[:4])
+   ```
+
+   You should see:
+
+   ```
+   (78,) (60,) [0.11349  0.245299 0.11349  0.245299]
+   ```
+
+   The same lines work on a model built with a choice of fresh types, because `m.types` and `m.cand_type` follow the choice.  For a batch of loadings `pat` of shape (P, `m.n_pos`), `gd_cand[pat]` gives one value per position of each loading.  Use `"u235_kg_per_m"` in place of `"gd2o3_kg_per_m"` for the U-235 loading.
 
 The values are the ones stored in the data file, as Python floats.  Each call returns new dictionaries, so changing them changes nothing in the model.  A name given twice gives one entry, and an empty list gives an empty dictionary.  The same values are in the data file itself, as the keys `u235_kg_per_m` and `gd2o3_kg_per_m` of each fuel-type record.
 
@@ -472,9 +494,9 @@ You should see `ToyBWR.decode(keys) [bwr_toy_data_764.json]: keys must have shap
 | `keff` | float (P, S+1) | — | Hot all-rods-out k-eff at each state. |
 | `keff_rod` | float (P, S+1) | — | Hot rodded k-eff at each state; about 1 (`k_crit`, within the search tolerance) where rods are needed. |
 | `rod_x` | float (P, S+1) | — | Rod-search parameter at each state. |
-| `L_efpd` | float (P,) | EFPD | Cycle length. A loading still at or above the target k-eff at the last depletion state has its cycle length extrapolated past that state, with no upper limit (manual Section 4.7); see "Extrapolated cycle lengths" below this table. |
-| `L_extrapolated` | bool (P,) | — | `True` where the cycle length was extrapolated past the last depletion state, `False` where the cycle ended inside the window. |
-| `L_extrap_efpd` | float (P,) | EFPD | How far past the last depletion state the extrapolated cycle length reaches: `L_efpd` minus S × 2.5 GWd/t × 39.13 EFPD per GWd/t (684.78 EFPD with the 7-step window, 1076.09 EFPD with the 11-step window).  0.0 where `L_extrapolated` is `False`.  One step is 97.83 EFPD. |
+| `L_efpd` | float (P,) | EFPD | Cycle length. A loading still at or above the target k-eff at the last depletion state has its cycle length extrapolated past that state, with no upper limit (manual Section 4.7); see "Extrapolated cycle lengths" below this table.  If hot all-rods-out k-eff never reaches the target, the cycle length is extrapolated back from the peak k-eff with the linear-reactivity slope, 0.008 per GWd/t (manual Section 4.7), so it lies below the exposure of the peak and can be negative, for example −310.6 EFPD for a 240-assembly core loaded with type A at 40 GWd/t in every position. |
+| `L_extrapolated` | bool (P,) | — | `True` where the cycle length was extrapolated past the last depletion state, `False` otherwise.  It is `False` where the cycle ended inside the window, and also where hot all-rods-out k-eff never reached the target, whose `L_efpd` is extrapolated back from the peak (see `L_efpd`).  Therefore, `False` alone does not mean a cycle length resolved inside the window. |
+| `L_extrap_efpd` | float (P,) | EFPD | How far past the last depletion state the extrapolated cycle length reaches: `L_efpd` minus the exposure of the last state in EFPD, S × `cycle.dE_step_GWd_t` × 1000 × `cycle.assembly_mass_tHM` / `cycle.assembly_power_MWt`, from the data file.  With the shipped files' 2.5 GWd/t, 0.18 tHM and 4.6 MWt, that is 39.13 EFPD per GWd/t and 97.83 EFPD per step, both rounded (684.78 EFPD with the 7-step window, 1076.09 EFPD with the 11-step window).  0.0 where `L_extrapolated` is `False`. |
 | `shortfall` | float (P,) | EFPD | Cycle-length shortfall below the 620 EFPD target: max(0, 620 − `L_efpd`). |
 | `pbpr` | float (P,) | ratio | Peak bundle power ratio: peak bundle power over the counted states, divided by the 9.0 MWt limit. The limit is 1. |
 | `rpf_max` | float (P,) | relative | Peak rodded relative power over the counted states (1 is an average bundle). |
@@ -773,7 +795,7 @@ These come from the model's public functions.  The checks run on every call, bef
 | `reference_keys()` when the data file has no reference loading | `the data file has no reference_pattern` | Use a data file with a `reference_pattern`, or make your own keys. |
 | `reference_keys()` on a problem with a choice of fresh types | `this model was built with fresh_types and has no reference_pattern; the reference loading belongs to the default problem` | Call `reference_keys()` on a model of the default problem, or make your own keys. |
 | `fuel_loadings(types)`: not `None`, a list or a tuple | `ToyBWR.fuel_loadings(types) [bwr_toy_data.json]: types must be None or a list of fuel-type names; got int` | Give `None`, or a list or tuple of names. |
-| `fuel_loadings(types)`: one name not in a list | `ToyBWR.fuel_loadings(types) [bwr_toy_data.json]: types must be None or a list of fuel-type names; got the str 'E45G4' (write ['E45G4'])` | Put the name in a list, as the message shows. |
+| `fuel_loadings(types)`: one name not in a list | `ToyBWR.fuel_loadings(types) [bwr_toy_data.json]: types must be None or a list of fuel-type names; got the str 'E45G4' (write ['E45G4'])` | Put the name in a list, as the message shows.  For `"all"`, the message's hint (`write ['all']`) is wrong in version 2.2.0, because `["all"]` is refused too: leave out the argument, `m.fuel_loadings()`, to get every fuel type (section 2.6). |
 | `fuel_loadings(types)`: an element that is not a name | `ToyBWR.fuel_loadings(types) [bwr_toy_data.json]: types[0] must be a fuel-type name (str); got 3` | Give each fuel type by its name, as text. |
 | `fuel_loadings(types)`: a name that is not a fuel type of the data file | `ToyBWR.fuel_loadings(types) [bwr_toy_data.json]: types[1] 'E45G9' is not a fuel type of this data file (defined: A, B, E42G0, ..., E49G8)` | Use a name from the list.  The message lists every defined type in full, sorted. |
 | `fuel_loadings()` on a data file without loadings, such as a data file of version 2.1.0 | `ToyBWR.fuel_loadings(types) [old.json]: the data file has no assembly loadings (no loading_basis); data files before 2.2.0 have none` | Use a data file of version 2.2.0, or compute the loadings by the formulas of the manual, Appendix J.7 (section 2.6). |
@@ -964,7 +986,7 @@ The regression lock fails for one of three main reasons.  Each message tells you
 
 The message names the changed file.  It can be any of the three data files, in `ssga/data/` or in `toybwr/data/`.
 
-**What it means.**  Someone has edited a released data file.  Therefore, results from that file are not results of the released model, and its version identifier also differs from the released one.
+**What it means.**  Someone has edited a released data file.  Therefore, results from that file are not results of the released model, and its version identifier also differs from the released one.  The message's "MAJOR" wording predates version 2.2.0: the baseline belongs to the model version and changes when released results change, as it did at the minor version 2.2.0.  The advice below is unchanged.
 
 **What to do.**
 
@@ -1163,6 +1185,15 @@ For any loading you can see much more than the scoring results: k-eff, the rod p
    ```
 
    You should see three rows of `m.n_steps + 1` numbers and one whole number: 8 numbers on the default problem, or 12 on a problem whose choice of fresh types holds a library type (section 2.2).
+
+   Then read the cycle length, whether it was extrapolated past the last state, and how far:
+
+   ```python
+   print(r["L_efpd"][0], r["L_extrapolated"][0])   # cycle length (EFPD); True if extrapolated past the last state
+   print(r["L_extrap_efpd"][0] / 97.83)            # how far past the last state, in steps (0.0 if not extrapolated)
+   ```
+
+   For the loading of step 1, you should see `542.951274577777 False` and `0.0`: the cycle ends inside the window.  For the reference loading of the 560-assembly core (`toybwr.ToyBWR("toybwr/data/bwr_toy_data_560.json")` and `m.evaluate_patterns(m.reference_pattern)`), the same lines give `1081.684187385527 True` and `4.057053855564497`: the cycle length is extrapolated about four steps past the window, where the manual's Table 4-1 gives a median overestimate of +370 EFPD.  Read such a cycle length as a sign of a reactive loading, not as a predicted cycle length (section 5.1, "Extrapolated cycle lengths").
 
 3. Read the shutdown margin and its parts:
 
@@ -1465,11 +1496,11 @@ You should then see power-shape values and exposures that do not depend on any o
 
 The model solves its diffusion equation with one node per assembly, which results in a k-eff about 57 to 84 pcm too high on the released cores' reference loadings, against an infinitely fine mesh of the same equation.  The error is built in and the same for every loading scored, so it does not blur comparisons on the model.  However, it matters only when you compare with a finer-mesh or nodal code.  See the manual, section 12.3.
 
-## 15.4 Extrapolated cycle lengths: overestimated, and ordered coarsely under `"all"` or A and B only
+## 15.4 Extrapolated cycle lengths: overestimated, and ordered coarsely on the larger cores for loadings packed with fresh gadolinia fuel
 
 A cycle length extrapolated past the depletion window overestimates the cycle length, more the further it reaches (section 5.1, and the manual, section 4.7).  Under `fresh_types="all"`, loadings made from random keys load nearly all fresh fuel and are still above the target k-eff at the end of the 11-step depletion window, so every one of their cycle lengths is extrapolated far past it, and a similarly coarse ordering to that of A and B should be expected on the larger cores.  The model does not limit the number of fresh bundles.  Therefore, whatever generates your loadings must control the number of fresh bundles, or you can choose fewer types (section 2.2).
 
-A choice of A and B only, `["A", "B"]`, keeps the 7-step window but offers twice the fresh candidates of the default problem, so loadings made from random keys are also extrapolated two steps or more past the window, most of all on the 560- and 764-assembly cores: 17% of 300 random loadings on the 240-assembly core, and 10 of 10 on each of the larger cores.  On the 560- and 764-assembly cores, their cycle lengths order them only coarsely, at a Spearman rank correlation of 0.692 and 0.526 (section 5.1).  The same advice holds: whatever generates your loadings must control the number of fresh bundles (section 2.2).
+A choice of A and B only, `["A", "B"]`, keeps the 7-step window but offers twice the fresh candidates of the default problem, so loadings made from random keys are also extrapolated two steps or more past the window, most of all on the 560- and 764-assembly cores: 39 of 300 random loadings (13%) on the 240-assembly core, and 10 of 10 on each of the larger cores, with the keys of section 2.2.  On the 560- and 764-assembly cores, their cycle lengths order them only coarsely, at a Spearman rank correlation of 0.692 and 0.526 (section 5.1).  The same advice holds: whatever generates your loadings must control the number of fresh bundles (section 2.2).
 
 ## 15.5 The fuel curves are used beyond their stated range
 
@@ -1632,6 +1663,7 @@ You should see `(1,)`.
 | `ToyBWR.evaluate_loading(E0) [bwr_toy_data.json]: exposure 15000 GWd/t at loading 2, position 0 gives non-positive k-inf for type A; exposures are in GWd/t (was MWd/t passed?)` | Exposures were given in MWd/t. | Divide by 1000; exposures are in GWd/t. |
 | `n_solve_unconverged` above 0, or a `False` in `search_converged` | A solve or rod search for that loading did not converge. | Treat that loading's numbers with care; see section 5. |
 | A loading's power-shape numbers, or on the 764-assembly core its exposures, differ slightly between two runs with different batches | The batch effect (section 15.2). | Compare loadings scored the same way; rescore final candidates one at a time. |
+| `L_efpd` far above the 620 EFPD target, or negative | The cycle length of a loading still above the target k-eff at the last state is extrapolated, and far past the window it overestimates by hundreds of EFPD.  A negative `L_efpd` is extrapolated back from the peak, for a loading that never reaches the target. | Score with `shortfall` with confidence: it is 0 for every loading extrapolated past the window.  Read `L_efpd` together with `L_extrapolated` and `L_extrap_efpd` (section 5.1). |
 | Results from two runs carry different `model_version` values | They come from different model versions or data. | Do not compare them together; rerun the older results on the current version. |
 | `No module named toybwr` | Python was not started in the repository root, or a script stored outside the repository was run without the root on `PYTHONPATH`. | Change to the repository root and start again. For a script stored elsewhere, run `PYTHONPATH=/path/to/repository python /path/to/script.py` (POSIX shell), or keep the script in the repository root. |
 
@@ -1791,12 +1823,13 @@ You have one loading you care about, for example the best one an optimizer found
 1. Evaluate the loading on its own, as a batch of one (section 3.4), for example `r = m.evaluate_patterns(m.decode(X[0]))` for the first loading of a batch of keys `X` (section 10, step 1).  This works on any problem.  The reference loading, `m.reference_pattern`, exists only on the default problem; on a model built with a choice it is `None`.
 2. Check the diagnostic keys (section 5.2).
 3. Read the cycle history, the rod positions and the shutdown margin parts, as in section 10, steps 2 and 3.
-4. Draw core maps of the power, exposure or Haling target, as in section 10, step 4.
-5. Check which states count toward the thermal limit with `r["n_lim"]` (section 5.1).
+4. Read whether the cycle length was extrapolated past the last state, `r["L_extrapolated"][0]`, and how far, `r["L_extrap_efpd"][0] / 97.83` in steps, as in section 10, step 2.  A cycle length extrapolated far past the window overestimates the cycle length (section 5.1).
+5. Draw core maps of the power, exposure or Haling target, as in section 10, step 4.
+6. Check which states count toward the thermal limit with `r["n_lim"]` (section 5.1).
 
 ## Expected result
 
-For each state: hot all-rods-out k-eff, rodded k-eff, rod-search parameter, rodded bundle powers and exposures; the beginning-of-cycle all-rods-out power and the Haling target; the peak relative power; the stuck-rod k-eff and the reactivity rise; and the two diagnostic keys.
+For each state: hot all-rods-out k-eff, rodded k-eff, rod-search parameter, rodded bundle powers and exposures; the beginning-of-cycle all-rods-out power and the Haling target; the peak relative power; the stuck-rod k-eff and the reactivity rise; and the two diagnostic keys.  For the loading: the cycle length, whether it was extrapolated past the last state, and how far.
 
 ## Common mistakes and how to recover
 
@@ -1805,6 +1838,7 @@ For each state: hot all-rods-out k-eff, rodded k-eff, rod-search parameter, rodd
 | Results have a leading dimension of 1, for example `r["L_efpd"]` is `[717.42030282]` | A single loading is a batch of one; results keep the batch axis. | Index with `[0]`, for example `r["L_efpd"][0]`. |
 | A map looks scrambled | The per-position results are in the order of `m.nodes`, not row by row of a square. | Place them with `m.nodes`, as in section 10, step 4. |
 | `p_haling` is `None` | The data file's rods are not ranked by the Haling target (`control.rank_by`). | Use a released data file, or another map. |
+| A cycle length far above the 620 EFPD target, for example 1081.68 EFPD for the reference loading of the 560-assembly core | The cycle had not ended at the last state, so the model extrapolated it, here 4.06 steps past the window.  The extrapolation overestimates the cycle length, more the further it reaches: a median of +370 EFPD at 4 to 6 steps on the default problem (manual, Table 4-1). | Check `L_extrapolated` and `L_extrap_efpd` (section 5.1).  Read a cycle length extrapolated far past the window as a sign of a reactive loading, not as a predicted cycle length. |
 | The power shape or, on the 764-assembly core, the exposures differ slightly from the same loading inside a batch | The batch effect (section 15.2). | For one design, use the batch-of-one numbers. |
 
 # Appendix F. UC-006: Find where a model input comes from
@@ -1908,7 +1942,7 @@ Terms marked **(GA code)** concern only the GA code's way in to the model.  They
 | Library type | One fuel type of the fuel-type library. Its name says what it is: `E`, the enrichment in tenths of a percent, `G` and the Gd2O3 content in wt%. It enters a problem only as a chosen fresh type. | `E45G4`: 4.5 wt% U-235, 4 wt% Gd2O3. |
 | Linear reactivity model | A model of fuel reactivity as a straight line in exposure, used to estimate cycle length. The model uses a two-mode form for fuel with gadolinium. | Equation 1 (Section 4.3). |
 | Loading basis | The assembly dimensions on which the assembly loadings are derived: the active height and the number of fuel rods, in the data file's section `loading_basis`, with the uranium mass of `cycle.assembly_mass_tHM`. | 3.81 m, 92 rods, 180 kg of uranium. |
-| Loading (loading pattern) | One arrangement of fuel bundles in the core: which candidate sits in each position. | The data file's `reference_pattern`. |
+| Loading (loading pattern) | One arrangement of fuel bundles in the core: which candidate sits in each position. Not the same as an assembly loading, which is the U-235 or Gd2O3 of one fuel assembly per meter (see "Assembly loading"). | The data file's `reference_pattern`. |
 | Load-time check | A check that runs once, when you build a model from a data file. | The JSON and missing-key checks. |
 | Lock tolerance | The largest difference the regression lock accepts for one output. It is much tighter than the reproducibility limit. | 1 × 10⁻⁷ on k-eff. |
 | Manual | The reference description of the model package `toybwr`, for any optimizer. | `docs/bwr-toy/manual/bwr-toy-manual.md` |
