@@ -1,0 +1,13 @@
+CALC-017-fuel-library.json: OK
+CALC-017-library-table.md: OK
+git status --porcelain (worktree):
+?? build/
+(end)
+check 1: PASS: A and B hold every 2.0.0 value in all six files
+check 2: PASS: the six files' fuel_types equal the 42 records; hash equals fuel_types_sha256; copies byte-identical
+check 3: PASS: every other key equals the 2.0.0 file (canonical JSON without about and fuel_types)
+check 4: PASS: ToyBWR(path, fresh_types="all") builds on all six files (E-L08, E-L16, E-L17, E-L18, E-L15)
+check 5: PASS: k0, k_peak rise with e; k0 falls, E_bo rises and k_peak falls with w; Gd-free k0 highest at each e
+check 6: PASS: hot and cold k-inf > 0 for every type, 0 to 120 GWd/t
+check 7: PASS: default problem: types [A, B] and the 2.0.0 n_cand, cand_type, cand_E0, cand_batch
+all 7 checks pass

@@ -1,0 +1,3 @@
+usage: bwr_toy.py [-h] [--data DATA] [--keys KEYS | --random RANDOM |
+                  --reference] [--seed SEED] [--version]
+bwr_toy.py: error: argument --random: not allowed with argument --reference

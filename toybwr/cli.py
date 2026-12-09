@@ -16,12 +16,14 @@ from .model import DATA_PATH, ToyBWR
 def main(argv=None, *, default_data=None):
     """Evaluate random-key vectors with the toy model and print one line per pattern.
 
-    Usage:  python -m toybwr [--data FILE.json] (--keys FILE.csv | --random N [--seed S] | --reference)
-            python -m toybwr --version [--data FILE.json]
+    Usage:  python -m toybwr [--data FILE.json] [--fresh-types SPEC] (--keys FILE.csv | --random N [--seed S] | --reference)
+            python -m toybwr --version [--data FILE.json] [--fresh-types SPEC]
     FILE.csv holds one key vector per row (n_cand comma-separated values in [0, 1]).
     ``--reference`` evaluates the data file's reference pattern; ``--version`` prints the model's
     identifier and exits (SPEC-TECH-001 3.6). A table run prints ``model: <identifier>`` on standard
-    error before the table; standard output holds the table only.
+    error before the table; standard output holds the table only. ``--fresh-types`` (``all`` or
+    comma-separated fuel-type names) builds the model with that choice of fresh types
+    (SPEC-COMP-MC01-FUELLIB 3.5); it cannot be combined with ``--reference``.
 
     Args:
         argv: the argument list without the program name; None reads ``sys.argv[1:]``.
@@ -52,11 +54,23 @@ def main(argv=None, *, default_data=None):
     src.add_argument("--reference", action="store_true", help="evaluate the data file's reference pattern")
     ap.add_argument("--seed", type=int, default=0)
     ap.add_argument("--version", action="store_true", help="print the model identifier for --data and exit")
+    ap.add_argument("--fresh-types", metavar="SPEC",
+                    help="'all' or comma-separated fuel-type names that may be loaded fresh")
     a = ap.parse_args(argv)
     try:
-        m = ToyBWR(a.data)
+        sel = None
+        if a.fresh_types is not None:
+            # the two command-line-only checks (SPEC-COMP-MC01-FUELLIB 3.5); the rest is E-L18
+            names = [n.strip() for n in a.fresh_types.split(",")]
+            if not all(names):
+                raise ToyBWRInputError("--fresh-types has an empty name; give 'all' or names separated by commas")
+            if a.reference:
+                raise ToyBWRInputError("--reference evaluates the data file's own inventory; it cannot be "
+                                       "combined with --fresh-types")
+            sel = "all" if names == ["all"] else names
+        m = ToyBWR(a.data, fresh_types=sel)
         if a.version:
-            # handled before any evaluation; options other than --data are ignored (STAMP 3.4)
+            # handled before any evaluation; options other than --data and --fresh-types are ignored (STAMP 3.4; SPEC-COMP-MC01-FUELLIB 3.5)
             print(m.version)
             return 0
         if a.reference:

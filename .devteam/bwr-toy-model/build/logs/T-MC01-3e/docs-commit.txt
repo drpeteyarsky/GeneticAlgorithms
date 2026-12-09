@@ -1,0 +1,30 @@
+T-MC01-3e (D-0043, MC-01): docs commit for 2.1.0
+Engineer, 2026-12-08
+
+Commit: 2a4b439ff3c9555a0ef32616fb3c300f0b7ad314 ("MC-01 T-MC01-3e: docs for 2.1.0")
+Branch: claude/project-thread-gibxdl, parent faa1018. Not pushed.
+
+Files in the commit (all under docs/; toybwr/, ssga/, tests/, .devteam/ and README.md not touched):
+  docs/bwr-toy/manual/bwr-toy-manual.md
+  docs/bwr-toy/manual/bwr-toy-manual.pdf
+  docs/bwr-toy/user-guide/bwr-toy-user-guide.md
+  docs/bwr-toy/programmers-manual/bwr-toy-programmers-manual.md
+  docs/bwr-toy/programmers-manual/bwr-toy-programmers-manual.pdf
+  docs/bwr-toy/programmers-manual/build_pdf.py
+  docs/bwr-toy/programmers-manual/check_citations.py
+  docs/glossary.md   (workspace body without its frontmatter; starts at "# Glossary")
+8 files changed, 767 insertions(+), 243 deletions(-)
+
+Equality check (cmp, before the copy): every other file under workspace docs/bwr-toy/manual/ (figures included),
+user-guide/ and programmers-manual/ (make_listings.py, appendices A-G, symbol-table.md included), leaving out
+CHANGES.md and __pycache__/, equals the repository copy. No file exists only in the repository. The only differing
+files were the seven copied above. After the copy all compared files are equal.
+
+Checks on the committed tree (run in docs/bwr-toy/programmers-manual/ after the commit, working tree clean under docs/):
+  make_listings.py --check: "8 files, 0 differ; 0 modules at HEAD differ from 517b1d2"  exit 0
+  check_citations.py: "32 step rows, 0 table failures; 353 citations, 0 failures (0 of them result-key citations),
+                      0 uncited Section 20 names"  exit 0
+
+PDFs:
+  docs/bwr-toy/manual/bwr-toy-manual.pdf: 1,890,703 bytes, 100 pages
+  docs/bwr-toy/programmers-manual/bwr-toy-programmers-manual.pdf: 659,280 bytes, 73 pages

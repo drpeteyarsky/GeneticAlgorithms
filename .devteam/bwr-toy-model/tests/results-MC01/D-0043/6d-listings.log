@@ -1,0 +1,12 @@
+== make_listings.py --check
+make_listings --check: 8 files, 0 differ; 0 modules at HEAD differ from 517b1d2
+rc 0
+== git diff --stat 517b1d2 2a4b439 -- toybwr ssga
+== independent: listing lines vs file at HEAD
+docs/bwr-toy/programmers-manual/appendices/appendix-a-model-functions.md toybwr/model.py lines 327 mismatch 0 sha equal
+docs/bwr-toy/programmers-manual/appendices/appendix-b-model-toybwr.md toybwr/model.py lines 680 mismatch 0 sha equal
+docs/bwr-toy/programmers-manual/appendices/appendix-c-checks.md toybwr/checks.py lines 949 mismatch 0 sha equal
+docs/bwr-toy/programmers-manual/appendices/appendix-d-version.md toybwr/version.py lines 77 mismatch 0 sha equal
+docs/bwr-toy/programmers-manual/appendices/appendix-e-cli.md toybwr/cli.py lines 104 mismatch 0 sha equal
+docs/bwr-toy/programmers-manual/appendices/appendix-f-init.md toybwr/__init__.py lines 30 mismatch 0 sha equal
+docs/bwr-toy/programmers-manual/appendices/appendix-g-main.md toybwr/__main__.py lines 6 mismatch 0 sha equal

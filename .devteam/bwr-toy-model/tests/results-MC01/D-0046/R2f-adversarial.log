@@ -1,0 +1,24 @@
+head: a440f31ad1cc17c7e91b07697e7bf3c565d70d77
+env: OMP/OPENBLAS/MKL_NUM_THREADS=1
+cmd: python tests/make_bwr_adversarial_set.py --out /tmp/mc01-4e-r2f --commit a440f31
+Tue Dec  8 21:50:11 UTC 2026
+c240: building
+  search hot_aro: 1.8 s, sample max DR 0.957008, final max DR 0.979420, accepted swaps 980
+  search hot_rod: 16.6 s, sample max DR 0.973354, final max DR 0.986873, accepted swaps 876
+  search cold: 3.4 s, sample max DR 0.984945, final max DR 0.994786, accepted swaps 815
+  diagnostics of 370 loadings alone: 7.4 s
+c560: building
+  search hot_aro: 9.9 s, sample max DR 0.981769, final max DR 0.992883, accepted swaps 1134
+  search hot_rod: 75.2 s, sample max DR 0.995351, final max DR 0.998320, accepted swaps 892
+  search cold: 17.6 s, sample max DR 0.993280, final max DR 0.996988, accepted swaps 962
+  diagnostics of 370 loadings alone: 22.3 s
+c764: building
+  search hot_aro: 18.9 s, sample max DR 0.987377, final max DR 0.995545, accepted swaps 1226
+  search hot_rod: 184.7 s, sample max DR 0.997879, final max DR 0.999609, accepted swaps 803
+  search cold: 34.6 s, sample max DR 0.998097, final max DR 0.999438, accepted swaps 985
+  diagnostics of 370 loadings alone: 30.1 s
+three searches, all cores: 6.05 min (within budget)
+wrote /tmp/mc01-4e-r2f/bwr_toy_adversarial_set.npz (46 arrays)
+exit: 0
+wall s: 423
+Tue Dec  8 21:57:14 UTC 2026

@@ -1,10 +1,10 @@
 # Appendix G. `toybwr/__main__.py`
 
-- Tag `2.0.0`, commit `dbafa59` (`dbafa5964614b95a5d227829987c99d0d2407fb8`).
-- SHA-256 of the whole file `toybwr/__main__.py` at the tag: `7be559b8d49076f66297526f8b53672a5d5e1e489fb9cccb1f360c35b1a5921f`.
+- Version 2.1.0, commit `c3b975a` (`c3b975a26c0c4b2bae5da761a1bc9027dd80c9f7`).
+- SHA-256 of the whole file `toybwr/__main__.py` at the commit: `7be559b8d49076f66297526f8b53672a5d5e1e489fb9cccb1f360c35b1a5921f`.
 - Lines 1 to 6 of 6.
 
-This listing is exact for version 2.0.0.  It is generated from the tag by `make_listings.py` and is regenerated for any later version; do not edit it by hand.  Comments in the source cite the developers' internal design records by identifier; those records are not part of this document.
+This listing is exact for version 2.1.0 (commit `c3b975a`).  It is generated from that commit by `make_listings.py` and is regenerated for any later version; do not edit it by hand.  Comments in the source cite the developers' internal design records by identifier; those records are not part of this document.
 
 ````{.listing}
 1  """Entry point of ``python -m toybwr``: runs ``toybwr.cli.main`` and exits with its status."""

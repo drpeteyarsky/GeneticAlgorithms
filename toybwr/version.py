@@ -6,25 +6,28 @@
   (SPEC-COMP-M4.4-STAMP 3.1). It is a literal, so importing the package reads no data file (9.3), and
   it is replaced, not extended, when a version changes the data (7.6).
 * ``data_sha256(data)``: the canonical data hash of a loaded data dict (5.3).
-* ``_identifier(sha, released)``: the identifier ``bwr-toy-<MODEL_VERSION>+data.<12 hex>[.local]``
-  (5.1); ``ToyBWR`` adds ``.modified`` per result (5.4).
+* ``_identifier(sha, released, fresh_types=None)``: the identifier
+  ``bwr-toy-<MODEL_VERSION>+data.<12 hex>[.types.<12 hex>][.local]`` (5.1; the selection part from
+  2.1.0, SPEC-COMP-MC01-FUELLIB 3.6); ``ToyBWR`` adds ``.modified`` per result (5.4).
 
 Nothing here may be changed at run time (SPEC-TECH-001 9.5 rule 4).
 """
 import hashlib
 import json
 
-#: The code-and-physics version (SPEC-TECH-001 5.1, 5.6).
-MODEL_VERSION = "2.0.0"
+#: The code-and-physics version (SPEC-TECH-001 5.1, 5.6). 2.1.0: the fuel-type library and the
+#: fresh-type selection (decisions #24 and #25; SPEC-COMP-MC01-FUELLIB 3.6).
+MODEL_VERSION = "2.1.0"
 __version__ = MODEL_VERSION
 
-#: Data hashes (5.3) of the data files of 2.0.0-dev.1: the three files with the hot blade worth
-#: ``control.rod_worth_hot_dk_inf`` 0.22 (SPEC-TECH-001 5.6 step 2), keyed by base name so they cover
-#: both data folders. 1.0.0's hashes (the B0 files, SPEC-COMP-M4.4-STAMP 3.1) are replaced, not kept (7.6).
+#: Data hashes (5.3) of the data files of 2.1.0: the three files with the 40 library fuel types and
+#: the descriptor keys, written by CALC-017 (SPEC-COMP-MC01-FUELLIB 3.6, 3.9), keyed by base name so
+#: they cover both data folders. 2.0.0's hashes are replaced, not kept (7.6); they stay recorded in
+#: the ``_2.0.0`` baseline metadata.
 RELEASED_DATA_SHA256 = {
-    "bwr_toy_data.json": "4b40e548443b20a02fc84f534c582cc62347b86913117f5581af29a10bedfd74",
-    "bwr_toy_data_560.json": "563ac062b072ae4e170543dda6ef6be8d4c64dca175705f82a683f297943c1ed",
-    "bwr_toy_data_764.json": "7aee4f6596df19ee1700d248365670b9eec35d869073ca36e0105dea2885fe16",
+    "bwr_toy_data.json": "2516412fdf2489f02c4c91f1e826191acad938f121d356a197ad4b231a9f523e",
+    "bwr_toy_data_560.json": "1906666a42598b62a30c7bfbca207a1331561e643926dd0f7def307b6624d4d1",
+    "bwr_toy_data_764.json": "a9f9b90bd3d71cbe2426dee40b249f3c695236d78852bee6c4462352d199c542",
 }
 
 
@@ -50,18 +53,25 @@ def data_sha256(data):
     return hashlib.sha256(text.encode("utf-8")).hexdigest()
 
 
-def _identifier(sha, released):
-    """Return ``bwr-toy-<MODEL_VERSION>+data.<sha[:12]>``, plus ``.local`` when not released (5.1).
+def _identifier(sha, released, fresh_types=None):
+    """Return ``bwr-toy-<MODEL_VERSION>+data.<sha[:12]>``, plus the selection part and ``.local`` (5.1).
 
     Args:
         sha: the data hash (64 hex).
         released: True when the hash is one of ``RELEASED_DATA_SHA256``'s values.
+        fresh_types: None for the default problem (no selection part); otherwise the problem's fresh
+            types, sorted and expanded, which add ``.types.<12 hex>`` right after the data part, the hex
+            being the first 12 characters of ``sha256(",".join(fresh_types))`` (SPEC-COMP-MC01-FUELLIB
+            3.6).
 
     Returns:
         The identifier as a ``str``, for example ``bwr-toy-1.0.0+data.45cbb63666ac``. It has no
         ``.modified`` suffix; that is added per result (5.4).
 
     Raises:
-        Nothing for a ``str`` ``sha``; it assumes ``sha`` is the 64-hex data hash of 5.3.
+        Nothing for a ``str`` ``sha`` and a list of ``str``; it assumes ``sha`` is the 64-hex data
+        hash of 5.3.
     """
-    return f"bwr-toy-{MODEL_VERSION}+data.{sha[:12]}" + ("" if released else ".local")
+    sel = "" if fresh_types is None else \
+        ".types." + hashlib.sha256(",".join(fresh_types).encode("utf-8")).hexdigest()[:12]
+    return f"bwr-toy-{MODEL_VERSION}+data.{sha[:12]}{sel}" + ("" if released else ".local")

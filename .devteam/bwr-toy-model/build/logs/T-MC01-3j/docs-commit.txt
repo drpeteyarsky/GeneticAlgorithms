@@ -1,0 +1,42 @@
+T-MC01-3j (D-0046): docs commit for 2.1.0, depletion window
+Commit: 72096bffa80eb4b5146aa8e741108ca2abd69c63 "MC-01 T-MC01-3j: docs for 2.1.0, depletion window"
+Parent: b7e5288 (commit H). Branch claude/project-thread-gibxdl. Not pushed. Trailers as a440f31.
+
+Files in the commit (staged by explicit path; all under docs/):
+  docs/bwr-toy/manual/bwr-toy-manual.md
+  docs/bwr-toy/manual/bwr-toy-manual.pdf
+  docs/bwr-toy/user-guide/bwr-toy-user-guide.md          (workspace frontmatter removed)
+  docs/bwr-toy/programmers-manual/bwr-toy-programmers-manual.md
+  docs/bwr-toy/programmers-manual/bwr-toy-programmers-manual.pdf
+  docs/bwr-toy/programmers-manual/check_citations.py     (workspace F-0530 version)
+  docs/glossary.md                                         (workspace frontmatter removed)
+  build_pdf.py was copied too; it is byte-identical to the repository file, so it is not in the commit.
+README.md not changed.
+
+Copy step (F-0541). I removed the workspace-record block (keys id, type, author_role, ..., visible_to) only from the
+user guide and the glossary; the script asserts that the block holds id: and visible_to: before it removes it. The
+manual and the programmer's manual keep their pandoc title block (title, subtitle, date), as at dbd6484.
+First-line check on the committed files:
+  bwr-toy-manual.md               starts with pandoc block, keys [title, subtitle, date]: ok
+  bwr-toy-programmers-manual.md   starts with pandoc block, keys [title, subtitle, date]: ok
+  bwr-toy-user-guide.md           first line "# Toy BWR core model: user guide"
+  glossary.md                     first line "# Glossary"
+  Lines 1 to 5 of each file match the form at dbd6484 (version number aside).
+  No copied file starts with a workspace-record block.
+
+Equality check (cmp, workspace docs/bwr-toy/{manual,user-guide,programmers-manual} against the repository;
+CHANGES.md and __pycache__/ left out; readme-rows.md, voice-pass-notes.md and the presentation are outside these folders):
+  36 files compared (manual 22, user-guide 1, programmers-manual 13), figures, scripts, appendices and symbol table included.
+  0 differ (the user guide differs only by the removed frontmatter). 0 files missing on either side.
+
+Checks on the committed tree (HEAD 72096bf):
+  grep -rn PENDING docs/                 : empty (exit 1)
+  make_listings.py --check               : "8 files, 0 differ; 0 modules at HEAD differ from c3b975a", exit 0
+  check_citations.py                     : "32 step rows, 0 table failures; 356 citations, 0 failures (0 of them
+                                           result-key citations), 0 uncited Section 20 names", exit 0
+  staged paths                           : all under docs/ (none outside)
+
+PDFs (committed):
+  docs/bwr-toy/manual/bwr-toy-manual.pdf                         1910971 bytes, 103 pages
+  docs/bwr-toy/programmers-manual/bwr-toy-programmers-manual.pdf  667998 bytes, 74 pages
+  Both PDFs are newer than their workspace Markdown (pdf 22:17, md 22:14 to 22:15). I did not rebuild them.

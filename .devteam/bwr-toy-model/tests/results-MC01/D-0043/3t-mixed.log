@@ -1,0 +1,5 @@
+## stdout
+## stderr
+error: results for BWR-cost come from more than one model version: bwr-toy-2.1.0+data.2516412fdf24 (9 runs), bwr-toy-2.1.0+data.2516412fdf24.types.0df3d3f8e58a (1 runs); analyse them separately, or pass --allow-mixed-models to combine them
+## exit
+rc 2

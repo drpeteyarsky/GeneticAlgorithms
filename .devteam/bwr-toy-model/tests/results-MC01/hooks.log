@@ -1,0 +1,21 @@
+
+==================================== ERRORS ====================================
+______________ ERROR collecting tests/test_bwr_toy_fresh_types.py ______________
+ImportError while importing test module '/tmp/mc01-xb/tests/test_bwr_toy_fresh_types.py'.
+Hint: make sure your test modules/packages have valid Python names.
+Traceback:
+/usr/local/lib/python3.13/importlib/__init__.py:88: in import_module
+    return _bootstrap._gcd_import(name[level:], package, level)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests/test_bwr_toy_fresh_types.py:17: in <module>
+    from ssga import bwr_toy as b  # noqa: E402
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+toybwr/tests/conftest.py:61: in find_spec
+    raise ModuleNotFoundError(f"No module named {fullname!r} (blocked: the model's own tests run "
+E   ModuleNotFoundError: No module named 'ssga' (blocked: the model's own tests run without the GA code)
+=========================== short test summary info ============================
+ERROR tests/test_bwr_toy_fresh_types.py
+!!!!!!!!!!!!!!!!!!!! Interrupted: 1 error during collection !!!!!!!!!!!!!!!!!!!!
+1 error in 0.12s
+.....                                                                    [100%]
+5 passed in 0.47s

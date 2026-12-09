@@ -5,7 +5,7 @@ variables work the same way): this script imports ``build`` from ``docs/bwr-toy/
 uses the user manual's stylesheet, so the two PDFs share one build.
 
 The source is ``bwr-toy-programmers-manual.md`` followed by ``appendices/appendix-<letter>-*.md`` in letter
-order (written by ``make_listings.py``; run it first if the tag's listings are not there).
+order (written by ``make_listings.py``; run it first if the listings of the pinned commit are not there).
 
 Links: a link to an appendix file becomes a link to that appendix in the PDF (see source()); the build stops if
 any link to a .md file is left.  Table 3 (the equation and method map) is set smaller than the other tables.

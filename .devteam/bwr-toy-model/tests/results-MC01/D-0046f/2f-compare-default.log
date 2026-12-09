@@ -1,0 +1,31 @@
+af2c0430b8addaf81743f1c9f5c372744f0c54787d29cef55dc945aee23b3b2b  /tmp/mc01-d200.npz
+arrays compared: 765
+240 types equal
+240 n_cand equal
+240 AB equal
+240 rest equal
+240 rest_toybwr equal
+240 rest_ssga equal
+240 AB_toybwr equal
+240 AB_ssga equal
+240 version bwr-toy-2.0.0+data.4b40e548443b -> bwr-toy-2.1.0+data.2516412fdf24
+560 types equal
+560 n_cand equal
+560 AB equal
+560 rest equal
+560 rest_toybwr equal
+560 rest_ssga equal
+560 AB_toybwr equal
+560 AB_ssga equal
+560 version bwr-toy-2.0.0+data.563ac062b072 -> bwr-toy-2.1.0+data.1906666a4259
+764 types equal
+764 n_cand equal
+764 AB equal
+764 rest equal
+764 rest_toybwr equal
+764 rest_ssga equal
+764 AB_toybwr equal
+764 AB_ssga equal
+764 version bwr-toy-2.0.0+data.7aee4f6596df -> bwr-toy-2.1.0+data.a9f9b90bd3d7
+ALL PASS
+exit 0

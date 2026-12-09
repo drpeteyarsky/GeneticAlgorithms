@@ -1,0 +1,47 @@
+== git status --porcelain in /tmp/mc01-4e after the run
+(end)
+== python -I tests/mc01/compare_adversarial.py /tmp/mc01-4e-r2f/bwr_toy_adversarial_set.npz <a440f31>/toybwr/tests/data/bwr_toy_adversarial_set.npz
+c240: loadings scratch 370 committed 370
+  PASS-ITEM patterns 0-329: equal
+  PASS-ITEM label 0-329: equal
+  PASS-ITEM kind 0-329: equal
+  PASS-ITEM random_keys: equal
+  PASS-ITEM v0_dr hot ARO 0-329: equal
+  PASS-ITEM search_hot_aro_keys: equal
+  PASS-ITEM search_hot_aro_sample_dr: equal
+  info v0_dr hot rod 0-329: different
+  info v0_dr cold 0-329: different
+  info v0_dr_cold_maps 0-329: different
+  info v0_iters 0-329: different
+  info found_by 0-329: equal
+  info loadings differing at 330-369: 40 of 40
+c560: loadings scratch 370 committed 370
+  PASS-ITEM patterns 0-329: equal
+  PASS-ITEM label 0-329: equal
+  PASS-ITEM kind 0-329: equal
+  PASS-ITEM random_keys: equal
+  PASS-ITEM v0_dr hot ARO 0-329: equal
+  PASS-ITEM search_hot_aro_keys: equal
+  PASS-ITEM search_hot_aro_sample_dr: equal
+  info v0_dr hot rod 0-329: different
+  info v0_dr cold 0-329: different
+  info v0_dr_cold_maps 0-329: different
+  info v0_iters 0-329: different
+  info found_by 0-329: equal
+  info loadings differing at 330-369: 40 of 40
+c764: loadings scratch 370 committed 370
+  PASS-ITEM patterns 0-329: equal
+  PASS-ITEM label 0-329: equal
+  PASS-ITEM kind 0-329: equal
+  PASS-ITEM random_keys: equal
+  PASS-ITEM v0_dr hot ARO 0-329: equal
+  PASS-ITEM search_hot_aro_keys: equal
+  PASS-ITEM search_hot_aro_sample_dr: equal
+  info v0_dr hot rod 0-329: different
+  info v0_dr cold 0-329: different
+  info v0_dr_cold_maps 0-329: different
+  info v0_iters 0-329: different
+  info found_by 0-329: equal
+  info loadings differing at 330-369: 40 of 40
+RESULT PASS
+rc 0

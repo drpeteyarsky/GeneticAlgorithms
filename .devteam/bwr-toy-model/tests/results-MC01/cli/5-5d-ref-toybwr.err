@@ -1,0 +1,1 @@
+error: ToyBWRInputError: --reference evaluates the data file's own inventory; it cannot be combined with --fresh-types

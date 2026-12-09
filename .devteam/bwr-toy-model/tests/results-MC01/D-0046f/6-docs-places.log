@@ -1,0 +1,42 @@
+## v1.4 9.1 doc places: key phrases (count per file)
+1271\.74                            user-guide=7 manual=8 programmers-manual=1
+LIBRARY_N_STEPS                     user-guide=0 manual=0 programmers-manual=2
+n_steps \+ 1|n_steps` \+ 1|N \+ 1   user-guide=2 manual=0 programmers-manual=0
+CALC-019                            user-guide=0 manual=0 programmers-manual=0
+58 of 60                            user-guide=1 manual=1 programmers-manual=0
+0 to 40 GWd/t|0.40 GWd/t            user-guide=0 manual=3 programmers-manual=0
+did you mean 'all'                  user-guide=5 manual=3 programmers-manual=1
+decision #26|rule \(a\)             user-guide=0 manual=0 programmers-manual=0
+880\.43                             user-guide=4 manual=7 programmers-manual=1
+0\.12                               user-guide=0 manual=4 programmers-manual=0
+## headings near places
+173:## 2.2 What a choice does to the candidates
+293:## 3.1 By keys
+379:## 4.2 The data files
+202:## 4.7 Cycle Length
+389:## 8.1 Import the Model
+441:## 8.2 The Data Folders
+450:## 8.3 Public Names (Table 6)
+489:## 8.4 Results (Table 7)
+532:## 8.5 Command Line
+557:## 8.6 The Version Identifier
+628:## 8.7 Errors and What to Do
+783:## 8.8 Functions without Input Checks
+794:## 8.9 The Model's Own Tests
+1539:## H.8 What Changed in 2.1.0
+1697:## J.1 What This Appendix Covers
+1703:## J.2 Names, Descriptors and the Data File
+1719:## J.3 The Curves
+1759:## J.4 Values of Every Fuel Type
+1812:## J.5 How the Curves Were Derived
+1872:## J.6 Types A and B, the Gadolinia Trend and the Cost
+1880:## J.7 References
+## MC-6f GA terms in docs changed by 72096bf
+113:+If you write a region crossover of your own, do not simply swap the assembly ids of a cell between two parents.  The swap can put an assembly in the child twice, and `evaluate_patterns` rejects a loading pattern that holds an id twice: see `chec
+## first-person / 'we' in added lines
+0
+## MC-6c spot checks (user guide examples, build 72096bf)
+python -m toybwr --reference : stdout row "      0   717.4       0.0       24    28.80   1.296   2.536  0.0141  0.296" equals guide line 35 (cli/R4-iii-toybwr-xb.out)
+guide 2.4 identifier bwr-toy-2.1.0+data.2516412fdf24.types.60c2dbcdee2c == ToyBWR(fresh_types=['E45G4','E46G4']).version (same)
+guide line 844 counts: tests 275 passed 1 skipped; toybwr/tests 499 passed 9 skipped == R1b-tests.log, R1a-toybwr-tests.log (same)
+programmer's manual line 500: "about 45 seconds on version 2.1.0 (471 passed and 9 skipped)" != R1a 499 passed, 9 skipped (72 s, shared machine) -> F-0660

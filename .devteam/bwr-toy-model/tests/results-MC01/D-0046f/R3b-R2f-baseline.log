@@ -1,0 +1,7 @@
+wrote /tmp/mc01-4f-r3b/bwr_toy_regression_baseline_2.1.0.npz (218 arrays) and /tmp/mc01-4f-r3b/bwr_toy_regression_baseline_2.1.0.json (14 cases, 3 CLI runs)
+generate exit 0
+arrays: 218 / 218
+metadata keys that differ: ['date_utc']
+PASS
+compare exit 0
+(worktree status above; empty = clean)

@@ -1,0 +1,61 @@
+============================= test session starts ==============================
+platform linux -- Python 3.13.18, pytest-9.1.1, pluggy-1.6.0 -- /usr/local/bin/python
+rootdir: /home/user/GeneticAlgorithms/.devteam/bwr-toy-model/tests/mc01
+plugins: anyio-4.15.1, platformdirs-4.14.9
+collecting ... collected 49 items
+
+../../home/user/GeneticAlgorithms/.devteam/bwr-toy-model/tests/mc01/test_mc01_te.py::test_mc1l_1m_1n_library_curves[240] PASSED
+../../home/user/GeneticAlgorithms/.devteam/bwr-toy-model/tests/mc01/test_mc01_te.py::test_mc1l_1m_1n_library_curves[560] PASSED
+../../home/user/GeneticAlgorithms/.devteam/bwr-toy-model/tests/mc01/test_mc01_te.py::test_mc1l_1m_1n_library_curves[764] PASSED
+../../home/user/GeneticAlgorithms/.devteam/bwr-toy-model/tests/mc01/test_mc01_te.py::test_mc2e_2_0_0_file_not_released[240-4b40e548443b] PASSED
+../../home/user/GeneticAlgorithms/.devteam/bwr-toy-model/tests/mc01/test_mc01_te.py::test_mc2e_2_0_0_file_not_released[560-563ac062b072] PASSED
+../../home/user/GeneticAlgorithms/.devteam/bwr-toy-model/tests/mc01/test_mc01_te.py::test_mc2e_2_0_0_file_not_released[764-7aee4f6596df] PASSED
+../../home/user/GeneticAlgorithms/.devteam/bwr-toy-model/tests/mc01/test_mc01_te.py::test_mc3a_keyword_only PASSED
+../../home/user/GeneticAlgorithms/.devteam/bwr-toy-model/tests/mc01/test_mc01_te.py::test_mc3e_tuple_and_3q_distinct[240] PASSED
+../../home/user/GeneticAlgorithms/.devteam/bwr-toy-model/tests/mc01/test_mc01_te.py::test_mc3e_tuple_and_3q_distinct[560] PASSED
+../../home/user/GeneticAlgorithms/.devteam/bwr-toy-model/tests/mc01/test_mc01_te.py::test_mc3e_tuple_and_3q_distinct[764] PASSED
+../../home/user/GeneticAlgorithms/.devteam/bwr-toy-model/tests/mc01/test_mc01_te.py::test_mc3j_a_b_not_default[240] PASSED
+../../home/user/GeneticAlgorithms/.devteam/bwr-toy-model/tests/mc01/test_mc01_te.py::test_mc3j_a_b_not_default[560] PASSED
+../../home/user/GeneticAlgorithms/.devteam/bwr-toy-model/tests/mc01/test_mc01_te.py::test_mc3j_a_b_not_default[764] PASSED
+../../home/user/GeneticAlgorithms/.devteam/bwr-toy-model/tests/mc01/test_mc01_te.py::test_mc3l_end_to_end[sel0-240] PASSED
+../../home/user/GeneticAlgorithms/.devteam/bwr-toy-model/tests/mc01/test_mc01_te.py::test_mc3l_end_to_end[sel0-560] PASSED
+../../home/user/GeneticAlgorithms/.devteam/bwr-toy-model/tests/mc01/test_mc01_te.py::test_mc3l_end_to_end[sel0-764] PASSED
+../../home/user/GeneticAlgorithms/.devteam/bwr-toy-model/tests/mc01/test_mc01_te.py::test_mc3l_end_to_end[all-240] PASSED
+../../home/user/GeneticAlgorithms/.devteam/bwr-toy-model/tests/mc01/test_mc01_te.py::test_mc3l_end_to_end[all-560] PASSED
+../../home/user/GeneticAlgorithms/.devteam/bwr-toy-model/tests/mc01/test_mc01_te.py::test_mc3l_end_to_end[all-764] PASSED
+../../home/user/GeneticAlgorithms/.devteam/bwr-toy-model/tests/mc01/test_mc01_te.py::test_mc3n_3o_fresh_counts[240] PASSED
+../../home/user/GeneticAlgorithms/.devteam/bwr-toy-model/tests/mc01/test_mc01_te.py::test_mc3n_3o_fresh_counts[560] PASSED
+../../home/user/GeneticAlgorithms/.devteam/bwr-toy-model/tests/mc01/test_mc01_te.py::test_mc3n_3o_fresh_counts[764] PASSED
+../../home/user/GeneticAlgorithms/.devteam/bwr-toy-model/tests/mc01/test_mc01_te.py::test_mc3s_identifier_everywhere PASSED
+../../home/user/GeneticAlgorithms/.devteam/bwr-toy-model/tests/mc01/test_mc01_te.py::test_mc3u_pickle PASSED
+../../home/user/GeneticAlgorithms/.devteam/bwr-toy-model/tests/mc01/test_mc01_te.py::test_mc3w_3x_user_files PASSED
+../../home/user/GeneticAlgorithms/.devteam/bwr-toy-model/tests/mc01/test_mc01_te.py::test_mc4a_other_kinds[sel0-{'E45G4'}] PASSED
+../../home/user/GeneticAlgorithms/.devteam/bwr-toy-model/tests/mc01/test_mc01_te.py::test_mc4a_other_kinds[sel1-None] PASSED
+../../home/user/GeneticAlgorithms/.devteam/bwr-toy-model/tests/mc01/test_mc01_te.py::test_mc4d_empty_tuple MC-4d () -> ToyBWR(fresh_types) [bwr_toy_data.json]: fresh_types must name at least one fuel type; got []
+PASSED
+../../home/user/GeneticAlgorithms/.devteam/bwr-toy-model/tests/mc01/test_mc01_te.py::test_mc4f_variants[all] PASSED
+../../home/user/GeneticAlgorithms/.devteam/bwr-toy-model/tests/mc01/test_mc01_te.py::test_mc4f_variants[e45g4] PASSED
+../../home/user/GeneticAlgorithms/.devteam/bwr-toy-model/tests/mc01/test_mc01_te.py::test_mc4f_variants[ALL] PASSED
+../../home/user/GeneticAlgorithms/.devteam/bwr-toy-model/tests/mc01/test_mc01_te.py::test_mc4h_order_of_checks MC-4h -> fuel-type field 'k0' must be finite numbers
+PASSED
+../../home/user/GeneticAlgorithms/.devteam/bwr-toy-model/tests/mc01/test_mc01_te.py::test_mc4k_e_e05_exact[42] PASSED
+../../home/user/GeneticAlgorithms/.devteam/bwr-toy-model/tests/mc01/test_mc01_te.py::test_mc4k_e_e05_exact[-1] PASSED
+../../home/user/GeneticAlgorithms/.devteam/bwr-toy-model/tests/mc01/test_mc01_te.py::test_mc4l_exposure_library_type MC-4l -> ToyBWR.evaluate_loading(E0) [bwr_toy_data.json]: exposure 15000 GWd/t at loading 0, position 3 gives non-positive k-inf for type E45G4; exposures are in GWd/t (was MWd/t passed?)
+PASSED
+../../home/user/GeneticAlgorithms/.devteam/bwr-toy-model/tests/mc01/test_mc01_te.py::test_mc4m_4p_extra[c enrichment 0] PASSED
+../../home/user/GeneticAlgorithms/.devteam/bwr-toy-model/tests/mc01/test_mc01_te.py::test_mc4m_4p_extra[d n_gd_rods -1] PASSED
+../../home/user/GeneticAlgorithms/.devteam/bwr-toy-model/tests/mc01/test_mc01_te.py::test_mc4m_4p_extra[e gd 21] PASSED
+../../home/user/GeneticAlgorithms/.devteam/bwr-toy-model/tests/mc01/test_mc01_te.py::test_mc4m_4p_extra[4p A cost 0] PASSED
+../../home/user/GeneticAlgorithms/.devteam/bwr-toy-model/tests/mc01/test_mc01_te.py::test_mc4m_4p_extra[4p A gd 0] PASSED
+../../home/user/GeneticAlgorithms/.devteam/bwr-toy-model/tests/mc01/test_mc01_te.py::test_mc4m_4p_extra[F-0431 E-L12 undefined] PASSED
+../../home/user/GeneticAlgorithms/.devteam/bwr-toy-model/tests/mc01/test_mc01_te.py::test_mc4m_4p_extra[g3 k_peak below k0 on E45G2] PASSED
+../../home/user/GeneticAlgorithms/.devteam/bwr-toy-model/tests/mc01/test_mc01_te.py::test_mc4q_user_file_two_mode_c PASSED
+../../home/user/GeneticAlgorithms/.devteam/bwr-toy-model/tests/mc01/test_mc01_te.py::test_mc4r_e_l15_over_selection MC-4r -> k-inf curves go non-positive within the exposure range of a cycle
+PASSED
+../../home/user/GeneticAlgorithms/.devteam/bwr-toy-model/tests/mc01/test_mc01_te.py::test_mc4s_same_through_ssga[E45G4] PASSED
+../../home/user/GeneticAlgorithms/.devteam/bwr-toy-model/tests/mc01/test_mc01_te.py::test_mc4s_same_through_ssga[sel1] PASSED
+../../home/user/GeneticAlgorithms/.devteam/bwr-toy-model/tests/mc01/test_mc01_te.py::test_mc4s_e_e12_through_ssga PASSED
+../../home/user/GeneticAlgorithms/.devteam/bwr-toy-model/tests/mc01/test_mc01_te.py::test_mc5k_table_equals_python PASSED
+../../home/user/GeneticAlgorithms/.devteam/bwr-toy-model/tests/mc01/test_mc01_te.py::test_mcr2a_constructor_callers PASSED
+
+============================= 49 passed in 27.44s ==============================

@@ -1,0 +1,5 @@
+arrays: 218 / 218
+metadata keys that differ: ['commit', 'data_files', 'date_utc', 'decision', 'identifier', 'model_version']
+PASS
+exit 0
+data files and baselines changed since a440f31: none listed above (git diff exit 0)

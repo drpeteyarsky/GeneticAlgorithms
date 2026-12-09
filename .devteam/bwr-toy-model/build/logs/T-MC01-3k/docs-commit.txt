@@ -1,0 +1,46 @@
+T-MC01-3k (D-0047): docs commit for docs fixes F-0650, F-0660, F-0665, F-0666
+Commit: cf839e9edcaf8269898834ca59b4b470ff46a577 "MC-01 T-MC01-3k: docs fixes F-0650, F-0660, F-0665, F-0666"
+Parent: 72096bf (T-MC01-3j). Branch claude/project-thread-gibxdl. Not pushed. Trailers as 72096bf.
+
+Files in the commit (staged by explicit path; all under docs/; nothing was staged before):
+  docs/bwr-toy/manual/bwr-toy-manual.md                         (13 lines changed)
+  docs/bwr-toy/manual/bwr-toy-manual.pdf                         1910971 -> 1914897 bytes
+  docs/bwr-toy/programmers-manual/bwr-toy-programmers-manual.md  (1 line changed)
+  docs/bwr-toy/programmers-manual/bwr-toy-programmers-manual.pdf  667998 -> 668190 bytes
+  docs/bwr-toy/user-guide/bwr-toy-user-guide.md                 (workspace frontmatter removed)
+  docs/glossary.md: copied with workspace frontmatter removed; byte-identical to 72096bf, so not in the commit.
+
+Copy step (as 3j, F-0541). I removed the workspace-record block only from the user guide and the glossary; the
+script asserts the block holds id: and visible_to: before it removes it, and drops the blank line after it. The
+manual and the programmer's manual were copied as they are and keep their pandoc title block (title, subtitle, date),
+identical to 72096bf. Liaison correction: the task's "no copied Markdown starts with ---" applies to workspace-record
+blocks only.
+First-line check on the committed files:
+  bwr-toy-manual.md               pandoc block, keys [title, subtitle, date], lines 1 to 5 as at 72096bf: ok
+  bwr-toy-programmers-manual.md   pandoc block, keys [title, subtitle, date], lines 1 to 5 as at 72096bf: ok
+  bwr-toy-user-guide.md           first line "# Toy BWR core model: user guide"
+  glossary.md                     first line "# Glossary"
+  No committed file starts with a workspace-record block.
+Diff of each .md against 72096bf: only the D-0047 text changes (manual: Section 4.7 cap sentence, Section 9 advice
+bullet on A and B only, Table B-1 row, Appendices B to D cap wording, version-history item; programmer's manual: the
+test-count sentence; user guide: section 2.2 items and new paragraph on A and B only, section 4 decode paragraph,
+L_efpd table row, section 15.4 heading and paragraph). No frontmatter or title-block lines in any diff.
+
+Equality check (cmp, workspace docs/bwr-toy/{manual,user-guide,programmers-manual} and docs/glossary.md against the
+repository; CHANGES.md and __pycache__/ left out):
+  All files other than the five above (and the glossary, equal after stripping) are byte-identical.
+  0 files missing in the repository within these folders. Outside them, as in 3j: workspace-only presentation/slides/*.png,
+  readme-rows.md, voice-pass-notes.md; repository-only presentation/toy-bwr-core-models.mp4, presentation/.gitignore,
+  figures/s5_front.png, figures/fig-kinf-and-power.png. Not touched.
+
+Checks on the committed tree (HEAD cf839e9):
+  grep -rn PENDING docs/   : empty (exit 1)
+  make_listings.py --check : "8 files, 0 differ; 0 modules at HEAD differ from c3b975a", exit 0
+  check_citations.py       : "32 step rows, 0 table failures; 356 citations, 0 failures (0 of them result-key
+                             citations), 0 uncited Section 20 names", exit 0
+  staged paths             : all under docs/ (none outside; .devteam/ not staged)
+
+PDFs: copied from the workspace, not rebuilt. Both are newer than their workspace Markdown
+(manual pdf 22:46:39, md 22:43:45; programmer's manual pdf 22:46:42, md 22:44:26).
+
+F-0635: confirmed and closed (findings/F-0635.md, Confirmation).

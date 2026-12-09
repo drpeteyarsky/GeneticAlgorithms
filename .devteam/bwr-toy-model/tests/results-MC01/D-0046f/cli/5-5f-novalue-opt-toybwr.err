@@ -1,0 +1,4 @@
+usage: python -m toybwr [-h] [--data DATA] [--keys KEYS | --random RANDOM |
+                        --reference] [--seed SEED] [--version]
+                        [--fresh-types SPEC]
+python -m toybwr: error: argument --fresh-types: expected one argument

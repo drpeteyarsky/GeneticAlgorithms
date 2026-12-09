@@ -1,0 +1,48 @@
+== workspace manual (uncommitted edits present: git status)
+ M .devteam/bwr-toy-model/docs/bwr-toy/programmers-manual/CHANGES.md
+ M .devteam/bwr-toy-model/docs/bwr-toy/programmers-manual/appendices/appendix-a-model-functions.md
+ M .devteam/bwr-toy-model/docs/bwr-toy/programmers-manual/appendices/appendix-b-model-toybwr.md
+ M .devteam/bwr-toy-model/docs/bwr-toy/programmers-manual/appendices/appendix-c-checks.md
+ M .devteam/bwr-toy-model/docs/bwr-toy/programmers-manual/appendices/appendix-d-version.md
+ M .devteam/bwr-toy-model/docs/bwr-toy/programmers-manual/appendices/appendix-e-cli.md
+ M .devteam/bwr-toy-model/docs/bwr-toy/programmers-manual/appendices/appendix-f-init.md
+ M .devteam/bwr-toy-model/docs/bwr-toy/programmers-manual/appendices/appendix-g-main.md
+ M .devteam/bwr-toy-model/docs/bwr-toy/programmers-manual/appendices/symbol-table.md
+ M .devteam/bwr-toy-model/docs/bwr-toy/programmers-manual/build_pdf.py
+ M .devteam/bwr-toy-model/docs/bwr-toy/programmers-manual/bwr-toy-programmers-manual.md
+ M .devteam/bwr-toy-model/docs/bwr-toy/programmers-manual/bwr-toy-programmers-manual.pdf
+ M .devteam/bwr-toy-model/docs/bwr-toy/programmers-manual/check_citations.py
+ M .devteam/bwr-toy-model/docs/bwr-toy/programmers-manual/make_listings.py
+== make_listings.py --check (repo HEAD a440f31)
+make_listings --check: 8 files, 0 differ; 0 modules at HEAD differ from 517b1d2
+rc 0
+== git diff --stat 517b1d2 a440f31 -- toybwr ssga
+== cross-references to listings and sections (counts)
+207
+      1 Manual Section 12.2
+      1 Manual Section 4.10
+      1 Manual Section 4.2
+      1 Manual Section 4.3
+      1 Manual Section 4.5
+      1 Manual Section 4.8
+      1 Manual Section 4.9
+      1 Manual Section 8.6
+      1 Manual Section 8.7
+      2 manual Section 12.1
+      2 manual Section 8.1
+      1 manual Section 8.3
+      1 manual Section 8.5
+      1 manual Section 8.8
+== spec ids in user doc
+0
+== independent compare vs /tmp/mc01-4e (a440f31): python -I tests/mc01/listings_compare.py docs/bwr-toy/programmers-manual /tmp/mc01-4e
+appendix-a-model-functions.md toybwr/model.py 1-327 lines 327 mismatch 0 sha equal
+appendix-b-model-toybwr.md toybwr/model.py 328-1007 lines 680 mismatch 0 sha equal
+appendix-c-checks.md toybwr/checks.py 1-949 lines 949 mismatch 0 sha equal
+appendix-d-version.md toybwr/version.py 1-77 lines 77 mismatch 0 sha equal
+appendix-e-cli.md toybwr/cli.py 1-104 lines 104 mismatch 0 sha equal
+appendix-f-init.md toybwr/__init__.py 1-30 lines 30 mismatch 0 sha equal
+appendix-g-main.md toybwr/__main__.py 1-6 lines 6 mismatch 0 sha equal
+B-13.x ids in the main text: 0
+RESULT PASS
+rc 0

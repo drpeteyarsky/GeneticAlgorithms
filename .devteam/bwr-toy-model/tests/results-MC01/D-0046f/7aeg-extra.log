@@ -1,0 +1,17 @@
+PASS MC-7a LIBRARY_N_STEPS: 11
+PASS MC-7a 240 data cycle.n_steps == 7 in every row: {7}
+PASS MC-7a 560 data cycle.n_steps == 7 in every row: {7}
+PASS MC-7a 764 data cycle.n_steps == 7 in every row: {7}
+PASS MC-7a copied 240, E45G4 library false, ['E45G4']: n_steps 7
+PASS MC-7e 240 'all' builds; lowest hot k-inf at cand_E0 + 3 N dE > 0.1: N 11, lowest 0.1229
+PASS MC-7e 560 'all' builds; lowest hot k-inf at cand_E0 + 3 N dE > 0.1: N 11, lowest 0.1207
+PASS MC-7e 764 'all' builds; lowest hot k-inf at cand_E0 + 3 N dE > 0.1: N 11, lowest 0.1234
+PASS MC-7e LIBRARY_N_STEPS = 13, 'all' on 240 raises E-L15: 'k-inf curves go non-positive within the exposure range of a cycle'
+PASS MC-7g 'ALL' str: "ToyBWR(fresh_types) [bwr_toy_data.json]: fresh_types must be None, 'all' or a list of fuel-type names; got 'ALL' (did you mean 'all'?)"
+PASS MC-7g 'All' str: "ToyBWR(fresh_types) [bwr_toy_data.json]: fresh_types must be None, 'all' or a list of fuel-type names; got 'All' (did you mean 'all'?)"
+PASS MC-7g ['ALL']: "ToyBWR(fresh_types) [bwr_toy_data.json]: fresh_types[0] 'ALL' is not a fuel type of this data file; did you mean 'all'?"
+PASS MC-7g ['all']: "ToyBWR(fresh_types) [bwr_toy_data.json]: fresh_types[0] 'all' is not a fuel type of this data file; give 'all' on its own, not in a list"
+PASS MC-7g ['E45G4', 'ALL']: "ToyBWR(fresh_types) [bwr_toy_data.json]: fresh_types[1] 'ALL' is not a fuel type of this data file (defined: A, B, E42G0, E42G2, E42G4, E42G6, E42G8, E43G0, E43G2, E43G4, E43G6, E43G8, E44G0, E44G2, E44G4, E44G6, E44G8, E45G0, E45G2, E45G4, E45G6, E45G8, E46G0, E46G2, E46G4, E46G6, E46G8, E47G0, E47G2, E47G4, E47G6, E47G8, E48G0, E48G2, E48G4, E48G6, E48G8, E49G0, E49G2, E49G4, E49G6, E49G8)"
+PASS MC-7g file with a type 'All' accepts ['All']: fresh_types ['All']
+RESULT PASS
+exit 0

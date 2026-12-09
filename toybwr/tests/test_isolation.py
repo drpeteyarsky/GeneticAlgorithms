@@ -78,6 +78,19 @@ def test_fresh_process_imports_no_ga_module(tmp_path):
     assert line == ["GA_MODULES="], f"GA modules were imported: {line}"
 
 
+def test_fresh_process_with_selection_imports_no_ga_module(tmp_path):
+    """SPEC-COMP-MC01-FUELLIB 7 T-17 (B-13.5): check 1 run once with ``fresh_types="all"``: a model built
+    with a selection imports no ``ssga`` module."""
+    script = FRESH_SCRIPT.replace("toybwr.ToyBWR(os.path.join(folder, name))",
+                                  "toybwr.ToyBWR(os.path.join(folder, name), fresh_types=\"all\")")
+    assert script != FRESH_SCRIPT
+    p = subprocess.run([sys.executable, "-c", script], cwd=str(tmp_path), env=_env(),
+                       capture_output=True, text=True, timeout=600)
+    assert p.returncode == 0, p.stderr[-2000:]
+    line = [x for x in p.stdout.splitlines() if x.startswith("GA_MODULES=")]
+    assert line == ["GA_MODULES="], f"GA modules were imported: {line}"
+
+
 @pytest.mark.parametrize("args", [["--random", "1", "--seed", "0"]], ids=["random1"])
 def test_command_line_imports_no_ga_module(tmp_path, args):
     """SPEC-TECH-001 9.8 check 2 (B-3.8): ``python -X importtime -m toybwr --random 1 --seed 0`` exits 0
