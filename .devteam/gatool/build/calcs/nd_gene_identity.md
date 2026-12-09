@@ -3,7 +3,7 @@ id: CALC-M3.1-ND-GENE
 type: calc-notebook
 author_role: engineer
 milestone: M3.1
-version: 1
+version: 2
 status: draft
 owner: team
 inputs: [PLAN-MS-001, F-0001, docs/gatool/spec.md rev 2 Sections 5.5 6 8.3 9.1, results/cpga, results/specpga]
@@ -21,8 +21,8 @@ Format: Markdown with fenced code blocks (Jupyter is not installed; house standa
 | purpose | Test the riskiest assumption of M3.1: a CP fresh gene with one number per fuel-type descriptor keeps the `cp` and `specpga` presets bit-identical to the stored 240-core runs, and runs on a library with three descriptors per type. |
 | supports | Milestone M3.1 (PLAN-MS-001); spec rev 2 Section 5.5 (CP genome), Section 6 (fuel types, Tables 12 and 13), Section 8.3 items 3 and 4 (short runs), Section 9.1 (reproduction of stored results); F-0001 (cross-version rule, see Assumptions) |
 | author | Engineer (dispatch D-0001) |
-| version | 1 |
-| change note | First version. Code at branch `proto/m3.1`, commits `af2268e` (gene) and `29c6462` (scripts, docstrings); outputs at `78b4ad0`; head sanity comparison added at `4ecda21`. |
+| version | 2 |
+| change note | Version 2 (M3.2b, dispatch D-0002, F-0031): Cell 5's comment lines renumbered to the docstring's checks (1) to (5), and the tie comment now says what the check shows (rounding decides the C/D tie, giving D, not cost; F-0009). The two text references to the tie now say check 4 (Section 4 and Section 7). Comments and text only: no number changed. The corrected script is `proto/snap_checks.py` on branch `proto/m3.2b`; I reran it on the M3.1 code (Cell 5) and its output is the same to the last digit (`proto_out_fixes/snap_checks.txt` on `proto/m3.2b`). Version 1: code at branch `proto/m3.1`, commits `af2268e` (gene) and `29c6462` (scripts, docstrings); outputs at `78b4ad0`; head sanity comparison added at `4ecda21`. |
 
 ## 2. Purpose
 
@@ -58,7 +58,7 @@ Terms used below:
 - The per-generation history fields `mean_n_fresh`, `mean_snap`, `mean_offcore`, `mean_poor`, `mean_rep`, `mean_dmax`, `best_dmax`, `median_F` and the SPECPGA per-generation `n_A`, `n_B` are not in gatool's history, and `time_s` is wall time. They are not compared with the stored files. They are covered indirectly: the gatool run files equal those of the unmodified gatool in every field except the three expected ones, and the unmodified gatool equals the stored runs.
 - Two seeds per preset, as the task asks. Bit identity for these two seeds shows that the random draws and the arithmetic follow the same path; it is not a proof for every seed.
 - The synthetic library is made-up data that tests the code paths only; its numbers are not physics. The short runs test wiring, not performance.
-- Snap ties are exact floating-point ties. A point that is tied in exact arithmetic can be decided by rounding (Section 7, check 5); raised as F-0009.
+- Snap ties are exact floating-point ties. A point that is tied in exact arithmetic can be decided by rounding (Cell 5, check 4; Section 7); raised as F-0009.
 
 ## 5. Method
 
@@ -1025,7 +1025,7 @@ data files unchanged by the remake
 
 ### Cell 5: snap and never-silent step on the three-descriptor library
 
-This checks the new geometry directly. The point in check 3 is chosen at scaled coordinates (0.62, 1.0, 0.6): with all three descriptors it is nearest C; with the Gd2O3 descriptor left out (a two-descriptor layout of the same library) it is nearest D. So the third number takes part in the snap. Check 5 steps one fresh location of each type of a random genome and compares the new type with the nearest other type computed by hand from the scaled table.
+This checks the new geometry directly. The checks are numbered (1) to (5) as in the script's docstring, and the code comments use the same numbers. The point in check 3 is chosen at scaled coordinates (0.62, 1.0, 0.6): with all three descriptors it is nearest C; with the Gd2O3 descriptor left out (a two-descriptor layout of the same library) it is nearest D. So the third number takes part in the snap. Check 4 puts a point at the exact-arithmetic midpoint of C and D: floating-point rounding decides it, and the expected output is `-> snap D`, the dearer type (F-0009); it does not test the cost tie rule. Check 5 steps one fresh location of each type of a random genome and compares the new type with the nearest other type computed by hand from the scaled table.
 
 Code:
 
@@ -1046,26 +1046,27 @@ from toybwr import ToyBWR
 
 m = ToyBWR("proto/data/bwr_toy_data_3desc.json")
 cfg, _ = resolve({"run": {"variant": "cp"}})
+# 1. the descriptor table comes from the data file
 ft = fuel_table(cfg, m)
 print("source", ft["source"], "names", ft["names"])
 cl = C.CLayout(m, design_ud=ft["table"])
 print("bounds", cl.bounds)
 print("scaled rows", dict(zip(m.types, np.round(cl.scaled(cl.design_ud), 4).tolist())))
 print("cost", dict(zip(m.types, m.tp["cost_Musd"].tolist())))
-# 1. each library row snaps to itself
+# 2. each library row snaps to itself
 print("rows snap to themselves:", [m.types[int(C.snap_design(cl, *row))] for row in cl.design_ud])
-# 2. the third descriptor decides: scaled point (0.62, 1.0, 0.6)
+# 3. the third descriptor decides: scaled point (0.62, 1.0, 0.6)
 lo = np.array([b[0] for b in cl.bounds]); hi = np.array([b[1] for b in cl.bounds])
 p = lo + np.array([0.62, 1.0, 0.6]) * (hi - lo)
 print("point", np.round(p, 4).tolist(), "3-D snap:", m.types[int(C.snap_design(cl, *p))])
 cl2 = C.CLayout(m, design_ud={t: (v[0], v[2]) for t, v in ft["table"].items()})
 print("same point without gd2o3 (2-D):", m.types[int(C.snap_design(cl2, p[0], p[2]))])
-# 3. tie between C and D (equal scaled distance) goes to the cheaper (C)
+# 4. exact-arithmetic tie between C and D; rounding decides it (D), not cost; see F-0009
 s = cl.scaled(cl.design_ud)
 mid = lo + (s[2] + s[3]) / 2 * (hi - lo)
 d2 = ((cl.scaled(mid) - s) ** 2).sum(axis=1)
 print("C/D midpoint distances", d2.tolist(), "-> snap", m.types[int(C.snap_design(cl, *mid))])
-# 4. never-silent fresh step: from each type to the nearest other type in scaled space
+# 5. never-silent fresh step: from each type to the nearest other type in scaled space
 rng = np.random.default_rng(0)
 g = C.express(cl, C.random_genome(cl, rng))
 dd = np.sqrt(((s[:, None] - s[None]) ** 2).sum(-1)); np.fill_diagonal(dd, np.inf)
@@ -1316,7 +1317,7 @@ Stored fields not compared directly (no gatool counterpart): `time_s` (wall time
 **Sanity checks.**
 - The unmodified gatool reproduces the stored runs in the same fields: Cell 3 without `--head` and `--reeval` on its run files gives 75 of 75 (cpga) and 79 of 79 (specpga) paired fields identical for both seeds (`proto_out/compare_stored_head.txt`, written by the driver). So the stored runs are a fair reference, and the new code changes nothing in them.
 - The remade synthetic data files equal the committed ones (`git diff --exit-code proto/data`).
-- Exact-arithmetic tie (check 5 in Cell 5): the C/D midpoint has squared distances 0.2847222222222223 (C) and 0.2847222222222222 (D) after rounding, so it snaps to D, the dearer type. Ties to the cheaper type hold only for exact floating-point ties (F-0009). The repo test `tests/test_cpga.py::test_snap_design_scaled_and_tie` pins the exact A/B ties of the 240 core, and it passes.
+- Exact-arithmetic tie (check 4 in Cell 5): the C/D midpoint has squared distances 0.2847222222222223 (C) and 0.2847222222222222 (D) after rounding, so it snaps to D, the dearer type. Ties to the cheaper type hold only for exact floating-point ties (F-0009). The repo test `tests/test_cpga.py::test_snap_design_scaled_and_tie` pins the exact A/B ties of the 240 core, and it passes.
 
 ## 8. Conclusions
 
@@ -1338,6 +1339,12 @@ $ PYTHONPATH=. python3 -m pytest -q -p no:cacheprovider tests      # about 2.5 m
 ```
 
 Expected: `RESULT: identical in every compared field` twice in `proto_out/compare_stored.txt`, `passed 22 of 22` at the end of `proto_out/short3_runs.txt`, the snap checks as in Cell 5, and `341 passed, 4 skipped`. Wall times and the git commit in the run files will differ. The script needs commit `d82af71` in the repository (for the unmodified gatool) and writes to `/tmp/m31_head`.
+
+Cell 5 with the corrected comments (version 2, F-0031) runs on the M3.1 code from the script on branch `proto/m3.2b`; only its comments differ from `proto/snap_checks.py` on `proto/m3.1`:
+
+```bash
+$ cd /home/user/gatool-proto/m3.1 && PYTHONDONTWRITEBYTECODE=1 PYTHONPATH=. python3 /home/user/gatool-proto/m3.2b/proto/snap_checks.py
+```
 
 Note: my first preset runs were made at commit `af2268e`. The clean rerun at `29c6462` gave the same comparison results. `29c6462` changes only docstrings in the product code and adds the scripts. Commit `4ecda21` adds the head sanity comparison to the driver (its output was produced by the same command on the rerun's run files) and changes no product code.
 

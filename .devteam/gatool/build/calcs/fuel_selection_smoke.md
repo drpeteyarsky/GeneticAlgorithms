@@ -3,7 +3,7 @@ id: CALC-M3.2-FUEL-SELECTION
 type: calc-notebook
 author_role: engineer
 milestone: M3.2
-version: 1
+version: 2
 status: draft
 owner: team
 inputs: [PLAN-MS-001, F-0001, F-0002, F-0003, F-0008, F-0009, BN-M3.1, CALC-M3.1-ND-GENE, docs/gatool/spec.md rev 2 Sections 5.5 6 8.3, toybwr 2.1.0 at 2a4b439 and its docs, toybwr 2.0.0]
@@ -22,8 +22,8 @@ Format: Markdown with fenced code blocks (Jupyter is not installed; house standa
 | supports | Milestone M3.2 (PLAN-MS-001); spec rev 2 Section 5.5 (CP genome), Section 6 (fuel types), Section 8.3 items 3 and 4 (short runs); AC-4, AC-5, UC-004; F-0001 option 2 (early look), F-0002 (cap), F-0003 option 1 (pending, used as recommended), F-0008 item 2 (descriptor order); new findings F-0018, F-0019, F-0020 |
 | toybwr | **2.1.0 at commit `2a4b439ff3c9555a0ef32616fb3c300f0b7ad314`** (branch `claude/project-thread-gibxdl`, local ref, not fetched again), detached read-only worktree `/home/user/gatool-proto/toybwr-2.1.0`; 2.0.0 = the package as on main `dbd6484` (git tree `938d381`) |
 | author | Engineer (dispatch D-0001) |
-| version | 1 |
-| change note | First version. Product code at branch `proto/m3.2` commit `bfa59c0`; all outputs from the clean rerun at `bfa59c0`, committed at `b90d6fa`. In `b90d6fa` I also changed the comparison script of Cell 7 so that it counts `verified` and the W1 warning as identifier fields (they compare the identifier with the 2.0.0 one) and lets the M3.1 comparison differ in the seed list; the cross-version runs were not repeated, only compared again (`--skip-runs`). `c2f3d14` adds one comment line (a `shortcut:` marker) to `gatool/settings.py`, no code. |
+| version | 2 |
+| change note | Version 2 (M3.2b, dispatch D-0002, F-0032): Section 7, the sentence after the cap-share table now gives the F_ref range of the 16 capped non-SPE designs (801.1767 to 801.2195, read from Cell 5) and names the S1 `cp+spe` design separately (at the cap, F_ref 357.07). Text only; no calculation changed. All numbers of this notebook are for toybwr 2a4b439 (7-step window under a selection); the cap shares on 119ea0c (11-step window under a library selection) are in `build/calcs/fuel_selection_window11.md`. Version 1: first version. Product code at branch `proto/m3.2` commit `bfa59c0`; all outputs from the clean rerun at `bfa59c0`, committed at `b90d6fa`. In `b90d6fa` I also changed the comparison script of Cell 7 so that it counts `verified` and the W1 warning as identifier fields (they compare the identifier with the 2.0.0 one) and lets the M3.1 comparison differ in the seed list; the cross-version runs were not repeated, only compared again (`--skip-runs`). `c2f3d14` adds one comment line (a `shortcut:` marker) to `gatool/settings.py`, no code. |
 
 ## 2. Purpose
 
@@ -1734,7 +1734,7 @@ The full-length S1 table, and both S2 tables (12 of 12 pass), are in Cell 5. Wit
 | S1 (4.5 to 4.9 wt%, Gd) | **92.0 %** (100 % beyond window) | **99.3 %** (100 % beyond window) | 0 of 12 (12 beyond window) | **9 of 12** |
 | S2 (4.2 to 4.4 wt%, Gd) | 2.3 % (38.0 % beyond window) | 7.7 % (84.7 % beyond window) | 0 of 12 (6 beyond window) | **8 of 12** |
 
-The short runs have 2 cycles, so their last cycle still holds reference-pattern bundles from the default problem; that is why none reaches the cap. In the full runs, every non-SPE combination's reported design is at the cap on both subsets (plus `cp+spe` on S1); these capped designs all have EFPD 880.4348 and F_ref between 801.18 and 801.22. Raised as F-0018 (major).
+The short runs have 2 cycles, so their last cycle still holds reference-pattern bundles from the default problem; that is why none reaches the cap. In the full runs, every non-SPE combination's reported design is at the cap on both subsets (plus `cp+spe` on S1). All 17 capped designs have EFPD 880.4348. The 16 capped non-SPE designs (8 on S1, 8 on S2) have F_ref from 801.1767 (S2 `af`) to 801.2195 (S1 `ref`). The S1 `cp+spe` design is also at the cap, but with F_ref 357.07: its fitness is heavily penalized while its EFPD is only the cap. Raised as F-0018 (major).
 
 **Cross-version identity, default problem, seed 0 (Cell 7).**
 

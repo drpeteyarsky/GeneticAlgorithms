@@ -7,7 +7,7 @@ version: 1
 status: approved
 owner: customer
 inputs: [docs/gatool/spec.md rev 2, .quickdev/gatool/bundle (PoC verdict works)]
-visible_to: [team-lead, liaison, researcher, architect, planner, engineer, test-engineer, qa-reviewer, writer, release-manager]
+visible_to: [team-lead, liaison, researcher, architect, planner, engineer, test-engineer, qa-reviewer, writer, technical-writer, release-manager]
 ---
 # Goal brief: gatool, a configurable GA tool for the toy BWR
 

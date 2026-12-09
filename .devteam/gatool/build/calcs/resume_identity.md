@@ -3,7 +3,7 @@ id: CALC-M3.3-resume-identity
 type: calc-notebook
 author_role: engineer
 milestone: M3.3
-version: 1
+version: 2
 status: draft
 owner: team
 inputs: [PLAN-MS-001, docs/gatool/spec.md rev 2 Sections 7 and 8, gatool/runner.py, gatool/settings.py, gatool/cli.py, bundle README §3 and §4, bundle src/run_long.sh]
@@ -19,8 +19,8 @@ visible_to: [team-lead, architect, engineer, test-engineer, qa-reviewer]
 | purpose | Show that a gatool run killed mid-way and rerun into the same folder gives the same run files as an unbroken run, and that E9 still refuses another configuration |
 | supports | Milestone M3.3 (risk 3 of PLAN-MS-001: long runs under the 2-hour background limit); spec rev 2 §7.2 (E9) and §8.2 (outputs); findings F-0013, F-0014, F-0015 |
 | author | Engineer (dispatch D-0001) |
-| version | 1 |
-| change note | First version. Code under test: worktree `/home/user/gatool-proto/m3.3`, branch `proto/m3.3`, commit `99e8e1e` |
+| version | 2 |
+| change note | Version 2 (M3.2b, dispatch D-0002, F-0033): Section 7.5 now runs the old code from `git archive d82af71` in `/tmp/m33f13/old` instead of the repository's working tree, so the F-0013 demonstration no longer depends on what that working tree holds. I reran Section 7.5 this way; the output is the same as in version 1 apart from the folder name of the old code (exit 0 then exit 2 with the same hashes for the old code, exit 0 twice for the prototype). Nothing else changed. Version 1: code under test: worktree `/home/user/gatool-proto/m3.3`, branch `proto/m3.3`, commit `99e8e1e` |
 
 Format: Markdown with fenced code blocks (Jupyter is not installed here; PLAN-MS-001, "Notebook format").
 
@@ -329,11 +329,12 @@ A change of 1e-12 in one value is caught, so the comparison is not blind.
 
 ### 7.5 E9 false refusal before the fix (F-0013)
 
-The old E9 computed the configuration hash before `validate` set `spe.frozen_design` to the library's first fuel type; the run file stores the hash computed after. With a library whose first type is not `A`, adding a seed to the folder of the same configuration was refused. I show it with the 240-core data file with types A and B renamed C and D (all `type` references renamed too), variant `ref`, population 10, 2 generations, 2 cycles: run seed 0 into a folder, then seed 1 into the same folder, once with the repo code (`d82af71`) and once with the worktree (`99e8e1e`).
+The old E9 computed the configuration hash before `validate` set `spe.frozen_design` to the library's first fuel type; the run file stores the hash computed after. With a library whose first type is not `A`, adding a seed to the folder of the same configuration was refused. I show it with the 240-core data file with types A and B renamed C and D (all `type` references renamed too), variant `ref`, population 10, 2 generations, 2 cycles: run seed 0 into a folder, then seed 1 into the same folder, once with the old code of commit `d82af71` and once with the worktree (`99e8e1e`). The old code is extracted from the commit with `git archive` into `/tmp/m33f13/old` (its `gatool`, `ssga` and `toybwr`), so the result does not depend on the repository's working tree; the renamed data file is made from that copy's toybwr too.
 
 ```bash
-mkdir -p /tmp/m33f13 && cd /tmp/m33f13
-PYTHONPATH=/home/user/GeneticAlgorithms python3 -c "
+rm -rf /tmp/m33f13 && mkdir -p /tmp/m33f13/old && cd /tmp/m33f13 && export PYTHONDONTWRITEBYTECODE=1
+git -C /home/user/GeneticAlgorithms archive d82af71 gatool ssga toybwr | tar -x -C /tmp/m33f13/old   # old code, pinned
+PYTHONPATH=/tmp/m33f13/old python3 -c "
 import json; from toybwr.model import core_data_path
 d = json.load(open(core_data_path(240)))
 d['fuel_types'] = {'C': d['fuel_types']['A'], 'D': d['fuel_types']['B']}
@@ -343,14 +344,14 @@ def fix(x):
     if isinstance(x, list): return [fix(i) for i in x]
     return x
 json.dump(fix(d), open('cd.json', 'w'))"
-for repo in /home/user/GeneticAlgorithms /home/user/gatool-proto/m3.3; do rm -rf out; for k in 1 2; do
+for repo in /tmp/m33f13/old /home/user/gatool-proto/m3.3; do rm -rf out; for k in 1 2; do
   PYTHONPATH=$repo python3 -m gatool run --variant ref --data cd.json --seeds $((k-1)) --workers 1 \
     --set ga.pop_size=10 --set ga.n_gen=2 --set ga.n_cycles=2 --out out > log$k 2>&1
   echo "$repo run $k exit $?"; grep -E "^error" log$k; done; done
 ```
 ```text
-/home/user/GeneticAlgorithms run 1 exit 0
-/home/user/GeneticAlgorithms run 2 exit 2
+/tmp/m33f13/old run 1 exit 0
+/tmp/m33f13/old run 2 exit 2
 error E9: output folder out holds results of another configuration (hash e40805b385235bef vs 4828b592e2782d1a)
 /home/user/gatool-proto/m3.3 run 1 exit 0
 /home/user/gatool-proto/m3.3 run 2 exit 0
