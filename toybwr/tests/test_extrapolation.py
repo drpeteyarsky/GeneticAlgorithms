@@ -3,8 +3,9 @@
 Test hooks X-3 to X-9 of SPEC-COMP-MC02-EXTRAP section 10, model side (B-14.7, B-1.5): the two-segment
 rule of ``ToyBWR._cycle_length`` on synthetic k-eff rows, its floor at the old cap, its continuity, and
 the result keys ``L_extrapolated`` and ``L_extrap_efpd``; the unchanged ``shortfall``. X-10 is T-12b and
-T-23 in ``test_fuel_library.py``. X-2 was checked once (proof 2 of T-MC02-3); X-1, X-11 and X-12 hold
-against the 2.2.0 baseline.
+T-23 in ``test_fuel_library.py``. X-2 was checked once (proof 2 of T-MC02-3, CALC-021). X-1, X-11 and
+X-12 are the permanent test of SPEC-COMP-MC02-EXTRAP 6.4 at the end of this file: ``_2.2.0`` against
+``_2.1.0``, case by case, and the CLI texts line by line.
 
 The loading sets: on each core, ``fresh_types=["A", "B"]`` with 60 random key vectors
 (``default_rng(3300 + core)``), where most loadings reach the old cap. The 300-loading sets of the spec
@@ -171,3 +172,82 @@ def test_x9_shortfall_and_other_rows_unchanged(n):
     cap = _capped(m, k)
     assert r["L_efpd"][~cap].tobytes() == old_efpd[~cap].tobytes()
     assert np.all(r["L_efpd"][cap] >= old_efpd[cap])
+
+
+# ================================================================ X-1, X-11, X-12: the permanent test (6.4)
+
+def _baseline(tag):
+    """(arrays, metadata) of the baseline pair ``tag`` in ``toybwr/tests/data/``."""
+    import json
+    import os
+    stem = os.path.join(os.path.dirname(os.path.abspath(__file__)), "data", f"bwr_toy_regression_baseline_{tag}")
+    with open(stem + ".json", encoding="utf-8") as f:
+        return np.load(stem + ".npz"), json.load(f)
+
+
+def _rule(keff, dE, kt, lin):
+    """L (GWd/t) of SPEC-COMP-MC02-EXTRAP 3.2 written out from the spec, independent of the model code."""
+    P, n = keff.shape
+    Ex = np.arange(n) * dE
+    above = keff >= kt
+    last = np.where(above.any(axis=1), n - 1 - np.argmax(above[:, ::-1], axis=1), -1)
+    L = np.full(P, np.nan)
+    r = np.flatnonzero(last == n - 1)
+    slope = np.minimum((keff[r, -1] - keff[r, -2]) / dE, -1e-4)
+    d = (keff[r, -1] - kt) / -slope
+    past = 2 * dE + np.maximum(keff[r, -1] - kt + 2 * dE * slope, 0.0) / np.maximum(-slope, lin)
+    L[r] = Ex[-1] + np.where(d >= 2 * dE, past, d)
+    return L
+
+
+def test_x12_2_2_0_against_2_1_0():
+    """X-12, X-1 (B-14.7, B-14.8; SPEC-COMP-MC02-EXTRAP 6.4): for every result case, every array of
+    ``_2.1.0`` other than ``L_efpd`` is byte-identical in ``_2.2.0``; ``L_efpd`` is byte-identical outside
+    the capped set (3.3, from ``_2.1.0``'s ``keff``) and equals the rule on it; ``L_extrapolated`` and
+    ``L_extrap_efpd`` are in ``_2.2.0`` only and equal their definitions; every other array (solve_core,
+    problems, inputs) is byte-identical. This replaces the byte-identity of 2.1.0 against 2.0.0 as the
+    lock's link to the version before."""
+    (a, ma), (b, mb) = _baseline("2.1.0"), _baseline("2.2.0")
+    m = _model(240)
+    dE, kt, lin, epg = m.dE, m.k_target, m.lin_slope, m.efpd_per_gwdt
+    new = {k for k in b.files if k.endswith(("/L_extrapolated", "/L_extrap_efpd"))}
+    assert set(b.files) == set(a.files) | new and not new & set(a.files)
+    moved = {}
+    for k in a.files:
+        if not k.endswith("/L_efpd"):
+            assert a[k].dtype == b[k].dtype and a[k].shape == b[k].shape and a[k].tobytes() == b[k].tobytes(), k
+    for c, info in ma["cases"].items():
+        if info["kind"] != "result":
+            continue
+        keff, old, now = a[c + "/keff"], a[c + "/L_efpd"], b[c + "/L_efpd"]
+        S = keff.shape[1] - 1
+        cap = _capped(m, keff)
+        assert old[~cap].tobytes() == now[~cap].tobytes(), c
+        assert (_rule(keff, dE, kt, lin)[cap] * epg).tobytes() == now[cap].tobytes(), c
+        assert np.all(now[cap] >= old[cap]), c
+        ext = keff[:, -1] >= kt
+        assert np.array_equal(b[c + "/L_extrapolated"], ext) and b[c + "/L_extrapolated"].dtype == np.bool_, c
+        assert np.allclose(b[c + "/L_extrap_efpd"], np.where(ext, now - S * dE * epg, 0.0), rtol=0, atol=1e-9), c
+        assert np.all(b[c + "/L_extrap_efpd"][~ext] == 0.0), c
+        moved[c] = list(np.flatnonzero(cap))
+    # the stored capped set of the lock (F-0780 triage): the 560 reference loading, the 764 reference
+    # loading and the 764 core's first random loading
+    assert {c: v for c, v in moved.items() if v} == {"c560_base": [0], "c764_base": [0, 1]}
+
+
+def test_x11_cli_text_moves_only_in_capped_lengths():
+    """X-11 (B-14.7): the ``_2.2.0`` CLI texts differ from ``_2.1.0`` only on row 4 of the 764 table (a
+    loading at the old cap), and only in the ``L_EFPD`` column: 880.4 there, larger now."""
+    (_, ma), (_, mb) = _baseline("2.1.0"), _baseline("2.2.0")
+    m = _model(240)
+    cap = f"{(m.n_steps + 2) * m.dE * m.efpd_per_gwdt:.1f}"
+    diff = set()
+    for core in ma["cli"]:
+        x, y = ma["cli"][core]["stdout"].splitlines(), mb["cli"][core]["stdout"].splitlines()
+        assert len(x) == len(y) and ma["cli"][core]["argv"] == mb["cli"][core]["argv"]
+        for i, (u, v) in enumerate(zip(x, y)):
+            if u != v:
+                cols = [j for j, (p, q) in enumerate(zip(u.split(), v.split())) if p != q]
+                assert cols == [1] and u.split()[1] == cap and float(v.split()[1]) > float(cap), (core, u, v)
+                diff.add((core, i - 1))
+    assert diff == {("c764", 4)}
