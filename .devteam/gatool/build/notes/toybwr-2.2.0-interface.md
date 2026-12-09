@@ -27,3 +27,11 @@ Branch: claude/project-thread-xhmbvl. The commit comes when the code lands. Thei
 - `shortfall` does not change (every capped design is already past the 620 EFPD target); the new differentiation is in `L_efpd` itself.
 - The slope rule past the old cap is still under review. Early accuracy: good for default A/B designs (rank correlation 0.96 to 0.99), coarse for designs packed with fresh gadolinia fuel (0.3 to 0.9, overestimating by 150 to 400 EFPD, because the gadolinia is still burning at the end of the window). Final numbers come with the commit.
 - The data hash and model identifier change in 2.2.0.
+
+## Update 2026-12-09 03:41Z (code pushed, not released)
+- Code head 0aa00f4 on claude/project-thread-xhmbvl (b2be786 on top only regenerates manual listings). Tests, QA and docs still to run there: a build to code against, not a release.
+- Keys as above: `fuel_loadings()`, `loading_basis`, `L_extrapolated`, `L_extrap_efpd`.
+- Slope rule (final): 2.1.0 arithmetic up to the old cap, then the steeper of the last-step and LRM slopes, with no upper limit.
+- Default 240 problem: bit-identical. 560 reference L_efpd 880.43 -> 1081.68; 764 reference 880.43 -> 1146.28.
+- `shortfall`, feasibility and the cost and margin orderings unchanged.
+- Measured accuracy: Spearman against resolved lengths 0.96 to 1.00 for the default problem; 0.53 to 0.69 for ["A","B"] random loadings on 560 and 764. Median overestimate +8 EFPD within 1 step past the window, +145 at 2 to 3 steps, +406 beyond 6.
