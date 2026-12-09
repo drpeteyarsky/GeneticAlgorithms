@@ -1,12 +1,12 @@
-"""Write the source appendices (listings) of the programmer's manual, and its symbol table, from commit c3b975a.
+"""Write the source appendices (listings) of the programmer's manual, and its symbol table, from commit 56387cb.
 
-The commit is version 2.1.0 of ``toybwr``.
+The commit is version 2.2.0 of ``toybwr``.
 
 Run from anywhere:
     python3 docs/bwr-toy/programmers-manual/make_listings.py [--repo PATH] [--check]
 
 What it does:
-    1. Checks that the commit COMMIT (a full hash, version 2.1.0) exists in the repository; it stops otherwise.
+    1. Checks that the commit COMMIT (a full hash, version 2.2.0) exists in the repository; it stops otherwise.
        The script is pinned to a commit, not to a tag, so it needs no tag (Team Lead's decision, F-0430).
     2. Reads each module of ``toybwr`` with ``git show <COMMIT>:toybwr/<file>``, never from the working tree,
        and checks its SHA-256 against FILE_SHA256.
@@ -45,14 +45,14 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 OUT_DIR = os.path.join(HERE, "appendices")
 TABLE = os.path.join(OUT_DIR, "symbol-table.md")
 
-VERSION = "2.1.0"
-COMMIT = "c3b975a26c0c4b2bae5da761a1bc9027dd80c9f7"
+VERSION = "2.2.0"
+COMMIT = "56387cb5943600fa8f157bd597e81aa8e42cc649"
 
 # SHA-256 of each module at the commit (git show <COMMIT>:toybwr/<file>)
 FILE_SHA256 = {
-    "model.py": "f71f28653be8eb38e18749f2faf049b4aeb32dbfc62dce71a05a26656d80d50a",
-    "checks.py": "ef52389b8f0eed6db1dcdffb763fe0e97e4e11130ca9d6c550d0ddc67008096f",
-    "version.py": "741ea46bc33617bbd2dafda0e9a8be5089f39c20a7a3d35d0ffb4c1312de1e71",
+    "model.py": "69c9962d3b1d5dc656979004061371093b4a651d640f6939a8d2e09e80111423",
+    "checks.py": "c6ae47924dabf8a608057d457695f407664f2aa6b093d3801d18508365d4aa2b",
+    "version.py": "dc786d643dc66563031dd94f772c618e3d4f1183ac97500b8de3a7a414402447",
     "cli.py": "9a5effaaf071ee1412cca1f9019a295d4f9a68e8bedc28fb02744f7e11d67222",
     "__init__.py": "a0e59fa481f8b86a50aace530b0635979520512220007cd591d5c4324a5c2c90",
     "__main__.py": "7be559b8d49076f66297526f8b53672a5d5e1e489fb9cccb1f360c35b1a5921f",
@@ -62,15 +62,15 @@ FILE_SHA256 = {
 APPENDICES = [
     ("A", "model.py", 1, 332, "model-functions",
      "The module text, the data paths, the physics functions and the solver seam."),
-    ("B", "model.py", 333, 1020, "model-toybwr", "The class `ToyBWR`, from the banner comment before it to the end of the file."),
-    ("C", "checks.py", 1, 960, "checks", None),
-    ("D", "version.py", 1, 77, "version", None),
+    ("B", "model.py", 333, 1076, "model-toybwr", "The class `ToyBWR`, from the banner comment before it to the end of the file."),
+    ("C", "checks.py", 1, 1112, "checks", None),
+    ("D", "version.py", 1, 82, "version", None),
     ("E", "cli.py", 1, 104, "cli", None),
     ("F", "__init__.py", 1, 30, "init", None),
     ("G", "__main__.py", 1, 6, "main", None),
 ]
 
-EXACT = ("This listing is exact for version 2.1.0 (commit `c3b975a`).  It is generated from that commit by "
+EXACT = ("This listing is exact for version 2.2.0 (commit `56387cb`).  It is generated from that commit by "
          "`make_listings.py` and is "
          "regenerated for any later version; do not edit it by hand.")
 NOTE = ("Comments in the source cite the developers' internal design records by identifier; those records are not "
@@ -262,6 +262,8 @@ STEPS = [
     ("ToyBWR._cycle", "depletion", "E = E + 0.5 * (rpf + rpf_end) * self.dE", "if s < S:", "E = E + rpf * self.dE", ()),
     ("ToyBWR._cycle", "cycle-length", "L = self._cycle_length(keff)", "L = self._cycle_length(keff)",
      "L = self._cycle_length(keff)", ()),
+    ("ToyBWR._cycle", "extrapolated", "ext = keff[:, -1] >= self.k_target", "ext = keff[:, -1] >= self.k_target",
+     "ext = keff[:, -1] >= self.k_target", ("L_extrapolated", "L_extrap_efpd")),
     ("ToyBWR._cycle", "cold-map", 'rodded = kc - lim["rod_worth_dk_inf"] * self._node_bladed',
      "kc = self.kinf_cold(t, E0)", 'rodded = kc - lim["rod_worth_dk_inf"]', ()),
     ("ToyBWR._cycle", "stuck-cell", "score[:, ~self.cell_bladed] = -np.inf", "score = (kc * self.importance)",
