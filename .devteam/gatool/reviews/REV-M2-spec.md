@@ -3,92 +3,141 @@ id: REV-M2-spec
 type: review
 author_role: qa-reviewer
 milestone: M2
-version: 1
+version: 2
 status: draft
 owner: team
-inputs: [SPEC-REV3-DELTA, SPEC-BEH-001, SPEC-TECH-001, PLAN-MS-001, F-0001, F-0002, F-0003, F-0004, docs/gatool/spec.md rev 2, .quickdev/gatool/bundle/README.md, .quickdev/gatool/bundle/report.md]
+inputs: [BRIEF-001, UC-001, SPEC-REV3-DELTA v2, SPEC-BEH-001 v2, SPEC-TECH-001 v2, PLAN-MS-001 v3, REV-M2-spec v1, F-0002, F-0003, F-0023 to F-0030, F-0038, docs/gatool/spec.md rev 2]
 visible_to: [team-lead, architect, engineer, test-engineer, qa-reviewer, liaison]
 ---
-# QA review REV-M2-spec of the three M2 documents (spec revision 3 delta, behaviour, technical)
+# QA review REV-M2-spec of the three M2 documents (spec revision 3 delta, behaviour, technical), version 2
 Verdict: pass with fixes
 
 ## Summary (first person)
-I reviewed `01-spec/spec-rev3-delta.md`, `01-spec/behaviour.md` and `01-spec/technical.md` (dispatch D-0001, task M2-QA) against spec revision 2, the bundle's README §4 and report, the milestone plan and F-0001 to F-0004. The three documents are thorough and mostly consistent. The delta covers topics (a) to (g), each with sources; the behaviour layer maps AC-1 to AC-9 and UC-001 to UC-006; the technical spec dispositions every README §4 item, answers F-0002 and gives input, output and done-when for M4.1 to M4.6.
+This is my confirmation review for dispatch D-0002. I reran my M2 checks on version 2 of `01-spec/spec-rev3-delta.md`, `01-spec/behaviour.md` and `01-spec/technical.md`, and on the plan's M4.1 row (milestones version 3). This time I had the brief and the use cases, so I also checked every AC-n and OQ-n citation in the three documents against the brief.
 
-I raised eight findings (F-0023 to F-0030). Two are major: the resume text of the delta contradicts itself so that E9, read literally, never fires and another configuration's results would be deleted (F-0023), and no document says which keys of a fuel-type record are descriptors, which decides the gene dimension and the preset identity (F-0024). The milestone's exit needs no open major finding, so M2 can close once those two are fixed. Both are text fixes in documents still in draft.
+All my version 1 findings are resolved:
+- I closed F-0023, F-0024, F-0027, F-0028, F-0029 and F-0030.
+- For F-0025 (team part) and F-0026 (wording only), I confirmed the fixes. Both stay escalated, because Pete's answer at check-in 1 is still open.
+- I checked F-0038's fix (the toybwr window change at 119ea0c) and found no defect. I left its status for the Team Lead, who raised it.
 
-I did not have the brief (BRIEF-001) or the use-case file in my inputs. So I could not check the exact wording of AC-1 to AC-9, UC-001 to UC-006 or open questions 1 to 4 against the documents. Where I judge support for a change, I used the AC and OQ wording as quoted in F-0001, F-0003, the plan and the bundle README §6 (which lists the open questions in another numbering). The Team Lead should check the citations "OQ-1" to "OQ-4" and the AC numbers against the brief itself.
+Both major findings of version 1 are closed. As far as my findings go, no major finding is open on the M2 documents.
+
+The citation check found two small mismatches, which I recorded as one polish finding (F-0043):
+- the delta cites AC-5 and OQ-2 for the normalization rule, which neither names;
+- three constraint rows of the behaviour layer are mapped to acceptance criteria that do not contain them.
+
+Nothing else blocks M2. The remaining customer points are marked and listed for Pete in the delta's Section 0 table.
 
 ## Spec compliance
 
-### Check 1: the delta covers topics (a) to (g)
+### Confirmation of my findings
 
-| Topic | Where | Result |
+| Finding | What I checked | Result |
 |---|---|---|
-| (a) Per-problem fresh fuel selection | Δ2.1 to Δ2.6 (scope, `fuel.fresh_types`, new Section 6.2, E13 to E16, E8, no new warning), Δ11 items 1 and 3 | pass |
-| (b) n-dimensional CP fresh gene | Δ3.1 to Δ3.5 (Table 1, Table 12, Section 6.4 items 1 to 9, `cp.sig_fresh`); defaults kept exact (item 7) | pass, with F-0024 (which keys are descriptors) and F-0026 (one-type case against E12 (a)) |
-| (c) Descriptor handling and E12 | Δ4.1 to Δ4.3 (Section 6.3, Table 13, E12 (a) to (d)) | pass, with F-0024 and F-0026 |
-| (d) `spe.frozen_design` default | Δ5.1 (first fresh type of the problem in data-file order; E12 (d), E15; W3 not triggered by the default) | pass |
-| (e) Batch-map repair rule with the periphery off | Δ6.1 (rules 1 to 3, evidence 106 of 2000, user-guide example, test that rule 3 never fires with the periphery on) | pass |
-| (f) Resumable runs with E9 | Δ7.1, Δ7.2 | finding F-0023 (major): "complete" is defined with this run's hash, so "a complete seed with another hash" in E9 is empty; a literal reading deletes another configuration's results |
-| (g) Per-type fresh counts | Δ8.1 (run files, summary, compare, stored-run reader with sum check) | pass |
+| F-0023 (major) | Δ7.1 item 1 defines five states (complete, foreign, unreadable, partial, absent), and item 2 and E9 (Δ7.2) use them. B-3.28, B-5.9 and behaviour Section 7 match. In technical 7.1, I listed every combination of files: JSON absent, unparsable, parsable with another hash or identifier, or parsable for this run, each with and without the text, temporary and error files. Each combination falls in exactly one state. My concrete case is now foreign, so E9 fires and the folder is unchanged. E9 is decided in `validate` before any file is removed. Test 11 covers partial (a) and (b), foreign and unreadable. | closed |
+| F-0024 (major) | Δ6.3 item 1 and technical R1 give one rule: toybwr's three keys in a fixed order, then keys named in `[fuel.<type>]`. No other record key is a descriptor, and technical Section 1 fact 8 lists the cost and curve keys. The rule matches AC-4's named keys and rev 2 Section 6 ("The descriptor names are not fixed"). Test 9 and Δ11 item 3.9 test it. | closed |
+| F-0025 (team part) | B-4.7 cites "Δ9; F-0002". Its AC column is "—", and table 8.1 lists it under "No AC". The delta marks topic (h) [F-0025] and gives Pete three options (Δ0 row 6). | team part confirmed; stays escalated for Pete |
+| F-0026 (wording) | E12 (a) is limited to two or more fresh types in Δ3.7, technical R7 and B-5.12. This agrees with Δ3.4 item 10 and B-3.26. The text is consistent under all three options of Δ0 row 2. | wording confirmed; stays escalated with F-0003 |
+| F-0027 | Technical 3.6: `gatool.run` prints each warning once, and the CLI does not print them again. 3.8, Section 5 row 11, the M4.1 row and test 1 agree, and B-4.9 holds for both entry points. | closed (spec). I did not see the code commit. |
+| F-0028 | Plan v3 M4.1 row: "PBPR limit in one place (`fom.PBPR_LIMIT`), with the reason ...". It matches technical Section 5 row 1b and the technical M4.1 row. | closed |
+| F-0029 | I compared all 86 rows with tables 8.1 and 8.2 by script, and both match exactly. The "all" rows and the rows with no use case are explained. | closed |
+| F-0030 | "Snap order", ARO, toybwr's codes, `cap1`, `cap2` and `n_lim` are now defined (delta Section 0 item 6; behaviour Section 7; technical Sections 1, 3.9 and 13). | closed |
 
-### Check 2: the delta changes nothing in revision 2 without support
-I went through every change of the delta and its stated source:
-- Status line and Section 12 (Δ1): D6, D7 and F-0001 option 2. Pass. I could not compare the Section 12 item 7 wording with the brief's open questions (brief not given).
-- Topic (a): AC-5, D6, UC-004; E13 to E16 from AC-2 and the UC-004 edge cases; E8 from README §4 (AC-9); normalizations and regions from the default model from OQ-2 and AC-5. Pass.
-- Topic (b): AC-4 and AC-3. The change of the bounds and of `cp.sig_fresh` from "over the fuel library" (rev 2 Table 8, Table 12) to "over the fresh types of the problem" is supported: AC-4 bases the descriptors on the selected types, and only this reading keeps the presets exact on a 2.1.0 file (AC-3). Pass.
-- Topic (c): AC-4 and rev 2 Section 6's cross-check sentence. The rename of `u235_wt`, `n_gd` to the data file's names is needed for that cross-check and is flagged to Pete. Pass.
-- Topic (d): OQ-3. Pass.
-- Topic (e): OQ-4 and AC-9. Pass.
-- Topic (f): brief constraint (cloud runs), plan M3.3, rev 2 E9. Pass in substance; wording defect in F-0023.
-- Topic (g): AC-4 and AC-9 (README §4 Checker row). Pass.
-- Topic (h), cap flags: only F-0002 (a team finding) supports it. The delta flags it openly for Pete, but behaviour B-4.7 cites AC-6 as its basis. Finding F-0025 (minor, owner customer).
-- Topic (i), feasibility criterion: AC-9 (README §4: "State the criterion in the spec, or take it from the figures-of-merit limits"). Pass.
-- Δ11 items 1 to 4 (CLI example, failed seeds with exit code 1, new tests, F-0001 option 2 in Section 9.1): AC-5, AC-9, AC-2, D7. Pass.
+### Check of F-0038's fix (toybwr at 119ea0c)
+- **Window and cap follow `m.n_steps`.** The window is `m.n_steps * m.dE * m.efpd_per_gwdt` and the cap is `(m.n_steps + 2) * m.dE * m.efpd_per_gwdt`, both from the problem's model. They are stated in technical Section 1 fact 3, Section 3.3 (`window(model)`) and Section 6 item 1; in Δ2.3 item 6 and Δ9.1; and in B-6.5. All of them give 7 steps on the default problem and on `["A", "B"]`, and 11 steps on a selection that holds a library type. Pass.
+- **Arithmetic.** I used efpd_per_gwdt = 1000 × 0.18 / 4.6 = 39.1304. With 7 steps, the window is 684.78 EFPD and the cap 880.43 EFPD. With 11 steps, they are 1076.09 and 1271.74 EFPD. The documents agree. Pass.
+- **At the cap.** Δ9.1, B-4.7, behaviour Section 7, and technical Sections 1, 6 and 13 all say that at the cap, EFPD and cost per EFPD are "neither values nor bounds", and that designs at the cap must not be ranked by cycle length. I searched the three documents and the plan for "bound". The only hits are "not a lower bound" and the descriptor bounds, so no text calls EFPD at the cap a bound. Pass.
+- **Freeze, risk and selection.** Technical Section 8 records the toybwr git commit and where toybwr is imported from. Its cap check adds `"all"` on the 240 core. Risk 1 and Section 6 item 4 say the identifier does not separate pre-release commits. Δ2.3 item 4, B-3.21 and the M4.6 row say that `["A", "B"]` is a selection. F-0002's Resolution item 4 is corrected. Pass.
+- **Not checked.** toybwr itself was not in my inputs. I took the values of `LIBRARY_N_STEPS`, `dE`, toybwr's test T-23 and `n_lim` (8 states) from the documents. The M3.2b notebook is where they are measured.
 
-### Check 3: behaviour.md maps every AC and UC
-- Every one of AC-1 to AC-9 has behaviours in Section 8.1, and the index matches the AC column of every row exactly (I compared them by script). Pass.
-- Every one of UC-001 to UC-006 has behaviours in Section 8.2, but the index leaves out B-3.27, B-4.9, B-6.5 and B-6.7 for use cases their rows name. Finding F-0029 (polish).
-- Every behaviour cites spec text (S§ or Δ). Items resting only on the delta are marked *(rev 3)*, and F-0003 items are marked. Pass.
-- I could not check that each AC's full text is covered, because the brief was not in my inputs.
+### Citation check: AC-n and OQ-n against the brief
 
-### Check 4: technical.md
-- **README §4 dispositions:** every row of the register (10 rows, split into 1a to 10) and the Checker's "warnings printed twice" note (row 11) has a disposition, a reason and a milestone. Pass. Row 1b keeps the PBPR limit as one constant with a reason, which departs from the plan's M4.1 criterion "PBPR limit from the data file": finding F-0028 (minor, routed to the Team Lead to align the plan). Row 11's fix creates a gap for the Python interface: finding F-0027 (minor).
-- **F-0002 answered:** Section 6 (window and cap from model attributes, two flags, reporting, no change to the fitness, measurement) with Section 8 (cap check at the freeze) and Section 12 (risk 1). The arithmetic checks: 7 x 2.5 GWd/t x 1000 x 0.18 / 4.6 = 684.8 EFPD (window) and 9 x 2.5 x 39.13 = 880.43 EFPD (cap). Pass.
-- **M4 milestones:** Section 4 gives input, output and done-when for M4.1 to M4.6. The seed count of M4.5 (12 x 10 x 3 + 5 x 10 = 410) agrees with the plan and with spec rev 2 Section 10.3. Pass. (Technical moves the resume work into M4.3, which the plan's M4.3 row does not name; the plan says the M4 rows are refined from the technical spec, so I do not raise it.)
-- **Seed states for resume:** technical Section 7.1 has no state for a JSON file of this run without its text file; folded into F-0023.
-- **Descriptor keys:** Section 3.2 does not say how descriptor keys are recognised; F-0024.
+**Delta (15 citing lines).**
+
+| Place | Cited | Result |
+|---|---|---|
+| Δ0 item 2 | Definitions of AC-n, OQ-n, D7 | pass |
+| Δ1, Section 12 item 7 | OQ-1 to OQ-4 readings | pass: the text matches the brief's four readings |
+| Δ2.1, Δ2.2 | AC-5, D6 (UC-004) | pass |
+| Δ2.3 | AC-5, D6, OQ-2 | pass for items 1 to 6, except item 2 (c). Neither AC-5 nor OQ-2 names the normalizations; the support is AC-1 ("per-core normalizations"). See F-0043. |
+| Δ2.4 | AC-2, AC-5, UC-004, OQ-1 | pass. AC-2 names E1 to E12 only, so for E13 to E16 it supplies only the rule "before any run starts". AC-5 and the UC-004 edge cases give the direct support. OQ-1 supports E16 (toybwr 2.0.0 may still be on main). |
+| Δ2.5 | AC-5, README §4 (AC-9) | pass |
+| Δ2.6 | AC-2 | pass |
+| Δ3 source | AC-4, AC-3, AC-8, AC-2; rev 2 Section 6 quotations | pass. I found both quotations verbatim in rev 2 Section 6. Two readings are already escalated under F-0003: the per-value table fallback against AC-4's "fallback", and dropping a one-value descriptor. |
+| Δ5.1 | OQ-3 | pass ("the first selected type in data-file order unless the user names one") |
+| Δ6.1 | OQ-4, AC-9 | pass |
+| Δ7.2 | brief constraint (cloud runs) | pass. The constraint is quoted verbatim. |
+| Δ8.1 | AC-4 | pass. The quotation is verbatim. |
+| Δ10 | AC-9 | pass |
+| Δ11 items 1 to 4 | AC-5; AC-9; AC-2, AC-4, AC-5; F-0001 | pass |
+
+**Behaviour (86 rows, plus tables 8.1 and 8.2).** I read every row's AC column against the brief's wording.
+- AC-1 rows: these are rev 2 Sections 3 to 8 behaviours, which AC-1 lists. Pass.
+- AC-2 rows: E1 to E12 and W1 to W5. Pass. E13 to E16, B-5.22 and B-5.23 extend AC-2's "before any run starts" rule and also cite their direct source. Pass.
+- AC-3 rows: B-3.25, B-3.31 and B-3.32. B-3.31 restates AC-3's thresholds exactly. Pass.
+- AC-4 and AC-5 rows: pass.
+- AC-6 rows: these include resume (B-3.28, B-3.29, B-3.34, B-6.6). Resume serves AC-6's long runs under the brief's cloud constraint. Pass.
+- AC-7, AC-8 and AC-9 rows: pass.
+- B-4.7 is mapped to no AC. Pass (F-0025).
+- Exceptions: B-6.9 (PR 18) is mapped to AC-7, B-6.1 (Python, no new package) to AC-8, and B-6.2 (toybwr never changed) to AC-4 and AC-5. None of these criteria contains the constraint. See F-0043.
+- OQ citations: none in the behaviour layer.
+
+**Technical (17 citing lines).**
+- AC-9 (Sections 2 and 5), AC-8 (R12, 3.10, M4.1, Section 8 item 4, test 17), AC-4 and AC-5 (M4.2), AC-2 (M4.3), AC-6 (row 2b; Section 6 item 5, "no selection" = default parameters), AC-3 (alternative 7, risk 2): pass.
+- OQ-1 (Section 8 item 1; alternatives 3 and 8) and OQ-2 (alternative 2): pass.
+
+**Other checks against the brief.**
+- AC-6 asks for "the four parameter-set demonstrations of spec Section 10.3 item 4". The technical spec and the plan count five configurations × 10 seeds. Rev 2 Section 10.3 item 4 explains this: demonstration (d) runs on both `ref` and `cp`, so 410 seeds is right.
+- Every UC-001 to UC-006 edge case is covered:
+  - E9 (UC-001);
+  - E1 (UC-002);
+  - E6 and E11 (UC-003);
+  - an unknown type (E13) and a selection without the frozen design (E15 and the Δ5.1 default) (UC-004);
+  - mixed identifiers refused (UC-005);
+  - the unverified warning W3 (UC-006).
+
+### Rerun of my version 1 checks
+- **(a) to (i) coverage, and support for every change.** Unchanged from version 1 except where the fixes above apply. Topics (b) and (c) are now one section (Δ3), and the old Section 4 heading is kept so later numbers do not move. Pass.
+- **Behaviour maps every AC and UC.** Pass, checked by script (F-0029).
+- **Technical: README §4, F-0002, M4 rows.** Every register row has a disposition. Row 11 now matches F-0027, and row 1b matches the plan (F-0028). The M4.1 to M4.6 rows follow plan v3, including the cap check on a library selection at M4.4. Pass.
 
 ## Quality and security
-- No secrets, credentials or unsafe input handling appear in the documents. The data files and TOML are trust boundaries; the documents keep validation before any seed (S§7.1) and add file-specific messages (technical 3b, 3c). Pass.
-- The resume design deletes files of partly written seeds. With F-0023 fixed, deletion is limited to seeds of this run, and E9 leaves a foreign folder unchanged. Data loss is the main risk I found; see F-0023.
-- Atomic writes with `os.replace` and the rejection of a lock file (technical 7.2) are reasonable for one user; the user guide must forbid two commands into one folder at once, as the technical spec says.
+- **Data loss.** Data loss was the main risk in version 1. Resume now removes only seeds of this run (same hash and identifier). E9 refuses foreign or unreadable seeds before any removal, and test 11 checks that the folder is unchanged byte for byte. Pass.
+- **Trust boundaries.** The data files and TOML files are validated before any seed starts. New E12 (e) refuses non-numeric descriptor values. Pass.
+- **Freeze provenance.** The freeze now records the toybwr commit and import path, and the `-dirty` flag covers `toybwr`. This closes the gap that the unchanged identifier opened (F-0038). Pass.
 
 ## House standards (docstrings, voice, terms)
-- **Voice:** all three documents are in the first person ("I propose", "I keep", "I checked"). The text proposed for `docs/gatool/spec.md` uses "the developers" and Pete's voice, which matches the existing spec. Pass.
-- **Terms:** the delta (Section 0 item 6), the behaviour layer (Section 7) and the technical spec (Section 13, glossary proposals) define the main new terms. Undefined: "snap order" (customer-facing, Δ2.3), "ARO", the toybwr error codes and some code names in the technical spec. Finding F-0030 (minor).
+- **Voice:** all three documents are in the first person. The text proposed for Pete's spec keeps its own voice ("the developers"). Pass.
+- **Terms:** the F-0030 terms are now defined, as are the new terms "depletion window", "cap", "cap hit" and "seed state". Pass.
 - **Docstrings:** not applicable (no code in this deliverable).
 
 ## Notebook audit (reproduced: not assigned)
-No notebook was in scope. The technical spec (Section 11) lists the notebooks that will support its numbers (M3.1 to M3.3, M4.4, M4.5) and states that the cap and chunk estimates are arithmetic on toybwr data and the plan's measured times. I checked that arithmetic by hand above.
+No notebook was in scope. I recomputed the window and cap arithmetic by hand (above).
 
 ## Test coverage
-Technical Section 9 has one test row for each S§8.3 item and for each revision 3 behaviour (selection, descriptors, n-dimensional identity, resume, untried options, worker failure, cap flags, compare). Two gaps follow from my findings: the resume test needs the corrected seed states (F-0023), and the warnings test needs the Python path (F-0027). Test 9 should cover the descriptor-key rule once F-0024 states it.
+Technical Section 9 now covers the gaps I named in version 1:
+- test 11 covers all five seed states, partial (b) included;
+- test 1 covers the Python path for warnings;
+- test 9 covers the descriptor-key rule, including the constant against toybwr's;
+- test 14 covers the window per problem (7 and 11 steps).
+
+No new gap.
 
 ## Load and lean (the load I assumed; lean findings)
-- **Load assumed:** one person running the tool, up to 4 worker processes on one machine, runs of up to about 10 hours split into chunks under the 2-hour session limit (plan and technical 7.3). No concurrent users. Under this load the design holds: the per-seed atomic write is the unit of recovery, and the chunk budget (95 minutes plus at most one 13-minute overrun) stays under 2 hours.
-- **Lean:** the one new module (`gatool/fuel.py`) has a stated reason and a rejected alternative; the matrix script (`benchmarks/gatool_matrix.py`) has a reason (stop between waves). Aliases for the old descriptor names are rejected as speculative. I found no lean finding.
+- **Load assumed:** unchanged from version 1. One person runs the tool, with up to 4 worker processes on one machine, in chunks under the 2-hour session limit. The 11-step window affects only runs with a selection, and M4.5 has none. Pass.
+- **Lean:** the descriptor rules now sit in one module and one spec section instead of four places, which removes near-copies. I found no lean finding.
 
 ## Findings raised
 
-| Id | Severity | Owner | Routed to | Summary |
-|---|---|---|---|---|
-| F-0023 | major | team | architect | Resume text: "complete" is defined with this run's hash, so E9 never fires and another configuration's seeds read as partly written (deleted); technical 7.1 lacks the "JSON without text file" state |
-| F-0024 | major | team | architect | No rule says which keys of a fuel-type record are descriptors; decides the gene dimension and the preset identity |
-| F-0025 | minor | customer | liaison | Topic (h) cap flags are supported only by F-0002; B-4.7 cites AC-6 |
-| F-0026 | minor | customer | liaison | One fresh type needs no descriptors (Δ3.5 item 9) but E12 (a) refuses a type with none; decide with F-0003 |
-| F-0027 | minor | team | architect | Warnings printed only by the CLI; `gatool.run` from Python prints none (rev 2 Table 15, B-4.9) |
-| F-0028 | minor | team | team-lead | PBPR limit disposition (technical 1b) differs from the plan's M4.1 criterion |
-| F-0029 | polish | team | architect | Behaviour Section 8.2 UC index omits four behaviours its rows name |
-| F-0030 | minor | team | architect | Undefined terms: "snap order", "ARO", toybwr error codes, `cap1`, `cap2`, `n_lim` |
+| Id | Severity | Owner | Routed to | Summary | Status after this review |
+|---|---|---|---|---|---|
+| F-0023 | major | team | architect | Resume seed states and E9 | closed |
+| F-0024 | major | team | architect | Descriptor-key rule | closed |
+| F-0025 | minor | customer | liaison | Topic (h) cap flags rest on F-0002 only | escalated (team part confirmed) |
+| F-0026 | minor | customer | liaison | One fresh type against E12 (a) | escalated with F-0003 (wording confirmed) |
+| F-0027 | minor | team | architect | Warnings printed once on the Python path | closed |
+| F-0028 | minor | team | team-lead | PBPR limit: plan M4.1 against technical 1b | closed |
+| F-0029 | polish | team | architect | UC index of behaviour 8.2 | closed |
+| F-0030 | minor | team | architect | Undefined terms | closed |
+| F-0038 | major | team | architect | toybwr 119ea0c window change; cap wording | checked, no defect; left for the Team Lead (finder) to close |
+| F-0043 (new) | polish | team | architect | Citations: Δ2.3 item 2 (c) lacks AC-1; B-6.1, B-6.2 and B-6.9 mapped to ACs that do not contain them | open |
