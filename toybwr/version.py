@@ -16,18 +16,21 @@ import hashlib
 import json
 
 #: The code-and-physics version (SPEC-TECH-001 5.1, 5.6). 2.1.0: the fuel-type library and the
-#: fresh-type selection (decisions #24 and #25; SPEC-COMP-MC01-FUELLIB 3.6).
-MODEL_VERSION = "2.1.0"
+#: fresh-type selection (decisions #24 and #25; SPEC-COMP-MC01-FUELLIB 3.6). 2.2.0-dev.1 (internal):
+#: the assembly loadings, a data change with no number moving (decisions #31 and #32;
+#: SPEC-COMP-MC02-LOADINGS 3.6).
+MODEL_VERSION = "2.2.0-dev.1"
 __version__ = MODEL_VERSION
 
-#: Data hashes (5.3) of the data files of 2.1.0: the three files with the 40 library fuel types and
-#: the descriptor keys, written by CALC-017 (SPEC-COMP-MC01-FUELLIB 3.6, 3.9), keyed by base name so
-#: they cover both data folders. 2.0.0's hashes are replaced, not kept (7.6); they stay recorded in
-#: the ``_2.0.0`` baseline metadata.
+#: Data hashes (5.3) of the data files of 2.2.0: the three files with the assembly loadings, the
+#: ``loading_basis`` block and A/B ``gd2o3_wt_pct``, written by CALC-020
+#: (``build/calcs/CALC-020-assembly-loadings.ipynb``; SPEC-COMP-MC02-LOADINGS 3.6), keyed by base name
+#: so they cover both data folders. 2.1.0's hashes are replaced, not kept (7.6); they stay recorded in
+#: the ``_2.1.0`` baseline metadata.
 RELEASED_DATA_SHA256 = {
-    "bwr_toy_data.json": "2516412fdf2489f02c4c91f1e826191acad938f121d356a197ad4b231a9f523e",
-    "bwr_toy_data_560.json": "1906666a42598b62a30c7bfbca207a1331561e643926dd0f7def307b6624d4d1",
-    "bwr_toy_data_764.json": "a9f9b90bd3d71cbe2426dee40b249f3c695236d78852bee6c4462352d199c542",
+    "bwr_toy_data.json": "ad4809074f80290efd3df931c46881bc6bdbd8bc4c5d098aac4f31280ae077d3",
+    "bwr_toy_data_560.json": "dcbc85aa4eff4281660888acb2018fafad8ce0b31100d494c7b121a3f32f1689",
+    "bwr_toy_data_764.json": "8493e4f321f0e6cf79085d5490d34717672e1d0fa62eb692ab8bd6c5c0b86b0c",
 }
 
 

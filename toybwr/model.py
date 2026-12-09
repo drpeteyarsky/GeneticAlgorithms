@@ -378,8 +378,9 @@ class ToyBWR:
         Raises:
             OSError: the file cannot be opened (E-L01).
             ToyBWRInputError: the file is not valid JSON (E-L02), breaks a load-time rule
-                (E-L03 to E-L12, E-L16, E-L17, SPEC-TECH-001 4.2), the selection is bad (E-L18), or
-                the problem breaks E-L13 to E-L15, in that order.
+                (E-L03 to E-L12, E-L16, E-L17, SPEC-TECH-001 4.2; E-L19, E-L20, the assembly
+                loadings, SPEC-COMP-MC02-LOADINGS 3.4), the selection is bad (E-L18), or the problem
+                breaks E-L13 to E-L15, in that order.
         """
         self._data_name = os.path.basename(path)          # message context (4.1)
         with open(path) as f:
@@ -635,6 +636,36 @@ class ToyBWR:
         if self.reference_pattern is None:
             raise ToyBWRInputError("the data file has no reference_pattern")
         return self.encode(self.reference_pattern)
+
+    def fuel_loadings(self, types=None):
+        """Return the assembly loadings of fuel types of the data file (SPEC-COMP-MC02-LOADINGS 3.5).
+
+        The loadings are the file's stored ``u235_kg_per_m`` and ``gd2o3_kg_per_m``: U-235 and Gd2O3
+        in kg per metre of active fuel height of one assembly, on the file's ``loading_basis`` (read
+        it as ``data["loading_basis"]``). No physics reads them.
+
+        Args:
+            types: None (default) for every fuel type of the data file (all 42 in the shipped
+                files), whatever ``fresh_types`` the model was built with; or a list or tuple of
+                fuel-type names. Duplicates give one entry; an empty list gives ``{}``.
+
+        Returns:
+            ``{name: {"u235_kg_per_m": float, "gd2o3_kg_per_m": float}}``, names sorted, values the
+            stored file values as Python floats. New dicts on every call: changing them changes
+            nothing in the model.
+
+        Raises:
+            ToyBWRInputError: E-E13, ``types`` is a str, another kind than a list or tuple, holds a
+                non-str element or an unknown name; then E-E14, the data file has no assembly
+                loadings (no ``loading_basis``; data files before 2.2.0 have none).
+        """
+        ctx = self._ctx("fuel_loadings(types)")
+        ft = self.data["fuel_types"]
+        names = checks.as_fuel_type_names(types, ft, ctx)                  # E-E13
+        if "loading_basis" not in self.data:                                # E-E14
+            raise ToyBWRInputError(f"{ctx}: the data file has no assembly loadings (no loading_basis); data "
+                                   f"files before 2.2.0 have none")
+        return {t: {k: float(ft[t][k]) for k in checks.LOADING_KEYS} for t in names}
 
     # -- physics ------------------------------------------------------------
     def kinf_hot(self, t, E):

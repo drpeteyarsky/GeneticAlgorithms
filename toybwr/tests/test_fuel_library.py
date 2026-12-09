@@ -6,12 +6,14 @@ checks of the Test Engineer, not in the suite. T-11's grammar lives in ``test_ve
 ``test_isolation.py``; the GA-side halves of T-1, T-6 and T-16 are in the repository's ``tests/``.
 
 Literals: the A and B values are those of SPEC-TECH-001 3.5; ``FUEL_TYPES_SHA256`` is the
-``fuel_types_sha256`` printed by CALC-017 (``build/calcs/CALC-017-fuel-library.ipynb``, version 1);
+``fuel_types_sha256`` printed by CALC-020 (``build/calcs/CALC-020-assembly-loadings.ipynb``, version 1;
+from 2.2.0 the records also carry the assembly loadings, SPEC-COMP-MC02-LOADINGS 3.6);
 ``INVENTORY_2_0_0`` holds the canonical hashes (SPEC-TECH-001 5.3 rule) of the ``inventory`` and
 ``reference_pattern`` sections of the 2.0.0 data files (commit dbd6484), so the default problem is
 held to 2.0.0 without git.
 
-Assumptions: one BLAS thread (``conftest.py``); the shipped data files are those of 2.1.0.
+Assumptions: one BLAS thread (``conftest.py``); the shipped data files are those of 2.2.0 (the 2.1.0
+library plus the assembly loadings; the loadings themselves are tested in ``test_loadings.py``).
 """
 import copy
 import hashlib
@@ -34,11 +36,12 @@ AB_2_0_0 = {"A": dict(label="4.2 wt% U-235, 8 Gd rods", k0=1.04, E_bo=12.0, k_pe
                       cold_swing_slope=0.0003, cost_Musd=1.3),
             "B": dict(label="3.6 wt% U-235, 5 Gd rods", k0=1.07, E_bo=9.0, k_peak=1.17, b=0.0095, cold_swing0=0.03,
                       cold_swing_slope=0.0003, cost_Musd=1.1)}
-#: Record keys of every fuel type in the shipped files, in file order (3.2).
-KEYS = ["label", "library", "enrichment_wt_pct", "gd2o3_wt_pct", "n_gd_rods", "k0", "E_bo", "k_peak", "b",
-        "cold_swing0", "cold_swing_slope", "cost_Musd"]
-#: CALC-017 version 1, ``fuel_types_sha256`` (T-10).
-FUEL_TYPES_SHA256 = "c077752f44333ce0d2f52ccf4d4ba8546d1a88094177ad8dff80838c2d8f7665"
+#: Record keys of every fuel type in the shipped files, in file order (3.2; from 2.2.0 with the two
+#: loadings after ``n_gd_rods``, SPEC-COMP-MC02-LOADINGS 3.1).
+KEYS = ["label", "library", "enrichment_wt_pct", "gd2o3_wt_pct", "n_gd_rods", "u235_kg_per_m", "gd2o3_kg_per_m",
+        "k0", "E_bo", "k_peak", "b", "cold_swing0", "cold_swing_slope", "cost_Musd"]
+#: CALC-020 version 1, ``fuel_types_sha256`` (T-10; CALC-017's 2.1.0 value was c077752f...).
+FUEL_TYPES_SHA256 = "7f6392b7750bb2bd9acb9463cad8e5f5760ddcdb0be84141b62fff41ca3ee5cc"
 #: Canonical hashes of the 2.0.0 ``inventory`` and ``reference_pattern`` and the fresh count F (T-5, T-9).
 INVENTORY_2_0_0 = {
     240: ("d8503d0175ec8c84af4e4de755ffdce11ddd4394d64ee36da058d2fa6ba2ef2a",
@@ -110,7 +113,8 @@ def test_t1_files_define_42_types(n):
 @pytest.mark.parametrize("n", sorted(FILES))
 def test_t2_keys_descriptors_and_labels(n):
     """T-2 (B-13.2): every record has the 3.2 keys in order; descriptors match the name; labels follow
-    the rule; A and B labels unchanged and their Gd2O3 content null."""
+    the rule; A and B labels unchanged and their Gd2O3 content 5.0 and 3.75 wt% (from 2.2.0, decision
+    #32; null at 2.1.0)."""
     ft = _load(n)["fuel_types"]
     for t, r in ft.items():
         assert list(r) == KEYS, t
@@ -122,8 +126,9 @@ def test_t2_keys_descriptors_and_labels(n):
         assert r["label"] == want
     assert (ft["A"]["enrichment_wt_pct"], ft["A"]["n_gd_rods"]) == (4.2, 8)
     assert (ft["B"]["enrichment_wt_pct"], ft["B"]["n_gd_rods"]) == (3.6, 5)
+    assert (ft["A"]["gd2o3_wt_pct"], ft["B"]["gd2o3_wt_pct"]) == (5.0, 3.75)
     for t in "AB":
-        assert ft[t]["gd2o3_wt_pct"] is None and ft[t]["label"] == AB_2_0_0[t]["label"]
+        assert ft[t]["label"] == AB_2_0_0[t]["label"]
 
 
 @pytest.mark.parametrize("n", sorted(FILES))
@@ -148,7 +153,7 @@ def test_t4_single_mode_rule(n):
 
 @pytest.mark.parametrize("n", sorted(FILES))
 def test_t10_fuel_types_hash(n):
-    """T-10 (B-13.1): the canonical hash of each file's fuel_types equals CALC-017's literal."""
+    """T-10 (B-13.1): the canonical hash of each file's fuel_types equals CALC-020's literal."""
     assert _canon_sha(_load(n)["fuel_types"]) == FUEL_TYPES_SHA256
 
 
@@ -558,10 +563,13 @@ def test_t15_load_time_rules(tmp_path, case, edit, msg):
 
 def test_t15_2_0_0_file_still_loads(tmp_path):
     """T-15 (B-9.11, B-13.9): the 2.0.0 content (no library, no descriptor keys) still loads; it is the
-    2.0.0 data hash, not released at 2.1.0, so its identifier ends ``.local``."""
+    2.0.0 data hash, not released at 2.1.0, so its identifier ends ``.local``. From 2.2.0 the edit also
+    drops ``loading_basis`` and the two loadings (SPEC-COMP-MC02-LOADINGS 3.6, LD-7)."""
     def to_2_0_0(d):
+        del d["loading_basis"]
         d["fuel_types"] = {t: {k: v for k, v in d["fuel_types"][t].items()
-                               if k not in ("library", "enrichment_wt_pct", "gd2o3_wt_pct", "n_gd_rods")}
+                               if k not in ("library", "enrichment_wt_pct", "gd2o3_wt_pct", "n_gd_rods",
+                                            "u235_kg_per_m", "gd2o3_kg_per_m")}
                            for t in ("A", "B")}
     m = toybwr.ToyBWR(_edited(tmp_path, to_2_0_0))
     assert m.data_sha256 == DATA_2_0_0_240
