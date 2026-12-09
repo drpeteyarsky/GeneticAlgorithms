@@ -3,10 +3,10 @@ id: CALC-EXTRAP-220-BUILD
 type: calc-notebook
 author_role: engineer
 milestone: M3.4b
-version: 1
+version: 2
 status: draft
 owner: team
-inputs: [plan v6 (milestones.md) M3.4b, F-0053, F-0062, F-0063, BN-M3.4, CALC-EXTRAP-EXPOSURE, BN-M4.2a, NOTE-TOYBWR-220, gatool commit 436fc20 (M4.2a), toybwr 2.2.0 build at 433a6d5 (0aa00f4 plus a comment), M3.4's scripts and runs in /home/user/gatool-proto/m3.4-work, results/ of the five presets]
+inputs: [plan v6 (milestones.md) M3.4b, F-0053, F-0062, F-0063, BN-M3.4, CALC-EXTRAP-EXPOSURE, BN-M4.2a, NOTE-TOYBWR-220, gatool commit 436fc20 (M4.2a), toybwr 2.2.0 build at 433a6d5 (0aa00f4 plus a comment), M3.4's scripts and runs in /home/user/gatool-proto/m3.4-work, results/ of the five presets, technical spec S§9.1 (D-0006)]
 visible_to: [team-lead, architect, engineer, test-engineer, qa-reviewer, liaison]
 ---
 # Calculation notebook: the presets on the toybwr 2.2.0 build (M3.4b)
@@ -21,8 +21,8 @@ Format: Markdown with fenced code blocks and the C13 sections (Jupyter is not in
 | purpose | On the toybwr 2.2.0 build: check what M3.4 inferred on 2.1.0 (the four presets that never reach the old cap are unchanged; rows below the old cap are bit-identical), and measure what 2.2.0 does to `specpga` (10 seeds, S§9.1 comparison against the stored runs); count extrapolated cycles in short 560 and 764 runs, for information |
 | supports | plan v6 milestone M3.4b; F-0053 (how `specpga` is verified; Pete's decision #16: statistical match on toybwr 2.2.0); F-0062 (the rewritten freeze check: at-cap count and row-level check); technical v5 Section 8 |
 | author | Engineer, dispatch D-0005 |
-| version | 1 |
-| change note | First version. |
+| version | 2 |
+| change note | v2 (dispatch D-0006): Cell R4b added, S§9.1's pass rule applied to `specpga` (part 1 from Cell R4, part 2 by the new script `s91b.py`, Section 6.9b); Conclusion 3 and Section 9 step 5 updated. No new run; no other figure changed. v1: first version. |
 
 ## 2. Purpose
 
@@ -701,6 +701,58 @@ for lab, h in (("2.2.0", hist_n), ("stored", hist_s)):
     print(f"| {lab} ({len(H)} seeds, {H.shape[1]} generations) | " + " | ".join(f"{H[:, g].mean():.3f}" for g in (10, 25, 50, 75)) + " |")
 ```
 
+### 6.9b S§9.1 part 2: generation means within two standard errors (`s91b.py`)
+
+```python
+"""S§9.1 part 2 for specpga on toybwr 2.2.0: generation means against two standard errors (M3.4b, Cell R4b).
+
+Usage (from the 2.2.0 worktree, whose results/ holds the stored runs):
+    python3 -I s91b.py <worktree> <specpga 2.2.0 run folder>
+
+Reads both sides with gatool.compare._load_folder, the loader and history key of s91.py (Cell R4):
+the stored side's per-generation best F_ref comes from results/specpga, the 2.2.0 side's from the
+run folder's run_seed<k>.json. For generations 10, 25, 50 and 75 it prints the stored 10 seeds'
+mean best F_ref, its sample standard deviation (ddof=1), its standard error SD / sqrt(n), the 2.2.0
+mean, the difference (2.2.0 minus stored), the difference in standard errors, and "pass" when
+|difference| <= 2 SE (S§9.1 item 2), else "fail". Prints one overall line.
+
+Parameters: argv[1] worktree path; argv[2] the 2.2.0 specpga run folder.
+Returns: nothing; prints Markdown tables to stdout.
+Raises: whatever _load_folder raises on a missing or malformed run file; AssertionError if the two
+sides do not have the same seeds or a history shorter than 76 generations.
+Assumption: history index g is generation g (generation 0 first), as in s91.py.
+"""
+import os
+import sys
+
+import numpy as np
+
+wt, d = sys.argv[1], sys.argv[2]
+sys.path.insert(0, wt)
+from gatool.compare import _load_folder   # noqa: E402  (the tool's own loader, as in Cell R4)
+
+_, hist_n, _, _, _ = _load_folder(d)
+_, hist_s, _, _, _ = _load_folder(os.path.join(wt, "results/specpga"))
+assert sorted(hist_n) == sorted(hist_s), (sorted(hist_n), sorted(hist_s))
+Hn = np.array([hist_n[s] for s in sorted(hist_n)], float)
+Hs = np.array([hist_s[s] for s in sorted(hist_s)], float)
+assert Hn.shape[1] >= 76 and Hs.shape[1] >= 76, (Hn.shape, Hs.shape)
+n = Hs.shape[0]
+print(f"seeds: stored {sorted(hist_s)}, 2.2.0 {sorted(hist_n)}; generations: stored {Hs.shape[1]}, 2.2.0 {Hn.shape[1]}\n")
+print("| generation | stored mean | stored SD | stored SE | 2.2.0 mean | difference (2.2.0 - stored) | difference / SE | 2 SE | result |")
+print("|---|---|---|---|---|---|---|---|---|")
+ok = []
+for g in (10, 25, 50, 75):
+    m, sd = Hs[:, g].mean(), Hs[:, g].std(ddof=1)
+    se = sd / np.sqrt(n)
+    mn = Hn[:, g].mean()
+    diff = mn - m
+    ok.append(abs(diff) <= 2 * se)
+    print(f"| {g} | {m:.4f} | {sd:.4f} | {se:.4f} | {mn:.4f} | {diff:+.4f} | {diff / se:+.2f} | {2 * se:.4f} | "
+          f"{'pass' if ok[-1] else 'fail'} |")
+print(f"\npart 2: {sum(ok)} of 4 generations within two standard errors -> {'pass' if all(ok) else 'fail'}")
+```
+
 ### 6.10 What changed in each `specpga` run against 2.1.0 (`specpga_diff220.py`)
 
 ```python
@@ -1151,7 +1203,46 @@ Second and third tables of the same output (above), restated:
 | stored | 798.501 | 799.054 | 799.702 | 800.053 |
 | difference | +0.037 | −0.067 | −0.084 | −0.266 |
 
-Every \|t\| is below 1, far from the 2.1 mark of `gatool.compare`. The generation means differ by at most 0.27, smaller than one seed-to-seed SD of F_ref (0.59 to 0.72). The stored side's history key is `best_F`, which `gatool.compare` reads for stored runs; on 2.1.0 gatool's `F_ref_of_best` equals it in all 76 generations of all 10 seeds (`specpga_diff220.py`, "2.1.0 True"), so the two sides measure the same quantity. Both sides have 10 seeds and 76 generations. I do not have S§9.1's pass rule in my inputs, so I state the figures and do not declare a pass.
+Every \|t\| is below 1, far from the 2.1 mark of `gatool.compare`. The generation means differ by at most 0.27, smaller than one seed-to-seed SD of F_ref (0.59 to 0.72). The stored side's history key is `best_F`, which `gatool.compare` reads for stored runs; on 2.1.0 gatool's `F_ref_of_best` equals it in all 76 generations of all 10 seeds (`specpga_diff220.py`, "2.1.0 True"), so the two sides measure the same quantity. Both sides have 10 seeds and 76 generations. I do not have S§9.1's pass rule in my inputs, so I state the figures and do not declare a pass. (v1; v2 applies the rule in Cell R4b.)
+
+### Cell R4b: part (3), S§9.1's pass rule applied to `specpga` (v2)
+
+S§9.1's rule (technical spec Section 9.1): (1) a preset passes when Welch's |t| < 2.1 for each of F_ref, EFPD, cost, PBPR and SDM of the reported designs; (2) the mean best F_ref at generations 10, 25, 50 and 75 lies within two standard errors of the stored mean.
+
+**Part 1** (figures from Cell R4, no new run):
+
+| Figure | Welch t (2.2.0 − stored) | \|t\| < 2.1 |
+|---|---|---|
+| F_ref | −0.90 | pass |
+| EFPD | +0.78 | pass |
+| cost | +0.85 | pass |
+| PBPR | +0.68 | pass |
+| SDM | −0.63 | pass |
+
+Part 1 verdict: **pass** (5 of 5). No figure fails, so S§9.1's rerun with 10 more seeds does not apply.
+
+**Part 2.** I computed, for each generation, the stored 10 seeds' mean best F_ref, its sample standard deviation SD (ddof = 1) and its standard error SE = SD / √10, and compared the 2.2.0 mean with it: pass when \|2.2.0 mean − stored mean\| ≤ 2 SE. The script (`s91b.py`, Section 6.9b) uses the same loader (`gatool.compare._load_folder`) and the same history key as Cell R4: `F_ref_of_best` for the 2.2.0 runs in `/home/user/gatool-proto/m3.4b-work/runs/specpga_240`, and the stored key read by `_load_folder` for `results/specpga` (equal to `F_ref_of_best` on 2.1.0, Cell R4). The worktree's `results/specpga` is identical to the repo's (`diff -rq`, no difference). Units: F_ref is dimensionless.
+
+`cd /home/user/gatool-proto/m3.4b && python3 -I ../m3.4b-work/s91b.py $PWD ../m3.4b-work/runs/specpga_240` (output saved as `s91b_out.txt`):
+
+```text
+seeds: stored [0, 1, 2, 3, 4, 5, 6, 7, 8, 9], 2.2.0 [0, 1, 2, 3, 4, 5, 6, 7, 8, 9]; generations: stored 76, 2.2.0 76
+
+| generation | stored mean | stored SD | stored SE | 2.2.0 mean | difference (2.2.0 - stored) | difference / SE | 2 SE | result |
+|---|---|---|---|---|---|---|---|---|
+| 10 | 798.5013 | 1.1796 | 0.3730 | 798.5380 | +0.0367 | +0.10 | 0.7461 | pass |
+| 25 | 799.0545 | 0.9424 | 0.2980 | 798.9869 | -0.0676 | -0.23 | 0.5960 | pass |
+| 50 | 799.7022 | 0.7275 | 0.2301 | 799.6175 | -0.0847 | -0.37 | 0.4601 | pass |
+| 75 | 800.0533 | 0.5872 | 0.1857 | 799.7874 | -0.2658 | -1.43 | 0.3714 | pass |
+
+part 2: 4 of 4 generations within two standard errors -> pass
+```
+
+Sanity checks: both sides have seeds 0 to 9 and 76 generations; the 2.2.0 and stored means equal Cell R4's generation table (798.538, 798.987, 799.618, 799.787 against 798.501, 799.054, 799.702, 800.053), and the stored SD at generation 75 (0.5872) equals Cell R4's stored SD of F_ref, as it should (the best F_ref at the last generation is the reported F_ref). The closest case is generation 75: the difference, −0.266, is 1.43 SE against the limit of 2.
+
+Part 2 verdict: **pass** (4 of 4 generations within two standard errors).
+
+**S§9.1 verdict: `specpga` on the toybwr 2.2.0 build passes S§9.1 (part 1: 5 of 5 \|t\| < 2.1; part 2: 4 of 4 generations within 2 SE).** This is a pre-release build (433a6d5); M4.1d repeats the check on the released 2.2.0.
 
 ### Cell R5: part (3), extrapolated designs and counts
 
@@ -1236,7 +1327,7 @@ differences: 0
 
 1. **M3.4's inference holds on the 2.2.0 build.** `reference`, `cpga`, `afga` and `ssga`, seeds 0 and 1, equal the stored runs in every paired field and M3.4's 2.1.0 runs in every field but provenance (R1). Every 2.1.0 row below the old cap is bit-identical on 2.2.0, and every row at the old cap gets `L_efpd` above the cap with `L_extrapolated` true, with no other output changed (R2). No exception. The F-0062 checks (at-cap count, row-level identity) work as designed on this build.
 2. **2.2.0 adds exactly `L_extrapolated` and `L_extrap_efpd`**, and changes the three identifiers; on the 240 core it changes no row below the old cap. `L_extrapolated` equals toybwr 2.1.0's own k-eff test on every row checked (64 360 rows replayed in R2; 615 104 rows counted in the 22 runs, 0 disagreements).
-3. **`specpga` changes, but not statistically.** 3 of 10 seeds give the stored reported design in every field; 2 more give the same design with a longer recorded cycle-3 length; 5 give other designs, with F_ref from −1.08 to +0.19 against the stored seed. Over 10 seeds, all five Welch t values lie between −0.90 and +0.85, and the mean best F_ref at generations 10, 25, 50, 75 is within 0.27 of the stored runs. On these figures `specpga` on 2.2.0 matches the stored runs statistically, which is the check Pete chose (decision #16). Whether it passes S§9.1 depends on S§9.1's rule, which is not in my inputs.
+3. **`specpga` changes, but not statistically.** 3 of 10 seeds give the stored reported design in every field; 2 more give the same design with a longer recorded cycle-3 length; 5 give other designs, with F_ref from −1.08 to +0.19 against the stored seed. Over 10 seeds, all five Welch t values lie between −0.90 and +0.85, and the mean best F_ref at generations 10, 25, 50, 75 is within 0.27 of the stored runs. On these figures `specpga` on 2.2.0 matches the stored runs statistically, which is the check Pete chose (decision #16). v2: applying S§9.1's rule (Cell R4b), `specpga` on this build passes both parts: every \|t\| < 2.1, and the mean best F_ref at each of the four generations lies within two standard errors of the stored mean (largest gap 1.43 SE, at generation 75).
 4. **Extrapolated designs.** 9 of 10 `specpga` reported designs have their last scored cycle extrapolated (by up to 241.69 EFPD), and one (seed 8, 926.47 EFPD) lies past the old cap, where the fitness now rewards an extrapolated length (F-0056). The four other presets' reported designs on seeds 0 and 1 have no extrapolated last cycle.
 5. **560 and 764 (information):** the reference patterns are extrapolated by 397 and 461 EFPD; `cp` reported designs carry 3 extrapolated cycles each (up to 501 EFPD), none in the last scored cycle; `reference` designs carry 0 and 1. M4.5's matrix on these cores will flag many extrapolated cycles, as technical v5 expects.
 6. For M4.4: on this build the identity check of the four presets and the row-level check pass; `specpga` needs the statistical comparison, not identity. Re-run both on the released 2.2.0 (M4.1d).
@@ -1249,7 +1340,7 @@ Environment: Linux, Python 3.13.18, numpy 2.5.3, no other dependency; 2 worker p
 2. Put the scripts of Section 6 into `/home/user/gatool-proto/m3.4b-work/` and make `run_all_220.sh` executable.
 3. Record the 2.1.0 rows (one at a time; about 2 minutes each): `cd /home/user/gatool-proto/m3.4 && for p in specpga cpga; do python3 -I ../m3.4b-work/record_rows_210.py $PWD $p 0 ../m3.4b-work/rows210/$p > ../m3.4b-work/rows210/log_$p.txt 2>&1; done`.
 4. `cd /home/user/gatool-proto/m3.4b-work && nohup ./run_all_220.sh > run_all_220.log 2>&1 &` (rerun the same command to resume; start it only once).
-5. From `/home/user/gatool-proto/m3.4b`: R0 `python3 -I ../m3.4b-work/env220.py $PWD`; R1 `python3 -I ../m3.4b-work/check_presets4.py $PWD ../m3.4b-work/runs` and `cmp_runfiles.py` as in R1; R3 and R4 `python3 -I ../m3.4b-work/s91.py $PWD ../m3.4b-work/runs/specpga_240` and `python3 -I ../m3.4b-work/specpga_diff220.py ../m3.4-work/runs ../m3.4b-work/runs`. From `m3.4b-work`: R5 and R6 `python3 -I collect220.py runs ../m3.4-work/runs`; R2 is in `runs/replay_<preset>.log`.
+5. From `/home/user/gatool-proto/m3.4b`: R0 `python3 -I ../m3.4b-work/env220.py $PWD`; R1 `python3 -I ../m3.4b-work/check_presets4.py $PWD ../m3.4b-work/runs` and `cmp_runfiles.py` as in R1; R3 and R4 `python3 -I ../m3.4b-work/s91.py $PWD ../m3.4b-work/runs/specpga_240` and `python3 -I ../m3.4b-work/specpga_diff220.py ../m3.4-work/runs ../m3.4b-work/runs`; R4b `python3 -I ../m3.4b-work/s91b.py $PWD ../m3.4b-work/runs/specpga_240` (seconds). From `m3.4b-work`: R5 and R6 `python3 -I collect220.py runs ../m3.4-work/runs`; R2 is in `runs/replay_<preset>.log`.
 6. QA's reruns: one row-level case, `cd /home/user/gatool-proto/m3.4b && python3 -I ../m3.4b-work/replay_rows_220.py $PWD ../m3.4b-work/rows210/cpga 0 /tmp/qa/replay_cpga.json` (about 1 minute; compare with cell R2); one `specpga` seed, `python3 -I ../m3.4b-work/count_extrap_220.py $PWD specpga 240 8 /tmp/qa/specpga_240` (about 3 to 4 minutes; compare `count220_seed8.json` and `run_seed8.json` with `runs/specpga_240/`, e.g. by `cmp_rerun220.py`).
 
 Expected: the outputs above; every run is deterministic for the same code and seed; only wall times and output folders differ.
