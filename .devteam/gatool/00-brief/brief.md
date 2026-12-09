@@ -3,7 +3,7 @@ id: BRIEF-001
 type: brief
 author_role: liaison
 milestone: M1
-version: 1
+version: 2
 status: approved
 owner: customer
 inputs: [docs/gatool/spec.md rev 2, .quickdev/gatool/bundle (PoC verdict works)]
@@ -26,7 +26,7 @@ A user can pick any valid combination of the five concepts, any core, any parame
 - AC-1: Every behaviour of spec revision 2 Sections 3 to 8 is implemented: the four axes and 12 valid combinations; every parameter of Section 5 with its default; the figures-of-merit table; the heuristic switches; SS pickiness split; SPE stages with either slice first and the shared frozen shuffle; presets; per-core normalizations.
 - AC-2: Every error E1 to E12 and warning W1 to W5 of spec Section 7 behaves as specified, before any run starts.
 - AC-3: The five presets match the stored 240-core results statistically (Welch |t| < 2.1 on F_ref, EFPD, cost, PBPR and SDM of the reported designs; mean best F_ref by generation within two standard errors at generations 10, 25, 50, 75).
-- AC-4: Fuel types are never hard-coded.  Fuel descriptors are read from the data file when present (toybwr 2.1.0: enrichment_wt_pct, gd2o3_wt_pct, n_gd_rods), using only descriptors that are non-null for every selected type, with the tool's own table as a fallback; the CP fresh-design gene has one number per descriptor; result files and tables give one fresh count per type.
+- AC-4: Fuel types are never hard-coded.  The CP fresh-design gene is the assembly's U-235 and Gd2O3 loading (kg per metre of active height), scaled over every fuel type of the data file; loadings come from the toybwr data file, and a per-type entry in the GA configuration overrides them, with a warning.  The `cpga` and `specpga` presets keep the (enrichment, Gd-rod) gene.  Fuel descriptors are read from the data file and recorded.  Result files and tables give one fresh count per type, and flag and count cycle lengths that toybwr extrapolated past its depletion window.  (Version 2, confirmed by Pete 2026-12-09, decision #15; replaces version 1's AC-4.)
 - AC-5: The configuration takes a per-problem list of available fresh fuel types (toybwr 2.1.0 `fresh_types`), and both genomes work over the chosen subset.  Regions and the CP reference state come from the default model when a selection is active.
 - AC-6: 10 seeds (the configurable default) of all 12 valid combinations on each of the 240, 560 and 764 cores at default parameters, plus the four parameter-set demonstrations of spec Section 10.3 item 4, with comparison tables.
 - AC-7: Documentation in Pete's voice (rewrite-in-my-voice skill, active voice, "the developers"): a user guide, a programmer's manual with one source-listing appendix per module (line numbers, cross-referenced by appendix and line range), and a verification and performance report that compiles the results to date (spec Section 10.2) and the new results.
