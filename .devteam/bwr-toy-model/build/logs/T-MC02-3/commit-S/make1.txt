@@ -1,0 +1,8 @@
+wrote appendices/appendix-a-model-functions.md
+wrote appendices/appendix-b-model-toybwr.md
+wrote appendices/appendix-c-checks.md
+wrote appendices/appendix-d-version.md
+wrote appendices/appendix-e-cli.md
+wrote appendices/appendix-f-init.md
+wrote appendices/appendix-g-main.md
+wrote appendices/symbol-table.md

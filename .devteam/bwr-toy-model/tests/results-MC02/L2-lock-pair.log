@@ -1,0 +1,31 @@
+# stored _2.2.0 (at M; added in K) against a fresh generation from X
+ok   same array names (236 / 236)
+ok   236 of 236 arrays byte-identical
+ok   case records equal
+ok   CLI texts equal on ['c240', 'c560', 'c764']
+metadata fields that differ: ['date_utc', 'platform']
+   date_utc: "2026-12-09T02:54:29+00:00" -> "2026-12-09T03:58:52+00:00"
+   platform: "Linux-6.18.44-fc-v1401-x86_64-with-glibc2.39" -> "Linux-6.18.44-fc-v1422-x86_64-with-glibc2.39"
+RESULT PASS
+# stored _2.2.0 against a fresh generation from M
+ok   same array names (236 / 236)
+ok   236 of 236 arrays byte-identical
+ok   case records equal
+ok   CLI texts equal on ['c240', 'c560', 'c764']
+metadata fields that differ: ['commit', 'date_utc', 'platform']
+   commit: "56387cb5943600fa8f157bd597e81aa8e42cc649" -> "576c314f2d1a644bb950e01d6f88c56221a1fa87"
+   date_utc: "2026-12-09T02:54:29+00:00" -> "2026-12-09T03:58:50+00:00"
+   platform: "Linux-6.18.44-fc-v1401-x86_64-with-glibc2.39" -> "Linux-6.18.44-fc-v1422-x86_64-with-glibc2.39"
+RESULT PASS
+# git: _2.2.0 identical at K and M
+ .../appendices/appendix-a-model-functions.md       |    8 +-
+ .../appendices/appendix-b-model-toybwr.md          | 1330 +++++++------
+ .../appendices/appendix-c-checks.md                | 2080 +++++++++++---------
+ .../appendices/appendix-d-version.md               |  131 +-
+ .../appendices/appendix-e-cli.md                   |    4 +-
+ .../appendices/appendix-f-init.md                  |    4 +-
+ .../appendices/appendix-g-main.md                  |    4 +-
+ .../programmers-manual/appendices/symbol-table.md  |  365 ++--
+ docs/bwr-toy/programmers-manual/make_listings.py   |   26 +-
+ toybwr/checks.py                                   |    4 +-
+ 10 files changed, 2092 insertions(+), 1864 deletions(-)

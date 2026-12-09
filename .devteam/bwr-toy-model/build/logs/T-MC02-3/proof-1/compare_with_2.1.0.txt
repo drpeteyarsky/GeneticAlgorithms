@@ -1,0 +1,27 @@
+arrays: 218 candidate, 218 reference; not byte-identical: none
+metadata 'commit' differs (allowed):
+    candidate "51388a42f0b81c3e270f2e96e6240d09bb263766"
+    reference "8557ff91e2f07ed79f799af10e0cf3e9e8d77eab"
+metadata 'data_files' differs (allowed):
+    candidate {"bwr_toy_data.json": {"core": "c240", "sha256_bytes": "70d4223ea6a7a5a58ee89ec244a0874ea5a97ce2334d4e3c281c93341705b346", "sha256_canonical": "ad4809074f80290e
+    reference {"bwr_toy_data.json": {"core": "c240", "sha256_bytes": "c743b65b573c38f859ba11c126fcac1cb80913efaf76a1169d2be1ccf162f8af", "sha256_canonical": "2516412fdf2489f0
+metadata 'date_utc' differs (allowed):
+    candidate "2026-12-09T02:48:19+00:00"
+    reference "2026-12-08T19:27:46+00:00"
+metadata 'decision' differs (allowed):
+    candidate "#33 (log/decisions.md row 33: uncapped cycle-length extrapolation, release 2.2.0, minor), with #31 (row 31: assembly loadings for every fuel type) and #32 (row
+    reference "#24 (log/decisions.md row 24: the fuel-type library and the per-problem choice of fresh types, release 2.1.0, minor), with #25 (row 25: Gd levels are wt% Gd2O3
+metadata 'identifier' differs (allowed):
+    candidate "bwr-toy-2.2.0-dev.1+data.ad4809074f80"
+    reference "bwr-toy-2.1.0+data.2516412fdf24"
+metadata 'model_version' differs (allowed):
+    candidate "2.2.0-dev.1"
+    reference "2.1.0"
+metadata 'platform' differs (environment (not judged)):
+    candidate "Linux-6.18.44-fc-v1401-x86_64-with-glibc2.39"
+    reference "Linux-6.18.44-fc-v1362-x86_64-with-glibc2.39"
+metadata 'seeds' equal: True
+metadata 'cases' equal: True
+metadata 'cli' equal: True
+metadata 'commit_source' equal: True
+RESULT: PASS

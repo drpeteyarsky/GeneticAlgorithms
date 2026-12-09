@@ -1,0 +1,6 @@
+[NbConvertApp] WARNING | Config option `coalesce_streams` not recognized by `ExecutePreprocessor`.
+[NbConvertApp] WARNING | Config option `coalesce_streams` not recognized by `ExecutePreprocessor`.
+[NbConvertApp] Converting notebook CALC-021-cycle-extrapolation.ipynb to notebook
+[NbConvertApp] WARNING | Config option `coalesce_streams` not recognized by `ExecutePreprocessor`.
+[IPKernelApp] WARNING | Kernel is running over TCP without encryption. All communication (including code and outputs) is sent in plain text and is susceptible to eavesdropping. Use IPC transport or launch with kernel manager-provisioned CurveZMQ keys to enable transport encryption.
+[NbConvertApp] Writing 75776 bytes to CALC-021-cycle-extrapolation.ipynb

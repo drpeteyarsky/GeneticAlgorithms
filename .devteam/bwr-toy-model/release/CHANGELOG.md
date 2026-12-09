@@ -2,17 +2,43 @@
 id: CHANGELOG
 type: release-notes
 author_role: writer
-milestone: MC-01
-version: 2
+milestone: MC-02
+version: 3
 status: draft
 owner: team
-inputs: ["D-0048 (T-MC01-6g)", findings/F-0677, "D-0047 (T-MC01-6f)", release/release-notes-2.1.0.md (v5), release/release-notes.md (2.0.0, v2.4)]
+inputs: ["D-0050 (T-MC02-6)", "D-0053", release/release-notes-2.2.0.md (v1), "D-0048 (T-MC01-6g)", findings/F-0677, "D-0047 (T-MC01-6f)", release/release-notes-2.1.0.md (v5), release/release-notes.md (2.0.0, v2.4)]
 visible_to: [team-lead, liaison, release-manager, writer, qa-reviewer, beta-tester, engineer, test-engineer, architect, customer]
 ---
 
 # Changelog
 
 This file lists the changes in each version of the toy BWR core model, newest first.  The release notes of each version give the full detail.
+
+## 2.2.0
+
+A minor release.  It adds the assembly loadings of every fuel type, and it removes the upper limit on an extrapolated cycle length; only the cycle lengths that reached that limit in version 2.1.0 move.  Full detail: `release-notes-2.2.0.md`, beside this file.
+
+**Added**
+
+- **Assembly loadings.**  Every fuel type of the three data files carries `u235_kg_per_m` and `gd2o3_kg_per_m`, the U-235 and Gd2O3 of one assembly per meter of active height, on the basis of the new data-file section `loading_basis` (3.81 m, 92 rods) and `cycle.assembly_mass_tHM` (manual Appendix J.7).
+- **`m.fuel_loadings(types=None)`** returns the loadings of every fuel type of the data file, or of the named types.
+- **`L_extrapolated` and `L_extrap_efpd`,** two result keys that say whether the cycle length was extrapolated past the last depletion state and how far, in EFPD.
+- **New checks and messages** for the loadings and their basis at load time, and for the argument of `fuel_loadings`.
+
+**Changed**
+
+- **The cycle length past the depletion window has no upper limit.**  Past two steps beyond the window, the remaining excess k-eff is carried down to the target at the steeper of the last step's slope and the linear-reactivity slope (manual Section 4.7).  A cycle length that reached the cap of version 2.1.0 (880.43 or 1271.74 EFPD) is now at least that value and differs from one loading to the next; the 560 and 764 reference loadings give 1081.68 and 1146.28 EFPD.
+- **A and B state their Gd2O3 content,** 5.0 and 3.75 wt%, instead of `null`.
+- **The identifier.**  The version part becomes `2.2.0`, and the `+data.` part changes on every core because the data files now hold the loadings.  A data file of version 2.1.0 still loads, as `.local`.
+
+**Not changed**
+
+- **Every other result.**  Every cycle length below the old cap, `shortfall`, and every other result of every problem are the same as in version 2.1.0, bit for bit on the same machine.
+
+**Known limitations**
+
+- An extrapolated cycle length overestimates the cycle length, more the further it reaches, and on the 560- and 764-assembly cores it orders loadings packed with fresh gadolinia fuel only coarsely (manual Section 4.7).
+- All 92 rods of the loading basis are treated as full length; published 92-rod designs have 14 part-length rods.
 
 ## 2.1.0
 

@@ -1,0 +1,5 @@
+{'A': {'u235_kg_per_m': 1.984252, 'gd2o3_kg_per_m': 0.245299}, 'B': {'u235_kg_per_m': 1.700787, 'gd2o3_kg_per_m': 0.11349}, 'E45G4': {'u235_kg_per_m': 2.125984, 'gd2o3_kg_per_m': 0.291294}}
+{'active_height_m': 3.81, 'n_fuel_rods': 92}
+42 True
+42
+{'B': {'u235_kg_per_m': 1.700787, 'gd2o3_kg_per_m': 0.11349}} {}
