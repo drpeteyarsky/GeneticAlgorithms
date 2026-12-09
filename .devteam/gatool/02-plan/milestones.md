@@ -2,35 +2,47 @@
 id: PLAN-MS-001
 type: plan
 author_role: team-lead
-milestone: M2
-version: 5
+milestone: M3
+version: 6
 status: approved
 owner: team
-inputs: [BRIEF-001, UC-001, DECISIONS (#1 to no. 14), docs/gatool/spec.md rev 2, .quickdev/gatool/bundle, SPEC-REV3-DELTA v3, SPEC-BEH-001 v3, SPEC-TECH-001 v3, BN-M3.1, BN-M3.2, BN-M3.3, BN-M3.2b, BN-M4.1, BN-M4.1b, REV-M2-spec v2, REV-M3-prototypes v2, REV-M4.1, F-0001 to F-0054, D-0003, toybwr 2.1.0 on main (b1a28ca) and merged into the branch (781c2a6), the accepted toybwr 2.2.0 proposal (MC-02, relayed by the Liaison; no code yet)]
+inputs: [BRIEF-001, UC-001, DECISIONS (#1 to no. 14), docs/gatool/spec.md rev 2, .quickdev/gatool/bundle, SPEC-REV3-DELTA v4, SPEC-BEH-001 v4, SPEC-TECH-001 v4, REV-M2-spec v3, REV-M3-prototypes, REV-M4.1, BN-M3.4, BN-M3.5, BN-M4.1 v2, BN-M4.2a, NOTE-TOYBWR-220 (with its 03:41Z update), CALC extrapolation_exposure, CALC loading_gene, F-0001 to F-0076, D-0004, D-0005]
 visible_to: [team-lead, liaison, architect, engineer, test-engineer, qa-reviewer, technical-writer, release-manager]
 ---
 # Milestones
-Track: fast-track (decision #7), kept after the D-0004 re-plan (reasons below)
+Track: **standard** from D-0005 (fast track of decision #7 left on a trigger set in plan v5; reasons below)
 Team: lean (decision #7) — roster in 02-plan/team.md (no Researcher, no Planner, no Beta Tester; Technical Writer kept)
 
-Version 5 (D-0004). This is a re-plan. Pete's check-in 1 answers (decisions #8 to #14) add scope, and part of it depends on toybwr 2.2.0, which another team is building.
+Version 6 (D-0005). This is a re-plan after the M3.4 and M3.5 prototypes. Version 5's decisions stand unless changed here.
 
-**What Pete decided.**
-- F-0009, F-0014, F-0015: as I recommended (decisions #8, #9, #10).
-- F-0003 (with F-0019, F-0026): my option 1 declined (#11). The CP fresh gene becomes an **assembly loading gene**: the U-235 and Gd2O3 loading of the assembly in kg per metre of active height, scaled over every fuel type of the data file (not the selection), snapped to the chosen type with the closest loadings. Loadings come from the toybwr data file, with a per-type override in the GA configuration. A one-type problem keeps its genes and skips the fresh mutation. Two types with identical loadings get a warning that names the type that can never be picked. The `cpga` and `specpga` presets keep the old (enrichment, Gd-rod) gene as an option, so the stored verification holds (#13). Descriptors are kept and recorded, not dropped.
-- F-0025: toybwr extrapolates cycle energy linearly past the depletion window; the tool uses it and flags extrapolated cycle lengths (#12, #14).
-- Both toybwr parts are toybwr 2.2.0 (maintenance cycle MC-02 of the toybwr team). Accepted proposal: `u235_kg_per_m` and `gd2o3_kg_per_m` stored in every `fuel_types` record; `ToyBWR.fuel_loadings(types=None)`; A and B get a `gd2o3_wt_pct`; library ranges U-235 1.70 to 2.32 kg/m and Gd2O3 0 to 0.61 kg/m; default problem bit-identical but a new data hash, so new model identifiers. Key names may still change. No 2.2.0 code exists yet.
+**What the prototypes showed.**
+- **M3.4 (F-0053).** On toybwr 2.1.0, every preset has evaluations past the depletion window. The 240 reference pattern itself is past it, at 717.42 EFPD against a 684.78 EFPD window. Only `specpga` reaches the 2.1.0 cap:
+  - 7,269 evaluations at the cap, 840 of them in the last scored cycle;
+  - the reported design at the cap in 5 of 10 seeds.
+
+  toybwr 2.2.0 keeps rows below the old cap bit-identical, so `reference`, `cpga`, `afga` and `ssga` cannot change. `specpga` will change, and it cannot pass decision #7's identity check on 2.2.0. Technical v4 Section 8 tests "past the window", which is the wrong test (F-0062).
+- **M3.5.** The mechanics work: (a) 36/36 runs pass, and (c) the old gene keeps `cpga` and `specpga` bit-identical even when A and B carry a `gd2o3_wt_pct`. But on the 240 default problem the loading gene finds worse `cp` designs:
+  - F_ref is 0.92 lower (paired t −2.53, 5 seeds);
+  - the cycles are A-heavy and long, and PBPR is 1.09.
+
+  The library-wide scale makes generation 0 86 % A (F-0064). For `cp+spe` the difference is small. Risk 4's condition is met for `cp`.
+- **toybwr 2.2.0** has code at 0aa00f4 on its branch (not released). The names are as proposed. There is no cap, and it adds `L_extrap_efpd` and the `loading_basis` block. The default 240 problem is bit-identical.
 
 **My decisions.**
-- **What goes ahead now** (needs nothing from toybwr 2.2.0): the M4.1 fixes (new **M4.1c**: F-0046 major, F-0047 with its duplicate F-0049, F-0052); QA's outstanding confirmations; the Architect writes every answer into the documents, version 4, including the loading-gene design (check-in 1 part 2 now covers it); two new prototypes, **M3.4** (do the presets ever reach past the window, F-0053) and **M3.5** (the loading gene, on 2.1.0 with the override table); **M4.2a** (selection, descriptors as recorded data, the reference genome over the selection, the window from the model, E13 to E16); **M4.3a** (outputs, resume, compare, summary times, feasibility count).
-- **What waits for toybwr 2.2.0 on main:** **M4.1d** (merge main again; check the interface and the default-problem identity), **M4.2b** (the loading gene and the presets' old gene), **M4.3b** (extrapolation flags), and so the M4.4 freeze, check-in 2 and the long runs.
-- **M4.2 is split** into M4.2a and M4.2b, and **M4.3** into M4.3a and M4.3b, so that the team is not idle while toybwr builds 2.2.0. The order in the repo working tree stays one Engineer at a time: M4.1c, M4.2a, M4.3a, then M4.1d, M4.2b, M4.3b.
-- **The freeze moves to toybwr 2.2.0.** Decision #7 freezes whatever toybwr is on main, and the loading gene needs 2.2.0. So `VERIFIED_240_IDS` gets 2.2.0's 240 identifier at the freeze, not 2.1.0's; the identifiers M4.1b recorded are superseded; the F-0001 identity check compares 2.0.0 with 2.2.0, with the presets on the old gene. F-0054: the old gene must stay exactly (`enrichment_wt_pct`, `n_gd_rods`) when A and B gain a `gd2o3_wt_pct`.
-- **Cap flags become extrapolation flags.** Each design carries a flag that its cycle length was extrapolated past the window (toybwr's per-loading flag if 2.2.0 provides one, as we asked; otherwise the tool's own test on the last-state k-eff, which needs no constant). `efpd_at_cap` stays only if 2.2.0 keeps a cap. Summary and compare count extrapolated designs. The freeze's cap check becomes an extrapolation check against toybwr.
-- **Two customer questions** go to check-in 1 part 2: F-0050 (which gene a `cp` configuration uses outside the two presets, and so what the AC-6 matrix runs) and F-0051 (AC-4's wording no longer matches decisions #13 and #14; the Liaison drafts the amendment).
-- **F-0048 decided:** W1 does not fire when a W3 change is the only failed condition (the Architect records it).
-- **M4.1 acceptance:** after QA confirms F-0046 and F-0047 (and F-0052) on the M4.1c commit, and reruns `test_workers_same_result` with 4 workers, which its review could not.
-- **Fast track: kept.** Version 4 said I would return to the standard track if toybwr's interface changed. It is changing, but only by addition (new keys, a new method; the constructor, the attributes and the existing keys stay), and the change is Pete's own request. The standard track would add the M2 and M3 customer gates. Pete already confirms the whole delta, loading genes included, at check-in 1 part 2, which serves as the M2 gate, and he hears the M3.4 and M3.5 outcomes with check-in 2. I return to the standard track and tell the Liaison if any of these happens: toybwr 2.2.0's interface differs from the accepted proposal beyond key names; M3.4 finds preset evaluations past the window (F-0053); M3.5 says re-plan.
+- **Standard track.** Plan v5 named "M3.4 finds preset evaluations past the window" as a trigger, and for `specpga` it changes numbers. The interface trigger did not fire. Check-in 1 part 2 becomes the M2 gate. An M3 go-ahead to Pete follows after M3.4b, M3.5b and QA's reruns. M4.2b waits for that go-ahead. M4 work done so far stands. M4.3a and M4.1d go ahead, because neither depends on the open questions.
+- **Three questions to Pete** at part 2 (D-0005 Notes):
+  1. confirm the delta and the amended AC-4, with four named points (override as he worded it, F-0055 with F-0073; E17; no cap; the AC-4 text);
+  2. the default CP gene (F-0050 merged with F-0064), with my recommendation A: the loading gene with an even first-generation type draw, falling back to option B (the old gene without a selection) if M3.5b does not close the gap;
+  3. how `specpga` is verified (F-0053), with my recommendation 1: bit-identical to the stored runs on toybwr 2.1.0, then re-baselined on the frozen version, with the comparison shown.
+
+  For information: F-0056 (the fitness rewards extrapolated lengths) with toybwr's measured accuracy.
+- **Two new prototypes,** each to settle one question with evidence before M4.2b and M4.4:
+  - **M3.4b** checks M3.4's inference on the 2.2.0 build, and measures `specpga` there;
+  - **M3.5b** tests the even first-generation draw over 10 seeds.
+- **The freeze check is rewritten** (F-0062, Architect v5). Step 2 (c) counts evaluations at the 2.1.0 cap and adds a row-level check that 2.2.0 equals 2.1.0 below the old cap. Step 3 requires `efpd_extrapolated` equal, and covers the four presets that never reach the cap. `specpga` follows Pete's answer.
+- **Root-cause pass on the 2.2.0 interface.** F-0066, F-0067 and F-0075 (merged into F-0066) and F-0074 land in one area. The Architect checks every 2.2.0 touchpoint against the note and the 2.2.0 code in v5, and the provisional marks and the cap branch go.
+- **M4.2a** is built (436fc20). It is accepted after QA's review (REV-M4.2a, D-0005 group B). **M4.1** is accepted (D-0004 group B).
+- **M4.2b may start on toybwr 2.1.0** with synthetic libraries and the table route, once Pete has answered and the M3 go-ahead is given, if 2.2.0 is still not on main. Its 2.2.0 tests then run after M4.1d.
 
 Notebook format: Jupyter is not installed, so calculation notebooks are Markdown files with fenced code blocks and the C13 sections (house standard B0.2 item 4).
 
@@ -38,57 +50,63 @@ Notebook format: Jupyter is not installed, so calculation notebooks are Markdown
 
 | ID | Parent | Instrumental goal | Local acceptance criteria | Status |
 |---|---|---|---|---|
-| M2 | — | The technical design covers everything the prototype left open, including Pete's check-in 1 answers. | Delta, behaviour and technical version 4 accepted by me: every check-in 1 answer written in (F-0003, F-0009, F-0014, F-0015, F-0019, F-0025, F-0026), loading-gene design (F-0054), extrapolation flags, F-0048 decided, F-0050 boxed for Pete; QA review of v4 has no open major; delta and amended AC-4 (F-0051) confirmed by Pete at check-in 1 part 2. | v3 accepted (D-0003); v4 ordered (D-0004 A1) |
-| M3 | — | The project's riskiest assumptions are tested before the full build. | M3.1 to M3.5 each give a proceed or re-plan decision, after QA reran their notebooks. | M3.1 to M3.3 proceed; M3.4 and M3.5 new; closes when F-0044, F-0045 are confirmed and M3.4, M3.5 are decided |
-| M3.1 | M3 | The n-dimensional fresh gene keeps the defaults exact. | `cp` and `specpga` presets bit-identical to the stored 240-core runs for seeds 0 and 1; a 3-descriptor library runs. | done: proceed (D-0002) |
-| M3.2 | M3 | The fuel selection works on the real 2.1.0 interface. | See version 4. | done at 2a4b439: proceed, with M3.2b (D-0002) |
-| M3.2b | M3 | The cap shares and the preset identity hold on the toybwr commit M4 builds against. | See version 4. | done: proceed (D-0003); F-0044, F-0045 fixed, QA confirmation pending |
+| M2 | — | The technical design covers everything the prototype left open, including Pete's check-in 1 answers. | Delta, behaviour and technical v5 accepted by me: D-0005 items written in (F-0050 with F-0064, F-0053 with F-0062, F-0055 with F-0073, the 2.2.0 root-cause pass, F-0063, F-0065, F-0076); QA review of v5 has no open major; Pete's part 2 answers written in; delta and amended AC-4 (F-0051) confirmed by Pete (M2 gate). | v4 accepted as the base for part 2 (D-0005); v5 ordered (D-0005 A); part 2 sent (M2 gate) |
+| M3 | — | The project's riskiest assumptions are tested before the full build. | M3.1 to M3.5b each give a proceed or re-plan decision, after QA reran their notebooks; Pete gives the M3 go-ahead. | M3.1 to M3.3 proceed; M3.4 re-plan (done, D-0005); M3.5 proceed with M3.5b; M3.4b and M3.5b ordered; QA reruns in D-0005 group B |
+| M3.1 | M3 | The n-dimensional fresh gene keeps the defaults exact. | See version 4. | done: proceed (D-0002); the gene itself is no longer needed (technical v4) |
+| M3.2 | M3 | The fuel selection works on the real 2.1.0 interface. | See version 4. | done: proceed, with M3.2b (D-0002) |
+| M3.2b | M3 | The cap shares and the preset identity hold on the toybwr commit M4 builds against. | See version 4; F-0061 (single-run band) fixed and confirmed. | done: proceed; F-0044, F-0045 closed; F-0061 open (text fix in D-0005) |
 | M3.3 | M3 | Long runs survive the cloud session's 2-hour limit. | See version 4. | done: proceed (D-0002) |
-| M3.4 | M3 | toybwr 2.2.0's extrapolation cannot change the presets (F-0053). | On the repo's toybwr 2.1.0 (detached worktree at the M4.1c commit or fef57b0), every evaluation of every stored seed of the five presets on the 240 default problem is counted: cycle length past the window (last-state hot ARO k-eff at or above `m.k_target`) and at the cap; the same counts for one short default-problem run of `ref` and `cp` on the 560 and 764 cores; `build/calcs/extrapolation_exposure.md` (C13); QA reran one preset's count. Proceed if every preset count is zero. | planned (D-0004 C) |
-| M3.5 | M3 | The loading gene works and the presets' old gene stays exact. | In a prototype worktree on toybwr 2.1.0, with provisional loadings from the accepted 2.2.0 basis given through the per-type override: (a) the loading gene (library-wide scale, snap by loading with Pete's tie rule, one-type rule, identical-loading warning) runs the 12 combinations short on the default problem and under selections S1 and S2; (b) `cp` and `cp+spe` at defaults, 5 seeds on the 240 default problem, loading gene against old gene: F_ref, EFPD, cost and how often the never-silent step changes type, reported for F-0050; (c) the old gene pinned to (`enrichment_wt_pct`, `n_gd_rods`) gives `cpga` and `specpga` seed 0 bit-identical to the stored runs on a copy of the 240 data file where A and B carry a `gd2o3_wt_pct` (F-0054); `build/calcs/loading_gene.md` (C13); QA reran (c) and one case of (a). | planned (D-0004 D) |
-| M4 | — | The tool meets AC-1 to AC-9 (AC-4 as amended, F-0051). | M4.1 to M4.6 accepted; general docs exist. | planned |
-| M4.1 | M4 | The ported code is hardened and the shortcut register is settled. | Criteria of version 4, plus F-0046, F-0047 (F-0049), F-0052 closed by QA on the M4.1c commit and `test_workers_same_result` rerun with 4 workers. | built (09a58ef); QA: pass with fixes (REV-M4.1); fixes in M4.1c |
-| M4.1b | M4 | The branch carries the released toybwr 2.1.0, and the W1 rule holds. | See version 4. | done (781c2a6, fef57b0; 366 passed, 4 skipped; cpga seed 0 identical in 22 fields; F-0020 closed). Its identifiers are superseded at M4.1d. |
-| M4.1c | M4 | E9, the summary and compare are safe in any folder; the dirty flag covers toybwr. | `glob.escape` in `settings` (E9), `runner.write_summary` and `compare._load_folder`; tests with `[` in the folder name for E9 (folder unchanged), the summary and compare; `git_commit` over `gatool ssga toybwr` with a test that changes a file under `toybwr/`; docstrings of `runner._seed`, `runner._json` (F-0052); BN-M4.1 updated; full suite (including `test_workers_same_result`) and `toybwr/tests` pass; `cpga` seed 0 identical to the stored run in every compared number. | planned (D-0004 A2) |
-| M4.1d | M4 | The branch carries toybwr 2.2.0, and its interface is the one we designed for. | origin/main with toybwr 2.2.0 merged; the Engineer records `MODEL_VERSION`, the toybwr commit, the three default-problem identifiers and the key and method names of the loadings and the extrapolation flag, and compares them with technical v4 (any difference: stop and report); full suite passes (W1 on the presets, by the F-0020 rule); `cpga` seed 0 identical to the stored run in every compared number; `fuel_loadings()` gives a value for every type of every released file. | waits for toybwr 2.2.0 on main |
-| M4.2a | M4 | The user picks the fresh types per problem; fuel data is read and recorded, never hard-coded. | Technical v4 sections for the selection, `fuel.py` (types, descriptors as recorded data, loadings resolved with the override but not yet used by a gene), the reference genome over the selection with Pete's one-type rule, `spe.frozen_design` default, E13 to E16 and the other errors v4 assigns here; Section 9 tests 8 and 9 as v4 splits them; the window follows the selection (11 steps on a library selection); F-0008, F-0019, F-0042, F-0048 confirmed; `ref`, `ss`, `af`, `cpga` and `specpga` presets stay bit-identical to the stored runs on seeds 0 and 1. | planned (D-0004 E) |
-| M4.2b | M4 | The CP fresh gene is the assembly loading gene; the presets keep the old gene. | As technical v4 specifies (from decision #13, F-0050 as Pete answers, F-0054): loading gene with library-wide scale and Pete's tie rule; old gene pinned to (`enrichment_wt_pct`, `n_gd_rods`) for `cpga` and `specpga`; one-type rule; identical-loading warning; override and cross-check; tests on synthetic libraries and on the repo's toybwr 2.2.0; `cpga` and `specpga` bit-identical to the stored runs on seeds 0 and 1 on 2.2.0; F-0003, F-0026, F-0054 confirmed. | after M4.1d and the M3.5 decision (D-0005) |
-| M4.3a | M4 | Validation, outputs, resume and compare are complete, apart from the extrapolation flags. | Version 4's M4.3 criteria without the cap flags: one test per error and warning built so far (AC-2); resume identity test, including the partial state of F-0023; per-type counts in run files, summaries and compare; stored A/B reader; mixed identifiers refused; figure written; feasibility count (Δ10); summary times (F-0015 option 2) and resume across a code change with the commit in every run file (F-0014 option 3). | after M4.2a (D-0005) |
-| M4.3b | M4 | Extrapolated cycle lengths are flagged and counted. | As technical v4 specifies (F-0025, decision #14): per-design extrapolation flag (and the extrapolated amount if toybwr gives it), the window (and cap, if any) in every run file, counts in summary and compare; the flag agrees with toybwr's own per-loading flag where 2.2.0 has one; tests on 2.2.0 and a synthetic file. | after M4.1d and M4.2b (D-0005) |
-| M4.4 | M4 | The integrated tool reproduces the presets, and the numbers are frozen. | Every preset passes S§9.1 under F-0001 option 2, with toybwr 2.2.0 (or later) as the frozen version; the freeze record names the gatool commit, the toybwr version and git commit, the three 2.2.0 identifiers and the extrapolation check (technical v4 Section 8); the identity check covers the seeds M3.4 decides (one per preset if M3.4 found no evaluation past the window); `VERIFIED_240_IDS` gets 2.2.0's 240 identifier in the freeze commit; F-0047 closed; I declare the freeze. Check-in 2 follows. | after M4.3b |
-| M4.5 | M4 | The 10-seed results exist for the report. | AC-6 as Pete answers F-0050: 12 x 10 seeds on 240, 560 and 764 (plus the old-gene cells if he picks option 2), the S§10.3 item 4 demonstrations; one model identifier per table; every run file carries the frozen commit; compare tables with extrapolation counts; QA reran one cell per core. | planned |
-| M4.6 | M4 | The general docs exist. | Version 4's criteria, plus: the loading gene, the override table, the old gene of the presets, the identical-loading warning, extrapolated cycle lengths and their flags. | planned |
+| M3.4 | M3 | toybwr 2.2.0's extrapolation cannot change the presets (F-0053). | See version 5. | done: **re-plan** (D-0005). Counts in `build/calcs/extrapolation_exposure.md`; QA rerun of one preset count in D-0005 group B |
+| M3.4b | M3 | On the 2.2.0 build, the four presets that never reach the cap are unchanged, and `specpga`'s change is measured. | In `/home/user/gatool-proto/m3.4b` (436fc20 with 0aa00f4's `toybwr/`): `reference`, `cpga`, `afga`, `ssga` seeds 0 and 1 identical to the stored runs in every paired field; row-level: every loading of `specpga` seed 0 and `cpga` seed 0 (M3.4's runs) re-evaluated on 2.2.0 gives bit-identical outputs where 2.1.0's `L_efpd` is below the old cap, and `L_efpd` at or above the cap with `L_extrapolated` true at it; `specpga` seeds 0 to 9 on 2.2.0 with the S§9.1 comparison against the stored runs and the extrapolated designs counted; 560 and 764 short runs for information; `build/calcs/extrapolation_220_build.md` (C13); QA reran one row-level case and one `specpga` seed. No result enters the report (pre-release build). | ordered (D-0005 A) |
+| M3.5 | M3 | The loading gene works and the presets' old gene stays exact. | See version 5. | done: **proceed with M3.5b** (D-0005); (a), (c) pass; (b) shows the bias (F-0064); QA rerun in D-0005 group B |
+| M3.5b | M3 | An even first-generation type draw removes the loading gene's bias on the default problem. | On `proto/m3.5`, toybwr 2.1.0, provisional loadings: `cp` and `cp+spe` at defaults, 240 default problem, seeds 0 to 9, old gene against v4 loading gene against even-draw loading gene (F_ref, EFPD, cost, PBPR, SDM, share of A at generation 0 and in the reported designs); short runs under S1, S2 and the one-type problem with the even draw; notebook (C13); QA reran `cp` seed 0. **Proceed with option A** if the even-draw gene's paired F_ref difference to the old gene for `cp` is not significantly negative (t above −2.26, 9 degrees of freedom); otherwise option B of question 2. | ordered (D-0005 A) |
+| M4 | — | The tool meets AC-1 to AC-9 (AC-4 as amended, F-0051; AC-3 as Pete answers F-0053). | M4.1 to M4.6 accepted; general docs exist. | in progress |
+| M4.1 | M4 | The ported code is hardened and the shortcut register is settled. | See version 5. | **accepted** (D-0005): QA pass after M4.1c (F-0046, F-0047, F-0049, F-0052 closed) |
+| M4.1b | M4 | The branch carries the released toybwr 2.1.0, and the W1 rule holds. | See version 4. | done; its identifiers are superseded at M4.1d |
+| M4.1c | M4 | E9, the summary and compare are safe in any folder; the dirty flag covers toybwr. | See version 5. | done (3cfbf1c); closed by QA |
+| M4.1d | M4 | The branch carries toybwr 2.2.0, and its interface is the one we designed for. | origin/main with the released toybwr 2.2.0 merged, no change to `toybwr/`; recorded: `MODEL_VERSION`, toybwr commit, three default-problem identifiers, loading keys and method, `L_extrapolated`, `L_extrap_efpd`, no cap; compared with technical v5 [B7] (any other difference: stop and report); test 18 with a 2.1.0-format file under 2.2.0 (`ref`, and `cp` on the old gene; F-0066); full suite; `cpga` seed 0 identical to the stored run; `fuel_loadings()` gives a value for every type of every released file. | ordered (D-0005 D): when 2.2.0 is on main, the Architect's v5 is back and M4.3a has returned |
+| M4.2a | M4 | The user picks the fresh types per problem; fuel data is read and recorded, never hard-coded. | See version 5, plus QA's review REV-M4.2a with no open major. | built (436fc20; five presets identical on seeds 0 and 1; F-0008, F-0019, F-0042, F-0048 closed); QA review in D-0005 group B |
+| M4.2b | M4 | The CP fresh gene is the assembly loading gene as Pete decides; the presets keep the old gene. | As technical v5 specifies, with Pete's answers to questions 1 and 2 and the M3.5b decision: the default gene (option A: even first-generation draw; option B: old gene without a selection); override with W7 (or fill-only, as Pete answers F-0055); old gene pinned; one-type rule; W6 (with F-0065); E12 (a), E17; R5 by F-0066; tests on synthetic libraries and on the repo's toybwr 2.2.0; `cpga` bit-identical to the stored runs on seeds 0 and 1 on 2.2.0, and `specpga` on seeds 0 and 1 on toybwr 2.1.0 (on 2.2.0 it reaches the old cap, F-0053); F-0003, F-0026, F-0054, F-0065, F-0066 confirmed. | after Pete's answers and the M3 go-ahead (D-0006); may start on 2.1.0 before M4.1d |
+| M4.3a | M4 | Validation, outputs, resume and compare are complete, apart from the extrapolation flags. | See version 5 (technical v4 Section 4 row M4.3a); the five presets identical on seeds 0 and 1. | ordered (D-0005 A) |
+| M4.3b | M4 | Extrapolated cycle lengths are flagged and counted; one BLAS thread per worker whatever the import order. | As technical v5 specifies: `efpd_extrapolated` from `L_extrapolated` (no fallback), `L_extrap_efpd` recorded if v5 asks, `window_efpd` in every run file, counts in summary and compare; F-0063 as the Architect decides; tests 14, 15 on 2.2.0 and a synthetic file. | after M4.1d and M4.2b (D-0006) |
+| M4.4 | M4 | The integrated tool reproduces the presets, and the numbers are frozen. | Technical v5 Section 8: at-cap count and row-level check against 2.1.0 (F-0062); identity of `reference`, `cpga`, `afga`, `ssga` seed 0 between 2.0.0 and the frozen version; `specpga` as Pete answers question 3 (recommended: all 10 stored seeds bit-identical on toybwr 2.1.0, re-baselined on the frozen version with the S§9.1 comparison shown); preset match S§9.1 for the four presets; freeze record (gatool commit, toybwr version and commit, three identifiers); `VERIFIED_240_IDS` as v5 specifies; F-0062 confirmed by its finder; I declare the freeze. Check-in 2 follows. | after M4.3b |
+| M4.5 | M4 | The 10-seed results exist for the report. | AC-6 as Pete answers question 2: 12 x 10 seeds on 240, 560 and 764 (plus the 40 old-gene seeds on 560 and 764 if he takes the add-on); the S§10.3 item 4 demonstrations; one model identifier per table; every run file carries the frozen commit; compare tables with extrapolation counts; QA reran one cell per core. | planned |
+| M4.6 | M4 | The general docs exist. | Version 5's criteria, plus: the default gene and its first-generation draw as decided, the override and W7, the extrapolation's measured accuracy and its effect on the fitness (F-0056), how `specpga` is verified. | planned |
 | M5 | — | The product is verified and no finding is open. | Test plan executed; QA reran the preset-match and run-matrix notebooks; all findings closed by their finders; source-listing appendices generated by script from the final code. | planned |
 | M6 | — | Appendices and the report are walked through and confirmed. | Verification and performance report compiles Tables 16 to 20 and all new results; glossary appendix; lessons learned in `docs/appendices/_lessons.md`. | planned |
 | M7 | — | The customer signs off the delivery. | PR 18 open with code, tests, results and docs; release notes; customer sign-off logged. | planned |
 
 ## Single task per minor milestone (lean team, no Planner)
 
-Rows of tasks already done are in version 4.
+Rows of tasks already done are in versions 4 and 5.
 
 | ID | Role | Inputs | Output | Done when |
 |---|---|---|---|---|
-| M2 v4 | Architect | delta, behaviour, technical v3; decision log #8 to #14; the accepted toybwr 2.2.0 proposal (in D-0004); F-0003, F-0009, F-0014, F-0015, F-0019, F-0025, F-0026, F-0048, F-0050, F-0051, F-0053, F-0054 | the three documents v4; Resolutions | Every answer written in; loading-gene and extrapolation-flag design specified with the 2.2.0 names marked provisional; F-0050 boxed; F-0048, F-0054 fixed; Section 4 and 9 split as this plan. |
-| M2-QA v4 | QA Reviewer | the three v4 documents, the decision log, the brief, REV-M2-spec | REV-M2-spec v3 | Each decision is written in as Pete gave it; no new behaviour without a source; no open major. |
-| M4.1c | Engineer | F-0046, F-0047, F-0049, F-0052; REV-M4.1; BN-M4.1, BN-M4.1b; repo working tree | one commit on the branch; BN-M4.1 v2 (or BN-M4.1c) | Criteria in the table above. |
-| QA confirmations | QA Reviewer | F-0043, F-0044, F-0045 (D-0003 group B); then F-0046, F-0047, F-0052 on the M4.1c commit | finding updates; dated paragraphs in REV-M2-spec, REV-M3-prototypes, REV-M4.1 | Each closed or reopened. |
-| M3.4 | Engineer | F-0053; technical Sections 1 (fact 3), 6, 8; the repo's toybwr 2.1.0 (worktree); results/ of the five presets | `build/calcs/extrapolation_exposure.md`; `build/notes/M3.4.md` | Criteria in the table above. |
-| M3.5 | Engineer | technical v4 (loading gene); decision #13; F-0050, F-0054; M3.1, M3.2b prototypes | branch `proto/m3.5`; `build/calcs/loading_gene.md`; `build/notes/M3.5.md` | Criteria in the table above. |
-| M4.2a | Engineer | technical v4; behaviour v4; delta v4; prototypes M3.1, M3.2, M3.2b; repo after M4.1c | commits; `build/notes/M4.2a.md` | Criteria in the table above. |
-| M4.3a, M4.1d, M4.2b, M4.3b | Engineer | from D-0005 | code, tests, build notes | Criteria in the table above. |
-| Test plan | Test Engineer | brief (AC-4 as amended), use cases, confirmed delta v4, behaviour v4, technical v4 Section 9, plan v5 | `tests/test-plan.md` | Every AC, behaviour row and use case has a test or check with its milestone. |
-| M4.4, M4.5, M4.6, M5, M6, M7 | as version 4 | as version 4, on toybwr 2.2.0 | as version 4 | as version 4 |
+| M2 v5 | Architect | the three v4 documents; D-0005 task and Notes; NOTE-TOYBWR-220; BN-M3.4, BN-M3.5, BN-M4.2a; the findings named in D-0005; 2.2.0 code at 0aa00f4 (read only) | the three documents v5; Resolutions | D-0005 A's done-when. |
+| M2-QA v5 | QA Reviewer | the three v5 documents, D-0005, the decision log, REV-M2-spec v3 | REV-M2-spec v4 | Every item checked; F-0073 to F-0076 closed or reopened; no open major. |
+| M3.4b | Engineer | F-0053, F-0061, F-0062, F-0063; BN-M3.4; M3.4's scripts and runs; 436fc20; 0aa00f4's `toybwr/` | `build/calcs/extrapolation_220_build.md`; `build/notes/M3.4b.md`; F-0061 text fix | Criteria in the table above. |
+| M3.5b | Engineer | F-0050, F-0064, F-0065; BN-M3.5; `loading_gene.md`; `proto/m3.5` | commits on `proto/m3.5`; notebook; `build/notes/M3.5b.md` | Criteria in the table above. |
+| M4.3a | Engineer | technical, behaviour, delta v4; decisions #9, #10; F-0014, F-0015, F-0023, F-0048; BN-M3.3, BN-M4.2a; repo at 436fc20 | commits; `build/notes/M4.3a.md` | Criteria in the table above. |
+| QA reruns and REV-M4.2a | QA Reviewer | the four M3.4/M3.4b/M3.5/M3.5b notebooks and notes; F-0061; BN-M4.2a; repo at 436fc20 (detached worktree) | dated paragraphs in REV-M3-prototypes; `reviews/REV-M4.2a.md` | Each rerun matches or has a finding; F-0061 closed or reopened; REV-M4.2a has a verdict. |
+| M4.1d | Engineer | technical v5; NOTE-TOYBWR-220; BN-M4.1b, BN-M4.2a, BN-M4.3a, BN-M3.4b; F-0066; repo | merge commit; `build/notes/M4.1d.md` | Criteria in the table above. |
+| M4.2b, M4.3b | Engineer | from D-0006 | code, tests, build notes | Criteria in the table above. |
+| Test plan | Test Engineer | brief v2, use cases, delta v5 with Pete's answers, behaviour v5, technical v5 Section 9, plan v6 | `tests/test-plan.md` | Every AC, behaviour row and use case has a test or check with its milestone. |
+| M4.4, M4.5, M4.6, M5, M6, M7 | as version 4 | as version 4, on toybwr 2.2.0, with this version's criteria | as version 4 | as version 4 |
 
 ## Parallel work
-- D-0004 group A, now, in parallel: Architect (M2 v4, documents only), Engineer (M4.1c, the repo working tree, alone there), QA Reviewer (confirm F-0043, reading only).
-- Group B, after M4.1c returns, with no other agent computing: QA reruns the timing cell for F-0044 and F-0045, then confirms F-0046, F-0047 and F-0052 on the M4.1c commit, with the full suite and `test_workers_same_result` (4 workers).
-- Group C, after group B: Engineer M3.4 in a detached worktree under `/home/user/gatool-proto/` (2 workers).
-- Group D, after group A's Architect and group B: Engineer M3.5 in `/home/user/gatool-proto/m3.5` (2 workers), beside M3.4.
-- Group E, after group A's Architect and group B (M4.1 accepted): Engineer M4.2a in the repo working tree. QA M2-QA v4 beside it.
-- Check-in 1 part 2: after group A's Architect returns. Group F (test plan): after Pete confirms.
-- D-0005 (from me): when M3.4, M3.5 and M4.2a return, and when toybwr 2.2.0 is on main.
-- M4 code goes into the repo working tree on `claude/project-thread-7dl3lh`, one Engineer at a time: M4.1c, M4.2a, M4.3a, M4.1d, M4.2b, M4.3b. The Engineer commits only the paths named (and, in M4.1d, the merge commit); the Liaison pushes. PR 18 at M7.
-- M4.6 starts after M4.3b and runs beside M4.4 and M4.5. M5 test-writing runs beside M4.5. Any fix after the freeze that changes numbers forces a rerun of the affected cells.
+- **D-0005 group A, now, in parallel:**
+  - Architect (v5, documents only);
+  - M3.5b and M3.4b under `/home/user/gatool-proto/` (2 workers each);
+  - M4.3a in the repo working tree, alone there.
+
+  Nothing in group A measures time.
+- **Group B,** after M3.4b and M3.5b: QA reruns the prototype notebooks and reviews M4.2a. Nothing else computes while it runs.
+- **Group C,** after the Architect: QA reviews v5.
+- **Group D,** when toybwr 2.2.0 is on main, the Architect's v5 is back and M4.3a has returned: M4.1d.
+- **Group E,** after Pete's part 2 answers and brief v2: the test plan.
+- **Check-in 1 part 2** (the M2 gate): sent now (D-0005 Notes). The **M3 go-ahead** follows after groups A and B (D-0006).
+- **Repo order,** one Engineer at a time in the repo working tree: M4.3a, then M4.1d and M4.2b in whichever order their inputs arrive (M4.2b on 2.1.0 first if 2.2.0 is late), then M4.3b. The Engineer commits only the paths named (and, in M4.1d, the merge commit); the Liaison pushes. PR 18 at M7.
+- **Later stages.** M4.6 starts after M4.3b and runs beside M4.4 and M4.5. M5 test-writing runs beside M4.5. Any fix after the freeze that changes numbers forces a rerun of the affected cells.
 
 ## Long-run budget
 
@@ -97,30 +115,57 @@ Rows of tasks already done are in version 4.
 | 240 core, 12 combinations x 10 | 120 | 1 to 2 min | 0.5 to 1 h |
 | 240 core, item 4 demonstrations (5 configurations x 10) | 50 | 1 to 2 min | 0.25 to 0.5 h |
 | 560 and 764 cores, 12 x 10 each | 240 | 5 to 13 min | about 8 to 9 h |
-| Only if Pete picks F-0050 option 2: `cp` and `cp+spe` with the old gene on the three cores | 60 | 1 to 13 min | about 2 h |
+| Freeze, `specpga` on toybwr 2.1.0 (question 3, option 1) | 10 | about 2 min | about 5 to 10 min |
+| Only if Pete takes the add-on (question 2): `cp` and `cp+spe` with the old gene on 560 and 764 | 40 | 5 to 13 min | about 2 h |
 
-No block uses a fuel selection (S§10.3, AC-6). Linear extrapolation adds no depletion step, so it does not change these times; M3.4 and M4.4 confirm it.
+No block uses a fuel selection (S§10.3, AC-6). Linear extrapolation adds no depletion step, so it does not change these times (M3.4b measures it on the 2.2.0 build). Every M4.5 script sets the BLAS thread variables before numpy loads until M4.3b fixes F-0063.
 
-## Check-in plan (fast track)
-1. **Check-in 1, in two parts.**
+## Check-in plan (standard track from D-0005)
+1. **Check-in 1.**
    - Part 1: answered (decisions #8 to #14).
-   - Part 2 (after the Architect's version 4): Pete confirms the delta as a whole, now including the loading gene and the extrapolation flags as his answers wrote them; answers F-0050 (the default gene and the AC-6 matrix); confirms the amended AC-4 (F-0051). For information: M4.1 reviewed (one major fixed in M4.1c), toybwr 2.1.0 merged into our branch, the work that waits for toybwr 2.2.0, the freeze moving to 2.2.0, and that the fast track stays.
-2. **At M4.4 exit, before the long runs:** the numerics freeze on toybwr 2.2.0, the F-0001 identity result, the M3.4 and M3.5 outcomes. About 10 hours of computing starts here (about 12 with F-0050 option 2).
-3. **M7:** sign-off.
+   - Part 2: the M2 gate (D-0005 Notes). Pete confirms the delta and AC-4, and answers question 2 (the default gene) and question 3 (`specpga`'s verification). He is also told, for information, about progress, toybwr 2.2.0, F-0056 and the return to the standard track.
+2. **M3 go-ahead** (new, short), after M3.4b, M3.5b and QA's reruns. It gives:
+   - the outcome of the first-generation fix, and whether option B was needed;
+   - `specpga`'s numbers on the 2.2.0 build;
+   - the request to proceed with M4.2b, M4.3b and the freeze.
+3. **Check-in 2, at M4.4 exit, before the long runs:** the numerics freeze on toybwr 2.2.0, the identity results (four presets on 2.0.0 against 2.2.0; `specpga` as decided), the preset match. About 10 hours of computing starts here (about 12 with the add-on).
+4. **M7:** sign-off.
+
 Escalations go to the customer whenever they arise.
 
-## Risks (ranked, D-0004)
-1. **toybwr 2.2.0 is late, or its interface differs from the accepted proposal.** Effect: M4.1d, M4.2b, M4.3b, the freeze and the long runs wait; M4.2b reworks names. Mitigation: everything else goes first (M4.1c, M4.2a, M4.3a, M3.4, M3.5); the v4 spec marks the 2.2.0 names provisional and M4.1d checks them; the per-type override lets M3.5 run on 2.1.0. Trigger: return to the standard track if the interface differs beyond key names.
-2. **Extrapolation changes preset evaluations** (F-0053), so the F-0001 identity check fails on 2.2.0. Mitigation: M3.4 counts it on 2.1.0 now. If any preset evaluation is past the window, I take it to Pete with options before M4.2b.
-3. **Pete answers F-0050 or F-0051 differently, or late.** Effect: M4.2b's defaults and the M4.5 matrix change. M4.2b has not started, and the gene choice is one setting.
-4. **The loading gene searches worse than the old gene** on the default problem, or the library-wide scale is too coarse for close types. Mitigation: M3.5 (b) measures it before M4.2b; the result goes to Pete with F-0050.
-5. **toybwr changes on main again after 2.2.0.** The freeze records the toybwr commit; the dirty flag covers `toybwr/` (F-0047).
-6. Long runs under the 2-hour background limit (resume tested in M3.3; chunks under 2 hours).
-7. Reruns after late fixes (numerics freeze at M4.4 exit).
-8. Documentation volume (listings generated by script at the end of M5).
+## Risks (ranked, D-0005)
+1. **toybwr 2.2.0 is late, or the released code differs from 0aa00f4.**
+   - Effect: M4.1d, M4.2b's 2.2.0 tests, M4.3b, the freeze and the long runs wait.
+   - Mitigation: M4.3a now; M4.2b may start on 2.1.0; M3.4b tests the 2.2.0 build now; M4.1d compares the release with technical v5 [B7].
+   - Trigger: any difference beyond [B7]: stop and re-plan.
+2. **Pete's answers to questions 2 and 3 come late, or differ from my recommendations.**
+   - Effect: M4.2b and the M4.4 freeze wait.
+   - Mitigation: each option is written in v5's boxes so that the Architect switches text only; the gene is one setting.
+3. **The even first-generation draw does not close the loading gene's gap** (M3.5b).
+   - Effect: option B applies (the old gene without a selection), and the loading gene is used only on selections.
+   - Mitigation: Pete pre-approves the fallback at part 2; the M3 go-ahead reports it.
+4. **toybwr 2.2.0 changes more than `specpga`** (rows below the old cap not bit-identical).
+   - Effect: the identity check fails for other presets too.
+   - Mitigation: M3.4b's row-level check and the four presets on the 2.2.0 build; the freeze repeats it on the release.
+   - Trigger: any of the four differs: re-plan and go to Pete.
+5. **Extrapolated lengths distort the 560 and 764 results** (F-0056; overestimates of 145 to 406 EFPD beyond two steps).
+   - Effect: rankings there rest partly on overestimates.
+   - Mitigation: Pete is told at part 2; summary and compare flag and count them; the report states the measured accuracy.
+6. **toybwr changes on main again after 2.2.0.** The freeze records the toybwr commit; the dirty flag covers `toybwr/` (F-0047).
+7. Long runs under the 2-hour background limit (resume tested in M3.3; chunks under 2 hours).
+8. **BLAS thread oversubscription** when numpy loads before gatool (F-0063). Mitigation: a rule in M4.5's driver now, the fix in M4.3b.
+9. Reruns after late fixes (numerics freeze at M4.4 exit).
+10. Documentation volume (listings generated by script at the end of M5).
 
 ## Dependency on toybwr
-- toybwr 2.1.0 is on main (b1a28ca) and in our branch (781c2a6, M4.1b). M4.1c, M4.2a, M4.3a, M3.4 and M3.5 build and test on it.
-- toybwr 2.2.0 (MC-02, another team) adds the loadings and the extrapolation. Our requests: a per-loading flag (or step count) for an extrapolated cycle length, and a statement whether the default problem stays bit-identical with extrapolation on (no answer yet). The Liaison tells me when its interface is fixed and when it is on main.
-- The freeze is on toybwr 2.2.0 or later (decision #7). The 2.1.0 identifiers of M4.1b are superseded at M4.1d. No result made on 2.1.0 enters the report. toybwr is never changed by this team.
-- F-0001 closed by decision #7 (option 2). Its identity check now runs 2.0.0 against 2.2.0, on the presets' old gene.
+- **2.1.0.** toybwr 2.1.0 is on main (b1a28ca) and in our branch (781c2a6, M4.1b). M4.3a and M3.5b build and test on it.
+- **2.2.0 (MC-02, another team).**
+  - Code at 0aa00f4 on `claude/project-thread-xhmbvl`, not released.
+  - Interface (NOTE-TOYBWR-220): `fuel_loadings(types=None)`, `loading_basis`, `L_extrapolated`, `L_extrap_efpd`, no cap.
+  - Slope rule final; the default 240 problem bit-identical.
+  - The 560 and 764 reference cycle lengths change (880.43 to 1081.68 and 1146.28 EFPD).
+  - Our two questions are answered: yes, a per-loading flag; yes, the default problem stays bit-identical.
+  - M3.4b uses the build, read only, under `/home/user/gatool-proto/`. The Liaison tells me when 2.2.0 is released on main.
+- **Freeze.** The freeze is on toybwr 2.2.0 or later (decision #7). The 2.1.0 identifiers of M4.1b are superseded at M4.1d. No result made on 2.1.0 enters the report, except the `specpga` identity check if Pete takes option 1 of question 3, which is verification evidence, not a result.
+- toybwr is never changed by this team.
+- **F-0001.** Closed by decision #7 (option 2). Its identity check runs 2.0.0 against the frozen version for the four presets that never reach the cap; `specpga` follows Pete's answer to question 3.
