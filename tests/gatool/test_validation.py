@@ -8,7 +8,7 @@ import sys
 import pytest
 
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", ".."))
-from gatool.settings import resolve, validate  # noqa: E402
+from gatool.settings import VERIFIED_240, VERIFIED_240_IDS, resolve, validate, verified_240  # noqa: E402
 from toybwr import ToyBWR  # noqa: E402
 
 SRC = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..")
@@ -29,10 +29,22 @@ def check(user, model=None):
 
 
 def test_defaults_clean(m240):
-    """Every preset at its defaults validates with no error and no warning (10 seeds, 240 core)."""
-    for p in ("reference", "cpga", "ssga", "specpga"):
-        assert check({"preset": p}, m240) == ([], []), p
-    assert check({"preset": "afga"}, m240) == ([], [])
+    """Every preset at its defaults validates with no error (10 seeds, 240 core).  Its only warning is W1,
+    exactly when the 240 default problem's identifier is not in VERIFIED_240_IDS (technical Section 8,
+    item 4; F-0020): on toybwr 2.1.0 before the M4.4 freeze every preset warns W1."""
+    expected = [] if m240.version in VERIFIED_240_IDS else ["W1"]
+    for p in ("reference", "cpga", "afga", "ssga", "specpga"):
+        assert check({"preset": p}, m240) == ([], expected), (p, m240.version)
+
+
+def test_selection_identifier_never_verified():
+    """An identifier with a selection part (.types.<12 hex>) is never verified, even on a verified data
+    hash and a stored-result combination (technical Section 8, item 4)."""
+    for vid in VERIFIED_240_IDS:
+        assert all(verified_240(n, vid) for n in VERIFIED_240)
+        sel = vid + ".types.0123456789ab"
+        assert not any(verified_240(n, sel) for n in VERIFIED_240), sel
+    assert not verified_240("cp", "bwr-toy-2.0.0+data.4b40e548443b.types.0123456789ab")
 
 
 @pytest.mark.parametrize("user,code", [

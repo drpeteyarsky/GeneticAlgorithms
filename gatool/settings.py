@@ -32,7 +32,29 @@ PRESETS = {                                              # spec Table 11
 # shortcut: presets are checked against stored runs on the 240 core only, because stored results exist only
 # there (spec 9.1, 9.2); the 560 and 764 cores get the internal checks; add entries if stored runs appear
 VERIFIED_240 = {"ref": 10, "cp": 10, "af": 5, "ss": 10, "cp+spe": 10}
-RELEASED_240_ID = "bwr-toy-2.0.0+data.4b40e548443b"
+# model identifiers under which the stored 240-core results count (technical Section 8, item 4; F-0020).
+# An identifier is added only in the M4.4 freeze commit, after the toybwr identity check has shown every
+# preset bit-identical under it, with a comment citing the freeze record (2.1.0's is added there, not here).
+VERIFIED_240_IDS = frozenset({"bwr-toy-2.0.0+data.4b40e548443b"})
+
+
+def verified_240(name, model_id):
+    """Whether combination ``name`` on model identifier ``model_id`` has stored 240-core results.
+
+    Args:
+        name: canonical combination name (``variant_name``), e.g. ``"cp+spe"``.
+        model_id: the model's identifier (``ToyBWR.version``).
+
+    Returns:
+        True when ``name`` has stored results (``VERIFIED_240``) and ``model_id`` is in
+        ``VERIFIED_240_IDS`` and has no selection part (``.types.``): a fresh-type selection is a
+        different problem and never qualifies (technical Section 8, item 4).  The W3 condition of the
+        ``verified`` flag is applied by the caller.
+
+    Raises:
+        Nothing; assumes both arguments are ``str``.
+    """
+    return name in VERIFIED_240 and model_id in VERIFIED_240_IDS and ".types." not in model_id
 
 # shortcut: every default equals the existing module's constant (spec Section 5), the verified baseline;
 # change a default only together with a rerun of the presets against the stored results
@@ -498,7 +520,7 @@ def validate(cfg, info, model=None):
                 errors.append(("E12", "the fuel descriptors must span a range in both u235_wt and n_gd"))
         # W1
         name = variant_name(tokens)
-        if not (name in VERIFIED_240 and model.version == RELEASED_240_ID):
+        if not verified_240(name, model.version):
             warns.append(("W1", f"{name} has no stored results on this core ({model.version})"))
 
     # warnings W2 to W5

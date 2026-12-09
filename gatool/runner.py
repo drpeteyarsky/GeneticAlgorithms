@@ -23,8 +23,8 @@ import numpy as np
 
 from . import __version__
 from .fom import PBPR_LIMIT
-from .settings import (FIGURES, RELEASED_240_ID, VERIFIED_240, ConfigError, config_hash, data_path, default_out,
-                     resolve, seed_state, validate)
+from .settings import (FIGURES, ConfigError, config_hash, data_path, default_out,
+                     resolve, seed_state, validate, verified_240)
 
 SCALARS = ("F", "F_ref", "appeal", "pbpr", "sdm", "L_efpd", "cost", "n_fresh", "n_once", "n_twice", "f_k", "f_pbpr",
            "f_sdm", "f_eoc", "f_cost", "resid_max", "resid_mean")
@@ -205,7 +205,8 @@ def run(user, verbose=False):
     meta = dict(gatool_version=__version__, git_commit=git_commit(), variant=cfg["run"]["variant"], config=cfg,
                 config_hash=config_hash(cfg), model_version=model.version, core=core,
                 data_file=os.path.basename(data_path(cfg)),
-                verified=bool(cfg["run"]["variant"] in VERIFIED_240 and model.version == RELEASED_240_ID))
+                # verified: a stored-result combination on a verified identifier with no W3 change (technical 8, item 4)
+                verified=verified_240(cfg["run"]["variant"], model.version) and "W3" not in [c for c, _ in warns])
     for c, m in warns:
         print(f"warning {c}: {m}", flush=True)
     seeds = cfg["run"]["seeds"]
