@@ -1,0 +1,37 @@
+## git diff 0aa00f4 576c314 -- toybwr ssga tests
+diff --git a/toybwr/checks.py b/toybwr/checks.py
+index 0e9171a..6991236 100644
+--- a/toybwr/checks.py
++++ b/toybwr/checks.py
+@@ -488,8 +488,8 @@ def _check_inventory(inv, ft, name):
+ LOADING_KEYS = ("u235_kg_per_m", "gd2o3_kg_per_m")
+ #: Keys of the top-level ``loading_basis`` block, in check order (SPEC-COMP-MC02-LOADINGS 3.2).
+ BASIS_KEYS = ("active_height_m", "n_fuel_rods")
+-#: Molar masses, g/mol: U-235 and U-238 from the atomic mass evaluation AME2020, O the IUPAC
+-#: conventional atomic weight (SPEC-COMP-MC02-LOADINGS 3.2 formula 1).
++#: Molar masses, g/mol: U-235 and U-238 from the atomic mass evaluation AME2003 (Audi, Wapstra and
++#: Thibault 2003), O the IUPAC conventional atomic weight (SPEC-COMP-MC02-LOADINGS 3.2 formula 1).
+ M_U235, M_U238, M_O = 235.0439299, 238.0507882, 15.999
+ #: E-L20 tolerance, kg/m: stored values have 6 decimals, so a correct file is off by at most 5e-7
+ #: (SPEC-COMP-MC02-LOADINGS 3.4; margins in CALC-020).
+## git diff --stat b1a28ca 576c314 -- 'ssga/*.py'
+## files changed b1a28ca..576c314 outside docs
+ ssga/data/bwr_toy_data.json                        |  94 ++-
+ ssga/data/bwr_toy_data_560.json                    |  94 ++-
+ ssga/data/bwr_toy_data_764.json                    |  94 ++-
+ tests/test_bwr_toy_loadings.py                     |  22 +
+ toybwr/checks.py                                   | 162 ++++-
+ toybwr/data/bwr_toy_data.json                      |  94 ++-
+ toybwr/data/bwr_toy_data_560.json                  |  94 ++-
+ toybwr/data/bwr_toy_data_764.json                  |  94 ++-
+ toybwr/model.py                                    |  72 +-
+ .../data/bwr_toy_regression_baseline_2.2.0.json    | 723 +++++++++++++++++++++
+ .../data/bwr_toy_regression_baseline_2.2.0.npz     | Bin 0 -> 1917261 bytes
+ toybwr/tests/lock_limits.py                        |   5 +
+ toybwr/tests/test_cycle.py                         |   4 +-
+ toybwr/tests/test_extrapolation.py                 | 253 +++++++
+ toybwr/tests/test_fuel_library.py                  |  88 ++-
+ toybwr/tests/test_loadings.py                      | 302 +++++++++
+ toybwr/version.py                                  |  23 +-
+ 17 files changed, 2147 insertions(+), 71 deletions(-)
+## dbd59c3 vs 576c314 outside docs

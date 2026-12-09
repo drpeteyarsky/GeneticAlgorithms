@@ -49,6 +49,9 @@ TOLERANCES = {
     # the Team Lead's D-0023 ruling; SPEC-TECH-001 7.4 from v7.8). B0 has neither key; every baseline
     # made from 1.0.0 or later has both.
     "n_solve_unconverged": 0, "search_converged": 0,
+    # 2.2.0, the extrapolation's keys (SPEC-TECH-001 7.4 v7.24; SPEC-COMP-MC02-EXTRAP 5 item 2): the
+    # distance like L_efpd, the flag exact
+    "L_extrap_efpd": 1e-3, "L_extrapolated": 0,
 }
 #: solve_core outputs (7.4: k 1e-9, maps 1e-8).
 SOLVE_CORE_TOLERANCES = {"keff": 1e-9, "flux_map": 1e-8, "power_map": 1e-8}
@@ -64,6 +67,8 @@ B82_CEILING = {
     "L_efpd": 0.1, "shortfall": 0.1,
     "violations": 1e-4, "cv": 1e-4,
     "cost": 0.0, "n_fresh": 0.0, "n_lim": 0.0,
+    # 2.2.0 (SPEC-TECH-001 7.4 v7.24): the distance a cycle length, the flag identical
+    "L_extrap_efpd": 0.1, "L_extrapolated": 0.0,
 }
 
 #: Reproducibility limit per result key: the B-8.2 ceiling, plus the two 1.0.0 diagnostics, identical

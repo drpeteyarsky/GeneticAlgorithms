@@ -4,11 +4,13 @@ Terms marked **(GA code)** concern only the GA code's way in to the model.  They
 
 | Term | Definition (plain language) | Example |
 |---|---|---|
+| Active fuel height (active height) | The length of a fuel rod that holds fuel, without the end plugs and the plenum. It is the length over which the assembly loadings are given per meter. | 3.81 m, `loading_basis.active_height_m`. |
 | Adapter (`ssga.bwr_toy`) (GA code) | The GA-side module through which GA code reaches the model. It holds no model code of its own: it hands GA code the model's objects under their old names, and it holds the GA glue. | `ssga.bwr_toy.ToyBWR is toybwr.ToyBWR` gives `True`. |
 | Albedo (α) | The fraction of neutrons leaving the core at its edge that are sent back in. 1 is a perfect mirror; 0 sends nothing back. | The model uses 0.85. |
 | All-rods-out (ARO) | The state of the core with every control blade withdrawn. | The hot ARO k-eff decides the cycle length. |
+| Assembly loading | The mass of U-235, or of Gd2O3, in one fuel assembly per meter of active fuel height, in kg/m. Data keys `u235_kg_per_m` and `gd2o3_kg_per_m` of each fuel type; `m.fuel_loadings()` returns them. The model does not use them in any calculation. | Type A: 1.984252 kg/m U-235 and 0.245299 kg/m Gd2O3. |
 | B0 | The baseline of the original model, before version 2.0.0, stored as the `_v0` baseline files. Version 2.0.0 does not compare its results with it, but its tests check that the files stay as released; their names and descriptions still say B0. | `test_b0_kept_unchanged` |
-| Baseline (`_2.1.0`, `_2.0.0`) | The regression baseline of a model version: the stored outputs that the model's own lock tests compare with. Version 2.1.0 compares with `_2.1.0`, whose stored outputs are byte-identical to those of `_2.0.0`, the baseline of version 2.0.0. The messages name the baseline by its tag. | `c240_base/keff: not bit-identical to the baseline _2.1.0` |
+| Baseline (`_2.2.0`, `_2.0.0`) | The regression baseline of a model version: the stored outputs that the model's own lock tests compare with. Version 2.2.0 compares with `_2.2.0`. `_2.0.0`, the baseline of version 2.0.0, is kept unchanged as its record. The messages name the baseline by its tag. | `c240_base/keff: not bit-identical to the baseline _2.2.0` |
 | Batch dependence (batch effect) | A loading's results changing slightly with the other loadings evaluated in the same call. It is judged against the same limits as the reproducibility limits, but it is a different check: it compares a loading's results in different batches, not a result with the released baseline. | Up to about 1 × 10⁻³ on relative powers on the 764-assembly core (see "Known limits"). |
 | Batch of one | A single loading passed as a one-dimensional array and treated as a batch with one row. Results keep the batch axis. | `m.decode(keys[0])` gives shape (1, 60). |
 | Batch (P) | The loadings you pass to the model in one call. P is the number of loadings in a batch, 1 or more. | P = 1 for an optimizer that scores one loading at a time. |
@@ -33,8 +35,8 @@ Terms marked **(GA code)** concern only the GA code's way in to the model.  They
 | Data file | A JSON file that holds every number that describes one core (240, 560 or 764 assemblies). | `toybwr/data/bwr_toy_data.json` |
 | Data hash | A fingerprint (SHA-256) of a data file's numbers and settings, leaving out its `about` text. Any change of a value gives a different hash. | The 12 characters after `+data.` in a version identifier. |
 | Default problem | The model built with no choice of fresh types: the data file's own inventory, with the fresh types A and B. Its identifier has no selection part. | `ToyBWR()` |
-| Depletion window | The number of depletion steps that one evaluation follows, each 2.5 GWd/t of core-average exposure. It is the data file's `cycle.n_steps`, 7 in the shipped files, except on a problem whose choice of fresh types holds a library type, where it is 11. It sets the cap on the cycle length. | `m.n_steps`; 880.43 EFPD cap at 7 steps, 1271.74 EFPD at 11. |
-| Descriptors | The three numeric keys of a fuel-type record that say what the fuel type is made of: `enrichment_wt_pct`, `gd2o3_wt_pct` and `n_gd_rods`. The model does not use them in any calculation. | E45G4: 4.5, 4, 12. |
+| Depletion window | The number of depletion steps that one evaluation follows, each 2.5 GWd/t of core-average exposure. It is the data file's `cycle.n_steps`, 7 in the shipped files, except on a problem whose choice of fresh types holds a library type, where it is 11. A cycle that has not ended at the last state of the window has its cycle length extrapolated past it. | `m.n_steps`; the last state is at 684.78 EFPD with 7 steps and 1076.09 EFPD with 11. |
+| Descriptors | The three numeric keys of a fuel-type record that say what the fuel type is made of: `enrichment_wt_pct`, `gd2o3_wt_pct` and `n_gd_rods`. The model uses them only to check the assembly loadings. | E45G4: 4.5, 4, 12. |
 | Diagnostic keys | The two result keys that say whether each loading's solves and rod searches converged. | `n_solve_unconverged`, `search_converged` |
 | Differential rod worth | The reactivity a control rod removes per unit length of insertion at a given position. | |
 | Diffusion area (L²) | D divided by Σa in one-group theory. It measures how far a neutron spreads before it is absorbed; larger means more leakage. | Hot: 1.3 / 0.013 = 100 cm². |
@@ -46,6 +48,7 @@ Terms marked **(GA code)** concern only the GA code's way in to the model.  They
 | Evaluation-time check | A check that runs each time you call a checked function. | The shape check of `decode`. |
 | Evidence grade | How strong the evidence for a model input is: Strong (several independent sources agree), Moderate (one good source) or Weak (indirect or dated sources, or none). | The boundary albedo: Weak. |
 | Exception | Python's way of stopping a call with an error. Each exception has a class (its kind) and a message. | `ToyBWRInputError` |
+| Extrapolated cycle length | A cycle length found past the last state of the depletion window, because k-eff there is still at or above the target. It is a straight-line estimate that overestimates the cycle length, more the further it reaches. Result keys `L_extrapolated` (whether) and `L_extrap_efpd` (how far past the last state, in EFPD). | The 560-assembly reference loading: 1081.68 EFPD, 396.90 EFPD past the last state. |
 | Feasible | A loading with a constraint violation (`cv`) of 0: it meets both the bundle power limit and the shutdown margin limit. | |
 | Final version | The one model version released to users, on the numbers of the last internal step. | 2.0.0 |
 | Fine-mesh answer | The result of the same diffusion problem solved with each assembly split into many small nodes, used as the accurate reference when measuring the error of one node per assembly. | 8 × 8 sub-nodes per assembly, extrapolated. |
@@ -53,7 +56,7 @@ Terms marked **(GA code)** concern only the GA code's way in to the model.  They
 | Fuel-type library | The 40 fuel types, 4.2 to 4.9 wt% U-235, without gadolinia or with 2, 4, 6 or 8 wt% Gd2O3 in each of 12 gadolinia rods, that each data file defines besides A and B and marks `"library": true`. | `E42G0` to `E49G8` (manual Appendix J). |
 | GA glue (GA code) | The parts that exist only to serve the GA harness: the shared model `model()`, the ready-made problems BWR-cost and BWR-margin, and `register`. They stay with the GA code. | |
 | Gadolinia rod (Gd rod) | A fuel rod that holds gadolinium oxide (Gd2O3) as a burnable absorber. Data key `n_gd_rods` counts them per assembly. | 12 in each library type with gadolinia; 8 in type A. |
-| Gd2O3 loading (wt% Gd2O3) | The weight percent of gadolinium oxide in the fuel of each gadolinia rod. Data key `gd2o3_wt_pct`: 0 for a type without gadolinia, and `null` (not stated) for A and B. | `E45G4` has 4 wt% Gd2O3. |
+| Gd2O3 loading (wt% Gd2O3) | The weight percent of gadolinium oxide in the fuel of each gadolinia rod. Data key `gd2o3_wt_pct`: 0 for a type without gadolinia, 5.0 for A and 3.75 for B (`null`, not stated, for A and B in data files of version 2.1.0). Not to be confused with the assembly loading of Gd2O3, in kg/m. | `E45G4` has 4 wt% Gd2O3. |
 | Guarded copy (GA code) | A data file kept in two places, the model's folder `toybwr/data/` and the GA code's folder `ssga/data/`, with a test that fails if the two ever differ by one byte. | `ssga/data/bwr_toy_data.json` and `toybwr/data/bwr_toy_data.json` |
 | Haling target | A power shape that stays constant over the cycle. The model inserts control rods where the power most exceeds it. | The result key `p_haling`. |
 | Hold-down | How much k-inf the gadolinia takes away from a fresh bundle, compared with the same bundle without gadolinia. | About 0.30 for the 12 gadolinia rods of a library type, plus 0.002 per wt% Gd2O3. |
@@ -70,7 +73,8 @@ Terms marked **(GA code)** concern only the GA code's way in to the model.  They
 | Lattice calculation | A calculation of one fuel assembly with mirror boundaries, standing for an infinite array of identical assemblies. | R8, R9 |
 | Library type | One fuel type of the fuel-type library. Its name says what it is: `E`, the enrichment in tenths of a percent, `G` and the Gd2O3 content in wt%. It enters a problem only as a chosen fresh type. | `E45G4`: 4.5 wt% U-235, 4 wt% Gd2O3. |
 | Linear reactivity model | A model of fuel reactivity as a straight line in exposure, used to estimate cycle length. The model uses a two-mode form for fuel with gadolinium. | Equation 1 (Section 4.3). |
-| Loading (loading pattern) | One arrangement of fuel bundles in the core: which candidate sits in each position. | The data file's `reference_pattern`. |
+| Loading basis | The assembly dimensions on which the assembly loadings are derived: the active height and the number of fuel rods, in the data file's section `loading_basis`, with the uranium mass of `cycle.assembly_mass_tHM`. | 3.81 m, 92 rods, 180 kg of uranium. |
+| Loading (loading pattern) | One arrangement of fuel bundles in the core: which candidate sits in each position. Not the same as an assembly loading, which is the U-235 or Gd2O3 of one fuel assembly per meter (see "Assembly loading"). | The data file's `reference_pattern`. |
 | Load-time check | A check that runs once, when you build a model from a data file. | The JSON and missing-key checks. |
 | Lock tolerance | The largest difference the regression lock accepts for one output. It is much tighter than the reproducibility limit. | 1 × 10⁻⁷ on k-eff. |
 | Manual | The reference description of the model package `toybwr`, for any optimizer. | `docs/bwr-toy/manual/bwr-toy-manual.md` |
@@ -78,7 +82,7 @@ Terms marked **(GA code)** concern only the GA code's way in to the model.  They
 | Mesh refinement | Splitting each node into smaller ones to see how the answer changes as the mesh gets finer. | Halving the node size cuts the model's error to about a quarter. |
 | MFLCPR | Maximum fraction of limiting CPR: the operating limit divided by the bundle's CPR, at the most limiting bundle. 1.0 means at the limit. | 0.874 in a sample core edit. |
 | Migration area (M²) | The two-group counterpart of the diffusion area. It also counts the distance a neutron travels while slowing down. | 55 cm² for the IAEA benchmark fuel. |
-| Model version | The version number of the model's code and physics, in MAJOR.MINOR.PATCH form. | `toybwr.MODEL_VERSION` gives `"2.1.0"`. |
+| Model version | The version number of the model's code and physics, in MAJOR.MINOR.PATCH form. | `toybwr.MODEL_VERSION` gives `"2.2.0"`. |
 | Nodal method | A solver that represents the flux shape inside each assembly-size node with polynomials or analytic functions, giving near-fine-mesh accuracy with one node per assembly. | NEM, ANM |
 | Node | One cell of the diffusion calculation, with one flux value. The model uses one node per assembly. | |
 | Node-average (bundle) power | The relative power of one assembly, averaged over the assembly. The model computes only this, not pin powers. | |
@@ -86,6 +90,7 @@ Terms marked **(GA code)** concern only the GA code's way in to the model.  They
 | Optimizer-neutral | Describing and building the model so that any search method can use it, with no GA terms or GA state. | |
 | Package | A folder of Python code that you import by name. | `import toybwr` |
 | Paired timing | Timing the old and new methods one right after the other, many times, alternating which goes first; the median of the ratios is reported. | |
+| Part-length rod | A fuel rod shorter than the full active height, used in some 10x10 BWR assemblies. The model's loading basis treats every rod as full length. | GE14 and GNF2 have 14 part-length rods of 92. |
 | pcm | One hundred-thousandth (0.00001) of k-eff. | 81 pcm is 0.00081 in k-eff. |
 | Peak bundle power ratio (PBPR) | The peak bundle power over the counted states of the cycle, divided by the 9.0 MWt bundle power limit. Above 1 breaks the limit. | The result key `pbpr`. |
 | Peaking allowance | A bundle power limit divided by the core-average bundle power. | 9.0 / 4.6 = 1.96. |
@@ -113,7 +118,7 @@ Terms marked **(GA code)** concern only the GA code's way in to the model.  They
 | Rod group | One bladed control cell on the core diagonal, or two bladed cells that are mirror images across it. The rod search always inserts the cells of a group together. | 10 rod groups in the 240-assembly core. |
 | Rod search | The search, at each depletion state, for the control-rod insertion that makes k-eff equal the critical value. | The result key `rod_x`. |
 | Round-off level | Differences no larger than the regression lock's tolerance, the size of floating-point rounding. | |
-| Selection part | The part `.types.<12 hex>` of the version identifier of a model built with a choice of fresh types. It names the set of chosen types, whatever their order. | `bwr-toy-2.1.0+data.2516412fdf24.types.0df3d3f8e58a` for `["E45G4"]` on the 240-assembly core. |
+| Selection part | The part `.types.<12 hex>` of the version identifier of a model built with a choice of fresh types. It names the set of chosen types, whatever their order. | `bwr-toy-2.2.0+data.ad4809074f80.types.0df3d3f8e58a` for `["E45G4"]` on the 240-assembly core. |
 | Separative work (SWU) | The measure of the effort needed to enrich uranium; its cost is quoted per SWU. | A reference unit cost is 125 dollars per SWU (2017 dollars). |
 | Shortfall | How far a loading's cycle length falls short of the 620 EFPD target; 0 if it reaches it. | The result key `shortfall`. |
 | Shutdown margin (SDM) | How far below critical the cold core is with the highest-worth control rod stuck out, in Δk. | The limit is 0.01 Δk. |
@@ -121,6 +126,7 @@ Terms marked **(GA code)** concern only the GA code's way in to the model.  They
 | Single-mode curve | A k-inf curve with no burnable-absorber rise, which only falls with exposure: `E_bo` = 0 and `k_peak` = `k0`. Every fuel type without gadolinia has one. | `E45G0` |
 | Solve method | The numerical procedure that finds k-eff and the flux of the coarse-mesh problem. Changing it does not change the problem being solved. | Power iteration with Chebyshev acceleration. |
 | Solver seam | The one method of the model through which every eigenvalue solve of an evaluation goes, so that a solve method can be replaced or wrapped in one place. It also counts the solves that stop at their iteration cap. | `ToyBWR._solve` (private). |
+| Spearman rank correlation | A measure of how well two orderings of the same items agree: 1 is the same order, 0 no relation, −1 the reverse order. It is the correlation of the ranks. | 0.970 between the extrapolated and the resolved cycle lengths of the default problem on the 560-assembly core. |
 | Speed-up | Old median time divided by new median time for the same batch on the same machine. | 1.5× means the new method takes two thirds of the time. |
 | Stuck rod (symmetric set) | The control rod assumed stuck out in the shutdown margin. The model sticks one bladed cell of the quarter core, which stands for a mirror-symmetric set of blades in the full core. | One blade for the center cell, two for a cell on a symmetry plane, four for an interior cell. |
 | Tails assay | The U-235 content left in the depleted uranium from enrichment. | The developers assume 0.25 wt% U-235 for the library cost (manual Appendix J.5). |
@@ -133,7 +139,7 @@ Terms marked **(GA code)** concern only the GA code's way in to the model.  They
 | Unrodded node | A node of a control cell without a blade. It is never rodded, hot or cold, and it is never part of the stuck rod. | 11 unrodded nodes in the base core's quarter. |
 | User guide | The how-to document for the model, with code that runs. It is the one document that shows the GA code's way in. | `docs/bwr-toy/user-guide/bwr-toy-user-guide.md` |
 | Verdict | How well published sources back a model input: Supports, Roughly supports or Does not support. | The hot diffusion coefficient: Roughly supports. |
-| Version identifier (version stamp) | A short text string that names the model version and the content of the data file behind a result, with `.types.` and 12 characters for a choice of fresh types, `.local` for a data file that is not released and `.modified` for settings changed after the model was built. | `bwr-toy-2.1.0+data.<12 hex>` |
+| Version identifier (version stamp) | A short text string that names the model version and the content of the data file behind a result, with `.types.` and 12 characters for a choice of fresh types, `.local` for a data file that is not released and `.modified` for settings changed after the model was built. | `bwr-toy-2.2.0+data.<12 hex>` |
 | Void fraction | The share of the coolant volume that is steam. | The hot k-inf curves are for about 45% void. |
 | Warm start | Beginning a solve from an earlier flux instead of a flat guess. | |
 | Wrapper | A function that you put in place of another one. It does something extra, such as counting its calls, and then calls the original function and returns its result unchanged. | A function that counts the model's eigenvalue solves. |

@@ -1,0 +1,95 @@
+--- X candidate against 2.1.0
+ok   every reference array present in X
+ok   extra arrays are exactly the two new keys of each result case (18)
+ok   (1) 209 of 209 arrays other than L_efpd byte-identical
+ok   (2) c240_base: S=7 rows=21 end=1 capped(3.3)=[] moved=[] L_efpd==cap=[]
+ok   (3) c240_base: non-capped end rows [0]: 2.1.0 line and R4 recomputed equal the stored value bit for bit
+ok   (4) c240_base: new keys absent from 2.1.0
+ok   (4) c240_base: L_extrapolated = end rows (1); L_extrap_efpd = definition (max dev 7.11e-15)
+ok   (2) c240_fresh_given: S=7 rows=1 end=1 capped(3.3)=[] moved=[] L_efpd==cap=[]
+ok   (3) c240_fresh_given: non-capped end rows [0]: 2.1.0 line and R4 recomputed equal the stored value bit for bit
+ok   (4) c240_fresh_given: new keys absent from 2.1.0
+ok   (4) c240_fresh_given: L_extrapolated = end rows (1); L_extrap_efpd = definition (max dev 7.11e-14)
+ok   (2) c240_mode_sequence: S=7 rows=21 end=1 capped(3.3)=[] moved=[] L_efpd==cap=[]
+ok   (3) c240_mode_sequence: non-capped end rows [0]: 2.1.0 line and R4 recomputed equal the stored value bit for bit
+ok   (4) c240_mode_sequence: new keys absent from 2.1.0
+ok   (4) c240_mode_sequence: L_extrapolated = end rows (1); L_extrap_efpd = definition (max dev 7.11e-14)
+ok   (2) c240_pc_off: S=7 rows=21 end=2 capped(3.3)=[] moved=[] L_efpd==cap=[]
+ok   (3) c240_pc_off: non-capped end rows [0, 15]: 2.1.0 line and R4 recomputed equal the stored value bit for bit
+ok   (4) c240_pc_off: new keys absent from 2.1.0
+ok   (4) c240_pc_off: L_extrapolated = end rows (2); L_extrap_efpd = definition (max dev 7.11e-14)
+ok   (2) c240_rank_kinf: S=7 rows=21 end=0 capped(3.3)=[] moved=[] L_efpd==cap=[]
+ok   (4) c240_rank_kinf: new keys absent from 2.1.0
+ok   (4) c240_rank_kinf: L_extrapolated = end rows (0); L_extrap_efpd = definition (max dev 0.00e+00)
+ok   (2) c240_rank_power: S=7 rows=21 end=1 capped(3.3)=[] moved=[] L_efpd==cap=[]
+ok   (3) c240_rank_power: non-capped end rows [0]: 2.1.0 line and R4 recomputed equal the stored value bit for bit
+ok   (4) c240_rank_power: new keys absent from 2.1.0
+ok   (4) c240_rank_power: L_extrapolated = end rows (1); L_extrap_efpd = definition (max dev 0.00e+00)
+ok   (2) c240_rods_off: S=7 rows=21 end=0 capped(3.3)=[] moved=[] L_efpd==cap=[]
+ok   (4) c240_rods_off: new keys absent from 2.1.0
+ok   (4) c240_rods_off: L_extrapolated = end rows (0); L_extrap_efpd = definition (max dev 0.00e+00)
+ok   (2) c560_base: S=7 rows=11 end=6 capped(3.3)=[0] moved=[0] L_efpd==cap=[0]
+ok   (3) c560_base: moved values equal R4 bit for bit: ['880.434783->1081.684434']
+ok   (3) c560_base: moved values finite and above the old cap
+ok   (3) c560_base: non-capped end rows [1, 6, 7, 8, 9]: 2.1.0 line and R4 recomputed equal the stored value bit for bit
+ok   (4) c560_base: new keys absent from 2.1.0
+ok   (4) c560_base: L_extrapolated = end rows (6); L_extrap_efpd = definition (max dev 5.86e-14)
+ok   (2) c764_base: S=7 rows=11 end=7 capped(3.3)=[0, 1] moved=[0, 1] L_efpd==cap=[0, 1]
+ok   (3) c764_base: moved values equal R4 bit for bit: ['880.434783->1146.276068', '880.434783->1056.194933']
+ok   (3) c764_base: moved values finite and above the old cap
+ok   (3) c764_base: non-capped end rows [3, 5, 6, 7, 8]: 2.1.0 line and R4 recomputed equal the stored value bit for bit
+ok   (4) c764_base: new keys absent from 2.1.0
+ok   (4) c764_base: L_extrapolated = end rows (7); L_extrap_efpd = definition (max dev 1.71e-13)
+total L_efpd rows moved 3; capped set 3
+ok   (5) CLI c240: changed lines [] (pattern, old, new); only the L_EFPD column, old value at the cap
+ok   (5) CLI c560: changed lines [] (pattern, old, new); only the L_EFPD column, old value at the cap
+ok   (5) CLI c764: changed lines [(4, '880.4', '890.5')] (pattern, old, new); only the L_EFPD column, old value at the cap
+metadata fields that differ: ['commit', 'data_files', 'date_utc', 'decision', 'identifier', 'model_version', 'platform']
+--- X candidate against L candidate
+ok   every reference array present in X
+ok   extra arrays are exactly the two new keys of each result case (18)
+ok   (1) 209 of 209 arrays other than L_efpd byte-identical
+ok   (2) c240_base: S=7 rows=21 end=1 capped(3.3)=[] moved=[] L_efpd==cap=[]
+ok   (3) c240_base: non-capped end rows [0]: 2.1.0 line and R4 recomputed equal the stored value bit for bit
+ok   (4) c240_base: new keys absent from L candidate
+ok   (4) c240_base: L_extrapolated = end rows (1); L_extrap_efpd = definition (max dev 7.11e-15)
+ok   (2) c240_fresh_given: S=7 rows=1 end=1 capped(3.3)=[] moved=[] L_efpd==cap=[]
+ok   (3) c240_fresh_given: non-capped end rows [0]: 2.1.0 line and R4 recomputed equal the stored value bit for bit
+ok   (4) c240_fresh_given: new keys absent from L candidate
+ok   (4) c240_fresh_given: L_extrapolated = end rows (1); L_extrap_efpd = definition (max dev 7.11e-14)
+ok   (2) c240_mode_sequence: S=7 rows=21 end=1 capped(3.3)=[] moved=[] L_efpd==cap=[]
+ok   (3) c240_mode_sequence: non-capped end rows [0]: 2.1.0 line and R4 recomputed equal the stored value bit for bit
+ok   (4) c240_mode_sequence: new keys absent from L candidate
+ok   (4) c240_mode_sequence: L_extrapolated = end rows (1); L_extrap_efpd = definition (max dev 7.11e-14)
+ok   (2) c240_pc_off: S=7 rows=21 end=2 capped(3.3)=[] moved=[] L_efpd==cap=[]
+ok   (3) c240_pc_off: non-capped end rows [0, 15]: 2.1.0 line and R4 recomputed equal the stored value bit for bit
+ok   (4) c240_pc_off: new keys absent from L candidate
+ok   (4) c240_pc_off: L_extrapolated = end rows (2); L_extrap_efpd = definition (max dev 7.11e-14)
+ok   (2) c240_rank_kinf: S=7 rows=21 end=0 capped(3.3)=[] moved=[] L_efpd==cap=[]
+ok   (4) c240_rank_kinf: new keys absent from L candidate
+ok   (4) c240_rank_kinf: L_extrapolated = end rows (0); L_extrap_efpd = definition (max dev 0.00e+00)
+ok   (2) c240_rank_power: S=7 rows=21 end=1 capped(3.3)=[] moved=[] L_efpd==cap=[]
+ok   (3) c240_rank_power: non-capped end rows [0]: 2.1.0 line and R4 recomputed equal the stored value bit for bit
+ok   (4) c240_rank_power: new keys absent from L candidate
+ok   (4) c240_rank_power: L_extrapolated = end rows (1); L_extrap_efpd = definition (max dev 0.00e+00)
+ok   (2) c240_rods_off: S=7 rows=21 end=0 capped(3.3)=[] moved=[] L_efpd==cap=[]
+ok   (4) c240_rods_off: new keys absent from L candidate
+ok   (4) c240_rods_off: L_extrapolated = end rows (0); L_extrap_efpd = definition (max dev 0.00e+00)
+ok   (2) c560_base: S=7 rows=11 end=6 capped(3.3)=[0] moved=[0] L_efpd==cap=[0]
+ok   (3) c560_base: moved values equal R4 bit for bit: ['880.434783->1081.684434']
+ok   (3) c560_base: moved values finite and above the old cap
+ok   (3) c560_base: non-capped end rows [1, 6, 7, 8, 9]: 2.1.0 line and R4 recomputed equal the stored value bit for bit
+ok   (4) c560_base: new keys absent from L candidate
+ok   (4) c560_base: L_extrapolated = end rows (6); L_extrap_efpd = definition (max dev 5.86e-14)
+ok   (2) c764_base: S=7 rows=11 end=7 capped(3.3)=[0, 1] moved=[0, 1] L_efpd==cap=[0, 1]
+ok   (3) c764_base: moved values equal R4 bit for bit: ['880.434783->1146.276068', '880.434783->1056.194933']
+ok   (3) c764_base: moved values finite and above the old cap
+ok   (3) c764_base: non-capped end rows [3, 5, 6, 7, 8]: 2.1.0 line and R4 recomputed equal the stored value bit for bit
+ok   (4) c764_base: new keys absent from L candidate
+ok   (4) c764_base: L_extrapolated = end rows (7); L_extrap_efpd = definition (max dev 1.71e-13)
+total L_efpd rows moved 3; capped set 3
+ok   (5) CLI c240: changed lines [] (pattern, old, new); only the L_EFPD column, old value at the cap
+ok   (5) CLI c560: changed lines [] (pattern, old, new); only the L_EFPD column, old value at the cap
+ok   (5) CLI c764: changed lines [(4, '880.4', '890.5')] (pattern, old, new); only the L_EFPD column, old value at the cap
+metadata fields that differ: ['commit', 'identifier', 'model_version']
+RESULT PASS

@@ -1,0 +1,4 @@
+rows 42 distinct 42 file types 42 same set True
+basis [{'active_height_m': 3.81, 'n_fuel_rods': 92}, {'active_height_m': 3.81, 'n_fuel_rods': 92}, {'active_height_m': 3.81, 'n_fuel_rods': 92}] mass [0.18, 0.18, 0.18]
+A worked (1.984251968503937, 0.245299320495142)
+mismatches 0

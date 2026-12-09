@@ -1,0 +1,2 @@
+2.1.0 from /tmp/wt-b1: 495 arrays written to /home/user/GeneticAlgorithms/.devteam/bwr-toy-model/build/logs/T-MC02-3/proof-1/selection_b1a28ca.npz
+2.2.0-dev.1 from /tmp/wt-L: 495 arrays written to /home/user/GeneticAlgorithms/.devteam/bwr-toy-model/build/logs/T-MC02-3/proof-1/selection_L.npz

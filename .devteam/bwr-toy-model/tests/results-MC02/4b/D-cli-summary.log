@@ -1,0 +1,27 @@
+toybwr bwr_toy_data random5 rc M/D 0/0; M==D yes; M==4a-M yes; M==4a-L(2.1.0 numbers) yes; model: bwr-toy-2.2.0+data.ad4809074f80
+toybwr bwr_toy_data reference rc M/D 0/0; M==D yes; M==4a-M yes; M==4a-L(2.1.0 numbers) yes; model: bwr-toy-2.2.0+data.ad4809074f80
+toybwr bwr_toy_data_560 random5 rc M/D 0/0; M==D yes; M==4a-M yes; M==4a-L(2.1.0 numbers) yes; model: bwr-toy-2.2.0+data.dcbc85aa4eff
+toybwr bwr_toy_data_560 reference rc M/D 0/0; M==D yes; M==4a-M yes; M==4a-L(2.1.0 numbers) NO; model: bwr-toy-2.2.0+data.dcbc85aa4eff
+toybwr bwr_toy_data_764 random5 rc M/D 0/0; M==D yes; M==4a-M yes; M==4a-L(2.1.0 numbers) NO; model: bwr-toy-2.2.0+data.8493e4f321f0
+toybwr bwr_toy_data_764 reference rc M/D 0/0; M==D yes; M==4a-M yes; M==4a-L(2.1.0 numbers) NO; model: bwr-toy-2.2.0+data.8493e4f321f0
+ssga.bwr_toy bwr_toy_data random5 rc M/D 0/0; M==D yes; M==4a-M yes; M==4a-L(2.1.0 numbers) yes; model: bwr-toy-2.2.0+data.ad4809074f80
+ssga.bwr_toy bwr_toy_data reference rc M/D 0/0; M==D yes; M==4a-M yes; M==4a-L(2.1.0 numbers) yes; model: bwr-toy-2.2.0+data.ad4809074f80
+ssga.bwr_toy bwr_toy_data_560 random5 rc M/D 0/0; M==D yes; M==4a-M yes; M==4a-L(2.1.0 numbers) yes; model: bwr-toy-2.2.0+data.dcbc85aa4eff
+ssga.bwr_toy bwr_toy_data_560 reference rc M/D 0/0; M==D yes; M==4a-M yes; M==4a-L(2.1.0 numbers) NO; model: bwr-toy-2.2.0+data.dcbc85aa4eff
+ssga.bwr_toy bwr_toy_data_764 random5 rc M/D 0/0; M==D yes; M==4a-M yes; M==4a-L(2.1.0 numbers) NO; model: bwr-toy-2.2.0+data.8493e4f321f0
+ssga.bwr_toy bwr_toy_data_764 reference rc M/D 0/0; M==D yes; M==4a-M yes; M==4a-L(2.1.0 numbers) NO; model: bwr-toy-2.2.0+data.8493e4f321f0
+== diff L (4a) vs M: toybwr bwr_toy_data_764-random5
+6c6
+<       4   880.4       0.0       74    89.40   3.927   7.684  0.0408  2.927
+---
+>       4   890.5       0.0       74    89.40   3.927   7.684  0.0408  2.927
+== diff L (4a) vs M: toybwr bwr_toy_data_560-reference
+2c2
+<       0   880.4       0.0       56    67.20   1.337   2.616  0.0212  0.337
+---
+>       0  1081.7       0.0       56    67.20   1.337   2.616  0.0212  0.337
+== diff L (4a) vs M: toybwr bwr_toy_data_764-reference
+2c2
+<       0   880.4       0.0       76    91.20   1.557   3.047  0.0234  0.557
+---
+>       0  1146.3       0.0       76    91.20   1.557   3.047  0.0234  0.557

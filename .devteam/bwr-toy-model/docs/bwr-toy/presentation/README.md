@@ -2,7 +2,7 @@
 
 This presentation covers model version 2.0.0 of the toy BWR core model; to rebuild it, run the two commands at the end of this file and then render the video as described there.
 
-Where slide 12 and its narration say that the two larger reference patterns reach "at least 880 EFPD" (effective full-power days), they reach the 880 EFPD cap of the 7-step window, and their cycle length can be shorter (the manual, Section 4.7).
+Where slide 12 and its narration say that the two larger reference patterns reach "at least 880 EFPD" (effective full-power days), read this instead: both are still critical at the end of the 7-step window, and in model version 2.2.0 their cycle lengths are extrapolated past it, to 1081.68 EFPD (560 assemblies) and 1146.28 EFPD (764 assemblies).  An extrapolated cycle length overestimates the cycle length, more the further it reaches, so these numbers say that the two patterns are very reactive, not how long their cycles are (the manual, Section 4.7 and Appendix H.9).
 
 The purpose of this folder is to hold a short narrated presentation of the toy boiling water reactor (BWR) core model, the package `toybwr`.  The presentation covers the power distribution, the fuel loading, the control-rod patterns, and how the burnup calculation determines the cycle energy in effective full-power days (EFPD).  It stands apart from any optimization method, as does the model manual in `docs/bwr-toy/manual/`.
 

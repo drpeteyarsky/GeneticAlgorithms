@@ -1,0 +1,87 @@
+ok   MC2-BL1: 240: loading_basis {'active_height_m': 3.81, 'n_fuel_rods': 92}, assembly_mass_tHM 0.18
+ok   MC2-BL1: 240: 42 types, both keys floats >= 0 with at most 6 decimals, written after n_gd_rods; block after fuel_types
+ok   MC2-BL2: 240: every stored value equals round(my 3.2 formula, 6); worst |stored - unrounded| 4.729e-07 (3.4: at most 4.73e-7)
+ok   MC2-BL2: 240: 3.2 table literals A, B, E45G0, E45G4, E49G8
+ok   MC2-BL3: 240: A 5.0 wt% 8 rods, B 3.75 wt% 5 rods
+ok   MC2-BL1: 560: loading_basis {'active_height_m': 3.81, 'n_fuel_rods': 92}, assembly_mass_tHM 0.18
+ok   MC2-BL1: 560: 42 types, both keys floats >= 0 with at most 6 decimals, written after n_gd_rods; block after fuel_types
+ok   MC2-BL2: 560: every stored value equals round(my 3.2 formula, 6); worst |stored - unrounded| 4.729e-07 (3.4: at most 4.73e-7)
+ok   MC2-BL2: 560: 3.2 table literals A, B, E45G0, E45G4, E49G8
+ok   MC2-BL3: 560: A 5.0 wt% 8 rods, B 3.75 wt% 5 rods
+ok   MC2-BL1: 764: loading_basis {'active_height_m': 3.81, 'n_fuel_rods': 92}, assembly_mass_tHM 0.18
+ok   MC2-BL1: 764: 42 types, both keys floats >= 0 with at most 6 decimals, written after n_gd_rods; block after fuel_types
+ok   MC2-BL2: 764: every stored value equals round(my 3.2 formula, 6); worst |stored - unrounded| 4.729e-07 (3.4: at most 4.73e-7)
+ok   MC2-BL2: 764: 3.2 table literals A, B, E45G0, E45G4, E49G8
+ok   MC2-BL3: 764: A 5.0 wt% 8 rods, B 3.75 wt% 5 rods
+ok   MC2-BL1: the three files hold the same 42 fuel-type records
+ok   MC2-BL1: toybwr/data/bwr_toy_data.json and ssga/data/bwr_toy_data.json byte-identical
+ok   MC2-BL1: toybwr/data/bwr_toy_data_560.json and ssga/data/bwr_toy_data_560.json byte-identical
+ok   MC2-BL1: toybwr/data/bwr_toy_data_764.json and ssga/data/bwr_toy_data_764.json byte-identical
+ok   MC2-BL3: A: labels, curves, costs unchanged from 2.1.0; 2.1.0 wt% was null
+ok   MC2-BL3: B: labels, curves, costs unchanged from 2.1.0; 2.1.0 wt% was null
+ok   MC2-BL4a enrichment B 3.6 -> 3.601: expected ...'fuel_types.B.u235_kg_per_m is 1.700787, but enrichment_wt_pct 3.601, gd2o3_wt_pct 3.75, n_gd_rods 5 and loading_basis give 1.70126 (tolerance 1e-06 kg/m)'; got ToyBWRInputError: bwr_toy_data.json: fuel_types.B.u235_kg_per_m is 1.700787, but enrichment_wt_pct 3.601, gd2o3_wt_pct 3.75, n_gd_rods 5 and loading_basis give 1.70126 (tolerance 1e-06 kg/m)
+ok   MC2-BL4b wt% B 3.75 -> 3.751: expected ...'fuel_types.B.gd2o3_kg_per_m is 0.11349, but enrichment_wt_pct 3.6, gd2o3_wt_pct 3.751, n_gd_rods 5 and loading_basis give 0.113521 (tolerance 1e-06 kg/m)'; got ToyBWRInputError: bwr_toy_data.json: fuel_types.B.gd2o3_kg_per_m is 0.11349, but enrichment_wt_pct 3.6, gd2o3_wt_pct 3.751, n_gd_rods 5 and loading_basis give 0.113521 (tolerance 1e-06 kg/m)
+ok   MC2-BL4c rod count A 8 -> 7: expected ...'fuel_types.A.gd2o3_kg_per_m is 0.245299, but enrichment_wt_pct 4.2, gd2o3_wt_pct 5.0, n_gd_rods 7 and loading_basis give 0.214637 (tolerance 1e-06 kg/m)'; got ToyBWRInputError: bwr_toy_data.json: fuel_types.A.gd2o3_kg_per_m is 0.245299, but enrichment_wt_pct 4.2, gd2o3_wt_pct 5.0, n_gd_rods 7 and loading_basis give 0.214637 (tolerance 1e-06 kg/m)
+ok   MC2-BL4d height 3.81 -> 3.811: expected ...'fuel_types.A.u235_kg_per_m is 1.984252, but enrichment_wt_pct 4.2, gd2o3_wt_pct 5.0, n_gd_rods 8 and loading_basis give 1.983731 (tolerance 1e-06 kg/m)'; got ToyBWRInputError: bwr_toy_data.json: fuel_types.A.u235_kg_per_m is 1.984252, but enrichment_wt_pct 4.2, gd2o3_wt_pct 5.0, n_gd_rods 8 and loading_basis give 1.983731 (tolerance 1e-06 kg/m)
+ok   MC2-BL4e stored A Gd2O3 0.24531 (3.4 example): expected ...'fuel_types.A.gd2o3_kg_per_m is 0.24531, but enrichment_wt_pct 4.2, gd2o3_wt_pct 5.0, n_gd_rods 8 and loading_basis give 0.245299 (tolerance 1e-06 kg/m)'; got ToyBWRInputError: bwr_toy_data.json: fuel_types.A.gd2o3_kg_per_m is 0.24531, but enrichment_wt_pct 4.2, gd2o3_wt_pct 5.0, n_gd_rods 8 and loading_basis give 0.245299 (tolerance 1e-06 kg/m)
+ok   MC2-BL4f a value moved by 4e-7 passes: error: None
+ok   MC2-BL4g drop a key (A gd2o3_kg_per_m): expected ..."missing key 'fuel_types.A.gd2o3_kg_per_m' (the file has loading_basis, so every fuel type has both loadings)"; got ToyBWRInputError: bwr_toy_data.json: missing key 'fuel_types.A.gd2o3_kg_per_m' (the file has loading_basis, so every fuel type has both loadings)
+ok   MC2-BL4h drop the block, keep the loadings: expected ...'fuel_types.A has u235_kg_per_m but the file has no loading_basis; add the block or remove the loadings'; got ToyBWRInputError: bwr_toy_data.json: fuel_types.A has u235_kg_per_m but the file has no loading_basis; add the block or remove the loadings
+ok   MC2-BL4i block not an object: expected ...'loading_basis must be an object; got list'; got ToyBWRInputError: bwr_toy_data.json: loading_basis must be an object; got list
+ok   MC2-BL4j block key missing: expected ..."missing key 'loading_basis.n_fuel_rods'"; got ToyBWRInputError: bwr_toy_data.json: missing key 'loading_basis.n_fuel_rods'
+ok   MC2-BL4k height 0: expected ...'loading_basis.active_height_m must be a number > 0; got 0'; got ToyBWRInputError: bwr_toy_data.json: loading_basis.active_height_m must be a number > 0; got 0
+ok   MC2-BL4l rods 92.5: expected ...'loading_basis.n_fuel_rods must be an integer > 0; got 92.5'; got ToyBWRInputError: bwr_toy_data.json: loading_basis.n_fuel_rods must be an integer > 0; got 92.5
+ok   MC2-BL4m A wt% null with the block: expected ...'fuel_types.A has gd2o3_wt_pct null, so its Gd2O3 loading cannot be checked; a file with loading_basis states gd2o3_wt_pct'; got ToyBWRInputError: bwr_toy_data.json: fuel_types.A has gd2o3_wt_pct null, so its Gd2O3 loading cannot be checked; a file with loading_basis states gd2o3_wt_pct
+ok   MC2-BL4n n_fuel_rods 10 (first type in sorted order with 12 rods: E42G2): expected ...'fuel_types.E42G2 has n_gd_rods 12, more than loading_basis.n_fuel_rods 10'; got ToyBWRInputError: bwr_toy_data.json: fuel_types.E42G2 has n_gd_rods 12, more than loading_basis.n_fuel_rods 10
+ok   MC2-BL4o A u235 null: expected ...'fuel_types.A.u235_kg_per_m must be a number >= 0; got null'; got ToyBWRInputError: bwr_toy_data.json: fuel_types.A.u235_kg_per_m must be a number >= 0; got null
+ok   MC2-BL4p A u235 negative: expected ...'fuel_types.A.u235_kg_per_m must be a number >= 0; got -1.0'; got ToyBWRInputError: bwr_toy_data.json: fuel_types.A.u235_kg_per_m must be a number >= 0; got -1.0
+ok   MC2-BL5: 2.1.0 240 file loads at the build; identifier bwr-toy-2.2.0+data.2516412fdf24.local
+ok   MC2-BL5 E-E14: ToyBWRInputError: ToyBWR.fuel_loadings(types) [bwr_toy_data.json]: the data file has no assembly loadings (no loading_basis); data files before 2.2.0 have none
+ok   MC2-BL5: 2.1.0 file and shipped file give byte-identical results on the reference and 20 random loadings (differ: [])
+ok   MC2-BL5: 2.1.0 560 file loads: None
+ok   MC2-BL5: 2.1.0 764 file loads: None
+ok   MC2-BL6 no argument: default: 42 sorted names, Python floats equal to the file
+ok   MC2-BL6 no argument: ['E45G4']: 42 sorted names, Python floats equal to the file
+ok   MC2-BL6 no argument: 'all': 42 sorted names, Python floats equal to the file
+ok   MC2-BL6 no argument: 764 core: 42 sorted names
+ok   MC2-BL6 list: {'A': {'u235_kg_per_m': 1.984252, 'gd2o3_kg_per_m': 0.245299}, 'E45G4': {'u235_kg_per_m': 2.125984, 'gd2o3_kg_per_m': 0.291294}}
+ok   MC2-BL6 tuple with a duplicate: one entry
+ok   MC2-BL6 empty list: {}
+ok   MC2-BL6 copies: changing a result changes nothing in the next call
+ok   MC2-BL6 E-E13 ['A', 'E45G9']: ToyBWRInputError: ToyBWR.fuel_loadings(types) [bwr_toy_data.json]: types[1] 'E45G9' is not a fuel type of this data file (defined: A, B, E42G0, E42G2, E42G4, E42G6, E42G8, E43G0, E43G2, E43G4, E43G6, E43G8, E44G0, E44G2, E44G4, E44G6, E44G8, E45G0, E45G2, E45G4, E45G6, E45G8, E46G0, E46G2, E46G4, E46G6, E46G8, E47G0, E47G2, E47G4, E47G6, E47G8, E48G0, E48G2, E48G4, E48G6, E48G8, E49G0, E49G2, E49G4, E49G6, E49G8)
+ok   MC2-BL6 E-E13 'E45G4': ToyBWRInputError: ToyBWR.fuel_loadings(types) [bwr_toy_data.json]: types must be None or a list of fuel-type names; got the str 'E45G4' (write ['E45G4'])
+ok   MC2-BL6 E-E13 3: ToyBWRInputError: ToyBWR.fuel_loadings(types) [bwr_toy_data.json]: types must be None or a list of fuel-type names; got int
+ok   MC2-BL6 E-E13 [3]: ToyBWRInputError: ToyBWR.fuel_loadings(types) [bwr_toy_data.json]: types[0] must be a fuel-type name (str); got 3
+ok   MC2-BL7 ssga (LD-13): ssga.bwr_toy.ToyBWR is toybwr.ToyBWR; fuel_loadings reached through it
+ok   MC2-BX1 c240/default below the last state: row 1: L_efpd 556.4275 unchanged from L, flag False, distance 0.0
+ok   MC2-BX2 c240/default extrapolated below the old cap: row 0: L_efpd 717.4203 unchanged from L, flag True, distance 32.6377 EFPD (0.334 steps)
+     c240/default: no capped row in this sample
+ok   MC2-BX1 c240/AB below the last state: row 6: L_efpd 667.9953 unchanged from L, flag False, distance 0.0
+ok   MC2-BX2 c240/AB extrapolated below the old cap: row 0: L_efpd 771.3969 unchanged from L, flag True, distance 86.6143 EFPD (0.885 steps)
+ok   MC2-BX3 c240/AB at the old cap: row 4: L_efpd 880.4348 (L) -> 1013.1502 (M), flag True, distance 328.3676 EFPD (3.357 steps)
+     c240/AB: capped rows 3, of which with the LRM fallback (a < 0.008) 3
+ok   MC2-BX1 c560/default below the last state: row 1: L_efpd 650.2517 unchanged from L, flag False, distance 0.0
+ok   MC2-BX2 c560/default extrapolated below the old cap: row 4: L_efpd 747.6727 unchanged from L, flag True, distance 62.8901 EFPD (0.643 steps)
+ok   MC2-BX3 c560/default at the old cap: row 0: L_efpd 880.4348 (L) -> 1081.6848 (M), flag True, distance 396.9022 EFPD (4.057 steps)
+     c560/default: capped rows 2, of which with the LRM fallback (a < 0.008) 2
+ok   MC2-BX2 c560/AB extrapolated below the old cap: row 4: L_efpd 873.4281 unchanged from L, flag True, distance 188.6455 EFPD (1.928 steps)
+ok   MC2-BX3 c560/AB at the old cap: row 0: L_efpd 880.4348 (L) -> 1123.3438 (M), flag True, distance 438.5612 EFPD (4.483 steps)
+     c560/AB: capped rows 19, of which with the LRM fallback (a < 0.008) 19
+ok   MC2-BX1 c764/default below the last state: row 2: L_efpd 617.9621 unchanged from L, flag False, distance 0.0
+ok   MC2-BX2 c764/default extrapolated below the old cap: row 1: L_efpd 715.1162 unchanged from L, flag True, distance 30.3336 EFPD (0.310 steps)
+ok   MC2-BX3 c764/default at the old cap: row 0: L_efpd 880.4348 (L) -> 1146.2761 (M), flag True, distance 461.4935 EFPD (4.717 steps)
+     c764/default: capped rows 3, of which with the LRM fallback (a < 0.008) 3
+ok   MC2-BX3 c764/AB at the old cap: row 0: L_efpd 880.4348 (L) -> 1137.0949 (M), flag True, distance 452.3123 EFPD (4.624 steps)
+     c764/AB: capped rows 20, of which with the LRM fallback (a < 0.008) 20
+ok   MC2-BX4: steep a=0.02 >= LRM: L np.float64(24.99999999999999) GWd/t; expected np.float64(24.99999999999999) (rule recomputed np.float64(24.99999999999999))
+ok   MC2-BX4: gentle a=0.002 < LRM: L np.float64(23.125000000000014) GWd/t; expected np.float64(23.125000000000014) (rule recomputed np.float64(23.125000000000014))
+ok   MC2-BX4: k_cap = k_target (a=0.004): L np.float64(22.5) GWd/t; expected 22.5 (rule recomputed np.float64(22.5))
+ok   MC2-BX4: rising last step (a=-1e-4): L 28.687500 GWd/t finite, >= old cap 22.5
+ok   MC2-BX4: a = LRM slope: L np.float64(27.5) GWd/t; expected np.float64(27.5) (rule recomputed np.float64(27.5))
+ok   MC2-BX4: k_cap = k_target gives the old cap exactly: np.float64(22.5) == 22.5
+ok   MC2-BX4 (X-5): L increases with k_last at a fixed gentle slope (20 rows)
+ok   MC2-BX5: 240 'all', 100 random keys: finite, >= 1271.74, all flagged, distance > 0; distinct values 100; L_efpd min 1405.3 median 1552.4 max 1690.1
+ok   MC2-BX5: 560 'all', 100 random keys: finite, >= 1271.74, all flagged, distance > 0; distinct values 100; L_efpd min 1559.1 median 1877.3 max 2010.5
+ok   MC2-BX5: 764 'all', 100 random keys: finite, >= 1271.74, all flagged, distance > 0; distinct values 100; L_efpd min 1840.6 median 1942.8 max 2066.6
+ok   MC2-BX6: bool and float64, shape (P,) for P = 1 (evaluate_patterns, evaluate_loading) and P = 3
+RESULT PASS

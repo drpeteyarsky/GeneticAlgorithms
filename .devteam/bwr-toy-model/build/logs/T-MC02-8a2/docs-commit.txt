@@ -1,0 +1,54 @@
+T-MC02-8a2 (D-0055, redo of 8a): docs commit for the D-0055 docs fix round (commit D2)
+Commit: 3ab1fdf6768809228d510463392ad76040cf8238 "MC-02 T-MC02-8a2: docs fix round for 2.2.0 (commit D2)"
+Parent: 433a6d59684d8d73e76153e7c7266e447aec2194 (D, T-MC02-8a). Branch claude/project-thread-xhmbvl.
+Not pushed (origin/claude/project-thread-xhmbvl is at 433a6d5). No tag made (D-0055). Code head stays M 576c314.
+Trailers as 433a6d5.
+F-0855: no customer answer when the commit was made; committed on the "keep" wording (D-0055 Notes 3).
+Start condition: T-MC02-6b returned; its findings F-0841 to F-0845, F-0867, F-0869, F-0873 are
+fixed-pending-confirmation; it raised no finding (F-0876, F-0877 not used).
+
+Files in the commit (staged by explicit path; all under docs/; nothing was staged before; .devteam/ not staged):
+  docs/bwr-toy/user-guide/bwr-toy-user-guide.md                   (60 lines changed; workspace block removed)
+  docs/bwr-toy/manual/bwr-toy-manual.md                           (8 lines changed; pandoc title block kept)
+  docs/bwr-toy/manual/bwr-toy-manual.pdf                           1983346 -> 1987303 bytes
+  docs/bwr-toy/programmers-manual/bwr-toy-programmers-manual.pdf    719132 ->  719132 bytes
+      (rebuilt by 6b, text unchanged; cmp: 8 bytes differ, the /CreationDate and /ModDate stamps)
+  docs/glossary.md                                                (1 row: "Loading"; workspace block removed)
+  docs/bwr-toy/release-notes-2.2.0.md                             (+1 Known-limitations bullet, F-0867; from
+                                                                   release/release-notes-2.2.0.md v2, block removed)
+  Total: 6 files, +55 -16.
+
+Not changed: docs/bwr-toy/CHANGELOG.md (release/CHANGELOG.md v3 after stripping is byte-identical to the committed
+file; 6b: "CHANGELOG unchanged"); the programmer's manual Markdown (byte-identical); README.md; variants*.json
+(F-0820); presentation slides, narration, video (F-0821); presentation/CHANGES.md (F-0692, F-0750);
+manual/CHANGES.md, programmers-manual/CHANGES.md, readme-rows.md, voice-pass-notes.md (workspace records).
+
+Copy step: as 8a. A leading frontmatter block is removed only if it holds id: and visible_to: (workspace record),
+with the blank line after it. Reproduction check before copying: the same step applied to release/CHANGELOG.md
+and the programmer's manual Markdown gave files byte-identical to those at 433a6d5.
+First-line check on the committed files:
+  bwr-toy-manual.md         pandoc block [title, subtitle, date]: ok
+  bwr-toy-user-guide.md     "# Toy BWR core model: user guide"
+  glossary.md               "# Glossary"
+  release-notes-2.2.0.md    "# Release notes 2.2.0"
+  No committed file starts with a workspace-record block.
+
+Equality check after the copy (diff -rq workspace docs/bwr-toy/ against the repository): the only differing file is
+the user guide, by its workspace frontmatter block. PDFs copied, not rebuilt; both newer than the workspace Markdown
+(manual md 04:42:40, pdf 04:43:36; programmer's manual md 04:13:26, pdf 04:43:39, 2026-12-09 UTC).
+
+Checks on the staged tree (then HEAD 3ab1fdf):
+  git grep --cached PENDING -- docs/ : empty (exit 1)
+  make_listings.py --check           : "8 files, 0 differ; 0 modules at HEAD differ from 576c314", exit 0
+  check_citations.py                 : "33 step rows, 0 table failures; 380 citations, 0 failures (0 of them
+                                       result-key citations), 0 uncited Section 20 names", exit 0
+  git diff --name-only 433a6d5 HEAD  : the 6 files above, all under docs/
+  git diff --name-only 576c314 HEAD  : all under docs/ (18 files, +801 -333); code, tests and data are those of M
+  Added lines: no .devteam/, /home/user or _runs/ path; secret scan: nothing.
+
+Sign-off copy: /mnt/project-files/bwr-toy-model/signoff-2.2.0/ refreshed from git show HEAD:<path> at 3ab1fdf.
+  Replaced (old file removed, new written): bwr-toy-manual.pdf, bwr-toy-programmers-manual.pdf,
+  bwr-toy-user-guide.md, glossary.md, release-notes-2.2.0.md, SHA256SUMS. Kept: CHANGELOG.md (unchanged since D).
+  Re-read after 12 s: sha256sum -c SHA256SUMS OK for all six files.
+  SHA256SUMS sha256 2a119e741915f30ef864ead4981617db1227d55d3aeae67f3fd1cc59530d10b1.
+  Details: release/manifest-2.2.0.md v0.2, section 3.

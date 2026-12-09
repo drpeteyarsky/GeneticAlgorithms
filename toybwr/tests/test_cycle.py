@@ -466,7 +466,9 @@ def test_diagnostics_cost_nothing_else(batch, m240):
     the v0 key set plus ``model_version``, and the evaluation repeats bit for bit."""
     pat, r = batch
     _diag(r)
-    assert set(r) - V0_KEYS == {"n_solve_unconverged", "search_converged", "model_version"}
+    # 2.2.0 adds the two extrapolation keys (SPEC-COMP-MC02-EXTRAP 3.5, 7)
+    assert set(r) - V0_KEYS == {"n_solve_unconverged", "search_converged", "model_version", "L_extrapolated",
+                                "L_extrap_efpd"}
     r2 = m240.evaluate_patterns(pat)
     for k in V0_KEYS:
         assert np.asarray(r[k]).tobytes() == np.asarray(r2[k]).tobytes(), k   # n_lim is a Python int (3.4)

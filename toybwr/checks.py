@@ -6,12 +6,14 @@ function per entry point and keeps its own arithmetic unchanged.
 * ``ToyBWRInputError``: the one exception class for bad inputs. It is a ``ValueError``, so every
   caller that catches ``ValueError`` today still catches it (SPEC-TECH-001 3.9, OI-4).
 * Load-time rules (4.2): ``json_error`` (E-L02) and ``check_data`` (E-L03 to E-L12, with E-L16 and
-  E-L17 after E-L08; SPEC-COMP-MC01-FUELLIB 3.8). E-L13 to E-L15 need derived values and stay in
-  ``ToyBWR._validate``. ``check_fresh_types`` (E-L18) checks the ``fresh_types`` argument of
-  ``ToyBWR`` (FUELLIB 3.3).
+  E-L17 after E-L08; SPEC-COMP-MC01-FUELLIB 3.8; and E-L19, E-L20 last, the assembly loadings,
+  SPEC-COMP-MC02-LOADINGS 3.4, with their formulas in ``loadings_from_descriptors``). E-L13 to E-L15
+  need derived values and stay in ``ToyBWR._validate``. ``check_fresh_types`` (E-L18) checks the
+  ``fresh_types`` argument of ``ToyBWR`` (FUELLIB 3.3).
 * Evaluation-time rules (4.3): ``as_keys`` (E-E01, E-E02), ``as_pattern`` (E-E03), ``as_patterns``
   (E-E04), ``as_loading`` (E-E05 to E-E07, and E-E12 on a problem with a fresh-type selection), ``check_solve_core`` (E-E08), ``check_power_iteration``
-  (E-E09) and ``check_operator`` (E-E10). Each returns the input in the form the model computes with,
+  (E-E09), ``check_operator`` (E-E10) and ``as_fuel_type_names`` (E-E13, the ``types`` argument of
+  ``ToyBWR.fuel_loadings``; SPEC-COMP-MC02-LOADINGS 3.5). Each returns the input in the form the model computes with,
   or raises ``ToyBWRInputError``.
 
 Message pattern (4.1): ``<context>: <what> must be <rule>; got <value or shape>``. A data-file context
@@ -482,9 +484,126 @@ def _check_inventory(inv, ft, name):
             _fail(name, f"inventory[{i}].id must equal its index {i}; got {e['id']!r}")
 
 
+#: Assembly-loading keys of a fuel type, in check order (SPEC-COMP-MC02-LOADINGS 3.1).
+LOADING_KEYS = ("u235_kg_per_m", "gd2o3_kg_per_m")
+#: Keys of the top-level ``loading_basis`` block, in check order (SPEC-COMP-MC02-LOADINGS 3.2).
+BASIS_KEYS = ("active_height_m", "n_fuel_rods")
+#: Molar masses, g/mol: U-235 and U-238 from the atomic mass evaluation AME2003 (Audi, Wapstra and
+#: Thibault 2003), O the IUPAC conventional atomic weight (SPEC-COMP-MC02-LOADINGS 3.2 formula 1).
+M_U235, M_U238, M_O = 235.0439299, 238.0507882, 15.999
+#: E-L20 tolerance, kg/m: stored values have 6 decimals, so a correct file is off by at most 5e-7
+#: (SPEC-COMP-MC02-LOADINGS 3.4; margins in CALC-020).
+LOADING_TOL = 1e-6
+
+
+def loadings_from_descriptors(e, w, n_gd, mass_thm, height_m, n_rods):
+    """Return the unrounded assembly loadings of one fuel type (SPEC-COMP-MC02-LOADINGS 3.2).
+
+    The one implementation of the formulas: E-L20 and the generator notebook CALC-020
+    (``build/calcs/CALC-020-assembly-loadings.ipynb``) both call it, so the stored values and the
+    check cannot drift apart. Every rod holds the same uranium mass; a gadolinia rod adds Gd2O3 at
+    ``w`` wt% of its own oxide; U-234 is neglected. The float64 operations run in the order of 3.2.
+
+    Args:
+        e: U-235 enrichment, wt% of uranium (``enrichment_wt_pct``).
+        w: Gd2O3, wt% of the oxide of one gadolinia rod (``gd2o3_wt_pct``); 0 for a type without Gd.
+        n_gd: number of gadolinia rods (``n_gd_rods``).
+        mass_thm: uranium mass per assembly, tHM (``cycle.assembly_mass_tHM``).
+        height_m: active fuel height, m (``loading_basis.active_height_m``).
+        n_rods: fuel rods per assembly, all full length (``loading_basis.n_fuel_rods``).
+
+    Returns:
+        ``(u235_kg_per_m, gd2o3_kg_per_m)`` as floats, kg per metre of active height.
+
+    Raises:
+        ZeroDivisionError: ``height_m`` or ``n_rods`` is 0, or ``w`` is 100; E-L19 refuses these
+            before E-L20 calls it.
+    """
+    m_u = 1000.0 * mass_thm                                           # kg U per assembly
+    a_u = 1.0 / ((e / 100.0) / M_U235 + (1.0 - e / 100.0) / M_U238)   # 1: g/mol at enrichment e
+    m_uo2 = m_u / n_rods * (a_u + 2.0 * M_O) / a_u                    # 2, 3: kg UO2 per rod
+    m_gd = m_uo2 * w / (100.0 - w)                                    # 4: kg Gd2O3 per Gd rod
+    return (e / 100.0) * m_u / height_m, n_gd * m_gd / height_m       # 5
+
+
+def _check_loadings(d, name):
+    """E-L19 and E-L20: the assembly loadings and their basis (SPEC-COMP-MC02-LOADINGS 3.4).
+
+    E-L19 (presence and shape), in this order: ``loading_basis`` an object; its keys present; their
+    values valid; then, types in sorted order, rules (a) to (f) per type. E-L20 (values) runs only
+    when the file has a basis and E-L19 passed for every type: each stored loading must be within
+    ``LOADING_TOL`` of ``loadings_from_descriptors``. A file with no basis and no loading keys (every
+    2.1.0 and 2.0.0 file) passes untouched.
+
+    Assumes E-L08, E-L16, E-L17 and E-L09 have passed, so the curve keys, the descriptors of described
+    types and ``cycle.assembly_mass_tHM`` (> 0) are valid.
+
+    Args:
+        d: the parsed JSON of the data file.
+        name: the file's base name, used as the message context.
+
+    Returns:
+        None.
+
+    Raises:
+        ToyBWRInputError: at the first rule broken, with the 3.4 message.
+    """
+    ft = d["fuel_types"]
+    has = "loading_basis" in d
+    if has:
+        lb = d["loading_basis"]
+        if not isinstance(lb, dict):                                                      # 1
+            _fail(name, f"loading_basis must be an object; got {type(lb).__name__}")
+        for k in BASIS_KEYS:                                                              # 2
+            if k not in lb:
+                _fail(name, f"missing key 'loading_basis.{k}'")
+        h, nr = lb["active_height_m"], lb["n_fuel_rods"]                                  # 3
+        if not _is_number(h) or h <= 0:
+            _fail(name, f"loading_basis.active_height_m must be a number > 0; got {_j(h)}")
+        if not _is_int(nr) or nr <= 0:
+            _fail(name, f"loading_basis.n_fuel_rods must be an integer > 0; got {_j(nr)}")
+    for t in sorted(ft):                                                                  # 4
+        rec, p = ft[t], f"fuel_types.{t}"
+        if not has:
+            for k in LOADING_KEYS:                                                        # (a)
+                if k in rec:
+                    _fail(name, f"{p} has {k} but the file has no loading_basis; add the block or remove "
+                                f"the loadings")
+            continue
+        for k in LOADING_KEYS:                                                            # (b)
+            if k not in rec:
+                _fail(name, f"missing key '{p}.{k}' (the file has loading_basis, so every fuel type has both "
+                            f"loadings)")
+        if not any(k in rec for k in DESCRIPTOR_KEYS):                                    # (c)
+            _fail(name, f"{p} has no enrichment_wt_pct, gd2o3_wt_pct or n_gd_rods; a file with loading_basis "
+                        f"describes every fuel type")
+        if rec["gd2o3_wt_pct"] is None:                                                   # (d)
+            _fail(name, f"{p} has gd2o3_wt_pct null, so its Gd2O3 loading cannot be checked; a file with "
+                        f"loading_basis states gd2o3_wt_pct")
+        if rec["n_gd_rods"] > nr:                                                         # (e)
+            _fail(name, f"{p} has n_gd_rods {_j(rec['n_gd_rods'])}, more than loading_basis.n_fuel_rods "
+                        f"{_j(nr)}")
+        for k in LOADING_KEYS:                                                            # (f)
+            v = rec[k]
+            if not _is_number(v) or v < 0:
+                _fail(name, f"{p}.{k} must be a number >= 0; got {_j(v)}")
+    if not has:
+        return
+    mass = d["cycle"]["assembly_mass_tHM"]
+    for t in sorted(ft):                                                                  # E-L20
+        rec = ft[t]
+        e, w, n = rec["enrichment_wt_pct"], rec["gd2o3_wt_pct"], rec["n_gd_rods"]
+        for k, x in zip(LOADING_KEYS, loadings_from_descriptors(e, w, n, mass, h, nr)):
+            if abs(rec[k] - x) > LOADING_TOL:
+                _fail(name, f"fuel_types.{t}.{k} is {_j(rec[k])}, but enrichment_wt_pct {_j(e)}, gd2o3_wt_pct "
+                            f"{_j(w)}, n_gd_rods {_j(n)} and loading_basis give {round(x, 6)!r} (tolerance "
+                            f"{LOADING_TOL!r} kg/m)")
+
+
 def check_data(d, name):
     """Check a loaded data file against E-L03 to E-L12 (SPEC-TECH-001 4.2), in that order, with
-    E-L16 and E-L17 right after E-L08 (SPEC-COMP-MC01-FUELLIB 3.8).
+    E-L16 and E-L17 right after E-L08 (SPEC-COMP-MC01-FUELLIB 3.8) and E-L19, E-L20 last
+    (SPEC-COMP-MC02-LOADINGS 3.4).
 
     E-L05 (numbers are int or float, not bool, finite, integers where 3.5 says int) is applied by each
     of E-L06 to E-L12 to its own keys, as the first step of that rule (SPEC-COMP-M4.3-CHECKS 3).
@@ -509,6 +628,7 @@ def check_data(d, name):
     _check_limits(d["limits"], name)
     _check_control(d["control"], name)
     _check_inventory(d["inventory"], d["fuel_types"], name)
+    _check_loadings(d, name)
 
 
 def check_fresh_types(fresh_types, d, name):
@@ -574,6 +694,38 @@ def check_fresh_types(fresh_types, d, name):
 # ----------------------------------------------------------------------------
 # Evaluation-time rules (SPEC-TECH-001 4.3)
 # ----------------------------------------------------------------------------
+
+def as_fuel_type_names(types, ft, ctx):
+    """E-E13: check the ``types`` argument of ``ToyBWR.fuel_loadings`` (SPEC-COMP-MC02-LOADINGS 3.5).
+
+    Args:
+        types: None, or a list or tuple of fuel-type names (str).
+        ft: the data file's ``fuel_types`` section, for the defined names.
+        ctx: the message context, ``ToyBWR.fuel_loadings(types) [<file>]``.
+
+    Returns:
+        The names as a sorted list without duplicates; every name of ``ft`` for None; ``[]`` for an
+        empty list.
+
+    Raises:
+        ToyBWRInputError: a str (with a hint to put it in a list), another kind, an element that is
+            not a str, or a name the data file does not define (with every defined name, sorted,
+            FUELLIB 3.8.1).
+    """
+    if types is None:
+        return sorted(ft)
+    kinds = "types must be None or a list of fuel-type names"
+    if isinstance(types, str):
+        _fail(ctx, f"{kinds}; got the str {types!r} (write [{types!r}])")
+    if not isinstance(types, (list, tuple)):
+        _fail(ctx, f"{kinds}; got {type(types).__name__}")
+    for i, t in enumerate(types):
+        if not isinstance(t, str):
+            _fail(ctx, f"types[{i}] must be a fuel-type name (str); got {_r(t)}")
+        if t not in ft:
+            _fail(ctx, f"types[{i}] {t!r} is not a fuel type of this data file (defined: {', '.join(sorted(ft))})")
+    return sorted(set(types))
+
 
 def _numeric(a, ctx, what):
     """Return ``a`` as an array; raise unless its dtype is an int or float type (bool is refused).

@@ -1,0 +1,8 @@
+GT-L-tests.log: 9 failed, 248 passed, 1 skipped, 19 errors in 69.61s (0:01:09)
+   failure/error sections 28; with the rule-5 text 28; without: []
+GT-L-toybwr.log: 25 failed, 497 passed, 8 skipped, 1 error in 39.26s
+   failure/error sections 26; with the rule-5 text 26; without: []
+GT-X-tests.log: 9 failed, 248 passed, 1 skipped, 19 errors in 68.61s (0:01:08)
+   failure/error sections 28; with the rule-5 text 28; without: []
+GT-X-toybwr.log: 26 failed, 509 passed, 8 skipped, 1 error in 43.43s
+   failure/error sections 27; with the rule-5 text 27; without: []

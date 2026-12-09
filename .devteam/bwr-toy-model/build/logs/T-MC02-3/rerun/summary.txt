@@ -1,0 +1,21 @@
+1 020 rc=1
+6cec159d287c0162416577b2540c48f62fb958a5047104578bfef4e6dfed8fe7  CALC-020-assembly-loadings.ipynb
+1 021 rc=0
+a95554efa8496f8a4476a72c5b51e8388abc9e649277592f02c98d702cb4e9c1  CALC-021-cycle-extrapolation.ipynb
+70d4223ea6a7a5a58ee89ec244a0874ea5a97ce2334d4e3c281c93341705b346  ../../../../toybwr/data/bwr_toy_data.json
+258a9c9ae879dae59fd9788d08703abe4cb9615b54e5e1ce4577ad6983847028  ../../../../toybwr/data/bwr_toy_data_560.json
+88027827c3e0a65ed41cf4a0874deb93b5080e4ec8136582fe449fac534f3c02  ../../../../toybwr/data/bwr_toy_data_764.json
+70d4223ea6a7a5a58ee89ec244a0874ea5a97ce2334d4e3c281c93341705b346  ../../../../ssga/data/bwr_toy_data.json
+258a9c9ae879dae59fd9788d08703abe4cb9615b54e5e1ce4577ad6983847028  ../../../../ssga/data/bwr_toy_data_560.json
+88027827c3e0a65ed41cf4a0874deb93b5080e4ec8136582fe449fac534f3c02  ../../../../ssga/data/bwr_toy_data_764.json
+2 020 rc=1
+cc1233709066226934e0f12c6ee33e4ba4fb30ea6c35e9caed5708523e828ee5  CALC-020-assembly-loadings.ipynb
+2 021 rc=0
+68010dd24e95b7c5601a9ff7b9af1870e5574c0afb81505315f54f40cc9e3612  CALC-021-cycle-extrapolation.ipynb
+70d4223ea6a7a5a58ee89ec244a0874ea5a97ce2334d4e3c281c93341705b346  ../../../../toybwr/data/bwr_toy_data.json
+258a9c9ae879dae59fd9788d08703abe4cb9615b54e5e1ce4577ad6983847028  ../../../../toybwr/data/bwr_toy_data_560.json
+88027827c3e0a65ed41cf4a0874deb93b5080e4ec8136582fe449fac534f3c02  ../../../../toybwr/data/bwr_toy_data_764.json
+70d4223ea6a7a5a58ee89ec244a0874ea5a97ce2334d4e3c281c93341705b346  ../../../../ssga/data/bwr_toy_data.json
+258a9c9ae879dae59fd9788d08703abe4cb9615b54e5e1ce4577ad6983847028  ../../../../ssga/data/bwr_toy_data_560.json
+88027827c3e0a65ed41cf4a0874deb93b5080e4ec8136582fe449fac534f3c02  ../../../../ssga/data/bwr_toy_data_764.json
+done

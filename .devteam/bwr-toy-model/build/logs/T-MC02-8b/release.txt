@@ -1,0 +1,33 @@
+T-MC02-8b (D-0056, with D-0050, D-0054, D-0055; Liaison changes: head check replaced, no PR by me, PR text to _runs)
+Date: 2026-12-09 (about 06:14Z start). Repository /home/user/GeneticAlgorithms, branch claude/project-thread-xhmbvl.
+
+Pre-checks (all pass):
+  HEAD = origin/claude/project-thread-xhmbvl = 7b69f93965570a727391e5845ff1720e91d42da6
+    (Liaison workspace commits 9abd553, 7b69f93 on top of D3; expected per Liaison)
+  git diff --name-only 758a31e HEAD     : 451 paths, all under .devteam/ (grep -v '^\.devteam/' empty)
+  758a31e parent 3ab1fdf; 3ab1fdf parent 433a6d5
+  git diff --name-only 576c314 758a31e  : all under docs/ (18 files, +801 -333)
+  signoff-2.2.0/: sha256sum -c SHA256SUMS OK x6; each file's sha256 == git show 758a31e:<path> (blobs
+    465f2b7 272bfb2 8394ac7 df07ec6 a5320ab 14c50ca). Extra file what-moved-2.2.0.md (Liaison note), not in SUMS.
+  log/decisions.md rows 34, 35 committed; row 36 present as uncommitted working-tree change (committed here).
+  git ls-remote --tags origin           : empty
+
+Tag:
+  git tag -a 2.2.0 576c314f2d1a644bb950e01d6f88c56221a1fa87 -m "toybwr 2.2.0"
+  tag object 26c668899fd5dcebe701d81dcd164ae194ebfc6f -> commit 576c314f2d1a644bb950e01d6f88c56221a1fa87
+  MODEL_VERSION = "2.2.0" (toybwr/version.py:24 at 576c314). Local only, not pushed.
+
+Other checks:
+  git grep "shortcut:" 576c314 -- toybwr ssga : 0
+  secrets grep over added lines b1a28ca..758a31e : nothing
+  cycle findings (cycle/milestone MC-02): 41 = 31 closed, 6 queued, 4 deferred, 0 open, 0 escalated
+
+Files written (workspace only):
+  release/manifest-2.2.0.md v1.0 (final)
+  findings/F-0855.md Confirmation line
+  build/logs/T-MC02-8b/release.txt (this file)
+  _runs/D-0056-release-manager/pr-title.txt, pr-body.md (Liaison opens the PR)
+No file under docs/, toybwr/ or tests/ changed. No finding raised (F-0775..F-0779 unused).
+
+Record commit: "devteam: MC-02 T-MC02-8b release record", .devteam/ paths only, not pushed.
+  Hash: see the Release Manager's return (a commit cannot record its own hash).

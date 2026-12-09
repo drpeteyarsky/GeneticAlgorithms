@@ -1,0 +1,26 @@
+OK   guide 2.6 step 3 output: run '(78,) (60,) [0.11349  0.245299 0.11349  0.245299]\n'; docs '(78,) (60,) [0.11349  0.245299 0.11349  0.245299]\n'
+OK   guide 2.6 on a choice, batch shape: run (3, 60); docs (P, m.n_pos)
+OK   guide 10 step 2, step-1 loading: run '542.951274577777 False\n0.0\n'; docs '542.951274577777 False' and '0.0'
+FAIL guide 10 step 2, 560 reference: run '1081.6841873855292 True\n4.05705385556452\n'; docs '1081.684187385527 True' and '4.057053855564497'
+OK   guide 2.2 reference 240: run 7-step 717.4203, 11-step [(11, 711.51), (11, 711.51)], steps past 0.3336; docs 717.42 / 711.51, 0.33 steps
+OK   guide 2.2 reference 560: run 7-step 1081.6842, 11-step [(11, 839.32), (11, 839.32)], steps past 4.0571; docs 1081.68 / 839.32, 4.06 steps
+OK   guide 2.2 reference 764: run 7-step 1146.2761, 11-step [(11, 870.01), (11, 870.01)], steps past 4.7173; docs 1146.28 / 870.01, 4.72 steps
+OK   guide 2.2 A/B keys 240: run fresh A/B 27 to 42, default 18 to 28, L>=880.43 39 of 300 (>=2 steps past: 39; 13.0%); docs 27 to 42, 18 to 28, 39 of 300
+OK   guide 2.2 A/B keys 560: run fresh A/B 76 to 84, default 52 to 61, L>=880.43 10 of 10 (>=2 steps past: 10; 100.0%); docs 76 to 84, 52 to 61, 10 of 10
+OK   guide 2.2 A/B keys 764: run fresh A/B 98 to 109, default 68 to 81, L>=880.43 10 of 10 (>=2 steps past: 10; 100.0%); docs 98 to 109, 68 to 81, 10 of 10
+OK   guide Table 7, A at 40 GWd/t on 240: run L_efpd -310.6124, L_extrapolated False, L_extrap_efpd 0.0; docs -310.6 EFPD; L_extrapolated False
+OK   Table 7 constants bwr_toy_data.json: run 39.1304 EFPD/(GWd/t), 97.8261/step, 684.78, 1076.09; docs 39.13, 97.83, 684.78, 1076.09
+OK   Table 7 constants bwr_toy_data_560.json: run 39.1304 EFPD/(GWd/t), 97.8261/step, 684.78, 1076.09; docs 39.13, 97.83, 684.78, 1076.09
+OK   Table 7 constants bwr_toy_data_764.json: run 39.1304 EFPD/(GWd/t), 97.8261/step, 684.78, 1076.09; docs 39.13, 97.83, 684.78, 1076.09
+OK   manual 14a lambda: run [0.008, 0.008, 0.008]; docs 0.008
+OK   manual 14a library b range: run 0.00853 to 0.009 (40 types); docs 0.00853 to 0.009
+OK   manual 14a past-window declines quote 4.7: run manual 4.7 text; docs 0.0233 and 0.0289
+OK   manual 14b/14c basis: run {'active_height_m': 3.81, 'n_fuel_rods': 92}; docs 3.81 m, 92 rods
+OK   manual 10b A/B Gd2O3: run (5.0, 8, 12.0, 3.75, 5, 9.0); docs 5.0 wt% in 8 rods, 3.75 in 5; 12.0 and 9.0 GWd/t at 2.4 per wt%
+OK   fuel_loadings('all') ends (write ['all']): run "ToyBWR.fuel_loadings(types) [bwr_toy_data.json]: types must be None or a list of fuel-type names; got the str 'all' (write ['all'])"; docs message ends `(write ['all'])`
+OK   fuel_loadings(['all']) refused: run "ToyBWR.fuel_loadings(types) [bwr_toy_data.json]: types[0] 'all' is not a fuel type of this data file (defined: A, B, E42G0, E42G2, E42G4, E42G6, E42G8, E43G0, E43G2, E43G4, E43G6, E43G8, E44G0, E44G2, E44G4, E44G6, E44G8, E45G0, E45G2, E45G4, E45G6, E45G8, E46G0, E46G2, E46G4, E46G6, E46G8, E47G0, E47G2, E47G4, E47G6, E47G8, E48G0, E48G2, E48G4, E48G6, E48G8, E49G0, E49G2, E49G4, E49G6, E49G8)"; docs `["all"]` is refused too
+OK   fuel_loadings() all 42: run 42; docs every fuel type
+OK   lock message 'MAJOR' wording: run test_regression.py line 267; docs "only with an approved MAJOR version change"
+OK   glossary 'Loading' row in guide App. G and manual App. I: run same row in all three; docs pointer to 'Assembly loading'
+OK   glossary has 'Assembly loading': run row present; docs target of the pointer
+1 CHECK(S) FAILED
