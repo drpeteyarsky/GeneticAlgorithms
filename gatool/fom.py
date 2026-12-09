@@ -5,7 +5,8 @@
 over the population) and returns (P,) arrays: F (selection fitness, F0 + the fitness terms), F_raw,
 the reference-normalized quantities f_k, f_pbpr, f_sdm, f_eoc, f_cost, F_ref (the reference GA
 fitness with the default table and the per-core normalizations), appeal (sum of the appeal terms),
-and, per figure, its normalized value v_<name> and term t_<name>.
+efpd_extrapolated (1.0 where toybwr extrapolated the cycle length past the depletion window, else 0.0;
+``extrapolated``), and, per figure, its normalized value v_<name> and term t_<name>.
 """
 import numpy as np
 
@@ -15,6 +16,30 @@ from .settings import DEFAULTS, FIGURES, SIGN
 # power divided by the data file's bundle_power_limit_MWt (figure_values), so the limit is 1 by
 # definition and already follows the data file; reading a second number from it would add nothing.
 PBPR_LIMIT = 1.0
+
+#: toybwr's per-loading flag of an extrapolated cycle length in an evaluation result (toybwr 2.2.0 and later;
+#: technical Section 3.3, [B7] T9).
+EXTRAPOLATED_KEY = "L_extrapolated"
+
+
+def extrapolated(m, r):
+    """Per design, whether toybwr extrapolated the cycle length past the depletion window (technical Section 6,
+    item 2; delta 9.3).
+
+    Args:
+        m: the model that produced r (the model of the problem, for the last scored cycle).
+        r: one ``evaluate_loading`` result (arrays over the population).
+
+    Returns:
+        (P,) bool array: toybwr's own ``r["L_extrapolated"]`` where the result has it (2.2.0 and later), else
+        toybwr's extrapolation condition ``keff[:, -1] >= m.k_target``, under which toybwr 2.0.0 and 2.1.0
+        extrapolate too (F-0081, option 2).  Never None.
+
+    Raises:
+        KeyError if r has neither ``L_extrapolated`` nor ``keff`` (no toybwr version gives such a result).
+    """
+    return np.asarray(r.get(EXTRAPOLATED_KEY, r["keff"][:, -1] >= m.k_target), bool)
+
 
 def window(m):
     """End of the depletion window of model m's problem, in EFPD (technical Section 6, item 1).
@@ -149,7 +174,9 @@ def make_fitness(fom, model, model0=None):
         out.update(F=F_raw + fom["f0"], F_raw=F_raw, F_ref=F_ref_raw + ref_table["f0"], F_ref_raw=F_ref_raw,
                    appeal=np.zeros(P) if A is None else A,
                    f_k=v["f_k"], f_pbpr=v["f_pbpr"], f_sdm=v["f_sdm"], f_eoc=v["f_eoc"], f_cost=v["f_cost"],
-                   pbpr_states=v["pbpr_all"])
+                   pbpr_states=v["pbpr_all"],
+                   # as float: the ssga evaluators copy every (P,) array of the fitness as float into each result
+                   efpd_extrapolated=extrapolated(m, r).astype(float))
         return out
 
     fitness.norms = (cost_ref, target)

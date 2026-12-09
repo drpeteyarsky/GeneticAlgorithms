@@ -6,7 +6,10 @@ and run_seed<k>.json, as benchmarks/run_*.py wrote them).  Folders of one argume
 example the stored CPGA seeds 0-4 and 5-9).  The command refuses to compare runs with different toy
 model identifiers, and marks configurations with a W3 warning.  Per-type fresh counts come from
 ``n_fresh_by_type`` or, in stored rows without it, from the ``n_<Name>`` keys (spec rev 3 Delta 8.1); the
-generation columns follow the runs' length and SPE debuts (technical Section 3.7).
+generation columns follow the runs' length and SPE debuts (technical Section 3.7).  Each configuration
+gets the count of its reported designs whose cycle length toybwr extrapolated past the depletion window
+(``efpd_extrapolated``), and each such seed is marked in the per-seed lines (spec rev 3 Delta 9.4); a
+stored module run carries no flag, so its count is shown as not known.
 """
 import glob
 import json
@@ -110,7 +113,7 @@ def _load_folder(d):
                 r = rec["reported"]
                 rows.append(dict(seed=s, F_ref=r["F_ref"], F=r["F"], L_efpd=r["L_efpd"], cost=r["cost"],
                                  pbpr=r["pbpr"], sdm=r["sdm"], n_fresh=r["n_fresh"], by_type=r["n_fresh_by_type"],
-                                 f_k=r["f_k"], f_pbpr=r["f_pbpr"]))
+                                 f_k=r["f_k"], f_pbpr=r["f_pbpr"], extrap=r.get("efpd_extrapolated")))
                 hist[s] = [h["F_ref_of_best"] for h in rec["history"]]
                 debuts |= _debuts(rec["history"])
                 models.add(rec["model_version"])
@@ -128,7 +131,8 @@ def _load_folder(d):
                 s = x["seed"]
                 rows.append(dict(seed=s, F_ref=x.get("F_ref", x["F"]), F=x["F"], L_efpd=x["L_efpd"], cost=x["cost"],
                                  pbpr=x["pbpr"], sdm=x["sdm"], n_fresh=x["n_fresh"],
-                                 by_type=by_type_counts(x, fn), f_k=x["f_k"], f_pbpr=x["f_pbpr"]))
+                                 by_type=by_type_counts(x, fn), f_k=x["f_k"], f_pbpr=x["f_pbpr"],
+                                 extrap=x.get("efpd_extrapolated")))     # None: the stored modules wrote no flag
                 models.add(x["model_version"])
             except (KeyError, TypeError, IndexError) as e:
                 raise _field_error(fn, e) from None
@@ -192,7 +196,9 @@ def compare(specs, out=None):
     Returns:
         The table text.  Columns: F_ref, EFPD, cost, PBPR, SDM, the fresh count and one count per fresh
         type over every type of any listed configuration, in order of first appearance (0 where a
-        configuration lacks a type; Delta 8.1); generation columns from ``generation_columns``.  The
+        configuration lacks a type; Delta 8.1); generation columns from ``generation_columns``; the count of
+        reported designs with ``efpd_extrapolated`` per configuration and an ``[x]`` mark on each such seed
+        (Delta 9.4; "n/a" for a configuration with a seed that carries no flag).  The
         figure is written when matplotlib imports; otherwise a note says it was not.
 
     Raises:
@@ -237,6 +243,13 @@ def compare(specs, out=None):
         L.append(f"  {c['name']:{w}s} designs over the limit {int(over.sum())} of {len(pb)}; max PBPR {pb.max():.3f}; "
                  f"mean f_k {fk.mean():.4f} (F penalty {100 * fk.mean():.2f}); mean 160 f_pbpr {160 * fp.mean():.2f}; "
                  f"mean F_ref of designs within the limit " + (f"{within.mean():.3f}" if len(within) else "n/a"))
+    L += ["", "Reported designs with a cycle length extrapolated past the depletion window (efpd_extrapolated; "
+              "marked [x] per seed below):"]
+    for c in cs:
+        flags = [x["extrap"] for x in c["rows"]]
+        L.append(f"  {c['name']:{w}s} " + (f"{sum(flags)} of {len(flags)}" if None not in flags
+                                            else f"n/a: {flags.count(None)} of {len(flags)} seeds carry no flag "
+                                                 "(stored module run or a run file older than the flag)"))
     if len(cs) > 1:
         L += ["", f"Welch t of each configuration against {cs[0]['name']} (|t| > 2.1 is roughly significant at 5% for "
                   "10 vs 10 seeds):"]
@@ -252,12 +265,13 @@ def compare(specs, out=None):
         for c in cs:
             H = np.array([h[:n_g] for h in c["hist"].values()])
             L.append(f"  {c['name']:{w}s}" + "".join(f"{H[:, g].mean():9.3f}" for g in gens))
-    L += ["", "Per seed (F_ref, EFPD, cost):"]
+    L += ["", "Per seed (F_ref, EFPD, cost; [x] = cycle length extrapolated past the depletion window):"]
     for s in seeds:
         parts = []
         for c in cs:
             x = next((r for r in c["rows"] if r["seed"] == s), None)
-            parts.append(f"{c['label'][:8]:8s} " + (f"{x['F_ref']:.3f} {x['L_efpd']:.1f} {x['cost']:.1f}" if x else "-"))
+            parts.append(f"{c['label'][:8]:8s} " + (f"{x['F_ref']:.3f} {x['L_efpd']:.1f} {x['cost']:.1f}"
+                                                    + (" [x]" if x["extrap"] else "") if x else "-"))
         L.append(f"  seed {s}: " + " | ".join(parts))
     if any(c["w3"] for c in cs):
         L += ["", "* W3: the configuration differs from the verified one; not comparable with the verified baseline "

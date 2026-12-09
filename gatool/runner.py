@@ -27,7 +27,7 @@ import traceback
 import numpy as np
 
 from . import __version__
-from .fom import PBPR_LIMIT
+from .fom import PBPR_LIMIT, window
 from .settings import (FIGURES, ConfigError, config_hash, data_path, default_out,
                      resolve, seed_state, validate, verified_240)
 
@@ -134,6 +134,8 @@ def _design(model, comp, g, r_ga, ss):
     rep, r = comp.report(g)
     d = {k: r[k] for k in SCALARS if k in r}
     d["F_at_selection"] = r_ga["F"]
+    # toybwr's flag of the last scored cycle (fom.extrapolated), carried as 1.0 / 0.0 by the evaluators
+    d["efpd_extrapolated"] = bool(r["efpd_extrapolated"])
     if not ss:
         d.pop("appeal", None)
     d["terms"] = {f: r[f"t_{f}"] for f in FIGURES}
@@ -152,14 +154,15 @@ def _text(rec):
     """Short text report of one run record."""
     rep, fit = rec["reported"], rec["fittest"]
     lines = [f"gatool {rec['gatool_version']}  variant {rec['variant']}  seed {rec['seed']}  core {rec['core']}  "
-             f"model {rec['model_version']}",
+             f"model {rec['model_version']}  depletion window ends at {rec['window_efpd']:.2f} EFPD",
              f"config hash {rec['config_hash']}  verified combination: {rec['verified']}  git {rec['git_commit'][:12]}",
              f"run time {rec['time_s']:.1f} s, distinct designs evaluated {rec['n_eval']}"]
     lines += [f"warning {c}: {m}" for c, m in rec["warnings"]]
     for name, d in (("REPORTED DESIGN", rep), ("FITTEST DESIGN (hall-of-fame best)", fit)):
         lines.append(f"\n{name}")
         lines.append(f"  F_ref {d['F_ref']:.4f}  selection F {d['F']:.4f}" + (f"  appeal {d['appeal']:.4f}" if "appeal" in d else ""))
-        lines.append(f"  EFPD {d['L_efpd']:.1f}  cost {d['cost']:.2f} M$  PBPR {d['pbpr']:.4f}  SDM {d['sdm']:+.5f}  "
+        lines.append(f"  EFPD {d['L_efpd']:.1f}" + (" (extrapolated)" if d.get("efpd_extrapolated") else "")
+                     + f"  cost {d['cost']:.2f} M$  PBPR {d['pbpr']:.4f}  SDM {d['sdm']:+.5f}  "
                      f"fresh {d['n_fresh']} {d['n_fresh_by_type']}  valid loadings {d['valid']}")
         lines.append("  terms " + "  ".join(f"{k} {v:+.4f}" for k, v in d["terms"].items()))
     h = rec["history"]
@@ -221,10 +224,12 @@ def _seed(cfg, seed, warns, meta, verbose):
 
 
 def _row(rec):
-    """Summary row of one run record (its reported design)."""
+    """Summary row of one run record (its reported design).  ``efpd_extrapolated`` is None only for a run
+    file written before the flag existed (a resume across a code change, decision #9)."""
     r = rec["reported"]
     return dict({k: r[k] for k in SCALARS if k in r}, seed=rec["seed"], n_fresh_by_type=r["n_fresh_by_type"],
-                over_limit=bool(r["pbpr"] > PBPR_LIMIT), fittest_F_ref=rec["fittest"]["F_ref"],
+                over_limit=bool(r["pbpr"] > PBPR_LIMIT), efpd_extrapolated=r.get("efpd_extrapolated"),
+                fittest_F_ref=rec["fittest"]["F_ref"],
                 valid=bool(r["valid"] and rec["fittest"]["valid"]), time_s=rec["time_s"], n_eval=rec["n_eval"])
 
 
@@ -257,6 +262,13 @@ def run(user, verbose=False):
     allowed and not warned about (decision #9): each run file records the git commit that made it.  Prints
     each warning once (the command line does not print them again, F-0027).  The summary is rewritten
     over every complete seed in the folder, with the wall time of this command (decision #10).
+
+    Workers (technical Section 3.6, F-0063): with more than one worker the seeds run in a process pool
+    started with fork when gatool was imported before numpy, and with spawn when numpy came first
+    (``gatool._NUMPY_FIRST``), so every worker has one BLAS thread; a numpy-first script must then call
+    ``run`` under ``if __name__ == "__main__":``.  With one worker the seeds run in this process.  Every run
+    file records ``window_efpd`` (``fom.window`` of the problem's model) and each design's
+    ``efpd_extrapolated`` (``fom.extrapolated``).
     """
     t0 = time.perf_counter()
     cfg, warns, model = prepare(user)
@@ -264,7 +276,7 @@ def run(user, verbose=False):
     os.makedirs(od, exist_ok=True)
     core = 4 * model.n_pos
     meta = dict(gatool_version=__version__, git_commit=git_commit(), variant=cfg["run"]["variant"], config=cfg,
-                config_hash=config_hash(cfg), model_version=model.version, core=core,
+                config_hash=config_hash(cfg), model_version=model.version, core=core, window_efpd=window(model),
                 data_file=os.path.basename(data_path(cfg)),
                 # verified: a stored-result combination on a verified identifier with no W3 change (technical 8, item 4)
                 verified=verified_240(cfg["run"]["variant"], model.version, cfg["cp"]["fresh_gene"])
@@ -294,7 +306,12 @@ def run(user, verbose=False):
     workers = min(cfg["run"]["workers"], len(todo))
     if workers > 1:
         from multiprocessing import get_context
-        with get_context("fork").Pool(workers) as pool:
+
+        from . import _NUMPY_FIRST           # read now, so a test can force the fork path (test 13)
+        # fork when gatool loaded before numpy (each forked worker inherits one BLAS thread); spawn when numpy
+        # came first: a spawned worker is a new interpreter whose numpy reads the thread variables gatool set
+        # (technical Section 3.6, F-0063).  The seed's numbers do not depend on the start method.
+        with get_context("spawn" if _NUMPY_FIRST else "fork").Pool(workers) as pool:
             new = pool.map(_one, jobs, chunksize=1)
     else:
         new = [_one(j) for j in jobs]
@@ -330,7 +347,9 @@ def write_summary(od, wall=None):
         The summary dict, or None (no file written) when the folder holds no complete seed.  It carries
         statistics of every quantity and of each fresh type's count (``n_fresh_<type>``), and the two
         times of decision #10: ``wall_time_last_command_s`` (``wall``, labelled 'wall time of the last
-        command') and ``compute_time_s``, the sum of ``time_s`` over the seeds it covers.
+        command') and ``compute_time_s``, the sum of ``time_s`` over the seeds it covers; and
+        ``n_efpd_extrapolated``, the count of reported designs whose cycle length toybwr extrapolated past
+        the depletion window (Delta 9.4), marked per seed in the text.
 
     Raises:
         OSError if a file cannot be read or written; ValueError if a run file is not valid JSON (E9 and
@@ -366,21 +385,26 @@ def write_summary(od, wall=None):
                 n_over_limit=sum(x["over_limit"] for x in rows), max_pbpr=max((x["pbpr"] for x in rows), default=None),
                 mean_F_ref_within_limit=float(np.mean(within)) if within else None,
                 all_valid=all(x["valid"] for x in rows), wall_time_last_command_s=wall,
+                n_efpd_extrapolated=sum(x["efpd_extrapolated"] is True for x in rows),
                 compute_time_s=float(sum(x["time_s"] for x in rows)))
     lines = [f"gatool summary: variant {summ['variant']}, core {summ['core']}, seeds {summ['seeds']}, model "
              f"{summ['model_version']}, config hash {summ['config_hash']}",
              (f"wall time of the last command {wall:.1f} s; " if wall is not None else "")
              + f"total compute time {summ['compute_time_s']:.1f} s (sum of the seeds' run times)",
-             "seed    F_ref        F    PBPR      SDM    EFPD   cost  fresh by type   valid  time_s"]
+             "seed    F_ref        F    PBPR      SDM    EFPD   cost  fresh by type   valid  extrapolated  time_s"]
+    flag = {True: "yes", False: "no", None: "n/a"}      # n/a: a run file older than the flag (F-0123)
     for x in rows:
         lines.append(f"{x['seed']:4d} {x['F_ref']:8.3f} {x['F']:8.3f} {x['pbpr']:7.4f} {x['sdm']:+8.5f} {x['L_efpd']:7.1f} "
-                     f"{x['cost']:6.2f}  {x['n_fresh_by_type']}  {x['valid']}  {x['time_s']:6.1f}")
+                     f"{x['cost']:6.2f}  {x['n_fresh_by_type']}  {x['valid']}  {flag[x['efpd_extrapolated']]:>12s}  "
+                     f"{x['time_s']:6.1f}")
     for k in ("F_ref", "F", "pbpr", "sdm", "L_efpd", "cost", "n_fresh") + tuple(f"n_fresh_{t}" for t in types):
         s = stats[k]
         lines.append(f"{k:7s} mean {s['mean']:9.4f}  std {s['std']:8.4f}  min {s['min']:9.4f}  max {s['max']:9.4f}")
     lines.append(f"designs over the PBPR limit {summ['n_over_limit']} of {len(rows)}; max PBPR {summ['max_pbpr']:.4f}; "
                  f"mean F_ref within the limit "
                  + (f"{summ['mean_F_ref_within_limit']:.4f}" if within else "n/a"))
+    lines.append(f"designs with a cycle length extrapolated past the depletion window {summ['n_efpd_extrapolated']} "
+                 f"of {len(rows)}")
     print("\n".join(lines), flush=True)        # without the warnings: run printed each once (F-0027)
     lines += [f"warning {c}: {m}" for c, m in (summ["warnings"] or [])]
     _write_atomic(os.path.join(od, "summary.txt"), "\n".join(lines) + "\n")

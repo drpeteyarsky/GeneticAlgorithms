@@ -1,5 +1,5 @@
 """Output tests (technical spec Section 9; M4.3a): the reported design (test 7), the options not tried at
-length (test 12), compare (test 15, without the extrapolation counts of M4.3b), the per-type fresh counts
+length (test 12), compare (test 15, with the extrapolation counts and marks of M4.3b), the per-type fresh counts
 of run files and summaries (spec rev 3 Delta 8.1, B-4.2, B-4.3) and the history's feasibility count
 (Delta 10, B-4.8).
 Run from the repository root:  python3 -m pytest -q tests/gatool/test_outputs.py
@@ -7,6 +7,7 @@ Run from the repository root:  python3 -m pytest -q tests/gatool/test_outputs.py
 import json
 import os
 import re
+import shutil
 import subprocess
 import sys
 
@@ -268,3 +269,25 @@ def test_compare_writes_table_and_figure(tmp_path, ref_run):
     except ImportError:
         pytest.skip("matplotlib is not installed: the figure is not written (B-4.4)")
     assert (out / "fitness_vs_generation.png").read_bytes()[:8] == b"\x89PNG\r\n\x1a\n"
+
+
+def test_compare_extrapolation_counts_and_marks(tmp_path, ref_run):
+    """Per configuration, the count of reported designs with ``efpd_extrapolated`` (M4.3b, Delta 9.4), and an
+    [x] mark on each such seed in the per-seed lines; a stored module run carries no flag, so its count is
+    "n/a".  The second configuration is a copy of a short ref run with seed 1's reported design flagged."""
+    model = rec(ref_run)["model_version"]
+    x = tmp_path / "x"
+    shutil.copytree(ref_run, x)
+    r1 = rec(x, 1)
+    assert r1["reported"]["efpd_extrapolated"] is False and rec(x, 0)["reported"]["efpd_extrapolated"] is False
+    r1["reported"]["efpd_extrapolated"] = True
+    (x / "run_seed1.json").write_text(json.dumps(r1))
+    s = stored_folder(tmp_path / "s", [stored_row(k, model, n_A=10, n_B=10) for k in (0, 1)])
+    lines = compare.compare([f"G={ref_run}", f"X={x}", f"S={s}"]).splitlines()
+    i = lines.index([y for y in lines if y.startswith("Reported designs with a cycle length extrapolated")][0])
+    assert lines[i + 1].split() == ["G", "*", "0", "of", "2"]            # "*": the short runs carry W3
+    assert lines[i + 2].split() == ["X", "*", "1", "of", "2"]
+    assert lines[i + 3].split()[:6] == ["S", "n/a:", "2", "of", "2", "seeds"]
+    seed = {k: [y for y in lines if y.startswith(f"  seed {k}:")][0].split(" | ") for k in (0, 1)}
+    assert [p.endswith("[x]") for p in seed[0]] == [False, False, False]
+    assert [p.endswith("[x]") for p in seed[1]] == [False, True, False]

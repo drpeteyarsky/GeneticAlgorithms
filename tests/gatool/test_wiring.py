@@ -12,6 +12,7 @@ sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."
 import gatool  # noqa: E402
 from gatool.fom import make_fitness  # noqa: E402
 from gatool.genomes import CPGenome, RefGenome  # noqa: E402
+from gatool import loop  # noqa: E402
 from gatool.loop import run_seed  # noqa: E402
 from gatool.settings import resolve, validate  # noqa: E402
 from ssga import afga as AF  # noqa: E402
@@ -284,7 +285,8 @@ def merged(a, b):
 ])
 def test_parameter_reaches_component(models, base, change):
     """Each parameter changes what a short run produces (same seed), so it reaches the component it names
-    (S§8.3 item 2).  The fom parameters are tested above against F_ref; cp.sig_fresh and cp.sig_dmax in
+    (S§8.3 item 2).  The fom parameters are tested above against F_ref, and fom.f_floor by the roulette
+    weights (test_f_floor_reaches_roulette_weights); cp.sig_fresh and cp.sig_dmax in
     the next test; fuel.fresh_types in test_selection.py; run.core in the heuristic test; run.seeds and
     run.workers by the default-seed and determinism tests."""
     m = models[240]
@@ -313,3 +315,31 @@ def test_gaussian_step_sizes_reach_mutation(models, key, kind):
                 break
         steps.append((h.dmax - g.dmax) if kind == "dmax" else (h.u[loc] - g.u[loc]))
     assert steps[1] == pytest.approx(3 * steps[0], rel=1e-9) and steps[0] != 0
+
+
+def test_f_floor_reaches_roulette_weights(models, monkeypatch):
+    """fom.f_floor is the floor of the roulette weights (``loop.run_seed``'s ``scores``: max(F, f_floor)),
+    F-0110.  A short ref run with f_floor = 1000, above every F (about 800 here), gives weights that are all
+    exactly 1000; with the default floor (1e-3, which never binds) the weights are the fitness values."""
+    m = models[240]
+    seen = []
+    real = loop.roulette_pick
+
+    def spy(rng, P, w):
+        seen.append(np.array(w))
+        return real(rng, P, w)
+    monkeypatch.setattr(loop, "roulette_pick", spy)
+    for floor in (1000.0, None):
+        seen.clear()
+        user = {"run": {"variant": "ref"}, "ga": SHORT}
+        if floor is not None:
+            user["fom"] = {"f_floor": floor}
+        cfg = resolved(user, m)
+        assert cfg["fom"]["f_floor"] == (floor if floor is not None else gatool.settings.DEFAULTS["fom"]["f_floor"])
+        run_seed(cfg, m, 0)
+        assert seen
+        if floor is not None:
+            assert all(np.array_equal(w, np.full(len(w), 1000.0)) for w in seen)
+        else:
+            assert all(np.all(w < 1000.0) and np.all(w > 1.0) for w in seen)
+            assert any(len(set(w.tolist())) > 1 for w in seen)          # not uniform: the floor does not bind

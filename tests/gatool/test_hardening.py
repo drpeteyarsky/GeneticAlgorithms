@@ -199,7 +199,10 @@ def test_warnings_once_cli(tmp_path):
 def test_worker_error(tmp_path, monkeypatch, capsys):
     """A seed made to raise writes run_seed<k>.error.txt; the other seeds complete (two pool workers); the
     summary covers them; the command line ends with exit code 1; the same command again completes the seed
-    and removes the error file."""
+    and removes the error file.  The failure is planted by patching ``loop.run_seed`` in this process, which
+    only a forked worker sees, so the test forces the fork path (``gatool._NUMPY_FIRST = False``; technical
+    Section 3.6, test 13): this module imports numpy before gatool."""
+    monkeypatch.setattr(gatool, "_NUMPY_FIRST", False)
     real = loop.run_seed
 
     def boom(cfg, model, seed, verbose=False, model0=None):

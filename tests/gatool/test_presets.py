@@ -8,15 +8,21 @@ S§9.1 statistical match (technical spec Section 9, test 16, at M4.4).  The othe
 
 Slow (about 8 minutes with 2 workers on toybwr 2.1.0): runs only with GATOOL_SLOW=1 (tests/gatool/conftest.py).
 Stored results and what is compared (the stored layouts differ per module):
-* reference (results/ssga-bwr/reference-ga), afga (results/afga), cpga (results/cpga): every key of the
+* reference (results/ssga-bwr/reference-ga), afga (results/afga), cpga (results/cpga) and specpga
+  (results/specpga, toybwr 2.1.0 only): every key of the
   stored ``best`` design that the gatool ``fittest`` design also holds, ``n_A``/``n_B`` against
   ``n_fresh_by_type``, the best genome (the CP genome's ``u`` and ``d`` read from its ``fresh`` record, R12), ``n_eval``, ``ga_best_F`` against ``F_at_selection``, and the
-  hall-of-fame F values;
+  hall-of-fame F values, and the history's ``best_F`` and ``mean_F`` per generation;
 * ssga (results/ssga-bwr): the stored ``final`` and ``fitness_best`` designs against gatool's reported
-  and fittest designs (stored F is F_ref, stored F_ss is the selection F), genomes, ``n_eval``;
-* specpga (results/specpga): the seed's row of ``multiseed_summary.json`` against the fittest design, its
-  repair counts and convergence flag, and ``n_eval_by_gen`` of ``pairs_seed<k>.json`` against the
-  history's ``n_eval``.
+  and fittest designs (stored F is F_ref, stored F_ss is the selection F), genomes, ``n_eval``, and per
+  generation the history's selection-best F_ref and figures and appeal pick (``SSGA_HISTORY``, exact) and
+  its ``best_F_ss``, ``mean_F_ss`` and ``app_F_ss`` against gatool's ``best_F``, ``mean_F`` and ``app_F`` to
+  1e-9 (the SSGA forms F_ss in another floating-point order: up to 2 ulp differ, F-0122);
+* specpga (results/specpga), in addition: the seed's row of ``multiseed_summary.json`` against the fittest
+  design, its repair counts and convergence flag, and ``n_eval_by_gen`` of ``pairs_seed<k>.json`` against
+  the history's ``n_eval``.
+The history's ``n_feasible`` is not compared: spec rev 3 Delta 10 (M4.3a) changed its definition by design
+(F-0109).
 Run from the repository root:  GATOOL_SLOW=1 python3 -m pytest -q tests/gatool/test_presets.py
 """
 import json
@@ -74,10 +80,28 @@ def runs(tmp_path_factory):
     return out
 
 
+SKIP_SPECPGA = pytest.mark.skipif(not SPECPGA_IDENTITY, reason=f"decision #16: specpga's identity case holds on "
+                                  f"toybwr 2.1.0 only, this is {MODEL_VERSION}; its check is S§9.1 (test 16, M4.4)")
+
+
+#: stored ssga history key -> gatool history key, compared exactly (test_ssga_preset).
+SSGA_HISTORY = {"fit_F_ref": "F_ref_of_best", "fit_L_efpd": "L_efpd", "fit_cost": "cost", "fit_pbpr": "pbpr",
+                "fit_sdm": "sdm", "fit_n_fresh": "n_fresh", "n_elite_pairs": "n_elite_pairs",
+                "best_appeal": "best_appeal", "app_F_ref": "app_F_ref", "app_appeal": "app_appeal"}
+
+
+def same_history(st_hist, g_hist, best="best_F", mean="mean_F"):
+    """True if the stored history's per-generation best and mean selection F (keys best, mean) equal gatool's
+    ``best_F`` and ``mean_F`` exactly, generation by generation (F-0109; ``n_feasible`` left out)."""
+    return ([(h[best], h[mean]) for h in st_hist] == [(h["best_F"], h["mean_F"]) for h in g_hist])
+
+
 @pytest.mark.parametrize("preset,folder", [("reference", ("ssga-bwr", "reference-ga")), ("afga", ("afga",)),
-                                           ("cpga", ("cpga",))])
+                                           ("cpga", ("cpga",)),
+                                           pytest.param("specpga", ("specpga",), marks=SKIP_SPECPGA)])
 def test_best_design_presets(runs, preset, folder):
-    """reference, afga, cpga: the fittest design, its genome, n_eval, the GA's best F and the hall of fame."""
+    """reference, afga, cpga, specpga: the fittest design, its genome, n_eval, the GA's best F, the hall of
+    fame and the per-generation best and mean F of the history."""
     for k, g in zip(SEEDS, runs[preset]):
         st = stored(*folder, f"run_seed{k}.json")
         b, r = st["best"], g["fittest"]
@@ -87,6 +111,7 @@ def test_best_design_presets(runs, preset, folder):
         assert st["best_genome"] == {x: genome(r)[x] for x in st["best_genome"]}
         assert st["n_eval"] == g["n_eval"] and st["ga_best_F"] == r["F_at_selection"]
         assert [h["F"] for h in st["hof"]] == [h["F"] for h in g["hof"]]
+        assert len(st["history"]) == len(g["history"]) and same_history(st["history"], g["history"]), (preset, k)
 
 
 def test_ssga_preset(runs):
@@ -99,10 +124,18 @@ def test_ssga_preset(runs):
             assert b["F"] == r["F_ref"] and b["F_ss"] == r["F"] and b["appeal"] == r["appeal"] and counts_ab(b, r)
             assert st[sk + "_genome"] == {x: genome(r)[x] for x in st[sk + "_genome"]}
         assert st["n_eval"] == g["n_eval"]
+        sh, gh = st["history"], g["history"]
+        assert len(sh) == len(gh)
+        # exact: the selection-best design's F_ref and figures, and the appeal pick, per generation
+        assert [[h[x] for x in SSGA_HISTORY] for h in sh] == [[h[SSGA_HISTORY[x]] for x in SSGA_HISTORY] for h in gh], k
+        # shortcut: the selection F (stored F_ss) is compared to 1e-9, not bit for bit: ssga_bwr.scores forms
+        # F_ss = F + W_COST * f_cost (the cost term added and taken off again) while gatool sums the terms without
+        # it, so up to 2 ulp (2.3e-13) differ in some generations (F-0122); exact again if fom follows that order
+        for a, b in (("best_F_ss", "best_F"), ("mean_F_ss", "mean_F"), ("app_F_ss", "app_F")):
+            assert [h[a] for h in sh] == pytest.approx([h[b] for h in gh], rel=0, abs=1e-9), (k, a)
 
 
-@pytest.mark.skipif(not SPECPGA_IDENTITY, reason=f"decision #16: specpga's identity case holds on toybwr 2.1.0 "
-                    f"only, this is {MODEL_VERSION}; its check is S§9.1 (test 16, M4.4)")
+@SKIP_SPECPGA
 def test_specpga_preset(runs):
     """specpga: the stored per-seed summary row, repair counts and evaluation counts per generation."""
     rows = {r["seed"]: r for r in stored("specpga", "multiseed_summary.json")}
