@@ -3,15 +3,15 @@ id: DOCS-GEN-002
 type: docs
 author_role: technical-writer
 milestone: M4.6
-version: 2
+version: 3
 status: draft
 owner: team
-inputs: [BRIEF-001 version 2, SPEC-REV3-DELTA v8, SPEC-BEH-001 v8, SPEC-TECH-001 v8 (Sections 3.7, 3.11, 7.3, 8, 13), BN-M4.4 (freeze record, with its addendum), BN-M4.5a, F-0123, F-0137, F-0139, F-0140, gatool/, benchmarks/gatool_matrix.py and tests/gatool/ at 73bf5bc (the M4.5 commit), SPEC-REV3-DELTA v7, SPEC-BEH-001 v7, SPEC-TECH-001 v7, docs/gatool/spec.md rev 2, BN-M3.3, BN-M4.1, BN-M4.1b, BN-M4.1d, BN-M4.2a, BN-M4.2b, BN-M4.3a, BN-M4.3b, NOTE-TOYBWR-220, F-0100, gatool/, ssga/ and tests/gatool/ at 3bee2b0 (M4.3b)]
+inputs: [D-0008b (text fixes), F-0147, BRIEF-001 version 2, SPEC-REV3-DELTA v8, SPEC-BEH-001 v8, SPEC-TECH-001 v8 (Sections 3.7, 3.11, 7.3, 8, 13), BN-M4.4 (freeze record, with its addendum), BN-M4.5a, F-0123, F-0137, F-0139, F-0140, gatool/, benchmarks/gatool_matrix.py and tests/gatool/ at 73bf5bc (the M4.5 commit), SPEC-REV3-DELTA v7, SPEC-BEH-001 v7, SPEC-TECH-001 v7, docs/gatool/spec.md rev 2, BN-M3.3, BN-M4.1, BN-M4.1b, BN-M4.1d, BN-M4.2a, BN-M4.2b, BN-M4.3a, BN-M4.3b, NOTE-TOYBWR-220, F-0100, gatool/, ssga/ and tests/gatool/ at 3bee2b0 (M4.3b)]
 visible_to: [team-lead, technical-writer, liaison, engineer, qa-reviewer, test-engineer, release-manager]
 ---
 # gatool Programmer's Manual (draft)
 
-Draft for milestone M4.6, version 2.  The numerics were frozen at commit 88d908d on toybwr 2.2.0 (commit 576c314), and the long runs of M4.5 run on the M4.5 commit 73bf5bc, which changes no number against 88d908d (Section 13).  Every line range in this manual refers to the code at 73bf5bc.  Between 3bee2b0 (M4.3b) and 73bf5bc only `gatool/cli.py`, `gatool/runner.py` and `gatool/settings.py` changed, so the ranges of the other modules are also those of 3bee2b0.  The source-listing appendices are generated from 73bf5bc at M5.
+Draft for milestone M4.6, version 3 (text fixes, D-0008b).  The numerics were frozen at commit 88d908d on toybwr 2.2.0 (commit 576c314), and the long runs of M4.5 run on the M4.5 commit 73bf5bc, which changes no number against 88d908d (Section 13).  Every line range in this manual refers to the code at 73bf5bc.  Between 3bee2b0 (M4.3b) and 73bf5bc only `gatool/cli.py`, `gatool/runner.py` and `gatool/settings.py` changed, so the ranges of the other modules are also those of 3bee2b0.  The source-listing appendices are generated from 73bf5bc at M5.
 
 ## 1. Purpose and Scope
 
@@ -105,7 +105,7 @@ The fuel record and the CP fresh gene: technical rules R1 to R8, R11, R13 to R15
 | `_value` | 156–197 | One descriptor or loading and its source (`data`, `table`, `missing`): E12 (b) for a differing descriptor, the table's loading with W7 for a differing loading (decision #15), E12 (e) for a value that is not a finite number or null, or a negative loading |
 | `_rows` | 200–203 | The `[fuel.<type>]` rows of the configuration |
 | `pickable` | 206–220 | The fresh types without the unpickable ones (R14) |
-| `resolve_fuel` | 223–307 | The derived `[fuel]` keys: `fresh`, `descriptors`, `loadings`, `source` and, with `cp`, `gene` (`kind`, `names`, per-type `design`, `bounds`, `unpickable`); E12 (a), E17, W6 |
+| `resolve_fuel` | 223–307 | The derived `[fuel]` keys: `fresh`, `descriptors`, `loadings`, `source` and, with `cp`, `gene` (`kind`, `names`, per-type `design`, `bounds`, `unpickable`); E12 (a), (b) and (e), W6 and W7 (through `_value` for (b), (e) and W7) |
 
 The loading gene's bounds are the minimum and maximum of each loading over every type of the data file (`m0`'s file, after the table override), never over the selection.  The old gene's bounds are the minimum and maximum over the fresh types of the problem, as in revision 2.  The unpickable types follow from the snap's tie rule: among types with exactly equal gene values, the cheaper wins, then the earlier in data-file order.
 
@@ -134,7 +134,7 @@ The genome plug-ins.  Both classes offer the same methods to the loop: `open_gro
 | Name | Lines | Role |
 |---|---|---|
 | `RefGenome` | 30–100 | Wraps `reference_ga.Layout` with the heuristic switches, the fresh-type table of the problem and `m0`; `report` gives the genome (`Genome.as_dict`), the last cycle's loading, the regions and the validity |
-| `CPGenome` | 103–243 | Wraps `cpga.CLayout` with the gene of `fuel.gene` and the pickable types; `_frozen_design` (about 150) resolves the frozen design through the snap; `init_population` (about 154) applies the SPE first stage; `debut` (about 196) calls `specpga.debut_genome`; `genome_record` (217–225) writes R12's `fresh` form; `report` (226–243) |
+| `CPGenome` | 103–243 | Wraps `cpga.CLayout` with the gene of `fuel.gene` and the pickable types; `_frozen_design` (about 150) resolves the frozen design through the snap; `init_population` (about 154) applies the SPE first stage; `debut` (about 196) calls `specpga.debut_genome`; `genome_record` (217–224) writes R12's `fresh` form; `report` (226–243) |
 | `_fresh_type_ids` | 246–249 | Fresh-type indices of the problem |
 | `check_ref` | 252–278 | Full loading-validity checker for the reference genome: batch counts, fixed regions, each bundle once, cycle-1 supplies, fresh types within the problem's |
 | `check_cp` | 281–320 | Full checker for the CP genome: age range, Region 0 and Region 2 rules when on, each bundle once, burned bundles from their source location one cycle older, fresh bundles unexposed and of a fresh type of the problem |
@@ -301,7 +301,7 @@ Seeds run in parallel processes, and each process should use one BLAS thread, or
 
 ### 10.2 A Design Record (`reported`, `fittest`)
 
-`F`, `F_ref`, `appeal` (with `ss`), `pbpr`, `sdm`, `L_efpd`, `cost`, `n_fresh`, `n_once`, `n_twice`, `f_k`, `f_pbpr`, `f_sdm`, `f_eoc`, `f_cost`, `resid_max`, `resid_mean`, `F_at_selection`, `efpd_extrapolated`, `terms` and `values` (per figure), `n_fresh_by_type` (fresh types of the problem in data-file order, zeros included), `pbpr_states`, `cyc_L_efpd`, then the plug-in's report: `genome`, `loading`, `map` (with `design_type` for the CP genome), `region`, `valid`, `invalid_reasons`, `express_converged` (CP), and the CP decoder's repair counts (`n_repair`, `n_rep_chain`, `n_rep_loop`, `n_poor`, `n_offcore`, `mean_snap`) where present.
+`F`, `F_ref`, `appeal` (with `ss`), `pbpr`, `sdm`, `L_efpd`, `cost`, `n_fresh`, `n_once`, `n_twice`, `f_k`, `f_pbpr`, `f_sdm`, `f_eoc`, `f_cost`, `resid_max`, `resid_mean`, `F_at_selection`, `efpd_extrapolated`, `terms` and `values` (per figure), `n_fresh_by_type` (fresh types of the problem in data-file order, zeros included), `pbpr_states`, `cyc_L_efpd`, then the plug-in's report: `genome`, `loading`, `map` (with `design_type` for the CP genome), `region`, `valid`, `invalid_reasons`, `express_converged` (CP), `repairs` (CP: `repair_counts` of the decoded map), and the CP decoder's repair counts (`n_repair`, `n_rep_chain`, `n_rep_loop`, `n_poor`, `n_offcore`, `mean_snap`) where present.
 
 The CP genome in a design record is R12's form: `{dr, dth, fresh: {<name 1>: [...], <name 2>: [...]}, dmax}`, with the gene's two names (`u235_kg_per_m`, `gd2o3_kg_per_m`, or `enrichment_wt_pct`, `n_gd_rods`).  The reference genome is `{batch3, ftype, perm1, perm2}`.
 
@@ -323,11 +323,11 @@ The tests are in `tests/gatool/` and run with `python3 -m pytest -q tests/gatool
 |---|---|
 | `test_validation.py` | Every error and warning code and its message; the fuel-table cases of E12 and W7; `VERIFIED_240_IDS` per combination (test 1, M4.4 part); the `list` rows of `cp` and `cp+spe` and the 16-row count (`test_list_old_gene_rows`, F-0139) |
 | `test_presets.py` | Preset identity against the stored runs (slow; `cpga`, `reference`, `afga`, `ssga`; `specpga` skipped on toybwr 2.2.0, decision #16) |
-| `test_wiring.py` | Each parameter reaches the code; the untried options' short-run wiring (test 12) |
+| `test_wiring.py` | Each parameter reaches the code |
 | `test_fuel.py`, `test_selection.py` | The fuel record (R1 to R8, R11, R15) and selections on both genomes |
 | `test_genes.py` | The loading gene: bounds, the even draw and its random stream, snap and step ties, one-type rules, W6, the old gene (test 9b); R12's genome record in the reported, fittest and hall-of-fame designs |
 | `test_cores.py` | Every combination on every core in a short configuration |
-| `test_outputs.py` | Run files, summary, strict JSON, compare tables and figure |
+| `test_outputs.py` | Run files, summary, strict JSON, compare tables and figure; tests 7, 12 (the untried options' short runs, `test_untried_options_run`) and 15, and the `n_feasible` count |
 | `test_resume.py` | The five seed states, skip line, partial rerun, added seeds, E9, failed seeds |
 | `test_start_method.py` | Fork and spawn paths (test 13) |
 | `test_extrapolation.py`, `test_toybwr220.py` | The flag on toybwr 2.2.0 and its fallback; toybwr 2.2.0's interface |
@@ -377,9 +377,9 @@ From build note M4.4 (`build/notes/M4.4-freeze.md`) and its addendum:
 
 ## Appendices: Source Listings
 
-The appendices hold the full source of each module, with line numbers, from the frozen commit.  They are generated, not typed, with:
+The appendices hold the full source of each module, with line numbers, from the M4.5 commit 73bf5bc.  They are generated, not typed, with:
 ```bash
-git show <frozen commit>:gatool/<module>.py | cat -n
+git show 73bf5bc:gatool/<module>.py | cat -n
 ```
 and each appendix states its commit, 73bf5bc.  The script generates them at M5; until then they are stubs.  The line ranges above are at 73bf5bc.
 

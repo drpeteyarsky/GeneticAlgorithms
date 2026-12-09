@@ -3,15 +3,15 @@ id: DOCS-GEN-001
 type: docs
 author_role: technical-writer
 milestone: M4.6
-version: 2
+version: 3
 status: draft
 owner: team
-inputs: [BRIEF-001 version 2, UC-001, SPEC-REV3-DELTA v8 (Section 9.1), SPEC-BEH-001 v8, SPEC-TECH-001 v8 (Sections 3.7, 8, 13), BN-M4.4 (freeze record, with its addendum), BN-M4.5a, F-0123, F-0137, F-0139, F-0140, gatool at 73bf5bc (the M4.5 commit; `--help` of each command and `list` checked there), SPEC-REV3-DELTA v7, SPEC-BEH-001 v7, SPEC-TECH-001 v7, docs/gatool/spec.md rev 2, BN-M3.3, BN-M4.1, BN-M4.1b, BN-M4.1d, BN-M4.2a, BN-M4.2b, BN-M4.3a, BN-M4.3b, NOTE-TOYBWR-220, F-0015, F-0100, F-0105, gatool at 3bee2b0 (M4.3b; CLI help and runs checked at 025f323, whose gatool/, ssga/ and toybwr/ equal 3bee2b0's)]
+inputs: [D-0008b (text fixes), F-0141, F-0146, BRIEF-001 version 2, UC-001, SPEC-REV3-DELTA v8 (Section 9.1), SPEC-BEH-001 v8, SPEC-TECH-001 v8 (Sections 3.7, 8, 13), BN-M4.4 (freeze record, with its addendum), BN-M4.5a, F-0123, F-0137, F-0139, F-0140, gatool at 73bf5bc (the M4.5 commit; `--help` of each command and `list` checked there), SPEC-REV3-DELTA v7, SPEC-BEH-001 v7, SPEC-TECH-001 v7, docs/gatool/spec.md rev 2, BN-M3.3, BN-M4.1, BN-M4.1b, BN-M4.1d, BN-M4.2a, BN-M4.2b, BN-M4.3a, BN-M4.3b, NOTE-TOYBWR-220, F-0015, F-0100, F-0105, gatool at 3bee2b0 (M4.3b; CLI help and runs checked at 025f323, whose gatool/, ssga/ and toybwr/ equal 3bee2b0's)]
 visible_to: [team-lead, technical-writer, liaison, beta-tester, engineer, qa-reviewer, release-manager]
 ---
 # gatool User Guide (draft)
 
-Draft for milestone M4.6, version 2.  The numerics were frozen at commit 88d908d on toybwr 2.2.0 (commit 576c314); Section 12 gives the freeze record.  The long runs of M4.5 run on the M4.5 commit 73bf5bc, which changes no number against 88d908d.  The developers checked every command and every printed line in this guide against the code at commit 3bee2b0 (M4.3b) on toybwr 2.2.0, and checked the command-line help, the `list` output, the hall-of-fame record and the comparison display of Section 8.4 again at 73bf5bc.
+Draft for milestone M4.6, version 3 (text fixes, D-0008b).  The numerics were frozen at commit 88d908d on toybwr 2.2.0 (commit 576c314); Section 12 gives the freeze record.  The long runs of M4.5 run on the M4.5 commit 73bf5bc, which changes no number against 88d908d.  The developers checked every command and every printed line in this guide against the code at commit 3bee2b0 (M4.3b) on toybwr 2.2.0, and checked the command-line help, the `list` output, the hall-of-fame record and the comparison display of Section 8.4 again at 73bf5bc.
 
 ## 1. Purpose and Scope
 
@@ -473,12 +473,12 @@ With the CP genome, each quarter-core location has one gene: a move (Δr, Δθ) 
 - **Never-silent fresh step.**  A fresh mutation moves the location to the nearest other fresh type whose loadings differ, so the loading changes at the first draw.  Ties are broken as for the snap.
 - **Even first-generation draw.**  Wherever the loading gene is drawn from scratch, the tool first draws a fuel type, each pickable fresh type of the problem (Section 7.8) being equally likely, and then sets the two genes exactly to that type's loadings.  This happens in generation 0 when the fresh genes are open (every `cp` run without `spe`, and an SPE schedule whose first stage opens `fresh`), and for the newcomers of the SPE `random` debut.  It does not happen in the `mutated` debut, which adds random steps to the elite's genes, nor where the fresh genes are closed.  The draw takes the same random numbers as revision 2's uniform draw, so every later random number of the run is unchanged.  On the 240-bundle default problem, generation 0 is therefore about half A and half B.
 
-The spec states what generation 0 is in these words (revision 3, Section 6.4 item 2, as version 7 of the delta words it):
+The spec states what generation 0 is in these words (revision 3, Section 6.4 item 2, as version 8 of the delta words it):
 
 > **What generation 0 is** [D17]. Generation 0 is a set of random designs, made under the same rules as every later generation. The checkerboard (Region 0) and twice-burned periphery (Region 2) rules apply from generation 0 when they are on. The fresh fuel depends on the gene and on SPE:
 > - with the loading gene and open fresh genes (every `cp` run without `spe`, and an SPE schedule whose first stage opens `fresh`), each fresh location's fuel type is drawn evenly from the pickable fresh types of the problem (item 7), and its two genes are set from that type's loadings;
 > - where the first SPE stage keeps the fresh genes closed (`cp+spe` at the defaults), every fresh location holds `spe.frozen_design` (item 9);
-> - the old gene (the `cpga` and `specpga` presets) draws its two values uniformly, as in revision 2.
+> - the old gene, where the fresh genes are open (the `cpga` preset), draws its two values uniformly, as in revision 2.
 >
 > Burned bundles are not given an assigned or average burnup: their exposures come from depleting the common reference state, cycle by cycle, as in revision 2.
 
@@ -683,6 +683,8 @@ The cloud session stops background work after 2 hours.  The developers run long 
 On the 560- and 764-bundle cores a seed takes about 5 to 13 minutes (spec Table 20), so an interruption costs at most the seeds in progress.
 
 The developers' driver for the M4.5 long runs, `benchmarks/gatool_matrix.py`, follows these rules for a whole block of runs: `python3 benchmarks/gatool_matrix.py --block {240,240-demo,560,764} --budget-min 95 --workers 4` runs the missing seeds of a block in waves of 4 seeds, starts a wave only while it fits in the budget, writes each configuration into `results/gatool/<block>/<name>/` under its checkout, and ends with exit code 0 (the block is complete), 3 (seeds still missing: launch the same command again) or 2 (a configuration error).  The programmer's manual (Section 3.11) describes it.
+
+Because the driver runs each wave as its own call, each run file it writes carries warning W4 and that wave's seed list; the configuration's seed count is the number of complete run files in its folder.
 
 **Do not run two commands into one folder at the same time.**  The tool has no lock, and two runs into one folder at once could remove each other's files.
 
