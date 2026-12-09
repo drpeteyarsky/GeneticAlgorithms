@@ -3,16 +3,37 @@ id: REV-M3-prototypes
 type: review
 author_role: qa-reviewer
 milestone: M3
-version: 1
+version: 2
 status: in-review
 owner: team
-inputs: [PLAN-MS-001, CALC-M3.1-ND-GENE, CALC-M3.2-FUEL-SELECTION, CALC-M3.3-resume-identity, BN-M3.1, BN-M3.2, BN-M3.3, worktrees m3.1 4ecda21 / m3.2 c2f3d14 / m3.3 99e8e1e / toybwr-2.1.0 2a4b439, results/cpga, results/specpga]
+inputs: [PLAN-MS-001 v3, CALC-M3.2b-WINDOW11, BN-M3.2b, CALC-M3.1-ND-GENE v2, CALC-M3.2-FUEL-SELECTION v2, CALC-M3.3-resume-identity v2, F-0018, F-0031, F-0032, F-0033, REV-M3-prototypes v1, worktrees m3.2b a3bea73 / m3.1 4ecda21 / m3.3 99e8e1e / toybwr-2.1.0-119ea0c / toybwr-2.1.0 2a4b439]
 visible_to: [team-lead, architect, engineer, test-engineer, qa-reviewer]
 ---
-# QA review REV-M3-prototypes of the M3 prototypes (M3.1, M3.2, M3.3)
+# QA review REV-M3-prototypes of the M3 prototypes (M3.1, M3.2, M3.2b, M3.3)
 Verdict: **pass with fixes**
 
+Version 2 (dispatch D-0002) adds the confirmation of M3.2b and of the fixes for F-0031, F-0032 and F-0033. The version 1 text (dispatch D-0001) is kept under each heading, marked "Version 1".
+
 ## Summary (first person)
+### Version 2: M3.2b and the three fixes
+I reran `build/calcs/fuel_selection_window11.md` (CALC-M3.2b-WINDOW11) in full from its own text, in a clone of `proto/m3.2b` at `a3bea73`. I ran both chunks of the driver, then Cell 8 from the notebook text. Every result reproduces. Only wall times, the timing columns and `git_commit` differ. The one exception is the evaluation-time ratio of Cell 2 (F-0044, minor).
+
+| M3.2b headline (plan v3 criterion) | Notebook | My rerun |
+|---|---|---|
+| `m.n_steps` 7 for default and `["A", "B"]` (cap 880.4348 EFPD), 11 for S1 and S2 (cap 1271.7391 EFPD); `n_steps + 1` states | Cell 2, 12 checks pass | **reproduced**: same table, `0 failed checks` |
+| Computed cap equals toybwr's own cap | Cell 3 | **reproduced**, `cap_check.txt` byte for byte |
+| Generation-0 cap shares, S1 and S2: 0 of 1200 at the cap or beyond the window; default rows as at 2a4b439 | Cell 6 | **reproduced**: every count, mean and max equal; only the `eval s` column differs |
+| 12 short S1 combinations pass every check, including 12 depletion states | Cells 7 and 8 | **reproduced**: `passed 12 of 12`; Cell 8 output byte-identical, `0 failed checks` |
+| Full-length reported designs, S1 and S2: 0 of 24 at the cap or beyond the window | Cells 7 and 9 | **reproduced**: every F_ref, EFPD and fresh count equal; `cap_share_reported.txt` and `compare_7_11.txt` byte for byte |
+| Five presets, seed 0, bit-identical on 2.0.0 and 119ea0c apart from the identifier fields | Cell 10 | **reproduced**: `RESULT: every preset bit-identical across versions apart from the expected fields`; only the run wall-time lines differ |
+| No fixed step or state count in `gatool/` or the ssga modules it calls | Cell 4 | **reproduced**: `step_search.txt` byte for byte; I agree with the review of the hits |
+| Cost: about 1.25 times in toybwr per evaluation under S1 | Cell 2 | **not reproduced as worded**: my driver run gave 0.62 to 0.91, because the default baseline (timed first) was an outlier; three standalone runs gave 1.07 to 1.34 for S1 and S2 (F-0044) |
+
+F-0031, F-0032 and F-0033 are **closed**. I reran the cells they touch, and the text now says what the output shows (details under Notebook audit).
+
+New findings: F-0044 (calc-notebook, minor: the cost ratio hangs on one first-timed baseline) and F-0045 (calc-notebook, polish: three wordings, one of them in F-0018's Resolution). Neither changes a cap share, a count or the proceed decision. M3.2b's criteria in PLAN-MS-001 v3 are met.
+
+### Version 1
 I reran each of the three M3 calculation notebooks from its own text and compared my results with the stated ones. Every headline result reproduces:
 
 | Notebook | Decision supported | Headline result | Reproduced? |
@@ -26,6 +47,23 @@ I raised three minor `calc-notebook` findings: F-0031, F-0032 and F-0033. None c
 The C13 template text was not among my inputs. I checked each notebook against the nine sections all three share, and against the audit items in my role: every section present, inputs with sources and units, assumptions stated, code explained.
 
 ## Spec compliance
+### Version 2: M3.2b
+I checked against the M3.2b row of PLAN-MS-001 v3. The criteria are met:
+- **Read-only checkout of 119ea0c.** `/home/user/gatool-proto/toybwr-2.1.0-119ea0c` is at `119ea0ce2b52ed735d0668416a888fe7e8ec86c7`, and its `git status --porcelain` is empty before and after my rerun. My clone's `toybwr` link points at that checkout's package, as the notebook says. Step 0 printed the same commit and the same 2.0.0 identifier, `bwr-toy-2.0.0+data.4b40e548443b`.
+- **`m.n_steps`.** 7 (default, AB) and 11 (S1, S2). Window 684.7826 and 1076.0870 EFPD; cap 880.4348 and 1271.7391 EFPD. `keff`, `E_states` and `rpf_states` have 8 and 12 states. 12 of 12 window checks pass.
+- **Generation-0 and reported cap shares, S1 and S2.** Measured again, and equal to the notebook (table above).
+- **Five presets.** Bit-identical apart from `model_version`, `verified`, `warnings` (W1), `time_s` and `config.run.out`. The seed-0 fittest values are the same to the last digit: for example cpga F_ref 799.1636670308743, EFPD 511.376316605284, A 11 and B 10.
+- **No fixed step count, and one short run of each of the 12 combinations under S1 passes.** I reread the Cell 4 hits. Every window-related line reads `n_steps`, `dE` or `n_lim` from the model or its result. The literal hits are about other things: seed lists, figure sizes, `N_CYCLES = 8` (cycles), region counts and the 8 move codes. Search 3 has no hit. The 48 selection runs (12 short and 12 full on each of S1 and S2) all pass with 12 states.
+
+Code and outputs:
+- **Product code.** No product change: `git diff c2f3d14 a3bea73 -- gatool ssga` is empty.
+- **Code cells against the committed scripts.** Cells 2, 3, 4, 9 (`m32b_compare.py`) and 11 (the driver) are byte-identical to the scripts at `a3bea73`. The Cell 5 diff is byte-identical to `git diff c2f3d14 759549b` of the three M3.2 scripts. `proto/` has no change between `759549b` and `a3bea73`, so the outputs come from the scripts shown.
+- **JSON outputs.** Across all 120 JSON files under `proto_out32b/` (the 48 selection run folders, the 10 cross-version folders and the four `sel_*.json` tables), the only leaves that differ from `a3bea73` are `time_s`, `wall_time_s`, `rows[].time_s`, the `stats.time_s` fields and `git_commit` (`759549b` in theirs, `a3bea73` in mine).
+- **Wall times.** Full S1 took 678 s for the 12 runs, and full S2 678 s (notebook 647 s and 649 s; 2a4b439 692 s and 685 s). The claim of no measurable change in full-run wall time holds.
+
+What the M3.2b measurements do not cover is stated in the notebook: one seed, the 240 core, S1 and S2 only. I add nothing to that.
+
+### Version 1
 I checked against the M3 rows of PLAN-MS-001 (milestone table and single-task table). I did not have the spec.
 
 - **M3.1** ("`cp` and `specpga` presets bit-identical to the stored 240-core runs for seeds 0 and 1 with the n-dimensional gene; a 3-descriptor library runs"): met.
@@ -57,18 +95,69 @@ I checked against the M3 rows of PLAN-MS-001 (milestone table and single-task ta
 Each notebook's header names the milestone it supports. Each Conclusions section states a proceed decision with its conditions. Each build note lists its notebook under "Supporting calculation notebooks". So every notebook is linked to its decision.
 
 ## Quality and security
+### Version 2
+- No secrets. I ran everything in clones under my run folder: `proto/m3.2b` at `a3bea73`, `proto/m3.1` at `4ecda21` and `proto/m3.3` at `99e8e1e`. For F-0033, the old code came from `git archive d82af71`. Every Python call ran with `PYTHONDONTWRITEBYTECODE=1`.
+- The worktrees `m3.1`, `m3.2`, `m3.2b` and `m3.3` are at their recorded commits with a clean status. The 119ea0c checkout's status is clean.
+- The M3.2b driver writes only inside the worktree's `proto_out32b/`, and its logs go where the caller sends them. It starts with `rm -rf proto_out32b`, which is relative to the worktree root. A rerun therefore replaces the committed outputs, which `git` restores. The build note says so.
+- F-0033's Section 7.5 still writes to a fixed `/tmp/m33f13`, which it first removes with `rm -rf`. That is acceptable for one person running a notebook cell.
+
+### Version 1
 - No secrets. The prototypes never write to the toybwr 2.1.0 checkout: it is read-only, every call uses `PYTHONDONTWRITEBYTECODE=1`, and its status was clean after the M3.2 tests too.
 - Every worktree (`m3.1`, `m3.2`, `m3.3`, `toybwr-2.1.0`) was at its recorded commit with a clean status when I finished. I ran everything in clones or extracted copies under my run folder, never in the worktrees.
 - Side effects outside the run folder: the notebooks' own scripts write `/tmp/m31_head` (M3.1 driver) and `/tmp/m32_t200` (M3.2 tests). These are fixed shared paths, which is acceptable for one person running a script. I left them in place.
 - Note, not a finding: the short-run run files contain JSON `NaN` in `resid_max` and `resid_mean`. Python reads this back, but strict JSON readers do not. I did not trace whether this predates M3, and it does not affect any M3 result. M4.3 (outputs) may want to look at it.
 
 ## House standards (docstrings, voice, terms)
+### Version 2
+- **Voice and terms.** `fuel_selection_window11.md` and BN-M3.2b are in the first person, with short sentences. The notebook defines its terms in Section 2: default problem, selection, depletion step, depletion window, EFPD cap, at the cap, beyond the window, S1, S2, reported design, F_ref, SPE combinations and bit-identical.
+- **Docstrings.** The new scripts (`m32b_window.py`, `m32b_cap_check.py`, `m32b_compare.py`, the Cell 8 code) have module docstrings with purpose, inputs, run command, exit code and errors raised. Their functions have one-line docstrings. That is enough for prototype scripts that M4 will port, not merge.
+- **Wording.** Three statements say more than their numbers (F-0045, polish): F-0018's "no random loading", the Section 8 EFPD range, and the step-search script's own cell number.
+
+### Version 1
 - **Voice:** all three notebooks and build notes are in the first person, with plain, short sentences.
 - **Terms:** each notebook defines its terms of art in Section 2, for example descriptor, snap, never-silent step, menu, depletion window, EFPD cap, atomic write and finished seed.
 - **Docstrings:** every prototype script I ran has a module docstring with purpose, inputs, run command and exit code, and its functions have one-line docstrings.
 - **Readability:** Cell 5 of `nd_gene_identity.md` has check labels and a comment that contradict the output (F-0031). `fuel_selection_smoke.md` Section 7 overstates the F_ref range of the capped designs (F-0032).
 
 ## Notebook audit (reproduced: yes)
+### Version 2: CALC-M3.2b-WINDOW11 (reproduced: yes, full rerun) and the three fixes
+**Sections.** All nine are present: 1 Header, 2 Purpose (with terms), 3 Inputs and sources (value, units, source, why), 4 Assumptions and limitations, 5 Method, 6 Code (11 cells), 7 Results, 8 Conclusions, 9 How to reproduce. Inputs have sources and units. The assumptions state what matters: one seed, the 240 core, regions and CP reference state from the default model (so CP cycle 1 has 8 states), the 2a4b439 numbers read rather than rerun, and timing as wall time.
+
+**What I ran.** I followed Section 9 in a clone of `proto/m3.2b` at `a3bea73`, under `_runs/D-0002-qa-m3c/scratch/m32b`:
+- `bash proto/m32b_rerun_all.sh A`, then `B`, run one after the other under `nohup`. Chunk A took about 12 minutes and chunk B about 19. Both exited 0, ended with `== chunk A done` and `== chunk B done`, and printed no `cross-version: exit` line. The driver used at most 2 worker processes.
+- Cell 8, extracted from the notebook text, run as Section 9 says.
+- `m32b_window.py` three more times on its own, to look at the timing.
+
+**What reproduced.** Everything listed in the Summary table, byte for byte where the file holds no timing:
+- `cap_check.txt`, `step_search.txt`, `cap_share_reported.txt` and `compare_7_11.txt`;
+- the window table in `window.txt`, apart from the data-file path;
+- the Cell 8 output.
+
+Where a file holds timing, it differs only in the timing columns: `cap_share.txt`, `sel_*.txt` and `cross_version.txt`. Generation-0 evaluation (`eval s`, default / S1 / S2): ref 4.3 / 6.9 / 5.3 s, CP 3.9 / 5.4 / 4.9 s. That gives ratios of 1.38 to 1.60 for S1 and 1.23 to 1.26 for S2, against the notebook's 1.52 and 1.53, and 1.33. This is within what Section 4 allows for gatool's generation 0.
+
+**What did not reproduce (F-0044).** The Cell 2 toybwr timing ratio. In my driver run, the default problem, which is timed first, gave 38.00 ms against 23.62 ms for AB, a problem of the same size. So S1 and S2 came out at 0.62 to 0.91 times the default. Three standalone runs gave S1/default 1.07 to 1.20 (batch 1) and 1.08 to 1.22 (batch 75). The S1 and S2 times themselves were steady. The notebook's "vary by a few hundredths" and "about 1.25" do not hold as worded. No cap share, count or decision depends on this.
+
+**Fix confirmations.**
+- **F-0031, closed.**
+  - `nd_gene_identity.md` v2 Cell 5 is byte-identical to `proto/snap_checks.py` on `proto/m3.2b`. Against the `proto/m3.1` copy it differs only in the five comment lines.
+  - Docstring, comments and text use one numbering, (1) to (5). Sections 4 and 7 call the tie check 4.
+  - The script, run on a clone of `proto/m3.1` at `4ecda21`, gives output byte-identical to the notebook and to `proto_out_fixes/snap_checks.txt`, including `-> snap D`.
+- **F-0032, closed.** `fuel_selection_smoke.md` v2 Section 7 now says: 17 capped designs; the 16 non-SPE ones have F_ref 801.1767 (S2 `af`) to 801.2195 (S1 `ref`); S1 `cp+spe` is at the cap with F_ref 357.07. I read all 17 again from M3.2's committed `sel_full_S1.json` and `sel_full_S2.json`. Each has EFPD 880.4347826086956. The range and the count are right.
+- **F-0033, closed.**
+  - `resume_identity.md` v2 Section 7.5 takes the old code from `git archive d82af71`, makes the renamed data file with that copy, and sets `PYTHONDONTWRITEBYTECODE=1`.
+  - Run as written, with my scratch folder for `/tmp/m33f13` and a clone of `proto/m3.3` at `99e8e1e`, it gives: old code exit 0 then exit 2, `hash e40805b385235bef vs 4828b592e2782d1a`; prototype exit 0 twice. That matches the notebook.
+- **Change notes.** Each of the three v2 notebooks has a change note naming its finding and stating that no number changed. I checked the changed parts against the outputs, as above.
+
+**Not rerun in version 2:**
+- the rest of `nd_gene_identity.md` v2, `fuel_selection_smoke.md` v2 and `resume_identity.md` v2. Only comments and text changed outside the cells I reran, and version 1 reran them in full or in part.
+- the repo test suites. M3.2b changes no product code; the build note's rung 1 says the same.
+
+My rerun outputs are under `_runs/D-0002-qa-m3c/scratch/`:
+- `m32b/proto_out32b/` (driver outputs) and `rerun_A.log`, `rerun_B.log`;
+- `cell8_out.txt`, `window_timing_reruns.txt`, `snap_checks_rerun.txt` and `f13_out.txt`;
+- `tools/leafdiff.py`, the JSON leaf comparison against `a3bea73`.
+
+### Version 1
 Sections present in all three notebooks: 1 Header (id, purpose, supports, author, version, change note), 2 Purpose (with terms), 3 Inputs and sources (value, units, source, why), 4 Assumptions and limitations, 5 Method, 6 Code, 7 Results, 8 Conclusions, 9 How to reproduce. None is missing.
 
 - Inputs have sources; units are given, or "—" for counts and names.
@@ -90,6 +179,16 @@ What I reran:
 Rerun outputs are under `_runs/D-0001-qa-m3/scratch/`: `out_m31/`, `out_m32/`, `m33/`, `m33chunk/` and `m33f13/`.
 
 ## Test coverage
+### Version 2
+M3.2b adds no pytest tests and changes no product code. The evidence is the script checks:
+- 12 window checks;
+- the cap check;
+- 48 selection runs with per-file checks, now including the state count;
+- the Cell 8 table, which shows each check separately.
+
+The plan's M4.2 row already asks for a test with a selection ("the window follows the selection"), and the build note lists it as the upgrade trigger for the text search. I raise no coverage finding.
+
+### Version 1
 The prototypes add no pytest tests apart from `tests/gatool/test_resume.py` (3 tests, M3.3). The build notes record this as deliberate: M4.2 writes the tests and the notebooks hold the evidence.
 
 - `test_resume.py` covers skip-and-redo with a leftover temporary file and a lone `.txt`, a finished folder, and E9 for both the hash and the model identifier. That is the M3.3 claim.
@@ -98,6 +197,14 @@ The prototypes add no pytest tests apart from `tests/gatool/test_resume.py` (3 t
 I raise no coverage finding at M3, because these are prototypes. M4.2 must turn those checks into tests.
 
 ## Load and lean (the load I assumed; lean findings)
+### Version 2
+I assumed the same load: one person running a script or a long batch, at most 2 worker processes, on a local file system.
+- The M3.2b scripts reuse M3.2's scripts through one output-root variable (`M32_OUT`) and one extra check, rather than copying them. `m32b_compare.py`, `m32b_window.py` and `m32b_cap_check.py` are new measurements that the dispatch asks for.
+- The build note's limitations name their trigger.
+
+No lean findings.
+
+### Version 1
 I assumed the load is one person running a script or a long batch, with at most 2 to 4 worker processes on one machine and a local file system (PLAN-MS-001 long-run budget).
 
 - M3.3's `shortcut:` markers (no folder lock; summary wall time after a resume) name their limit and upgrade trigger. Neither limit is crossed at this load.
@@ -106,6 +213,13 @@ I assumed the load is one person running a script or a long batch, with at most 
 No lean findings. The prototype code is to be ported in M4, not merged, so I did not review it line by line for lean issues.
 
 ## Findings raised
+### Version 2
+- **F-0031, F-0032, F-0033:** closed (confirmed by rerun; see Notebook audit).
+- **F-0044** (calc-notebook, minor, engineer): `fuel_selection_window11.md` Cell 2. The toybwr evaluation-time ratio depends on one median for the default problem, which is timed first. My clean driver rerun gave 0.62 to 0.91 instead of 1.24 to 1.29. Fix: interleaved rounds, or a ratio against AB as well, and restate the spread.
+- **F-0045** (calc-notebook, polish, engineer): three wordings. F-0018's Resolution says "no random loading" is at the cap, but Cell 3's random-key loadings reach it. Section 8 gives the non-SPE EFPD range as if it covered all reported designs. `m32b_step_search.sh` calls itself Cell 3.
+- **Note for F-0018 (not a finding):** the M3.2b measurements that F-0018's Resolution relies on reproduce. Only the wording in F-0045 item 1 needs a fix before F-0018 is closed.
+
+### Version 1
 - **F-0031** (calc-notebook, minor, engineer): `nd_gene_identity.md` Cell 5. The check numbering and a code comment ("goes to the cheaper (C)") contradict the output (snap D) and Section 7.
 - **F-0032** (calc-notebook, minor, engineer): `fuel_selection_smoke.md` Section 7 says all capped designs have F_ref 801.18 to 801.22. S1 `cp+spe` is at the cap with F_ref 357.07, and S2 `af` with 801.1767.
 - **F-0033** (calc-notebook, minor, engineer): `resume_identity.md` Section 7.5 runs the "old" code from the repository working tree, not from commit `d82af71`. The F-0013 demonstration will stop reproducing once the repo moves on.
