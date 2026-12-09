@@ -76,23 +76,52 @@ class CLayout:
     location centres in pitches / degrees; adj (n_pos, n_pos) face neighbours in the quarter core;
     interior (n_pos,) True inside the twice-burned periphery (not Region 2); region0 (n_pos,);
     ref_type, ref_E0, ref_E_eoc, ref_kinf, ref_age (n_pos,) the reference state; order (n_pos,)
-    snap order; ref_res (dict) the reference cycle's scalar results; design_ud (n_types, 2);
-    u_b, d_b the fresh-gene bounds (min, max of each descriptor over the library); adj_zone (n_pos,)
-    where the no-adjacent-once-burned rule applies; sig_dr, sig_dth, sig_fresh, sig_dmax, mut_draws,
-    mut_parts, dr_init the operator settings (the module constants unless given).
+    snap order; ref_res (dict) the reference cycle's scalar results; fresh_types (the fresh types
+    of the problem, the snap's and the step's candidates; every type of m by default) and menu (their
+    indices into m.types); design_ud (n_fresh, 2) each fresh type's two gene values; u_b, d_b the
+    fresh-gene bounds and span (2,) their ranges (1 where a range is zero); cost (n_fresh,) and pref
+    (the tie order: cheaper, then earlier); one_pickable (the fresh parts leave mutation); draw_idx
+    (indices into fresh_types of the types the even first draw picks among, or None for the uniform
+    draw in the bounds); adj_zone (n_pos,) where the no-adjacent-once-burned rule applies; sig_dr,
+    sig_dth, sig_fresh, sig_dmax, mut_draws, mut_parts, dr_init the operator settings (the module
+    constants unless given).
+
+    gatool's technical spec, Section 3.10 and rules R9, R10, R13 and R14 of Section 3.2, defines the
+    optional arguments; with all of them left at their defaults the layout is revision 2's.
     """
 
     def __init__(self, m, checkerboard=True, twice_burned_periphery=True, no_adjacent_once=True,
-                 design_ud=None, **settings):
+                 design=None, bounds=None, fresh_types=None, one_pickable=False, pickable=None, ref_model=None,
+                 **settings):
         """Build the layout for ToyBWR ``m`` and deplete its reference pattern once.
 
         Optional (gatool), each default giving the module's behaviour: checkerboard,
         twice_burned_periphery (heuristic switches, passed to the reference GA Layout);
-        no_adjacent_once (False drops the no-adjacent-once-burned decoder rule); design_ud (dict
-        type -> (wt% U-235, Gd rods); default DESIGN_UD); settings: any of sig_dr, sig_dth,
-        sig_fresh, sig_dmax, mut_draws, mut_parts, dr_init (default the module constants)."""
+        no_adjacent_once (False drops the no-adjacent-once-burned decoder rule); settings: any of
+        sig_dr, sig_dth, sig_fresh, sig_dmax, mut_draws, mut_parts, dr_init (default the module
+        constants).  Fresh gene (gatool technical spec, Section 3.10):
+        design: dict fresh type -> its two gene values (the assembly loadings, or the old gene's
+            (wt% U-235, Gd rods)); default DESIGN_UD, checked against the types' labels.
+        bounds: ((lo1, hi1), (lo2, hi2)); default the minimum and maximum over the design rows of the
+            fresh types (revision 2's U_B and D_B on the default problem).
+        fresh_types: the fresh types of the problem in data-file order (the snap's and the step's
+            candidates); default every type of m.
+        one_pickable: True when the problem has one pickable fresh type: the fresh parts leave
+            mutation (R9).
+        pickable: the pickable fresh types in data-file order; given, the first draw of the fresh genes
+            is the even draw among them (R13, ``fresh_draw``); default None, the uniform draw.
+        ref_model: the model whose reference pattern gives the regions and the cycle-1 reference state
+            (gatool passes the default model under a selection); default m.
+
+        Raises:
+            ValueError: the module's own table disagrees with a type's label; a fresh or pickable type
+                is not known; ``pickable`` is empty; or the reference GA Layout refuses the model.
+            TypeError: an unknown setting.
+        """
         self.m = m
-        self.lay = R.Layout(m, checkerboard, twice_burned_periphery)
+        self.lay = R.Layout(m, checkerboard, twice_burned_periphery, region_model=ref_model, fresh_types=fresh_types)
+        self.fresh_types = list(self.lay.fresh_types)
+        self.menu = np.asarray(self.lay.fresh_idx)          # index into fresh_types -> index into m.types
         n = m.n_pos
         ii, jj = m.nodes[:, 0], m.nodes[:, 1]
         self.x, self.y = ii + 0.5, jj + 0.5
@@ -103,10 +132,19 @@ class CLayout:
         self.region0 = self.lay.region == 0
         self.region2 = self.lay.region == 2
         self.adj_zone = self.interior if no_adjacent_once else np.zeros(n, bool)
-        table = DESIGN_UD if design_ud is None else design_ud
-        self.design_ud = np.array([table[t] for t in m.types], float)
-        self.u_b = (float(self.design_ud[:, 0].min()), float(self.design_ud[:, 0].max()))
-        self.d_b = (float(self.design_ud[:, 1].min()), float(self.design_ud[:, 1].max()))
+        table = DESIGN_UD if design is None else design
+        self.design_ud = np.array([table[t] for t in self.fresh_types], float)
+        if bounds is None:
+            bounds = [(self.design_ud[:, j].min(), self.design_ud[:, j].max()) for j in (0, 1)]
+        self.u_b, self.d_b = ((float(bounds[0][0]), float(bounds[0][1])), (float(bounds[1][0]), float(bounds[1][1])))
+        # R13: a zero range is taken as 1, so that value scales nothing and decides no snap
+        self.span = tuple((b[1] - b[0]) or 1.0 for b in (self.u_b, self.d_b))
+        self.cost = m.tp["cost_Musd"][self.menu]
+        self.pref = np.lexsort((np.arange(len(self.cost)), self.cost))    # R10 tie order: cheaper, then file order
+        self.one_pickable = bool(one_pickable)
+        if pickable is not None and not pickable:
+            raise ValueError("pickable is empty: the even draw needs at least one pickable fresh type")
+        self.draw_idx = None if pickable is None else np.array([self.fresh_types.index(t) for t in pickable])
         defaults = dict(sig_dr=SIG_DR, sig_dth=SIG_DTH, sig_fresh=SIG_FRESH, sig_dmax=SIG_DMAX,
                         mut_draws=MUT_DRAWS, mut_parts=MUT_PARTS, dr_init=DR_INIT)
         unknown = set(settings) - set(defaults)
@@ -114,19 +152,22 @@ class CLayout:
             raise TypeError(f"unknown CLayout settings {sorted(unknown)}")
         for k, v in defaults.items():
             setattr(self, k, settings.get(k, v))
-        for t, (u, d) in zip(m.types, self.design_ud):
+        for t, (u, d) in zip(self.fresh_types, self.design_ud if design is None else ()):   # revision 2's table only
             lab = m.data["fuel_types"][t].get("label", "")
             if lab and not (f"{u:.1f} wt%" in lab and f"{int(d)} Gd" in lab):
                 raise ValueError(f"design {t} label {lab!r} does not match ({u}, {d})")
-        ref = m.reference_pattern
-        self.ref_type = m.cand_type[ref].copy()
-        self.ref_E0 = m.cand_E0[ref].astype(float)
-        fr = m.cand_batch[ref] == "fresh"
-        r = m.evaluate_loading(self.ref_type[None], self.ref_E0[None], fresh=fr[None])
+        rm = m if ref_model is None else ref_model
+        ref = rm.reference_pattern
+        rm_type = rm.cand_type[ref]                          # type indices of rm
+        self.ref_E0 = rm.cand_E0[ref].astype(float)
+        fr = rm.cand_batch[ref] == "fresh"
+        r = rm.evaluate_loading(rm_type[None], self.ref_E0[None], fresh=fr[None])
         self.ref_E_eoc = r["E_target"][0].copy()
-        self.ref_kinf = m.kinf_hot(self.ref_type, self.ref_E_eoc)
+        self.ref_kinf = rm.kinf_hot(rm_type, self.ref_E_eoc)
+        # the reference bundles in m's type indices, mapped by name (the identity when rm is m)
+        self.ref_type = rm_type.copy() if rm is m else np.array([m.types.index(t) for t in rm.types])[rm_type]
         code = {"fresh": 1, "once": 2, "twice": 3}
-        self.ref_age = np.array([code[b] for b in m.cand_batch[ref]])
+        self.ref_age = np.array([code[b] for b in rm.cand_batch[ref]])
         self.order = np.argsort(-self.ref_kinf, kind="stable")
         self.ref_res = dict(L_efpd=float(r["L_efpd"][0]), pbpr=float(r["pbpr"][0]), sdm=float(r["sdm"][0]),
                             n_fresh=int(fr.sum()))
@@ -152,18 +193,21 @@ def fold(r, th):
     return r, t
 
 
+def _scaled(cl, x, j):
+    """Gene value(s) x of the fresh gene's value j (0 or 1) scaled by its bounds, (x - lo) / span."""
+    lo = (cl.u_b, cl.d_b)[j][0]
+    return (np.asarray(x, float) - lo) / cl.span[j]
+
+
 def snap_design(cl, u, d):
-    """Index of the fresh design nearest to (u, d), both scaled to the B-to-A range (ties go to the
-    lower-cost design).  Works on scalars or arrays."""
-    U_B, D_B = cl.u_b, cl.d_b             # the library's descriptor ranges (module U_B, D_B for A and B)
-    su = (np.asarray(u, float) - U_B[0]) / (U_B[1] - U_B[0])
-    sd = (np.asarray(d, float) - D_B[0]) / (D_B[1] - D_B[0])
-    s_des = np.stack([(cl.design_ud[:, 0] - U_B[0]) / (U_B[1] - U_B[0]),
-                      (cl.design_ud[:, 1] - D_B[0]) / (D_B[1] - D_B[0])], axis=1)      # (n_types, 2)
+    """Index into cl.fresh_types of the fresh design nearest to the gene values (u, d), both scaled by
+    their bounds: the smallest (squared scaled distance, cost, data-file index), compared exactly with no
+    tolerance (gatool technical spec R10; on the default problem revision 2's B-to-A scaling and its
+    cheaper-first tie order).  Works on scalars or arrays."""
+    su, sd = _scaled(cl, u, 0), _scaled(cl, d, 1)
+    s_des = np.stack([_scaled(cl, cl.design_ud[:, 0], 0), _scaled(cl, cl.design_ud[:, 1], 1)], axis=1)  # (n_fresh, 2)
     dist = (su[..., None] - s_des[:, 0]) ** 2 + (sd[..., None] - s_des[:, 1]) ** 2
-    cost = cl.m.tp["cost_Musd"]
-    pref = np.lexsort((np.arange(len(cost)), cost))       # tie order: cheaper first
-    return pref[np.argmin(dist[..., pref], axis=-1)]
+    return cl.pref[np.argmin(dist[..., cl.pref], axis=-1)]
 
 
 # ---------------------------------------------------------------------------------------------
@@ -197,12 +241,32 @@ class Genome:
         return dict(dr=self.dr.tolist(), dth=self.dth.tolist(), u=self.u.tolist(), d=self.d.tolist(), dmax=self.dmax)
 
 
+def fresh_draw(cl, rng, n):
+    """First draw of the two fresh gene values at n locations: (u, d), two (n,) float arrays.
+
+    Without ``cl.draw_idx`` (revision 2, the old gene): u and d uniform in their bounds (spec Section
+    5.3).  With it (gatool's loading gene, technical spec R13, the even first-generation draw): each
+    location gets one of the pickable types of ``cl.draw_idx``, each with probability 1/k, and u, d are
+    that type's two values exactly.  The even draw takes the same random numbers as the uniform one,
+    two arrays of n doubles (``Generator.uniform(lo, hi, n)`` is lo + (hi - lo) * ``random(n)``), so every
+    later random number of the run is the same as with the uniform draw, also with one pickable type.
+    The decoder decides later which locations are fresh, so every location is drawn.  Raises nothing."""
+    if cl.draw_idx is None:
+        return rng.uniform(*cl.u_b, n), rng.uniform(*cl.d_b, n)
+    v, _ = rng.random(n), rng.random(n)          # the second array is drawn only to keep the stream in step
+    k = len(cl.draw_idx)
+    j = cl.draw_idx[np.minimum((v * k).astype(int), k - 1)]
+    return cl.design_ud[j, 0].copy(), cl.design_ud[j, 1].copy()
+
+
 def random_genome(cl, rng, dmax=DMAX_FROZEN, freeze=True):
-    """Draw an initial genome (spec Section 5.3): dr in [-3, 3], dth, u, d uniform in their bounds;
-    D_max the frozen value, or uniform in [0.5, 4] if not frozen.  Not yet decoded."""
+    """Draw an initial genome (spec Section 5.3): dr in [-3, 3], dth uniform in its bounds, the fresh
+    genes u, d by ``fresh_draw``; D_max the frozen value, or uniform in [0.5, 4] if not frozen.  Not yet
+    decoded."""
     n = cl.n
-    return Genome(rng.uniform(-cl.dr_init, cl.dr_init, n), rng.uniform(*DTH_B, n), rng.uniform(*cl.u_b, n),
-                  rng.uniform(*cl.d_b, n), dmax if freeze else rng.uniform(*DMAX_B))
+    dr, dth = rng.uniform(-cl.dr_init, cl.dr_init, n), rng.uniform(*DTH_B, n)
+    u, d = fresh_draw(cl, rng, n)
+    return Genome(dr, dth, u, d, dmax if freeze else rng.uniform(*DMAX_B))
 
 
 # ---------------------------------------------------------------------------------------------
@@ -230,7 +294,7 @@ def decode(cl, g, trace=None):
     Returns a dict: dest (n_pos,) destination of each location's bundle (-1 = discharged);
     reason (n_pos,) one of REASONS (index); snap_dist (n_pos,) distance from the target to the
     location the bundle went to (nan if not placed); fresh (n_pos,) bool; design (n_pos,) fresh
-    design index (-1 where burned); tdesign (n_pos,) design nearest to each location's (u, d) (used
+    design index into cl.fresh_types (-1 where burned); tdesign (n_pos,) design nearest to each location's (u, d) (used
     for transient refills in the first cycles); pred (n_pos,) source of each location's bundle
     (-1 = fresh); age (n_pos,) equilibrium age 1..3; n_fallback (adjacency rule relaxed); n_r2_fill,
     n_rep_chain, n_rep_loop, n_rep_once, n_rep_r2; key (hashable phenotype).
@@ -457,7 +521,8 @@ def mutable_parts(cl, g, freeze=True):
     that is not force-discharged, ('fresh', k) for every fresh location, ('dmax', -1) if not frozen."""
     dec = g.dec
     parts = [("move", int(k)) for k in np.flatnonzero(dec["reason"] != FORCED)]
-    parts += [("fresh", int(k)) for k in np.flatnonzero(dec["fresh"])]
+    if not cl.one_pickable:          # R9: with one pickable fresh type a fresh part cannot change the loading
+        parts += [("fresh", int(k)) for k in np.flatnonzero(dec["fresh"])]
     if not freeze:
         parts.append(("dmax", -1))
     return parts
@@ -485,17 +550,18 @@ def _step(cl, rng, g, kind, k):
     """One never-silent mutation draw on part (kind, k) of decoded genome g: a Gaussian move or D_max
     step as in mutate, or, for a fresh location, the nearest other fresh design.  Returns a Genome."""
     h = Genome(g.dr, g.dth, g.u, g.d, g.dmax)
-    U_B, D_B = cl.u_b, cl.d_b
     if kind == "move":
         h.dr[k] = np.clip(h.dr[k] + rng.normal(0, cl.sig_dr), *DR_B)
         h.dth[k] = np.clip(h.dth[k] + rng.normal(0, cl.sig_dth), *DTH_B)
     elif kind == "fresh":
+        # R10: the nearest fresh type whose two values differ from the current type's, by the squared
+        # scaled distance, ties to the cheaper, then the earlier in data-file order (with two types, as on
+        # the default problem, there is one candidate, so the distance decides nothing)
         cur = g.dec["design"][k]
-        su = (cl.design_ud[:, 0] - U_B[0]) / (U_B[1] - U_B[0])
-        sd = (cl.design_ud[:, 1] - D_B[0]) / (D_B[1] - D_B[0])
-        dd = np.hypot(su - su[cur], sd - sd[cur])
-        dd[cur] = np.inf
-        h.u[k], h.d[k] = cl.design_ud[int(np.argmin(dd))]
+        su, sd = _scaled(cl, cl.design_ud[:, 0], 0), _scaled(cl, cl.design_ud[:, 1], 1)
+        dd = (su - su[cur]) ** 2 + (sd - sd[cur]) ** 2
+        dd[(cl.design_ud == cl.design_ud[cur]).all(axis=1)] = np.inf
+        h.u[k], h.d[k] = cl.design_ud[int(cl.pref[np.argmin(dd[cl.pref])])]
     else:
         h.dmax = float(np.clip(h.dmax + rng.normal(0, cl.sig_dmax), *DMAX_B))
     return h
@@ -543,7 +609,7 @@ def evaluate_population(cl, genomes, n_cycles=N_CYCLES, keep_loadings=False, fit
         raise ValueError("the CPGA needs n_cycles >= 2 (cycle 1 is the reference pattern)")
     decs = [g.dec for g in genomes]
     pred = np.array([d["pred"] for d in decs])
-    tdes = np.array([d["tdesign"] for d in decs])
+    tdes = cl.menu[np.array([d["tdesign"] for d in decs])]      # fresh-type index -> type index of m
     T = np.repeat(cl.ref_type[None], P, 0)
     E = np.repeat(cl.ref_E_eoc[None], P, 0)
     N = np.repeat(cl.ref_age[None], P, 0)
@@ -589,7 +655,7 @@ def evaluate_population(cl, genomes, n_cycles=N_CYCLES, keep_loadings=False, fit
         d.update(pbpr=float(r["pbpr"][i]), sdm=float(r["sdm"][i]), L_efpd=float(r["L_efpd"][i]),
                  cost=float(r["cost"][i]), n_fresh=int(fr.sum()), n_once=int((age == 2).sum()),
                  n_twice=int((age == 3).sum()), n_A=int((fr & (T[i] == 0)).sum()), n_B=int((fr & (T[i] == 1)).sum()),
-                 n_fresh_by_type=np.bincount(T[i][fr], minlength=len(m.types)).tolist(),
+                 n_fresh_by_type=np.bincount(T[i][fr], minlength=len(m.types))[cl.menu].tolist(),
                  resid_max=float(np.abs(E_boc[i] - boc_prev[i]).max()) if n_cycles > 2 else float("nan"),
                  resid_mean=float(np.abs(E_boc[i] - boc_prev[i]).mean()) if n_cycles > 2 else float("nan"),
                  cyc_L_efpd=[h[i] for h in hist["L"]], cyc_pbpr=[h[i] for h in hist["pbpr"]],

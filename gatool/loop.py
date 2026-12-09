@@ -49,7 +49,7 @@ def run_seed(cfg, model, seed, verbose=False, model0=None):
     P, n_gen, pc, pm, n_elite, n_hof = ga["pop_size"], ga["n_gen"], ga["p_cross"], ga["p_mut"], ga["n_elite"], ga["n_hof"]
     f_floor = cfg["fom"]["f_floor"]
     fitness = make_fitness(cfg["fom"], model, model0)
-    gen_c = (CPGenome(model, cfg, fitness, cfg["spe"] if spe else None) if cp     # cp has no selection (E17)
+    gen_c = (CPGenome(model, cfg, fitness, cfg["spe"] if spe else None, model0) if cp
              else RefGenome(model, cfg, fitness, model0))
     if spe:
         stages = [tuple(s) for s in cfg["spe"]["stages"]]

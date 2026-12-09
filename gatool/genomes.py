@@ -22,7 +22,7 @@ from ssga import cpga as C
 from ssga import reference_ga as R
 from ssga import specpga as S
 
-from .fuel import fresh_types_in_file_order, old_gene_values
+from .fuel import fresh_types_in_file_order, pickable
 
 ALL_GROUPS = ("move", "fresh", "dmax")
 
@@ -101,19 +101,37 @@ class RefGenome:
 
 
 class CPGenome:
-    """The CPGA's correlated phenotype genome (spec Table 8), with the heuristic switches, the fuel
-    descriptor table and the SPE gene-group slicing (spec Table 10)."""
+    """The CPGA's correlated phenotype genome (spec Table 8), with the heuristic switches, the CP fresh
+    gene of ``fuel.gene`` (the loading gene or the old gene, technical Section 3.2) and the SPE gene-group
+    slicing (spec Table 10)."""
 
     name = "cp"
 
-    def __init__(self, model, cfg, fitness, spe=None):
-        """Build the CP layout (heuristics, descriptors and operator settings from cfg) and the cached
-        evaluator.  spe: the resolved [spe] section when the schedule is SPE, else None."""
-        h, cp = cfg["heuristics"], cfg["cp"]
-        ud = old_gene_values(cfg, model)          # validated (E12) before the run
-        self.fresh = list(model.types)            # the old gene's design table covers m.types (M4.2b: fuel.fresh)
+    def __init__(self, model, cfg, fitness, spe=None, model0=None):
+        """Build the CP layout and the cached evaluator.
+
+        Args:
+            model: the model of the problem (every evaluation).
+            cfg: the validated configuration: heuristic switches, operator settings, ga.n_cycles, and the
+                derived ``fuel.fresh`` and ``fuel.gene`` (``fuel.resolve_fuel``, written by validate).
+            fitness: the fitness callable (``fom.make_fitness``).
+            spe: the resolved [spe] section when the schedule is SPE, else None.
+            model0: the default model, whose reference pattern gives the regions and the cycle-1
+                reference state (needed under a fresh-type selection); None means ``model``.
+
+        The fresh gene's design over the fresh types of the problem, its bounds, the one-pickable rule
+        (R9) and, for the loading gene only, the pickable types of the even first draw (R13) go to
+        ``cpga.CLayout`` (technical Section 3.10).  Raises ValueError from ``CLayout`` (validate reports
+        the data-file faults first) and KeyError if cfg has no ``fuel.gene`` (validate not run, or E12 (a))."""
+        h, cp, fuel = cfg["heuristics"], cfg["cp"], cfg["fuel"]
+        gene = fuel["gene"]
+        self.fresh = list(fuel["fresh"])
+        pick = pickable(fuel)
+        self.gene = gene
         self.cl = C.CLayout(model, bool(h["checkerboard"]), bool(h["twice_burned_periphery"]),
-                            bool(h["no_adjacent_once"]), design_ud=ud,
+                            bool(h["no_adjacent_once"]), design={t: tuple(v) for t, v in gene["design"].items()},
+                            bounds=gene["bounds"], fresh_types=self.fresh, one_pickable=len(pick) == 1,
+                            pickable=pick if gene["kind"] == "loading" else None, ref_model=model0,
                             **{k: cp[k] for k in ("sig_dr", "sig_dth", "sig_fresh", "sig_dmax", "mut_draws",
                                                   "mut_parts", "dr_init")})
         self.n_cycles = cfg["ga"]["n_cycles"]
@@ -131,7 +149,7 @@ class CPGenome:
 
     def _frozen_design(self):
         """(u, d) of the frozen fresh design."""
-        return self.cl.design_ud[self.cl.m.types.index(self.spe["frozen_design"])]
+        return self.cl.design_ud[self.cl.fresh_types.index(self.spe["frozen_design"])]
 
     def init_population(self, rng, pop_size, open_):
         """First generation.  Without SPE, the CPGA's random genomes (cpga.run's draws).  With SPE, the
@@ -154,7 +172,7 @@ class CPGenome:
             else:
                 dr, dth = self.shared
             if "fresh" in open_:
-                u, d = rng.uniform(*cl.u_b, n), rng.uniform(*cl.d_b, n)
+                u, d = C.fresh_draw(cl, rng, n)     # the old gene's uniform draw, or the loading gene's even draw
             else:
                 u, d = np.full(n, u0), np.full(n, d0)
             dm = rng.uniform(*C.DMAX_B) if "dmax" in open_ else self.dmax
@@ -196,6 +214,15 @@ class CPGenome:
         """Distinct phenotypes evaluated so far."""
         return self.ev.n_eval
 
+    def genome_record(self, g):
+        """Run-file record of CP genome g (R12): ``dr``, ``dth``, ``dmax`` as ``cpga.Genome.as_dict`` gives
+        them, and the fresh part as ``fresh`` = {first gene name: u values, second gene name: d values}
+        (``fuel.gene["names"]``) in place of the module's ``u`` and ``d``."""
+        d = g.as_dict()
+        u, v = d.pop("u"), d.pop("d")
+        a, b = self.gene["names"]
+        return dict(dr=d["dr"], dth=d["dth"], fresh={a: u, b: v}, dmax=d["dmax"])
+
     def report(self, g):
         """(Genome, decoded map, last-cycle loading and validity of every equilibrium cycle of genome g;
         g's result evaluated alone)."""
@@ -205,10 +232,13 @@ class CPGenome:
         why = check_cp(cl, dec, res["loadings"])
         ok = not why
         last = res["loadings"][-1]
-        return dict(genome=g.as_dict(), loading=dict(age=last["age"].tolist(), type=last["type"].tolist(),
-                                                      fresh=last["fresh"].tolist(), E0=np.round(last["E0"], 4).tolist()),
+        return dict(genome=self.genome_record(g),
+                    loading=dict(age=last["age"].tolist(), type=last["type"].tolist(),
+                                 fresh=last["fresh"].tolist(), E0=np.round(last["E0"], 4).tolist()),
                     map=dict(dest=dec["dest"].tolist(), reason=[C.REASONS[x] for x in dec["reason"]],
-                             design=dec["design"].tolist(), age=dec["age"].tolist()),
+                             design=dec["design"].tolist(),
+                             design_type=[self.fresh[j] if j >= 0 else None for j in dec["design"]],
+                             age=dec["age"].tolist()),
                     region=cl.lay.region.tolist(), valid=ok, invalid_reasons=why,
                     repairs=repair_counts(dec), express_converged=bool(dec["converged"])), res
 

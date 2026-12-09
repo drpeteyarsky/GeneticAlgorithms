@@ -1,10 +1,12 @@
 """Fuel-data tests (technical spec Section 9, test 9a) and the M4.2a part of the validation test (test 1):
-the fresh-type selection's errors E13 to E16, E8, the fuel table's E6, E12 (b), (d), (e), E15, and the
-interim E17 (cp with a selection, until M4.2b), on toybwr 2.1.0 and on synthetic data.
+the fresh-type selection's errors E13 to E16, E8, the fuel table's E6, E12 (b), (d), (e), E15, and E17
+(the old gene with a selection), on the repo's toybwr and on synthetic data.
 
-Rules checked (Section 3.2): R1 descriptor keys, R2 names, R3 descriptor values and sources, R4 the
-cross-check, R5 loadings (table on 2.1.0, data file on a model with ``fuel_loadings``), R8 data-file
-order and the ``spe.frozen_design`` default, R11 the record in the run file, R15 (no version test).
+Rules checked (Section 3.2): R1 descriptor keys, R2 names, R3 descriptor values and sources (a NaN is
+E12 (e), F-0116), R4 the descriptor cross-check and the loading override with W7 (decision #15), R5
+loadings read from the data file's records with no toybwr method called (F-0066), R8 data-file order and
+the ``spe.frozen_design`` default, R11 the record in the run file, R15 (no version test).  The gene rules
+(R7 and later) are in test_genes.py.
 Run from the repository root:  python3 -m pytest -q tests/gatool/test_fuel.py
 """
 import json
@@ -80,9 +82,12 @@ def test_table_fills_and_cross_checks(m240, file_210):
 
 
 @pytest.mark.parametrize("row", [{"n_gd_rods": "eight"}, {"n_gd_rods": True}, {"u235_kg_per_m": -0.1},
-                                 {"gd2o3_kg_per_m": float("inf")}, {"u235_kg_per_m": "x"}])
+                                 {"gd2o3_kg_per_m": float("inf")}, {"u235_kg_per_m": "x"},
+                                 {"gd2o3_wt_pct": float("nan")}, {"enrichment_wt_pct": float("inf")},
+                                 {"u235_kg_per_m": float("nan")}])
 def test_e12e_bad_values(m240, row):
-    """R3, R5: a descriptor or loading that is not a number, and a negative or infinite loading, are E12 (e)."""
+    """R3, R5: a descriptor or loading that is not a number, a non-finite descriptor or loading (F-0116),
+    and a negative loading are E12 (e)."""
     _, errors, _, e = validated({"fuel": {"A": row}}, m240)
     assert errors == ["E12"] and "(e)" in e[0][1], e
 
@@ -102,41 +107,65 @@ def test_loadings_from_table_on_210(m240, file_210):
     assert src["A"] == {"u235_kg_per_m": "missing", "gd2o3_kg_per_m": "missing"}
 
 
-class _WithLoadings(ToyBWR):
-    """A toybwr model that gives loadings from its data file, as toybwr 2.2.0 will (synthetic values)."""
-
-    def fuel_loadings(self, types=None):
-        """{type: {loading key: value}} for every type of the data file (values made up for the test)."""
-        return {t: {"u235_kg_per_m": 1.7 + 0.01 * i, "gd2o3_kg_per_m": 0.0 if t.endswith("G0") else 0.1 * (i % 5)}
-                for i, t in enumerate(sorted(self.data["fuel_types"]))}
-
-
-class _LoadingsRaise(ToyBWR):
-    """A toybwr model whose fuel_loadings raises, as toybwr 2.2.0 does on a data file without loadings."""
-
-    def fuel_loadings(self, types=None):
-        """Raise ValueError (toybwr's ToyBWRInputError is a ValueError)."""
-        raise ValueError("this data file has no loadings")
+def released_loadings():
+    """{type: {loading key: value}} of the 240 released data file's records, or None when its records carry
+    no loadings (a toybwr before 2.2.0); toybwr 2.2.0's load checks E-L19 and E-L20 accept loadings only
+    with ``loading_basis`` and consistent with the descriptors, so the released records are the file with
+    loadings these tests use (technical [B7] T16)."""
+    ft = json.load(open(core_data_path(240)))["fuel_types"]
+    if not all(k in r for r in ft.values() for k in FUEL.LOADING_KEYS):
+        return None
+    return {t: {k: r[k] for k in FUEL.LOADING_KEYS} for t, r in ft.items()}
 
 
-def test_loadings_from_data_file_model():
-    """R4, R5: with a model that has fuel_loadings, the loadings of every type come from the data file
-    (source "data"); a table value equal to it passes, a different one is E12 (b).  A model whose
-    fuel_loadings raises gives none (F-0067), and the table fills them."""
-    m = _WithLoadings()
-    want = m.fuel_loadings()
-    cfg, info = resolve({"fuel": {"A": {"u235_kg_per_m": want["A"]["u235_kg_per_m"]}}})
-    rec, errors, warns = FUEL.resolve_fuel(cfg, m, m)
-    assert not errors and not warns
-    assert rec["loadings"] == {t: want[t] for t in m.data["fuel_types"]}
-    assert all(v == "data" for s in rec["source"]["loadings"].values() for v in s.values())
-    cfg, info = resolve({"fuel": {"A": {"u235_kg_per_m": 9.9}}})
-    _, errors, _ = FUEL.resolve_fuel(cfg, m, m)
-    assert [c for c, _ in errors] == ["E12"] and "(b)" in errors[0][1]
-    m = _LoadingsRaise()
-    cfg, info = resolve({"fuel": {"A": {"u235_kg_per_m": 1.98}}})
-    rec, errors, _ = FUEL.resolve_fuel(cfg, m, m)
-    assert not errors and rec["loadings"]["A"]["u235_kg_per_m"] == 1.98 and rec["loadings"]["B"]["u235_kg_per_m"] is None
+def test_loadings_from_records(monkeypatch):
+    """R5 (F-0066): the loadings come from the data file's records, read like descriptors (source "data"),
+    for every type of the data file in file order; no toybwr method is called (a fuel_loadings that raises
+    is never reached)."""
+    want = released_loadings()
+    if want is None:
+        pytest.skip("the released data file carries no loadings (toybwr before 2.2.0)")
+
+    def boom(self, types=None):
+        raise AssertionError("fuel_loadings must not be called (R5)")
+    monkeypatch.setattr(ToyBWR, "fuel_loadings", boom, raising=False)
+    cfg, errors, warns, _ = validated({})
+    assert not errors and "W7" not in warns, errors
+    assert cfg["fuel"]["loadings"] == want and list(cfg["fuel"]["loadings"]) == list(want)
+    assert all(v == "data" for s in cfg["fuel"]["source"]["loadings"].values() for v in s.values())
+
+
+def test_loading_override_w7(m240, file_210):
+    """R4 [D15]: a table loading that differs from the record's is used, with one W7 per type and key that
+    names the type, the key and both values, and source "table"; an equal one gives no W7 and keeps source
+    "data"; R13's bounds follow the override.  On a 2.1.0-format file the table fills (source "table", no
+    W7)."""
+    want = released_loadings()
+    if want is None:
+        pytest.skip("the released data file carries no loadings (toybwr before 2.2.0)")
+    a = want["A"]["u235_kg_per_m"]
+    cfg, info = resolve({"run": {"variant": "cp"},
+                         "fuel": {"A": {"u235_kg_per_m": 9.5, "gd2o3_kg_per_m": want["A"]["gd2o3_kg_per_m"]}}})
+    e, w, _ = validate(cfg, info, m240)
+    assert not e, e
+    w7 = [m for c, m in w if c == "W7"]
+    assert len(w7) == 1 and "'A'" in w7[0] and "u235_kg_per_m" in w7[0] and "9.5" in w7[0] and repr(a) in w7[0]
+    assert "table's value is used" in w7[0]
+    assert cfg["fuel"]["loadings"]["A"]["u235_kg_per_m"] == 9.5
+    assert cfg["fuel"]["source"]["loadings"]["A"] == {"u235_kg_per_m": "table", "gd2o3_kg_per_m": "data"}
+    assert cfg["fuel"]["gene"]["bounds"][0][1] == 9.5            # the override widens the library-wide scale
+    cfg, errors, warns, _ = validated({"run": {"data": file_210(240)}, "fuel": {"E45G4": {"u235_kg_per_m": 2.0}}})
+    assert not errors and "W7" not in warns
+    assert cfg["fuel"]["source"]["loadings"]["E45G4"]["u235_kg_per_m"] == "table"
+
+
+def test_released_file_loadings_equal_fuel_loadings(m240):
+    """R5: on a toybwr 2.2.0 released file the records' loadings equal ``fuel_loadings()`` (skipped on a
+    toybwr without the method)."""
+    if not hasattr(m240, "fuel_loadings"):
+        pytest.skip("this toybwr has no fuel_loadings (before 2.2.0)")
+    cfg, errors, _, _ = validated({}, m240)
+    assert not errors and cfg["fuel"]["loadings"] == m240.fuel_loadings()
 
 
 @pytest.mark.parametrize("path,text", [(("A", "u235_wt"), "fuel.A.enrichment_wt_pct"),
@@ -209,12 +238,17 @@ def test_e15_and_e12d_frozen_design(m240):
     assert errors == ["E12"] and "(d)" in e[0][1]
 
 
-def test_e17_cp_with_selection():
-    """E17 (interim, M4.2a): the CP genome has only the old gene until M4.2b, which is kept to problems
-    without a selection."""
+def test_e17_old_gene_with_selection():
+    """E17: the old gene (cp.fresh_gene = enrichment_gd) with a selection, found before any model is built;
+    the loading gene runs on the same selection."""
+    sel = {"fresh_types": ["E45G4", "E46G4"]}
     for v in ("cp", "cp+ss+spe"):
-        _, errors, _, _ = validated({"run": {"variant": v}, "fuel": {"fresh_types": ["E45G4", "E46G4"]}})
-        assert errors == ["E17"], (v, errors)
+        _, errors, _, e = validated({"run": {"variant": v}, "fuel": sel, "cp": {"fresh_gene": "enrichment_gd"}})
+        assert errors == ["E17"] and "enrichment_gd" in e[0][1], (v, errors)
+        _, errors, _, _ = validated({"run": {"variant": v}, "fuel": sel})
+        assert errors == [], (v, errors)
+    _, errors, _, _ = validated({"preset": "cpga", "fuel": sel})
+    assert errors == ["E17"]
 
 
 def test_frozen_design_default_is_first_fresh_type_in_file_order(tmp_path):

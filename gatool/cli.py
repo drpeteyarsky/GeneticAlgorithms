@@ -106,6 +106,13 @@ def cmd_check(a):
         parts = [f"{k} {v} ({fuel['source']['descriptors'][t][k]})" for k, v in fuel["descriptors"][t].items()]
         parts += [f"{k} {v} ({fuel['source']['loadings'][t][k]})" for k, v in fuel["loadings"][t].items()]
         print(f"  {t}: " + ", ".join(parts))
+    gene = fuel.get("gene")
+    if gene:                     # with cp: the gene in use, its values and bounds (spec Section 6.3, item 6)
+        a, b = gene["names"]
+        print(f"CP fresh gene: {gene['kind']} ({a}, {b}); bounds {a} {gene['bounds'][0]}, {b} {gene['bounds'][1]}")
+        for t, v in gene["design"].items():
+            hid = gene["unpickable"].get(t)
+            print(f"  {t}: {a} {v[0]}, {b} {v[1]}" + (f" (never picked: the snap loads {hid})" if hid else ""))
     print(f"config hash: {K.config_hash(cfg)}")
     print(json.dumps(cfg, indent=1))
     return 0

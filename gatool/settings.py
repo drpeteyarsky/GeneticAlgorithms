@@ -3,7 +3,7 @@
 A configuration is a nested dict of sections ([run], [ga], [heuristics], [fom], [fuel], [ref], [cp],
 [ss], [spe]).  The user gives only what changes (a TOML file, keyword arguments or --set overrides);
 ``resolve`` fills in the defaults, the preset and the variant tokens; ``validate`` lists every error
-(E1 to E17 as built so far) and warning (W1 to W5) of the spec, Section 7, at once, builds the models
+(E1 to E17) and warning (W1 to W7) of the spec, Section 7, at once, builds the models
 of the problem (``fuel.build_models``) and writes the resolved fuel data into the configuration
 (``fuel.resolve_fuel``; technical Section 3.2).  ``seed_state`` classifies one
 seed's files in an output folder (technical spec Section 7.1); E9 and the runner use it.
@@ -26,12 +26,14 @@ LIMITED = ("pbpr", "sdm")                                # figures with a limit 
 ROLES = ("fitness", "appeal", "both", "off")
 SIGN = dict(k=-1, pbpr=-1, sdm=-1, eoc=+1, cost=-1, cost_per_efpd=-1)   # penalty -1, reward +1 (fixed)
 
-PRESETS = {                                              # spec Table 11
+# spec Table 11, with each preset's changes from the variant's defaults: the CP presets keep revision 2's old
+# gene (delta Section 3.4 item 10, decision #17), so they stay exact against the stored runs
+PRESETS = {
     "reference": dict(variant="ref"),
-    "cpga": dict(variant="cp"),
+    "cpga": dict(variant="cp", changes={"cp": {"fresh_gene": "enrichment_gd"}}),
     "afga": dict(variant="af"),
     "ssga": dict(variant="ss"),
-    "specpga": dict(variant="cp+spe"),
+    "specpga": dict(variant="cp+spe", changes={"cp": {"fresh_gene": "enrichment_gd"}}),
 }
 # combinations with stored 240-core results on toy model 2.0.0 (spec Table 2) and their stored seeds
 # shortcut: presets are checked against stored runs on the 240 core only, because stored results exist only
@@ -43,26 +45,30 @@ VERIFIED_240 = {"ref": 10, "cp": 10, "af": 5, "ss": 10, "cp+spe": 10}
 VERIFIED_240_IDS = frozenset({"bwr-toy-2.0.0+data.4b40e548443b"})
 
 
-def verified_240(name, model_id):
+def verified_240(name, model_id, fresh_gene="enrichment_gd"):
     """Whether combination ``name`` on model identifier ``model_id`` has stored 240-core results.
 
     Args:
         name: canonical combination name (``variant_name``), e.g. ``"cp+spe"``.
         model_id: the model's identifier (``ToyBWR.version``).
+        fresh_gene: the run's ``cp.fresh_gene`` (used only when ``name`` has cp): the stored cp and cp+spe
+            runs used revision 2's gene, so a cp run with the loading gene has none [D17].
 
     Returns:
-        True when ``name`` has stored results (``VERIFIED_240``) and ``model_id`` is in
-        ``VERIFIED_240_IDS`` and has no selection part (``.types.``): a fresh-type selection is a
-        different problem and never qualifies (technical Section 8, item 4).  The W3 condition of the
-        ``verified`` flag is applied by the caller.
+        True when ``name`` has stored results (``VERIFIED_240``), ``model_id`` is in ``VERIFIED_240_IDS``
+        and has no selection part (``.types.``: a fresh-type selection is a different problem and never
+        qualifies), and a cp run uses the old gene (technical Section 8, item 4).  The W3 condition of
+        the ``verified`` flag is applied by the caller.
 
     Raises:
-        Nothing; assumes both arguments are ``str``.
+        Nothing; assumes the arguments are ``str``.
     """
-    return name in VERIFIED_240 and model_id in VERIFIED_240_IDS and ".types." not in model_id
+    return (name in VERIFIED_240 and model_id in VERIFIED_240_IDS and ".types." not in model_id
+            and ("cp" not in name.split("+") or fresh_gene == "enrichment_gd"))
 
-# shortcut: every default equals the existing module's constant (spec Section 5), the verified baseline;
-# change a default only together with a rerun of the presets against the stored results
+# shortcut: every default equals the existing module's constant (spec Section 5), the verified baseline, except
+# cp.fresh_gene (decision #17; the cpga and specpga presets set the module's gene back); change a default only
+# together with a rerun of the presets against the stored results
 DEFAULTS = {
     "run": dict(variant="ref", seeds=list(range(10)), workers=1, out=None, core=240, data=None),
     "ga": dict(pop_size=75, n_gen=75, p_cross=0.8, p_mut=0.2, n_elite=1, n_hof=5, n_cycles=8),
@@ -81,7 +87,8 @@ DEFAULTS = {
              "B": dict(enrichment_wt_pct=3.6, n_gd_rods=5)},
     "ref": dict(relax=False),
     "cp": dict(mutation="never_silent", sig_dr=1.0, sig_dth=15.0, sig_fresh=0.25, sig_dmax=0.5, mut_draws=20,
-               mut_parts=10, dmax=2.0, freeze_dmax=True, dr_init=3.0),
+               mut_parts=10, dmax=2.0, freeze_dmax=True, dr_init=3.0,
+               fresh_gene="loading"),        # decision #17: the loading gene with the even first draw
     "ss": dict(top_k_elite=10, top_k_final=10, p_elite=0.2, k_mate=3, rest_k=1),
     "spe": dict(stages=[["move"], ["move", "fresh", "dmax"]], debuts=[25], frozen_design=None,
                 frozen_move="shared", debut_mode="mutated", debut_parent="fitness_elite"),
@@ -121,6 +128,7 @@ _RANGES = {
     ("cp", "dmax"): (float, lambda v: 0.5 <= v <= 4.0, "in [0.5, 4] pitches"),
     ("cp", "freeze_dmax"): (bool, lambda v: True, "true or false"),
     ("cp", "dr_init"): (float, lambda v: 0 < v <= 9.0, "in (0, 9] pitches"),
+    ("cp", "fresh_gene"): (str, lambda v: v in ("loading", "enrichment_gd"), "loading or enrichment_gd"),
     ("ss", "top_k_elite"): (int, lambda v: v >= 1, ">= 1 and <= pop_size"),
     ("ss", "top_k_final"): (int, lambda v: v >= 1, ">= 1 and <= pop_size"),
     ("ss", "p_elite"): (float, lambda v: 0 <= v <= 1, "in [0, 1]"),
@@ -263,13 +271,18 @@ def config(variant=None, preset=None, core=None, seeds=None, **sections):
 # ---------------------------------------------------------------------------------------------
 # Resolution
 # ---------------------------------------------------------------------------------------------
-def variant_defaults(tokens):
-    """Defaults for a variant: DEFAULTS with the token changes of spec Table 5."""
+def variant_defaults(tokens, preset=None):
+    """Defaults for a variant: DEFAULTS with the token changes of spec Table 5, plus the preset's changes
+    (``PRESETS[preset]["changes"]``) when the run is named by that preset and keeps its variant (the base
+    of the configuration and of W3, technical Section 3.1).  Raises nothing for a known preset or None."""
     base = copy.deepcopy(DEFAULTS)
     for t in ("af", "ss"):
         if t in tokens:
             base["fom"] = merge(base["fom"], TOKEN_FOM[t])
     base["run"]["variant"] = variant_name(tokens)
+    pre = PRESETS.get(preset or "")
+    if pre and parse_variant(pre["variant"]) == tuple(tokens):
+        base = merge(base, pre.get("changes", {}))
     return base
 
 
@@ -298,7 +311,7 @@ def resolve(user):
         tokens = ()
     if vname in PRESETS and preset is None:
         preset = vname
-    base = variant_defaults(tokens)
+    base = variant_defaults(tokens, preset)
     cfg = merge(base, {k: v for k, v in user.items()})
     cfg["run"]["variant"] = variant_name(tokens)
     if cfg["spe"]["frozen_design"] is None:
@@ -382,7 +395,7 @@ def validate(cfg, info, model=None):
     tokens = effective_tokens(cfg, info)
     cp, ss, spe = "cp" in tokens, "ss" in tokens, "spe" in tokens
     user = set(info["user_paths"])
-    base = variant_defaults(info["tokens"])
+    base = info["base"]          # the variant's defaults plus the naming preset's changes (W3, technical 3.1)
 
     # E6: unknown sections and parameters, parameters of switched-off concepts
     for path in sorted(user):
@@ -522,13 +535,10 @@ def validate(cfg, info, model=None):
             names = None
         sel_errors = FUEL.check_selection(sel, names)
         errors += sel_errors
-        if cp:
-            # shortcut: until M4.2b the CP genome has only the old gene (enrichment, Gd rods), which is kept to
-            # problems without a selection, so cp with a selection is E17; M4.2b adds cp.fresh_gene and the
-            # loading gene, which runs on a selection
-            errors.append(("E17", "the CP genome's old gene (enrichment_wt_pct, n_gd_rods) is kept to problems "
-                                  "without a fresh-type selection; remove fuel.fresh_types or use the reference "
-                                  "genome (the loading gene, which runs on a selection, comes in M4.2b)"))
+        if cp and cfg["cp"]["fresh_gene"] == "enrichment_gd":
+            errors.append(("E17", "cp.fresh_gene = enrichment_gd with fuel.fresh_types set: the old gene "
+                                  "(enrichment_wt_pct, n_gd_rods) is kept for the presets' default problem; remove "
+                                  "fuel.fresh_types or use the loading gene (cp.fresh_gene = loading)"))
     else:
         sel_errors = []
 
@@ -562,35 +572,31 @@ def validate(cfg, info, model=None):
             if p[0] == "fuel" and len(p) == 3 and p[1] not in order:
                 errors.append(("E6", f"{'.'.join(p)}: fuel type {p[1]!r} is not in the data file (it defines "
                                      f"{order})"))
-        rec, fe, fw = FUEL.resolve_fuel(cfg, m, m0)
+        named = ("spe", "frozen_design") in user
+        rec, fe, fw = FUEL.resolve_fuel(cfg, m, m0, frozen=cfg["spe"]["frozen_design"] if spe and named else None)
         errors += fe
         warns += fw
         cfg["fuel"].update(rec)
         fresh = rec["fresh"]
-        if ("spe", "frozen_design") not in user and fresh:
-            cfg["spe"]["frozen_design"] = fresh[0]    # the first fresh type of the problem, data-file order (R8)
+        pick = FUEL.pickable(rec)
+        if not named and pick:
+            cfg["spe"]["frozen_design"] = pick[0]     # the first pickable fresh type, data-file order (R8, F-0065)
         fd = cfg["spe"]["frozen_design"]
         if spe and fd not in order:
             errors.append(("E12", f"(d) spe.frozen_design = {fd!r} is not a fuel type of the data file {order}"))
         elif spe and fd not in fresh and not sel_errors:
             errors.append(("E15", f"spe.frozen_design = {fd!r} is not a fresh type of the problem {fresh}"))
-        if cp and sel is None:      # with a selection, cp is E17 (above)
-            ud = FUEL.old_gene_values(cfg, m)
-            for t, v in ud.items():
-                if v is None:
-                    errors.append(("E12", f"(a) fuel type {t!r} in the data file has no "
-                                          f"{' or '.join(FUEL.OLD_GENE)}: add them to [fuel.{t}]"))
-            vals = [v for v in ud.values() if v is not None]
-            # shortcut: the old gene still needs a range in both values (revision 2's CLayout divides by it);
-            # M4.2b takes a range of 1 when hi = lo (R13) and warns W6 for identical values (R14)
-            if len(vals) == len(ud) and (len({u for u, _ in vals}) < 2 or len({d for _, d in vals}) < 2):
-                errors.append(("E12", f"the fuel descriptors must span a range in both {FUEL.OLD_GENE[0]} and "
-                                      f"{FUEL.OLD_GENE[1]}"))
+        st = cfg["spe"]["stages"]
+        if spe and "gene" in rec and len(pick) == 1 and isinstance(st, list) and st and st[0] == ["fresh"]:
+            errors.append(("E4", f"SPE schedule not usable: the problem has one pickable fresh type ({pick[0]}), so "
+                                 "a first stage that opens only 'fresh' has nothing to change (R9)"))
     if m is not None:
-        # W1
+        # W1: no stored results for this combination, identifier and gene (technical Section 8, item 4)
         name = variant_name(tokens)
-        if not verified_240(name, m.version):
-            warns.append(("W1", f"{name} has no stored results on this core ({m.version})"))
+        gene = cfg["cp"]["fresh_gene"]
+        if not verified_240(name, m.version, gene):
+            warns.append(("W1", f"{name} has no stored results on this core ({m.version}"
+                                + (f", cp.fresh_gene = {gene}" if cp else "") + ")"))
     model = m
 
     # warnings W2 to W5

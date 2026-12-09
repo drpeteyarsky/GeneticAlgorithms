@@ -10,7 +10,7 @@ Slow (about 8 minutes with 2 workers on toybwr 2.1.0): runs only with GATOOL_SLO
 Stored results and what is compared (the stored layouts differ per module):
 * reference (results/ssga-bwr/reference-ga), afga (results/afga), cpga (results/cpga): every key of the
   stored ``best`` design that the gatool ``fittest`` design also holds, ``n_A``/``n_B`` against
-  ``n_fresh_by_type``, the best genome, ``n_eval``, ``ga_best_F`` against ``F_at_selection``, and the
+  ``n_fresh_by_type``, the best genome (the CP genome's ``u`` and ``d`` read from its ``fresh`` record, R12), ``n_eval``, ``ga_best_F`` against ``F_at_selection``, and the
   hall-of-fame F values;
 * ssga (results/ssga-bwr): the stored ``final`` and ``fitness_best`` designs against gatool's reported
   and fittest designs (stored F is F_ref, stored F_ss is the selection F), genomes, ``n_eval``;
@@ -47,6 +47,16 @@ def same_keys(b, r):
     return [k for k in b if k in r and b[k] != r[k]]
 
 
+def genome(r):
+    """gatool's genome record of design r in the stored modules' form: the CP genome's ``fresh`` part read
+    back as ``u`` = fresh["enrichment_wt_pct"] and ``d`` = fresh["n_gd_rods"] (technical spec R12); the
+    reference genome's record unchanged."""
+    g = r["genome"]
+    if "fresh" not in g:
+        return g
+    return dict(g, u=g["fresh"]["enrichment_wt_pct"], d=g["fresh"]["n_gd_rods"])
+
+
 def counts_ab(b, r):
     """True if the stored n_A, n_B equal gatool's per-type counts."""
     return (b["n_A"], b["n_B"]) == (r["n_fresh_by_type"]["A"], r["n_fresh_by_type"]["B"])
@@ -74,7 +84,7 @@ def test_best_design_presets(runs, preset, folder):
         assert len([x for x in b if x in r]) >= 18
         assert same_keys(b, r) == [], (preset, k)
         assert counts_ab(b, r)
-        assert st["best_genome"] == {x: r["genome"][x] for x in st["best_genome"]}
+        assert st["best_genome"] == {x: genome(r)[x] for x in st["best_genome"]}
         assert st["n_eval"] == g["n_eval"] and st["ga_best_F"] == r["F_at_selection"]
         assert [h["F"] for h in st["hof"]] == [h["F"] for h in g["hof"]]
 
@@ -87,7 +97,7 @@ def test_ssga_preset(runs):
             b, r = st[sk], g[gk]
             assert same_keys({x: v for x, v in b.items() if x != "F"}, r) == [], (k, sk)
             assert b["F"] == r["F_ref"] and b["F_ss"] == r["F"] and b["appeal"] == r["appeal"] and counts_ab(b, r)
-            assert st[sk + "_genome"] == {x: r["genome"][x] for x in st[sk + "_genome"]}
+            assert st[sk + "_genome"] == {x: genome(r)[x] for x in st[sk + "_genome"]}
         assert st["n_eval"] == g["n_eval"]
 
 

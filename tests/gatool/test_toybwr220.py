@@ -7,8 +7,8 @@ that the tool relies on, checked on the repository's own toybwr.
 * No cap: the 560 and 764 reference patterns' ``L_efpd`` lie above toybwr 2.1.0's old cap,
   ``(n_steps + 2) * dE * efpd_per_gwdt``.
 * F-0066: a 2.1.0-format data file under 2.2.0 gives no loadings, and ``ref`` and ``cp`` on the old gene
-  run the short configuration.  (``cp`` with the loading gene only with a full table is added with the
-  loading gene, M4.2b.)
+  run the short configuration; ``cp`` with the loading gene stops with E12 (a) without a table and runs
+  with a full ``[fuel.<type>]`` loading table (F-0095, M4.2b).
 * The default problem's ``cpga`` seed 0 equals the stored run in every compared number (slow).
 
 The module is skipped on a toybwr before 2.2.0 (no ``toybwr.checks.LOADING_KEYS``).
@@ -118,15 +118,37 @@ def test_210_format_file_has_no_loadings(file_210):
 
 @pytest.mark.parametrize("variant", ["ref", "cp"])
 def test_210_format_file_runs(file_210, tmp_path, variant):
-    """F-0066: ``ref`` and ``cp`` on the old gene (the only CP gene before M4.2b) run the short
+    """F-0066: ``ref`` and ``cp`` on the old gene (``cp.fresh_gene = "enrichment_gd"``, F-0095) run the short
     configuration on a 2.1.0-format data file under 2.2.0, every design valid, with no loadings recorded."""
     out = tmp_path / "o"
+    cp = {"cp": {"fresh_gene": "enrichment_gd"}} if variant == "cp" else {}
     gatool.run(gatool.config(variant=variant, seeds=[0], ga=SHORT,
-                             run={"workers": 1, "out": str(out), "data": file_210(240)}))
+                             run={"workers": 1, "out": str(out), "data": file_210(240)}, **cp))
     rec = json.loads((out / "run_seed0.json").read_text())
     assert rec["model_version"].endswith(".local")
     assert rec["reported"]["valid"] and rec["fittest"]["valid"]
     assert all(v["u235_kg_per_m"] is None for v in rec["config"]["fuel"]["loadings"].values())
+
+
+def test_210_format_file_loading_gene_needs_full_table(file_210, tmp_path):
+    """F-0066, F-0095: on a 2.1.0-format data file under 2.2.0, ``cp`` with the loading gene (the default)
+    stops with E12 (a) naming every type of the data file; with a full ``[fuel.<type>]`` loading table (here
+    the released file's loadings) it runs the short configuration, every design valid, with the table's
+    loadings recorded (source "table") and no W7."""
+    path = file_210(240)
+    cfg, info = resolve({"run": {"data": path, "variant": "cp"}})
+    errors, _, _ = validate(cfg, info)
+    assert [c for c, _ in errors] == ["E12"] and "(a)" in errors[0][1] and "E49G8" in errors[0][1]
+    with open(core_data_path(240)) as f:
+        ft = json.load(f)["fuel_types"]
+    table = {t: {k: r[k] for k in FUEL.LOADING_KEYS} for t, r in ft.items()}
+    out = tmp_path / "o"
+    gatool.run(gatool.config(variant="cp", seeds=[0], ga=SHORT, fuel=table,
+                             run={"workers": 1, "out": str(out), "data": path}))
+    rec = json.loads((out / "run_seed0.json").read_text())
+    assert rec["reported"]["valid"] and rec["fittest"]["valid"] and "W7" not in [c for c, _ in rec["warnings"]]
+    assert rec["config"]["fuel"]["gene"]["kind"] == "loading" and rec["config"]["fuel"]["loadings"] == table
+    assert all(v == "table" for s in rec["config"]["fuel"]["source"]["loadings"].values() for v in s.values())
 
 
 @pytest.mark.slow
@@ -142,6 +164,7 @@ def test_cpga_seed0_equals_stored(tmp_path):
     assert [k for k in b if k in r and k != "F" and b[k] != r[k]] == []
     assert r["F_ref"] == b["F"] and r["F_at_selection"] == st["ga_best_F"] and new["n_eval"] == st["n_eval"]
     assert all(r["map"][k] == st["best_map"][k] for k in ("dest", "design", "age"))
-    assert all(r["genome"][k] == v for k, v in st["best_genome"].items())
+    old = dict(r["genome"], u=r["genome"]["fresh"]["enrichment_wt_pct"], d=r["genome"]["fresh"]["n_gd_rods"])
+    assert all(old[k] == v for k, v in st["best_genome"].items())        # R12: u and d read from fresh
     assert all([h[k] for h in st["history"]] == [h[k] for h in new["history"]] for k in ("best_F", "mean_F"))
     assert [h["F"] for h in st["hof"]] == [h["F"] for h in new["hof"]]

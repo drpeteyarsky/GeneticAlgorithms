@@ -116,13 +116,20 @@ def test_e9_out_folder(tmp_path, m240):
 
 
 def test_e12_missing_descriptors():
-    """E12: a fuel type in the data file with no descriptors (with cp); none without cp."""
+    """E12 (a): with the loading gene, a data file whose types carry no loadings (the synthetic three-type
+    file, in toybwr 2.0.0's format) is refused, naming every type; with the old gene the fresh types of its
+    default problem (A, B; C has no fresh candidates) have both values; without cp nothing is needed; a full
+    loading table lets the loading gene run (technical R6, R7, R15)."""
     p = os.path.join(DATA, "bwr_toy_data_3types.json")
-    errors, _ = check({"run": {"variant": "cp", "data": p}})
-    assert "E12" in errors
+    cfg, info = resolve({"run": {"variant": "cp", "data": p}})
+    e, _, _ = validate(cfg, info)
+    assert [c for c, _ in e] == ["E12"] and "(a)" in e[0][1] and "['A', 'B', 'C']" in e[0][1]
     errors, _ = check({"run": {"variant": "ref", "data": p}})
     assert "E12" not in errors
-    errors, _ = check({"run": {"variant": "cp", "data": p}, "fuel": {"C": {"enrichment_wt_pct": 3.9, "n_gd_rods": 6}}})
+    errors, _ = check({"run": {"variant": "cp", "data": p}, "cp": {"fresh_gene": "enrichment_gd"}})
+    assert "E12" not in errors
+    table = {t: {"u235_kg_per_m": 1.7 + 0.1 * i, "gd2o3_kg_per_m": 0.1 * i} for i, t in enumerate("ABC")}
+    errors, _ = check({"run": {"variant": "cp", "data": p}, "fuel": table})
     assert "E12" not in errors
 
 

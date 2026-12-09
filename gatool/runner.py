@@ -267,7 +267,8 @@ def run(user, verbose=False):
                 config_hash=config_hash(cfg), model_version=model.version, core=core,
                 data_file=os.path.basename(data_path(cfg)),
                 # verified: a stored-result combination on a verified identifier with no W3 change (technical 8, item 4)
-                verified=verified_240(cfg["run"]["variant"], model.version) and "W3" not in [c for c, _ in warns])
+                verified=verified_240(cfg["run"]["variant"], model.version, cfg["cp"]["fresh_gene"])
+                and "W3" not in [c for c, _ in warns])
     for c, m in warns:
         print(f"warning {c}: {m}", flush=True)
     seeds = cfg["run"]["seeds"]
