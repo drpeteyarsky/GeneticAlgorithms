@@ -550,7 +550,8 @@ def validate(cfg, info, model=None):
         # are rewritten (summary) or are not results; extend if another result file is ever added
         h, mv = config_hash(cfg), (model.version if model is not None else None)
         bad = {"foreign": [], "unreadable": []}
-        for fn in sorted(glob.glob(os.path.join(out, "run_seed*.json"))):
+        # the folder is escaped so a '[', ']', '*' or '?' in its path is not read as a pattern (F-0046)
+        for fn in sorted(glob.glob(os.path.join(glob.escape(out), "run_seed*.json"))):
             state = _json_state(fn, h, mv)
             if state in bad:
                 bad[state].append(os.path.basename(fn))

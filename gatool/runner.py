@@ -44,15 +44,26 @@ def prepare(user, check_out=True):
 
 
 def git_commit():
-    """The repository's git commit (HEAD), with '-dirty' appended when gatool/ or ssga/ has uncommitted
-    changes (``git status --porcelain -- gatool ssga`` not empty), or 'unknown' outside a git checkout."""
+    """The repository's git commit, for the run files.
+
+    Returns:
+        HEAD's commit id, with '-dirty' appended when gatool/, ssga/ or toybwr/ has uncommitted changes
+        (``git status --porcelain -- gatool ssga toybwr`` not empty; technical Section 3.6, F-0047), so a
+        run on a locally changed toy model is marked too.  'unknown' outside a git checkout, when git is
+        missing, or when git does not answer within 10 s.
+
+    Raises:
+        Nothing: OSError and subprocess errors give 'unknown'.
+
+    Assumes the repository root is the folder above this package (found from this module's __file__).
+    """
     root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
     try:
         head = subprocess.run(["git", "-C", root, "rev-parse", "HEAD"], capture_output=True, text=True,
                               timeout=10).stdout.strip()
         if not head:
             return "unknown"
-        dirty = subprocess.run(["git", "-C", root, "status", "--porcelain", "--", "gatool", "ssga"],
+        dirty = subprocess.run(["git", "-C", root, "status", "--porcelain", "--", "gatool", "ssga", "toybwr"],
                                capture_output=True, text=True, timeout=10).stdout.strip()
         return head + ("-dirty" if dirty else "")
     except (OSError, subprocess.SubprocessError):
@@ -73,7 +84,19 @@ def _finite(x):
 
 
 def _json(obj):
-    """Strict JSON text of obj (indent 1, as the run files have always been written)."""
+    """Strict JSON text of obj (indent 1, as the run files have always been written).
+
+    Args:
+        obj: a JSON-ready structure (dicts, lists, tuples, str, int, float, bool, None).
+
+    Returns:
+        The JSON text, with every NaN or infinite float written as null (through ``_finite``).
+
+    Raises:
+        ValueError: only if a non-finite float reached json.dumps, that is if ``_finite`` missed one
+            (``allow_nan=False``); it guards the strict-JSON promise rather than being expected.
+        TypeError: if obj holds a value json cannot serialize.
+    """
     return json.dumps(_finite(obj), indent=1, allow_nan=False)
 
 
@@ -155,7 +178,25 @@ def _one(args):
 
 def _seed(cfg, seed, warns, meta, verbose):
     """Run one seed and write run_seed<k>.txt, then run_seed<k>.json (the mark of a complete seed),
-    both atomically.  Returns the summary row."""
+    both atomically, into the folder cfg["run"]["out"].
+
+    Args:
+        cfg: the validated configuration (gatool.config / settings.validate).
+        seed: the seed number k.
+        warns: the run's warnings as (code, message) pairs, stored in the run files.
+        meta: fields common to every seed's record (variant, config hash, model identifier, version,
+            git commit, configuration).
+        verbose: print the generation log of the GA loop.
+
+    Returns:
+        The seed's summary row (``_row``), with None for any quantity that has no value.
+
+    Raises:
+        Any exception of the model, the GA loop or the file writes (for example OSError).  It does not
+        catch them: its caller ``_one`` turns each into run_seed<k>.error.txt and an error row (B-3.30).
+
+    Assumes E9 has passed for the folder, so writing over this seed's files loses no other configuration.
+    """
     from toybwr import ToyBWR
     from .loop import run_seed
     model = ToyBWR(data_path(cfg))
@@ -252,7 +293,9 @@ def write_summary(od, wall=None):
     E9).  Prints the summary without its warnings (``run`` has printed them).  Returns the summary dict,
     or None (no file written) when the folder holds no complete seed."""
     recs = []
-    for fn in sorted(glob.glob(os.path.join(od, "run_seed*.json")), key=lambda p: int(os.path.basename(p)[8:-5])):
+    # the folder is escaped so a '[', ']', '*' or '?' in its path is not read as a pattern (F-0046)
+    for fn in sorted(glob.glob(os.path.join(glob.escape(od), "run_seed*.json")),
+                     key=lambda p: int(os.path.basename(p)[8:-5])):
         if os.path.isfile(fn[:-5] + ".txt"):
             with open(fn) as f:
                 recs.append(json.load(f))

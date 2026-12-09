@@ -85,8 +85,9 @@ def test_seed_states(tmp_path, done):
 @pytest.mark.parametrize("plant", ["hash", "model", "unreadable"])
 def test_e9_refuses_and_never_deletes(tmp_path, done, plant):
     """E9 refuses a folder holding a foreign (other hash, other model identifier) or unreadable
-    run_seed*.json, for a seed of this run and for a seed outside it; the folder is left byte for byte."""
-    out = tmp_path / "run"
+    run_seed*.json, for a seed of this run and for a seed outside it; the folder is left byte for byte.
+    The folder name holds glob metacharacters, so E9 must escape it (F-0046)."""
+    out = tmp_path / "run[1]"
     out.mkdir()
     rec = json.loads((done / "run_seed0.json").read_text())
     if plant == "hash":
@@ -319,6 +320,19 @@ def test_compare_names_unreadable_file(tmp_path, done):
         compare.compare([str(d)])
 
 
+def test_summary_and_compare_in_bracket_folder(tmp_path, done):
+    """write_summary and compare read every run file of a folder whose name holds glob metacharacters
+    ('[', ']'), because both escape the folder before the glob (F-0046)."""
+    d = tmp_path / "results [old]"
+    d.mkdir()
+    for fn in ("run_seed0.json", "run_seed0.txt", "run_seed1.json", "run_seed1.txt"):
+        (d / fn).write_bytes((done / fn).read_bytes())
+    summ = runner.write_summary(str(d))
+    assert summ is not None and summ["seeds"] == [0, 1]
+    assert strict((d / "summary.json").read_text())["seeds"] == [0, 1]
+    assert "(2 seeds)" in compare.compare([str(d)])
+
+
 def test_one_pbpr_limit():
     """The runner and compare use fom.PBPR_LIMIT (F-0028), which is 1 because PBPR is already relative to
     the data file's bundle power limit."""
@@ -326,11 +340,42 @@ def test_one_pbpr_limit():
 
 
 def test_version_and_git_flag():
-    """Version 1.0.0.dev0; git_commit carries -dirty exactly when gatool/ or ssga/ has uncommitted changes."""
+    """Version 1.0.0.dev0; git_commit carries -dirty exactly when gatool/, ssga/ or toybwr/ has uncommitted
+    changes."""
     assert gatool.__version__ == "1.0.0.dev0"
     head = subprocess.run(["git", "-C", SRC, "rev-parse", "HEAD"], capture_output=True, text=True).stdout.strip()
     if not head:
         pytest.skip("not a git checkout")
-    dirty = subprocess.run(["git", "-C", SRC, "status", "--porcelain", "--", "gatool", "ssga"],
+    dirty = subprocess.run(["git", "-C", SRC, "status", "--porcelain", "--", "gatool", "ssga", "toybwr"],
                            capture_output=True, text=True).stdout.strip()
     assert runner.git_commit() == head + ("-dirty" if dirty else "")
+
+
+def test_git_flag_covers_toybwr(tmp_path, monkeypatch):
+    """A change under toybwr/ sets -dirty, as one under gatool/ or ssga/ does; a change elsewhere does not
+    (F-0047, F-0049).  The check runs in a temporary git repository with the same top-level folders, so
+    the real working tree is never changed: git_commit finds the repository from runner's __file__."""
+    def git(*args):
+        """Run git in the temporary repository (test identity, no signing); return its stdout."""
+        return subprocess.run(["git", "-C", str(tmp_path), "-c", "user.name=test", "-c",
+                               "user.email=test@example.invalid", "-c", "commit.gpgsign=false", *args],
+                              capture_output=True, text=True, check=True).stdout
+    try:
+        git("init", "-q")
+    except (OSError, subprocess.CalledProcessError):
+        pytest.skip("git not available")
+    for folder in ("gatool", "ssga", "toybwr", "docs"):
+        (tmp_path / folder).mkdir()
+        (tmp_path / folder / "__init__.py").write_text("# v1\n")
+    git("add", "-A")
+    git("commit", "-q", "-m", "init")
+    head = git("rev-parse", "HEAD").strip()
+    monkeypatch.setattr(runner, "__file__", str(tmp_path / "gatool" / "runner.py"))
+    assert runner.git_commit() == head
+    (tmp_path / "docs" / "__init__.py").write_text("# v2\n")              # outside the three folders
+    assert runner.git_commit() == head
+    for folder in ("toybwr", "ssga", "gatool"):
+        git("checkout", "-q", "--", ".")
+        assert runner.git_commit() == head
+        (tmp_path / folder / "__init__.py").write_text("# changed\n")
+        assert runner.git_commit() == head + "-dirty", folder

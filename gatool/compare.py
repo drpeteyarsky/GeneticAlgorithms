@@ -43,7 +43,8 @@ def _field_error(fn, e):
 def _load_folder(d):
     """Rows, histories, model identifiers, W3 flag and variant of one folder."""
     runs = {}
-    for fn in glob.glob(os.path.join(d, "run_seed*.json")):
+    # the folder is escaped so a '[', ']', '*' or '?' in its path is not read as a pattern (F-0046)
+    for fn in glob.glob(os.path.join(glob.escape(d), "run_seed*.json")):
         base = os.path.basename(fn)[8:-5]
         if base.isdigit():
             runs[int(base)] = _read(fn)
