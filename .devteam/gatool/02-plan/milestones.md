@@ -2,16 +2,30 @@
 id: PLAN-MS-001
 type: plan
 author_role: team-lead
-milestone: M3
-version: 8
+milestone: M4
+version: 9
 status: approved
 owner: team
-inputs: [BRIEF-001 version 2, UC-001, DECISIONS (#1 to no. 17), docs/gatool/spec.md rev 2, .quickdev/gatool/bundle, SPEC-REV3-DELTA v4, SPEC-BEH-001 v4, SPEC-TECH-001 v4, REV-M2-spec v3, REV-M3-prototypes, REV-M4.1, BN-M3.4, BN-M3.5, BN-M4.1 v2, BN-M4.2a, NOTE-TOYBWR-220 (with its 03:41Z update), CALC extrapolation_exposure, CALC loading_gene, F-0001 to F-0086, F-0100, BN-M3.4b, BN-M3.5b, BN-M4.3a, CALC extrapolation_220_build, CALC loading_gene_draw, NOTE-TOYBWR-220 (05:10Z update), D-0004, D-0005, D-0006, D-0007, REV-M2-spec v4, REV-M3-prototypes v4, REV-M4.2a, REV-M4.3a, TEST-PLAN-001 v1, BN-M4.1d, BN-M4.2b, CALC extrapolation_220_build v2, CALC loading_gene_gaussian, F-0095 to F-0117]
+inputs: [BRIEF-001 version 2, UC-001, DECISIONS (#1 to no. 17), docs/gatool/spec.md rev 2, .quickdev/gatool/bundle, SPEC-REV3-DELTA v4, SPEC-BEH-001 v4, SPEC-TECH-001 v4, REV-M2-spec v3, REV-M3-prototypes, REV-M4.1, BN-M3.4, BN-M3.5, BN-M4.1 v2, BN-M4.2a, NOTE-TOYBWR-220 (with its 03:41Z update), CALC extrapolation_exposure, CALC loading_gene, F-0001 to F-0086, F-0100, BN-M3.4b, BN-M3.5b, BN-M4.3a, CALC extrapolation_220_build, CALC loading_gene_draw, NOTE-TOYBWR-220 (05:10Z update), D-0004, D-0005, D-0006, D-0007, D-0008, REV-M2-spec v4, REV-M2-spec v5, REV-M4.2b, REV-M4.3b, REV-M4.4, BN-M4.4, NOTE-TOYBWR-220 (08:18Z update), F-0122 to F-0140, REV-M3-prototypes v4, REV-M4.2a, REV-M4.3a, TEST-PLAN-001 v1, BN-M4.1d, BN-M4.2b, CALC extrapolation_220_build v2, CALC loading_gene_gaussian, F-0095 to F-0117]
 visible_to: [team-lead, liaison, architect, engineer, test-engineer, qa-reviewer, technical-writer, release-manager]
 ---
 # Milestones
 Track: **standard** from D-0005 (fast track of decision #7 left on a trigger set in plan v5; reasons below)
 Team: lean (decision #7) — roster in 02-plan/team.md (no Researcher, no Planner, no Beta Tester; Technical Writer kept)
+
+Version 9 (D-0008). Every D-0007 group returned, and the freeze stands. No re-plan: the work follows version 8, with these changes.
+
+**What changed.**
+- **The freeze stands** from 2026-12-09 (REV-M4.4's date), at commit 88d908d, on toybwr 2.2.0 (576c314). All five conditions of D-0007 hold. `specpga` passed S§9.1 (t −0.90 to +0.85; generations +0.10 to −1.43 SE; 9 of 10 reported designs extrapolated), so `cp+spe` is listed under the frozen 240 identifier, and F-0097 is moot (AC-3 met for all five presets).
+- **Accepted:** M4.2b (REV-M4.2b pass with fixes), M4.3b (REV-M4.3b pass), M4.4 (REV-M4.4 pass). M2 v7 stands (REV-M2-spec v5 pass with fixes); v8 makes text fixes only (F-0111, F-0134, F-0105's answer, and my rulings on F-0122, F-0123, F-0128, F-0136).
+- **Check-in 2** was sent (variant 3 (a), with the W1 line). Pete's answer is decision #19, pending.
+- **M4.5 is split in three.** M4.5a makes the M4.5 commit before the runs: the hall of fame in R12's form (F-0125 with F-0137), `list`'s status text (F-0139), option help (F-0140), test 16's docstring (F-0138), and the run driver `benchmarks/gatool_matrix.py`. None of it may change a number; the Engineer proves it leaf by leaf against 88d908d, and BN-M4.4 gets a dated addendum (technical Section 8 item 3). M4.5b runs the matrix on that commit. M4.5c writes `run_matrix` and commits the results.
+- **The long runs run in a detached worktree at the M4.5 commit,** outside the repo tree, because workspace commits share the branch and every run file records HEAD (risk 12).
+- **Rulings.** F-0122: option 1 (`ssga`'s selection F compared to 1e-9). F-0128: option 1 (every seed must pass S§9.2 parts 2 and 3; a failure is a result that comes to me, and I decide whether it goes to Pete). F-0136: option 2 (part 1 reapplies the checker; no new run-file key).
+- **F-0105 answered** by the toybwr thread (08:18Z): the medians are the default problem pooled over three cores; the random A/B set's ranking (0.53 to 0.69 on 560 and 764) still stands, and GA designs far past the window there probably behave like it. Written into delta 9.1 as measured fact (v8); Pete hears it at the next contact.
+- **M4.6:** drafts accepted; version 2 fills the freeze record and the F-0105 text, applies the README §4 patch (F-0100) and the glossary; QA reviews it (REV-M4.6) beside the runs.
+
+Version 8's text follows; where it differs from the above, version 9 holds.
 
 Version 8 (D-0007). Every D-0006 group returned, and Pete gave the M3 go-ahead (decision #18). No re-plan: the work follows version 7, with these changes.
 
@@ -90,7 +104,7 @@ Notebook format: Jupyter is not installed, so calculation notebooks are Markdown
 
 | ID | Parent | Instrumental goal | Local acceptance criteria | Status |
 |---|---|---|---|---|
-| M2 | — | The technical design covers everything the prototype left open, including Pete's check-in 1 answers. | Delta, behaviour and technical v6 accepted by me: D-0005 items written in (F-0050 with F-0064, F-0053 with F-0062, F-0055 with F-0073, the 2.2.0 root-cause pass, F-0063, F-0065, F-0076), and D-0006's (decisions #15 to #17, F-0081, F-0086); QA review of v6 has no open major; Pete's part 2 answers written in; delta and amended AC-4 (F-0051) confirmed by Pete (M2 gate). | **accepted** (D-0007); delta, behaviour, technical approved at v6 on decisions #8 to #18; v7 text fixes ordered (D-0007 A), QA confirms (REV-M2-spec v5, D-0007 C) |
+| M2 | — | The technical design covers everything the prototype left open, including Pete's check-in 1 answers. | Delta, behaviour and technical v6 accepted by me: D-0005 items written in (F-0050 with F-0064, F-0053 with F-0062, F-0055 with F-0073, the 2.2.0 root-cause pass, F-0063, F-0065, F-0076), and D-0006's (decisions #15 to #17, F-0081, F-0086); QA review of v6 has no open major; Pete's part 2 answers written in; delta and amended AC-4 (F-0051) confirmed by Pete (M2 gate). | **accepted** (D-0007); delta, behaviour, technical approved at v6 on decisions #8 to #18; v7 done (REV-M2-spec v5 pass with fixes); v8 text fixes ordered (D-0008 A), QA confirms (REV-M2-spec v6, D-0008 B) |
 | M3 | — | The project's riskiest assumptions are tested before the full build. | M3.1 to M3.5b each give a proceed or re-plan decision, after QA reran their notebooks; Pete gives the M3 go-ahead. | **closed** (D-0007): every rerun matched (REV-M3-prototypes v4); M3 go-ahead given (decision #18) |
 | M3.1 | M3 | The n-dimensional fresh gene keeps the defaults exact. | See version 4. | done: proceed (D-0002); the gene itself is no longer needed (technical v4) |
 | M3.2 | M3 | The fuel selection works on the real 2.1.0 interface. | See version 4. | done: proceed, with M3.2b (D-0002) |
@@ -108,10 +122,13 @@ Notebook format: Jupyter is not installed, so calculation notebooks are Markdown
 | M4.2a | M4 | The user picks the fresh types per problem; fuel data is read and recorded, never hard-coded. | See version 5, plus QA's review REV-M4.2a with no open major. | **accepted** (D-0007): REV-M4.2a pass with fixes; F-0109 to M4.3b; F-0116 fixed at M4.2b |
 | M4.2b | M4 | The CP fresh gene is the assembly loading gene with an even first-generation draw (decision #17); the presets keep the old gene. | As technical v6 specifies: the loading gene as default with the even first-generation draw in v6's random-number form (F-0086); override with W7 (decision #15); old gene pinned; one-type rule; W6 (with F-0065); E12 (a), E17; R5 by F-0066; tests on synthetic libraries and on the repo's toybwr 2.2.0; `cpga` bit-identical to the stored runs on seeds 0 and 1, and `specpga` on seeds 0 and 1 while on toybwr 2.1.0 (not on 2.2.0, decision #16); M3.5b's even-draw `cp` seed 0 reproduced; Gaussian-mutation information check (`build/calcs/loading_gene_gaussian.md`); F-0003, F-0026, F-0054, F-0065, F-0066, F-0086 confirmed. | built (eb8ba5c, on 2.2.0; 531 passed; `cpga` exact; M3.5b's `cp` seed 0 reproduced; Gaussian A share 0.472); accepted after REV-M4.2b (D-0007 A) |
 | M4.3a | M4 | Validation, outputs, resume and compare are complete, apart from the extrapolation flags. | See version 5 (technical v4 Section 4 row M4.3a); the five presets identical on seeds 0 and 1; QA's review REV-M4.3a with no open major. | **accepted** (D-0007): REV-M4.3a pass; F-0110 to M4.3b; F-0100 queued for M4.6 |
-| M4.3b | M4 | Extrapolated cycle lengths are flagged and counted; one BLAS thread per worker whatever the import order. | As technical v6 specifies: `efpd_extrapolated` from `L_extrapolated`, with the one-line k-eff fallback on a toybwr before 2.2.0 (F-0081), `L_extrap_efpd` not recorded (technical alternative 17), `window_efpd` in every run file, counts in summary and compare; F-0063 as the Architect decides; tests 14, 15 on 2.2.0 and a synthetic file. | ordered (D-0007 A), on eb8ba5c; REV-M4.3b in D-0007 B |
-| M4.4 | M4 | The integrated tool reproduces the presets, and the numbers are frozen. | Technical v6 Section 8: at-cap count and row-level check against 2.1.0 (F-0062); identity of `reference`, `cpga`, `afga`, `ssga` seed 0 between 2.0.0 and the frozen version; `specpga` seeds 0 to 9 on the frozen version against the stored 10 by S§9.1 as pass or fail (decision #16; a failure is reported as toybwr's change, with the extrapolated count, and does not stop the freeze); preset match S§9.1 for the four presets; freeze record (gatool commit, toybwr version and commit, three identifiers); `VERIFIED_240_IDS` as v5 specifies; F-0062 confirmed by its finder; I declare the freeze. Check-in 2 follows. | ordered (D-0007 E), after REV-M4.2b and REV-M4.3b; REV-M4.4 in D-0007 F; freeze declared in advance on conditions (D-0007 Notes) |
-| M4.5 | M4 | The 10-seed results exist for the report. | AC-6: 12 x 10 seeds on 240, 560 and 764 at defaults (loading gene with the even draw; no add-on, decision #17); the S§10.3 item 4 demonstrations; one model identifier per table; every run file carries the frozen commit; compare tables with extrapolation counts; QA reran one cell per core. | planned: after Pete's answer at check-in 2 (decision #19); ordered in D-0008 |
-| M4.6 | M4 | The general docs exist. | Version 5's criteria, plus: the default gene and its even first-generation draw (decision #17, with the delta's plain sentence on generation 0), the override and W7, the extrapolation's measured accuracy (05:10Z figures) and its effect on the fitness (F-0056), how `specpga` is verified (decision #16); F-0100 (README §4 rows 1e, 6e, 8, 9, 10; resume; summary times). | ordered (D-0007 D): after the Architect's v7 and REV-M4.3b; beside M4.4; freeze items as placeholders until M4.4 |
+| M4.3b | M4 | Extrapolated cycle lengths are flagged and counted; one BLAS thread per worker whatever the import order. | As technical v6 specifies: `efpd_extrapolated` from `L_extrapolated`, with the one-line k-eff fallback on a toybwr before 2.2.0 (F-0081), `L_extrap_efpd` not recorded (technical alternative 17), `window_efpd` in every run file, counts in summary and compare; F-0063 as the Architect decides; tests 14, 15 on 2.2.0 and a synthetic file. | **accepted** (D-0008): built 3bee2b0; REV-M4.3b pass; F-0025, F-0109, F-0110 closed |
+| M4.4 | M4 | The integrated tool reproduces the presets, and the numbers are frozen. | Technical v6 Section 8: at-cap count and row-level check against 2.1.0 (F-0062); identity of `reference`, `cpga`, `afga`, `ssga` seed 0 between 2.0.0 and the frozen version; `specpga` seeds 0 to 9 on the frozen version against the stored 10 by S§9.1 as pass or fail (decision #16; a failure is reported as toybwr's change, with the extrapolated count, and does not stop the freeze); preset match S§9.1 for the four presets; freeze record (gatool commit, toybwr version and commit, three identifiers); `VERIFIED_240_IDS` as v5 specifies; F-0062 confirmed by its finder; I declare the freeze. Check-in 2 follows. | **accepted; the freeze stands** (D-0008) from 2026-12-09 at 88d908d: all steps pass, `specpga` passes S§9.1, REV-M4.4 pass (items 1 to 7 match); F-0053, F-0062 closed; addendum for the M4.5 commit (M4.5a) |
+| M4.5 | M4 | The 10-seed results exist for the report. | AC-6: 12 x 10 seeds on 240, 560 and 764 at defaults (loading gene with the even draw; no add-on, decision #17); the S§10.3 item 4 demonstrations; one model identifier per table; every run file carries the frozen commit; compare tables with extrapolation counts; QA reran one cell per core. | ordered (D-0008): M4.5a now; M4.5b and M4.5c after decision #19 "Go ahead"; REV-M4.5 (D-0008 F) |
+| M4.5a | M4.5 | The long runs start on one commit, with every run-file record final and a tested driver. | The M4.5 commit: hall of fame in R12's form (F-0125), `list` status (F-0139), option help (F-0140), test 16 docstring (F-0138), `benchmarks/gatool_matrix.py` with a unit test and a smoke wave; leaf-by-leaf comparison with 88d908d shows only the allowed differences; full suite and test 10 pass; clean status; BN-M4.4 addendum; REV-M4.5a (reading) finds no change that can move a number. | ordered (D-0008 A) |
+| M4.5b | M4.5 | The 410 seeds of AC-6 and S§10.3 item 4 exist on the M4.5 commit. | Blocks 240, 240-demo, 560, 764 complete in a detached worktree at the M4.5 commit, in chunks under 2 hours with resume; every run file carries the M4.5 commit (no `-dirty`) and its core's frozen identifier; chunk log in `build/notes/M4.5.md`. | ordered (D-0008 C), after M4.5a and decision #19 |
+| M4.5c | M4.5 | The matrix is checked and reported. | `build/calcs/run_matrix.md` (C13) as technical v8 Sections 9.1 and 11 define it (F-0128 option 1; F-0136 option 2); compare tables per block; S§9.2 failures reported and raised as findings; `results/gatool/` committed; REV-M4.5 (QA reran one cell per core) with no open major. | ordered (D-0008 C, F) |
+| M4.6 | M4 | The general docs exist. | Version 5's criteria, plus: the default gene and its even first-generation draw (decision #17, with the delta's plain sentence on generation 0), the override and W7, the extrapolation's measured accuracy (05:10Z figures) and its effect on the fitness (F-0056), how `specpga` is verified (decision #16); F-0100 (README §4 rows 1e, 6e, 8, 9, 10; resume; summary times). | drafts accepted (D-0008); version 2 ordered (D-0008 D: freeze record, F-0105 text, README §4 patch, glossary v1); REV-M4.6 (D-0008 E) |
 | M5 | — | The product is verified and no finding is open. | Test plan executed; QA reran the preset-match and run-matrix notebooks; all findings closed by their finders; source-listing appendices generated by script from the final code. | planned |
 | M6 | — | Appendices and the report are walked through and confirmed. | Verification and performance report compiles Tables 16 to 20 and all new results; glossary appendix; lessons learned in `docs/appendices/_lessons.md`. | planned |
 | M7 | — | The customer signs off the delivery. | PR 18 open with code, tests, results and docs; release notes; customer sign-off logged. | planned |
@@ -142,10 +159,28 @@ Rows of tasks already done are in versions 4 and 5.
 | M4.6 | Technical Writer | brief v2, use cases, the three v7 documents, build notes M3.3 and M4.1 to M4.3b, F-0015, F-0100, F-0105, glossary, code and CLI help at the M4.3b commit | `docs/general/user-guide.md`, `docs/general/programmers-manual.md` drafts | Criteria in the table above; freeze items as placeholders. |
 | M4.4 | Engineer | technical v7 (or v6 with D-0007's rulings); test plan; REV-M4.2b, REV-M4.3b; BN-M3.4, M3.4b, M4.1d, M4.2b, M4.3b; M3.4's and M3.4b's notebooks, scripts and recordings; F-0053, F-0062, F-0106, F-0107, F-0117; S§9.1; repo | freeze commit; `build/notes/M4.4-freeze.md`; `build/calcs/toybwr_identity.md`; `build/calcs/preset_match.md` | Criteria in the table above, apart from the declaration. |
 | REV-M4.4 | QA Reviewer | the freeze record and both notebooks; technical Section 8; F-0062, F-0106, F-0107; the freeze commit (detached worktree) | `reviews/REV-M4.4.md` | A verdict and a match-or-finding line for each of D-0007 F's items 1 to 7. |
+| M4.5a | Engineer | technical, behaviour, delta v7; test plan v2; REV-M4.2b, REV-M4.3b, REV-M4.4; BN-M4.4, M4.3b, M3.3; F-0122, F-0125, F-0137 to F-0140; S§10.3 and Table 20; repo | the M4.5 commit; `build/notes/M4.5a.md`; BN-M4.4 addendum | Criteria in the table above. |
+| M2 v8 | Architect | brief v2; the three v7 documents; REV-M2-spec v5; BN-M4.4, NOTE-TOYBWR-220 (08:18Z); F-0105, F-0111, F-0122, F-0123, F-0128, F-0134, F-0136; repo read only | the three documents v8 (approved); Resolutions | D-0008 A's done-when. |
+| M2-QA v8 and REV-M4.5a | QA Reviewer | the three v8 and v7 documents; REV-M2-spec v5; BN-M4.4 addendum, BN-M4.5a; the diff 88d908d to the M4.5 commit; F-0105, F-0111, F-0122, F-0123, F-0128, F-0134, F-0136, F-0138 to F-0140 | REV-M2-spec v6; `reviews/REV-M4.5a.md` | Items checked; F-0111, F-0134, F-0138 closed or reopened; no open major. |
+| Test plan v3 | Test Engineer | brief v2, use cases, the three v8 documents, plan v9, test plan v2; BN-M4.4, BN-M4.5a; F-0097, F-0122, F-0128, F-0136 | `tests/test-plan.md` v3 | F-0097, F-0136 closed or reopened; every M5 test and walk has a procedure and pass rule. |
+| M4.5b | Engineer | technical v8; BN-M4.4 addendum, BN-M4.5a, BN-M3.3; S§9.2, S§10.3, Table 20; the M4.5 commit (worktree) | run folders of four blocks; `build/notes/M4.5.md` | Criteria in the table above. |
+| M4.5c | Engineer | technical v8; test plan v3; BN-M4.5; Cell R1 of `extrapolation_220_build.md`; F-0117, F-0123, F-0128, F-0136; CPGA report and convergence script | `build/calcs/run_matrix.md`; compare tables; commit of `results/gatool/` | Criteria in the table above, apart from REV-M4.5. |
+| M4.6 v2 | Technical Writer | brief v2, use cases, the three v8 documents; BN-M4.4 addendum, BN-M4.5a, BN-M4.3b, NOTE-TOYBWR-220; the v1 drafts; glossary; F-0100, F-0105, F-0123, F-0137, F-0139, F-0140; CLI help at the M4.5 commit | the two docs v2; `docs/glossary.md` v1; README §4 status table | D-0008 D's done-when. |
+| REV-M4.6 | QA Reviewer | brief v2, use cases, the three v8 documents; the docs v2; BN-M4.4 addendum, BN-M4.5a; F-0100, F-0105, F-0123, F-0139, F-0140; the M4.5 commit (read only) | `reviews/REV-M4.6.md` | A verdict; F-0100 closed or reopened. |
+| REV-M4.5 | QA Reviewer | technical v8; test plan v3; BN-M4.5a, BN-M4.5; `run_matrix.md`; F-0125 and the M4.5 findings; the M4.5 commit (worktree); `results/gatool/` | `reviews/REV-M4.5.md` | A verdict and a match-or-finding line for D-0008 F's items 1 to 5; F-0125 closed or reopened. |
 | Test plan | Test Engineer | brief v2, use cases, delta, behaviour and technical v6, plan v7 | `tests/test-plan.md` | Every AC, behaviour row and use case has a test or check with its milestone. |
 | M4.5, M5, M6, M7 | as version 4 | as version 4, on toybwr 2.2.0, with this version's criteria | as version 4 | as version 4 |
 
 ## Parallel work
+**Version 9 (D-0008):**
+- **Group A, now:** M4.5a (repo working tree, alone; 4 workers) and the Architect's v8 (documents).
+- **Group B,** after both: QA's REV-M2-spec v6 and REV-M4.5a, and the Test Engineer's plan v3 (reading only; may run beside group C).
+- **Group C,** after M4.5a (comparison passing, commit pushed) and decision #19 "Go ahead": M4.5b in a detached worktree at the M4.5 commit, then M4.5c. The only computing agent while it runs; respawned between chunks if needed.
+- **Group D,** after group A: the Writer's M4.6 v2 (beside group C). **Group E,** after D: QA's REV-M4.6 (reading only).
+- **Group F,** after M4.5c: QA's REV-M4.5 (4 workers, alone).
+- **D-0009,** after groups E and F: the M4→M5 gate, and whether any S§9.2 result goes to Pete.
+- One computing agent at a time throughout; one committer in the repo tree at a time (M4.5a, then the Liaison, then M4.5c for `results/gatool/` only).
+
 **Version 8 (D-0007):**
 - **Group A, now:** M4.3b (repo working tree), QA's REV-M4.2b (detached worktree) and the Architect's v7 (documents). At most two computing agents.
 - **Group B,** after M4.3b: QA's REV-M4.3b.
@@ -206,7 +241,19 @@ No block uses a fuel selection (S§10.3, AC-6). Linear extrapolation adds no dep
 
 Escalations go to the customer whenever they arise.
 
-## Risks (ranked, D-0007)
+## Risks (ranked, D-0008)
+Version 9 changes:
+- Risk 2a closed: `specpga` passed S§9.1 at the freeze.
+- Risk 11 closed: the freeze is done; the recordings are no longer needed.
+- Risk 4 closed: the freeze's steps 2 and 3 (a) passed.
+- New risk 12: **M4.5's run files split across commits.** `git_commit` records HEAD, and workspace commits share the branch.
+  - Effect: the run_matrix check "every file carries the frozen commit" fails, and the matrix is not one setup.
+  - Mitigation: M4.5b runs in a detached worktree at the M4.5 commit; the M4.5 commit is recorded in BN-M4.4's addendum; M4.5c and QA check every file.
+- New risk 13: **the agent running the long runs stops before the matrix is done** (context or session limits).
+  - Effect: blocks are left part-done.
+  - Mitigation: the driver resumes (complete seeds skipped, partial ones rerun); the agent ends only between chunks and hands over the next command; the Liaison respawns the same assignment.
+- Risk 5a stands. If a combination fails S§9.2 part 3 on 560 or 764, the finding comes to me, with the window-end line, and D-0009 decides whether it goes to Pete.
+
 Version 8 changes:
 - Risk 1 closed: toybwr 2.2.0 is on main, and its `toybwr/` equals 576c314's (M4.1d).
 - Risk 3a closed: Gaussian A share 0.472 (M4.2b).
