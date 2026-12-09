@@ -39,3 +39,6 @@ Branch: claude/project-thread-xhmbvl. The commit comes when the code lands. Thei
 ## Update 2026-12-09 05:10Z
 - 2.2.0 passed the toybwr team's checks; awaiting Pete's sign-off; not on main yet. Branch at 758a31e; code unchanged since 576c314 (release and tag commit), later commits are docs only.
 - Final accuracy on the default problem: median overestimate +14, +92, +187, +300, +370 EFPD for 0-1, 1-2, 2-3, 3-4, 4-6 steps past the window; Spearman 0.970 (560), 0.962 (764).
+
+## Update 2026-12-09 06:20Z
+- Pete signed off 2.2.0. PR 20 merged: toybwr 2.2.0 is on main (merge c705670); release commit 576c314.
