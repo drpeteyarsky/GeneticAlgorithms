@@ -25,8 +25,8 @@ import math
 #: (a test checks it); the tool keeps its own constant because toybwr's name is not public and does not
 #: exist in toybwr 2.0.0.
 DATA_DESCRIPTORS = ("enrichment_wt_pct", "gd2o3_wt_pct", "n_gd_rods")
-#: The two assembly-loading keys, kg/m (R5).  Provisional: toybwr 2.2.0's names (M4.1d checks them;
-#: a rename changes this one constant).
+#: The two assembly-loading keys, kg/m (R5).  toybwr 2.2.0's final names, equal to
+#: ``toybwr.checks.LOADING_KEYS`` (checked at M4.1d on the released code; test 18 keeps checking it).
 LOADING_KEYS = ("u235_kg_per_m", "gd2o3_kg_per_m")
 #: The old CP gene (revision 2's enrichment and Gd-rod gene), pinned to these two descriptors (R7).
 OLD_GENE = ("enrichment_wt_pct", "n_gd_rods")

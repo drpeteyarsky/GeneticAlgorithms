@@ -59,14 +59,18 @@ def test_descriptors_read_and_recorded_for_every_fresh_type():
             want = ft[t][k]
             assert fuel["descriptors"][t][k] == want
             assert fuel["source"]["descriptors"][t][k] == ("missing" if want is None else "data")
-    assert fuel["descriptors"]["A"] == {"enrichment_wt_pct": 4.2, "gd2o3_wt_pct": None, "n_gd_rods": 8}
-    assert fuel["descriptors"]["B"] == {"enrichment_wt_pct": 3.6, "gd2o3_wt_pct": None, "n_gd_rods": 5}
+    # toybwr 2.2.0 states A's and B's gd2o3_wt_pct (technical [B7] (a), T5); 2.1.0 has them null
+    gd = (5.0, 3.75) if "loading_basis" in json.load(open(core_data_path(240))) else (None, None)
+    assert fuel["descriptors"]["A"] == {"enrichment_wt_pct": 4.2, "gd2o3_wt_pct": gd[0], "n_gd_rods": 8}
+    assert fuel["descriptors"]["B"] == {"enrichment_wt_pct": 3.6, "gd2o3_wt_pct": gd[1], "n_gd_rods": 5}
 
 
-def test_table_fills_and_cross_checks(m240):
+def test_table_fills_and_cross_checks(m240, file_210):
     """R3, R4: the table fills a null of the data file (source "table"); an equal value passes (12 = 12.0);
-    a different value is E12 (b)."""
-    cfg, errors, _, _ = validated({"fuel": {"A": {"gd2o3_wt_pct": 5.0, "n_gd_rods": 8.0}}}, m240)
+    a different value is E12 (b).  The null is A's gd2o3_wt_pct in a 2.1.0-format file (toybwr 2.2.0's
+    released files have no null descriptor)."""
+    cfg, errors, _, _ = validated({"run": {"data": file_210(240)},
+                                   "fuel": {"A": {"gd2o3_wt_pct": 5.0, "n_gd_rods": 8.0}}})
     assert not errors, errors
     assert cfg["fuel"]["descriptors"]["A"]["gd2o3_wt_pct"] == 5.0
     assert cfg["fuel"]["source"]["descriptors"]["A"] == {"enrichment_wt_pct": "data", "gd2o3_wt_pct": "table",
@@ -83,12 +87,12 @@ def test_e12e_bad_values(m240, row):
     assert errors == ["E12"] and "(e)" in e[0][1], e
 
 
-def test_loadings_from_table_on_210(m240):
-    """R5, R15: toybwr 2.1.0 has no fuel_loadings, so every type of the data file is recorded with
-    missing loadings, except those the table gives; a zero loading is allowed."""
-    if hasattr(m240, "fuel_loadings"):
-        pytest.skip("this toybwr gives loadings from the data file")
-    cfg, errors, _, _ = validated({"fuel": {"E45G4": {"u235_kg_per_m": 2.1, "gd2o3_kg_per_m": 0.0}}}, m240)
+def test_loadings_from_table_on_210(m240, file_210):
+    """R5, R15: a 2.1.0-format data file has no loadings (on toybwr 2.1.0, and on 2.2.0, F-0066), so every
+    type of the data file is recorded with missing loadings, except those the table gives; a zero loading
+    is allowed."""
+    cfg, errors, _, _ = validated({"run": {"data": file_210(240)},
+                                   "fuel": {"E45G4": {"u235_kg_per_m": 2.1, "gd2o3_kg_per_m": 0.0}}})
     assert not errors, errors
     loads, src = cfg["fuel"]["loadings"], cfg["fuel"]["source"]["loadings"]
     assert list(loads) == list(m240.data["fuel_types"])          # every type of the data file, file order

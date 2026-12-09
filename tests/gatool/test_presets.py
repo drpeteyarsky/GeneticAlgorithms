@@ -2,7 +2,11 @@
 ``afga``, ``cpga`` and ``specpga`` presets, seeds 0 and 1, at full length on the 240 default problem,
 give exactly the stored module results (``results/``), field by field with no tolerance.
 
-Slow (about 8 minutes with 2 workers): runs only with GATOOL_SLOW=1 (tests/gatool/conftest.py).
+Decision #16: the ``specpga`` case holds on toybwr 2.1.0 only.  On any other toybwr it is skipped (and not
+run): its evaluations reach toybwr 2.1.0's old cap, which toybwr 2.2.0 removed, so its check there is the
+S§9.1 statistical match (technical spec Section 9, test 16, at M4.4).  The other four run on every version.
+
+Slow (about 8 minutes with 2 workers on toybwr 2.1.0): runs only with GATOOL_SLOW=1 (tests/gatool/conftest.py).
 Stored results and what is compared (the stored layouts differ per module):
 * reference (results/ssga-bwr/reference-ga), afga (results/afga), cpga (results/cpga): every key of the
   stored ``best`` design that the gatool ``fittest`` design also holds, ``n_A``/``n_B`` against
@@ -23,10 +27,13 @@ import pytest
 
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", ".."))
 import gatool  # noqa: E402
+from toybwr.version import MODEL_VERSION  # noqa: E402
 
 RESULTS = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "results")
 SEEDS = [0, 1]
 pytestmark = pytest.mark.slow
+#: True when the specpga identity case applies (toybwr 2.1.0 only, decision #16).
+SPECPGA_IDENTITY = MODEL_VERSION == "2.1.0"
 
 
 def stored(*parts):
@@ -47,9 +54,10 @@ def counts_ab(b, r):
 
 @pytest.fixture(scope="module")
 def runs(tmp_path_factory):
-    """Run files of the five presets, seeds 0 and 1 ({preset: [record of seed 0, record of seed 1]})."""
+    """Run files of the presets, seeds 0 and 1 ({preset: [record of seed 0, record of seed 1]}); specpga
+    only where its identity case applies (SPECPGA_IDENTITY)."""
     out = {}
-    for p in ("reference", "afga", "ssga", "cpga", "specpga"):
+    for p in ("reference", "afga", "ssga", "cpga") + (("specpga",) if SPECPGA_IDENTITY else ()):
         od = tmp_path_factory.mktemp(p)
         gatool.run(gatool.config(preset=p, seeds=SEEDS, run={"workers": 2, "out": str(od)}))
         out[p] = [json.loads((od / f"run_seed{k}.json").read_text()) for k in SEEDS]
@@ -83,6 +91,8 @@ def test_ssga_preset(runs):
         assert st["n_eval"] == g["n_eval"]
 
 
+@pytest.mark.skipif(not SPECPGA_IDENTITY, reason=f"decision #16: specpga's identity case holds on toybwr 2.1.0 "
+                    f"only, this is {MODEL_VERSION}; its check is S§9.1 (test 16, M4.4)")
 def test_specpga_preset(runs):
     """specpga: the stored per-seed summary row, repair counts and evaluation counts per generation."""
     rows = {r["seed"]: r for r in stored("specpga", "multiseed_summary.json")}
