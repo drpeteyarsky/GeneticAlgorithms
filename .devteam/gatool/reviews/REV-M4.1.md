@@ -3,14 +3,17 @@ id: REV-M4.1
 type: review
 author_role: qa-reviewer
 milestone: M4.1
-version: 1
+version: 2
 status: draft
 owner: team
 inputs: [PLAN-MS-001 v4, SPEC-TECH-001 v2 (Sections 3, 5, 7.1, 7.2, 9), SPEC-BEH-001 v2, BN-M4.1, bundle README §4, docs/gatool/spec.md, F-0004, F-0013, F-0023, F-0027, F-0028, F-0039, F-0042, commit 09a58ef, results/cpga/run_seed0.json]
 visible_to: [team-lead, liaison, architect, engineer, test-engineer, qa-reviewer]
 ---
 # QA review REV-M4.1 of M4.1 (commit 09a58ef)
-Verdict: **pass with fixes**
+Verdict: **pass** (2026-12-09, D-0004, after M4.1c; version 1 at `09a58ef`: pass with fixes)
+
+## Confirmation, 2026-12-09 (dispatch D-0004): M4.1c at `3cfbf1c`
+I checked commit `3cfbf1c` (M4.1c) in a detached worktree, `/home/user/gatool-proto/qa-m4.1c`, removed afterwards; I never used the repo working tree. The commit changes only `gatool/compare.py`, `gatool/runner.py`, `gatool/settings.py` and `tests/gatool/test_hardening.py` against `bfc048f`. Every `glob.glob` call in `gatool/` now escapes its path. My `glob_case.py` gives E9 for both `plain` and `runs[1]`, and the foreign files stay unchanged. Short runs into `res [old]` and `a*b?c` write the summary, and `compare` reads both seeds. With `toybwr/__init__.py` changed, `git_commit()` returns the commit plus `-dirty`; a change under `docs/` alone does not set it. The `_seed` and `_json` docstrings now meet house standard 3. Full suite, including `test_workers_same_result` with 4 workers: **368 passed, 4 skipped** in 133 s (Python 3.13). I ran `test_workers_same_result` and `test_hardening.py` alone too: 22 passed. `toybwr/tests`: 499 passed, 9 skipped. `cpga` seed 0 (89 s) equals `results/cpga/run_seed0.json` in all 21 shared `best` fields: F_ref equals the stored F, `F_at_selection` equals `ga_best_F`, `n_eval`, the map, the genome, 76 generations of history and the hall-of-fame F values are equal. The model is now `bwr-toy-2.1.0+data.2516412fdf24` (M4.1b), so `verified` is false and W1 is printed once, as expected before the freeze; `git_commit` has no `-dirty`. The new tests would have caught both defects: the bracket folder is in all three E9 cases and in the summary and compare test, and the toybwr flag is checked in a temporary repository. **F-0046, F-0047, F-0049 and F-0052 are closed.** I raise no new finding on M4.1. One cosmetic note, not a finding and older than M4.1c: `compare`'s per-seed lines cut the folder label to 8 characters (`res [old`). **Verdict on M4.1 as a whole: pass.** Every M4.1 criterion I listed below is met, and no M4.1 finding is open.
 
 ## Summary (first person)
 I reviewed commit `09a58ef` in a detached worktree of my own (`_runs/D-0003-qa-m4.1/wt`, removed afterwards), never in the repo working tree. I checked it against the M4.1 row of the milestone plan (version 4) and technical Sections 3, 5, 7.1, 7.2 and 9. I read every changed function, the callers of `seed_state`, `_write_atomic`, `_one` and `write_summary`, and the 19 new tests.

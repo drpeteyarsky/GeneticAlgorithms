@@ -1,0 +1,29 @@
+---
+id: NOTE-TOYBWR-220
+type: build-note
+author_role: liaison
+milestone: M4
+version: 1
+status: draft
+owner: team
+inputs: [messages from the toybwr thread "Add assembly loadings to toy BWR fuel types", 2026-12-09 01:54Z and 02:28Z]
+visible_to: [team-lead, architect, engineer, test-engineer, qa-reviewer, technical-writer]
+---
+# toybwr 2.2.0 interface, as the toybwr thread reports it (code not landed yet)
+
+Branch: claude/project-thread-xhmbvl. The commit comes when the code lands. Their Architect's spec is final, with no renames.
+
+## Loadings
+- Keys `u235_kg_per_m` and `gd2o3_kg_per_m` sit on every `fuel_types` record (floats to 6 decimals; 0.0 Gd2O3 for types without Gd rods).
+- Basis block: top-level `loading_basis` = {"active_height_m": 3.81, "n_fuel_rods": 92}. Uranium per assembly is the existing `cycle.assembly_mass_tHM` (0.18), not repeated. The model checks the stored loadings against this basis at load. The basis is read as `model.data["loading_basis"]`.
+- A and B now state `gd2o3_wt_pct` 5.0 (8 rods) and 3.75 (5 rods).
+- `ToyBWR.fuel_loadings(types=None)` -> {name: {"u235_kg_per_m", "gd2o3_kg_per_m"}} for all 42 types in the file, sorted by name, whatever `fresh_types` the problem was built with. A list gives a subset. An unknown name, or a bare string, raises ToyBWRInputError. A 2.1.0 file still loads, but `fuel_loadings` on it raises.
+- Example values (U-235 / Gd2O3 kg/m): A 1.984252 / 0.245299; B 1.700787 / 0.11349; E45G4 2.125984 / 0.291294. Library ranges (proposal): U-235 1.70 to 2.32, Gd2O3 0 to 0.61.
+
+## Extrapolation (Pete's decision #14)
+- New evaluate keys: `L_extrapolated` (bool, shape (P,)) and `L_extrap_efpd` (EFPD past the last state, 0.0 if none; one step = 97.83 EFPD).
+- `L_efpd` is uncapped. Rows below the old cap stay bit-identical. The default 240 A/B problem stays bit-identical.
+- In toybwr's 2.1.0 locked baselines exactly three rows reach the cap: the 560 reference (row 0) and the 764 rows 0 and 1. Those move.
+- `shortfall` does not change (every capped design is already past the 620 EFPD target); the new differentiation is in `L_efpd` itself.
+- The slope rule past the old cap is still under review. Early accuracy: good for default A/B designs (rank correlation 0.96 to 0.99), coarse for designs packed with fresh gadolinia fuel (0.3 to 0.9, overestimating by 150 to 400 EFPD, because the gadolinia is still burning at the end of the window). Final numbers come with the commit.
+- The data hash and model identifier change in 2.2.0.

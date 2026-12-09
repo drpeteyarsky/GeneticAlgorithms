@@ -3,7 +3,7 @@ id: REV-M3-prototypes
 type: review
 author_role: qa-reviewer
 milestone: M3
-version: 2
+version: 3
 status: in-review
 owner: team
 inputs: [PLAN-MS-001 v3, CALC-M3.2b-WINDOW11, BN-M3.2b, CALC-M3.1-ND-GENE v2, CALC-M3.2-FUEL-SELECTION v2, CALC-M3.3-resume-identity v2, F-0018, F-0031, F-0032, F-0033, REV-M3-prototypes v1, worktrees m3.2b a3bea73 / m3.1 4ecda21 / m3.3 99e8e1e / toybwr-2.1.0-119ea0c / toybwr-2.1.0 2a4b439]
@@ -11,6 +11,9 @@ visible_to: [team-lead, architect, engineer, test-engineer, qa-reviewer]
 ---
 # QA review REV-M3-prototypes of the M3 prototypes (M3.1, M3.2, M3.2b, M3.3)
 Verdict: **pass with fixes**
+
+## Confirmation, 2026-12-09 (dispatch D-0004): F-0044 and F-0045
+I reran the corrected Cell 2 of `fuel_selection_window11.md` (`proto/m32b_window.py` at `271a380`, byte-identical to the notebook) six times in `/home/user/gatool-proto/m3.2b`, with no other agent computing (outputs in `_runs/D-0004-qa-groupb/out/`). The window part and `0 failed checks` are identical in all six runs, and the engineer's spread table reproduces from the committed run files. The rounds are interleaved and the ratios against AB are printed, so no ratio hangs on one first-timed baseline any more. The headline "about 1.2 times" reproduces (medians over my runs 1.13 to 1.27). **F-0044 is closed.** The stated single-run range "1.1 to 1.4" does not reproduce: my single runs give 0.93 to 2.00, outside it in 11 of 24 values. I raise this as **F-0061** (calc-notebook, minor, engineer): restate the scatter; no number or decision changes. I checked the three text fixes of F-0045: F-0018's dated correction line is present and the original sentence is unchanged; Section 8 names the 16 non-SPE designs; `m32b_step_search.sh` names Cell 4 and equals the notebook's Cell 4. **F-0045 is closed.** The verdict stays **pass with fixes**, the fix being F-0061; M3.2b's plan criteria remain met.
 
 Version 2 (dispatch D-0002) adds the confirmation of M3.2b and of the fixes for F-0031, F-0032 and F-0033. The version 1 text (dispatch D-0001) is kept under each heading, marked "Version 1".
 
