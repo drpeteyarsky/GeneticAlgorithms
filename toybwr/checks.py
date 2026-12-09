@@ -5,10 +5,12 @@ function per entry point and keeps its own arithmetic unchanged.
 
 * ``ToyBWRInputError``: the one exception class for bad inputs. It is a ``ValueError``, so every
   caller that catches ``ValueError`` today still catches it (SPEC-TECH-001 3.9, OI-4).
-* Load-time rules (4.2): ``json_error`` (E-L02) and ``check_data`` (E-L03 to E-L12). E-L13 to E-L15
-  need derived values and stay in ``ToyBWR._validate``.
+* Load-time rules (4.2): ``json_error`` (E-L02) and ``check_data`` (E-L03 to E-L12, with E-L16 and
+  E-L17 after E-L08; SPEC-COMP-MC01-FUELLIB 3.8). E-L13 to E-L15 need derived values and stay in
+  ``ToyBWR._validate``. ``check_fresh_types`` (E-L18) checks the ``fresh_types`` argument of
+  ``ToyBWR`` (FUELLIB 3.3).
 * Evaluation-time rules (4.3): ``as_keys`` (E-E01, E-E02), ``as_pattern`` (E-E03), ``as_patterns``
-  (E-E04), ``as_loading`` (E-E05 to E-E07), ``check_solve_core`` (E-E08), ``check_power_iteration``
+  (E-E04), ``as_loading`` (E-E05 to E-E07, and E-E12 on a problem with a fresh-type selection), ``check_solve_core`` (E-E08), ``check_power_iteration``
   (E-E09) and ``check_operator`` (E-E10). Each returns the input in the form the model computes with,
   or raises ``ToyBWRInputError``.
 
@@ -293,6 +295,79 @@ def _check_fuel_types(ft, name):
             _fail(name, f"fuel_types.{t}.label must be a string; got {ft[t]['label']!r}")
 
 
+#: Descriptor keys of a fuel type (SPEC-COMP-MC01-FUELLIB 3.2), checked by E-L16.
+DESCRIPTOR_KEYS = ("enrichment_wt_pct", "gd2o3_wt_pct", "n_gd_rods")
+
+
+def _j(v):
+    """A value for a message as the data file writes it: ``null``, ``true`` and ``false`` for None
+    and the bools, ``repr`` (numpy scalars as plain numbers) otherwise."""
+    if v is None or isinstance(v, (bool, np.bool_)):
+        return {None: "null", True: "true", False: "false"}[None if v is None else bool(v)]
+    return _r(v)
+
+
+def _check_descriptors(ft, name):
+    """E-L16 and E-L17: the descriptor keys of a described fuel type agree with each other and with
+    its curve (SPEC-COMP-MC01-FUELLIB 3.8).
+
+    A fuel type is described when it has at least one of ``DESCRIPTOR_KEYS`` or a ``library`` key. A
+    2.0.0 data file has no described type, so every file 2.0.0 accepted is still accepted (B-9.11).
+    Assumes E-L08 has passed, so the curve keys are finite numbers.
+
+    Args:
+        ft: the ``fuel_types`` section, {type name: record}.
+        name: the file's base name, used as the message context.
+
+    Returns:
+        None.
+
+    Raises:
+        ToyBWRInputError: at the first rule broken, types taken in sorted order and rules in the order
+            E-L16 (a) to (e), (f1) and (f2), (g1) to (g3) (no Gd and E_bo > 0; Gd and E_bo 0; Gd,
+            E_bo > 0 and k_peak <= k0), (h), then E-L17.
+    """
+    for t in sorted(ft):
+        rec = ft[t]
+        if "library" not in rec and not any(k in rec for k in DESCRIPTOR_KEYS):
+            continue                                   # not described: the 2.0.0 rules only
+        p = f"fuel_types.{t}"
+        for k in DESCRIPTOR_KEYS:                                                       # (a)
+            if k not in rec:
+                _fail(name, f"missing key '{p}.{k}'")
+        if "library" in rec and not isinstance(rec["library"], (bool, np.bool_)):        # (b)
+            _fail(name, f"{p}.library must be true or false; got {_j(rec['library'])}")
+        e, g, n = rec["enrichment_wt_pct"], rec["gd2o3_wt_pct"], rec["n_gd_rods"]
+        if not _is_number(e) or not 0 < e <= 20:                                          # (c)
+            _fail(name, f"{p}.enrichment_wt_pct must be a number in (0, 20]; got {_j(e)}")
+        if not _is_int(n) or n < 0:                                                       # (d)
+            _fail(name, f"{p}.n_gd_rods must be an integer >= 0; got {_j(n)}")
+        if (g is None and n == 0) or (g is not None and (not _is_number(g) or not 0 <= g <= 20)):   # (e)
+            _fail(name, f"{p}.gd2o3_wt_pct must be a number in [0, 20] (null only for a type with Gd rods); "
+                        f"got {_j(g)}")
+        if n == 0 and g != 0:                                                             # (f)
+            _fail(name, f"{p} has n_gd_rods 0 but gd2o3_wt_pct {_j(g)}; a type without Gd rods has "
+                        f"gd2o3_wt_pct 0")
+        if n > 0 and g == 0:
+            _fail(name, f"{p} has n_gd_rods {n} but gd2o3_wt_pct 0; a type with Gd rods has gd2o3_wt_pct "
+                        f"> 0 (or null when not stated)")
+        if n == 0 and rec["E_bo"] > 0:                                                    # (g)
+            _fail(name, f"{p} has no Gd rods but E_bo {_j(rec['E_bo'])}; a type without Gd has E_bo 0")
+        if n > 0 and rec["E_bo"] == 0:
+            _fail(name, f"{p} has {n} Gd rods but E_bo 0; a type with Gd has E_bo > 0 (a two-mode curve)")
+        if n > 0 and rec["E_bo"] > 0 and rec["k_peak"] <= rec["k0"]:
+            # (g3): a type with Gd has a burnable-absorber rise (B-13.8 item 2; SPEC-COMP-MC01-FUELLIB 3.8)
+            _fail(name, f"{p} has {n} Gd rods but k_peak {_j(rec['k_peak'])} is not above k0 "
+                        f"{_j(rec['k0'])}; a type with Gd has a burnable-absorber rise (k_peak > k0)")
+        if rec["cost_Musd"] <= 0:                                                         # (h)
+            _fail(name, f"{p}.cost_Musd must be > 0; got {_j(rec['cost_Musd'])}")
+        if rec["E_bo"] == 0 and rec["k_peak"] != rec["k0"]:                               # E-L17
+            # exact equality: CALC-017 writes the same number to both keys; anything else makes
+            # kinf_two_mode jump at E = 0 (SPEC-TECH-001 8.4)
+            _fail(name, f"{p} has E_bo 0, so k_peak must equal k0 (a single-mode curve); got k0 "
+                        f"{_j(rec['k0'])}, k_peak {_j(rec['k_peak'])}")
+
+
 def _check_cycle(c, name):
     """E-L09: every cycle value > 0, ``n_steps`` an integer >= 1.
 
@@ -365,7 +440,8 @@ def _check_control(c, name):
 
 def _check_inventory(inv, ft, name):
     """E-L12: a non-empty list of objects; a defined type, a non-empty batch name, an exposure in
-    0-70 GWd/t (v0 wording) and an id equal to the entry's index.
+    0-70 GWd/t (v0 wording) and an id equal to the entry's index. From 2.1.0 the type must not be a
+    library type (SPEC-COMP-MC01-FUELLIB 3.8).
 
     Args:
         inv: the ``inventory`` section (a list).
@@ -380,13 +456,20 @@ def _check_inventory(inv, ft, name):
     """
     if not inv:
         _fail(name, "inventory must be a non-empty list; got 0 entries")
-    defined = ", ".join(sorted(ft))
+    # E-L12 lists only the types the inventory may use (non-library), not every defined one
+    # (SPEC-COMP-MC01-FUELLIB 3.8, v1.2, F-0431)
+    allowed = ", ".join(sorted(t for t in ft if ft[t].get("library") is not True))
     for i, e in enumerate(inv):
         if not isinstance(e, dict):
             _fail(name, f"inventory[{i}] must be an object; got {type(e).__name__}")
         t = e["type"]
         if not isinstance(t, str) or t not in ft:
-            _fail(name, f"inventory[{i}].type {t!r} is not a defined fuel type (defined: {defined})")
+            _fail(name, f"inventory[{i}].type {t!r} is not a defined fuel type (the inventory may use: {allowed})")
+        if ft[t].get("library") is True:
+            # the library is a menu for fresh fuel; the file's own inventory is the default problem,
+            # whose types are the non-library ones (SPEC-COMP-MC01-FUELLIB 3.8)
+            _fail(name, f"inventory[{i}].type {t!r} is a library type; the data file's inventory uses "
+                        f"non-library types only")
         b = e["batch"]
         if not isinstance(b, str) or not b:
             _fail(name, f"inventory[{i}].batch must be a non-empty string; got {b!r}")
@@ -400,7 +483,8 @@ def _check_inventory(inv, ft, name):
 
 
 def check_data(d, name):
-    """Check a loaded data file against E-L03 to E-L12 (SPEC-TECH-001 4.2), in that order.
+    """Check a loaded data file against E-L03 to E-L12 (SPEC-TECH-001 4.2), in that order, with
+    E-L16 and E-L17 right after E-L08 (SPEC-COMP-MC01-FUELLIB 3.8).
 
     E-L05 (numbers are int or float, not bool, finite, integers where 3.5 says int) is applied by each
     of E-L06 to E-L12 to its own keys, as the first step of that rule (SPEC-COMP-M4.3-CHECKS 3).
@@ -420,10 +504,71 @@ def check_data(d, name):
     _check_geometry(d["geometry"], name)
     _check_diffusion(d["diffusion"], name)
     _check_fuel_types(d["fuel_types"], name)
+    _check_descriptors(d["fuel_types"], name)
     _check_cycle(d["cycle"], name)
     _check_limits(d["limits"], name)
     _check_control(d["control"], name)
     _check_inventory(d["inventory"], d["fuel_types"], name)
+
+
+def check_fresh_types(fresh_types, d, name):
+    """E-L18: check the ``fresh_types`` argument of ``ToyBWR`` (SPEC-COMP-MC01-FUELLIB 3.3).
+
+    Runs after ``check_data``, so ``d`` is a valid data file.
+
+    Args:
+        fresh_types: None, ``"all"``, or a list or tuple of fuel-type names (str).
+        d: the checked data file (its ``fuel_types`` and ``inventory`` are read).
+        name: the file's base name; the context is ``ToyBWR(fresh_types) [<name>]``.
+
+    Returns:
+        None for None (the default problem); otherwise the selected names, expanded ("all" gives
+        every fuel type of the file) and sorted.
+
+    Raises:
+        ToyBWRInputError: a wrong kind, a str other than "all" (with a hint when it is "all" in
+            another letter case), a non-str element, an empty list, a name given twice, an unknown
+            name (with a hint when it is the only name and reads "all" in any letter case, F-0564),
+            or a file whose inventory has no fresh entry (3.3 table).
+    """
+    if fresh_types is None:
+        return None
+    ctx = f"ToyBWR(fresh_types) [{name}]"
+    ft = d["fuel_types"]
+    kinds = "fresh_types must be None, 'all' or a list of fuel-type names"
+    if isinstance(fresh_types, str):
+        if fresh_types.casefold() == "all" and fresh_types != "all":   # F-0564: "ALL", "All"
+            _fail(ctx, f"{kinds}; got {fresh_types!r} (did you mean 'all'?)")
+        if fresh_types != "all":
+            _fail(ctx, f"{kinds}; got {fresh_types!r} (put one name in a list: [{fresh_types!r}])")
+        sel = sorted(ft)
+    elif isinstance(fresh_types, (list, tuple)):
+        if not fresh_types:
+            _fail(ctx, f"fresh_types must name at least one fuel type; got {list(fresh_types)!r}")
+        seen = set()
+        for i, t in enumerate(fresh_types):
+            if not isinstance(t, str):
+                _fail(ctx, f"fresh_types[{i}] must be a fuel-type name (str); got {_r(t)}")
+            if t not in ft:
+                # F-0564: a lone undefined name that reads "all" (what --fresh-types ALL passes) gets a
+                # hint; in a longer list "all" cannot be combined with names, so the full list stays
+                if len(fresh_types) == 1 and t.casefold() == "all":
+                    if t == "all":
+                        _fail(ctx, f"fresh_types[0] {t!r} is not a fuel type of this data file; "
+                                   "give 'all' on its own, not in a list")
+                    _fail(ctx, f"fresh_types[0] {t!r} is not a fuel type of this data file; did you mean 'all'?")
+                _fail(ctx, f"fresh_types[{i}] {t!r} is not a fuel type of this data file "
+                           f"(defined: {', '.join(sorted(ft))})")
+            if t in seen:
+                _fail(ctx, f"fresh_types names {t!r} twice")
+            seen.add(t)
+        sel = sorted(str(t) for t in fresh_types)
+    else:
+        _fail(ctx, f"{kinds}; got {_r(fresh_types)}")
+    if not any(e["batch"] == "fresh" for e in d["inventory"]):
+        _fail(ctx, "fresh_types needs at least one fresh entry in the inventory to set the number of fresh "
+                   "candidates per type; this data file has none")
+    return sel
 
 
 # ----------------------------------------------------------------------------
@@ -575,8 +720,8 @@ def as_patterns(pat, n_pos, n_cand, ctx):
     return p
 
 
-def as_loading(t, E0, fresh, cost, n_fresh, *, n_pos, types, kinf_hot, kinf_cold, ctx):
-    """E-E05 to E-E07: check the loadings given to ``evaluate_loading``.
+def as_loading(t, E0, fresh, cost, n_fresh, *, n_pos, types, kinf_hot, kinf_cold, ctx, fresh_types=None):
+    """E-E05 to E-E07, and E-E12: check the loadings given to ``evaluate_loading``.
 
     A batch of one (F-0022 A): ``t`` and ``E0`` both of shape (n_pos,), ``fresh`` (n_pos,), and
     ``cost`` and ``n_fresh`` scalars or shape (1,). The rule is all or nothing per call: a 1D
@@ -591,6 +736,9 @@ def as_loading(t, E0, fresh, cost, n_fresh, *, n_pos, types, kinf_hot, kinf_cold
         types: the fuel-type names, in index order.
         kinf_hot, kinf_cold: the model's k-inf functions ``(t, E) -> k``, for the E-E06 rule.
         ctx: a function ``arg -> context string`` (the context names the argument).
+        fresh_types: keyword only; None, or the fresh types of a problem built with a selection.
+            When given with ``fresh``, every position marked fresh must hold one of them (E-E12,
+            SPEC-COMP-MC01-FUELLIB 3.4). None runs no such check, as before 2.1.0.
 
     Returns:
         ``(t, E0, fresh, cost, n_fresh)`` in batch form: t int (P, n_pos), E0 float (P, n_pos),
@@ -654,6 +802,14 @@ def as_loading(t, E0, fresh, cost, n_fresh, *, n_pos, types, kinf_hot, kinf_cold
             if fa.dtype.kind not in "iuf" or not np.all((fa == 0) | (fa == 1)):
                 _fail(ctx("fresh"), f"fresh must be bool (or 0 and 1); got dtype {fa.dtype}")
         fr = np.asarray(fa, bool).reshape(P, n_pos)
+        if fresh_types is not None:
+            # E-E12: a fresh position must hold a fresh type of this problem
+            allowed = np.array([n in fresh_types for n in types])
+            badf = fr & ~allowed[ta]
+            if badf.any():
+                i, j = _first(badf)
+                _fail(ctx("fresh"), f"loading {i}, position {j} is marked fresh with type {types[ta[i, j]]}, which is "
+                                    f"not a fresh type of this problem (fresh types: {', '.join(fresh_types)})")
     out = []
     for name, v in (("cost", cost), ("n_fresh", n_fresh)):
         if v is None:

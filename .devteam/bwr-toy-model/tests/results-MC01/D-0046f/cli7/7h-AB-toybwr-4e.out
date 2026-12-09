@@ -1,0 +1,3 @@
+pattern  L_EFPD  shortfall  n_fresh  cost_M$  PBPR    RPFmax   SDM     cv
+      0   880.4       0.0       36    42.60   1.001   1.959  0.0039  0.612
+      1   770.0       0.0       35    42.10   1.262   2.470  0.0149  0.262

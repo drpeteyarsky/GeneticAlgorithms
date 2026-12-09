@@ -1,0 +1,87 @@
+## F-0636 / MC-7g CLI: --fresh-types ALL (by hand, both command lines, build 72096bf)
+7g-ALL toybwr rc 2 stdout-bytes 0 stderr-lines 1: error: ToyBWRInputError: ToyBWR(fresh_types) [bwr_toy_data.json]: fresh_types[0] 'ALL' is not a fuel type of this data file; did you mean 'all'?
+7g-ALL ssga.bwr_toy rc 2 stdout-bytes 0 stderr-lines 1: error: ToyBWRInputError: ToyBWR(fresh_types) [bwr_toy_data.json]: fresh_types[0] 'ALL' is not a fuel type of this data file; did you mean 'all'?
+7g-ALLsp toybwr rc 2 stdout-bytes 0 stderr-lines 1: error: ToyBWRInputError: ToyBWR(fresh_types) [bwr_toy_data.json]: fresh_types[0] 'All' is not a fuel type of this data file; did you mean 'all'?
+7g-ALLsp ssga.bwr_toy rc 2 stdout-bytes 0 stderr-lines 1: error: ToyBWRInputError: ToyBWR(fresh_types) [bwr_toy_data.json]: fresh_types[0] 'All' is not a fuel type of this data file; did you mean 'all'?
+## MC-7h
+== 7h-AB-ssga.bwr_toy-4e rc 0 | err: model: bwr-toy-2.1.0+data.2516412fdf24.types.b17c8419f544|
+pattern  L_EFPD  shortfall  n_fresh  cost_M$  PBPR    RPFmax   SDM     cv
+      0   880.4       0.0       36    42.60   1.001   1.959  0.0039  0.612
+      1   770.0       0.0       35    42.10   1.262   2.470  0.0149  0.262
+== 7h-AB-ssga.bwr_toy-4f rc 0 | err: model: bwr-toy-2.1.0+data.2516412fdf24.types.b17c8419f544|
+pattern  L_EFPD  shortfall  n_fresh  cost_M$  PBPR    RPFmax   SDM     cv
+      0   880.4       0.0       36    42.60   1.001   1.959  0.0039  0.612
+      1   770.0       0.0       35    42.10   1.262   2.470  0.0149  0.262
+== 7h-AB-toybwr-4e rc 0 | err: model: bwr-toy-2.1.0+data.2516412fdf24.types.b17c8419f544|
+pattern  L_EFPD  shortfall  n_fresh  cost_M$  PBPR    RPFmax   SDM     cv
+      0   880.4       0.0       36    42.60   1.001   1.959  0.0039  0.612
+      1   770.0       0.0       35    42.10   1.262   2.470  0.0149  0.262
+== 7h-AB-toybwr-4f rc 0 | err: model: bwr-toy-2.1.0+data.2516412fdf24.types.b17c8419f544|
+pattern  L_EFPD  shortfall  n_fresh  cost_M$  PBPR    RPFmax   SDM     cv
+      0   880.4       0.0       36    42.60   1.001   1.959  0.0039  0.612
+      1   770.0       0.0       35    42.10   1.262   2.470  0.0149  0.262
+== 7h-E45G4-ssga.bwr_toy rc 0 | err: model: bwr-toy-2.1.0+data.2516412fdf24.types.0df3d3f8e58a|
+pattern  L_EFPD  shortfall  n_fresh  cost_M$  PBPR    RPFmax   SDM     cv
+      0   656.7       0.0       22    30.58   1.904   3.725  0.0044  1.468
+      1   474.5     145.5       19    26.41   1.153   2.257  0.0447  0.153
+== 7h-E45G4-toybwr rc 0 | err: model: bwr-toy-2.1.0+data.2516412fdf24.types.0df3d3f8e58a|
+pattern  L_EFPD  shortfall  n_fresh  cost_M$  PBPR    RPFmax   SDM     cv
+      0   656.7       0.0       22    30.58   1.904   3.725  0.0044  1.468
+      1   474.5     145.5       19    26.41   1.153   2.257  0.0447  0.153
+== 7h-all-ssga.bwr_toy rc 0 | err: model: bwr-toy-2.1.0+data.2516412fdf24.types.885c52b49288|
+pattern  L_EFPD  shortfall  n_fresh  cost_M$  PBPR    RPFmax   SDM     cv
+      0  1271.7       0.0       57    80.25   1.371   2.683 -0.0759  8.964
+      1  1271.7       0.0       56    77.05   1.574   3.079 -0.0673  8.302
+== 7h-all-toybwr rc 0 | err: model: bwr-toy-2.1.0+data.2516412fdf24.types.885c52b49288|
+pattern  L_EFPD  shortfall  n_fresh  cost_M$  PBPR    RPFmax   SDM     cv
+      0  1271.7       0.0       57    80.25   1.371   2.683 -0.0759  8.964
+      1  1271.7       0.0       56    77.05   1.574   3.079 -0.0673  8.302
+== 7h-all_560-ssga.bwr_toy rc 0 | err: model: bwr-toy-2.1.0+data.1906666a4259.types.885c52b49288|
+pattern  L_EFPD  shortfall  n_fresh  cost_M$  PBPR    RPFmax   SDM     cv
+      0  1271.7       0.0      135   188.02   1.868   3.655 -0.0924 11.104
+      1  1271.7       0.0      132   185.02   3.195   6.251 -0.0738 10.572
+== 7h-all_560-toybwr rc 0 | err: model: bwr-toy-2.1.0+data.1906666a4259.types.885c52b49288|
+pattern  L_EFPD  shortfall  n_fresh  cost_M$  PBPR    RPFmax   SDM     cv
+      0  1271.7       0.0      135   188.02   1.868   3.655 -0.0924 11.104
+      1  1271.7       0.0      132   185.02   3.195   6.251 -0.0738 10.572
+== 7h-all_764-ssga.bwr_toy rc 0 | err: model: bwr-toy-2.1.0+data.a9f9b90bd3d7.types.885c52b49288|
+pattern  L_EFPD  shortfall  n_fresh  cost_M$  PBPR    RPFmax   SDM     cv
+      0  1271.7       0.0      183   254.54   2.952   5.776 -0.0692  9.876
+      1  1271.7       0.0      181   251.96   1.863   3.645 -0.0933 11.197
+== 7h-all_764-toybwr rc 0 | err: model: bwr-toy-2.1.0+data.a9f9b90bd3d7.types.885c52b49288|
+pattern  L_EFPD  shortfall  n_fresh  cost_M$  PBPR    RPFmax   SDM     cv
+      0  1271.7       0.0      183   254.54   2.952   5.776 -0.0692  9.876
+      1  1271.7       0.0      181   251.96   1.863   3.645 -0.0933 11.197
+== 7h-none-ssga.bwr_toy-4e rc 0 | err: model: bwr-toy-2.1.0+data.2516412fdf24|
+pattern  L_EFPD  shortfall  n_fresh  cost_M$  PBPR    RPFmax   SDM     cv
+      0   527.8      92.2       22    26.20   1.543   3.019  0.0352  0.543
+      1   383.5     236.5       19    23.10   1.148   2.245  0.0442  0.148
+== 7h-none-ssga.bwr_toy-4f rc 0 | err: model: bwr-toy-2.1.0+data.2516412fdf24|
+pattern  L_EFPD  shortfall  n_fresh  cost_M$  PBPR    RPFmax   SDM     cv
+      0   527.8      92.2       22    26.20   1.543   3.019  0.0352  0.543
+      1   383.5     236.5       19    23.10   1.148   2.245  0.0442  0.148
+== 7h-none-toybwr-4e rc 0 | err: model: bwr-toy-2.1.0+data.2516412fdf24|
+pattern  L_EFPD  shortfall  n_fresh  cost_M$  PBPR    RPFmax   SDM     cv
+      0   527.8      92.2       22    26.20   1.543   3.019  0.0352  0.543
+      1   383.5     236.5       19    23.10   1.148   2.245  0.0442  0.148
+== 7h-none-toybwr-4f rc 0 | err: model: bwr-toy-2.1.0+data.2516412fdf24|
+pattern  L_EFPD  shortfall  n_fresh  cost_M$  PBPR    RPFmax   SDM     cv
+      0   527.8      92.2       22    26.20   1.543   3.019  0.0352  0.543
+      1   383.5     236.5       19    23.10   1.148   2.245  0.0442  0.148
+## byte comparisons
+none toybwr: stdout identical to a440f31
+none toybwr: stderr identical to a440f31
+AB toybwr: stdout identical to a440f31
+AB toybwr: stderr identical to a440f31
+none ssga.bwr_toy: stdout identical to a440f31
+none ssga.bwr_toy: stderr identical to a440f31
+AB ssga.bwr_toy: stdout identical to a440f31
+AB ssga.bwr_toy: stderr identical to a440f31
+E45G4: both command lines identical stdout and stderr
+all: both command lines identical stdout and stderr
+all_560: both command lines identical stdout and stderr
+all_764: both command lines identical stdout and stderr
+none-%-4f: both command lines identical stdout and stderr
+AB-%-4f: both command lines identical stdout and stderr
+## grep window/cap lines
+none

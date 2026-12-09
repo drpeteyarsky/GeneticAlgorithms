@@ -1,0 +1,78 @@
+FAIL line 21: `ToyBWR._cycle:stuck-cell` (Appendix B, lines 933–943): a step citation must be the step's lines 938–948 or a sub-range of them
+FAIL line 188: `ToyBWR.state_solve:rodded-shape` (Appendix B, lines 783–784): the range does not contain the anchor line of `ToyBWR.state_solve:rodded-shape` (line 788)
+FAIL line 188: `ToyBWR._cycle:boc-shape` (Appendix B, lines 913–914): the range does not contain the anchor line of `ToyBWR._cycle:boc-shape` (line 919)
+FAIL line 188: `ToyBWR._cycle:state-loop` (Appendix B, lines 909–916): a step citation must be the step's lines 914–921 or a sub-range of them
+FAIL line 211: `ToyBWR._cycle:stuck-cell` (Appendix B, lines 933–943): a step citation must be the step's lines 938–948 or a sub-range of them
+FAIL line 229: `ToyBWR.haling_shape:fixed-point` (Appendix B, lines 676–680): the range does not contain the anchor line of `ToyBWR.haling_shape:fixed-point` (line 685)
+FAIL line 229: `ToyBWR._cycle:haling-target` (Appendix B, line 908): the range does not contain the anchor line of `ToyBWR._cycle:haling-target` (line 913)
+FAIL line 239: `ToyBWR.critical_search:group-keys` (Appendix B, lines 709–716): the range does not contain the anchor line of `ToyBWR.critical_search:group-keys` (line 721)
+FAIL line 241: `ToyBWR.critical_search:rank` (Appendix B, lines 717–723): the range does not contain the anchor line of `ToyBWR.critical_search:rank` (line 727)
+FAIL line 245: `ToyBWR.rod_fraction:fraction` (Appendix B, lines 657–662): the range does not contain the anchor line of `ToyBWR.rod_fraction:fraction` (line 665)
+FAIL line 253: `ToyBWR.critical_search:first-guess` (Appendix B, line 733): the range does not contain the anchor line of `ToyBWR.critical_search:first-guess` (line 738)
+FAIL line 254: `ToyBWR.critical_search:search-loop` (Appendix B, lines 738–761): a step citation must be the step's lines 743–766 or a sub-range of them
+FAIL line 255: `ToyBWR.critical_search:bracket` (Appendix B, lines 744–752): the range does not contain the anchor line of `ToyBWR.critical_search:bracket` (line 755)
+FAIL line 255: `ToyBWR.critical_search:secant` (Appendix B, lines 757–761): the range does not contain the anchor line of `ToyBWR.critical_search:secant` (line 763)
+FAIL line 263: `ToyBWR._cycle:state-loop` (Appendix B, lines 909–916): a step citation must be the step's lines 914–921 or a sub-range of them
+FAIL line 271: `ToyBWR._cycle:depletion` (Appendix B, lines 919–926): the range does not contain the anchor line of `ToyBWR._cycle:depletion` (line 929)
+FAIL line 271: `ToyBWR._cycle:state-loop` (Appendix B, lines 909–916): a step citation must be the step's lines 914–921 or a sub-range of them
+FAIL line 273: `ToyBWR._exposure_at_target:interpolation` (Appendix B, lines 966–969): the range does not contain the anchor line of `ToyBWR._exposure_at_target:interpolation` (line 974)
+FAIL line 279: `ToyBWR._cycle_length:interpolation` (Appendix B, lines 992–995): the range does not contain the anchor line of `ToyBWR._cycle_length:interpolation` (line 1000)
+FAIL line 283: `ToyBWR._cycle_length:extrapolation` (Appendix B, lines 996–1001): the range does not contain the anchor line of `ToyBWR._cycle_length:extrapolation` (line 1002)
+FAIL line 285: `ToyBWR._cycle:efpd` (Appendix B, lines 948–949): the range does not contain the anchor line of `ToyBWR._cycle:efpd` (line 953)
+FAIL line 285: `ToyBWR._cycle:cycle-length` (Appendix B, line 927): the range does not contain the anchor line of `ToyBWR._cycle:cycle-length` (line 932)
+FAIL line 289: `ToyBWR._cycle:counted-states` (Appendix B, line 904): the range does not contain the anchor line of `ToyBWR._cycle:counted-states` (line 909)
+FAIL line 289: `ToyBWR._cycle:peak-power` (Appendix B, lines 917–918): the range does not contain the anchor line of `ToyBWR._cycle:peak-power` (line 923)
+FAIL line 295: `ToyBWR._cycle:cold-map` (Appendix B, lines 931–932): the range does not contain the anchor line of `ToyBWR._cycle:cold-map` (line 937)
+FAIL line 297: `ToyBWR._cycle:stuck-cell` (Appendix B, lines 933–943): a step citation must be the step's lines 938–948 or a sub-range of them
+FAIL line 306: `ToyBWR._cycle:efpd` (Appendix B, lines 948–949): the range does not contain the anchor line of `ToyBWR._cycle:efpd` (line 953)
+FAIL line 307: `ToyBWR._cycle:violations` (Appendix B, lines 944–947): the range does not contain the anchor line of `ToyBWR._cycle:violations` (line 951)
+FAIL line 308: `ToyBWR._cycle:fresh-fuel` (Appendix B, lines 891–894): the range does not contain the anchor line of `ToyBWR._cycle:fresh-fuel` (line 898)
+FAIL line 551: `ToyBWR._cycle:haling-target` (Appendix B, line 908): the range does not contain the anchor line of `ToyBWR._cycle:haling-target` (line 913)
+FAIL line 559: `ToyBWR._exposure_at_target:interpolation` (Appendix B, lines 966–969): the range does not contain the anchor line of `ToyBWR._exposure_at_target:interpolation` (line 974)
+FAIL line 561: `ToyBWR._cycle:efpd` (Appendix B, lines 948–949): the range does not contain the anchor line of `ToyBWR._cycle:efpd` (line 953)
+FAIL line 562: `ToyBWR._cycle:peak-power` (Appendix B, lines 917–918): the range does not contain the anchor line of `ToyBWR._cycle:peak-power` (line 923)
+FAIL line 564: `ToyBWR._cycle:stuck-cell` (Appendix B, lines 933–943): a step citation must be the step's lines 938–948 or a sub-range of them
+FAIL line 565: `ToyBWR._cycle:efpd` (Appendix B, lines 948–949): the range does not contain the anchor line of `ToyBWR._cycle:efpd` (line 953)
+FAIL line 566: `ToyBWR._cycle:violations` (Appendix B, lines 944–947): the range does not contain the anchor line of `ToyBWR._cycle:violations` (line 951)
+FAIL line 625: `ToyBWR._cycle:state-loop` (Appendix B, lines 909–916): a step citation must be the step's lines 914–921 or a sub-range of them
+FAIL line 626: `ToyBWR._cycle:state-loop` (Appendix B, lines 909–916): a step citation must be the step's lines 914–921 or a sub-range of them
+FAIL line 627: `ToyBWR._cycle:state-loop` (Appendix B, lines 909–916): a step citation must be the step's lines 914–921 or a sub-range of them
+FAIL line 628: `ToyBWR._cycle:haling-target` (Appendix B, line 908): the range does not contain the anchor line of `ToyBWR._cycle:haling-target` (line 913)
+FAIL line 629: `ToyBWR._cycle:boc-shape` (Appendix B, lines 913–914): the range does not contain the anchor line of `ToyBWR._cycle:boc-shape` (line 919)
+FAIL line 630: `ToyBWR._cycle:state-loop` (Appendix B, lines 909–916): a step citation must be the step's lines 914–921 or a sub-range of them
+FAIL line 631: `ToyBWR._cycle:state-loop` (Appendix B, lines 909–916): a step citation must be the step's lines 914–921 or a sub-range of them
+FAIL line 632: `ToyBWR._exposure_at_target:interpolation` (Appendix B, lines 966–969): the range does not contain the anchor line of `ToyBWR._exposure_at_target:interpolation` (line 974)
+FAIL line 633: `ToyBWR._cycle:efpd` (Appendix B, lines 948–949): the range does not contain the anchor line of `ToyBWR._cycle:efpd` (line 953)
+FAIL line 634: `ToyBWR._cycle:peak-power` (Appendix B, lines 917–918): the range does not contain the anchor line of `ToyBWR._cycle:peak-power` (line 923)
+FAIL line 635: `ToyBWR._cycle:peak-power` (Appendix B, lines 917–918): the range does not contain the anchor line of `ToyBWR._cycle:peak-power` (line 923)
+FAIL line 636: `ToyBWR._cycle:counted-states` (Appendix B, line 904): the range does not contain the anchor line of `ToyBWR._cycle:counted-states` (line 909)
+FAIL line 637: `ToyBWR._cycle:stuck-cell` (Appendix B, lines 933–943): a step citation must be the step's lines 938–948 or a sub-range of them
+FAIL line 638: `ToyBWR._cycle:stuck-cell` (Appendix B, lines 933–943): a step citation must be the step's lines 938–948 or a sub-range of them
+FAIL line 639: `ToyBWR._cycle:stuck-cell` (Appendix B, lines 933–943): a step citation must be the step's lines 938–948 or a sub-range of them
+FAIL line 640: `ToyBWR._cycle:efpd` (Appendix B, lines 948–949): the range does not contain the anchor line of `ToyBWR._cycle:efpd` (line 953)
+FAIL line 641: `ToyBWR._cycle:violations` (Appendix B, lines 944–947): the range does not contain the anchor line of `ToyBWR._cycle:violations` (line 951)
+FAIL line 642: `ToyBWR._cycle:violations` (Appendix B, lines 944–947): the range does not contain the anchor line of `ToyBWR._cycle:violations` (line 951)
+FAIL line 643: `ToyBWR._cycle:fresh-fuel` (Appendix B, lines 891–894): the range does not contain the anchor line of `ToyBWR._cycle:fresh-fuel` (line 898)
+FAIL line 644: `ToyBWR._cycle:fresh-fuel` (Appendix B, lines 891–894): the range does not contain the anchor line of `ToyBWR._cycle:fresh-fuel` (line 898)
+FAIL line 654: 'lines 328–1002' is a line reference outside a citation; write it as `symbol:step` (Appendix X, lines c–d)
+UNCITED line 625: `keff` (its row must cite `ToyBWR._cycle:state-loop` (Appendix B, lines 914–921))
+UNCITED line 626: `keff_rod` (its row must cite `ToyBWR._cycle:state-loop` (Appendix B, lines 914–921))
+UNCITED line 627: `rod_x` (its row must cite `ToyBWR._cycle:state-loop` (Appendix B, lines 914–921))
+UNCITED line 628: `p_haling` (its row must cite `ToyBWR._cycle:haling-target` (Appendix B, line 913))
+UNCITED line 629: `rpf_boc` (its row must cite `ToyBWR._cycle:boc-shape` (Appendix B, lines 918–919))
+UNCITED line 630: `rpf_states` (its row must cite `ToyBWR._cycle:state-loop` (Appendix B, lines 914–921))
+UNCITED line 631: `E_states` (its row must cite `ToyBWR._cycle:state-loop` (Appendix B, lines 914–921))
+UNCITED line 632: `E_target` (its row must cite `ToyBWR._exposure_at_target:interpolation` (Appendix B, lines 971–974))
+UNCITED line 633: `L_efpd` (its row must cite `ToyBWR._cycle:efpd` (Appendix B, lines 953–954))
+UNCITED line 634: `pbpr` (its row must cite `ToyBWR._cycle:peak-power` (Appendix B, lines 922–923))
+UNCITED line 635: `rpf_max` (its row must cite `ToyBWR._cycle:peak-power` (Appendix B, lines 922–923))
+UNCITED line 636: `n_lim` (its row must cite `ToyBWR._cycle:counted-states` (Appendix B, line 909))
+UNCITED line 637: `sdm` (its row must cite `ToyBWR._cycle:stuck-cell` (Appendix B, lines 938–948))
+UNCITED line 638: `R` (its row must cite `ToyBWR._cycle:stuck-cell` (Appendix B, lines 938–948))
+UNCITED line 639: `k_stuck` (its row must cite `ToyBWR._cycle:stuck-cell` (Appendix B, lines 938–948))
+UNCITED line 640: `shortfall` (its row must cite `ToyBWR._cycle:efpd` (Appendix B, lines 953–954))
+UNCITED line 641: `violations` (its row must cite `ToyBWR._cycle:violations` (Appendix B, lines 949–952))
+UNCITED line 642: `cv` (its row must cite `ToyBWR._cycle:violations` (Appendix B, lines 949–952))
+UNCITED line 643: `cost` (its row must cite `ToyBWR._cycle:fresh-fuel` (Appendix B, lines 896–899))
+UNCITED line 644: `n_fresh` (its row must cite `ToyBWR._cycle:fresh-fuel` (Appendix B, lines 896–899))
+check_citations: 32 step rows, 0 table failures; 353 citations, 57 failures (0 of them result-key citations), 20 uncited Section 20 names

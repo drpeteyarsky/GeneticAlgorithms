@@ -1,0 +1,35 @@
+== python block 1 rc 0
+['E45G4', 'E46G4'] ['A', 'B', 'E45G4', 'E46G4'] 108
+
+== python block 2 rc 1
+Traceback (most recent call last):
+  File "<string>", line 1, in <module>
+    m_all = ToyBWR(fresh_types="all")
+            ^^^^^^
+NameError: name 'ToyBWR' is not defined
+
+== python block 3 rc 0
+[50.67 49.16] [50.64 49.13] bwr-toy-2.1.0+data.2516412fdf24.types.60c2dbcdee2c
+
+== python block 4 rc 0
+40 ['E42G4', 'E43G4', 'E44G4'] ['E42G0', 'E42G2', 'E43G0', 'E43G2']
+
+== python -m toybwr --fresh-types E45G4,E46G4 --random 2 rc 0
+pattern  L_EFPD  shortfall  n_fresh  cost_M$  PBPR    RPFmax   SDM     cv
+      0   880.4       0.0       36    50.67   1.161   2.271 -0.0412  5.282
+      1   880.4       0.0       35    49.16   1.915   3.747 -0.0278  4.696
+stderr: model: bwr-toy-2.1.0+data.2516412fdf24.types.60c2dbcdee2c
+
+== python -m toybwr --fresh-types all --version rc 0
+bwr-toy-2.1.0+data.2516412fdf24.types.885c52b49288
+stderr: 
+2.4 identifier: bwr-toy-2.1.0+data.2516412fdf24.types.60c2dbcdee2c
+2.2 A,B n_cand: 108 bwr-toy-2.1.0+data.2516412fdf24.types.b17c8419f544
+2.2 78-wide keys: ToyBWRInputError ToyBWR.decode(keys) [bwr_toy_data.json]: keys must have shape (P, 108); got (1, 78)
+2.5 3 ToyBWRInputError ToyBWR(fresh_types) [bwr_toy_data.json]: fresh_types must be None, 'all' or a list of fuel-type names; got 3
+2.5 'E45G4' ToyBWRInputError ToyBWR(fresh_types) [bwr_toy_data.json]: fresh_types must be None, 'all' or a list of fuel-type names; got 'E45G4' (put one name in a list: ['E45G4'])
+2.5 ['E45G4', 'E45G9'] ToyBWRInputError ToyBWR(fresh_types) [bwr_toy_data.json]: fresh_types[1] 'E45G9' is not a fuel type of this data file (defined: A, B, E42G0, E42G2, E42G4, E42G6, E42G8, E43G0, E43G2, E43G4, E43G6, E43G8, E44G0, E44G2, E44G4, E44G6, E44G8, E45G0, E45G2, E45G4, E45G6, 
+2.5 fresh A at pos 0 ToyBWRInputError ToyBWR.evaluate_loading(fresh) [bwr_toy_data.json]: loading 0, position 0 is marked fresh with type A, which is not a fresh type of this problem (fresh types: E45G4, E46G4)
+== python block 1 + 2 in one session (step 2 continues step 1)
+42 1308
+rc 0

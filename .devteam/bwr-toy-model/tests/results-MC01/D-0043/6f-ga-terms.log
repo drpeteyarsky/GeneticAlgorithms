@@ -1,0 +1,7 @@
+== docs/bwr-toy/manual/bwr-toy-manual.md: added lines with GA terms
+== docs/bwr-toy/user-guide/bwr-toy-user-guide.md: added lines with GA terms
+== docs/bwr-toy/programmers-manual/bwr-toy-programmers-manual.md: added lines with GA terms
+60:+If you write a region crossover of your own, do not simply swap the assembly ids of a cell between two parents.  The swap can put an assembly in the child twice, and `evaluate_patterns` rejects a loading pattern that holds an id twice: see `checks.as_patte
+== docs/glossary.md: added lines with GA terms
+== voice: added lines with we/our/I
+0

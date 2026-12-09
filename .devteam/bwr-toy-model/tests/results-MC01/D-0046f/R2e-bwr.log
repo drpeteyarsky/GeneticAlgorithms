@@ -1,0 +1,97 @@
+wrote 20 runs to /tmp/mc01-4f-r2e/raw.json.gz
+run exit 0 (7 s)
+# Benchmark results
+
+Runs per configuration: 1 (seeds 0 to 0).  Values are medians over runs.  "Acceptable" is the share of runs whose final population holds at least one solution with c <= c_star + tol.  A dash means fewer than half of the runs found an acceptable solution.
+
+## BWR-cost
+
+Model version: bwr-toy-2.1.0+data.2516412fdf24 (10 runs)
+
+| Algorithm | best c | acceptable runs | best s (acceptable) | best s (within tol of own best c) | hypervolume | diversity |
+|---|---|---|---|---|---|---|
+| GA-plain | 103 | 0% | — | 29.900 | 0.1252 | 2.871 |
+| GA | 103 | 0% | — | 29.900 | 0.1248 | 2.382 |
+| Lex | 103 | 0% | — | 29.900 | 0.1248 | 2.382 |
+| EpsLex | 103 | 0% | — | 29.900 | 0.1248 | 2.382 |
+| FeasFirst | 103 | 0% | — | 29.900 | 0.1248 | 2.382 |
+| Weighted | 103 | 0% | — | 29.900 | 0.1248 | 2.382 |
+| NSGA-II | 103 | 0% | — | 29.900 | 0.1312 | 2.301 |
+| SSGA | 103 | 0% | — | 29.900 | 0.1377 | 2.135 |
+| SSGA-anneal | 103 | 0% | — | 29.900 | 0.1248 | 1.974 |
+| SSGA-2sex | 103 | 0% | — | 29.900 | 0.1254 | 2.788 |
+
+## BWR-margin
+
+Model version: bwr-toy-2.1.0+data.2516412fdf24 (10 runs)
+
+| Algorithm | best c | acceptable runs | best s (acceptable) | best s (within tol of own best c) | hypervolume | diversity |
+|---|---|---|---|---|---|---|
+| GA-plain | 103 | 0% | — | 0.9995 | 0.0013 | 2.871 |
+| GA | 103 | 0% | — | 0.9995 | 0.000512 | 2.382 |
+| Lex | 103 | 0% | — | 0.9995 | 0.000512 | 2.382 |
+| EpsLex | 103 | 0% | — | 0.9995 | 0.000512 | 2.382 |
+| FeasFirst | 103 | 0% | — | 0.9995 | 0.000512 | 2.382 |
+| Weighted | 103 | 0% | — | 0.9995 | 0.000512 | 2.382 |
+| NSGA-II | 103 | 0% | — | 0.9995 | 0.0127 | 2.301 |
+| SSGA | 103 | 0% | — | 0.9995 | 0.0124 | 2.135 |
+| SSGA-anneal | 103 | 0% | — | 0.9995 | 0.000513 | 1.974 |
+| SSGA-2sex | 103 | 0% | — | 0.9995 | 0.0015 | 2.788 |
+
+# Significance tests
+
+Two-sided Mann-Whitney U tests of each SSGA variant against each baseline, Holm-corrected within each problem and measure.  A is the Vargha-Delaney effect size (probability the SSGA run is better; 0.5 = no difference, above 0.71 or below 0.29 is a large effect).  Runs with no acceptable solution count as the worst value for the acceptable-set measure.  Cells show A, with ▲ (SSGA significantly better), ▼ (significantly worse) or a blank (not significant at 0.05).
+
+## best critical value (`best_c`)
+
+| Problem | SSGA variant | GA-plain | GA | Lex | EpsLex | FeasFirst | Weighted | NSGA-II |
+|---|---|---|---|---|---|---|---|---|
+| BWR-cost | SSGA | 0.50 | 0.50 | 0.50 | 0.50 | 0.50 | 0.50 | 0.50 |
+| BWR-cost | SSGA-anneal | 1.00 | 1.00 | 1.00 | 1.00 | 1.00 | 1.00 | 1.00 |
+| BWR-cost | SSGA-2sex | 0.50 | 0.50 | 0.50 | 0.50 | 0.50 | 0.50 | 0.50 |
+| BWR-margin | SSGA | 0.50 | 0.50 | 0.50 | 0.50 | 0.50 | 0.50 | 0.50 |
+| BWR-margin | SSGA-anneal | 1.00 | 1.00 | 1.00 | 1.00 | 1.00 | 1.00 | 1.00 |
+| BWR-margin | SSGA-2sex | 0.50 | 0.50 | 0.50 | 0.50 | 0.50 | 0.50 | 0.50 |
+
+## best nice-to-have among acceptable (`s_acc`)
+
+| Problem | SSGA variant | GA-plain | GA | Lex | EpsLex | FeasFirst | Weighted | NSGA-II |
+|---|---|---|---|---|---|---|---|---|
+| BWR-cost | SSGA | 0.50 | 0.50 | 0.50 | 0.50 | 0.50 | 0.50 | 0.50 |
+| BWR-cost | SSGA-anneal | 0.50 | 0.50 | 0.50 | 0.50 | 0.50 | 0.50 | 0.50 |
+| BWR-cost | SSGA-2sex | 0.50 | 0.50 | 0.50 | 0.50 | 0.50 | 0.50 | 0.50 |
+| BWR-margin | SSGA | 0.50 | 0.50 | 0.50 | 0.50 | 0.50 | 0.50 | 0.50 |
+| BWR-margin | SSGA-anneal | 0.50 | 0.50 | 0.50 | 0.50 | 0.50 | 0.50 | 0.50 |
+| BWR-margin | SSGA-2sex | 0.50 | 0.50 | 0.50 | 0.50 | 0.50 | 0.50 | 0.50 |
+
+## best nice-to-have within tol of run's best (`s_rel`)
+
+| Problem | SSGA variant | GA-plain | GA | Lex | EpsLex | FeasFirst | Weighted | NSGA-II |
+|---|---|---|---|---|---|---|---|---|
+| BWR-cost | SSGA | 0.50 | 0.50 | 0.50 | 0.50 | 0.50 | 0.50 | 0.50 |
+| BWR-cost | SSGA-anneal | 0.50 | 0.50 | 0.50 | 0.50 | 0.50 | 0.50 | 0.50 |
+| BWR-cost | SSGA-2sex | 0.50 | 0.50 | 0.50 | 0.50 | 0.50 | 0.50 | 0.50 |
+| BWR-margin | SSGA | 0.00 | 0.50 | 0.50 | 0.50 | 0.50 | 0.50 | 0.00 |
+| BWR-margin | SSGA-anneal | 1.00 | 1.00 | 1.00 | 1.00 | 1.00 | 1.00 | 1.00 |
+| BWR-margin | SSGA-2sex | 0.00 | 0.50 | 0.50 | 0.50 | 0.50 | 0.50 | 0.00 |
+
+## hypervolume (`hv`)
+
+| Problem | SSGA variant | GA-plain | GA | Lex | EpsLex | FeasFirst | Weighted | NSGA-II |
+|---|---|---|---|---|---|---|---|---|
+| BWR-cost | SSGA | 1.00 | 1.00 | 1.00 | 1.00 | 1.00 | 1.00 | 1.00 |
+| BWR-cost | SSGA-anneal | 0.00 | 1.00 | 1.00 | 1.00 | 1.00 | 1.00 | 0.00 |
+| BWR-cost | SSGA-2sex | 1.00 | 1.00 | 1.00 | 1.00 | 1.00 | 1.00 | 0.00 |
+| BWR-margin | SSGA | 1.00 | 1.00 | 1.00 | 1.00 | 1.00 | 1.00 | 0.00 |
+| BWR-margin | SSGA-anneal | 0.00 | 1.00 | 1.00 | 1.00 | 1.00 | 1.00 | 0.00 |
+| BWR-margin | SSGA-2sex | 1.00 | 1.00 | 1.00 | 1.00 | 1.00 | 1.00 | 0.00 |
+
+analyze exit 0
+model_version values in rows: ['bwr-toy-2.1.0+data.2516412fdf24']
+file model_versions: {'BWR-cost': 'bwr-toy-2.1.0+data.2516412fdf24', 'BWR-margin': 'bwr-toy-2.1.0+data.2516412fdf24'}
+ToyBWR().version: bwr-toy-2.1.0+data.2516412fdf24
+PASS
+fig2-convergence.png
+model_versions.json
+results.md
+significance.json

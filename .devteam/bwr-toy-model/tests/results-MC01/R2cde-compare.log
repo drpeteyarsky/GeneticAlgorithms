@@ -1,0 +1,145 @@
+--- refga
+1 files compared, 0 differ
+--- cpga
+2 files compared, 0 differ
+--- bench
+0 files compared, 0 differ
+      3 "model_version": "bwr-toy-2.1.0+data.2516412fdf24"
+--- R2e analyze (XB)
+# Benchmark results
+
+Runs per configuration: 1 (seeds 0 to 0).  Values are medians over runs.  "Acceptable" is the share of runs whose final population holds at least one solution with c <= c_star + tol.  A dash means fewer than half of the runs found an acceptable solution.
+
+## T1
+
+| Algorithm | best c | acceptable runs | best s (acceptable) | best s (within tol of own best c) | hypervolume | diversity |
+|---|---|---|---|---|---|---|
+| GA-plain | 136 | 0% | — | 118 | 0 | 1.294 |
+| GA | 135 | 0% | — | 90.387 | 0 | 1.496 |
+| Lex | 135 | 0% | — | 90.387 | 0 | 1.496 |
+| EpsLex | 135 | 0% | — | 90.387 | 0 | 1.496 |
+| FeasFirst | 135 | 0% | — | 90.387 | 0 | 1.496 |
+| Weighted | 135 | 0% | — | 90.387 | 0 | 1.496 |
+| NSGA-II | 135 | 0% | — | 118 | 0 | 1.261 |
+| SSGA | 136 | 0% | — | 118 | 0 | 1.364 |
+| SSGA-anneal | 136 | 0% | — | 118 | 0 | 1.468 |
+| SSGA-2sex | 134 | 0% | — | 116 | 0 | 1.431 |
+
+## T2
+
+| Algorithm | best c | acceptable runs | best s (acceptable) | best s (within tol of own best c) | hypervolume | diversity |
+|---|---|---|---|---|---|---|
+| GA-plain | 19.927 | 0% | — | 53.405 | 0 | 0.8248 |
+| GA | 23.101 | 0% | — | 65.647 | 0 | 0.8116 |
+| Lex | 23.101 | 0% | — | 65.647 | 0 | 0.8116 |
+| EpsLex | 23.101 | 0% | — | 65.647 | 0 | 0.8116 |
+| FeasFirst | 23.101 | 0% | — | 65.647 | 0 | 0.8116 |
+| Weighted | 23.101 | 0% | — | 65.647 | 0 | 0.8116 |
+| NSGA-II | 21.626 | 0% | — | 63.056 | 0 | 0.8164 |
+| SSGA | 22.206 | 0% | — | 64.236 | 0 | 0.7864 |
+| SSGA-anneal | 21.370 | 0% | — | 55.799 | 0 | 0.8276 |
+| SSGA-2sex | 21.453 | 0% | — | 63.050 | 0 | 0.7675 |
+
+## T3
+
+| Algorithm | best c | acceptable runs | best s (acceptable) | best s (within tol of own best c) | hypervolume | diversity |
+|---|---|---|---|---|---|---|
+| GA-plain | 3.296 | 0% | — | 0.6836 | 0 | 1.524 |
+| GA | 3.307 | 0% | — | 0.6884 | 0 | 1.816 |
+| Lex | 3.307 | 0% | — | 0.6884 | 0 | 1.816 |
+| EpsLex | 3.307 | 0% | — | 0.6884 | 0 | 1.815 |
+| FeasFirst | 3.307 | 0% | — | 0.6884 | 0 | 1.816 |
+| Weighted | 3.307 | 0% | — | 0.6884 | 0 | 1.816 |
+| NSGA-II | 3.296 | 0% | — | 0.6828 | 0 | 1.788 |
+| SSGA | 3.304 | 0% | — | 0.6845 | 0 | 1.835 |
+| SSGA-anneal | 3.309 | 0% | — | 0.6884 | 0 | 1.768 |
+| SSGA-2sex | 3.304 | 0% | — | 0.6884 | 0 | 1.493 |
+
+## T4
+
+| Algorithm | best c | acceptable runs | best s (acceptable) | best s (within tol of own best c) | hypervolume | diversity |
+|---|---|---|---|---|---|---|
+| GA-plain | 4.404 | 0% | — | 0.0242 | 0.1651 | 0.5801 |
+| GA | 4.753 | 0% | — | 0.0214 | 0.0689 | 0.5535 |
+| Lex | 4.753 | 0% | — | 0.0214 | 0.0689 | 0.5535 |
+| EpsLex | 4.753 | 0% | — | 0.0214 | 0.0689 | 0.5535 |
+| FeasFirst | 4.753 | 0% | — | 0.0214 | 0.0689 | 0.5535 |
+| Weighted | 4.753 | 0% | — | 0.0214 | 0.0689 | 0.5535 |
+| NSGA-II | 4.015 | 0% | — | 0.0214 | 0.2750 | 0.2679 |
+| SSGA | 4.330 | 0% | — | 0.0213 | 0.1873 | 0.3490 |
+| SSGA-anneal | 4.230 | 0% | — | 0.0213 | 0.2150 | 0.5255 |
+| SSGA-2sex | 4.675 | 0% | — | 0.0207 | 0.0909 | 0.3384 |
+
+# Significance tests
+
+Two-sided Mann-Whitney U tests of each SSGA variant against each baseline, Holm-corrected within each problem and measure.  A is the Vargha-Delaney effect size (probability the SSGA run is better; 0.5 = no difference, above 0.71 or below 0.29 is a large effect).  Runs with no acceptable solution count as the worst value for the acceptable-set measure.  Cells show A, with ▲ (SSGA significantly better), ▼ (significantly worse) or a blank (not significant at 0.05).
+
+## best critical value (`best_c`)
+
+| Problem | SSGA variant | GA-plain | GA | Lex | EpsLex | FeasFirst | Weighted | NSGA-II |
+|---|---|---|---|---|---|---|---|---|
+| T1 | SSGA | 0.50 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 |
+| T1 | SSGA-anneal | 0.50 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 |
+| T1 | SSGA-2sex | 1.00 | 1.00 | 1.00 | 1.00 | 1.00 | 1.00 | 1.00 |
+| T2 | SSGA | 0.00 | 1.00 | 1.00 | 1.00 | 1.00 | 1.00 | 0.00 |
+| T2 | SSGA-anneal | 0.00 | 1.00 | 1.00 | 1.00 | 1.00 | 1.00 | 1.00 |
+| T2 | SSGA-2sex | 0.00 | 1.00 | 1.00 | 1.00 | 1.00 | 1.00 | 1.00 |
+| T3 | SSGA | 0.00 | 1.00 | 1.00 | 1.00 | 1.00 | 1.00 | 0.00 |
+| T3 | SSGA-anneal | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 |
+| T3 | SSGA-2sex | 0.00 | 1.00 | 1.00 | 1.00 | 1.00 | 1.00 | 0.00 |
+| T4 | SSGA | 1.00 | 1.00 | 1.00 | 1.00 | 1.00 | 1.00 | 0.00 |
+| T4 | SSGA-anneal | 1.00 | 1.00 | 1.00 | 1.00 | 1.00 | 1.00 | 0.00 |
+| T4 | SSGA-2sex | 0.00 | 1.00 | 1.00 | 1.00 | 1.00 | 1.00 | 0.00 |
+
+## best nice-to-have among acceptable (`s_acc`)
+
+| Problem | SSGA variant | GA-plain | GA | Lex | EpsLex | FeasFirst | Weighted | NSGA-II |
+|---|---|---|---|---|---|---|---|---|
+| T1 | SSGA | 0.50 | 0.50 | 0.50 | 0.50 | 0.50 | 0.50 | 0.50 |
+| T1 | SSGA-anneal | 0.50 | 0.50 | 0.50 | 0.50 | 0.50 | 0.50 | 0.50 |
+| T1 | SSGA-2sex | 0.50 | 0.50 | 0.50 | 0.50 | 0.50 | 0.50 | 0.50 |
+| T2 | SSGA | 0.50 | 0.50 | 0.50 | 0.50 | 0.50 | 0.50 | 0.50 |
+| T2 | SSGA-anneal | 0.50 | 0.50 | 0.50 | 0.50 | 0.50 | 0.50 | 0.50 |
+| T2 | SSGA-2sex | 0.50 | 0.50 | 0.50 | 0.50 | 0.50 | 0.50 | 0.50 |
+| T3 | SSGA | 0.50 | 0.50 | 0.50 | 0.50 | 0.50 | 0.50 | 0.50 |
+| T3 | SSGA-anneal | 0.50 | 0.50 | 0.50 | 0.50 | 0.50 | 0.50 | 0.50 |
+| T3 | SSGA-2sex | 0.50 | 0.50 | 0.50 | 0.50 | 0.50 | 0.50 | 0.50 |
+| T4 | SSGA | 0.50 | 0.50 | 0.50 | 0.50 | 0.50 | 0.50 | 0.50 |
+| T4 | SSGA-anneal | 0.50 | 0.50 | 0.50 | 0.50 | 0.50 | 0.50 | 0.50 |
+| T4 | SSGA-2sex | 0.50 | 0.50 | 0.50 | 0.50 | 0.50 | 0.50 | 0.50 |
+
+## best nice-to-have within tol of run's best (`s_rel`)
+
+| Problem | SSGA variant | GA-plain | GA | Lex | EpsLex | FeasFirst | Weighted | NSGA-II |
+|---|---|---|---|---|---|---|---|---|
+| T1 | SSGA | 0.50 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.50 |
+| T1 | SSGA-anneal | 0.50 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.50 |
+| T1 | SSGA-2sex | 1.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 1.00 |
+| T2 | SSGA | 0.00 | 1.00 | 1.00 | 1.00 | 1.00 | 1.00 | 0.00 |
+| T2 | SSGA-anneal | 0.00 | 1.00 | 1.00 | 1.00 | 1.00 | 1.00 | 1.00 |
+| T2 | SSGA-2sex | 0.00 | 1.00 | 1.00 | 1.00 | 1.00 | 1.00 | 1.00 |
+| T3 | SSGA | 0.00 | 1.00 | 1.00 | 1.00 | 1.00 | 1.00 | 0.00 |
+| T3 | SSGA-anneal | 0.00 | 0.50 | 0.50 | 0.50 | 0.50 | 0.50 | 0.00 |
+| T3 | SSGA-2sex | 0.00 | 0.50 | 0.50 | 0.50 | 0.50 | 0.50 | 0.00 |
+| T4 | SSGA | 1.00 | 1.00 | 1.00 | 1.00 | 1.00 | 1.00 | 1.00 |
+| T4 | SSGA-anneal | 1.00 | 1.00 | 1.00 | 1.00 | 1.00 | 1.00 | 1.00 |
+| T4 | SSGA-2sex | 1.00 | 1.00 | 1.00 | 1.00 | 1.00 | 1.00 | 1.00 |
+
+## hypervolume (`hv`)
+
+| Problem | SSGA variant | GA-plain | GA | Lex | EpsLex | FeasFirst | Weighted | NSGA-II |
+|---|---|---|---|---|---|---|---|---|
+| T1 | SSGA | 0.50 | 0.50 | 0.50 | 0.50 | 0.50 | 0.50 | 0.50 |
+| T1 | SSGA-anneal | 0.50 | 0.50 | 0.50 | 0.50 | 0.50 | 0.50 | 0.50 |
+| T1 | SSGA-2sex | 0.50 | 0.50 | 0.50 | 0.50 | 0.50 | 0.50 | 0.50 |
+| T2 | SSGA | 0.50 | 0.50 | 0.50 | 0.50 | 0.50 | 0.50 | 0.50 |
+| T2 | SSGA-anneal | 0.50 | 0.50 | 0.50 | 0.50 | 0.50 | 0.50 | 0.50 |
+| T2 | SSGA-2sex | 0.50 | 0.50 | 0.50 | 0.50 | 0.50 | 0.50 | 0.50 |
+| T3 | SSGA | 0.50 | 0.50 | 0.50 | 0.50 | 0.50 | 0.50 | 0.50 |
+| T3 | SSGA-anneal | 0.50 | 0.50 | 0.50 | 0.50 | 0.50 | 0.50 | 0.50 |
+| T3 | SSGA-2sex | 0.50 | 0.50 | 0.50 | 0.50 | 0.50 | 0.50 | 0.50 |
+| T4 | SSGA | 1.00 | 1.00 | 1.00 | 1.00 | 1.00 | 1.00 | 0.00 |
+| T4 | SSGA-anneal | 1.00 | 1.00 | 1.00 | 1.00 | 1.00 | 1.00 | 0.00 |
+| T4 | SSGA-2sex | 0.00 | 1.00 | 1.00 | 1.00 | 1.00 | 1.00 | 0.00 |
+
+exit 0

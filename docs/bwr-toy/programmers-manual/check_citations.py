@@ -8,7 +8,7 @@ Citation forms (PROGMAN v2.1 sections 6.1 and 6.3), each with an en dash:
     "`symbol:step` (Appendix X, lines c–d)"   a step of a function or method
 
 The script reads ``appendices/symbol-table.md`` and the listings ``appendices/appendix-*.md`` that
-``make_listings.py`` writes from the tag, then:
+``make_listings.py`` writes from its pinned commit (``COMMIT``), then:
     1. checks every step row of the table: its anchor text occurs exactly once in the enclosing symbol's range of
        the listing, on the row's anchor line; c <= anchor <= d; and c–d lies inside the symbol's range.  Each
        result-key row must name a step row and carry that step's range.
@@ -19,7 +19,9 @@ The script reads ``appendices/symbol-table.md`` and the listings ``appendices/ap
        - the appendix letter does not exist, a > b, or a or b lies outside that appendix's lines;
        - the symbol is not in the table for that appendix, or is a result key (a key cites its step);
        - the range does not contain the symbol's anchor line;
-       - for a step: the range is not the step's range or a sub-range of it.
+       - the range is not the symbol's range in the table (for a step, the step's range) or a sub-range of it.
+         This holds for every kind of symbol (function, method, class, constant and step), so a citation
+         that a line shift has moved off its symbol's ends fails even when it still holds the anchor line.
     3. reports a bare line reference ("lines c–d" or "line c" outside a citation; "lines 1 to 327" in prose is
        not one) in the manual as a failure (fenced code blocks and the titles of the appendices themselves are exempt).
     4. lists the names of the index of public names (Section 20) that no passing citation names.  In a table
@@ -27,7 +29,7 @@ The script reads ``appendices/symbol-table.md`` and the listings ``appendices/ap
 
 Exit status: 0 if nothing fails and every Section 20 name is cited; 1 if anything fails; 2 if nothing fails but
 some Section 20 name is uncited.  The script reads no git data: run ``make_listings.py --check`` to confirm that
-the listings and the symbol table are those of the tag.
+the listings and the symbol table are those of the pinned commit.
 """
 import glob
 import os
@@ -222,9 +224,11 @@ def check(manual, table):
                          % (sym, ", ".join("line %d" % r["anchor"] for r in cands)))
             continue
         for r in hit:
-            if r["kind"] == "step" and not r["start"] <= a <= b <= r["end"]:
-                fails.append(where + ": a step citation must be the step's lines %d–%d or a sub-range of them"
-                             % (r["start"], r["end"]))
+            # Every kind, not only steps: a range that holds the anchor but runs past the symbol's ends
+            # (a whole-method citation left behind by a line shift) must fail too.
+            if not r["start"] <= a <= b <= r["end"]:
+                fails.append(where + ": a citation of %s `%s` must be its lines %d–%d or a sub-range of them"
+                             % ("step" if r["kind"] == "step" else "the symbol", r["symbol"], r["start"], r["end"]))
         if len(fails) == bad:
             cited.update((r["symbol"], r["kind"]) for r in hit)
     good = [(m.start(), m.end()) for m in CITE.finditer(text)]

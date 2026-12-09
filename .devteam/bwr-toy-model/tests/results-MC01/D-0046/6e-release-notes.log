@@ -1,0 +1,43 @@
+== file
+-rw-r--r-- 1 root root 9578 Dec  8 21:00 release/release-notes-2.1.0.md
+id: REL-NOTES-2.1.0
+type: release-notes
+author_role: writer
+milestone: MC-01
+version: 3
+status: draft
+owner: team
+== additions named
+19:- **Forty more fuel types.**  Each data file now holds a fuel-type library of 40 types besides A and B: 4.2 to 4.9 wt% U-235 in steps of 0.1, each without ga
+20:- **You choose the fresh fuel of a problem.**  Build the model with `ToyBWR(path, fresh_types=[...])`, or `fresh_types="all"`, in Python, or add `--fresh-typ
+21:- **Read the fuel types from the data file alone.**  Every fuel-type record now carries a `library` key and three descriptors: the enrichment (`enrichment_wt
+23:- **Results cannot be mixed by mistake.**  A model built with a choice carries a selection part, `.types.<12 hex>`, in its identifier.
+27:- **The package `toybwr`, version 2.1.0,** with the library in its three data files, the option `fresh_types` and the attribute `m.fresh_types`, the command-
+46:- **If you build loadings by fuel type and exposure on a problem with a choice,** take the fresh types from `m.fresh_types`, not from `m.types`, and pass `fr
+68:- **Optimizers written for the default problem.**  An optimizer that takes A and B as its fresh types is supported on the default problem only.  On a problem
+69:- **No reference loading under a choice.**  The reference loading belongs to the default problem, so `m.reference_keys()` stops with `this model was built wi
+== default problem bit-identical to 2.0.0
+22:- **Your 2.0.0 numbers stay valid.**  Without a choice of fresh types, every result on all three cores is the same as in version 2.0.0, bit for bit on the same machine.  Only the identifier differs.
+43:- **Keep your 2.0.0 results.**  They stay tied to version 2.0.0 by their identifier.  Before you compare them with 2.1.0 results, rerun them on 2.1.0; the default problem gives the same numbers under the new identifie
+== identifier / data part
+22:- **Your 2.0.0 numbers stay valid.**  Without a choice of fresh types, every result on all three cores is the same as in version 2.0.0, bit for bit on the same machine.  Only the identifier differs
+23:- **Results cannot be mixed by mistake.**  A model built with a choice carries a selection part, `.types.<12 hex>`, in its identifier.
+28:- **The manual,** `docs/bwr-toy/manual/bwr-toy-manual.md` and its PDF.  New Appendix J, "Fuel-Type Library", gives every type's k-inf curve (one figure per enrichment), the values and descriptors o
+33:**The identifiers of version 2.1.0 (default problem).**
+37:| 240 assemblies | `bwr-toy-2.1.0+data.2516412fdf24` |
+38:| 560 assemblies | `bwr-toy-2.1.0+data.1906666a4259` |
+39:| 764 assemblies | `bwr-toy-2.1.0+data.a9f9b90bd3d7` |
+43:- **Keep your 2.0.0 results.**  They stay tied to version 2.0.0 by their identifier.  Before you compare them with 2.1.0 results, rerun them on 2.1.0; the default problem gives the same numbers und
+44:- **Treat a problem with a choice of fresh types as a new problem.**  Its candidates, its key length and its identifier differ from those of the default problem.  `["A", "B"]` given explicitly is n
+74:- **The library lives in the existing data files,** next to A and B, so one file describes every fuel type and the data hash names the library.  A and B keep their values and labels, and they are n
+== 2.0.0 identifiers (release/release-notes.md)
+49:On a correct installation, step 2 gives 406 passed and 8 skipped, then 228 passed and 1 skipped.  The skips are expec
+117:- **A version identifier.**  Every result carries `model_version`, for example `bwr-toy-2.0.0+data.4b40e548443b`.  T
+121:  | 240 assemblies | `bwr-toy-2.0.0+data.4b40e548443b` |
+122:  | 560 assemblies | `bwr-toy-2.0.0+data.563ac062b072` |
+== changelog for 2.1.0 (workspace)
+release-notes-2.1.0.md
+== identifiers at a440f31 (python -c, /tmp/mc01-4e)
+240 bwr-toy-2.1.0+data.2516412fdf24
+560 bwr-toy-2.1.0+data.1906666a4259
+764 bwr-toy-2.1.0+data.a9f9b90bd3d7

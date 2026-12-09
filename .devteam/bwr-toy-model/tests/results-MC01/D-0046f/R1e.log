@@ -1,0 +1,12 @@
+............s.........s                                                  [100%]
+=========================== short test summary info ============================
+SKIPPED [3] toybwr/tests/test_version.py:136: applies to model version 1 only; the data files changed in version 2
+SKIPPED [1] toybwr/tests/test_version.py:161: applies to model version 1 only; version 2 has its own data-file hashes
+SKIPPED [1] toybwr/tests/test_version.py:231: checks the identifier of model version 1.0.0 only
+SKIPPED [1] toybwr/tests/test_step_baseline_metadata.py:101: applies only to an intermediate development version of the model, not to this version
+SKIPPED [1] toybwr/tests/test_final_baseline_metadata.py:145: checked only while the running version is 2.0.0
+88 passed, 7 skipped in 1.76s
+[1]+  Done                    setsid nohup /tmp/mc01-4f-run.sh R1f > /dev/null 2>&1 < /dev/null
+=========================== short test summary info ============================
+SKIPPED [1] tests/test_bwr_toy_adapter.py:694: at 2.x the tag is the version's own baseline
+147 passed, 1 skipped in 18.28s

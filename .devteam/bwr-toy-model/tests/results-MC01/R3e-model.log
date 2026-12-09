@@ -1,0 +1,32 @@
+============================= test session starts ==============================
+platform linux -- Python 3.13.18, pytest-9.1.1, pluggy-1.6.0 -- /usr/local/bin/python
+toybwr tests: one BLAS thread (thread variables set to 1; libscipy_openblas64_-f48b354e.so:scipy_openblas_set_num_threads64_(1))
+rootdir: /tmp/mc01-xb
+plugins: anyio-4.15.1, platformdirs-4.14.9
+collecting ... collected 20 items
+
+toybwr/tests/test_regression.py::test_baseline_metadata_matches_version PASSED [  5%]
+toybwr/tests/test_regression.py::test_data_files_match_baseline PASSED   [ 10%]
+toybwr/tests/test_regression.py::test_inputs_bit_identical PASSED        [ 15%]
+toybwr/tests/test_regression.py::test_case_bit_identical[c240_base] PASSED [ 20%]
+toybwr/tests/test_regression.py::test_case_bit_identical[c240_fresh_given] PASSED [ 25%]
+toybwr/tests/test_regression.py::test_case_bit_identical[c240_mode_sequence] PASSED [ 30%]
+toybwr/tests/test_regression.py::test_case_bit_identical[c240_pc_off] PASSED [ 35%]
+toybwr/tests/test_regression.py::test_case_bit_identical[c240_rank_kinf] PASSED [ 40%]
+toybwr/tests/test_regression.py::test_case_bit_identical[c240_rank_power] PASSED [ 45%]
+toybwr/tests/test_regression.py::test_case_bit_identical[c240_rods_off] PASSED [ 50%]
+toybwr/tests/test_regression.py::test_case_bit_identical[c240_solve_core] PASSED [ 55%]
+toybwr/tests/test_regression.py::test_case_bit_identical[c560_base] PASSED [ 60%]
+toybwr/tests/test_regression.py::test_case_bit_identical[c560_solve_core] PASSED [ 65%]
+toybwr/tests/test_regression.py::test_case_bit_identical[c764_base] PASSED [ 70%]
+toybwr/tests/test_regression.py::test_case_bit_identical[c764_solve_core] PASSED [ 75%]
+toybwr/tests/test_regression.py::test_case_bit_identical[problem_BWR-cost] SKIPPED [ 80%]
+toybwr/tests/test_regression.py::test_case_bit_identical[problem_BWR-margin] SKIPPED [ 85%]
+toybwr/tests/test_regression.py::test_cli_text_bit_identical[c240] PASSED [ 90%]
+toybwr/tests/test_regression.py::test_cli_text_bit_identical[c560] PASSED [ 95%]
+toybwr/tests/test_regression.py::test_cli_text_bit_identical[c764] PASSED [100%]
+
+=========================== short test summary info ============================
+SKIPPED [1] toybwr/tests/test_regression.py:284: problem_BWR-cost: this case needs the GA code, which is not part of the model; the repository's full test suite, with the GA code, checks it
+SKIPPED [1] toybwr/tests/test_regression.py:284: problem_BWR-margin: this case needs the GA code, which is not part of the model; the repository's full test suite, with the GA code, checks it
+======================== 18 passed, 2 skipped in 3.13s =========================

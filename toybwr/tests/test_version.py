@@ -50,8 +50,10 @@ DATA_DIR = os.path.dirname(toybwr.DATA_PATH)
 FILES = {240: "bwr_toy_data.json", 560: "bwr_toy_data_560.json", 764: "bwr_toy_data_764.json"}
 #: SPEC-COMP-M4.4-STAMP 3.5, verbatim.
 VERSION_RE = re.compile(r"^(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)(-dev\.[1-9]\d*)?$")
+#: From 2.1.0 the optional selection part ``.types.<12 hex>`` follows the data part
+#: (SPEC-COMP-MC01-FUELLIB 3.6, T-11).
 IDENTIFIER_RE = re.compile(r"^bwr-toy-(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)(-dev\.[1-9]\d*)?"
-                           r"\+data\.[0-9a-f]{12}(\.local)?(\.modified)?$")
+                           r"\+data\.[0-9a-f]{12}(\.types\.[0-9a-f]{12})?(\.local)?(\.modified)?$")
 #: SPEC-COMP-M4.4-STAMP 3.1: the data hashes (5.3) of the three files at B0 (2de313f9), the 1.0.0 values.
 RELEASED_1_0_0 = {
     "bwr_toy_data.json": "45cbb63666ac2dfa8dfaa213f3720783686c09723f1056d770aa7106314cc8b1",
@@ -91,7 +93,9 @@ def _major(v):
 
 GOOD_IDS = ["bwr-toy-1.0.0+data.0123456789ab", "bwr-toy-1.0.0+data.89abcdef0123.local",
             "bwr-toy-2.0.0-dev.1+data.0123456789ab", "bwr-toy-2.0.0-dev.1+data.0123456789ab.local.modified",
-            "bwr-toy-2.0.0+data.0123456789ab", "bwr-toy-1.0.0+data.0123456789ab.modified"]
+            "bwr-toy-2.0.0+data.0123456789ab", "bwr-toy-1.0.0+data.0123456789ab.modified",
+            "bwr-toy-2.1.0+data.0123456789ab.types.89abcdef0123",
+            "bwr-toy-2.1.0+data.0123456789ab.types.89abcdef0123.local.modified"]
 BAD_IDS = ["bwr-toy-1.0.0+data.0123456789ab+modified",       # v3 form, two '+'
            "bwr-toy-1.0.0+data.0123456789AB",                # upper-case hex
            "bwr-toy-1.0.0+data.0123456789a",                 # 11 hex
@@ -99,7 +103,9 @@ BAD_IDS = ["bwr-toy-1.0.0+data.0123456789ab+modified",       # v3 form, two '+'
            "bwr-toy-01.0.0+data.0123456789ab",               # leading zero
            "bwr-toy-2.0.0-dev.0+data.0123456789ab",          # dev.0
            "toybwr-1.0.0+data.0123456789ab",                 # package name, not model name
-           "bwr-toy-1.0+data.0123456789ab"]
+           "bwr-toy-1.0+data.0123456789ab",
+           "bwr-toy-2.1.0+data.0123456789ab.local.types.0123456789ab",   # selection part after .local
+           "bwr-toy-2.1.0+data.0123456789ab.types.0123456789a"]           # 11 hex in the selection part
 
 
 @pytest.mark.parametrize("s", GOOD_IDS)

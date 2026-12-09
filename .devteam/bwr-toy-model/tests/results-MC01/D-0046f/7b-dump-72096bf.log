@@ -1,0 +1,4 @@
+wrote 369 arrays to /tmp/mc01-4f-dump-72096bf.npz
+133 s wall; exit 0
+f321c0b969c356fd97739964eb482bafb8aeb6b3784a9ad49717b6da458a746f  /tmp/mc01-4e-ref-a440f31.npz
+f321c0b969c356fd97739964eb482bafb8aeb6b3784a9ad49717b6da458a746f  /tmp/mc01-4f-dump-72096bf.npz

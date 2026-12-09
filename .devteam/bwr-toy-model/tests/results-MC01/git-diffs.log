@@ -1,0 +1,61 @@
+--- MC-R3f
+exit 0
+toybwr/tests/data/bwr_toy_regression_baseline_2.0.0-dev.1.json
+toybwr/tests/data/bwr_toy_regression_baseline_2.0.0-dev.1.npz
+toybwr/tests/data/bwr_toy_regression_baseline_2.0.0-dev.2.json
+toybwr/tests/data/bwr_toy_regression_baseline_2.0.0-dev.2.npz
+toybwr/tests/data/bwr_toy_regression_baseline_2.0.0.json
+toybwr/tests/data/bwr_toy_regression_baseline_2.0.0.npz
+toybwr/tests/data/bwr_toy_regression_baseline_2.1.0.json
+toybwr/tests/data/bwr_toy_regression_baseline_2.1.0.npz
+toybwr/tests/data/bwr_toy_regression_baseline_v0.json
+toybwr/tests/data/bwr_toy_regression_baseline_v0.npz
+--- MC-R1c
+(end)
+--- MC-R1d
+ tests/test_bwr_toy_fresh_types.py                  |  66 ++
+ .../data/bwr_toy_regression_baseline_2.1.0.json    | 687 +++++++++++++++++++++
+ .../data/bwr_toy_regression_baseline_2.1.0.npz     | Bin 0 -> 1910766 bytes
+ toybwr/tests/test_errors.py                        |   3 +-
+ toybwr/tests/test_fuel_library.py                  | 454 ++++++++++++++
+ toybwr/tests/test_isolation.py                     |  13 +
+ toybwr/tests/test_version.py                       |  12 +-
+ 7 files changed, 1231 insertions(+), 4 deletions(-)
+--- MC-R2h
+(end)
+--- all changed files
+ docs/bwr-toy/manual/figures/fig-library-e42.png    |  Bin 0 -> 149226 bytes
+ docs/bwr-toy/manual/figures/fig-library-e43.png    |  Bin 0 -> 139309 bytes
+ docs/bwr-toy/manual/figures/fig-library-e44.png    |  Bin 0 -> 138512 bytes
+ docs/bwr-toy/manual/figures/fig-library-e45.png    |  Bin 0 -> 137617 bytes
+ docs/bwr-toy/manual/figures/fig-library-e46.png    |  Bin 0 -> 139904 bytes
+ docs/bwr-toy/manual/figures/fig-library-e47.png    |  Bin 0 -> 131172 bytes
+ docs/bwr-toy/manual/figures/fig-library-e48.png    |  Bin 0 -> 139425 bytes
+ docs/bwr-toy/manual/figures/fig-library-e49.png    |  Bin 0 -> 138531 bytes
+ .../appendices/appendix-a-model-functions.md       |  662 ++++----
+ .../appendices/appendix-b-model-toybwr.md          | 1332 +++++++--------
+ .../appendices/appendix-c-checks.md                | 1717 +++++++++++---------
+ .../appendices/appendix-d-version.md               |  126 +-
+ .../appendices/appendix-e-cli.md                   |  202 +--
+ .../appendices/appendix-f-init.md                  |    6 +-
+ .../appendices/appendix-g-main.md                  |    6 +-
+ .../programmers-manual/appendices/symbol-table.md  |  348 ++--
+ docs/bwr-toy/programmers-manual/make_listings.py   |  101 +-
+ ssga/data/bwr_toy_data.json                        |  570 ++++++-
+ ssga/data/bwr_toy_data_560.json                    |  570 ++++++-
+ ssga/data/bwr_toy_data_764.json                    |  570 ++++++-
+ tests/test_bwr_toy_fresh_types.py                  |   66 +
+ toybwr/checks.py                                   |  163 +-
+ toybwr/cli.py                                      |   22 +-
+ toybwr/data/bwr_toy_data.json                      |  570 ++++++-
+ toybwr/data/bwr_toy_data_560.json                  |  570 ++++++-
+ toybwr/data/bwr_toy_data_764.json                  |  570 ++++++-
+ toybwr/model.py                                    |   48 +-
+ .../data/bwr_toy_regression_baseline_2.1.0.json    |  687 ++++++++
+ .../data/bwr_toy_regression_baseline_2.1.0.npz     |  Bin 0 -> 1910766 bytes
+ toybwr/tests/test_errors.py                        |    3 +-
+ toybwr/tests/test_fuel_library.py                  |  454 ++++++
+ toybwr/tests/test_isolation.py                     |   13 +
+ toybwr/tests/test_version.py                       |   12 +-
+ toybwr/version.py                                  |   38 +-
+ 34 files changed, 7239 insertions(+), 2187 deletions(-)

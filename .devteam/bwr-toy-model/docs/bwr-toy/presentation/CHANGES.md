@@ -16,6 +16,12 @@ This file records the revisions of the narrated presentation in this folder.  It
 - **README.**  The "describes the original model" note is replaced by one line: what the presentation covers (2.0.0) and how to rebuild it.  The model is now named as the package `toybwr`, and the figure data as `toybwr/data/`.  The video's duration is dropped until the video is rendered again.
 - **Formerly pending (F-0403).**  The ARO BOC peak (slide 6) and the exposure gains (slide 9) now trace to the Engineer's figure table, `build/logs/D-0039-eng/make_slide_figures.log`.  The slides and narration that ship already carry these values; only this record lagged.
 
+## README note on slide 12 (D-0048, T-MC01-6g), Technical Writer
+
+- **README.**  After the first paragraph, one note: slide 12 and its narration say the two larger reference patterns reach "at least 880 EFPD"; they reach the 880 EFPD cap of the 7-step window, and their cycle length can be shorter (manual Section 4.7).  The developers followed the 560 and 764 reference loadings for 11 steps and found 839.32 and 870.01 EFPD (F-0650).
+- **Not changed.**  `narration.md`, `build_slides.py`, the slide PDF and the video stay as built on 2.0.0.  They are corrected at the next rebuild of the presentation (F-0672, with F-0464).
+- **Provenance.**  The row "At least 880 EFPD (560 and 764 reference)" below records what slide 12 says.  Manual Table B-1 now reads "880 EFPD (the cap)".
+
 ## Provenance of every number
 
 "Manual" is `docs/bwr-toy/manual/bwr-toy-manual.md` (sections as restructured).  CALC-014 is v2.1 (`build/calcs/CALC-014-final-version-report.ipynb`); "cell n" is its notebook cell.  A number appears on the slide, in the narration, or both.

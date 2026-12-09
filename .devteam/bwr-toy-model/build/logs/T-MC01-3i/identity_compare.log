@@ -1,0 +1,13 @@
+240 A+B: 23 output arrays (+ n_steps, version) compared; all bit-identical
+240 A: 23 output arrays (+ n_steps, version) compared; all bit-identical
+240 B: 23 output arrays (+ n_steps, version) compared; all bit-identical
+240 default: 46 output arrays (+ n_steps, version) compared; all bit-identical
+560 A+B: 23 output arrays (+ n_steps, version) compared; all bit-identical
+560 A: 23 output arrays (+ n_steps, version) compared; all bit-identical
+560 B: 23 output arrays (+ n_steps, version) compared; all bit-identical
+560 default: 46 output arrays (+ n_steps, version) compared; all bit-identical
+764 A+B: 23 output arrays (+ n_steps, version) compared; all bit-identical
+764 A: 23 output arrays (+ n_steps, version) compared; all bit-identical
+764 B: 23 output arrays (+ n_steps, version) compared; all bit-identical
+764 default: 46 output arrays (+ n_steps, version) compared; all bit-identical
+RESULT: PASS

@@ -1,0 +1,4 @@
+model_versions: {'BWR-cost': 'bwr-toy-2.1.0+data.2516412fdf24', 'BWR-margin': 'bwr-toy-2.1.0+data.2516412fdf24'}
+rows: 20 row keys: ['acc_frac', 'algorithm', 'best_c', 'diversity', 'hv', 'model_version', 'problem', 's_acc', 's_rel', 'seed', 'trace']
+Counter({('BWR-cost', 'bwr-toy-2.1.0+data.2516412fdf24'): 10, ('BWR-margin', 'bwr-toy-2.1.0+data.2516412fdf24'): 10})
+default identifier: bwr-toy-2.1.0+data.2516412fdf24

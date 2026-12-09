@@ -58,6 +58,11 @@ DATA_PATH = os.path.join(os.path.dirname(os.path.abspath(__file__)), "data", "bw
 #: Base names of the shipped data files by core size (B-4.2).
 _CORE_FILES = {240: "bwr_toy_data.json", 560: "bwr_toy_data_560.json", 764: "bwr_toy_data_764.json"}
 
+LIBRARY_N_STEPS = 11
+"""Depletion steps of a problem whose chosen fresh types include a library type (decision #26, rule (a)).
+Basis: CALC-019. 11 resolves the cycle length on every one- and two-type choice measured and passes
+E-L15 with margin 0.12; E-L15 fires from 13 on every problem (burned B near 37 GWd/t)."""
+
 
 def core_data_path(n_assemblies):
     """Return the absolute path of the shipped data file of a core size, in ``toybwr/data/`` (B-4.2).
@@ -343,6 +348,12 @@ class ToyBWR:
     differ from the loaded file (5.4). Other attributes changed by hand (fuel tables and so on) are
     not tracked.
 
+    Fresh-type selection (SPEC-COMP-MC01-FUELLIB 3.3, 3.4; from 2.1.0): ``fresh_types`` (list of str,
+    sorted) names the types that may be loaded fresh in this problem. ``types`` is the sorted list
+    of the types the problem uses (a type index is an index into it); with no selection it is the
+    data file's non-library types. With a selection, ``n_cand`` and the ``cand_*`` arrays describe
+    the problem inventory (3.4) while ``data`` stays the loaded file.
+
     Control cells (SPEC-COMP-M4.13-CELLS 4): ``cell`` (n_pos,) is each position's cell, bladed or
     not, and ``n_cells`` the number of cells; ``cell_bladed`` (n_cells,) bool is True where the cell
     has a blade; ``cell_group`` (n_cells,) is the rod group of a bladed cell and -1 for an unbladed
@@ -350,16 +361,25 @@ class ToyBWR:
     ``cell_size`` are as before.
     """
 
-    def __init__(self, path=DATA_PATH):
+    def __init__(self, path=DATA_PATH, *, fresh_types=None):
         """Load the data file at ``path``, check it and precompute operators and tables.
 
         Args:
             path: the data file (JSON, SPEC-TECH-001 3.5); default ``DATA_PATH``.
+            fresh_types: keyword only (SPEC-COMP-MC01-FUELLIB 3.3, 3.4). None (default) builds the
+                default problem: the file's own inventory, ``types`` = the non-library fuel types.
+                ``"all"`` or a list or tuple of fuel-type names builds a problem whose fresh
+                candidates are F of each selected type (F = the file's number of fresh entries), at
+                0 GWd/t, followed by the file's non-fresh entries; ``reference_pattern`` is then None
+                and the identifier carries ``.types.<12 hex>``. If any chosen type is a library type, the
+                problem depletes ``LIBRARY_N_STEPS`` steps instead of the file's ``cycle.n_steps``
+                (decision #26).
 
         Raises:
             OSError: the file cannot be opened (E-L01).
-            ToyBWRInputError: the file is not valid JSON (E-L02) or breaks a load-time rule
-                (E-L03 to E-L15, SPEC-TECH-001 4.2), in that order.
+            ToyBWRInputError: the file is not valid JSON (E-L02), breaks a load-time rule
+                (E-L03 to E-L12, E-L16, E-L17, SPEC-TECH-001 4.2), the selection is bad (E-L18), or
+                the problem breaks E-L13 to E-L15, in that order.
         """
         self._data_name = os.path.basename(path)          # message context (4.1)
         with open(path) as f:
@@ -368,6 +388,7 @@ class ToyBWR:
             except json.JSONDecodeError as e:
                 raise checks.json_error(self._data_name, e) from None
         checks.check_data(d, self._data_name)              # E-L03 to E-L12, before any derived value
+        sel = checks.check_fresh_types(fresh_types, d, self._data_name)   # E-L18: None or sorted names
         self.data = d
         g = d["geometry"]
         if "quarter_row_lengths" in g:
@@ -426,12 +447,22 @@ class ToyBWR:
         # first-order importance (flux^2 of a uniform cold core) for picking the stuck rod
         _, phi0 = _power_iteration(self.Ainv_cold, np.ones((1, self.n_pos)), tol=1e-12, max_iter=20000)
         self.importance = phi0[0] ** 2
-        # fuel tables
-        self.types = sorted(d["fuel_types"])
+        # fuel tables and the problem inventory (SPEC-COMP-MC01-FUELLIB 3.3, 3.4)
         ft = d["fuel_types"]
+        inv = d["inventory"]
+        if sel is None:
+            # default problem: the file's inventory; library types are a menu only, so a file
+            # without the key behaves as in 2.0.0
+            self.types = sorted(t for t in ft if not ft[t].get("library", False))
+            self.fresh_types = sorted({a["type"] for a in inv if a["batch"] == "fresh"})
+        else:
+            burned = [a for a in inv if a["batch"] != "fresh"]
+            n_f = len(inv) - len(burned)                   # F: fresh candidates per selected type
+            self.fresh_types = sel
+            self.types = sorted(set(sel) | {a["type"] for a in burned})
+            inv = [{"type": t, "exposure": 0.0, "batch": "fresh"} for t in sel for _ in range(n_f)] + burned
         self.tp = {k: np.array([ft[t][k] for t in self.types]) for k in
                    ("k0", "E_bo", "k_peak", "b", "cold_swing0", "cold_swing_slope", "cost_Musd")}
-        inv = d["inventory"]
         self.n_cand = len(inv)
         self.cand_type = np.array([self.types.index(a["type"]) for a in inv])
         self.cand_E0 = np.array([a["exposure"] for a in inv], float)
@@ -439,7 +470,9 @@ class ToyBWR:
         self.cand_fresh = self.cand_batch == "fresh"
         self.cand_cost = np.where(self.cand_fresh, self.tp["cost_Musd"][self.cand_type], 0.0)
         cy = d["cycle"]
-        self.dE, self.n_steps = cy["dE_step_GWd_t"], cy["n_steps"]
+        self.dE = cy["dE_step_GWd_t"]
+        # decision #26 rule (a): a choice that holds a library type depletes LIBRARY_N_STEPS steps; otherwise the file's
+        self.n_steps = LIBRARY_N_STEPS if sel is not None and any(ft[t].get("library") is True for t in sel) else cy["n_steps"]
         self.k_target = cy["k_target"]
         self.p_assy = cy["assembly_power_MWt"]
         self.efpd_per_gwdt = 1000.0 * cy["assembly_mass_tHM"] / self.p_assy
@@ -448,14 +481,16 @@ class ToyBWR:
         self.lim = d["limits"]
         self.ctl = dict(d["control"])
         ref = d.get("reference_pattern")
-        self.reference_pattern = None if ref is None else np.array(ref, int)
+        # the reference loading names candidates of the file's own inventory, so a selected problem has none
+        self.reference_pattern = None if ref is None or sel is not None else np.array(ref, int)
+        self._selection = sel                               # None on the default problem (E-E12, identifier)
         self._validate()
         # version stamp (SPEC-COMP-M4.4-STAMP 3.2): after every check, because the canonical JSON
         # refuses NaN with a bare ValueError that E-L05 reports better
         self.data_path = os.path.abspath(path)
         self.data_sha256 = data_sha256(self.data)
         self.data_is_released = self.data_sha256 in RELEASED_DATA_SHA256.values()
-        self.version = _identifier(self.data_sha256, self.data_is_released)
+        self.version = _identifier(self.data_sha256, self.data_is_released, sel)
         self._ctl0 = copy.deepcopy(self.ctl)
         self._lim0 = copy.deepcopy(self.lim)
         # solver seam (SPEC-COMP-M4.4-STAMP 4.1, 4.4)
@@ -590,8 +625,13 @@ class ToyBWR:
 
         The result is an encoding of a loading as a real vector, for optimizers that search a
         continuous space (see ``encode``); ``decode`` maps it back to the reference pattern.
-        Raises ToyBWRInputError (a ValueError) if the data file has no reference_pattern.
+        Raises ToyBWRInputError (a ValueError) if the model was built with fresh_types (the
+        reference loading belongs to the default problem, SPEC-COMP-MC01-FUELLIB 3.3), or if the
+        data file has no reference_pattern.
         """
+        if self._selection is not None:
+            raise ToyBWRInputError("this model was built with fresh_types and has no reference_pattern; "
+                                   "the reference loading belongs to the default problem")
         if self.reference_pattern is None:
             raise ToyBWRInputError("the data file has no reference_pattern")
         return self.encode(self.reference_pattern)
@@ -762,7 +802,10 @@ class ToyBWR:
 
         Looks up each candidate's fuel type, BOC exposure and fresh-fuel cost and calls
         ``evaluate_loading``; see there for the keys.  P is the number of loadings in the batch,
-        1 or more; a 1D ``pat`` of length n_pos is a batch of one (F-0022 A).
+        1 or more; a 1D ``pat`` of length n_pos is a batch of one (F-0022 A).  The state arrays
+        have shape (P, n_steps + 1) (``keff``, ``keff_rod``, ``rod_x``, ``search_converged``) and
+        (P, n_steps + 1, n_pos) (``rpf_states``, ``E_states``); ``n_steps`` is the problem's window
+        (SPEC-COMP-MC01-FUELLIB 3.4.1).
 
         Raises ToyBWRInputError for ids that are not integers, of the wrong shape, an empty batch,
         an id outside the inventory, or a candidate loaded twice in one loading (E-E04).
@@ -785,7 +828,8 @@ class ToyBWR:
         t:  (P, n_pos) fuel-type index per position (index into ``self.types``).
         E0: (P, n_pos) BOC exposure per position (GWd/t).
         fresh: optional (P, n_pos) bool, True where the bundle is fresh; used for the fresh-fuel cost
-               and count when cost / n_fresh are not given (default: no fresh bundles).
+               and count when cost / n_fresh are not given (default: no fresh bundles). On a problem
+               built with a selection, a fresh position must hold a type of ``fresh_types`` (E-E12).
         cost, n_fresh: optional (P,) values put in the result as they are.
 
         At each depletion state: an all-rods-out (ARO) hot solve gives k-eff ARO (for the cycle
@@ -811,7 +855,8 @@ class ToyBWR:
         """
         t, E0, fresh, cost, n_fresh = checks.as_loading(
             t, E0, fresh, cost, n_fresh, n_pos=self.n_pos, types=self.types, kinf_hot=self.kinf_hot,
-            kinf_cold=self.kinf_cold, ctx=lambda arg: self._ctx(f"evaluate_loading({arg})"))
+            kinf_cold=self.kinf_cold, ctx=lambda arg: self._ctx(f"evaluate_loading({arg})"),
+            fresh_types=self._selection)
         return self._evaluate_loading(t, E0, fresh, cost, n_fresh)
 
     def _evaluate_loading(self, t, E0, fresh, cost, n_fresh):
@@ -945,7 +990,8 @@ class ToyBWR:
 
         Uses the last state with k >= k_target and interpolates linearly to the
         next state; past the last state it extrapolates with the last slope
-        (at most two extra steps).  If k-eff never reaches k_target, the length
+        (at most two extra steps); the cap is (n_steps + 2) * dE, so it follows the problem's
+        window.  If k-eff never reaches k_target, the length
         is extrapolated back from the peak with the linear-reactivity slope
         (it can be negative, so the shortfall keeps a gradient).
 
