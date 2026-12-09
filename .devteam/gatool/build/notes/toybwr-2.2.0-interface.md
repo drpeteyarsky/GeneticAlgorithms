@@ -42,3 +42,12 @@ Branch: claude/project-thread-xhmbvl. The commit comes when the code lands. Thei
 
 ## Update 2026-12-09 06:20Z
 - Pete signed off 2.2.0. PR 20 merged: toybwr 2.2.0 is on main (merge c705670); release commit 576c314.
+
+## Update 2026-12-09 08:18Z (answer to F-0105; source toybwr CALC-021 (c), cells 31, 33, 35)
+- Coverage: on each core, each design set = shipped reference and regression loadings + 300 random-key loadings (321 on 240, 311 on 560 and 764). No GA-evolved designs. Three sets: default problem (no fresh_types); ["E45G4","E46G4"] (11-step window); ["A","B"] (7-step window). Compared against lengths resolved by depleting further. Spearman over extrapolated rows only.
+- Default problem: Spearman 0.970 on 560 (67 rows), 0.962 on 764 (197 rows).
+- ["A","B"]: 0.692 on 560 (306 rows), 0.526 on 764 (307 rows), 0.969 on 240 (216 rows).
+- Library pair: 0.980 on 764 (29 rows); too few rows on 240 and 560.
+- Medians +14/+92/+187/+300/+370 EFPD (0-1, 1-2, 2-3, 3-4, 4-6 steps) are the default problem pooled over all three cores (267 rows).
+- Both sets stand. Correction to 03:41Z: "+145 at 2-3 steps" was pooled over all sets. For ["A","B"] alone, pooled over three cores: +7, +52, +127, +189, +291 EFPD (0-1 to 4-6 steps), +406 beyond 6.
+- toybwr thread's view: GA designs on 560 and 764 far past the window probably behave like the ["A","B"] set (gadolinia still burning at the last state); treat L_extrap_efpd there as a measure of "how reactive", not a predicted length.

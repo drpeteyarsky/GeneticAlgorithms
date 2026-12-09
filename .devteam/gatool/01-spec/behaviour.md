@@ -3,10 +3,10 @@ id: SPEC-BEH-001
 type: spec-behaviour
 author_role: architect
 milestone: M2
-version: 6
-status: draft
+version: 7
+status: approved
 owner: customer
-inputs: [BRIEF-001 version 2, UC-001, docs/gatool/spec.md rev 2, SPEC-REV3-DELTA v6, decisions #8 to #17, PLAN-MS-001 v7, D-0005, D-0006, BN-M3.4b, BN-M3.5b, F-0086, NOTE-TOYBWR-220 (05:10Z update; release commit 576c314), F-0050, F-0051, F-0053, F-0054, F-0055, F-0056, F-0062, F-0064, F-0065, F-0066, F-0073, F-0074, F-0076, F-0081, NOTE-TOYBWR-220 (with its 03:41Z update), toybwr 2.2.0 code at 433a6d5 (read only; not released), F-0001, F-0002, F-0003, F-0009, F-0014, F-0015, F-0019, F-0020, F-0023, F-0024, F-0025, F-0026, F-0029, F-0030, F-0038, F-0043, decision #6, decision #7, toybwr 2.1.0 on main (merge b1a28ca; `toybwr/` identical to commit 119ea0c)]
+inputs: [D-0007 (approval of version 6 on decisions #8 to #18), SPEC-REV3-DELTA v7, BRIEF-001 version 2, UC-001, docs/gatool/spec.md rev 2, SPEC-REV3-DELTA v6, decisions #8 to #17, PLAN-MS-001 v7, D-0005, D-0006, BN-M3.4b, BN-M3.5b, F-0086, NOTE-TOYBWR-220 (05:10Z update; release commit 576c314), F-0050, F-0051, F-0053, F-0054, F-0055, F-0056, F-0062, F-0064, F-0065, F-0066, F-0073, F-0074, F-0076, F-0081, NOTE-TOYBWR-220 (with its 03:41Z update), toybwr 2.2.0 code at 433a6d5 (read only; not released), F-0001, F-0002, F-0003, F-0009, F-0014, F-0015, F-0019, F-0020, F-0023, F-0024, F-0025, F-0026, F-0029, F-0030, F-0038, F-0043, decision #6, decision #7, toybwr 2.1.0 on main (merge b1a28ca; `toybwr/` identical to commit 119ea0c)]
 visible_to: [team-lead, liaison, architect, engineer, test-engineer, qa-reviewer, technical-writer, release-manager]
 ---
 # Behaviour specification
@@ -22,6 +22,7 @@ visible_to: [team-lead, liaison, architect, engineer, test-engineer, qa-reviewer
 7. **Version 4.** Pete's check-in 1 answers are written in, following delta version 4 (dispatch D-0004). [D8] ties (B-3.24); [D9] resume across a code change (B-3.34); [D10] summary times (B-4.3); [D11, D13] descriptors recorded and never dropped, the assembly loading gene, the presets' old gene, one-type problems and identical loadings (B-2.8, B-2.10, B-3.22 to B-3.26, B-3.35 to B-3.37, B-4.1, B-5.4, B-5.6, B-5.12, B-5.17, new B-5.24 (E17) and B-5.25 (W6)); [D12, D14] extrapolated cycle lengths (B-3.38, B-4.7, B-6.5); the F-0001 identity check on the frozen toybwr version (B-3.32). Items that rest on the delta stay marked *(rev 3)* until Pete confirms it. AC-4 no longer describes the CP gene; the rows that follow decisions #13 and #14 cite AC-4 "as amended" (F-0051), which Pete confirms at check-in 1, part 2.
 8. **Version 5.** Following delta version 5 (dispatch D-0005): [F-0055] a `[fuel.<type>]` loading overrides the data file's, with the new warning W7 (B-2.8, B-3.23, B-5.12, new B-5.26); [F-0050] the loading gene's even first-generation draw (B-2.10, B-3.24); [F-0053] the freeze checks and `specpga`'s verification (B-3.31, B-3.32, B-3.37, B-5.17); toybwr 2.2.0's final names and no cap (B-4.7, B-6.5, terms); F-0065 (B-3.17, B-3.26, B-5.25); F-0076: B-3.19 to B-3.26 and B-6.5 are marked *(rev 3)*, since they rest only on the delta.
 9. **Version 6.** Following delta version 6 (dispatch D-0006), Pete's part 2 answers are written in, and every [F-n] mark of an open point is replaced by its decision: [D15] the loading override with W7 (B-2.8, B-3.23, B-5.26); [D16] `specpga` verified by the statistical match on the frozen toybwr only, with its stored results counting there only if it passes (B-3.25, B-3.31, B-3.32, B-3.37, B-5.17); [D17] the loading gene as default, with the even first-generation draw stated in full and what generation 0 is (B-2.10, B-3.24, terms). F-0081: on a toybwr before 2.2.0 the extrapolation flag comes from toybwr's own condition, not null (B-4.7). AC-4 is now brief version 2's (traceability).
+10. **Version 7. Approved D-0007.** The Team Lead approved version 6 (dispatch D-0007, on decisions #8 to #18); this version has `status: approved`. No behaviour changed. Delta version 7 fixes two sentences (F-0111): the plain sentence on generation 0 (Δ3.4 item 2) and the old gene's bit identity for `specpga` (Δ3.4 item 10, Δ11 item 4 (c)). B-3.24 and B-3.25 already say the same, so their text stays; they now cite delta version 7.
 
 ## 2. Inputs
 
