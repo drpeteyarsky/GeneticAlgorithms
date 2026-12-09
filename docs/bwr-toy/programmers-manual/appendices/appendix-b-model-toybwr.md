@@ -2,11 +2,11 @@
 
 The class `ToyBWR`, from the banner comment before it to the end of the file.
 
-- Version 2.2.0, commit `56387cb` (`56387cb5943600fa8f157bd597e81aa8e42cc649`).
+- Version 2.2.0, commit `576c314` (`576c314f2d1a644bb950e01d6f88c56221a1fa87`).
 - SHA-256 of the whole file `toybwr/model.py` at the commit: `69c9962d3b1d5dc656979004061371093b4a651d640f6939a8d2e09e80111423`.
 - Lines 333 to 1076 of 1076.
 
-This listing is exact for version 2.2.0 (commit `56387cb`).  It is generated from that commit by `make_listings.py` and is regenerated for any later version; do not edit it by hand.  Comments in the source cite the developers' internal design records by identifier; those records are not part of this document.
+This listing is exact for version 2.2.0 (commit `576c314`).  It is generated from that commit by `make_listings.py` and is regenerated for any later version; do not edit it by hand.  Comments in the source cite the developers' internal design records by identifier; those records are not part of this document.
 
 ````{.listing}
  333  # ----------------------------------------------------------------------------

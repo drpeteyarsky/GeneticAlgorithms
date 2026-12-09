@@ -1,10 +1,10 @@
 # Appendix C. `toybwr/checks.py`
 
-- Version 2.2.0, commit `56387cb` (`56387cb5943600fa8f157bd597e81aa8e42cc649`).
-- SHA-256 of the whole file `toybwr/checks.py` at the commit: `c6ae47924dabf8a608057d457695f407664f2aa6b093d3801d18508365d4aa2b`.
+- Version 2.2.0, commit `576c314` (`576c314f2d1a644bb950e01d6f88c56221a1fa87`).
+- SHA-256 of the whole file `toybwr/checks.py` at the commit: `7d23f6ff2c6f3f0f71026ffb18ffb2bc2d02325fd52623350eb84ce4a78f3647`.
 - Lines 1 to 1112 of 1112.
 
-This listing is exact for version 2.2.0 (commit `56387cb`).  It is generated from that commit by `make_listings.py` and is regenerated for any later version; do not edit it by hand.  Comments in the source cite the developers' internal design records by identifier; those records are not part of this document.
+This listing is exact for version 2.2.0 (commit `576c314`).  It is generated from that commit by `make_listings.py` and is regenerated for any later version; do not edit it by hand.  Comments in the source cite the developers' internal design records by identifier; those records are not part of this document.
 
 ````{.listing}
    1  """Input checks of the toy BWR model (SPEC-TECH-001 4; SPEC-COMP-M4.3-CHECKS 3 to 6).
@@ -497,8 +497,8 @@ This listing is exact for version 2.2.0 (commit `56387cb`).  It is generated fro
  488  LOADING_KEYS = ("u235_kg_per_m", "gd2o3_kg_per_m")
  489  #: Keys of the top-level ``loading_basis`` block, in check order (SPEC-COMP-MC02-LOADINGS 3.2).
  490  BASIS_KEYS = ("active_height_m", "n_fuel_rods")
- 491  #: Molar masses, g/mol: U-235 and U-238 from the atomic mass evaluation AME2020, O the IUPAC
- 492  #: conventional atomic weight (SPEC-COMP-MC02-LOADINGS 3.2 formula 1).
+ 491  #: Molar masses, g/mol: U-235 and U-238 from the atomic mass evaluation AME2003 (Audi, Wapstra and
+ 492  #: Thibault 2003), O the IUPAC conventional atomic weight (SPEC-COMP-MC02-LOADINGS 3.2 formula 1).
  493  M_U235, M_U238, M_O = 235.0439299, 238.0507882, 15.999
  494  #: E-L20 tolerance, kg/m: stored values have 6 decimals, so a correct file is off by at most 5e-7
  495  #: (SPEC-COMP-MC02-LOADINGS 3.4; margins in CALC-020).

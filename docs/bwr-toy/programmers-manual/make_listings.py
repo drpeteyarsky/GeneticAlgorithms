@@ -1,4 +1,4 @@
-"""Write the source appendices (listings) of the programmer's manual, and its symbol table, from commit 56387cb.
+"""Write the source appendices (listings) of the programmer's manual, and its symbol table, from commit 576c314.
 
 The commit is version 2.2.0 of ``toybwr``.
 
@@ -46,12 +46,12 @@ OUT_DIR = os.path.join(HERE, "appendices")
 TABLE = os.path.join(OUT_DIR, "symbol-table.md")
 
 VERSION = "2.2.0"
-COMMIT = "56387cb5943600fa8f157bd597e81aa8e42cc649"
+COMMIT = "576c314f2d1a644bb950e01d6f88c56221a1fa87"
 
 # SHA-256 of each module at the commit (git show <COMMIT>:toybwr/<file>)
 FILE_SHA256 = {
     "model.py": "69c9962d3b1d5dc656979004061371093b4a651d640f6939a8d2e09e80111423",
-    "checks.py": "c6ae47924dabf8a608057d457695f407664f2aa6b093d3801d18508365d4aa2b",
+    "checks.py": "7d23f6ff2c6f3f0f71026ffb18ffb2bc2d02325fd52623350eb84ce4a78f3647",
     "version.py": "dc786d643dc66563031dd94f772c618e3d4f1183ac97500b8de3a7a414402447",
     "cli.py": "9a5effaaf071ee1412cca1f9019a295d4f9a68e8bedc28fb02744f7e11d67222",
     "__init__.py": "a0e59fa481f8b86a50aace530b0635979520512220007cd591d5c4324a5c2c90",
@@ -70,7 +70,7 @@ APPENDICES = [
     ("G", "__main__.py", 1, 6, "main", None),
 ]
 
-EXACT = ("This listing is exact for version 2.2.0 (commit `56387cb`).  It is generated from that commit by "
+EXACT = ("This listing is exact for version 2.2.0 (commit `576c314`).  It is generated from that commit by "
          "`make_listings.py` and is "
          "regenerated for any later version; do not edit it by hand.")
 NOTE = ("Comments in the source cite the developers' internal design records by identifier; those records are not "
