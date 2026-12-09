@@ -36,17 +36,21 @@ def ss_pick(rng, P, w, A, elite, ss):
     return a, b, False
 
 
-def run_seed(cfg, model, seed, verbose=False):
+def run_seed(cfg, model, seed, verbose=False, model0=None):
     """Run one seed.  Returns a dict: reported (genome, result), fittest (genome, result), hof list,
-    history, n_eval, time_s, the genome component (for reports) and the stage schedule."""
+    history, n_eval, time_s, the genome component (for reports) and the stage schedule.
+
+    model: the model of the problem; model0: the default model (regions and per-core normalizations
+    under a fresh-type selection, ``fuel.build_models``), None meaning ``model`` itself."""
     t0 = time.perf_counter()
     tokens = parse_variant(cfg["run"]["variant"])      # validate() names the run by the fom table
     cp, ss, spe = "cp" in tokens, "ss" in tokens, "spe" in tokens
     ga = cfg["ga"]
     P, n_gen, pc, pm, n_elite, n_hof = ga["pop_size"], ga["n_gen"], ga["p_cross"], ga["p_mut"], ga["n_elite"], ga["n_hof"]
     f_floor = cfg["fom"]["f_floor"]
-    fitness = make_fitness(cfg["fom"], model)
-    gen_c = CPGenome(model, cfg, fitness, cfg["spe"] if spe else None) if cp else RefGenome(model, cfg, fitness)
+    fitness = make_fitness(cfg["fom"], model, model0)
+    gen_c = (CPGenome(model, cfg, fitness, cfg["spe"] if spe else None) if cp     # cp has no selection (E17)
+             else RefGenome(model, cfg, fitness, model0))
     if spe:
         stages = [tuple(s) for s in cfg["spe"]["stages"]]
         debuts = list(cfg["spe"]["debuts"])

@@ -1,6 +1,6 @@
 """Figures of merit: the selection fitness, the SS appeal and F_ref from one table (spec Section 5.2).
 
-``make_fitness(fom_cfg, model)`` returns a callable fitness(m, r) for the GA evaluators in
+``make_fitness(fom_cfg, model, model0)`` returns a callable fitness(m, r) for the GA evaluators in
 ``ssga.reference_ga`` and ``ssga.cpga``: it takes one cycle's ``evaluate_loading`` result r (arrays
 over the population) and returns (P,) arrays: F (selection fitness, F0 + the fitness terms), F_raw,
 the reference-normalized quantities f_k, f_pbpr, f_sdm, f_eoc, f_cost, F_ref (the reference GA
@@ -15,6 +15,23 @@ from .settings import DEFAULTS, FIGURES, SIGN
 # power divided by the data file's bundle_power_limit_MWt (figure_values), so the limit is 1 by
 # definition and already follows the data file; reading a second number from it would add nothing.
 PBPR_LIMIT = 1.0
+
+def window(m):
+    """End of the depletion window of model m's problem, in EFPD (technical Section 6, item 1).
+
+    Args:
+        m: a ToyBWR (the model of the problem: toybwr sets ``n_steps`` per problem, 11 steps on a
+            selection with a library type at 2.1.0, else the data file's ``cycle.n_steps``).
+
+    Returns:
+        ``m.n_steps * m.dE * m.efpd_per_gwdt`` (float): 684.78 EFPD with 7 steps, 1076.09 with 11, on the
+        released files.  The tool fixes no window of its own.
+
+    Raises:
+        AttributeError if m lacks one of the three attributes (toybwr 2.0.0 and later have them).
+    """
+    return float(m.n_steps * m.dE * m.efpd_per_gwdt)
+
 
 def norms(m):
     """Per-core normalizations: (reference cost in M$ per quarter core, target cycle length in EFPD).
@@ -91,9 +108,23 @@ def _sum(terms):
     return s
 
 
-def make_fitness(fom, model):
-    """Build the fitness callable for one model and one resolved [fom] section (see module docstring)."""
-    cost_ref, target = norms(model)
+def make_fitness(fom, model, model0=None):
+    """Build the fitness callable for one resolved [fom] section (see module docstring).
+
+    Args:
+        fom: the resolved [fom] section.
+        model: the model of the problem (kept for the interface; the callable takes the model with each
+            result).
+        model0: the default model, whose reference pattern gives the per-core normalizations (with a
+            fresh-type selection the problem's own model has none); None means ``model`` (no selection).
+
+    Returns:
+        fitness(m, r) -> dict of (P,) arrays, with attribute ``norms`` = (reference cost, target EFPD).
+
+    Raises:
+        Nothing here; ``norms`` fails if the normalizing model has no reference pattern (validate's E8).
+    """
+    cost_ref, target = norms(model if model0 is None else model0)
     ref_table = DEFAULTS["fom"]
 
     def fitness(m, r):

@@ -1,0 +1,95 @@
+"""Preset identity (technical spec Section 9, test 10; M4.2a, old path): the ``reference``, ``ssga``,
+``afga``, ``cpga`` and ``specpga`` presets, seeds 0 and 1, at full length on the 240 default problem,
+give exactly the stored module results (``results/``), field by field with no tolerance.
+
+Slow (about 8 minutes with 2 workers): runs only with GATOOL_SLOW=1 (tests/gatool/conftest.py).
+Stored results and what is compared (the stored layouts differ per module):
+* reference (results/ssga-bwr/reference-ga), afga (results/afga), cpga (results/cpga): every key of the
+  stored ``best`` design that the gatool ``fittest`` design also holds, ``n_A``/``n_B`` against
+  ``n_fresh_by_type``, the best genome, ``n_eval``, ``ga_best_F`` against ``F_at_selection``, and the
+  hall-of-fame F values;
+* ssga (results/ssga-bwr): the stored ``final`` and ``fitness_best`` designs against gatool's reported
+  and fittest designs (stored F is F_ref, stored F_ss is the selection F), genomes, ``n_eval``;
+* specpga (results/specpga): the seed's row of ``multiseed_summary.json`` against the fittest design, its
+  repair counts and convergence flag, and ``n_eval_by_gen`` of ``pairs_seed<k>.json`` against the
+  history's ``n_eval``.
+Run from the repository root:  GATOOL_SLOW=1 python3 -m pytest -q tests/gatool/test_presets.py
+"""
+import json
+import os
+import sys
+
+import pytest
+
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", ".."))
+import gatool  # noqa: E402
+
+RESULTS = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "results")
+SEEDS = [0, 1]
+pytestmark = pytest.mark.slow
+
+
+def stored(*parts):
+    """A stored JSON file under results/."""
+    with open(os.path.join(RESULTS, *parts)) as f:
+        return json.load(f)
+
+
+def same_keys(b, r):
+    """Keys of stored design b that gatool design r also holds and whose values differ (exact)."""
+    return [k for k in b if k in r and b[k] != r[k]]
+
+
+def counts_ab(b, r):
+    """True if the stored n_A, n_B equal gatool's per-type counts."""
+    return (b["n_A"], b["n_B"]) == (r["n_fresh_by_type"]["A"], r["n_fresh_by_type"]["B"])
+
+
+@pytest.fixture(scope="module")
+def runs(tmp_path_factory):
+    """Run files of the five presets, seeds 0 and 1 ({preset: [record of seed 0, record of seed 1]})."""
+    out = {}
+    for p in ("reference", "afga", "ssga", "cpga", "specpga"):
+        od = tmp_path_factory.mktemp(p)
+        gatool.run(gatool.config(preset=p, seeds=SEEDS, run={"workers": 2, "out": str(od)}))
+        out[p] = [json.loads((od / f"run_seed{k}.json").read_text()) for k in SEEDS]
+    return out
+
+
+@pytest.mark.parametrize("preset,folder", [("reference", ("ssga-bwr", "reference-ga")), ("afga", ("afga",)),
+                                           ("cpga", ("cpga",))])
+def test_best_design_presets(runs, preset, folder):
+    """reference, afga, cpga: the fittest design, its genome, n_eval, the GA's best F and the hall of fame."""
+    for k, g in zip(SEEDS, runs[preset]):
+        st = stored(*folder, f"run_seed{k}.json")
+        b, r = st["best"], g["fittest"]
+        assert len([x for x in b if x in r]) >= 18
+        assert same_keys(b, r) == [], (preset, k)
+        assert counts_ab(b, r)
+        assert st["best_genome"] == {x: r["genome"][x] for x in st["best_genome"]}
+        assert st["n_eval"] == g["n_eval"] and st["ga_best_F"] == r["F_at_selection"]
+        assert [h["F"] for h in st["hof"]] == [h["F"] for h in g["hof"]]
+
+
+def test_ssga_preset(runs):
+    """ssga: reported (stored final) and fittest (stored fitness_best) designs and genomes, n_eval."""
+    for k, g in zip(SEEDS, runs["ssga"]):
+        st = stored("ssga-bwr", f"run_seed{k}.json")
+        for sk, gk in (("final", "reported"), ("fitness_best", "fittest")):
+            b, r = st[sk], g[gk]
+            assert same_keys({x: v for x, v in b.items() if x != "F"}, r) == [], (k, sk)
+            assert b["F"] == r["F_ref"] and b["F_ss"] == r["F"] and b["appeal"] == r["appeal"] and counts_ab(b, r)
+            assert st[sk + "_genome"] == {x: r["genome"][x] for x in st[sk + "_genome"]}
+        assert st["n_eval"] == g["n_eval"]
+
+
+def test_specpga_preset(runs):
+    """specpga: the stored per-seed summary row, repair counts and evaluation counts per generation."""
+    rows = {r["seed"]: r for r in stored("specpga", "multiseed_summary.json")}
+    for k, g in zip(SEEDS, runs["specpga"]):
+        row, r = rows[k], g["fittest"]
+        assert len([x for x in row if x in r]) >= 20
+        assert same_keys(row, r) == [] and counts_ab(row, r)
+        assert all(row[x] == r["repairs"][x] for x in ("n_rep_once", "n_rep_r2", "n_r2_fill", "n_fallback"))
+        assert row["converged"] == r["express_converged"] and row["n_eval"] == g["n_eval"]
+        assert stored("specpga", f"pairs_seed{k}.json")["n_eval_by_gen"] == [h["n_eval"] for h in g["history"]]

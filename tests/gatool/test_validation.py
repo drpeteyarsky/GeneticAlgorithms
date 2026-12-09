@@ -122,7 +122,7 @@ def test_e12_missing_descriptors():
     assert "E12" in errors
     errors, _ = check({"run": {"variant": "ref", "data": p}})
     assert "E12" not in errors
-    errors, _ = check({"run": {"variant": "cp", "data": p}, "fuel": {"C": {"u235_wt": 3.9, "n_gd": 6}}})
+    errors, _ = check({"run": {"variant": "cp", "data": p}, "fuel": {"C": {"enrichment_wt_pct": 3.9, "n_gd_rods": 6}}})
     assert "E12" not in errors
 
 

@@ -22,6 +22,8 @@ from ssga import cpga as C
 from ssga import reference_ga as R
 from ssga import specpga as S
 
+from .fuel import fresh_types_in_file_order, old_gene_values
+
 ALL_GROUPS = ("move", "fresh", "dmax")
 
 
@@ -30,10 +32,23 @@ class RefGenome:
 
     name = "ref"
 
-    def __init__(self, model, cfg, fitness):
-        """Build the layout (heuristic switches from cfg) and the cached evaluator with ``fitness``."""
+    def __init__(self, model, cfg, fitness, model0=None):
+        """Build the layout and the cached evaluator.
+
+        Args:
+            model: the model of the problem (every evaluation).
+            cfg: the validated configuration (heuristic switches, ga.n_cycles, ref.relax).
+            fitness: the fitness callable (``fom.make_fitness``).
+            model0: the default model, whose reference pattern gives the regions (needed under a
+                fresh-type selection); None means ``model``.
+
+        The fresh-type genes range over the fresh types of the problem in data-file order
+        (``fuel.fresh_types_in_file_order``; technical Section 3.9), recorded in ``self.fresh``.
+        Raises ValueError from ``reference_ga.Layout`` (validate reports these as E8 first)."""
         h = cfg["heuristics"]
-        self.lay = R.Layout(model, bool(h["checkerboard"]), bool(h["twice_burned_periphery"]))
+        self.fresh = fresh_types_in_file_order(model)
+        self.lay = R.Layout(model, bool(h["checkerboard"]), bool(h["twice_burned_periphery"]), region_model=model0,
+                            fresh_types=self.fresh)
         self.n_cycles = cfg["ga"]["n_cycles"]
         self.relax = bool(cfg["ref"]["relax"])
         self.fitness = fitness
@@ -95,7 +110,8 @@ class CPGenome:
         """Build the CP layout (heuristics, descriptors and operator settings from cfg) and the cached
         evaluator.  spe: the resolved [spe] section when the schedule is SPE, else None."""
         h, cp = cfg["heuristics"], cfg["cp"]
-        ud = {t: (float(cfg["fuel"][t]["u235_wt"]), float(cfg["fuel"][t]["n_gd"])) for t in model.types}
+        ud = old_gene_values(cfg, model)          # validated (E12) before the run
+        self.fresh = list(model.types)            # the old gene's design table covers m.types (M4.2b: fuel.fresh)
         self.cl = C.CLayout(model, bool(h["checkerboard"]), bool(h["twice_burned_periphery"]),
                             bool(h["no_adjacent_once"]), design_ud=ud,
                             **{k: cp[k] for k in ("sig_dr", "sig_dth", "sig_fresh", "sig_dmax", "mut_draws",

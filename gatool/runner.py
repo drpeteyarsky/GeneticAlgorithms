@@ -133,7 +133,7 @@ def _design(model, comp, g, r_ga, ss):
         d.pop("appeal", None)
     d["terms"] = {f: r[f"t_{f}"] for f in FIGURES}
     d["values"] = {f: r[f"v_{f}"] for f in FIGURES}
-    d["n_fresh_by_type"] = dict(zip(model.types, r["n_fresh_by_type"]))
+    d["n_fresh_by_type"] = dict(zip(comp.fresh, r["n_fresh_by_type"]))     # the genome's fresh-type table
     d["pbpr_states"] = r["pbpr_states"]
     d["cyc_L_efpd"] = r["cyc_L_efpd"]
     d.update(rep)
@@ -197,11 +197,11 @@ def _seed(cfg, seed, warns, meta, verbose):
 
     Assumes E9 has passed for the folder, so writing over this seed's files loses no other configuration.
     """
-    from toybwr import ToyBWR
+    from .fuel import build_models
     from .loop import run_seed
-    model = ToyBWR(data_path(cfg))
+    model, model0 = build_models(cfg)
     ss = "ss" in out_tokens(cfg)
-    out = run_seed(cfg, model, seed, verbose=verbose)
+    out = run_seed(cfg, model, seed, verbose=verbose, model0=None if model0 is model else model0)
     comp = out["component"]
     rec = dict(meta, seed=seed, time_s=out["time_s"], n_eval=out["n_eval"], warnings=warns,
                reported=_design(model, comp, *out["reported"], ss), fittest=_design(model, comp, *out["fittest"], ss),

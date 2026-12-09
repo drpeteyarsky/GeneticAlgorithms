@@ -4,8 +4,9 @@
     python -m gatool check [config.toml] [options]       validate and print the resolved configuration
     python -m gatool run   [config.toml] [options]       run every seed
     python -m gatool compare [LABEL=]DIR[,DIR...] ...  [--out DIR]
-Options of check and run: --preset P, --variant V, --core N, --data PATH, --seeds 0-4,7, --workers N,
---out DIR, --set section.key=value (repeatable; the value is read as TOML), --verbose.
+Options of check and run: --preset P, --variant V, --core N, --data PATH, --fresh-types all|T1,T2,...,
+--seeds 0-4,7, --workers N, --out DIR, --set section.key=value (repeatable; the value is read as TOML),
+--verbose.
 Exit codes: 0 done, 1 some seeds failed (each has run_seed<k>.error.txt), 2 configuration or input error
 (every error listed).
 """
@@ -45,6 +46,10 @@ def user_config(a):
         run["core"] = a.core
     if a.data:
         run["data"] = a.data
+    if a.fresh_types is not None:
+        # "all" or comma-separated names; the names are checked by validate (E13, E14)
+        user.setdefault("fuel", {})["fresh_types"] = (
+            "all" if a.fresh_types.strip() == "all" else [t.strip() for t in a.fresh_types.split(",") if t.strip()])
     if a.seeds is not None:
         run["seeds"] = parse_seeds(a.seeds)
     if a.workers is not None:
@@ -95,6 +100,12 @@ def cmd_check(a):
     for c, m in warns:
         print(f"warning {c}: {m}")
     print(f"model: {model.version}")
+    fuel = cfg["fuel"]
+    print(f"fresh types of the problem: {', '.join(fuel['fresh'])}")
+    for t in fuel["fresh"]:      # descriptors and loadings with their sources (spec Section 6.3, item 6)
+        parts = [f"{k} {v} ({fuel['source']['descriptors'][t][k]})" for k, v in fuel["descriptors"][t].items()]
+        parts += [f"{k} {v} ({fuel['source']['loadings'][t][k]})" for k, v in fuel["loadings"][t].items()]
+        print(f"  {t}: " + ", ".join(parts))
     print(f"config hash: {K.config_hash(cfg)}")
     print(json.dumps(cfg, indent=1))
     return 0
@@ -140,6 +151,7 @@ def main(argv=None):
         p.add_argument("--variant")
         p.add_argument("--core", type=int)
         p.add_argument("--data")
+        p.add_argument("--fresh-types", help='fresh fuel types of the problem: "all" or names separated by commas')
         p.add_argument("--seeds")
         p.add_argument("--workers", type=int)
         p.add_argument("--out")

@@ -202,10 +202,10 @@ def test_worker_error(tmp_path, monkeypatch, capsys):
     and removes the error file."""
     real = loop.run_seed
 
-    def boom(cfg, model, seed, verbose=False):
+    def boom(cfg, model, seed, verbose=False, model0=None):
         if seed == 1:
             raise RuntimeError("planted failure")
-        return real(cfg, model, seed, verbose)
+        return real(cfg, model, seed, verbose, model0=model0)
     monkeypatch.setattr(loop, "run_seed", boom)
     out = tmp_path / "run"
     argv = ["run", "--variant", "ref", "--seeds", "0-2", "--workers", "2", "--out", str(out)] + SHORT_ARGS

@@ -3,7 +3,9 @@
 A configuration is a nested dict of sections ([run], [ga], [heuristics], [fom], [fuel], [ref], [cp],
 [ss], [spe]).  The user gives only what changes (a TOML file, keyword arguments or --set overrides);
 ``resolve`` fills in the defaults, the preset and the variant tokens; ``validate`` lists every error
-(E1 to E12) and warning (W1 to W5) of the spec, Section 7, at once.  ``seed_state`` classifies one
+(E1 to E17 as built so far) and warning (W1 to W5) of the spec, Section 7, at once, builds the models
+of the problem (``fuel.build_models``) and writes the resolved fuel data into the configuration
+(``fuel.resolve_fuel``; technical Section 3.2).  ``seed_state`` classifies one
 seed's files in an output folder (technical spec Section 7.1); E9 and the runner use it.
 """
 import copy
@@ -13,6 +15,9 @@ import hashlib
 import json
 import os
 import tomllib
+
+from . import fuel as FUEL
+from .fuel import DERIVED
 
 TOKENS = ("cp", "af", "ss", "spe")                       # canonical order of the variant tokens
 GROUPS = ("move", "fresh", "dmax")                       # CP gene groups for the SPE schedule
@@ -70,9 +75,10 @@ DEFAULTS = {
         eoc=dict(role="fitness", form="linear", w=1.0),
         cost=dict(role="fitness", form="linear", w=0.2),
         cost_per_efpd=dict(role="off", form="linear", w=1.0)),
-    # shortcut: two numeric descriptors per fuel type (u235_wt, n_gd), as the CP genome's (u, d) genes;
-    # a library described by other or more numbers needs an n-dimensional fresh gene in ssga/cpga.py
-    "fuel": {"A": dict(u235_wt=4.2, n_gd=8), "B": dict(u235_wt=3.6, n_gd=5)},
+    # [fuel]: the fresh-type selection (None: the data file's own problem) and the tool's fuel table (spec
+    # Table 13, the data file's key names, R2); the A and B rows give revision 2's values
+    "fuel": {"fresh_types": None, "A": dict(enrichment_wt_pct=4.2, n_gd_rods=8),
+             "B": dict(enrichment_wt_pct=3.6, n_gd_rods=5)},
     "ref": dict(relax=False),
     "cp": dict(mutation="never_silent", sig_dr=1.0, sig_dth=15.0, sig_fresh=0.25, sig_dmax=0.5, mut_draws=20,
                mut_parts=10, dmax=2.0, freeze_dmax=True, dr_init=3.0),
@@ -296,7 +302,7 @@ def resolve(user):
     cfg = merge(base, {k: v for k, v in user.items()})
     cfg["run"]["variant"] = variant_name(tokens)
     if cfg["spe"]["frozen_design"] is None:
-        cfg["spe"]["frozen_design"] = "A"     # replaced by the library's first type in validate
+        cfg["spe"]["frozen_design"] = "A"     # replaced by the first fresh type of the problem in validate (R8)
     paths = [p for p, _ in flatten(user)]
     table_af = any(cfg["fom"][f].get("form") == "asym" for f in FIGURES if isinstance(cfg["fom"].get(f), dict))
     info = dict(tokens=tokens, user_paths=paths, preset=preset, named_af="af" in tokens, table_af=table_af,
@@ -314,10 +320,13 @@ def effective_tokens(cfg, info):
 
 def config_hash(cfg):
     """SHA-256 (first 16 hex digits) of the resolved configuration without run.seeds, run.workers and
-    run.out, so seeds may be added to one output folder."""
+    run.out, so seeds may be added to one output folder, and without the derived [fuel] keys (they follow
+    from the hashed configuration and the data file, which the model identifier names; technical 3.1)."""
     c = copy.deepcopy(cfg)
     for k in ("seeds", "workers", "out"):
         c["run"].pop(k, None)
+    for k in DERIVED:
+        c.get("fuel", {}).pop(k, None)
     return hashlib.sha256(json.dumps(c, sort_keys=True).encode()).hexdigest()[:16]
 
 
@@ -350,10 +359,24 @@ def _typed(v, typ):
 
 
 def validate(cfg, info, model=None):
-    """Check a resolved configuration.  Returns (errors, warnings, model), each a list of (code, text).
+    """Check a resolved configuration and complete it with the resolved fuel data.
 
-    model: a ToyBWR already built from the data file, or None to build it here (needed for E8, E12,
-    W1 and the model identifier).  The model is returned so the caller need not build it again."""
+    Args:
+        cfg: a configuration from ``resolve``; validate writes into it the derived [fuel] keys
+            (``fuel.resolve_fuel``) and the final ``spe.frozen_design`` and run name.
+        info: the info dict from ``resolve``.
+        model: a ToyBWR of the default problem already built from the data file, or None to build the
+            models here (``fuel.build_models``).  It is used only without a selection; with one, both
+            models are built here.
+
+    Returns:
+        (errors, warnings, model): lists of (code, text) and the model of the problem (with the
+        selection part in its identifier under a selection), or None if it could not be built, so the
+        caller need not build it again.
+
+    Raises:
+        Nothing: every fault is an error code (E8 for a data file or selection toybwr refuses).
+    """
     errors = list(info["parse_errors"])
     warns = []
     tokens = effective_tokens(cfg, info)
@@ -368,8 +391,16 @@ def validate(cfg, info, model=None):
             errors.append(("E6", f"unknown section or parameter {'.'.join(path)}"))
             continue
         if sec == "fuel":
-            if len(path) != 3 or path[2] not in ("u235_wt", "n_gd"):
-                errors.append(("E6", f"unknown parameter {'.'.join(path)} (fuel.<type>.u235_wt or .n_gd)"))
+            # R1, R2: fuel.fresh_types, or fuel.<type>.<key> with a descriptor or loading key of the data file
+            keys = FUEL.DATA_DESCRIPTORS + FUEL.LOADING_KEYS
+            if path == ("fuel", "fresh_types"):
+                pass
+            elif len(path) == 3 and path[2] in FUEL.OLD_NAMES:
+                errors.append(("E6", f"{'.'.join(path)}: revision 2's name; the fuel table uses the data file's "
+                                     f"names, here fuel.{path[1]}.{FUEL.OLD_NAMES[path[2]]}"))
+            elif len(path) != 3 or path[2] not in keys:
+                errors.append(("E6", f"unknown parameter {'.'.join(path)} (fuel.fresh_types, or fuel.<type>.<key> "
+                                     f"with a key of {keys})"))
             continue
         if sec == "fom" and len(path) >= 2 and path[1] in FIGURES:
             if len(path) != 3 or path[2] not in DEFAULTS["fom"][path[1]]:
@@ -481,47 +512,86 @@ def validate(cfg, info, model=None):
                       if isinstance(cfg["fom"].get(f), dict)):
         errors.append(("E10", "ss with no figure in the appeal"))
 
-    # E8, E12 and the model
-    if model is None:
+    # E13, E14, E16 and E17: the selection, before any model is built (technical Section 3.2)
+    sel = cfg["fuel"].get("fresh_types")
+    names = None
+    if sel is not None:
+        try:
+            names = FUEL.file_types(data_path(cfg))
+        except Exception:           # run.data or run.core unusable: E8 below reports it with toybwr's message
+            names = None
+        sel_errors = FUEL.check_selection(sel, names)
+        errors += sel_errors
+        if cp:
+            # shortcut: until M4.2b the CP genome has only the old gene (enrichment, Gd rods), which is kept to
+            # problems without a selection, so cp with a selection is E17; M4.2b adds cp.fresh_gene and the
+            # loading gene, which runs on a selection
+            errors.append(("E17", "the CP genome's old gene (enrichment_wt_pct, n_gd_rods) is kept to problems "
+                                  "without a fresh-type selection; remove fuel.fresh_types or use the reference "
+                                  "genome (the loading gene, which runs on a selection, comes in M4.2b)"))
+    else:
+        sel_errors = []
+
+    # E8, E12, E15 and the models: m (the problem) and m0 (the default model; m0 is m without a selection)
+    m = m0 = None
+    if model is not None and sel is None:
+        m = m0 = model
+    else:
         path = None
         try:
-            from toybwr import ToyBWR
             path = data_path(cfg)
-            model = ToyBWR(path)
-        except Exception as e:      # shortcut: any data-file load failure is reported as E8, with toybwr's message
-            if path is not None:
-                errors.append(("E8", f"data file {path} cannot be loaded: {type(e).__name__}: {e}"))
-            model = None
-    if model is not None:
+            m, m0 = FUEL.build_models(cfg, selection=not sel_errors)
+        except Exception as e:      # any load failure other than E13, E14, E16 is E8, with toybwr's message
+            if path is not None:    # no path: run.core is out of range, already E7
+                errors.append(("E8", f"data file {path} cannot be loaded" + (" with fuel.fresh_types "
+                                     f"{sel!r}" if sel is not None and not sel_errors else "")
+                                     + f": {type(e).__name__}: {e}"))
+            m = m0 = None
+    if m0 is not None:
         from ssga import reference_ga as R
         h = cfg["heuristics"]
-        if model.reference_pattern is None:
+        if m0.reference_pattern is None:
             errors.append(("E8", "the data file has no reference pattern (the regions are taken from it)"))
         else:
             try:
-                R.Layout(model, bool(h["checkerboard"]), bool(h["twice_burned_periphery"]))
+                R.Layout(m0, bool(h["checkerboard"]), bool(h["twice_burned_periphery"]))
             except ValueError as e:
                 errors.append(("E8", f"data file: {e}"))
-        if ("spe", "frozen_design") not in user:
-            cfg["spe"]["frozen_design"] = model.types[0]     # the first fuel type in the data file
-        if spe and cfg["spe"]["frozen_design"] not in model.types:
-            errors.append(("E12", f"spe.frozen_design = {cfg['spe']['frozen_design']!r} is not in the fuel library "
-                                  f"{model.types}"))
-        if cp:
-            fuel = cfg["fuel"]
-            for t in model.types:
-                d = fuel.get(t)
-                if not isinstance(d, dict) or not all(_typed(d.get(k), float) for k in ("u235_wt", "n_gd")):
-                    errors.append(("E12", f"fuel type {t!r} in the data file has no descriptors: add [fuel.{t}] "
-                                          f"u235_wt and n_gd"))
-            ud = [(fuel[t]["u235_wt"], fuel[t]["n_gd"]) for t in model.types
-                  if isinstance(fuel.get(t), dict) and all(_typed(fuel[t].get(k), float) for k in ("u235_wt", "n_gd"))]
-            if len(ud) == len(model.types) and (len({u for u, _ in ud}) < 2 or len({d for _, d in ud}) < 2):
-                errors.append(("E12", "the fuel descriptors must span a range in both u235_wt and n_gd"))
+        order = list(m0.data["fuel_types"])
+        for p in sorted(user):
+            if p[0] == "fuel" and len(p) == 3 and p[1] not in order:
+                errors.append(("E6", f"{'.'.join(p)}: fuel type {p[1]!r} is not in the data file (it defines "
+                                     f"{order})"))
+        rec, fe, fw = FUEL.resolve_fuel(cfg, m, m0)
+        errors += fe
+        warns += fw
+        cfg["fuel"].update(rec)
+        fresh = rec["fresh"]
+        if ("spe", "frozen_design") not in user and fresh:
+            cfg["spe"]["frozen_design"] = fresh[0]    # the first fresh type of the problem, data-file order (R8)
+        fd = cfg["spe"]["frozen_design"]
+        if spe and fd not in order:
+            errors.append(("E12", f"(d) spe.frozen_design = {fd!r} is not a fuel type of the data file {order}"))
+        elif spe and fd not in fresh and not sel_errors:
+            errors.append(("E15", f"spe.frozen_design = {fd!r} is not a fresh type of the problem {fresh}"))
+        if cp and sel is None:      # with a selection, cp is E17 (above)
+            ud = FUEL.old_gene_values(cfg, m)
+            for t, v in ud.items():
+                if v is None:
+                    errors.append(("E12", f"(a) fuel type {t!r} in the data file has no "
+                                          f"{' or '.join(FUEL.OLD_GENE)}: add them to [fuel.{t}]"))
+            vals = [v for v in ud.values() if v is not None]
+            # shortcut: the old gene still needs a range in both values (revision 2's CLayout divides by it);
+            # M4.2b takes a range of 1 when hi = lo (R13) and warns W6 for identical values (R14)
+            if len(vals) == len(ud) and (len({u for u, _ in vals}) < 2 or len({d for _, d in vals}) < 2):
+                errors.append(("E12", f"the fuel descriptors must span a range in both {FUEL.OLD_GENE[0]} and "
+                                      f"{FUEL.OLD_GENE[1]}"))
+    if m is not None:
         # W1
         name = variant_name(tokens)
-        if not verified_240(name, model.version):
-            warns.append(("W1", f"{name} has no stored results on this core ({model.version})"))
+        if not verified_240(name, m.version):
+            warns.append(("W1", f"{name} has no stored results on this core ({m.version})"))
+    model = m
 
     # warnings W2 to W5
     for f in FIGURES:
@@ -529,7 +599,8 @@ def validate(cfg, info, model=None):
         if isinstance(fig, dict) and fig.get("role") == "both":
             warns.append(("W2", f"fom.{f} is in both the fitness and the appeal: it is counted twice"))
     diff = [".".join(p) for p, v in flatten({k: v for k, v in cfg.items() if k != "run"})
-            if _get(base, p, _MISSING) != v and p[:2] != ("spe", "frozen_design")]
+            if _get(base, p, _MISSING) != v and p[:2] != ("spe", "frozen_design")
+            and not (p[0] == "fuel" and p[1] in DERIVED)]
     if diff:
         warns.append(("W3", "differs from the verified/preset configuration in " + ", ".join(sorted(diff))
                       + ": results are not comparable with the verified baseline without a rerun of it"))
