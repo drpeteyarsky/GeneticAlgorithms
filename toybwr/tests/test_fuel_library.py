@@ -303,7 +303,16 @@ def _reference_on(n, sel):
 
 
 _STATE_KEYS = ("keff", "keff_rod", "rod_x", "rpf_states", "E_states")
-_CAP_STEPS = 13           # LIBRARY_N_STEPS + 2: _cycle_length extrapolates at most two steps
+_CAP_STEPS = 13           # LIBRARY_N_STEPS + 2: the 2.1.0 cap; from 2.2.0 where the LRM fallback starts
+#: Result keys new in 2.2.0 (SPEC-COMP-MC02-EXTRAP 3.5); their values follow L_efpd's case.
+_EXTRAP_KEYS = ("L_extrapolated", "L_extrap_efpd")
+
+
+def _capped(m, keff):
+    """The capped set of SPEC-COMP-MC02-EXTRAP 3.3, from ``keff`` by the 2.1.0 expressions."""
+    last = keff[:, -1]
+    slope = np.minimum((last - keff[:, -2]) / m.dE, -1e-4)
+    return (last >= m.k_target) & ((last - m.k_target) / -slope >= 2 * m.dE)
 
 
 @pytest.mark.parametrize("n", sorted(FILES))
@@ -320,8 +329,10 @@ def test_t12b_physics_on_all_with_the_longer_window(n):
     """T-12b (B-13.5; v1.4, decision #26): on ``fresh_types="all"`` (N = 11) every output but the five
     state arrays, ``L_efpd`` and ``shortfall`` is bit-identical to the default model; states 0 to 7 of
     the state arrays are bit-identical; ``L_efpd`` and ``shortfall`` are bit-identical when the default
-    cycle ended inside states 0 to 6, otherwise ``L_efpd`` lies between state 7's exposure and the cap
-    (F-0635: the spec's lower bound, the default ``L_efpd``, does not hold)."""
+    cycle ended inside states 0 to 6, otherwise ``L_efpd`` is finite and at least state 7's exposure
+    (F-0635: the spec's lower bound, the default ``L_efpd``, does not hold). T-12b' (2.2.0,
+    SPEC-COMP-MC02-EXTRAP 7): no upper limit; a row flagged ``L_extrapolated`` on ``"all"`` reaches at
+    least state 11's exposure (1076.09 EFPD), and at least the old cap (S + 2) dE when capped by 3.3."""
     m0, r0, r1 = _reference_on(n, "all")
     assert set(r0) == set(r1)
     s0 = m0.n_steps + 1
@@ -336,21 +347,25 @@ def test_t12b_physics_on_all_with_the_longer_window(n):
         if k in _STATE_KEYS or k == "search_converged":
             assert b.shape[1] == toybwr.model.LIBRARY_N_STEPS + 1, k
             b = b[:, :s0]
-        elif k in ("L_efpd", "shortfall"):
+        elif k in ("L_efpd", "shortfall") + _EXTRAP_KEYS:
             continue
         assert a.shape == b.shape and a.dtype == b.dtype and a.tobytes() == b.tobytes(), k
     above = r0["keff"] >= m0.k_target
     for p in range(len(r0["L_efpd"])):
         last = s0 - 1 - np.argmax(above[p, ::-1]) if above[p].any() else -1
         if last < s0 - 1:
-            for k in ("L_efpd", "shortfall"):
+            for k in ("L_efpd", "shortfall") + _EXTRAP_KEYS:
                 assert np.asarray(r0[k])[p].tobytes() == np.asarray(r1[k])[p].tobytes(), k
         else:
             # the default cycle reached state 7 above k_target, so the longer window's cycle ends at or
             # past state 7. It can end before the default's two-step extrapolation (F-0635), so the lower
-            # bound is state 7's exposure, not the default L_efpd.
-            cap = _CAP_STEPS * m0.dE * m0.efpd_per_gwdt
-            assert (s0 - 1) * m0.dE * m0.efpd_per_gwdt <= r1["L_efpd"][p] <= cap * (1 + 1e-12)
+            # bound is state 7's exposure, not the default L_efpd. From 2.2.0 there is no upper bound.
+            assert np.isfinite(r1["L_efpd"][p]) and (s0 - 1) * m0.dE * m0.efpd_per_gwdt <= r1["L_efpd"][p]
+    m1 = _model(n, "all")
+    ext, cap = r1["L_extrapolated"], _capped(m1, r1["keff"])
+    epg = m1.dE * m1.efpd_per_gwdt
+    assert np.all(r1["L_efpd"][ext] >= m1.n_steps * epg)
+    assert np.all(r1["L_efpd"][cap] >= _CAP_STEPS * epg * (1 - 1e-15))
 
 
 # ================================================================ T-19 to T-25: the depletion window (v1.4)
@@ -406,12 +421,16 @@ def test_t22_output_lengths(n):
 
 
 def test_t23_cap_value():
-    """T-23 (B-13.6; F-0595): on the 240 core, ``"all"``, 20 random key vectors all end at the cap
-    13 * dE * EFPD per GWd/t = 1271.74 EFPD; the default problem's cap is 880.43 EFPD."""
+    """T-23' (B-13.6, B-14.7; SPEC-COMP-MC02-EXTRAP 7): on the 240 core, ``"all"``, 100 random key
+    vectors: every ``L_efpd`` is finite, at least the old cap 13 * dE * EFPD per GWd/t = 1271.74 EFPD,
+    flagged ``L_extrapolated`` with ``L_extrap_efpd`` > 0, and they are not all equal (at least 90
+    distinct values); the default problem's old cap is 880.43 EFPD."""
     m = _model(240, "all")
-    r = m.evaluate_patterns(m.decode(np.random.default_rng(23).random((20, m.n_cand))))
+    r = m.evaluate_patterns(m.decode(np.random.default_rng(23).random((100, m.n_cand))))
     cap = _CAP_STEPS * m.dE * m.efpd_per_gwdt
-    assert np.isclose(r["L_efpd"], cap, rtol=1e-12, atol=0).all()
+    assert np.all(np.isfinite(r["L_efpd"])) and np.all(r["L_efpd"] >= cap * (1 - 1e-15))
+    assert r["L_extrapolated"].all() and np.all(r["L_extrap_efpd"] > 0)
+    assert len(np.unique(r["L_efpd"])) >= 90
     assert round(cap, 2) == 1271.74
     m0 = _model(240)
     assert round((m0.n_steps + 2) * m0.dE * m0.efpd_per_gwdt, 2) == 880.43
@@ -620,10 +639,11 @@ def test_t16_cli_errors(capsys, argv, msg):
 
 
 def test_t16_cli_without_option_matches_baseline(capsys):
-    """T-16: without the option, standard output equals the ``_2.1.0`` CLI text."""
-    with open(os.path.join(HERE, "data", "bwr_toy_regression_baseline_2.1.0.json"), encoding="utf-8") as f:
-        cli = json.load(f)["cli"]
-    for rec in cli.values():
-        name = rec["argv"][-1]
+    """T-16: without the option, standard output equals the CLI text of the running version's baseline
+    (SPEC-TECH-001 7.6, as ``test_cli.py`` reads it; ``_2.1.0`` at 2.1.0, ``_2.2.0`` from 2.2.0,
+    SPEC-COMP-MC02-EXTRAP 7). A version with no baseline of its own fails here with the rule-5 message."""
+    from toybwr.tests.test_cli import _baseline
+    tag, want = _baseline()
+    for name, text in want.items():
         code, out, _ = _run(capsys, ["--random", "5", "--seed", "0", "--data", os.path.join(DATA_DIR, name)])
-        assert code == 0 and out == rec["stdout"], name
+        assert code == 0 and out == text, f"{name} differs from the _{tag} baseline text"

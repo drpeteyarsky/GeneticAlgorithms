@@ -18,8 +18,10 @@ import json
 #: The code-and-physics version (SPEC-TECH-001 5.1, 5.6). 2.1.0: the fuel-type library and the
 #: fresh-type selection (decisions #24 and #25; SPEC-COMP-MC01-FUELLIB 3.6). 2.2.0-dev.1 (internal):
 #: the assembly loadings, a data change with no number moving (decisions #31 and #32;
-#: SPEC-COMP-MC02-LOADINGS 3.6).
-MODEL_VERSION = "2.2.0-dev.1"
+#: SPEC-COMP-MC02-LOADINGS 3.6). 2.2.0 (MINOR): the uncapped cycle-length extrapolation, which moves
+#: ``L_efpd`` only on the loadings that reached the old two-step cap, and the result keys
+#: ``L_extrapolated`` and ``L_extrap_efpd`` (decision #33; SPEC-COMP-MC02-EXTRAP 3.7).
+MODEL_VERSION = "2.2.0"
 __version__ = MODEL_VERSION
 
 #: Data hashes (5.3) of the data files of 2.2.0: the three files with the assembly loadings, the
