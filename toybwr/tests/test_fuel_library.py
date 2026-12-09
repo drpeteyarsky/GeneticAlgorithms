@@ -6,12 +6,14 @@ checks of the Test Engineer, not in the suite. T-11's grammar lives in ``test_ve
 ``test_isolation.py``; the GA-side halves of T-1, T-6 and T-16 are in the repository's ``tests/``.
 
 Literals: the A and B values are those of SPEC-TECH-001 3.5; ``FUEL_TYPES_SHA256`` is the
-``fuel_types_sha256`` printed by CALC-017 (``build/calcs/CALC-017-fuel-library.ipynb``, version 1);
+``fuel_types_sha256`` printed by CALC-020 (``build/calcs/CALC-020-assembly-loadings.ipynb``, version 1;
+from 2.2.0 the records also carry the assembly loadings, SPEC-COMP-MC02-LOADINGS 3.6);
 ``INVENTORY_2_0_0`` holds the canonical hashes (SPEC-TECH-001 5.3 rule) of the ``inventory`` and
 ``reference_pattern`` sections of the 2.0.0 data files (commit dbd6484), so the default problem is
 held to 2.0.0 without git.
 
-Assumptions: one BLAS thread (``conftest.py``); the shipped data files are those of 2.1.0.
+Assumptions: one BLAS thread (``conftest.py``); the shipped data files are those of 2.2.0 (the 2.1.0
+library plus the assembly loadings; the loadings themselves are tested in ``test_loadings.py``).
 """
 import copy
 import hashlib
@@ -34,11 +36,12 @@ AB_2_0_0 = {"A": dict(label="4.2 wt% U-235, 8 Gd rods", k0=1.04, E_bo=12.0, k_pe
                       cold_swing_slope=0.0003, cost_Musd=1.3),
             "B": dict(label="3.6 wt% U-235, 5 Gd rods", k0=1.07, E_bo=9.0, k_peak=1.17, b=0.0095, cold_swing0=0.03,
                       cold_swing_slope=0.0003, cost_Musd=1.1)}
-#: Record keys of every fuel type in the shipped files, in file order (3.2).
-KEYS = ["label", "library", "enrichment_wt_pct", "gd2o3_wt_pct", "n_gd_rods", "k0", "E_bo", "k_peak", "b",
-        "cold_swing0", "cold_swing_slope", "cost_Musd"]
-#: CALC-017 version 1, ``fuel_types_sha256`` (T-10).
-FUEL_TYPES_SHA256 = "c077752f44333ce0d2f52ccf4d4ba8546d1a88094177ad8dff80838c2d8f7665"
+#: Record keys of every fuel type in the shipped files, in file order (3.2; from 2.2.0 with the two
+#: loadings after ``n_gd_rods``, SPEC-COMP-MC02-LOADINGS 3.1).
+KEYS = ["label", "library", "enrichment_wt_pct", "gd2o3_wt_pct", "n_gd_rods", "u235_kg_per_m", "gd2o3_kg_per_m",
+        "k0", "E_bo", "k_peak", "b", "cold_swing0", "cold_swing_slope", "cost_Musd"]
+#: CALC-020 version 1, ``fuel_types_sha256`` (T-10; CALC-017's 2.1.0 value was c077752f...).
+FUEL_TYPES_SHA256 = "7f6392b7750bb2bd9acb9463cad8e5f5760ddcdb0be84141b62fff41ca3ee5cc"
 #: Canonical hashes of the 2.0.0 ``inventory`` and ``reference_pattern`` and the fresh count F (T-5, T-9).
 INVENTORY_2_0_0 = {
     240: ("d8503d0175ec8c84af4e4de755ffdce11ddd4394d64ee36da058d2fa6ba2ef2a",
@@ -110,7 +113,8 @@ def test_t1_files_define_42_types(n):
 @pytest.mark.parametrize("n", sorted(FILES))
 def test_t2_keys_descriptors_and_labels(n):
     """T-2 (B-13.2): every record has the 3.2 keys in order; descriptors match the name; labels follow
-    the rule; A and B labels unchanged and their Gd2O3 content null."""
+    the rule; A and B labels unchanged and their Gd2O3 content 5.0 and 3.75 wt% (from 2.2.0, decision
+    #32; null at 2.1.0)."""
     ft = _load(n)["fuel_types"]
     for t, r in ft.items():
         assert list(r) == KEYS, t
@@ -122,8 +126,9 @@ def test_t2_keys_descriptors_and_labels(n):
         assert r["label"] == want
     assert (ft["A"]["enrichment_wt_pct"], ft["A"]["n_gd_rods"]) == (4.2, 8)
     assert (ft["B"]["enrichment_wt_pct"], ft["B"]["n_gd_rods"]) == (3.6, 5)
+    assert (ft["A"]["gd2o3_wt_pct"], ft["B"]["gd2o3_wt_pct"]) == (5.0, 3.75)
     for t in "AB":
-        assert ft[t]["gd2o3_wt_pct"] is None and ft[t]["label"] == AB_2_0_0[t]["label"]
+        assert ft[t]["label"] == AB_2_0_0[t]["label"]
 
 
 @pytest.mark.parametrize("n", sorted(FILES))
@@ -148,7 +153,7 @@ def test_t4_single_mode_rule(n):
 
 @pytest.mark.parametrize("n", sorted(FILES))
 def test_t10_fuel_types_hash(n):
-    """T-10 (B-13.1): the canonical hash of each file's fuel_types equals CALC-017's literal."""
+    """T-10 (B-13.1): the canonical hash of each file's fuel_types equals CALC-020's literal."""
     assert _canon_sha(_load(n)["fuel_types"]) == FUEL_TYPES_SHA256
 
 
@@ -298,7 +303,16 @@ def _reference_on(n, sel):
 
 
 _STATE_KEYS = ("keff", "keff_rod", "rod_x", "rpf_states", "E_states")
-_CAP_STEPS = 13           # LIBRARY_N_STEPS + 2: _cycle_length extrapolates at most two steps
+_CAP_STEPS = 13           # LIBRARY_N_STEPS + 2: the 2.1.0 cap; from 2.2.0 where the LRM fallback starts
+#: Result keys new in 2.2.0 (SPEC-COMP-MC02-EXTRAP 3.5); their values follow L_efpd's case.
+_EXTRAP_KEYS = ("L_extrapolated", "L_extrap_efpd")
+
+
+def _capped(m, keff):
+    """The capped set of SPEC-COMP-MC02-EXTRAP 3.3, from ``keff`` by the 2.1.0 expressions."""
+    last = keff[:, -1]
+    slope = np.minimum((last - keff[:, -2]) / m.dE, -1e-4)
+    return (last >= m.k_target) & ((last - m.k_target) / -slope >= 2 * m.dE)
 
 
 @pytest.mark.parametrize("n", sorted(FILES))
@@ -315,8 +329,10 @@ def test_t12b_physics_on_all_with_the_longer_window(n):
     """T-12b (B-13.5; v1.4, decision #26): on ``fresh_types="all"`` (N = 11) every output but the five
     state arrays, ``L_efpd`` and ``shortfall`` is bit-identical to the default model; states 0 to 7 of
     the state arrays are bit-identical; ``L_efpd`` and ``shortfall`` are bit-identical when the default
-    cycle ended inside states 0 to 6, otherwise ``L_efpd`` lies between state 7's exposure and the cap
-    (F-0635: the spec's lower bound, the default ``L_efpd``, does not hold)."""
+    cycle ended inside states 0 to 6, otherwise ``L_efpd`` is finite and at least state 7's exposure
+    (F-0635: the spec's lower bound, the default ``L_efpd``, does not hold). T-12b' (2.2.0,
+    SPEC-COMP-MC02-EXTRAP 7): no upper limit; a row flagged ``L_extrapolated`` on ``"all"`` reaches at
+    least state 11's exposure (1076.09 EFPD), and at least the old cap (S + 2) dE when capped by 3.3."""
     m0, r0, r1 = _reference_on(n, "all")
     assert set(r0) == set(r1)
     s0 = m0.n_steps + 1
@@ -331,21 +347,25 @@ def test_t12b_physics_on_all_with_the_longer_window(n):
         if k in _STATE_KEYS or k == "search_converged":
             assert b.shape[1] == toybwr.model.LIBRARY_N_STEPS + 1, k
             b = b[:, :s0]
-        elif k in ("L_efpd", "shortfall"):
+        elif k in ("L_efpd", "shortfall") + _EXTRAP_KEYS:
             continue
         assert a.shape == b.shape and a.dtype == b.dtype and a.tobytes() == b.tobytes(), k
     above = r0["keff"] >= m0.k_target
     for p in range(len(r0["L_efpd"])):
         last = s0 - 1 - np.argmax(above[p, ::-1]) if above[p].any() else -1
         if last < s0 - 1:
-            for k in ("L_efpd", "shortfall"):
+            for k in ("L_efpd", "shortfall") + _EXTRAP_KEYS:
                 assert np.asarray(r0[k])[p].tobytes() == np.asarray(r1[k])[p].tobytes(), k
         else:
             # the default cycle reached state 7 above k_target, so the longer window's cycle ends at or
             # past state 7. It can end before the default's two-step extrapolation (F-0635), so the lower
-            # bound is state 7's exposure, not the default L_efpd.
-            cap = _CAP_STEPS * m0.dE * m0.efpd_per_gwdt
-            assert (s0 - 1) * m0.dE * m0.efpd_per_gwdt <= r1["L_efpd"][p] <= cap * (1 + 1e-12)
+            # bound is state 7's exposure, not the default L_efpd. From 2.2.0 there is no upper bound.
+            assert np.isfinite(r1["L_efpd"][p]) and (s0 - 1) * m0.dE * m0.efpd_per_gwdt <= r1["L_efpd"][p]
+    m1 = _model(n, "all")
+    ext, cap = r1["L_extrapolated"], _capped(m1, r1["keff"])
+    epg = m1.dE * m1.efpd_per_gwdt
+    assert np.all(r1["L_efpd"][ext] >= m1.n_steps * epg)
+    assert np.all(r1["L_efpd"][cap] >= _CAP_STEPS * epg * (1 - 1e-15))
 
 
 # ================================================================ T-19 to T-25: the depletion window (v1.4)
@@ -401,12 +421,16 @@ def test_t22_output_lengths(n):
 
 
 def test_t23_cap_value():
-    """T-23 (B-13.6; F-0595): on the 240 core, ``"all"``, 20 random key vectors all end at the cap
-    13 * dE * EFPD per GWd/t = 1271.74 EFPD; the default problem's cap is 880.43 EFPD."""
+    """T-23' (B-13.6, B-14.7; SPEC-COMP-MC02-EXTRAP 7): on the 240 core, ``"all"``, 100 random key
+    vectors: every ``L_efpd`` is finite, at least the old cap 13 * dE * EFPD per GWd/t = 1271.74 EFPD,
+    flagged ``L_extrapolated`` with ``L_extrap_efpd`` > 0, and they are not all equal (at least 90
+    distinct values); the default problem's old cap is 880.43 EFPD."""
     m = _model(240, "all")
-    r = m.evaluate_patterns(m.decode(np.random.default_rng(23).random((20, m.n_cand))))
+    r = m.evaluate_patterns(m.decode(np.random.default_rng(23).random((100, m.n_cand))))
     cap = _CAP_STEPS * m.dE * m.efpd_per_gwdt
-    assert np.isclose(r["L_efpd"], cap, rtol=1e-12, atol=0).all()
+    assert np.all(np.isfinite(r["L_efpd"])) and np.all(r["L_efpd"] >= cap * (1 - 1e-15))
+    assert r["L_extrapolated"].all() and np.all(r["L_extrap_efpd"] > 0)
+    assert len(np.unique(r["L_efpd"])) >= 90
     assert round(cap, 2) == 1271.74
     m0 = _model(240)
     assert round((m0.n_steps + 2) * m0.dE * m0.efpd_per_gwdt, 2) == 880.43
@@ -558,10 +582,13 @@ def test_t15_load_time_rules(tmp_path, case, edit, msg):
 
 def test_t15_2_0_0_file_still_loads(tmp_path):
     """T-15 (B-9.11, B-13.9): the 2.0.0 content (no library, no descriptor keys) still loads; it is the
-    2.0.0 data hash, not released at 2.1.0, so its identifier ends ``.local``."""
+    2.0.0 data hash, not released at 2.1.0, so its identifier ends ``.local``. From 2.2.0 the edit also
+    drops ``loading_basis`` and the two loadings (SPEC-COMP-MC02-LOADINGS 3.6, LD-7)."""
     def to_2_0_0(d):
+        del d["loading_basis"]
         d["fuel_types"] = {t: {k: v for k, v in d["fuel_types"][t].items()
-                               if k not in ("library", "enrichment_wt_pct", "gd2o3_wt_pct", "n_gd_rods")}
+                               if k not in ("library", "enrichment_wt_pct", "gd2o3_wt_pct", "n_gd_rods",
+                                            "u235_kg_per_m", "gd2o3_kg_per_m")}
                            for t in ("A", "B")}
     m = toybwr.ToyBWR(_edited(tmp_path, to_2_0_0))
     assert m.data_sha256 == DATA_2_0_0_240
@@ -612,10 +639,11 @@ def test_t16_cli_errors(capsys, argv, msg):
 
 
 def test_t16_cli_without_option_matches_baseline(capsys):
-    """T-16: without the option, standard output equals the ``_2.1.0`` CLI text."""
-    with open(os.path.join(HERE, "data", "bwr_toy_regression_baseline_2.1.0.json"), encoding="utf-8") as f:
-        cli = json.load(f)["cli"]
-    for rec in cli.values():
-        name = rec["argv"][-1]
+    """T-16: without the option, standard output equals the CLI text of the running version's baseline
+    (SPEC-TECH-001 7.6, as ``test_cli.py`` reads it; ``_2.1.0`` at 2.1.0, ``_2.2.0`` from 2.2.0,
+    SPEC-COMP-MC02-EXTRAP 7). A version with no baseline of its own fails here with the rule-5 message."""
+    from toybwr.tests.test_cli import _baseline
+    tag, want = _baseline()
+    for name, text in want.items():
         code, out, _ = _run(capsys, ["--random", "5", "--seed", "0", "--data", os.path.join(DATA_DIR, name)])
-        assert code == 0 and out == rec["stdout"], name
+        assert code == 0 and out == text, f"{name} differs from the _{tag} baseline text"

@@ -1,0 +1,25 @@
+# PDFs at D2
+manual PDF 'no source on record': 1
+manual PDF 'Linear-reactivity slope': 0
+manual PDF '0.00853': 6
+manual PDF 'Active fuel height of the loading': 0
+manual PDF 'Gd2O3 content of types A and B': 0
+manual PDF 'Not the same as an assembly loading': 0
+programmer's manual PDF text D vs D2: identical
+differing bytes: 8
+CreationDate:    Wed Dec  9 04:15:20 2026 UTC
+ModDate:         Wed Dec  9 04:15:20 2026 UTC
+CreationDate:    Wed Dec  9 04:43:38 2026 UTC
+ModDate:         Wed Dec  9 04:43:38 2026 UTC
+user guide PDF in D2: docs/bwr-toy/user-guide/bwr-toy-user-guide.md
+# whitespace- and hyphen-free search of the manual PDF text
+manual PDF 'assumed;nosourceonrecord': 1
+manual PDF 'Linear-reactivityslope': 0
+manual PDF '0.00853to0.009': 1
+manual PDF 'Activefuelheightoftheloadingbasis': 0
+manual PDF 'Numberoffuelrodsoftheloadingbasis': 0
+manual PDF 'Gd2O3contentoftypesAandB': 1
+manual PDF 'Notthesameasanassemblyloading': 0
+manual PDF 'loading_basis.n_fuel_rods': 4
+manual PDF 'linear_slope_dk_per_GWd_t': 2
+rows 10b/14a/14b/14c present in manual PDF text at lines 2079 2519 2603 2652 ; glossary 'Loading' row with 'Not the same as an assembly' at line 8529

@@ -378,8 +378,9 @@ class ToyBWR:
         Raises:
             OSError: the file cannot be opened (E-L01).
             ToyBWRInputError: the file is not valid JSON (E-L02), breaks a load-time rule
-                (E-L03 to E-L12, E-L16, E-L17, SPEC-TECH-001 4.2), the selection is bad (E-L18), or
-                the problem breaks E-L13 to E-L15, in that order.
+                (E-L03 to E-L12, E-L16, E-L17, SPEC-TECH-001 4.2; E-L19, E-L20, the assembly
+                loadings, SPEC-COMP-MC02-LOADINGS 3.4), the selection is bad (E-L18), or the problem
+                breaks E-L13 to E-L15, in that order.
         """
         self._data_name = os.path.basename(path)          # message context (4.1)
         with open(path) as f:
@@ -636,6 +637,36 @@ class ToyBWR:
             raise ToyBWRInputError("the data file has no reference_pattern")
         return self.encode(self.reference_pattern)
 
+    def fuel_loadings(self, types=None):
+        """Return the assembly loadings of fuel types of the data file (SPEC-COMP-MC02-LOADINGS 3.5).
+
+        The loadings are the file's stored ``u235_kg_per_m`` and ``gd2o3_kg_per_m``: U-235 and Gd2O3
+        in kg per metre of active fuel height of one assembly, on the file's ``loading_basis`` (read
+        it as ``data["loading_basis"]``). No physics reads them.
+
+        Args:
+            types: None (default) for every fuel type of the data file (all 42 in the shipped
+                files), whatever ``fresh_types`` the model was built with; or a list or tuple of
+                fuel-type names. Duplicates give one entry; an empty list gives ``{}``.
+
+        Returns:
+            ``{name: {"u235_kg_per_m": float, "gd2o3_kg_per_m": float}}``, names sorted, values the
+            stored file values as Python floats. New dicts on every call: changing them changes
+            nothing in the model.
+
+        Raises:
+            ToyBWRInputError: E-E13, ``types`` is a str, another kind than a list or tuple, holds a
+                non-str element or an unknown name; then E-E14, the data file has no assembly
+                loadings (no ``loading_basis``; data files before 2.2.0 have none).
+        """
+        ctx = self._ctx("fuel_loadings(types)")
+        ft = self.data["fuel_types"]
+        names = checks.as_fuel_type_names(types, ft, ctx)                  # E-E13
+        if "loading_basis" not in self.data:                                # E-E14
+            raise ToyBWRInputError(f"{ctx}: the data file has no assembly loadings (no loading_basis); data "
+                                   f"files before 2.2.0 have none")
+        return {t: {k: float(ft[t][k]) for k in checks.LOADING_KEYS} for t in names}
+
     # -- physics ------------------------------------------------------------
     def kinf_hot(self, t, E):
         """Hot k-inf of fuel type index t at exposure E (arrays of the same shape).
@@ -852,6 +883,10 @@ class ToyBWR:
         whether each state's rod search ended within ``search_tol_dk`` of ``k_crit``). A loading with
         n_solve_unconverged > 0 or a False in search_converged has numbers that rest on an
         unconverged solve or search.
+        From 2.2.0 also (SPEC-COMP-MC02-EXTRAP 3.5): L_extrapolated (bool (P,), True when hot k-eff is
+        still at or above k_target at the last state, so L_efpd was extrapolated past the window, with
+        no upper limit; ``_cycle_length``); L_extrap_efpd (float (P,), how far past the last state
+        L_efpd reaches, EFPD; 0.0 where not extrapolated).
         """
         t, E0, fresh, cost, n_fresh = checks.as_loading(
             t, E0, fresh, cost, n_fresh, n_pos=self.n_pos, types=self.types, kinf_hot=self.kinf_hot,
@@ -942,6 +977,9 @@ class ToyBWR:
                 else:
                     E = E + rpf * self.dE
         L = self._cycle_length(keff)
+        # the cycle length was extrapolated past the last state (the "end" case of _cycle_length);
+        # how far, in EFPD (SPEC-COMP-MC02-EXTRAP 3.5)
+        ext = keff[:, -1] >= self.k_target
         # cold shutdown margin at BOC with the highest-worth rod stuck out, minus R. Only bladed
         # nodes are rodded cold, and only a bladed cell can be stuck; a stuck quarter-core cell is the
         # symmetric set of its blades (SPEC-COMP-M4.13-CELLS 4 items 3 and 4)
@@ -968,7 +1006,9 @@ class ToyBWR:
                     pbpr=rpfm * self.p_assy / lim["bundle_power_limit_MWt"], rpf_max=rpfm, sdm=sdm, R=R, k_stuck=k_stuck,
                     cost=cost, n_fresh=n_fresh,
                     violations=viol, cv=viol.sum(axis=1), p_haling=p_hal, rpf_boc=rpf_boc, rpf_states=rpf_states,
-                    n_lim=n_lim, E_states=E_states, E_target=self._exposure_at_target(E_states))
+                    n_lim=n_lim, E_states=E_states, E_target=self._exposure_at_target(E_states),
+                    L_extrapolated=ext,
+                    L_extrap_efpd=np.where(ext, (L - S * self.dE) * self.efpd_per_gwdt, 0.0))
 
     def _exposure_at_target(self, E_states):
         """Nodal exposures (P, n_pos) when the core-average exposure gain reaches the target.
@@ -989,11 +1029,22 @@ class ToyBWR:
         """Core-average cycle exposure (GWd/t) where hot k-eff falls to k_target.
 
         Uses the last state with k >= k_target and interpolates linearly to the
-        next state; past the last state it extrapolates with the last slope
-        (at most two extra steps); the cap is (n_steps + 2) * dE, so it follows the problem's
-        window.  If k-eff never reaches k_target, the length
+        next state.  If k-eff is still at or above k_target at the last state (n_steps * dE), the
+        length is extrapolated past the window with no upper limit, in two segments
+        (SPEC-COMP-MC02-EXTRAP 3.2; decision #33): up to two extra steps with the last step's slope
+        (floored at -1e-4 per GWd/t), exactly as in 2.1.0, whose cap was (n_steps + 2) * dE; beyond
+        that, the excess k-eff left at that point is extrapolated with the steeper of the last step's
+        slope and the linear-reactivity slope ``lin_slope``.  A length below the old cap is therefore
+        the 2.1.0 value bit for bit, and one that reached it is now at least the cap, finite and
+        growing with k-eff at the last state.  If k-eff never reaches k_target, the length
         is extrapolated back from the peak with the linear-reactivity slope
         (it can be negative, so the shortfall keeps a gradient).
+
+        Args:
+            keff: hot all-rods-out k-eff per state, (P, n_steps + 1).
+
+        Returns:
+            The cycle length of each loading, GWd/t, (P,).
 
         No input checks; called on the hot path (SPEC-TECH-001 4.5).
         """
@@ -1012,8 +1063,13 @@ class ToyBWR:
                 k1, k2 = keff[r, j], keff[r, j + 1]
                 L[r] = Ex[j] + self.dE * (k1 - self.k_target) / (k1 - k2)
             elif case == "end":
-                slope = np.minimum((keff[r, -1] - keff[r, -2]) / self.dE, -1e-4)
-                L[r] = Ex[-1] + np.minimum((keff[r, -1] - self.k_target) / -slope, 2 * self.dE)
+                slope = np.minimum((keff[r, -1] - keff[r, -2]) / self.dE, -1e-4)   # 2.1.0, unchanged
+                d = (keff[r, -1] - self.k_target) / -slope                         # 2.1.0 distance past the last state
+                # past the old cap (Ex[-1] + 2 dE): the rest of the excess, at the steeper of the
+                # last step's slope and the LRM slope (SPEC-COMP-MC02-EXTRAP 3.2)
+                past = 2 * self.dE + np.maximum(keff[r, -1] - self.k_target + 2 * self.dE * slope, 0.0) \
+                    / np.maximum(-slope, self.lin_slope)
+                L[r] = Ex[-1] + np.where(d >= 2 * self.dE, past, d)
             else:
                 jp = np.argmax(keff[r], axis=1)
                 L[r] = Ex[jp] - (self.k_target - keff[r, jp]) / self.lin_slope

@@ -1,0 +1,1 @@
+wrote /home/user/GeneticAlgorithms/.devteam/bwr-toy-model/build/logs/T-MC02-3/proof-2/baseline/bwr_toy_regression_baseline_2.2.0.npz (236 arrays) and /home/user/GeneticAlgorithms/.devteam/bwr-toy-model/build/logs/T-MC02-3/proof-2/baseline/bwr_toy_regression_baseline_2.2.0.json (14 cases, 3 CLI runs)

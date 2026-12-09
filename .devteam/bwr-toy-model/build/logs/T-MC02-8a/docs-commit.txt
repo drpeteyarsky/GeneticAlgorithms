@@ -1,0 +1,61 @@
+T-MC02-8a (D-0050 as amended by D-0054): docs commit for 2.2.0 (commit D)
+Commit: 433a6d59684d8d73e76153e7c7266e447aec2194 "MC-02 T-MC02-8a: docs, release notes and changelog for 2.2.0"
+Parent: dbd59c319115f3cb3c414b20a87c10b88e0987ce (S2, T-MC02-3c). Branch claude/project-thread-xhmbvl. Not pushed.
+No tag made (D-0054). Code head stays M 576c314. Trailers as dbd59c3.
+F-0855: no customer answer when the commit was made; committed on the "keep" wording (D-0054 Notes 3).
+
+Files in the commit (staged by explicit path; all under docs/; nothing was staged before; .devteam/ not staged):
+  docs/bwr-toy/manual/bwr-toy-manual.md                          (312 lines changed)
+  docs/bwr-toy/manual/bwr-toy-manual.pdf                          1914897 -> 1983346 bytes
+  docs/bwr-toy/programmers-manual/bwr-toy-programmers-manual.md   (404 lines changed)
+  docs/bwr-toy/programmers-manual/bwr-toy-programmers-manual.pdf   668190 -> 719132 bytes
+  docs/bwr-toy/user-guide/bwr-toy-user-guide.md                  (204 lines changed; workspace block removed)
+  docs/glossary.md                                               (20 lines changed; workspace block removed)
+  docs/bwr-toy/presentation/README.md                            (1 line: the slide-12 note for 2.2.0)
+  docs/bwr-toy/release-notes-2.2.0.md (new)                       from release/release-notes-2.2.0.md v1, block removed
+  docs/bwr-toy/CHANGELOG.md                                      from release/CHANGELOG.md v3, block removed (+26: the 2.2.0 entry)
+  Total: 9 files, +732 -303.
+
+Copy step (as MC-01 3j/3k). The script removes a leading frontmatter block only if it holds id: and visible_to:
+(a workspace record), and drops the blank line after it. The manual and the programmer's manual keep their pandoc
+title block (title, subtitle, date), as at dbd59c3.
+First-line check on the committed files:
+  bwr-toy-manual.md               pandoc block [title, subtitle, date]: ok
+  bwr-toy-programmers-manual.md   pandoc block [title, subtitle, date]: ok
+  bwr-toy-user-guide.md           "# Toy BWR core model: user guide"
+  glossary.md                     "# Glossary"
+  presentation/README.md          "# Toy BWR Core Models: Narrated Presentation"
+  release-notes-2.2.0.md          "# Release notes 2.2.0"
+  CHANGELOG.md                    "# Changelog"
+  No committed file starts with a workspace-record block.
+
+Not copied (D-0054):
+  docs/bwr-toy/manual/variants*.json: workspace and repository are byte-identical; not touched (F-0820).
+  presentation slides, narration, video: not touched (F-0821). Workspace-only presentation/slides/ left out.
+  presentation/CHANGES.md: NOT copied. D-0054 says its T-MC02-6 changes "are copied", but its first paragraph says
+    "It is a workspace record. It does not ship.", and F-0692 (closed, MC-01) removed it from docs/ for that reason.
+    Raised as F-0750 for the Team Lead. The README change (the user-facing note) is copied.
+  manual/CHANGES.md, programmers-manual/CHANGES.md, readme-rows.md, voice-pass-notes.md: workspace records, as at MC-01.
+
+Equality check (diff -rq, workspace docs/bwr-toy/ and docs/glossary.md against the repository, after the copy):
+  Every other file in both trees is byte-identical (incl. the programmer's-manual appendices, symbol table,
+  make_listings.py, check_citations.py, which S2 already holds). Repository-only, not touched: CHANGELOG/release-notes
+  files of earlier versions, figures/, presentation/.gitignore, presentation/toy-bwr-core-models.mp4, report.md.
+
+Checks on the committed tree (HEAD 433a6d5):
+  git grep PENDING HEAD -- docs/ : empty (exit 1)
+  make_listings.py --check       : "8 files, 0 differ; 0 modules at HEAD differ from 576c314", exit 0
+  check_citations.py             : "33 step rows, 0 table failures; 380 citations, 0 failures (0 of them result-key
+                                   citations), 0 uncited Section 20 names", exit 0
+  git diff --name-only dbd59c3 HEAD : all under docs/
+  git diff --name-only 576c314 HEAD : all under docs/ (code, tests and data at D are those of M)
+  File pointers in release-notes-2.2.0.md, CHANGELOG.md, presentation/README.md: each resolves to a tracked file;
+  no .devteam/, /home/user or _runs/ path.
+  Secret scan of the added lines: nothing.
+
+PDFs: copied from the workspace, not rebuilt. Both are newer than their workspace Markdown
+(manual pdf 04:15:18, md 04:11:35; programmer's manual pdf 04:15:21, md 04:13:26, 2026-12-09 UTC).
+
+Sign-off copy: /mnt/project-files/bwr-toy-model/signoff-2.2.0/ from git show HEAD:<path> at 433a6d5.
+Re-read after 12 s: sha256sum -c SHA256SUMS OK for all six files. SHA256SUMS sha256
+5c9c5334015a7ef565240c4bb03967778fc0732f7cf3af692b92c0c55be86ddf. Details: release/manifest-2.2.0.md section 3.

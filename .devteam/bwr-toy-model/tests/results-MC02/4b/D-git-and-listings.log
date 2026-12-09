@@ -1,0 +1,52 @@
+# git rows, T-MC02-4b
+D parent: dbd59c319115f3cb3c414b20a87c10b88e0987ce
+== git diff --stat 576c314 433a6d5 -- . ':!docs' (expect empty)
+== git diff --stat 576c314 433a6d5
+ docs/bwr-toy/CHANGELOG.md                          |  26 ++
+ docs/bwr-toy/manual/bwr-toy-manual.md              | 312 +++++++++++++---
+ docs/bwr-toy/manual/bwr-toy-manual.pdf             | Bin 1914897 -> 1983346 bytes
+ docs/bwr-toy/presentation/README.md                |   2 +-
+ .../appendices/appendix-a-model-functions.md       |   4 +-
+ .../appendices/appendix-b-model-toybwr.md          |   4 +-
+ .../appendices/appendix-c-checks.md                |  10 +-
+ .../appendices/appendix-d-version.md               |   4 +-
+ .../appendices/appendix-e-cli.md                   |   4 +-
+ .../appendices/appendix-f-init.md                  |   4 +-
+ .../appendices/appendix-g-main.md                  |   4 +-
+ .../programmers-manual/appendices/symbol-table.md  |   2 +-
+ .../bwr-toy-programmers-manual.md                  | 404 +++++++++++----------
+ .../bwr-toy-programmers-manual.pdf                 | Bin 668190 -> 719132 bytes
+ docs/bwr-toy/programmers-manual/make_listings.py   |   8 +-
+ docs/bwr-toy/release-notes-2.2.0.md                |  67 ++++
+ docs/bwr-toy/user-guide/bwr-toy-user-guide.md      | 204 ++++++++---
+ docs/glossary.md                                   |  20 +-
+ 18 files changed, 754 insertions(+), 325 deletions(-)
+== files 0aa00f4..b2be786 (S, S2)
+docs/bwr-toy/programmers-manual/appendices/appendix-a-model-functions.md
+docs/bwr-toy/programmers-manual/appendices/appendix-b-model-toybwr.md
+docs/bwr-toy/programmers-manual/appendices/appendix-c-checks.md
+docs/bwr-toy/programmers-manual/appendices/appendix-d-version.md
+docs/bwr-toy/programmers-manual/appendices/appendix-e-cli.md
+docs/bwr-toy/programmers-manual/appendices/appendix-f-init.md
+docs/bwr-toy/programmers-manual/appendices/appendix-g-main.md
+docs/bwr-toy/programmers-manual/appendices/symbol-table.md
+docs/bwr-toy/programmers-manual/make_listings.py
+== files 576c314..dbd59c3 (S, S2)
+docs/bwr-toy/programmers-manual/appendices/appendix-a-model-functions.md
+docs/bwr-toy/programmers-manual/appendices/appendix-b-model-toybwr.md
+docs/bwr-toy/programmers-manual/appendices/appendix-c-checks.md
+docs/bwr-toy/programmers-manual/appendices/appendix-d-version.md
+docs/bwr-toy/programmers-manual/appendices/appendix-e-cli.md
+docs/bwr-toy/programmers-manual/appendices/appendix-f-init.md
+docs/bwr-toy/programmers-manual/appendices/appendix-g-main.md
+docs/bwr-toy/programmers-manual/appendices/symbol-table.md
+docs/bwr-toy/programmers-manual/make_listings.py
+== tree hashes M / D
+toybwr 690f7930cc5ea2fe4c3c3b8be25bec058ac70452 690f7930cc5ea2fe4c3c3b8be25bec058ac70452
+tests 7ab3dfdb8f39053fb326ff0ee1c5dcbc94ade0fd 7ab3dfdb8f39053fb326ff0ee1c5dcbc94ade0fd
+ssga 90a470bc0d2edaf5675b80e5e599ed497e6b54ad 90a470bc0d2edaf5675b80e5e599ed497e6b54ad
+== make_listings --check
+make_listings --check: 8 files, 0 differ; 0 modules at HEAD differ from 576c314
+== check_citations
+check_citations: 33 step rows, 0 table failures; 380 citations, 0 failures (0 of them result-key citations), 0 uncited Section 20 names
+== git status --porcelain (expect empty)

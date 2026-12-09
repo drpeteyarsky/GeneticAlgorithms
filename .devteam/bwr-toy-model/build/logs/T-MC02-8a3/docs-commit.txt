@@ -1,0 +1,34 @@
+T-MC02-8a3 (Liaison-routed, F-0830; procedure as T-MC02-8a2 under D-0055): docs commit D3
+Commit: 758a31e68f1af3e52d768f1a7f84f55079a18434 "MC-02 T-MC02-8a3: user guide scope fix for 2.2.0 (commit D3)"
+Parent: 3ab1fdf6768809228d510463392ad76040cf8238 (D2, T-MC02-8a2). Branch claude/project-thread-xhmbvl.
+Not pushed (origin/claude/project-thread-xhmbvl is at 3ab1fdf). No tag made. Code head stays M 576c314.
+Trailers as 3ab1fdf. No finding raised (F-0879, F-0880 not used).
+
+File in the commit (staged by explicit path; nothing was staged before; .devteam/ not staged):
+  docs/bwr-toy/user-guide/bwr-toy-user-guide.md   from workspace user guide v14 (T-MC02-6c), workspace
+                                                   frontmatter block (id:, visible_to:) and the blank line after it removed.
+  First line: "# Toy BWR core model: user guide". Blob 8815445 -> 8394ac7. 175136 -> 175519 bytes.
+
+git diff 3ab1fdf 758a31e: 1 file, +2 -2. Exactly two changed lines, the two F-0830 paragraphs:
+  line 200, section 2.2 "all" paragraph: "...not how long its cycle is.  On the 560- and 764-assembly cores, it is
+    expected to order such loadings only coarsely, like random loadings with A and B; the developers did not
+    measure this ordering for "all" (section 5.1)."
+  line 378, section 3.1 decode paragraph: "For ["A", "B"], ... only coarsely on the 560- and 764-assembly cores, at a
+    Spearman rank correlation of 0.692 and 0.526, but at 0.969 on the 240-assembly core.  For "all", a similarly
+    coarse ordering is expected on the larger cores, but the developers did not measure it (section 5.1)."
+  Matches F-0830's Resolution.
+
+Checks at 758a31e:
+  git grep PENDING -- docs/           : empty
+  make_listings.py --check            : "8 files, 0 differ; 0 modules at HEAD differ from 576c314", exit 0
+  check_citations.py                  : "33 step rows, 0 table failures; 380 citations, 0 failures (0 of them
+                                        result-key citations), 0 uncited Section 20 names"
+  git diff --name-only 576c314 HEAD   : all under docs/ (18 files, +801 -333)
+  Added lines: no .devteam/, /home/user or _runs/ path.
+
+Sign-off copy /mnt/project-files/bwr-toy-model/signoff-2.2.0/: bwr-toy-user-guide.md and SHA256SUMS removed and
+written again from git show HEAD:<path>; the other five files kept (their SHA-256 equal the D3 blobs).
+  Re-read after 12 s: sha256sum -c SHA256SUMS OK for all six files.
+  bwr-toy-user-guide.md sha256 1a76537a56e569cb5e0be6782958bb012f6525c7f7a6c41f5c15205adab27223
+  SHA256SUMS sha256 35fe5418572ec873b7fe6563903e91a5e57f19fe37d4f80f832444f681451877
+Manifest: release/manifest-2.2.0.md v0.3 (sections 1, 1a, 2b, 3).

@@ -22,6 +22,11 @@ This file records the revisions of the narrated presentation in this folder.  It
 - **Not changed.**  `narration.md`, `build_slides.py`, the slide PDF and the video stay as built on 2.0.0.  They are corrected at the next rebuild of the presentation (F-0672, with F-0464).
 - **Provenance.**  The row "At least 880 EFPD (560 and 764 reference)" below records what slide 12 says.  Manual Table B-1 now reads "880 EFPD (the cap)".
 
+## README note on slide 12 for 2.2.0 (D-0050, T-MC02-6), Technical Writer
+
+- **README.**  The note on slide 12 now gives the 2.2.0 cycle lengths of the 560 and 764 reference patterns, 1081.68 and 1146.28 EFPD (manual Appendix H.9, from the `_2.2.0` baseline), says that both are extrapolated past the 7-step window, and says that an extrapolated length overestimates the cycle length (manual Section 4.7).  The 2.1.0 wording, "the 880 EFPD cap", no longer holds, because version 2.2.0 has no cap.
+- **Not rebuilt.**  The slides, the narration and the video are unchanged and still say "at least 880 EFPD" on slide 12; the README note corrects them until the next rebuild (finding F-0821).
+
 ## Provenance of every number
 
 "Manual" is `docs/bwr-toy/manual/bwr-toy-manual.md` (sections as restructured).  CALC-014 is v2.1 (`build/calcs/CALC-014-final-version-report.ipynb`); "cell n" is its notebook cell.  A number appears on the slide, in the narration, or both.

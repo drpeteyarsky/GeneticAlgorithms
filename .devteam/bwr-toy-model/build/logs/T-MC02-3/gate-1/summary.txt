@@ -1,0 +1,15 @@
+Gate 1 (SPEC-COMP-MC02-LOADINGS, commit L working tree before the new LD tests), 2026-12-09, Engineer T-MC02-3.
+
+Reference, b1a28ca (../baseline/): toybwr 499 passed, 9 skipped; tests 275 passed, 1 skipped.
+
+At MODEL_VERSION 2.2.0-dev.1 (pytest --continue-on-collection-errors):
+  toybwr.txt: 25 failed, 455 passed, 8 skipped, 1 error. Every failure and the collection error
+    (test_regression.py) carry the lock's rule-5 message (no _2.2.0-dev.1 baseline): test_regression,
+    test_cli baseline tests, and 20 test_version.py tests that import test_regression.
+  tests.txt: 9 failed, 247 passed, 1 skipped, 19 errors. Every one carries the rule-5 message:
+    test_bwr_toy_regression, test_toybwr_suite, the adapter CLI-equivalence tests.
+Control, the same tree with MODEL_VERSION temporarily set to 2.1.0 (not committed):
+  toybwr-at-version-2.1.0.txt: 499 passed, 9 skipped (equal to b1a28ca)
+  tests-at-version-2.1.0.txt: 275 passed, 1 skipped (equal to b1a28ca)
+Verdict: PASS. Nothing fails except the stops by design. The spec's readers table lists test_version.py and
+test_bwr_toy_adapter.py as needing nothing; they stop by design too (F-0791).

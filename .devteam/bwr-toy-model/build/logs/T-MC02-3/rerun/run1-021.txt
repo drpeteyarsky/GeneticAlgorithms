@@ -1,0 +1,3 @@
+[NbConvertApp] Converting notebook CALC-021-cycle-extrapolation.ipynb to notebook
+[IPKernelApp] WARNING | Kernel is running over TCP without encryption. All communication (including code and outputs) is sent in plain text and is susceptible to eavesdropping. Use IPC transport or launch with kernel manager-provisioned CurveZMQ keys to enable transport encryption.
+[NbConvertApp] Writing 75863 bytes to CALC-021-cycle-extrapolation.ipynb

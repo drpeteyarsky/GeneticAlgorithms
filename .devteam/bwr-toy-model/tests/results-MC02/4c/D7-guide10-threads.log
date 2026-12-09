@@ -1,0 +1,21 @@
+# guide 10 step 2, 560 reference, run as written at M, by BLAS thread setting (lines as the guide)
+import toybwr
+m = toybwr.ToyBWR("toybwr/data/bwr_toy_data_560.json")
+r = m.evaluate_patterns(m.reference_pattern)
+print(r["L_efpd"][0], r["L_extrapolated"][0])
+print(r["L_extrap_efpd"][0] / 97.83)
+== OMP/OPENBLAS/MKL_NUM_THREADS=1
+1081.6841873855292 True
+4.05705385556452
+== OMP/OPENBLAS/MKL_NUM_THREADS=2
+1081.684187385527 True
+4.057053855564497
+== OMP/OPENBLAS/MKL_NUM_THREADS=4
+1081.684187385527 True
+4.057053855564497
+== thread variables unset
+1081.684187385527 True
+4.057053855564497
+== step-1 loading, threads 1 and 4
+542.951274577777 False
+542.951274577777 False

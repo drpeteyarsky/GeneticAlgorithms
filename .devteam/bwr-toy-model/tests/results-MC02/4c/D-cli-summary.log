@@ -1,0 +1,15 @@
+toybwr bwr_toy_data random5 rc M/D2 0/0; M==D2 yes; M==4a-M yes; D2==4b-D yes; stderr bytes 78; 
+toybwr bwr_toy_data reference rc M/D2 0/0; M==D2 yes; M==4a-M yes; D2==4b-D yes; stderr bytes 78; 
+toybwr bwr_toy_data_560 random5 rc M/D2 0/0; M==D2 yes; M==4a-M yes; D2==4b-D yes; stderr bytes 78; 
+toybwr bwr_toy_data_560 reference rc M/D2 0/0; M==D2 yes; M==4a-M yes; D2==4b-D yes; stderr bytes 78; 
+toybwr bwr_toy_data_764 random5 rc M/D2 0/0; M==D2 yes; M==4a-M yes; D2==4b-D yes; stderr bytes 78; 
+toybwr bwr_toy_data_764 reference rc M/D2 0/0; M==D2 yes; M==4a-M yes; D2==4b-D yes; stderr bytes 78; 
+ssga.bwr_toy bwr_toy_data random5 rc M/D2 0/0; M==D2 yes; M==4a-M yes; D2==4b-D yes; stderr bytes 78; 
+ssga.bwr_toy bwr_toy_data reference rc M/D2 0/0; M==D2 yes; M==4a-M yes; D2==4b-D yes; stderr bytes 78; 
+ssga.bwr_toy bwr_toy_data_560 random5 rc M/D2 0/0; M==D2 yes; M==4a-M yes; D2==4b-D yes; stderr bytes 78; 
+ssga.bwr_toy bwr_toy_data_560 reference rc M/D2 0/0; M==D2 yes; M==4a-M yes; D2==4b-D yes; stderr bytes 78; 
+ssga.bwr_toy bwr_toy_data_764 random5 rc M/D2 0/0; M==D2 yes; M==4a-M yes; D2==4b-D yes; stderr bytes 78; 
+ssga.bwr_toy bwr_toy_data_764 reference rc M/D2 0/0; M==D2 yes; M==4a-M yes; D2==4b-D yes; stderr bytes 78; 
+model: bwr-toy-2.2.0+data.8493e4f321f0
+model: bwr-toy-2.2.0+data.ad4809074f80
+model: bwr-toy-2.2.0+data.dcbc85aa4eff

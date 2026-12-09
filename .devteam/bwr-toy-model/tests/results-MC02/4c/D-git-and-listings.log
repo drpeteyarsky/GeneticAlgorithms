@@ -1,0 +1,43 @@
+# git rows, T-MC02-4c
+D2: 3ab1fdf6768809228d510463392ad76040cf8238
+D2 parent: 433a6d59684d8d73e76153e7c7266e447aec2194
+D parent: dbd59c319115f3cb3c414b20a87c10b88e0987ce
+== git diff --stat 576c314 3ab1fdf -- . ':!docs' (expect empty)
+== git diff --stat 433a6d5 3ab1fdf
+ docs/bwr-toy/manual/bwr-toy-manual.md              |   8 ++-
+ docs/bwr-toy/manual/bwr-toy-manual.pdf             | Bin 1983346 -> 1987303 bytes
+ .../bwr-toy-programmers-manual.pdf                 | Bin 719132 -> 719132 bytes
+ docs/bwr-toy/release-notes-2.2.0.md                |   1 +
+ docs/bwr-toy/user-guide/bwr-toy-user-guide.md      |  60 ++++++++++++++++-----
+ docs/glossary.md                                   |   2 +-
+ 6 files changed, 55 insertions(+), 16 deletions(-)
+== git diff --name-only 576c314 3ab1fdf
+docs/bwr-toy/CHANGELOG.md
+docs/bwr-toy/manual/bwr-toy-manual.md
+docs/bwr-toy/manual/bwr-toy-manual.pdf
+docs/bwr-toy/presentation/README.md
+docs/bwr-toy/programmers-manual/appendices/appendix-a-model-functions.md
+docs/bwr-toy/programmers-manual/appendices/appendix-b-model-toybwr.md
+docs/bwr-toy/programmers-manual/appendices/appendix-c-checks.md
+docs/bwr-toy/programmers-manual/appendices/appendix-d-version.md
+docs/bwr-toy/programmers-manual/appendices/appendix-e-cli.md
+docs/bwr-toy/programmers-manual/appendices/appendix-f-init.md
+docs/bwr-toy/programmers-manual/appendices/appendix-g-main.md
+docs/bwr-toy/programmers-manual/appendices/symbol-table.md
+docs/bwr-toy/programmers-manual/bwr-toy-programmers-manual.md
+docs/bwr-toy/programmers-manual/bwr-toy-programmers-manual.pdf
+docs/bwr-toy/programmers-manual/make_listings.py
+docs/bwr-toy/release-notes-2.2.0.md
+docs/bwr-toy/user-guide/bwr-toy-user-guide.md
+docs/glossary.md
+== excluded files in M..D2 (variants, slides, narration, video)
+none
+== tree hashes M / D2
+toybwr 690f7930cc5ea2fe4c3c3b8be25bec058ac70452 690f7930cc5ea2fe4c3c3b8be25bec058ac70452
+tests 7ab3dfdb8f39053fb326ff0ee1c5dcbc94ade0fd 7ab3dfdb8f39053fb326ff0ee1c5dcbc94ade0fd
+ssga 90a470bc0d2edaf5675b80e5e599ed497e6b54ad 90a470bc0d2edaf5675b80e5e599ed497e6b54ad
+== listings --check at D2
+make_listings --check: 8 files, 0 differ; 0 modules at HEAD differ from 576c314
+== check_citations at D2
+check_citations: 33 step rows, 0 table failures; 380 citations, 0 failures (0 of them result-key citations), 0 uncited Section 20 names
+== git status --porcelain D2 (expect empty)
