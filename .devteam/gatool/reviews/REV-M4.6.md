@@ -125,3 +125,17 @@ The documents describe the tests and do not add any. The manual's test table nam
 - **F-0146** (minor, defect, documentation, technical-writer): UG Section 7.6 quotes delta v7's generation-0 text. Its third bullet ("the `cpga` and `specpga` presets") contradicts delta v8, the quote's second bullet and the code. The fix is to quote v8.
 - **F-0147** (minor, defect, documentation, technical-writer): four wrong pointers in the programmer's manual: E17 in `resolve_fuel`, test 12 in `test_wiring.py`, appendices "from the frozen commit", and `repairs` missing from Section 10.2.
 - **F-0100**: confirmed and **closed** (dated line in the finding).
+
+## Addendum 2026-12-09 (QA Reviewer, D-0008b H): confirmation of F-0145, F-0146 and F-0147
+
+I reread the fixes and reran my own checks. I ran nothing but read-only `git` commands; I read the code at 73bf5bc with `git show`.
+
+- **F-0145: closed.** BN-M4.4's addendum and BN-M4.5a each end their M4.5-commit text with the dated line that 73bf5bc has since been pushed. `git branch -r --contains 73bf5bc` still gives `origin/claude/project-thread-7dl3lh`. Commit d88b22f adds only that line (and a blank line) to each note.
+- **F-0146: closed.** User guide v3 Section 7.6 quotes delta v8 Section 3.4 item 2 word for word and names version 8.
+- **F-0147: closed.** Programmer's manual v3 has all four items right against 73bf5bc: E12 (a), (b), (e), W6 and W7 for `resolve_fuel`; test 12 on the `test_outputs.py` row; appendices from 73bf5bc; `repairs` in Section 10.2 (`genomes.py` line 243). `genome_record` is now 217–224.
+
+**Scope of the v3 diffs.** The v2-to-v3 diff of the programmer's manual holds only F-0147's text, the version line, the inputs line and the status sentence. The v2-to-v3 diff of the user guide holds only F-0146's two lines, the same three header changes, and F-0141's one sentence after the driver paragraph in Section 11.4. Nothing else changed.
+
+**New finding.** F-0141's sentence says that every driver run file carries W4 and "that wave's seed list". That is true at `--workers 4`, the value the guide shows. It is not true in general: with `--workers 5` or more, a configuration's call can have 5 or more seeds and no W4, and a wave that spans two configurations gives each run file only its own configuration's seeds. I raised **F-0164** (polish, defect, documentation, technical-writer). F-0141 itself stays with its finder, as its triage says.
+
+The verdict of this review is unchanged: **pass with fixes**. The fixes of F-0146 and F-0147 are in; F-0164 is polish and does not hold M4.6.
