@@ -1,0 +1,89 @@
+== MC-5 5a | args: --fresh-types E45G4 --random 2 --seed 0 | rc 0/0 | SAME | stdout lines 3
+   stderr(toybwr): model: bwr-toy-2.1.0+data.2516412fdf24.types.0df3d3f8e58a|
+== MC-5 5b-toybwr_data_bwr_toy_data.json | args: --fresh-types all --random 2 --seed 0 --data toybwr/data/bwr_toy_data.json | rc 0/0 | SAME | stdout lines 3
+   stderr(toybwr): model: bwr-toy-2.1.0+data.2516412fdf24.types.885c52b49288|
+== MC-5 5b-toybwr_data_bwr_toy_data_560.json | args: --fresh-types all --random 2 --seed 0 --data toybwr/data/bwr_toy_data_560.json | rc 0/0 | SAME | stdout lines 3
+   stderr(toybwr): model: bwr-toy-2.1.0+data.1906666a4259.types.885c52b49288|
+== MC-5 5b-toybwr_data_bwr_toy_data_764.json | args: --fresh-types all --random 2 --seed 0 --data toybwr/data/bwr_toy_data_764.json | rc 0/0 | SAME | stdout lines 3
+   stderr(toybwr): model: bwr-toy-2.1.0+data.a9f9b90bd3d7.types.885c52b49288|
+== MC-5 5b-ssga_data_bwr_toy_data.json | args: --fresh-types all --random 2 --seed 0 --data ssga/data/bwr_toy_data.json | rc 0/0 | SAME | stdout lines 3
+   stderr(toybwr): model: bwr-toy-2.1.0+data.2516412fdf24.types.885c52b49288|
+== MC-5 5b-ssga_data_bwr_toy_data_560.json | args: --fresh-types all --random 2 --seed 0 --data ssga/data/bwr_toy_data_560.json | rc 0/0 | SAME | stdout lines 3
+   stderr(toybwr): model: bwr-toy-2.1.0+data.1906666a4259.types.885c52b49288|
+== MC-5 5b-ssga_data_bwr_toy_data_764.json | args: --fresh-types all --random 2 --seed 0 --data ssga/data/bwr_toy_data_764.json | rc 0/0 | SAME | stdout lines 3
+   stderr(toybwr): model: bwr-toy-2.1.0+data.a9f9b90bd3d7.types.885c52b49288|
+== MC-5 5c-all | args: --fresh-types all --version | rc 0/0 | SAME | stdout lines 1
+   stderr(toybwr): 
+== MC-5 5c-order | args: --fresh-types E46G4,E45G4 --version | rc 0/0 | SAME | stdout lines 1
+   stderr(toybwr): 
+== MC-5 5c-spaces | args: --fresh-types  E45G4 , E46G4  --version | rc 0/0 | SAME | stdout lines 1
+   stderr(toybwr): 
+== MC-5 5d-ref | args: --reference --fresh-types all | rc 2/2 | SAME | stdout lines 0
+   stderr(toybwr): error: ToyBWRInputError: --reference evaluates the data file's own inventory; it cannot be combined with --fresh-types|
+== MC-5 5d-rev | args: --fresh-types all --reference | rc 2/2 | SAME | stdout lines 0
+   stderr(toybwr): error: ToyBWRInputError: --reference evaluates the data file's own inventory; it cannot be combined with --fresh-types|
+== MC-5 5e-dbl | args: --fresh-types E45G4,,E46G4 --random 1 | rc 2/2 | SAME | stdout lines 0
+   stderr(toybwr): error: ToyBWRInputError: --fresh-types has an empty name; give 'all' or names separated by commas|
+== MC-5 5e-empty | args: --fresh-types  --random 1 | rc 2/2 | SAME | stdout lines 0
+   stderr(toybwr): error: ToyBWRInputError: --fresh-types has an empty name; give 'all' or names separated by commas|
+== MC-5 5e-trail | args: --fresh-types E45G4, --random 1 | rc 2/2 | SAME | stdout lines 0
+   stderr(toybwr): error: ToyBWRInputError: --fresh-types has an empty name; give 'all' or names separated by commas|
+== MC-5 5f-novalue | args: --random 1 --fresh-types | rc 2/2 | SAME DIFF-ERR(sans prog) | stdout lines 0
+   stderr(toybwr): usage: python -m toybwr [-h] [--data DATA] [--keys KEYS | --random RANDOM ||                        --reference] [--seed SEED] [--version]|                        [--fresh-types SPEC]|python -m toybwr: error: argument --fresh-types: expected one argument|
+   stderr(ssga):   usage: bwr_toy.py [-h] [--data DATA] [--keys KEYS | --random RANDOM ||                  --reference] [--seed SEED] [--version] [--fresh-types SPEC]|bwr_toy.py: error: argument --fresh-types: expected one argument|
+== MC-5 5f-novalue-opt | args: --fresh-types --random 1 | rc 2/2 | SAME DIFF-ERR(sans prog) | stdout lines 0
+   stderr(toybwr): usage: python -m toybwr [-h] [--data DATA] [--keys KEYS | --random RANDOM ||                        --reference] [--seed SEED] [--version]|                        [--fresh-types SPEC]|python -m toybwr: error: argument --fresh-types: expected one argument|
+   stderr(ssga):   usage: bwr_toy.py [-h] [--data DATA] [--keys KEYS | --random RANDOM ||                  --reference] [--seed SEED] [--version] [--fresh-types SPEC]|bwr_toy.py: error: argument --fresh-types: expected one argument|
+== MC-5 5g-unknown | args: --fresh-types E45G9 --random 1 | rc 2/2 | SAME | stdout lines 0
+   stderr(toybwr): error: ToyBWRInputError: ToyBWR(fresh_types) [bwr_toy_data.json]: fresh_types[0] 'E45G9' is not a fuel type of this data file (defined: A, B, E42G0, E42G2, E42G4, E42G6, E42G8, E43G0, E43G2, E43G4, E43G6, E43G8, E44G0, E44G2, E44G4, E44G6, E44G8, E45G0, E45G2, E45G4, E45G6, E45G8, E46G0, E46G2, E46G4, E46G6, E46G8, E47G0, E47G2, E47G4, E47G6, E47G8, E48G0, E48G2, E48G4, E48G6, E48G8, E49G0, E49G2, E49G4, E49G6, E49G8)|
+== MC-5 5g-ALL | args: --fresh-types ALL --version | rc 2/2 | SAME | stdout lines 0
+   stderr(toybwr): error: ToyBWRInputError: ToyBWR(fresh_types) [bwr_toy_data.json]: fresh_types[0] 'ALL' is not a fuel type of this data file (defined: A, B, E42G0, E42G2, E42G4, E42G6, E42G8, E43G0, E43G2, E43G4, E43G6, E43G8, E44G0, E44G2, E44G4, E44G6, E44G8, E45G0, E45G2, E45G4, E45G6, E45G8, E46G0, E46G2, E46G4, E46G6, E46G8, E47G0, E47G2, E47G4, E47G6, E47G8, E48G0, E48G2, E48G4, E48G6, E48G8, E49G0, E49G2, E49G4, E49G6, E49G8)|
+== MC-5 5g-allplus | args: --fresh-types all,E45G4 --version | rc 2/2 | SAME | stdout lines 0
+   stderr(toybwr): error: ToyBWRInputError: ToyBWR(fresh_types) [bwr_toy_data.json]: fresh_types[0] 'all' is not a fuel type of this data file (defined: A, B, E42G0, E42G2, E42G4, E42G6, E42G8, E43G0, E43G2, E43G4, E43G6, E43G8, E44G0, E44G2, E44G4, E44G6, E44G8, E45G0, E45G2, E45G4, E45G6, E45G8, E46G0, E46G2, E46G4, E46G6, E46G8, E47G0, E47G2, E47G4, E47G6, E47G8, E48G0, E48G2, E48G4, E48G6, E48G8, E49G0, E49G2, E49G4, E49G6, E49G8)|
+== MC-5 5h-twice | args: --fresh-types E45G4,E45G4 --random 1 | rc 2/2 | SAME | stdout lines 0
+   stderr(toybwr): error: ToyBWRInputError: ToyBWR(fresh_types) [bwr_toy_data.json]: fresh_types names 'E45G4' twice|
+== MC-5 5i-k108 | args: --fresh-types E45G4,E46G4 --keys /tmp/mc01-K108.csv | rc 0/0 | SAME | stdout lines 3
+   stderr(toybwr): model: bwr-toy-2.1.0+data.2516412fdf24.types.60c2dbcdee2c|
+== MC-5 5i-k78 | args: --fresh-types E45G4,E46G4 --keys /tmp/mc01-K3.csv | rc 2/2 | SAME | stdout lines 0
+   stderr(toybwr): error: ToyBWRInputError: each key row needs 108 values; got shape (3, 78)|
+== MC-5 5j-nodata | args: --fresh-types all --random 1 --data /nonexistent.json | rc 2/2 | SAME | stdout lines 0
+   stderr(toybwr): error: FileNotFoundError: [Errno 2] No such file or directory: '/nonexistent.json'|
+== MC-5 sweep-repeat | args: --fresh-types E45G4 --fresh-types E46G4 --version | rc 0/0 | SAME | stdout lines 1
+   stderr(toybwr): 
+== MC-5 sweep-ref-empty | args: --reference --fresh-types  | rc 2/2 | SAME | stdout lines 0
+   stderr(toybwr): error: ToyBWRInputError: --fresh-types has an empty name; give 'all' or names separated by commas|
+== MC-5l rc 0 ssga imports: 0
+== MC-R4 i toybwr | args: --random 5 --seed 0 | rc 0/0 | SAME-OUT SAME-ERR | err lines 1 | xb err: model: bwr-toy-2.1.0+data.2516412fdf24|
+== MC-R4 i ssga.bwr_toy | args: --random 5 --seed 0 | rc 0/0 | SAME-OUT SAME-ERR | err lines 1 | xb err: model: bwr-toy-2.1.0+data.2516412fdf24|
+== MC-R4 ii-toybwr_data_bwr_toy_data.json toybwr | args: --random 5 --seed 0 --data toybwr/data/bwr_toy_data.json | rc 0/0 | SAME-OUT SAME-ERR | err lines 1 | xb err: model: bwr-toy-2.1.0+data.2516412fdf24|
+== MC-R4 ii-toybwr_data_bwr_toy_data.json ssga.bwr_toy | args: --random 5 --seed 0 --data toybwr/data/bwr_toy_data.json | rc 0/0 | SAME-OUT SAME-ERR | err lines 1 | xb err: model: bwr-toy-2.1.0+data.2516412fdf24|
+== MC-R4 ii-toybwr_data_bwr_toy_data_560.json toybwr | args: --random 5 --seed 0 --data toybwr/data/bwr_toy_data_560.json | rc 0/0 | SAME-OUT SAME-ERR | err lines 1 | xb err: model: bwr-toy-2.1.0+data.1906666a4259|
+== MC-R4 ii-toybwr_data_bwr_toy_data_560.json ssga.bwr_toy | args: --random 5 --seed 0 --data toybwr/data/bwr_toy_data_560.json | rc 0/0 | SAME-OUT SAME-ERR | err lines 1 | xb err: model: bwr-toy-2.1.0+data.1906666a4259|
+== MC-R4 ii-toybwr_data_bwr_toy_data_764.json toybwr | args: --random 5 --seed 0 --data toybwr/data/bwr_toy_data_764.json | rc 0/0 | SAME-OUT SAME-ERR | err lines 1 | xb err: model: bwr-toy-2.1.0+data.a9f9b90bd3d7|
+== MC-R4 ii-toybwr_data_bwr_toy_data_764.json ssga.bwr_toy | args: --random 5 --seed 0 --data toybwr/data/bwr_toy_data_764.json | rc 0/0 | SAME-OUT SAME-ERR | err lines 1 | xb err: model: bwr-toy-2.1.0+data.a9f9b90bd3d7|
+== MC-R4 ii-ssga_data_bwr_toy_data.json toybwr | args: --random 5 --seed 0 --data ssga/data/bwr_toy_data.json | rc 0/0 | SAME-OUT SAME-ERR | err lines 1 | xb err: model: bwr-toy-2.1.0+data.2516412fdf24|
+== MC-R4 ii-ssga_data_bwr_toy_data.json ssga.bwr_toy | args: --random 5 --seed 0 --data ssga/data/bwr_toy_data.json | rc 0/0 | SAME-OUT SAME-ERR | err lines 1 | xb err: model: bwr-toy-2.1.0+data.2516412fdf24|
+== MC-R4 ii-ssga_data_bwr_toy_data_560.json toybwr | args: --random 5 --seed 0 --data ssga/data/bwr_toy_data_560.json | rc 0/0 | SAME-OUT SAME-ERR | err lines 1 | xb err: model: bwr-toy-2.1.0+data.1906666a4259|
+== MC-R4 ii-ssga_data_bwr_toy_data_560.json ssga.bwr_toy | args: --random 5 --seed 0 --data ssga/data/bwr_toy_data_560.json | rc 0/0 | SAME-OUT SAME-ERR | err lines 1 | xb err: model: bwr-toy-2.1.0+data.1906666a4259|
+== MC-R4 ii-ssga_data_bwr_toy_data_764.json toybwr | args: --random 5 --seed 0 --data ssga/data/bwr_toy_data_764.json | rc 0/0 | SAME-OUT SAME-ERR | err lines 1 | xb err: model: bwr-toy-2.1.0+data.a9f9b90bd3d7|
+== MC-R4 ii-ssga_data_bwr_toy_data_764.json ssga.bwr_toy | args: --random 5 --seed 0 --data ssga/data/bwr_toy_data_764.json | rc 0/0 | SAME-OUT SAME-ERR | err lines 1 | xb err: model: bwr-toy-2.1.0+data.a9f9b90bd3d7|
+== MC-R4 iii toybwr | args: --reference | rc 0/0 | SAME-OUT SAME-ERR | err lines 1 | xb err: model: bwr-toy-2.1.0+data.2516412fdf24|
+== MC-R4 iii ssga.bwr_toy | args: --reference | rc 0/0 | SAME-OUT SAME-ERR | err lines 1 | xb err: model: bwr-toy-2.1.0+data.2516412fdf24|
+== MC-R4 iii-toybwr_data_bwr_toy_data.json toybwr | args: --reference --data toybwr/data/bwr_toy_data.json | rc 0/0 | SAME-OUT SAME-ERR | err lines 1 | xb err: model: bwr-toy-2.1.0+data.2516412fdf24|
+== MC-R4 iii-toybwr_data_bwr_toy_data.json ssga.bwr_toy | args: --reference --data toybwr/data/bwr_toy_data.json | rc 0/0 | SAME-OUT SAME-ERR | err lines 1 | xb err: model: bwr-toy-2.1.0+data.2516412fdf24|
+== MC-R4 iii-toybwr_data_bwr_toy_data_560.json toybwr | args: --reference --data toybwr/data/bwr_toy_data_560.json | rc 0/0 | SAME-OUT SAME-ERR | err lines 1 | xb err: model: bwr-toy-2.1.0+data.1906666a4259|
+== MC-R4 iii-toybwr_data_bwr_toy_data_560.json ssga.bwr_toy | args: --reference --data toybwr/data/bwr_toy_data_560.json | rc 0/0 | SAME-OUT SAME-ERR | err lines 1 | xb err: model: bwr-toy-2.1.0+data.1906666a4259|
+== MC-R4 iii-toybwr_data_bwr_toy_data_764.json toybwr | args: --reference --data toybwr/data/bwr_toy_data_764.json | rc 0/0 | SAME-OUT SAME-ERR | err lines 1 | xb err: model: bwr-toy-2.1.0+data.a9f9b90bd3d7|
+== MC-R4 iii-toybwr_data_bwr_toy_data_764.json ssga.bwr_toy | args: --reference --data toybwr/data/bwr_toy_data_764.json | rc 0/0 | SAME-OUT SAME-ERR | err lines 1 | xb err: model: bwr-toy-2.1.0+data.a9f9b90bd3d7|
+== MC-R4 iv toybwr | args: --keys /tmp/mc01-K3.csv | rc 0/0 | SAME-OUT SAME-ERR | err lines 1 | xb err: model: bwr-toy-2.1.0+data.2516412fdf24|
+== MC-R4 iv ssga.bwr_toy | args: --keys /tmp/mc01-K3.csv | rc 0/0 | SAME-OUT SAME-ERR | err lines 1 | xb err: model: bwr-toy-2.1.0+data.2516412fdf24|
+== MC-R4 b-nofile toybwr | args: --data /nonexistent.json --random 1 | rc 2/2 | SAME-OUT SAME-ERR | err lines 1 | xb err: error: FileNotFoundError: [Errno 2] No such file or directory: '/nonexistent.json'|
+== MC-R4 b-nofile ssga.bwr_toy | args: --data /nonexistent.json --random 1 | rc 2/2 | SAME-OUT SAME-ERR | err lines 1 | xb err: error: FileNotFoundError: [Errno 2] No such file or directory: '/nonexistent.json'|
+== MC-R4 b-width toybwr | args: --keys /tmp/mc01-Kbad.csv | rc 2/2 | SAME-OUT SAME-ERR | err lines 1 | xb err: error: ToyBWRInputError: each key row needs 78 values; got shape (3, 77)|
+== MC-R4 b-width ssga.bwr_toy | args: --keys /tmp/mc01-Kbad.csv | rc 2/2 | SAME-OUT SAME-ERR | err lines 1 | xb err: error: ToyBWRInputError: each key row needs 78 values; got shape (3, 77)|
+== MC-R4 b-neg toybwr | args: --random -1 | rc 2/2 | SAME-OUT SAME-ERR | err lines 1 | xb err: error: ToyBWRInputError: --random must not be negative|
+== MC-R4 b-neg ssga.bwr_toy | args: --random -1 | rc 2/2 | SAME-OUT SAME-ERR | err lines 1 | xb err: error: ToyBWRInputError: --random must not be negative|
+== MC-R4 b-refrand toybwr | args: --reference --random 2 | rc 2/2 | SAME-OUT DIFF-ERR | err lines 4 | xb err: usage: python -m toybwr [-h] [--data DATA] [--keys KEYS | --random RANDOM ||                        --reference] [--seed SEED] [--version]|                        [--fresh-types SPEC]|python -m toybwr: error: argument --random: not allowed with argument --reference|
+   x200 err: usage: python -m toybwr [-h] [--data DATA] [--keys KEYS | --random RANDOM ||                        --reference] [--seed SEED] [--version]|python -m toybwr: error: argument --random: not allowed with argument --reference|
+== MC-R4 b-refrand ssga.bwr_toy | args: --reference --random 2 | rc 2/2 | SAME-OUT DIFF-ERR | err lines 3 | xb err: usage: bwr_toy.py [-h] [--data DATA] [--keys KEYS | --random RANDOM ||                  --reference] [--seed SEED] [--version] [--fresh-types SPEC]|bwr_toy.py: error: argument --random: not allowed with argument --reference|
+   x200 err: usage: bwr_toy.py [-h] [--data DATA] [--keys KEYS | --random RANDOM ||                  --reference] [--seed SEED] [--version]|bwr_toy.py: error: argument --random: not allowed with argument --reference|

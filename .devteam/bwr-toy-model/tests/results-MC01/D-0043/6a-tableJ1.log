@@ -1,0 +1,7 @@
+toybwr/data/bwr_toy_data.json rows 42 table names == data names: True data keys not in table: ['label']
+ssga/data/bwr_toy_data.json rows 42 table names == data names: True data keys not in table: ['label']
+toybwr/data/bwr_toy_data_560.json rows 42 table names == data names: True data keys not in table: ['label']
+ssga/data/bwr_toy_data_560.json rows 42 table names == data names: True data keys not in table: ['label']
+toybwr/data/bwr_toy_data_764.json rows 42 table names == data names: True data keys not in table: ['label']
+ssga/data/bwr_toy_data_764.json rows 42 table names == data names: True data keys not in table: ['label']
+cells compared per file: 462 mismatches: 0

@@ -1,0 +1,18 @@
+============================= test session starts ==============================
+platform linux -- Python 3.13.18, pytest-9.1.1, pluggy-1.6.0 -- /usr/local/bin/python
+toybwr tests: one BLAS thread (thread variables set to 1; libscipy_openblas64_-f48b354e.so:scipy_openblas_set_num_threads64_(1))
+rootdir: /tmp/mc01-xb
+plugins: anyio-4.15.1, platformdirs-4.14.9
+collecting ... collected 9 items
+
+toybwr/tests/test_isolation.py::test_ga_package_is_importable_from_parent PASSED [ 11%]
+toybwr/tests/test_isolation.py::test_fresh_process_imports_no_ga_module PASSED [ 22%]
+toybwr/tests/test_isolation.py::test_fresh_process_with_selection_imports_no_ga_module PASSED [ 33%]
+toybwr/tests/test_isolation.py::test_command_line_imports_no_ga_module[random1] PASSED [ 44%]
+toybwr/tests/test_isolation.py::test_command_line_version_imports_no_ga_module PASSED [ 55%]
+toybwr/tests/test_isolation.py::test_static_scan_finds_no_ga_reference PASSED [ 66%]
+toybwr/tests/test_isolation.py::test_static_scan_catches_planted_violations PASSED [ 77%]
+toybwr/tests/test_isolation.py::test_imports_only_standard_library_numpy_scipy PASSED [ 88%]
+toybwr/tests/test_isolation.py::test_model_text_has_no_ga_words PASSED   [100%]
+
+============================== 9 passed in 2.00s ===============================

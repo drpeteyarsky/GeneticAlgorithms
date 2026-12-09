@@ -16,7 +16,7 @@ The purpose of this guide is to show you how to use the toy BWR core model, the 
 
 The guide is for anyone who drives the model from an optimizer: a GA, simulated annealing or any other search method.  Sections 1 to 12 apply to every optimizer.  Section 13, "From GA code", is for code that reaches the model through the GA code's module `ssga.bwr_toy`.  For the physics, the sources of every input and the research behind them, see the manual, `docs/bwr-toy/manual/bwr-toy-manual.md`.  To read, check or change the code itself, see the programmer's manual, `docs/bwr-toy/programmers-manual/bwr-toy-programmers-manual.md`.
 
-This guide describes model version **2.0.0**.
+This guide describes model version **2.1.0**.
 
 **Terms used in this guide.**  The glossary (Appendix G) defines every term.  These come up on almost every page:
 
@@ -47,7 +47,7 @@ This guide describes model version **2.0.0**.
          0   717.4       0.0       24    28.80   1.296   2.536  0.0141  0.296
    ```
 
-   These are the numbers of version 2.0.0 on the 240-assembly core.
+   These are the numbers of version 2.1.0 on the 240-assembly core, the same as those of version 2.0.0.
 
 3. Evaluate the same loading in Python:
 
@@ -80,11 +80,17 @@ This guide describes model version **2.0.0**.
 
    You should see a last line with only passed and skipped tests, and no failures or errors.
 
-**If Python says `No module named toybwr`,** you are not in the repository root.  Change to it and run again.  **If it says `No module named numpy` or `No module named pytest`,** do step 1 first (section 9, "Before you start", shows the full messages).
+**If Python says `No module named toybwr`,** Python cannot see the repository root.  If you typed the command or started Python yourself, you are not in the repository root: change to it and run again.  If you ran a script stored outside the repository, Python looks for `toybwr` in the script's own folder, not in the folder you are in.  Run the script with the repository root on `PYTHONPATH`, for example in a POSIX shell (bash, zsh):
+
+```
+PYTHONPATH=/path/to/repository python /path/to/script.py
+```
+
+Or keep the script in the repository root.  **If it says `No module named numpy` or `No module named pytest`,** do step 1 first (section 9, "Before you start", shows the full messages).
 
 # 2. Build a model
 
-**What you need.**  Python 3, numpy and scipy (step 1 of the quick start installs them).  Start Python in the repository root.
+**What you need.**  Python 3, numpy and scipy (step 1 of the quick start installs them).  Start Python in the repository root.  To import `toybwr` from a script stored outside the repository, run the script with the repository root on `PYTHONPATH` (`PYTHONPATH=/path/to/repository python /path/to/script.py` in a POSIX shell), or keep the script in the repository root (section 1).
 
 1. Import the package and build a model:
 
@@ -130,8 +136,169 @@ Each data file names its own content in the model's version identifier, so a res
 | `m.reference_pattern` | The data file's reference loading: one candidate id per position, or `None` if the file has none. |
 | `m.cand_type`, `m.cand_E0`, `m.cand_fresh` | For each candidate: fuel-type index, beginning-of-cycle exposure (GWd/t), and `True` if it is fresh. |
 | `m.types` | Fuel-type names; the index in this list is the fuel-type index. |
+| `m.fresh_types` | The fuel types that may be loaded fresh on this problem, sorted: `["A", "B"]` unless you choose others (section 2.1). |
+| `m.n_steps` | The depletion window of this problem, in steps: 7 with the shipped data files, or 11 when your choice of fresh types holds a library type (section 2.2).  The data file's own value is `m.data["cycle"]["n_steps"]`. |
 | `m.nodes`, `m.mask` | The row and column of each position in the quarter core, and the map of fuel positions (section 10). |
 | `m.version`, `m.data_is_released`, `m.data_path` | The version identifier, whether the data file is a released one, and its absolute path (section 6). |
+
+## 2.1 Choose the fresh fuel types
+
+Each data file defines 42 fuel types: A, B and the 40 types of the **fuel-type library**, 4.2 to 4.9 wt% U-235, each without gadolinia or with 2, 4, 6 or 8 wt% Gd2O3 in each of 12 gadolinia rods.  A library type has a name that says what it is: `E`, the enrichment in tenths of a percent, `G` and the Gd2O3 content in wt%.  For example, `E45G4` is 4.5 wt% U-235 with 4 wt% Gd2O3, and `E45G0` is 4.5 wt% U-235 without gadolinia.  The manual's Appendix J lists all 42 types with their curves and values, and gives the basis for the curves.
+
+When you build a model without a choice, you get the **default problem**: the data file's own inventory, with the fresh types A and B.  To let other types be loaded fresh, give `fresh_types` when you build the model.
+
+**In Python.**
+
+1. Build a model with the fresh types you want:
+
+   ```python
+   from toybwr import ToyBWR
+
+   m = ToyBWR(fresh_types=["E45G4", "E46G4"])     # two library types
+   print(m.fresh_types, m.types, m.n_cand)
+   ```
+
+   You should see `['E45G4', 'E46G4'] ['A', 'B', 'E45G4', 'E46G4'] 108`.
+
+2. To allow every type, A and B included, give `"all"`:
+
+   ```python
+   m_all = ToyBWR(fresh_types="all")
+   print(len(m_all.fresh_types), m_all.n_cand)
+   ```
+
+   You should see `42 1308`.
+
+3. To use another core, give its path as well, for example `ToyBWR("toybwr/data/bwr_toy_data_560.json", fresh_types=["E45G4"])`.
+
+`fresh_types` takes `None` (the default problem), `"all"`, or a list or tuple of names in any order.  You may leave A and B out.  The order of the names, and `"all"` against the full list written out, make no difference.  To choose the 40 library types and not A and B, read their names from the data file (section 2.3), or write them out.
+
+**On the command line.**  Add `--fresh-types` with `all` or names separated by commas:
+
+```
+python -m toybwr --fresh-types E45G4,E46G4 --random 2
+python -m toybwr --fresh-types all --version
+```
+
+You should see the usual table, and a `model:` line whose identifier carries the selection part (section 2.4).  `--fresh-types` works with `--random`, `--keys` and `--version`, and with `--data`.  It does not work with `--reference`, because the reference loading belongs to the default problem.
+
+## 2.2 What a choice does to the candidates
+
+A choice of fresh types builds a new problem with its own candidates:
+
+- **Fresh candidates first.**  For each chosen type, sorted by name, the problem holds as many fresh candidates, at zero exposure, as the data file has fresh entries in all: 30, 70 and 95 on the 240-, 560- and 764-assembly cores.
+- **Then the burned candidates,** every once- and twice-burned entry of the data file, unchanged and in the same order.
+
+Therefore:
+
+- **The number of candidates follows from your choice,** and so does the length of a key vector: 48 + 30 = 78 for one type and 48 + 60 = 108 for two types on the 240-assembly core, and 1308 for `"all"`.  Size your keys with `m.n_cand` (section 4.3).
+- **One chosen type can fill every fresh position that the default problem can fill,** and several chosen types together allow more fresh assemblies than the default problem.  The fresh-fuel cost prices every fresh assembly.
+- **`["A", "B"]` given explicitly is not the default problem.**  It gives 30 fresh candidates of each type (108 on the 240-assembly core), not the data file's 15 of each, and its identifier carries a selection part.  Keys sized 78 are then refused with the shape message (section 7.4).  It keeps the 7-step window, but its larger number of fresh candidates lets random keys put loadings at the cap (see "A choice of A and B only and random keys" below).
+- **No reference loading.**  The reference loading belongs to the default problem, so `m.reference_pattern` is `None` under a choice, and `m.reference_keys()` stops with `this model was built with fresh_types and has no reference_pattern; the reference loading belongs to the default problem`.  On the command line, `--fresh-types` cannot be combined with `--reference`.
+- **The fuel-type indices.**  `m.types` holds the chosen types and the types of the burned fuel (A and B in the shipped files), sorted.  A and B sort first, so they keep the indices 0 and 1.  A choice does not change any type's physics.
+- **A longer depletion window when you choose a library type.**  The **depletion window** is the number of depletion steps that one evaluation follows, each 2.5 GWd/t of core-average exposure.  When your choice holds at least one library type, the model follows the cycle for 11 steps instead of the data file's 7, so it can resolve a cycle longer than the default window.  The default problem, and a choice of A and B only, keep the data file's 7 steps.  `m.n_steps` gives the window of a built model; the model sets it from your choice and the data file, and the data file has no key for it.
+
+  | Problem | Window (`m.n_steps`) | Longest cycle length the model reports | States per result (`n_steps + 1`) |
+  |---|---|---|---|
+  | The default problem (no choice) | 7 | 880.43 EFPD | 8 |
+  | `["A", "B"]`, `["A"]` or `["B"]` | 7 | 880.43 EFPD | 8 |
+  | Any choice that holds at least one library type, for example `["E45G4"]` or `["A", "E45G4"]` | 11 | 1271.74 EFPD | 12 |
+  | `"all"` | 11 | 1271.74 EFPD | 12 |
+
+  The table is for the shipped data files.  A data file of your own whose fuel types have no `library` key keeps its own `cycle.n_steps` for any choice.  On a choice that holds a library type, the window is 11 steps whatever the data file's `cycle.n_steps` says, so a data file of your own with a `cycle.n_steps` larger than 11 follows fewer steps on such a choice than on its own default problem, and its cap is lower.  The physics stays the same: a loading of A and B evaluated by fuel type and exposure gives the same numbers on a problem with an 11-step window as on the default problem for the first 7 depletion steps, and the same cycle length whenever the cycle ends within those 7 steps.  The 7-step window ends at 684.78 EFPD (7 × 2.5 GWd/t × 39.13 EFPD per GWd/t).  The model finds a cycle longer than that past the last state of the 7-step window, by extrapolation (Table 7), so the same loading can give a cycle length a few EFPD different on the 11-step window.  For example, the reference loading of the 240-assembly core gives 717.42 EFPD on the default problem and 711.51 EFPD on a choice that holds a library type.  The 11-step window makes each evaluation cost up to about 1.5 times as much as a 7-step evaluation of the same loading.
+
+**`"all"` and random keys: every cycle length is at the cap.**  With `"all"`, the problem offers 30 fresh candidates of each of the 42 types on the 240-assembly core, which makes 1260 of its 1308 candidates fresh.  A loading made from random keys by `m.decode` takes the candidates in key order, so nearly every position gets a fresh bundle: the median is 58 of 60 positions on the 240-assembly core, 135 of 140 on the 560-assembly core and 184 of 191 on the 764-assembly core.  Such a core is still above the target k-eff at the end of the 11-step window.  Therefore, the `L_efpd` of every such loading equals the cap, 1271.74 EFPD, and the cycle length does not tell these loadings apart; the other results still differ between loadings.  The model does not limit the number of fresh bundles.  Whatever generates your loadings must control the number of fresh bundles, for example by placing a chosen number of fresh bundles and filling the rest with burned bundles, or you can choose fewer types.
+
+**A choice of A and B only and random keys: many cycle lengths at the cap.**  `["A", "B"]` keeps the 7-step window and its cap of 880.43 EFPD, but it offers twice the fresh candidates of the default problem, so a loading made from random keys gets more fresh bundles: 30 to 40 on the 240-assembly core (19 to 28 on the default problem), 76 to 84 on the 560-assembly core (52 to 61) and 98 to 109 on the 764-assembly core (68 to 81).  Many such loadings are still above the target k-eff past the end of the 7-step window, so their `L_efpd` equals the cap: 17% of 300 random loadings on the 240-assembly core, and 10 of 10 on each of the 560- and 764-assembly cores.  On the larger cores, the cycle length therefore does not tell random loadings apart.  The same advice holds as for `"all"`: whatever generates your loadings must control the number of fresh bundles.
+
+**Build your loadings from the problem.**  If you write an optimizer, or adapt one, for a problem with a choice, build its loadings from the problem's own inventory (`m.n_cand`, `m.cand_type`, `m.cand_E0`, `m.cand_fresh`), for example with keys or candidate ids.  If you build loadings by fuel type and exposure instead, take the fresh choices from `m.fresh_types`, not from `m.types`, because `m.types` also holds the types of the burned fuel, and pass `fresh` so that the model checks each fresh position and prices it:
+
+```python
+import numpy as np
+from toybwr import ToyBWR
+
+m = ToyBWR(fresh_types=["E45G4", "E46G4"])
+rng = np.random.default_rng(0)
+
+# by keys: always within the problem's inventory
+keys = rng.random((2, m.n_cand))
+r = m.evaluate_patterns(m.decode(keys))
+
+# by fuel type and exposure: fresh types from m.fresh_types, with fresh and cost
+pat = m.decode(keys)
+t, E0, fresh = m.cand_type[pat], m.cand_E0[pat], m.cand_fresh[pat]
+fresh_idx = [m.types.index(name) for name in m.fresh_types]
+t = np.where(fresh, rng.choice(fresh_idx, size=t.shape), t)
+cost = np.array([m.data["fuel_types"][m.types[k]]["cost_Musd"] for k in t[fresh]])
+cost = np.bincount(np.nonzero(fresh)[0], weights=cost, minlength=len(t))
+r2 = m.evaluate_loading(t, E0, fresh=fresh, cost=cost, n_fresh=fresh.sum(axis=1))
+print(r["cost"], r2["cost"], r2["model_version"])
+```
+
+You should see two costs for each call, one per loading, and the identifier with its selection part.  An optimizer written for the default problem, which takes its fresh choices from A and B, is supported on the default problem only.
+
+## 2.3 Read the fuel-type descriptors
+
+Every fuel-type record in the data file has the same keys, so a program outside the model can select types from the data file alone:
+
+| Key | What it holds |
+|---|---|
+| `label` | A description in words, for example `"4.5 wt% U-235, 12 Gd rods at 4 wt% Gd2O3"` or `"4.5 wt% U-235, no Gd"`. |
+| `library` | `true` for a library type, `false` for A and B. |
+| `enrichment_wt_pct` | The U-235 enrichment, wt%. |
+| `gd2o3_wt_pct` | The Gd2O3 content, wt% in each gadolinia rod: 0 for a type without gadolinia, and `null` ("not stated") for A and B. |
+| `n_gd_rods` | The number of gadolinia rods per assembly: 0 or 12 for a library type, 8 for A and 5 for B. |
+
+The last three are the **descriptors**.  The model does not use them in any calculation.
+
+1. Read the fuel types from a data file:
+
+   ```python
+   import json
+   from toybwr import DATA_PATH
+
+   with open(DATA_PATH, encoding="utf-8") as f:
+       ft = json.load(f)["fuel_types"]
+
+   library = sorted(t for t, r in ft.items() if r["library"])
+   gd4 = sorted(t for t, r in ft.items() if r["gd2o3_wt_pct"] == 4)
+   light = sorted(t for t, r in ft.items()
+                  if r["gd2o3_wt_pct"] is not None and r["gd2o3_wt_pct"] < 4)
+   print(len(library), gd4[:3], light[:4])
+   ```
+
+   You should see `40 ['E42G4', 'E43G4', 'E44G4'] ['E42G0', 'E42G2', 'E43G0', 'E43G2']`.
+
+2. Pass the names you selected to the model, for example `ToyBWR(fresh_types=gd4)`.
+
+**Read `null` safely.**  `gd2o3_wt_pct` is `null` (Python `None`) for A and B, because their Gd2O3 content is not stated anywhere.  An equality test such as `== 4` is safe, because `None` never equals a number.  An ordering test such as `< 4` needs the test `is not None` first, as in the example; without it, Python stops with a `TypeError`.  A user data file without the `library` key is read as having no library types, so use `r.get("library", False)` if you read such files.
+
+## 2.4 The identifier's selection part
+
+A model built with a choice of fresh types adds a **selection part** to its version identifier, right after the data part:
+
+```
+bwr-toy-2.1.0+data.2516412fdf24.types.60c2dbcdee2c
+```
+
+`.types.` and 12 characters name the set of chosen types: the start of the SHA-256 hash of the sorted names joined by commas.  Two models built with the same set of types have the same identifier, whatever the order of the names.  The default problem has no selection part.  The part appears in `m.version`, in each result's `model_version`, in `python -m toybwr --version` and in the `model:` line.  Therefore, results scored on different choices, or on a choice and the default problem, cannot be mixed by mistake (section 6).
+
+## 2.5 Messages about the choice
+
+A bad choice stops when you build the model, with a `ToyBWRInputError` (section 7.4 lists every message):
+
+| Problem | Example message |
+|---|---|
+| Not `None`, `"all"` or a list | `ToyBWR(fresh_types) [bwr_toy_data.json]: fresh_types must be None, 'all' or a list of fuel-type names; got 3` |
+| One name not in a list | `ToyBWR(fresh_types) [bwr_toy_data.json]: fresh_types must be None, 'all' or a list of fuel-type names; got 'E45G4' (put one name in a list: ['E45G4'])` |
+| `"all"` written with other letter case, for example `"ALL"` | `ToyBWR(fresh_types) [bwr_toy_data.json]: fresh_types must be None, 'all' or a list of fuel-type names; got 'ALL' (did you mean 'all'?)` |
+| A name that is not a fuel type | `ToyBWR(fresh_types) [bwr_toy_data.json]: fresh_types[1] 'E45G9' is not a fuel type of this data file (defined: A, B, E42G0, ..., E49G8)` |
+| `"all"` in any letter case as the only name of a list, for example `["ALL"]` or `--fresh-types ALL` | `ToyBWR(fresh_types) [bwr_toy_data.json]: fresh_types[0] 'ALL' is not a fuel type of this data file; did you mean 'all'?` |
+| `"all"` inside a list, `["all"]` | `ToyBWR(fresh_types) [bwr_toy_data.json]: fresh_types[0] 'all' is not a fuel type of this data file; give 'all' on its own, not in a list` |
+| A fresh position with a type that is not a fresh type of the problem | `ToyBWR.evaluate_loading(fresh) [bwr_toy_data.json]: loading 0, position 5 is marked fresh with type A, which is not a fresh type of this problem (fresh types: E45G4, E46G4)` |
+
+The message for a name that is not a fuel type lists every defined type in full, sorted; the "..." in the example only shortens it.  A longer list that holds `"all"` in any letter case, for example `["E45G4", "ALL"]`, gets that message too, because `"all"` cannot be combined with names.  A data file that defines a fuel type named, for example, `All` can still choose it.  The last message comes later, from `evaluate_loading`, when you load a fresh position with a type you did not choose.
+
 
 # 3. Evaluate loadings
 
@@ -154,6 +321,8 @@ print(r["L_efpd"].shape)
 You should see `(4,)`.
 
 `decode` sorts the keys: it gives valid loadings for any finite keys, including keys a little outside 0 to 1.  `m.encode(pattern)` goes the other way, and `m.reference_keys()` gives keys that decode to the reference loading.
+
+`decode` fills the positions with candidates in key order and does not limit the number of fresh bundles.  Under `fresh_types="all"`, random keys therefore load nearly every position with fresh fuel, and every such loading still reaches the end of the 11-step window, so their `L_efpd` all equal 1271.74 EFPD and do not tell them apart.  Under `["A", "B"]`, random keys also load more fresh fuel than on the default problem, so many such loadings sit at the cap of the 7-step window, 880.43 EFPD; on the 560- and 764-assembly cores, every one measured did.  Whatever generates your keys or loadings must control the number of fresh bundles (section 2.2).
 
 ## 3.2 By candidate ids
 
@@ -197,7 +366,7 @@ Results always keep the batch axis.  For example, `r["L_efpd"]` has shape (1,), 
 
 Use one form per call: `t` and `E0` must both be one-dimensional or both two-dimensional.  A one-dimensional array of the wrong length stops with the shape message of section 7.4, which gives the expected length.
 
-**Batch or one at a time?**  Both are normal, and scoring many loadings per call is faster per loading.  However, a loading's power-shape results can differ slightly between the two ways, and between batches (the batch effect, section 15.2).
+**Batch or one at a time?**  Both are normal, and scoring many loadings per call is faster per loading.  On a problem whose choice of fresh types holds a library type, the 11-step window makes each evaluation cost up to about 1.5 times as much as a 7-step evaluation of the same loading (section 2.2).  However, a loading's power-shape results can differ slightly between the two ways, and between batches (the batch effect, section 15.2).
 
 # 4. Switch core size
 
@@ -263,7 +432,7 @@ You should see `ToyBWR.decode(keys) [bwr_toy_data_764.json]: keys must have shap
 
 # 5. Read the results
 
-`evaluate_patterns` and `evaluate_loading` return a dictionary in which each key is one result.  Table 7 lists every key, with its shape and unit.  In the shapes, P is the number of loadings in the call, `n_pos` the number of core positions (60, 140 or 191), and S + 1 the number of depletion states: the beginning of the cycle and each of S depletion steps.  S is 7 in every released data file, so S + 1 = 8.
+`evaluate_patterns` and `evaluate_loading` return a dictionary in which each key is one result.  Table 7 lists every key, with its shape and unit.  In the shapes, P is the number of loadings in the call, `n_pos` the number of core positions (60, 140 or 191), and S + 1 the number of depletion states: the beginning of the cycle and each of S depletion steps.  S is the depletion window of the problem, `m.n_steps`: 7 in every released data file, so S + 1 = 8, except on a problem whose choice of fresh types holds a library type, where S is 11 and S + 1 = 12 (section 2.2).  The data file's own value is `m.data["cycle"]["n_steps"]`.
 
 ## 5.1 Table 7: result keys
 
@@ -272,7 +441,7 @@ You should see `ToyBWR.decode(keys) [bwr_toy_data_764.json]: keys must have shap
 | `keff` | float (P, S+1) | — | Hot all-rods-out k-eff at each state. |
 | `keff_rod` | float (P, S+1) | — | Hot rodded k-eff at each state; about 1 (`k_crit`, within the search tolerance) where rods are needed. |
 | `rod_x` | float (P, S+1) | — | Rod-search parameter at each state. |
-| `L_efpd` | float (P,) | EFPD | Cycle length. |
+| `L_efpd` | float (P,) | EFPD | Cycle length. Capped at (S + 2) × 2.5 GWd/t × 39.13 EFPD per GWd/t, the longest cycle the model reports (two steps past the last depletion state; manual Section 4.7): 880.43 EFPD with the 7-step window, and 1271.74 EFPD with the 11-step window of a choice that holds a library type (section 2.2). A loading at the cap is still above the target k-eff at the last depletion state; its true cycle length is at least the exposure of that state, 684.78 EFPD with the 7-step window and 1076.09 EFPD with the 11-step window, and can be below or above the cap. |
 | `shortfall` | float (P,) | EFPD | Cycle-length shortfall below the 620 EFPD target: max(0, 620 − `L_efpd`). |
 | `pbpr` | float (P,) | ratio | Peak bundle power ratio: peak bundle power over the counted states, divided by the 9.0 MWt limit. The limit is 1. |
 | `rpf_max` | float (P,) | relative | Peak rodded relative power over the counted states (1 is an average bundle). |
@@ -329,7 +498,7 @@ Every result the model gives you carries a version identifier.  Use it to make s
 
 **Terms used in this section**
 
-- **Model version:** the version number of the model's code and physics, for example `2.0.0`.  It follows semantic versioning: MAJOR.MINOR.PATCH.
+- **Model version:** the version number of the model's code and physics, for example `2.1.0`.  It follows semantic versioning: MAJOR.MINOR.PATCH.
 - **Version identifier:** a short text string that names the model version and the content of the data file that produced a result.  If the data file changes, even by one value, the identifier changes.
 - **Data hash:** a fingerprint of a data file's content.  The model computes it with SHA-256, a standard hash function, from the numbers and settings in the file.  It leaves out the file's `about` text, so editing only that description does not change the hash.
 - **Released data file:** a data file whose content is exactly that of one of the three data files shipped with this model version, whatever its name or folder.
@@ -339,16 +508,17 @@ Every result the model gives you carries a version identifier.  Use it to make s
 An identifier has this form:
 
 ```
-bwr-toy-<model version>+data.<first 12 characters of the data hash>[.local][.modified]
+bwr-toy-<model version>+data.<first 12 characters of the data hash>[.types.<12 hex>][.local][.modified]
 ```
 
-For example, the 240-assembly data file of version 2.0.0 gives `bwr-toy-2.0.0+data.4b40e548443b`.  The 560-assembly file gives `bwr-toy-2.0.0+data.563ac062b072`, and the 764-assembly file gives `bwr-toy-2.0.0+data.7aee4f6596df`.
+For example, the 240-assembly data file of version 2.1.0 gives `bwr-toy-2.1.0+data.2516412fdf24`.  The 560-assembly file gives `bwr-toy-2.1.0+data.1906666a4259`, and the 764-assembly file gives `bwr-toy-2.1.0+data.a9f9b90bd3d7`.  The same 240-assembly file with the fresh types E45G4 and E46G4 gives `bwr-toy-2.1.0+data.2516412fdf24.types.60c2dbcdee2c` (section 2.4).
 
 | Part | What it tells you |
 |---|---|
 | `bwr-toy-` | The model. It is the same whichever way you import the model. |
-| `2.0.0` | The model version. |
+| `2.1.0` | The model version. |
 | `+data.` and 12 characters | Which data content was loaded. Two files with the same content give the same 12 characters. |
+| `.types.` and 12 characters (optional) | The selection part: which fresh types you chose (section 2.4). The default problem has none. |
 | `.local` (optional) | The data file is not a released one: you loaded your own file, or a released file that someone has changed. |
 | `.modified` (optional) | The control or limit settings of the model were changed in Python after it was built. This part appears only in results, not in `model.version` (see 6.4). |
 
@@ -358,7 +528,7 @@ Results with different identifiers come from different models or different data.
 
 | Where | How | What you get |
 |---|---|---|
-| The package | `toybwr.MODEL_VERSION` | The model version alone, for example `"2.0.0"`. `toybwr.__version__` is the same object. |
+| The package | `toybwr.MODEL_VERSION` | The model version alone, for example `"2.1.0"`. `toybwr.__version__` is the same object. |
 | A built model | `m.version` | The full identifier for the data file `m` was built from. |
 | A result | `result["model_version"]` | The full identifier, plus `.modified` if the settings were changed (6.4). There is one value per call, not one per loading. |
 | The command line | `python -m toybwr --version` | The full identifier for the default 240-assembly data file, on standard output. |
@@ -380,14 +550,14 @@ The package also gives you `toybwr.RELEASED_DATA_SHA256`, the data hashes of the
    python -m toybwr --version
    ```
 
-2. Check the output.  You should see one line, the identifier, for example `bwr-toy-2.0.0+data.4b40e548443b` for the 240-assembly core.  The command exits with code 0 and evaluates nothing.  Any other option except `--data` is ignored.
+2. Check the output.  You should see one line, the identifier, for example `bwr-toy-2.1.0+data.2516412fdf24` for the 240-assembly core.  The command exits with code 0 and evaluates nothing.  Any other option except `--data` and `--fresh-types` is ignored.  With `--fresh-types`, you get the identifier of that problem, with its selection part.
 
 If the data file cannot be loaded, the command prints one line that starts with `error:` and exits with code 2, as for any other run.
 
 Every table run also prints the identifier, on the error stream, in a line that starts with `model:`:
 
 ```
-model: bwr-toy-2.0.0+data.4b40e548443b
+model: bwr-toy-2.1.0+data.2516412fdf24
 ```
 
 The table on standard output is unchanged, so a script that reads the table does not see this line.  However, if you redirect only standard output to a file, the identifier is not in that file.  Therefore, save it separately, for example with `python -m toybwr --version`.
@@ -396,6 +566,7 @@ The table on standard output is unchanged, so a script that reads the table does
 
 - **A new model version.**  `MODEL_VERSION` changes, so every identifier changes.
 - **A changed data file.**  If any number or setting in a data file changes, its data hash changes, so the 12 characters change.  If the file is no longer a released one, the identifier also ends with `.local`.  This holds whether you change a released file or make your own copy.  If a released file in the repository is changed, the test suite also fails and names the file (see section 9, "A released data file was changed").
+- **A choice of fresh types.**  A model built with `fresh_types` adds the selection part, so results scored on different choices, or on a choice and the default problem, carry different identifiers.
 - **Settings changed in Python.**  If you change `m.ctl` (the control settings) or `m.lim` (the limit settings) of a built model, each result from that model gets `.modified` at the end of `result["model_version"]`.  `m.version` does not change, because it describes the model as built.  However, changes to other attributes, such as the fuel tables, are **not** detected.  Therefore, if you change those, do not rely on the identifier to show it.
 
 Moving or renaming a data file does not change its identifier, because the model recognizes a released file by its content, not by its name or folder.
@@ -406,6 +577,16 @@ When you save results, save the identifier with them:
 
 - Save `result["model_version"]` with each saved result.  It is always correct, including when settings were changed.
 - Or, if you never change `m.ctl` or `m.lim`, save `m.version` once per run.
+- If you scored on a choice of fresh types, also save `m.fresh_types` (or the `--fresh-types` value of the command line).  The identifier's selection part tells two choices apart, but you cannot read the fuel types back from it.
+
+To check a saved identifier against a choice, compute the selection part with the rule of section 2.4:
+
+```python
+import hashlib
+print(hashlib.sha256(",".join(sorted(m.fresh_types)).encode()).hexdigest()[:12])
+```
+
+For `m = toybwr.ToyBWR(fresh_types=["E45G4", "E46G4"])` you should see `60c2dbcdee2c`, the 12 characters after `.types.` in the identifier.  If they differ, the result was scored on another choice.
 
 Later, before you compare saved results, check that they carry the same identifier.  If they do not, compare them only after rerunning them on the same model version and data.
 
@@ -470,7 +651,9 @@ These come from `ToyBWR(path)`.  The model checks the file once, in this order: 
 | Cycle values | `bwr_toy_data.json: cycle.dE_step_GWd_t must be > 0; got 0` | Every cycle value must be above 0; `n_steps` must be a whole number, 1 or more. |
 | Limits | `bwr_toy_data.json: limits.SDM_min must be > 0; got 0` | `bundle_power_limit_MWt` and `SDM_min` must be above 0; `rod_worth_dk_inf` must be 0 or more; every limit must be a finite number. |
 | Control settings | `bwr_toy_data.json: control.ceiling_width must be > 0 in ceiling mode; got 0` | See the rules below this table. |
-| Inventory | `bwr_toy_data.json: inventory[17].type 'C' is not a defined fuel type (defined: A, B)` | Each bundle's `type` must be a fuel type defined in `fuel_types`; `batch` a non-empty text; `exposure` from 0 to 70 GWd/t; `id` equal to its place in the list, counting from 0. |
+| Inventory | `bwr_toy_data.json: inventory[17].type 'C' is not a defined fuel type (the inventory may use: A, B)` | Each bundle's `type` must be a fuel type defined in `fuel_types` and not a library type; the list names the types the inventory may use.  `batch` must be a non-empty text; `exposure` from 0 to 70 GWd/t; `id` equal to its place in the list, counting from 0. |
+| Inventory with a library type | `bwr_toy_data.json: inventory[17].type 'E45G4' is a library type; the data file's inventory uses non-library types only` | Use A or B (or another type without `"library": true`) in the inventory.  Library types enter a problem only as fresh types chosen with `fresh_types`. |
+| Fuel-type descriptors | `bwr_toy_data.json: missing key 'fuel_types.E45G4.n_gd_rods'` | A fuel type that has any of the keys `library`, `enrichment_wt_pct`, `gd2o3_wt_pct` and `n_gd_rods` must have all three descriptors, and they must agree with each other and with the curve.  The other messages are listed below this table. |
 
 Some checks keep the wording they had in earlier versions, without the file name in front:
 
@@ -482,6 +665,20 @@ Some checks keep the wording they had in earlier versions, without the file name
   - `control needs an integer max_iter >= 1 and booleans enabled and pc`
   - `control field 'k_crit' must be a finite number >= 0`, and the same text for `search_tol_dk` and `x_guess`
 - Inventory: `candidate exposures must lie in 0-70 GWd/t`.
+- Fuel-type descriptors.  These checks apply to every fuel type that has at least one of the keys `library`, `enrichment_wt_pct`, `gd2o3_wt_pct` and `n_gd_rods`.  A data file whose fuel types have none of these keys is checked as in version 2.0.0.  The examples use the 240-assembly file:
+  - `bwr_toy_data.json: fuel_types.E45G4.library must be true or false; got 1`
+  - `bwr_toy_data.json: fuel_types.E45G4.enrichment_wt_pct must be a number in (0, 20]; got 45`
+  - `bwr_toy_data.json: fuel_types.E45G4.n_gd_rods must be an integer >= 0; got 12.5`
+  - `bwr_toy_data.json: fuel_types.E45G0.gd2o3_wt_pct must be a number in [0, 20] (null only for a type with Gd rods); got null`
+  - `bwr_toy_data.json: fuel_types.E45G4 has n_gd_rods 0 but gd2o3_wt_pct 4; a type without Gd rods has gd2o3_wt_pct 0`
+  - `bwr_toy_data.json: fuel_types.E45G4 has n_gd_rods 12 but gd2o3_wt_pct 0; a type with Gd rods has gd2o3_wt_pct > 0 (or null when not stated)`
+  - `bwr_toy_data.json: fuel_types.E45G0 has no Gd rods but E_bo 6.0; a type without Gd has E_bo 0`
+  - `bwr_toy_data.json: fuel_types.E45G4 has 12 Gd rods but E_bo 0; a type with Gd has E_bo > 0 (a two-mode curve)`
+  - `bwr_toy_data.json: fuel_types.E45G4 has 12 Gd rods but k_peak 1.02 is not above k0 1.03; a type with Gd has a burnable-absorber rise (k_peak > k0)`
+  - `bwr_toy_data.json: fuel_types.E45G4.cost_Musd must be > 0; got 0`
+  - `bwr_toy_data.json: fuel_types.E45G0 has E_bo 0, so k_peak must equal k0 (a single-mode curve); got k0 1.32, k_peak 1.3`
+
+  A value from the data file is printed as the file's value was read: `null`, `true` and `false` for those JSON words, and otherwise the number as Python reads it, so a file value written `1.30` prints as `1.3`.
 - Three checks run after the model has worked out the core layout:
   - there must be at least as many candidate bundles as core positions: `inventory has 59 candidates, fewer than the 60 core positions`;
   - the reference loading, if the file has one, must list one different candidate for each position: `reference_pattern must list n_pos distinct candidate ids, one per position`;
@@ -496,11 +693,23 @@ These come from the model's public functions.  The checks run on every call, bef
 | `decode(keys)`: wrong shape, or values that are not finite numbers | `ToyBWR.decode(keys) [bwr_toy_data.json]: keys must have shape (P, 78); got (5, 247)` | Give one row of keys per loading, with one value per candidate of the loaded core: 78 for 240 assemblies, 182 for 560, 247 for 764. Here the keys were made for the 764-assembly core. |
 | `encode(pattern)`: a candidate used twice, out of range, or the wrong shape | `ToyBWR.encode(pattern) [bwr_toy_data.json]: candidate 12 appears twice` | Give one candidate id per core position, each from 0 to (number of candidates − 1), with no repeats. |
 | `evaluate_patterns(pat)`: a candidate loaded twice | `ToyBWR.evaluate_patterns(pat) [bwr_toy_data.json]: loading 3 loads candidate 41 at positions 7 and 22` | Each loading must use each candidate at most once. Loadings and positions are counted from 0. The same function also checks the shape, that the ids are whole numbers and that each is in range. |
-| `evaluate_loading(t, ...)`: a fuel-type index that is not allowed | `ToyBWR.evaluate_loading(t) [bwr_toy_data.json]: fuel-type index must be 0..1 (A, B); got -1 at loading 0, position 5` | Use whole numbers from 0 to (number of fuel types − 1). A negative index is an error. A float array of whole numbers is accepted. |
+| `ToyBWR(fresh_types=...)`: not `None`, `"all"` or a list of names | `ToyBWR(fresh_types) [bwr_toy_data.json]: fresh_types must be None, 'all' or a list of fuel-type names; got 3` | Give `None`, `"all"`, or a list or tuple of names. |
+| `ToyBWR(fresh_types=...)`: `"all"` written with other letter case, for example `"ALL"` or `"All"` | `ToyBWR(fresh_types) [bwr_toy_data.json]: fresh_types must be None, 'all' or a list of fuel-type names; got 'ALL' (did you mean 'all'?)` | Write `"all"` in lower case. |
+| `ToyBWR(fresh_types=...)`: one name not in a list | `ToyBWR(fresh_types) [bwr_toy_data.json]: fresh_types must be None, 'all' or a list of fuel-type names; got 'E45G4' (put one name in a list: ['E45G4'])` | Put the name in a list, as the message shows. |
+| `ToyBWR(fresh_types=...)`: an element that is not a name | `ToyBWR(fresh_types) [bwr_toy_data.json]: fresh_types[2] must be a fuel-type name (str); got 7` | Give each fuel type by its name, as text. |
+| `ToyBWR(fresh_types=...)`: an empty list | `ToyBWR(fresh_types) [bwr_toy_data.json]: fresh_types must name at least one fuel type; got []` | Name at least one type, or leave `fresh_types` out for the default problem. |
+| `ToyBWR(fresh_types=...)`: a name twice | `ToyBWR(fresh_types) [bwr_toy_data.json]: fresh_types names 'E45G4' twice` | Name each type once. |
+| `ToyBWR(fresh_types=...)`: a name that is not a fuel type of the data file | `ToyBWR(fresh_types) [bwr_toy_data.json]: fresh_types[1] 'E45G9' is not a fuel type of this data file (defined: A, B, E42G0, ..., E49G8)` | Use a name from the list.  The message lists every defined type in full, sorted; the "..." here only shortens the example. |
+| `ToyBWR(fresh_types=...)`: a list whose only name is `"all"` in other letter case, for example `["ALL"]` (this is also what `--fresh-types ALL` gives) | `ToyBWR(fresh_types) [bwr_toy_data.json]: fresh_types[0] 'ALL' is not a fuel type of this data file; did you mean 'all'?` | Give `"all"` in lower case and not in a list, or `--fresh-types all` on the command line. |
+| `ToyBWR(fresh_types=...)`: `"all"` inside a list, `["all"]` | `ToyBWR(fresh_types) [bwr_toy_data.json]: fresh_types[0] 'all' is not a fuel type of this data file; give 'all' on its own, not in a list` | Give `"all"` on its own, not in a list. |
+| `ToyBWR(fresh_types=...)`: a data file whose inventory has no fresh entry | `ToyBWR(fresh_types) [bwr_toy_data.json]: fresh_types needs at least one fresh entry in the inventory to set the number of fresh candidates per type; this data file has none` | Use a data file whose inventory has at least one entry with the batch `"fresh"`. |
+| `evaluate_loading(t, ...)`: a fuel-type index that is not allowed | `ToyBWR.evaluate_loading(t) [bwr_toy_data.json]: fuel-type index must be 0..1 (A, B); got -1 at loading 0, position 5` | Use whole numbers from 0 to (number of fuel types − 1).  A negative index is an error.  A float array of whole numbers is accepted.  The message lists every fuel type in index order, so it also maps each index to its name; with `fresh_types="all"` it lists all 42 names, with the range `0..41`. |
 | `evaluate_loading(E0)`: an exposure that is negative, not finite, or so large that k-inf is not above 0 | `ToyBWR.evaluate_loading(E0) [bwr_toy_data.json]: exposure 15000 GWd/t at loading 2, position 0 gives non-positive k-inf for type A; exposures are in GWd/t (was MWd/t passed?)` | Give exposures in GWd/t. The hint about MWd/t appears when the value is above 1000: divide by 1000. |
+| `evaluate_loading(fresh)` on a problem with a choice of fresh types: a fresh position with a type that is not a fresh type of the problem | `ToyBWR.evaluate_loading(fresh) [bwr_toy_data.json]: loading 0, position 5 is marked fresh with type A, which is not a fresh type of this problem (fresh types: E45G4, E46G4)` | Load fresh only the types in `m.fresh_types`.  This check runs only on a problem with a choice, and only when `fresh` is given. |
 | `evaluate_loading(fresh, cost, n_fresh)`: wrong shape or not finite | `ToyBWR.evaluate_loading(fresh) [bwr_toy_data.json]: fresh must have shape (4, 60); got (60,)` | `fresh` must have the same shape as `t`; `cost` and `n_fresh` one value per loading. |
 | No loadings at all (an empty batch) | `ToyBWR.evaluate_patterns(pat) [bwr_toy_data.json]: at least one loading is needed; got shape (0, 60)` | Pass at least one loading. Each function gives its own context. The last number is the number of core positions (60 for 240 assemblies), or, for `decode`, the number of candidates (78 for 240 assemblies). |
 | `reference_keys()` when the data file has no reference loading | `the data file has no reference_pattern` | Use a data file with a `reference_pattern`, or make your own keys. |
+| `reference_keys()` on a problem with a choice of fresh types | `this model was built with fresh_types and has no reference_pattern; the reference loading belongs to the default problem` | Call `reference_keys()` on a model of the default problem, or make your own keys. |
 | `solve_core(kinf_map, params, tol)`: a bad map | `solve_core(kinf_map): map 2 has NaN at fuel position (3, 4) of map 0` | The map must be 2D or 3D, with k-inf above 0 at every fuel position, NaN only outside the core, the same NaN layout in every map, and no infinities; `tol` must be above 0. |
 | `power_iteration(...)`: sizes that do not match | `power_iteration(kinf): last dimension must be 60 to match Ainv; got 140` | Give k-inf with one value per node of the operator, finite and above 0. |
 | `build_operator(mask, params)`: a bad setting | `build_operator(params): symmetry must be 'quarter' or 'none'; got 'half'` | `D`, `sigma_a` and `h` must be above 0, `albedo` from 0 to 1, and `mask` must mark at least one node. |
@@ -530,6 +739,13 @@ error: <error class>: <message>
 | A negative `--random` | `error: ToyBWRInputError: --random must not be negative` | Give 0 or more. `--random 0` gives 5 loadings, as before. |
 | `--reference` with a data file that has no reference loading | `error: ToyBWRInputError: my_core.json has no reference_pattern` | Use `--keys` or `--random` instead. |
 | `--reference` together with `--keys` or `--random`, or an unknown option | the command line's own usage message and `python -m toybwr: error: ...` | Use one of `--reference`, `--keys` and `--random` at a time. |
+| `--fresh-types` together with `--reference` | `error: ToyBWRInputError: --reference evaluates the data file's own inventory; it cannot be combined with --fresh-types` | Use `--random` or `--keys` on a problem with a choice, or leave out `--fresh-types` to evaluate the reference loading pattern. |
+| `--fresh-types` with an empty name, for example `E45G4,,E46G4` or `""` | `error: ToyBWRInputError: --fresh-types has an empty name; give 'all' or names separated by commas` | Give `all`, or names separated by single commas. |
+| `--fresh-types` with no value | the command line's own usage message and `python -m toybwr: error: argument --fresh-types: expected one argument` | Give `all` or a list of names after the option. |
+| `--fresh-types` with a bad name | `error: ToyBWRInputError: ` followed by one of the `fresh_types` messages above, for example `error: ToyBWRInputError: ToyBWR(fresh_types) [bwr_toy_data.json]: fresh_types[0] 'E45G9' is not a fuel type of this data file (defined: A, B, E42G0, ..., E49G8)` | Use a name from the list. |
+| `--fresh-types` with `all` in other letter case, for example `ALL` or `All` | `error: ToyBWRInputError: ToyBWR(fresh_types) [bwr_toy_data.json]: fresh_types[0] 'ALL' is not a fuel type of this data file; did you mean 'all'?` | Write `--fresh-types all`. |
+
+The command line checks an empty name first, then `--reference`, then the names.  If `--fresh-types` is given twice, the last value is used, as for every other option.
 
 `--version` reports a data file that cannot be loaded in the same way.
 
@@ -557,6 +773,7 @@ The model also does not check:
 | `python -m toybwr --keys FILE.csv` | Evaluates the loadings whose keys are in FILE.csv: one loading per row, one comma-separated value per candidate, each in [0, 1]. |
 | `python -m toybwr --version` | Prints the version identifier and stops. |
 | add `--data PATH` | Uses the data file at PATH instead of `toybwr/data/bwr_toy_data.json`. |
+| add `--fresh-types SPEC` | Builds the model with your choice of fresh types (section 2.1).  SPEC is `all` or names separated by commas, for example `--fresh-types E45G4,E46G4`.  It works with `--random`, `--keys` and `--version`, but not with `--reference`.  Key rows must then hold one value per candidate of that problem (`m.n_cand`). |
 
 Use only one of `--reference`, `--keys` and `--random` at a time.
 
@@ -599,7 +816,7 @@ Before you compare optimizers, or compare new results with old ones, check that 
 
 ## Before you start
 
-1. Open a terminal in the repository root (the folder that contains `tests/`, `toybwr/` and `ssga/`).  Run every command in this section from there.
+1. Open a terminal in the repository root: the folder that holds `toybwr/`, and also `tests/` and `ssga/` when the GA code is present.  Run every command in this section from there.
 2. Install the required packages:
 
    ```
@@ -636,7 +853,9 @@ In either case, do step 2 and run the suite again.
    python -m pytest tests
    ```
 
-2. Wait for it to finish.  It runs both the GA code's tests and the model's own tests.  The model's own tests run inside one test of this suite, `tests/test_toybwr_suite.py`, so the counts differ: on version 2.0.0, `python -m pytest tests` reports 229 tests (228 passed and 1 skipped), and `python -m pytest toybwr/tests` alone reports 414 (406 passed and 8 skipped), with or without the GA code.  It should take no more than five minutes on one processor core of a laptop.
+   If your copy has no GA code, run `python -m pytest toybwr/tests` instead.
+
+2. Wait for it to finish.  It runs both the GA code's tests and the model's own tests.  The model's own tests run inside one test of this suite, `tests/test_toybwr_suite.py`, so the counts differ: on version 2.1.0, `python -m pytest tests` reports 276 tests (275 passed and 1 skipped), and `python -m pytest toybwr/tests` alone reports 508 tests (499 passed and 9 skipped), with or without the GA code.  It should take no more than five minutes on one processor core of a laptop.
 3. Read the last line.  If every test passed, it shows only passed and skipped tests, in the form `N passed, M skipped in T s`, and no failures or errors.  The counts and the time depend on the repository and your machine.  Your model is healthy and you can start your comparison.
 
 If any test fails, `pytest` prints the name of each failed test and its message above the last line.  See [Read the lock messages](#read-the-lock-messages) below.
@@ -762,18 +981,18 @@ If you cannot use the baseline's numpy version, compare each `<d>` in the messag
 
 ### Messages of the model-only run
 
-`python -m pytest toybwr/tests` checks the model against the regression baseline with its own lock tests.  Their messages name the baseline of version 2.0.0 by its tag, `_2.0.0`.  These tests check that each output is **bit-identical** to the baseline: it has the same data type, shape and raw bytes, with no tolerance.  When an output is not bit-identical, the message also gives the largest difference, and it tells you whether that difference is within the lock tolerance and within the reproducibility limit.  The tolerances and limits are the ones in the table in "Your numbers differ from the released numbers".
+`python -m pytest toybwr/tests` checks the model against the regression baseline with its own lock tests.  Their messages name the baseline of version 2.1.0 by its tag, `_2.1.0`.  Its stored outputs are byte-identical to those of the 2.0.0 baseline, `_2.0.0`, which the tests keep unchanged as the record of version 2.0.0.  These tests check that each output is **bit-identical** to the baseline: it has the same data type, shape and raw bytes, with no tolerance.  When an output is not bit-identical, the message also gives the largest difference, and it tells you whether that difference is within the lock tolerance and within the reproducibility limit.  The tolerances and limits are the ones in the table in "Your numbers differ from the released numbers".
 
 **Not bit-identical to the baseline.**  What you see: one line for each output that is not bit-identical, in this form:
 
 ```
-<case>/<key>: not bit-identical to the baseline _2.0.0; largest difference <d> at loading <i>; lock tolerance <t>: within|exceeded; reproducibility limit <limit>: within|exceeded; numpy <baseline numpy> for the baseline, <your numpy> now; the baseline used one BLAS thread, OPENBLAS_NUM_THREADS=<value> now
+<case>/<key>: not bit-identical to the baseline _2.1.0; largest difference <d> at loading <i>; lock tolerance <t>: within|exceeded; reproducibility limit <limit>: within|exceeded; numpy <baseline numpy> for the baseline, <your numpy> now; the baseline used one BLAS thread, OPENBLAS_NUM_THREADS=<value> now
 ```
 
 For example:
 
 ```
-c240_base/pbpr: not bit-identical to the baseline _2.0.0; largest difference 3.000e-06 at loading 5; lock tolerance 1e-06: exceeded; reproducibility limit 0.0001: within; numpy 2.5.3 for the baseline, 2.5.3 now; the baseline used one BLAS thread, OPENBLAS_NUM_THREADS=1 now
+c240_base/pbpr: not bit-identical to the baseline _2.1.0; largest difference 3.000e-06 at loading 5; lock tolerance 1e-06: exceeded; reproducibility limit 0.0001: within; numpy 2.5.3 for the baseline, 2.5.3 now; the baseline used one BLAS thread, OPENBLAS_NUM_THREADS=1 now
 ```
 
 What it means:
@@ -792,11 +1011,11 @@ The line can differ from the form above in three ways:
 
 **Other messages of the model-only run.**  Each of these also means that the run does not match the baseline:
 
-- `inputs differ from the baseline _2.0.0: [<names>]`: the stored inputs (the decoded loadings, the core-solve maps and the key vectors), computed again, are not bit-identical to the baseline.
-- `<case>/<key>: missing from this run`, or `<case>/<key>: the baseline _2.0.0 has None, this run has an array`: the run's results no longer have the form the baseline expects.
-- `AssertionError: standard output differs from the baseline _2.0.0`: the test ran the command line `python -m toybwr` for one core (240, 560 or 764), and the printed text is not the same as the text stored with the baseline.
+- `inputs differ from the baseline _2.1.0: [<names>]`: the stored inputs (the decoded loadings, the core-solve maps and the key vectors), computed again, are not bit-identical to the baseline.
+- `<case>/<key>: missing from this run`, or `<case>/<key>: the baseline _2.1.0 has None, this run has an array`: the run's results no longer have the form the baseline expects.
+- `AssertionError: standard output differs from the baseline _2.1.0`: the test ran the command line `python -m toybwr` for one core (240, 560 or 764), and the printed text is not the same as the text stored with the baseline.
 
-**Messages that stop the model-only run.**  These should not appear on an unchanged installation of version 2.0.0:
+**Messages that stop the model-only run.**  These should not appear on an unchanged installation of version 2.1.0:
 
 - `no regression baseline for model version <v>: toybwr/tests/data/ has no bwr_toy_regression_baseline_<v>.npz and .json; the full repository, with the GA code, makes them with its baseline generator`.  The running model version has no stored baseline in `toybwr/tests/data/`.  Either the model's version or its baseline files were changed.  Restore them (`git status` shows any changed or missing file).  Only the developers make the baseline of a new version.
 - Two failed tests named `test_b0_kept_unchanged[bwr_toy_regression_baseline_v0.json]` and `test_b0_metadata_has_no_step_fields`, in `toybwr/tests/test_step_baseline_metadata.py`.  Each prints an `AssertionError` that compares two values: two 64-character file hashes for the first, two commit ids for the second.  The `-` line is the expected value, and the `+` line is the value in your file.  For example:
@@ -813,16 +1032,17 @@ The line can differ from the form above in three ways:
 | Skip reason | Tests | Why |
 |---|---|---|
 | `problem_BWR-cost: this case needs the GA code, which is not part of the model; the repository's full test suite, with the GA code, checks it`, and the same for `problem_BWR-margin` | 2 | The whole suite, `python -m pytest tests`, checks these two cases. |
-| `applies only to an intermediate development version of the model, not to this version` | 1 | The test does not apply to 2.0.0. |
+| `applies only to an intermediate development version of the model, not to this version` | 1 | The test does not apply to 2.1.0. |
+| `checked only while the running version is 2.0.0` | 1 | The test checks the 2.0.0 baseline's link to the running version; the 2.0.0 baseline itself is still checked. |
 | `applies to model version 1 only; the data files changed in version 2` | 3 | As above. |
 | `applies to model version 1 only; version 2 has its own data-file hashes` | 1 | As above. |
 | `checks the identifier of model version 1.0.0 only` | 1 | As above. |
 
-So `python -m pytest toybwr/tests` skips 8 tests, with or without the GA code.
+So `python -m pytest toybwr/tests` skips 9 tests, with or without the GA code.
 
 **What to do.**
 
-1. Look for the data-file line, `... differs from the released data file used for the baseline _2.0.0; ...`.  If it is there, it names the cause, and the other lines follow from it.  Restore the named file, as in "A released data file was changed", and go to step 5.
+1. Look for the data-file line, `... differs from the released data file used for the baseline _2.1.0; ...`.  If it is there, it names the cause, and the other lines follow from it.  Restore the named file, as in "A released data file was changed", and go to step 5.
 2. Read the reproducibility part of each "not bit-identical" line.
    - If every line says `reproducibility limit <limit>: within`, your numbers are within the model's stated limits.  The run still fails, because these tests ask for bit-identical numbers.  The cause is usually a different numpy version or BLAS setting.  Go to step 3 to make the run pass.  If you cannot, you can still use your results, but compare only results that you made on the same installation, and do not mix them with results made on the baseline installation.
    - If any line says `reproducibility limit <limit>: exceeded`, your numbers for that output are outside the model's stated limits.  Do not use results from this installation in a comparison.  Go to step 3.
@@ -849,12 +1069,18 @@ These messages mean that a run's results no longer have the form the baseline ex
 
 For any loading you can see much more than the scoring results: k-eff, the rod position and the power of every bundle at every depletion state, the exposures, and the parts of the shutdown margin.  Table 7 (section 5.1) lists them all.
 
-1. Evaluate the loading on its own:
+1. Evaluate the loading on its own, as a batch of one.  This example decodes one key vector, so it works on any problem, with or without a choice of fresh types:
 
    ```python
-   m = toybwr.ToyBWR()
-   r = m.evaluate_patterns(m.reference_pattern)
+   import numpy as np
+   import toybwr
+
+   m = toybwr.ToyBWR()                                   # or a model built with a choice
+   X = np.random.default_rng(1).random((4, m.n_cand))    # keys, as in section 3.1
+   r = m.evaluate_patterns(m.decode(X[0]))               # one loading: a batch of one
    ```
+
+   Use your own loading in place of `m.decode(X[0])`.  On the default problem you can also use the reference loading, `m.evaluate_patterns(m.reference_pattern)`.  The reference loading exists only on the default problem: on a model built with a choice, `m.reference_pattern` is `None` (section 2.2).
 
 2. Read the cycle history.  Each of these has one value per state:
 
@@ -865,7 +1091,7 @@ For any loading you can see much more than the scoring results: k-eff, the rod p
    print(r["n_lim"])         # states that count toward PBPR and R
    ```
 
-   You should see three rows of 8 numbers and one whole number.
+   You should see three rows of `m.n_steps + 1` numbers and one whole number: 8 numbers on the default problem, or 12 on a problem whose choice of fresh types holds a library type (section 2.2).
 
 3. Read the shutdown margin and its parts:
 
@@ -891,7 +1117,7 @@ The model computes only the average power of each bundle (node-average power); i
 
 Every key input of the model has a value, a source and a grade of evidence in the manual's table "Where the model inputs come from" (section 5 of the manual).  For each input, the table gives:
 
-- the value in version 2.0.0, and its key in the data files;
+- the value in version 2.1.0, and its key in the data files;
 - a published source, or the plain words "assumed, no published source found";
 - the reasoning;
 - the verdict (Supports, Roughly supports, Does not support) and the strength of the evidence (Strong, Moderate, Weak).
@@ -900,7 +1126,7 @@ To look up one input:
 
 1. Find its key in a data file, for example `control.rod_worth_hot_dk_inf` for the hot blade worth, or `limits.bundle_power_limit_MWt` for the bundle power limit.
 2. Open the manual at "Where the model inputs come from" and find the row with that data key.
-3. For more detail, follow the row to the manual's appendices "Diffusion parameters", "CPR-equivalent bundle power" or "Research rationale".  The reference numbers (R1, R2, ...) are listed at the end of "Research rationale".
+3. For more detail, follow the row to the manual's appendices "Diffusion parameters", "CPR-equivalent bundle power", "Research rationale" or "Fuel-type library" (Appendix J).  Appendix J gives the curve of every library fuel type (Table J-1), the rules that give the library values with their sources and grades (Table J-2), and the cost basis.  The reference numbers (R1, R2, ...) are listed at the end of "Research rationale"; Appendix J lists its own (J1 to J12).
 
 Each data file also says so in its `about` text: "Sources for every input: see the manual, 'Where the model inputs come from'."
 
@@ -1167,6 +1393,16 @@ You should then see power-shape values and exposures that do not depend on any o
 
 The model solves its diffusion equation with one node per assembly, which results in a k-eff about 57 to 84 pcm too high on the released cores' reference loadings, against an infinitely fine mesh of the same equation.  The error is built in and the same for every loading scored, so it does not blur comparisons on the model.  However, it matters only when you compare with a finer-mesh or nodal code.  See the manual, section 12.3.
 
+## 15.4 Under `"all"` or A and B only, random keys give many loadings the same cycle length
+
+Under `fresh_types="all"`, loadings made from random keys load nearly all fresh fuel and still reach the end of the 11-step depletion window, so their `L_efpd` all equal 1271.74 EFPD and do not tell them apart.  The model does not limit the number of fresh bundles.  Therefore, whatever generates your loadings must control the number of fresh bundles, or you can choose fewer types (section 2.2).
+
+A choice of A and B only, `["A", "B"]`, keeps the 7-step window but offers twice the fresh candidates of the default problem, so loadings made from random keys can also sit at the cap of 880.43 EFPD, most of all on the 560- and 764-assembly cores: 17% of 300 random loadings on the 240-assembly core, and 10 of 10 on each of the larger cores.  The same advice holds: whatever generates your loadings must control the number of fresh bundles (section 2.2).
+
+## 15.5 The fuel curves are used beyond their stated range
+
+The k-inf curves are stated to be accurate up to 40 GWd/t, while the bundles in a cycle reach 52 to 65 GWd/t on every problem and 58 to 68 GWd/t on a choice that holds a library type, so the late part of each cycle rests on the curves beyond that range, although k-inf stays positive there (the manual, section 12.4 and Appendix J.5).
+
 # Appendix A. UC-001: Score a batch of loadings
 
 ## Goal
@@ -1184,7 +1420,7 @@ You have an optimizer, for example a GA, that proposes loadings and needs a scor
 ## Prerequisites
 
 - You have installed the required packages: `python -m pip install -r requirements.txt`, from the repository root.
-- You run Python from the repository root, the folder that holds `toybwr/`.
+- You run Python from the repository root, the folder that holds `toybwr/`.  A script stored outside the repository runs with the repository root on `PYTHONPATH` (section 1).
 - You know the core size you want.  This appendix uses the 240-assembly core, the default.
 
 ## Steps
@@ -1248,7 +1484,7 @@ You have an optimizer, for example a GA, that proposes loadings and needs a scor
    print(version)
    ```
 
-   You should see one text string of the form `bwr-toy-2.0.0+data.<12 hex characters>`.  Save it with every result you keep (section 6).
+   You should see one text string of the form `bwr-toy-2.1.0+data.<12 hex characters>`.  Save it with every result you keep (section 6).
 
 7. *Optional, in GA code.* The two ready-made problems of `ssga.bwr_toy` give the same numbers from the same keys:
 
@@ -1325,7 +1561,7 @@ You should see `(1,)`.
 | `n_solve_unconverged` above 0, or a `False` in `search_converged` | A solve or rod search for that loading did not converge. | Treat that loading's numbers with care; see section 5. |
 | A loading's power-shape numbers, or on the 764-assembly core its exposures, differ slightly between two runs with different batches | The batch effect (section 15.2). | Compare loadings scored the same way; rescore final candidates one at a time. |
 | Results from two runs carry different `model_version` values | They come from different model versions or data. | Do not compare them together; rerun the older results on the current version. |
-| `No module named toybwr` | Python was not started in the repository root. | Change to the repository root and start again. |
+| `No module named toybwr` | Python was not started in the repository root, or a script stored outside the repository was run without the root on `PYTHONPATH`. | Change to the repository root and start again. For a script stored elsewhere, run `PYTHONPATH=/path/to/repository python /path/to/script.py` (POSIX shell), or keep the script in the repository root. |
 
 For every error message, see section 7.
 
@@ -1438,6 +1674,8 @@ Before you compare optimizers, or new results with old ones, you want to know th
 - The required packages are installed, including pytest (section 1, step 1).
 - A terminal is open in the repository root.
 
+If your copy has no GA code (no `tests/` and no `ssga/` folder next to `toybwr/`), run `python -m pytest toybwr/tests` in step 1 instead of `python -m pytest tests`, and go on from step 2.
+
 ## Steps
 
 1. Run the whole suite:
@@ -1447,12 +1685,12 @@ Before you compare optimizers, or new results with old ones, you want to know th
    ```
 
 2. Read the last line.  You should see only passed and skipped tests, and no failures or errors.
-3. If you use the model without the GA code, run `python -m pytest toybwr/tests` instead.  If a lock test fails, read the reproducibility part of each "not bit-identical" line: `within` means that your numbers are within the model's stated limits, and `exceeded` means that they are not.  Section 9, "Messages of the model-only run", says what to do in each case.
+3. If a lock test fails, read the reproducibility part of each "not bit-identical" line: `within` means that your numbers are within the model's stated limits, and `exceeded` means that they are not.  Section 9, "Messages of the model-only run", says what to do in each case.
 4. Read the version identifier of the model you will use: `python -m toybwr --version`.  Check that `m.data_is_released` is `True` for each model you build.
 
 ## Expected result
 
-Every test passes.  Your results will carry the released identifier, without `.local` or `.modified`.
+Every test passes.  Your results will carry the released identifier, without `.local` or `.modified`.  On a problem with a choice of fresh types, the identifier also carries a selection part, `.types.` and 12 characters (section 2.4).  That part is normal.
 
 ## Common mistakes and how to recover
 
@@ -1461,9 +1699,10 @@ Every test passes.  Your results will carry the released identifier, without `.l
 | `... differs from the released data file used for the baseline ...` | A released data file was changed. | Restore it (section 9, "A released data file was changed"). |
 | `ssga/data/<file> differs from toybwr/data/<file> (the canonical file) ...` | The two copies of a data file differ. | Restore the released copy of each named file (section 9, "The two copies of a data file differ"). |
 | `... largest difference <d> exceeds the lock tolerance <t>; numpy <a> for the baseline, numpy <b> for this run` | Your numpy version differs from the baseline's, or the code was changed. | Install the baseline's numpy version, or restore the code (section 9, "Your numbers differ from the released numbers"). |
-| `<case>/<key>: not bit-identical to the baseline _2.0.0; ...; reproducibility limit <limit>: within; ...`, from `python -m pytest toybwr/tests` | Your numpy version or BLAS setting differs from the baseline's.  Your numbers are within the model's stated limits, but not bit-identical. | Install the baseline's numpy version (section 9, "Messages of the model-only run").  Until the run passes, compare only results made on this installation. |
-| `... reproducibility limit <limit>: exceeded; ...` or `standard output differs from the baseline _2.0.0`, from `python -m pytest toybwr/tests` | A data file or the code was changed, or your numpy version or BLAS setting differs from the baseline's. | Look first for the data-file line; then follow section 9, "Messages of the model-only run".  Do not use results from this installation in a comparison until the run passes. |
+| `<case>/<key>: not bit-identical to the baseline _2.1.0; ...; reproducibility limit <limit>: within; ...`, from `python -m pytest toybwr/tests` | Your numpy version or BLAS setting differs from the baseline's.  Your numbers are within the model's stated limits, but not bit-identical. | Install the baseline's numpy version (section 9, "Messages of the model-only run").  Until the run passes, compare only results made on this installation. |
+| `... reproducibility limit <limit>: exceeded; ...` or `standard output differs from the baseline _2.1.0`, from `python -m pytest toybwr/tests` | A data file or the code was changed, or your numpy version or BLAS setting differs from the baseline's. | Look first for the data-file line; then follow section 9, "Messages of the model-only run".  Do not use results from this installation in a comparison until the run passes. |
 | `Interrupted: N errors during collection` | numpy is not installed. | Run `python -m pip install -r requirements.txt`. |
+| `ERROR: file or directory not found: tests` and `no tests ran` | Your copy has no GA code, so it has no `tests/` folder. | Run `python -m pytest toybwr/tests` instead. |
 
 # Appendix E. UC-005: Inspect one design in detail
 
@@ -1477,7 +1716,7 @@ You have one loading you care about, for example the best one an optimizer found
 
 ## Steps
 
-1. Evaluate the loading on its own, as a batch of one (section 3.4).  For the reference loading: `r = m.evaluate_patterns(m.reference_pattern)`.
+1. Evaluate the loading on its own, as a batch of one (section 3.4), for example `r = m.evaluate_patterns(m.decode(X[0]))` for the first loading of a batch of keys `X` (section 10, step 1).  This works on any problem.  The reference loading, `m.reference_pattern`, exists only on the default problem; on a model built with a choice it is `None`.
 2. Check the diagnostic keys (section 5.2).
 3. Read the cycle history, the rod positions and the shutdown margin parts, as in section 10, steps 2 and 3.
 4. Draw core maps of the power, exposure or Haling target, as in section 10, step 4.
@@ -1512,13 +1751,13 @@ Follow section 11.
 
 ## Expected result
 
-For the input: its value in version 2.0.0, a published source or "assumed, no published source found", the reasoning, a verdict and a grade of evidence.  For the hot blade worth, the bundle power limit and the diffusion parameters, an appendix of the manual gives more detail.
+For the input: its value in version 2.1.0, a published source or "assumed, no published source found", the reasoning, a verdict and a grade of evidence.  For the hot blade worth, the bundle power limit and the diffusion parameters, an appendix of the manual gives more detail.  For the fuel-type library, the manual's Appendix J, "Fuel-type library", gives every type's curve, the rules with their sources and grades, and the cost basis.
 
 ## Common mistakes and how to recover
 
 | What you see | Why | What to do |
 |---|---|---|
-| The data file holds a value that differs from the manual's table | The file is not a released one, or it belongs to another model version. | Check `m.data_is_released` and `m.version`. The manual quotes version 2.0.0. |
+| The data file holds a value that differs from the manual's table | The file is not a released one, or it belongs to another model version. | Check `m.data_is_released` and `m.version`. The manual quotes version 2.1.0. |
 | An input you are looking for is not in the table | The table lists the key inputs and model-form choices, not every number. | Read the data file's key and the manual's physics section. |
 
 # Appendix G. Glossary
@@ -1531,7 +1770,7 @@ Terms marked **(GA code)** concern only the GA code's way in to the model.  They
 | Albedo (α) | The fraction of neutrons leaving the core at its edge that are sent back in. 1 is a perfect mirror; 0 sends nothing back. | The model uses 0.85. |
 | All-rods-out (ARO) | The state of the core with every control blade withdrawn. | The hot ARO k-eff decides the cycle length. |
 | B0 | The baseline of the original model, before version 2.0.0, stored as the `_v0` baseline files. Version 2.0.0 does not compare its results with it, but its tests check that the files stay as released; their names and descriptions still say B0. | `test_b0_kept_unchanged` |
-| Baseline (`_2.0.0`) | The regression baseline of model version 2.0.0: the stored outputs that the model's own lock tests compare with. Their messages name it `_2.0.0`. | `c240_base/keff: not bit-identical to the baseline _2.0.0` |
+| Baseline (`_2.1.0`, `_2.0.0`) | The regression baseline of a model version: the stored outputs that the model's own lock tests compare with. Version 2.1.0 compares with `_2.1.0`, whose stored outputs are byte-identical to those of `_2.0.0`, the baseline of version 2.0.0. The messages name the baseline by its tag. | `c240_base/keff: not bit-identical to the baseline _2.1.0` |
 | Batch dependence (batch effect) | A loading's results changing slightly with the other loadings evaluated in the same call. It is judged against the same limits as the reproducibility limits, but it is a different check: it compares a loading's results in different batches, not a result with the released baseline. | Up to about 1 × 10⁻³ on relative powers on the 764-assembly core (see "Known limits"). |
 | Batch of one | A single loading passed as a one-dimensional array and treated as a batch with one row. Results keep the batch axis. | `m.decode(keys[0])` gives shape (1, 60). |
 | Batch (P) | The loadings you pass to the model in one call. P is the number of loadings in a batch, 1 or more. | P = 1 for an optimizer that scores one loading at a time. |
@@ -1541,6 +1780,7 @@ Terms marked **(GA code)** concern only the GA code's way in to the model.  They
 | Blade worth (hot, cold) | How much a fully inserted control blade lowers the k-inf of the assemblies next to it, as a Δk on k-inf. "Hot" is at operating conditions (about 45% void); "cold" is at shutdown. | Hot 0.22; cold 0.16. |
 | Bladed cell | A control cell that has a control blade. Only the nodes of bladed cells are ever rodded, and only a bladed cell can be the stuck rod. | `m.cell_bladed` |
 | BLAS thread | A worker thread of the linear-algebra library that numpy and scipy use. With more than one thread, the order of additions can change, and so can the last bits of a result. | The model's own tests pin one BLAS thread. |
+| Burnout exposure (`E_bo`) | The exposure at which the gadolinia in the gadolinia rods is essentially used up, so that the bundle's k-inf reaches its peak. | 2.4 GWd/t per wt% Gd2O3 in the library: 9.6 GWd/t for `E45G4`. |
 | Calculation notebook | A rerunnable record of a calculation, from which the same numbers can be obtained again. The developers' notebooks are team records and are not shipped with the code; Appendix G.5 of the manual lists the ones the manual rests on. | The developers' notebook that reproduces the hot blade worth of 0.22. |
 | Candidate | One bundle of the inventory that the model can load into the core. | The 240-assembly core has 78 candidates for 60 positions. |
 | Chebyshev acceleration | A way of combining successive power-iteration results so that the solve converges in far fewer steps. It needs an upper bound on the dominance ratio. | |
@@ -1554,6 +1794,9 @@ Terms marked **(GA code)** concern only the GA code's way in to the model.  They
 | Critical power | The bundle power at which boiling transition begins on the fuel rods, for the bundle's flow and conditions. | |
 | Data file | A JSON file that holds every number that describes one core (240, 560 or 764 assemblies). | `toybwr/data/bwr_toy_data.json` |
 | Data hash | A fingerprint (SHA-256) of a data file's numbers and settings, leaving out its `about` text. Any change of a value gives a different hash. | The 12 characters after `+data.` in a version identifier. |
+| Default problem | The model built with no choice of fresh types: the data file's own inventory, with the fresh types A and B. Its identifier has no selection part. | `ToyBWR()` |
+| Depletion window | The number of depletion steps that one evaluation follows, each 2.5 GWd/t of core-average exposure. It is the data file's `cycle.n_steps`, 7 in the shipped files, except on a problem whose choice of fresh types holds a library type, where it is 11. It sets the cap on the cycle length. | `m.n_steps`; 880.43 EFPD cap at 7 steps, 1271.74 EFPD at 11. |
+| Descriptors | The three numeric keys of a fuel-type record that say what the fuel type is made of: `enrichment_wt_pct`, `gd2o3_wt_pct` and `n_gd_rods`. The model does not use them in any calculation. | E45G4: 4.5, 4, 12. |
 | Diagnostic keys | The two result keys that say whether each loading's solves and rod searches converged. | `n_solve_unconverged`, `search_converged` |
 | Differential rod worth | The reactivity a control rod removes per unit length of insertion at a given position. | |
 | Diffusion area (L²) | D divided by Σa in one-group theory. It measures how far a neutron spreads before it is absorbed; larger means more leakage. | Hot: 1.3 / 0.013 = 100 cm². |
@@ -1561,15 +1804,21 @@ Terms marked **(GA code)** concern only the GA code's way in to the model.  They
 | Dominance ratio | A number between 0 and 1 that measures how quickly the flux iteration of a solve settles. The closer it is to 1, the more iterations the solve needs. | Up to about 0.999 on some rodded loadings of the 764-assembly core. |
 | EFPD | Effective full-power days: the length of a cycle counted as days at full power. | The target cycle length is 620 EFPD. |
 | Eigenvalue solve | One calculation of k-eff and the flux shape for a loading at one depletion state. One evaluation makes many of them. | |
+| Enrichment (wt% U-235) | The weight percent of the fissile isotope U-235 in the uranium of a fuel type. Data key `enrichment_wt_pct`. | 4.2 for type A; 4.2 to 4.9 for the library. |
 | Evaluation-time check | A check that runs each time you call a checked function. | The shape check of `decode`. |
 | Evidence grade | How strong the evidence for a model input is: Strong (several independent sources agree), Moderate (one good source) or Weak (indirect or dated sources, or none). | The boundary albedo: Weak. |
 | Exception | Python's way of stopping a call with an error. Each exception has a class (its kind) and a message. | `ToyBWRInputError` |
 | Feasible | A loading with a constraint violation (`cv`) of 0: it meets both the bundle power limit and the shutdown margin limit. | |
 | Final version | The one model version released to users, on the numbers of the last internal step. | 2.0.0 |
 | Fine-mesh answer | The result of the same diffusion problem solved with each assembly split into many small nodes, used as the accurate reference when measuring the error of one node per assembly. | 8 × 8 sub-nodes per assembly, extrapolated. |
+| Fresh-type choice (`fresh_types`) | The fuel types that a user allows to be loaded fresh on one problem, given when the model is built: `None` (the default problem), `"all"` or a list of names. Also called the fresh-type selection. | `ToyBWR(fresh_types=["E45G4"])`; `--fresh-types E45G4,E46G4` |
+| Fuel-type library | The 40 fuel types, 4.2 to 4.9 wt% U-235, without gadolinia or with 2, 4, 6 or 8 wt% Gd2O3 in each of 12 gadolinia rods, that each data file defines besides A and B and marks `"library": true`. | `E42G0` to `E49G8` (manual Appendix J). |
 | GA glue (GA code) | The parts that exist only to serve the GA harness: the shared model `model()`, the ready-made problems BWR-cost and BWR-margin, and `register`. They stay with the GA code. | |
+| Gadolinia rod (Gd rod) | A fuel rod that holds gadolinium oxide (Gd2O3) as a burnable absorber. Data key `n_gd_rods` counts them per assembly. | 12 in each library type with gadolinia; 8 in type A. |
+| Gd2O3 loading (wt% Gd2O3) | The weight percent of gadolinium oxide in the fuel of each gadolinia rod. Data key `gd2o3_wt_pct`: 0 for a type without gadolinia, and `null` (not stated) for A and B. | `E45G4` has 4 wt% Gd2O3. |
 | Guarded copy (GA code) | A data file kept in two places, the model's folder `toybwr/data/` and the GA code's folder `ssga/data/`, with a test that fails if the two ever differ by one byte. | `ssga/data/bwr_toy_data.json` and `toybwr/data/bwr_toy_data.json` |
 | Haling target | A power shape that stays constant over the cycle. The model inserts control rods where the power most exceeds it. | The result key `p_haling`. |
+| Hold-down | How much k-inf the gadolinia takes away from a fresh bundle, compared with the same bundle without gadolinia. | About 0.30 for the 12 gadolinia rods of a library type, plus 0.002 per wt% Gd2O3. |
 | Hot path | The functions that one evaluation calls many times. They check no inputs, so that checks cost nothing per call; the checks run once, at the entry points that take user input. | `ToyBWR.critical_search` and `ToyBWR.rod_fraction` are on the hot path. |
 | Import isolation | The rule, checked by a test, that the model package never loads any GA code. | |
 | Integral rod worth | The total reactivity a control rod removes when inserted to a given position. | |
@@ -1581,6 +1830,7 @@ Terms marked **(GA code)** concern only the GA code's way in to the model.  They
 | k-inf | The neutron multiplication of one assembly type in an infinite lattice, with no leakage. | |
 | Krylov solver | An eigenvalue solver that builds its answer from a growing set of repeated operator products. | The batched Lanczos solver the developers timed. |
 | Lattice calculation | A calculation of one fuel assembly with mirror boundaries, standing for an infinite array of identical assemblies. | R8, R9 |
+| Library type | One fuel type of the fuel-type library. Its name says what it is: `E`, the enrichment in tenths of a percent, `G` and the Gd2O3 content in wt%. It enters a problem only as a chosen fresh type. | `E45G4`: 4.5 wt% U-235, 4 wt% Gd2O3. |
 | Linear reactivity model | A model of fuel reactivity as a straight line in exposure, used to estimate cycle length. The model uses a two-mode form for fuel with gadolinium. | Equation 1 (Section 4.3). |
 | Loading (loading pattern) | One arrangement of fuel bundles in the core: which candidate sits in each position. | The data file's `reference_pattern`. |
 | Load-time check | A check that runs once, when you build a model from a data file. | The JSON and missing-key checks. |
@@ -1590,10 +1840,11 @@ Terms marked **(GA code)** concern only the GA code's way in to the model.  They
 | Mesh refinement | Splitting each node into smaller ones to see how the answer changes as the mesh gets finer. | Halving the node size cuts the model's error to about a quarter. |
 | MFLCPR | Maximum fraction of limiting CPR: the operating limit divided by the bundle's CPR, at the most limiting bundle. 1.0 means at the limit. | 0.874 in a sample core edit. |
 | Migration area (M²) | The two-group counterpart of the diffusion area. It also counts the distance a neutron travels while slowing down. | 55 cm² for the IAEA benchmark fuel. |
-| Model version | The version number of the model's code and physics, in MAJOR.MINOR.PATCH form. | `toybwr.MODEL_VERSION` gives `"2.0.0"`. |
+| Model version | The version number of the model's code and physics, in MAJOR.MINOR.PATCH form. | `toybwr.MODEL_VERSION` gives `"2.1.0"`. |
 | Nodal method | A solver that represents the flux shape inside each assembly-size node with polynomials or analytic functions, giving near-fine-mesh accuracy with one node per assembly. | NEM, ANM |
 | Node | One cell of the diffusion calculation, with one flux value. The model uses one node per assembly. | |
 | Node-average (bundle) power | The relative power of one assembly, averaged over the assembly. The model computes only this, not pin powers. | |
+| Onion-skin depletion | The way a strong absorber such as gadolinia burns from the surface of the pellet inward, leaving a shrinking black core. | Why the burnout exposure depends mainly on how much gadolinia each rod holds. |
 | Optimizer-neutral | Describing and building the model so that any search method can use it, with no GA terms or GA state. | |
 | Package | A folder of Python code that you import by name. | `import toybwr` |
 | Paired timing | Timing the old and new methods one right after the other, many times, alternating which goes first; the median of the ratios is reported. | |
@@ -1604,6 +1855,7 @@ Terms marked **(GA code)** concern only the GA code's way in to the model.  They
 | Power iteration | A solve that repeats a flux update until the flux stops changing. | |
 | Predictor-corrector depletion | Depleting each step with the mean of the power shapes at the start of the step and at a predicted end of the step. | The data key `control.pc`. |
 | Pre-release identifier | A version such as `2.0.0-dev.1` that sorts before `2.0.0` and is marked as not final. | |
+| Problem inventory | The candidates a built model offers: the data file's inventory on the default problem, or, with a choice of fresh types, the fresh candidates of each chosen type followed by the data file's burned candidates. | 78 candidates for one chosen type on the 240-assembly core; 1308 for `"all"`. |
 | Project lead | The person who owns the model's goals and decides its open questions, for example how the flux error of the five maps of the manual's Table 12-1 is treated. The project's decision log records each decision. | The project lead accepted the measured flux errors of the five maps. |
 | Provenance table | The manual's table that gives, for each key model input, its value, its source and how strong the evidence is. | "Where the model inputs come from" |
 | Radial peaking factor (RPF) | The largest relative assembly power in the core. | The result key `rpf_max`. |
@@ -1614,20 +1866,26 @@ Terms marked **(GA code)** concern only the GA code's way in to the model.  They
 | Regression baseline | The stored outputs of one model version for a fixed set of loadings. Later runs are compared with it. | |
 | Regression lock | The test that evaluates every stored loading again and compares each output with the regression baseline. It fails if any output differs by more than its tolerance. | |
 | Relative assembly power | An assembly's power divided by the core-average assembly power. | 1.0 is an average assembly; an error of 0.036 is 3.6% of an average assembly's power. |
+| Relative cost (cost index) | The fresh-fuel cost `cost_Musd` of a fuel type, read as an index for comparing types, not as a market price. It scales with enrichment through the front-end plus fabrication cost, and gadolinia adds no cost. | Every 4.5 wt% library type costs 1.39 M$. |
 | Released data file | A data file whose content is exactly that of one of the data files shipped with the model version, whatever its name or folder. | `m.data_is_released` is `True`. |
 | Repository root | The top folder of the repository, the one that holds `toybwr/`. Run every command from there. | |
 | Reproducibility limit | The largest difference the model allows between a result and the released baseline for one output, for example on another installation. | 1 × 10⁻⁵ on k-eff. |
+| Residual penalty | The small amount of k-inf a bundle loses for good because of the gadolinia, even after the gadolinia has burned out. | 0.0006 per wt% Gd2O3 in the library: about 0.005 at 8 wt%. |
 | Richardson value | An estimate of the infinitely-fine-mesh answer, made by extrapolating from the answers on two meshes, one with nodes half the size of the other. | R(4, 8): from 4 × 4 and 8 × 8 nodes per assembly. |
 | Rod group | One bladed control cell on the core diagonal, or two bladed cells that are mirror images across it. The rod search always inserts the cells of a group together. | 10 rod groups in the 240-assembly core. |
 | Rod search | The search, at each depletion state, for the control-rod insertion that makes k-eff equal the critical value. | The result key `rod_x`. |
 | Round-off level | Differences no larger than the regression lock's tolerance, the size of floating-point rounding. | |
+| Selection part | The part `.types.<12 hex>` of the version identifier of a model built with a choice of fresh types. It names the set of chosen types, whatever their order. | `bwr-toy-2.1.0+data.2516412fdf24.types.0df3d3f8e58a` for `["E45G4"]` on the 240-assembly core. |
+| Separative work (SWU) | The measure of the effort needed to enrich uranium; its cost is quoted per SWU. | A reference unit cost is 125 dollars per SWU (2017 dollars). |
 | Shortfall | How far a loading's cycle length falls short of the 620 EFPD target; 0 if it reaches it. | The result key `shortfall`. |
 | Shutdown margin (SDM) | How far below critical the cold core is with the highest-worth control rod stuck out, in Δk. | The limit is 0.01 Δk. |
 | Single precision | Storing numbers with about 7 significant digits instead of about 16. Faster but less exact. | |
+| Single-mode curve | A k-inf curve with no burnable-absorber rise, which only falls with exposure: `E_bo` = 0 and `k_peak` = `k0`. Every fuel type without gadolinia has one. | `E45G0` |
 | Solve method | The numerical procedure that finds k-eff and the flux of the coarse-mesh problem. Changing it does not change the problem being solved. | Power iteration with Chebyshev acceleration. |
 | Solver seam | The one method of the model through which every eigenvalue solve of an evaluation goes, so that a solve method can be replaced or wrapped in one place. It also counts the solves that stop at their iteration cap. | `ToyBWR._solve` (private). |
 | Speed-up | Old median time divided by new median time for the same batch on the same machine. | 1.5× means the new method takes two thirds of the time. |
 | Stuck rod (symmetric set) | The control rod assumed stuck out in the shutdown margin. The model sticks one bladed cell of the quarter core, which stands for a mirror-symmetric set of blades in the full core. | One blade for the center cell, two for a cell on a symmetry plane, four for an interior cell. |
+| Tails assay | The U-235 content left in the depleted uranium from enrichment. | The developers assume 0.25 wt% U-235 for the library cost (manual Appendix J.5). |
 | Test suite | The set of automatic tests that comes with the repository. You run it with `pytest`. | `python -m pytest tests` |
 | Top-10% overlap | The share of the best tenth of the items under one ordering that is also in the best tenth under another. | 26 of 30. |
 | `toybwr` | The Python package that holds the toy BWR model, its data files, its tests and its command line, separate from the GA code. | `python -m toybwr --reference` |
@@ -1637,7 +1895,7 @@ Terms marked **(GA code)** concern only the GA code's way in to the model.  They
 | Unrodded node | A node of a control cell without a blade. It is never rodded, hot or cold, and it is never part of the stuck rod. | 11 unrodded nodes in the base core's quarter. |
 | User guide | The how-to document for the model, with code that runs. It is the one document that shows the GA code's way in. | `docs/bwr-toy/user-guide/bwr-toy-user-guide.md` |
 | Verdict | How well published sources back a model input: Supports, Roughly supports or Does not support. | The hot diffusion coefficient: Roughly supports. |
-| Version identifier (version stamp) | A short text string that names the model version and the content of the data file behind a result, with `.local` for a data file that is not released and `.modified` for settings changed after the model was built. | `bwr-toy-2.0.0+data.<12 hex>` |
+| Version identifier (version stamp) | A short text string that names the model version and the content of the data file behind a result, with `.types.` and 12 characters for a choice of fresh types, `.local` for a data file that is not released and `.modified` for settings changed after the model was built. | `bwr-toy-2.1.0+data.<12 hex>` |
 | Void fraction | The share of the coolant volume that is steam. | The hot k-inf curves are for about 45% void. |
 | Warm start | Beginning a solve from an earlier flux instead of a flat guess. | |
 | Wrapper | A function that you put in place of another one. It does something extra, such as counting its calls, and then calls the original function and returns its result unchanged. | A function that counts the model's eigenvalue solves. |

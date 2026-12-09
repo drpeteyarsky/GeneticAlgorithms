@@ -1,0 +1,6 @@
+c240: building
+  search hot_aro: 1.7 s, sample max DR 0.957008, final max DR 0.979420, accepted swaps 980
+  search hot_rod: 14.6 s, sample max DR 0.973354, final max DR 0.986873, accepted swaps 876
+  search cold: 3.2 s, sample max DR 0.967155, final max DR 0.987133, accepted swaps 893
+error: rebuilt maps do not reproduce the model's k-eff for pattern 0
+rc 2

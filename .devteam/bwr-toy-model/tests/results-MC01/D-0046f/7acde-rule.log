@@ -1,0 +1,32 @@
+240 default: n_steps 7 (want 7); shapes {'keff': (5, 8), 'keff_rod': (5, 8), 'rod_x': (5, 8), 'rpf_states': (5, 8, 60), 'E_states': (5, 8, 60)}; L_efpd max 535.41 cap 880.43
+240 AB: n_steps 7 (want 7); shapes {'keff': (5, 8), 'keff_rod': (5, 8), 'rod_x': (5, 8), 'rpf_states': (5, 8, 60), 'E_states': (5, 8, 60)}; L_efpd max 880.43 cap 880.43
+240 A: n_steps 7 (want 7); shapes {'keff': (5, 8), 'keff_rod': (5, 8), 'rod_x': (5, 8), 'rpf_states': (5, 8, 60), 'E_states': (5, 8, 60)}; L_efpd max 601.98 cap 880.43
+240 B: n_steps 7 (want 7); shapes {'keff': (5, 8), 'keff_rod': (5, 8), 'rod_x': (5, 8), 'rpf_states': (5, 8, 60), 'E_states': (5, 8, 60)}; L_efpd max 470.97 cap 880.43
+240 E45G4: n_steps 11 (want 11); shapes {'keff': (5, 12), 'keff_rod': (5, 12), 'rod_x': (5, 12), 'rpf_states': (5, 12, 60), 'E_states': (5, 12, 60)}; L_efpd max 658.57 cap 1271.74
+240 A+E45G4: n_steps 11 (want 11); shapes {'keff': (5, 12), 'keff_rod': (5, 12), 'rod_x': (5, 12), 'rpf_states': (5, 12, 60), 'E_states': (5, 12, 60)}; L_efpd max 995.28 cap 1271.74
+240 B+E42G0: n_steps 11 (want 11); shapes {'keff': (5, 12), 'keff_rod': (5, 12), 'rod_x': (5, 12), 'rpf_states': (5, 12, 60), 'E_states': (5, 12, 60)}; L_efpd max 872.00 cap 1271.74
+240 E45G4+E46G4: n_steps 11 (want 11); shapes {'keff': (5, 12), 'keff_rod': (5, 12), 'rod_x': (5, 12), 'rpf_states': (5, 12, 60), 'E_states': (5, 12, 60)}; L_efpd max 1030.94 cap 1271.74
+240 all: n_steps 11 (want 11); shapes {'keff': (5, 12), 'keff_rod': (5, 12), 'rod_x': (5, 12), 'rpf_states': (5, 12, 60), 'E_states': (5, 12, 60)}; L_efpd max 1271.74 cap 1271.74
+240 all: L_efpd of 50 min 1271.74 max 1271.74 (want all 1271.74)
+560 default: n_steps 7 (want 7); shapes {'keff': (5, 8), 'keff_rod': (5, 8), 'rod_x': (5, 8), 'rpf_states': (5, 8, 140), 'E_states': (5, 8, 140)}; L_efpd max 810.13 cap 880.43
+560 AB: n_steps 7 (want 7); shapes {'keff': (5, 8), 'keff_rod': (5, 8), 'rod_x': (5, 8), 'rpf_states': (5, 8, 140), 'E_states': (5, 8, 140)}; L_efpd max 880.43 cap 880.43
+560 A: n_steps 7 (want 7); shapes {'keff': (5, 8), 'keff_rod': (5, 8), 'rod_x': (5, 8), 'rpf_states': (5, 8, 140), 'E_states': (5, 8, 140)}; L_efpd max 880.43 cap 880.43
+560 B: n_steps 7 (want 7); shapes {'keff': (5, 8), 'keff_rod': (5, 8), 'rod_x': (5, 8), 'rpf_states': (5, 8, 140), 'E_states': (5, 8, 140)}; L_efpd max 636.82 cap 880.43
+560 E45G4: n_steps 11 (want 11); shapes {'keff': (5, 12), 'keff_rod': (5, 12), 'rod_x': (5, 12), 'rpf_states': (5, 12, 140), 'E_states': (5, 12, 140)}; L_efpd max 841.95 cap 1271.74
+560 A+E45G4: n_steps 11 (want 11); shapes {'keff': (5, 12), 'keff_rod': (5, 12), 'rod_x': (5, 12), 'rpf_states': (5, 12, 140), 'E_states': (5, 12, 140)}; L_efpd max 986.95 cap 1271.74
+560 B+E42G0: n_steps 11 (want 11); shapes {'keff': (5, 12), 'keff_rod': (5, 12), 'rod_x': (5, 12), 'rpf_states': (5, 12, 140), 'E_states': (5, 12, 140)}; L_efpd max 872.46 cap 1271.74
+560 E45G4+E46G4: n_steps 11 (want 11); shapes {'keff': (5, 12), 'keff_rod': (5, 12), 'rod_x': (5, 12), 'rpf_states': (5, 12, 140), 'E_states': (5, 12, 140)}; L_efpd max 1017.30 cap 1271.74
+560 all: n_steps 11 (want 11); shapes {'keff': (5, 12), 'keff_rod': (5, 12), 'rod_x': (5, 12), 'rpf_states': (5, 12, 140), 'E_states': (5, 12, 140)}; L_efpd max 1271.74 cap 1271.74
+560 all: L_efpd of 50 min 1271.74 max 1271.74 (want all 1271.74)
+764 default: n_steps 7 (want 7); shapes {'keff': (5, 8), 'keff_rod': (5, 8), 'rod_x': (5, 8), 'rpf_states': (5, 8, 191), 'E_states': (5, 8, 191)}; L_efpd max 880.43 cap 880.43
+764 AB: n_steps 7 (want 7); shapes {'keff': (5, 8), 'keff_rod': (5, 8), 'rod_x': (5, 8), 'rpf_states': (5, 8, 191), 'E_states': (5, 8, 191)}; L_efpd max 880.43 cap 880.43
+764 A: n_steps 7 (want 7); shapes {'keff': (5, 8), 'keff_rod': (5, 8), 'rod_x': (5, 8), 'rpf_states': (5, 8, 191), 'E_states': (5, 8, 191)}; L_efpd max 880.43 cap 880.43
+764 B: n_steps 7 (want 7); shapes {'keff': (5, 8), 'keff_rod': (5, 8), 'rod_x': (5, 8), 'rpf_states': (5, 8, 191), 'E_states': (5, 8, 191)}; L_efpd max 645.07 cap 880.43
+764 E45G4: n_steps 11 (want 11); shapes {'keff': (5, 12), 'keff_rod': (5, 12), 'rod_x': (5, 12), 'rpf_states': (5, 12, 191), 'E_states': (5, 12, 191)}; L_efpd max 838.77 cap 1271.74
+764 A+E45G4: n_steps 11 (want 11); shapes {'keff': (5, 12), 'keff_rod': (5, 12), 'rod_x': (5, 12), 'rpf_states': (5, 12, 191), 'E_states': (5, 12, 191)}; L_efpd max 966.74 cap 1271.74
+764 B+E42G0: n_steps 11 (want 11); shapes {'keff': (5, 12), 'keff_rod': (5, 12), 'rod_x': (5, 12), 'rpf_states': (5, 12, 191), 'E_states': (5, 12, 191)}; L_efpd max 898.51 cap 1271.74
+764 E45G4+E46G4: n_steps 11 (want 11); shapes {'keff': (5, 12), 'keff_rod': (5, 12), 'rod_x': (5, 12), 'rpf_states': (5, 12, 191), 'E_states': (5, 12, 191)}; L_efpd max 1006.88 cap 1271.74
+764 all: n_steps 11 (want 11); shapes {'keff': (5, 12), 'keff_rod': (5, 12), 'rod_x': (5, 12), 'rpf_states': (5, 12, 191), 'E_states': (5, 12, 191)}; L_efpd max 1271.74 cap 1271.74
+764 all: L_efpd of 50 min 1271.74 max 1271.74 (want all 1271.74)
+RESULT PASS
+exit 0

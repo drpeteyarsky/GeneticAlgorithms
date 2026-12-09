@@ -1,0 +1,17 @@
+c240: building
+  search hot_aro: 3.0 s, sample max DR 0.957008, final max DR 0.979420, accepted swaps 980
+  search hot_rod: 25.4 s, sample max DR 0.973354, final max DR 0.986873, accepted swaps 876
+  search cold: 5.2 s, sample max DR 0.984945, final max DR 0.994786, accepted swaps 815
+  diagnostics of 370 loadings alone: 12.2 s
+c560: building
+  search hot_aro: 17.2 s, sample max DR 0.981769, final max DR 0.992883, accepted swaps 1134
+  search hot_rod: 125.8 s, sample max DR 0.995351, final max DR 0.998320, accepted swaps 892
+  search cold: 27.6 s, sample max DR 0.993280, final max DR 0.996988, accepted swaps 962
+  diagnostics of 370 loadings alone: 25.6 s
+c764: building
+  search hot_aro: 21.4 s, sample max DR 0.987377, final max DR 0.995545, accepted swaps 1226
+  search hot_rod: 178.3 s, sample max DR 0.997879, final max DR 0.999609, accepted swaps 803
+  search cold: 33.2 s, sample max DR 0.998097, final max DR 0.999438, accepted swaps 985
+  diagnostics of 370 loadings alone: 29.7 s
+three searches, all cores: 7.28 min (within budget)
+wrote /tmp/mc01-4f-r2f/bwr_toy_adversarial_set.npz (46 arrays)

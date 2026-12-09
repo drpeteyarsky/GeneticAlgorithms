@@ -1,0 +1,3 @@
+usage: bwr_toy.py [-h] [--data DATA] [--keys KEYS | --random RANDOM |
+                  --reference] [--seed SEED] [--version] [--fresh-types SPEC]
+bwr_toy.py: error: argument --fresh-types: expected one argument

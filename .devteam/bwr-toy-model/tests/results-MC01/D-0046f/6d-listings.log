@@ -1,0 +1,19 @@
+## make_listings --check
+make_listings --check: 8 files, 0 differ; 0 modules at HEAD differ from c3b975a
+exit 0
+## listings_compare
+appendix-a-model-functions.md toybwr/model.py 1-332 lines 332 mismatch 0 sha equal
+appendix-b-model-toybwr.md toybwr/model.py 333-1020 lines 688 mismatch 0 sha equal
+appendix-c-checks.md toybwr/checks.py 1-960 lines 960 mismatch 0 sha equal
+appendix-d-version.md toybwr/version.py 1-77 lines 77 mismatch 0 sha equal
+appendix-e-cli.md toybwr/cli.py 1-104 lines 104 mismatch 0 sha equal
+appendix-f-init.md toybwr/__init__.py 1-30 lines 30 mismatch 0 sha equal
+appendix-g-main.md toybwr/__main__.py 1-6 lines 6 mismatch 0 sha equal
+B-13.x ids in the main text: 0
+RESULT PASS
+exit 0
+## check_citations
+check_citations: 32 step rows, 0 table failures; 356 citations, 0 failures (0 of them result-key citations), 0 uncited Section 20 names
+exit 0
+## B-13 ids in user docs
+0

@@ -1,0 +1,13 @@
+
+==================================== ERRORS ====================================
+_______________ ERROR collecting toybwr/tests/test_regression.py _______________
+toybwr/tests/test_regression.py:103: in <module>
+    TAG = _baseline_tag(getattr(toybwr, "MODEL_VERSION", None), os.path.join(HERE, "data"))
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+toybwr/tests/test_regression.py:72: in _baseline_tag
+    raise LookupError(f"no regression baseline for model version {model_version}: toybwr/tests/data/ has no "
+E   LookupError: no regression baseline for model version 2.1.0: toybwr/tests/data/ has no bwr_toy_regression_baseline_2.1.0.npz and .json; the full repository, with the GA code, makes them with its baseline generator
+=========================== short test summary info ============================
+ERROR toybwr/tests/test_regression.py - LookupError: no regression baseline f...
+!!!!!!!!!!!!!!!!!!!! Interrupted: 1 error during collection !!!!!!!!!!!!!!!!!!!!
+1 error in 0.11s

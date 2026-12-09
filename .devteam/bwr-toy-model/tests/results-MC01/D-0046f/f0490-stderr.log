@@ -1,0 +1,10 @@
+R4b refrand toybwr:
+EQUAL | error: argument --random: not allowed with argument --reference || error: argument --random: not allowed with argument --reference
+rc 0
+R4b refrand ssga.bwr_toy:
+EQUAL | error: argument --random: not allowed with argument --reference || error: argument --random: not allowed with argument --reference
+rc 0
+5f-novalue toybwr vs ssga:
+EQUAL | error: argument --fresh-types: expected one argument || error: argument --fresh-types: expected one argument
+5f-novalue-opt toybwr vs ssga:
+EQUAL | error: argument --fresh-types: expected one argument || error: argument --fresh-types: expected one argument
