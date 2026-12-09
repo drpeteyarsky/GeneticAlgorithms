@@ -35,3 +35,7 @@ Branch: claude/project-thread-xhmbvl. The commit comes when the code lands. Thei
 - Default 240 problem: bit-identical. 560 reference L_efpd 880.43 -> 1081.68; 764 reference 880.43 -> 1146.28.
 - `shortfall`, feasibility and the cost and margin orderings unchanged.
 - Measured accuracy: Spearman against resolved lengths 0.96 to 1.00 for the default problem; 0.53 to 0.69 for ["A","B"] random loadings on 560 and 764. Median overestimate +8 EFPD within 1 step past the window, +145 at 2 to 3 steps, +406 beyond 6.
+
+## Update 2026-12-09 05:10Z
+- 2.2.0 passed the toybwr team's checks; awaiting Pete's sign-off; not on main yet. Branch at 758a31e; code unchanged since 576c314 (release and tag commit), later commits are docs only.
+- Final accuracy on the default problem: median overestimate +14, +92, +187, +300, +370 EFPD for 0-1, 1-2, 2-3, 3-4, 4-6 steps past the window; Spearman 0.970 (560), 0.962 (764).
