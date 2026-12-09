@@ -141,3 +141,6 @@ No new gap.
 | F-0030 | minor | team | architect | Undefined terms | closed |
 | F-0038 | major | team | architect | toybwr 119ea0c window change; cap wording | checked, no defect; left for the Team Lead (finder) to close |
 | F-0043 (new) | polish | team | architect | Citations: Δ2.3 item 2 (c) lacks AC-1; B-6.1, B-6.2 and B-6.9 mapped to ACs that do not contain them | open |
+
+### Confirmation of F-0043 (2026-12-09, dispatch D-0004)
+On 2026-12-09 I confirmed F-0043 against delta version 3 and behaviour version 3, and I closed it. Delta Section 2.3's source line now cites AC-1 and spec rev 2 Section 5.2 for item 2 (c), which agrees with B-3.11. B-6.1, B-6.2 and B-6.9 read "brief constraint" in the AC column, and table 8.1 lists them in their own row and no longer under AC-4, AC-5, AC-7 or AC-8. Version 3 changed no point for Pete: the delta's Section 0 table and the marked items stand as in version 2, and the one other change, Section 2.4's source line on toybwr 2.1.0 being on main, follows OQ-1 as approved by D7. I raised no new finding. I had no version 2 copies, so I checked "no proposed text changed" against my version 2 review, not by a line-by-line comparison.

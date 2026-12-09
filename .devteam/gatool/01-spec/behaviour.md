@@ -3,10 +3,10 @@ id: SPEC-BEH-001
 type: spec-behaviour
 author_role: architect
 milestone: M2
-version: 3
+version: 4
 status: draft
 owner: customer
-inputs: [BRIEF-001, UC-001, docs/gatool/spec.md rev 2, SPEC-REV3-DELTA v3, F-0001, F-0002, F-0003, F-0009, F-0014, F-0015, F-0019, F-0020, F-0023, F-0024, F-0025, F-0026, F-0029, F-0030, F-0038, F-0043, decision #6, decision #7, toybwr 2.1.0 on main (merge b1a28ca; `toybwr/` identical to commit 119ea0c)]
+inputs: [BRIEF-001, UC-001, docs/gatool/spec.md rev 2, SPEC-REV3-DELTA v4, decisions #8 to #14, PLAN-MS-001 v5, F-0050, F-0051, F-0053, F-0054, the accepted toybwr 2.2.0 proposal (D-0004; names provisional), F-0001, F-0002, F-0003, F-0009, F-0014, F-0015, F-0019, F-0020, F-0023, F-0024, F-0025, F-0026, F-0029, F-0030, F-0038, F-0043, decision #6, decision #7, toybwr 2.1.0 on main (merge b1a28ca; `toybwr/` identical to commit 119ea0c)]
 visible_to: [team-lead, liaison, architect, engineer, test-engineer, qa-reviewer, technical-writer, release-manager]
 ---
 # Behaviour specification
@@ -16,9 +16,10 @@ visible_to: [team-lead, liaison, architect, engineer, test-engineer, qa-reviewer
 1. This is the behaviour layer of `gatool`, the configurable GA tool for the toy BWR. It is an index, not a copy. The approved behaviour text is `docs/gatool/spec.md` revision 2 (cited as **S§n**, for example S§5.2 or S-Table 4) plus the revision 3 delta `01-spec/spec-rev3-delta.md` (cited as **Δn**, for example Δ2.3). Where the two differ, the delta wins once Pete confirms it. Until then, items that rest only on the delta are marked *(rev 3)*.
 2. Each behaviour has an id **B-x.y**, where x is the section of this file. Each is testable, and each names the acceptance criteria (AC-1 to AC-9, brief BRIEF-001) and use cases (UC-001 to UC-006) it serves. Section 8 gives the two traceability tables.
 3. I keep implementation out of this file. The technical layer (`01-spec/technical.md`) says how each behaviour is built and tested.
-4. Items that depend on a point Pete has not yet decided are marked with its finding number: **[F-0003]** (with F-0019 and F-0026), **[F-0009]**, **[F-0014]**, **[F-0015]** and **[F-0025]**. The delta's Section 0 lists these points with their options and my recommendation; each marked item here states the recommended option.
+4. Items that rest on one of Pete's check-in 1 answers name it: **[D8]** to **[D14]** (decisions #8 to #14 of the decision log). One item depends on a point Pete has not yet decided and is marked with its finding number, **[F-0050]** (the default CP gene); it states the recommended option, and the delta's Section 0 lists the options. Names that toybwr 2.2.0 has not fixed yet (the loading keys `u235_kg_per_m` and `gd2o3_kg_per_m`, `ToyBWR.fuel_loadings`, and toybwr's per-design extrapolation output) are *provisional*.
 5. **Version 2.** I changed no behaviour that revision 2 approved. The changes follow the M2 review and the dispatch D-0002: the resume and E9 items use the delta's five seed states (F-0023); the descriptor items cite the delta's single place for those rules (Δ3.3, Δ3.4; F-0024); B-4.7 names F-0002 and Δ9 as its source instead of AC-6 (F-0025); the cap wording follows toybwr 2.1.0 at commit 119ea0c (F-0038); new marked items B-3.34 (F-0014) and the summary times in B-4.3 (F-0015); the use-case index is completed (F-0029); terms are added (F-0030). Every item that rests on the delta stays marked *(rev 3)* until Pete confirms it.
 6. **Version 3.** Traceability only; no behaviour and no marked item changed (F-0043, dispatch D-0003). The constraint rows B-6.1, B-6.2 and B-6.9 now read "brief constraint" in the AC column, because no acceptance criterion contains them, and table 8.1 lists them in their own row instead of under AC-4, AC-5, AC-7 and AC-8.
+7. **Version 4.** Pete's check-in 1 answers are written in, following delta version 4 (dispatch D-0004). [D8] ties (B-3.24); [D9] resume across a code change (B-3.34); [D10] summary times (B-4.3); [D11, D13] descriptors recorded and never dropped, the assembly loading gene, the presets' old gene, one-type problems and identical loadings (B-2.8, B-2.10, B-3.22 to B-3.26, B-3.35 to B-3.37, B-4.1, B-5.4, B-5.6, B-5.12, B-5.17, new B-5.24 (E17) and B-5.25 (W6)); [D12, D14] extrapolated cycle lengths (B-3.38, B-4.7, B-6.5); the F-0001 identity check on the frozen toybwr version (B-3.32). Items that rest on the delta stay marked *(rev 3)* until Pete confirms it. AC-4 no longer describes the CP gene; the rows that follow decisions #13 and #14 cite AC-4 "as amended" (F-0051), which Pete confirms at check-in 1, part 2.
 
 ## 2. Inputs
 
@@ -31,8 +32,9 @@ visible_to: [team-lead, liaison, architect, engineer, test-engineer, qa-reviewer
 | B-2.5 | Every parameter of S-Tables 3 to 10 exists with the default given there. | S§5.1 to S§5.7 | AC-1 | UC-003 |
 | B-2.6 | The figures-of-merit table `[fom.<name>]` gives each figure a role, a form and weights, with the defaults of S-Table 4 and the token changes of S-Table 5. | S§5.2 | AC-1 | UC-003 |
 | B-2.7 | `fuel.fresh_types` (or `--fresh-types`) takes `"all"` or a list of fuel-type names, per problem; with none, the problem is the data file's own. *(rev 3)* | Δ2.2 | AC-5 | UC-004 |
-| B-2.8 | `[fuel.<type>]` gives descriptor values that the data file lacks and may name further descriptors; its defaults are A = (4.2, 8) and B = (3.6, 5) under the data file's descriptor names (`enrichment_wt_pct`, `n_gd_rods`); revision 2's names `u235_wt` and `n_gd` are refused (E6). *(rev 3)* | Δ3.6; Δ3.3 items 1, 2; S-Table 13 | AC-4 | UC-004 |
+| B-2.8 | `[fuel.<type>]` gives descriptor values and assembly loadings that the data file lacks, under the data file's names (`enrichment_wt_pct`, `gd2o3_wt_pct`, `n_gd_rods`, `u235_kg_per_m`, `gd2o3_kg_per_m`, the last two *provisional*); any other key is refused (E6); its defaults are A = (4.2, 8) and B = (3.6, 5) for `enrichment_wt_pct` and `n_gd_rods`; revision 2's names `u235_wt` and `n_gd` are refused (E6). *(rev 3)* | Δ3.6; Δ3.3 items 1, 3; S-Table 13 | AC-4 | UC-004 |
 | B-2.9 | `run.seeds` defaults to 10 seeds (0 to 9); `run.workers` sets the number of parallel processes. | S-Table 3 | AC-1, AC-6 | UC-001 |
+| B-2.10 | `cp.fresh_gene` takes `loading` (the assembly loading gene) or `enrichment_gd` (revision 2's gene); [F-0050] its default is `loading`, and the `cpga` and `specpga` presets set `enrichment_gd`. [D13] *(rev 3)* | Δ3.5; Δ3.8; Δ3.4 item 1 | AC-4 (as amended, F-0051) | UC-001, UC-004 |
 
 ## 3. Behaviours
 
@@ -58,12 +60,12 @@ visible_to: [team-lead, liaison, architect, engineer, test-engineer, qa-reviewer
 | B-3.11 | The reference cost and the target cycle length come from the core's data file through the default model (28.8, 67.2 and 91.2 M$ per quarter core; 620 EFPD), also under a fresh-type selection. | S§5.2 "Per-core normalizations"; Δ2.3 item 2(c) | AC-1, AC-5 | UC-002, UC-004 |
 | B-3.12 | Each heuristic switch (checkerboard, twice-burned periphery, no adjacent once-burned) can be turned off; the loadings stay valid in every equilibrium cycle, and only the locations the switch names change. | S§5.3; S-Table 6; S§8.3 item 5 | AC-1 | UC-006 |
 | B-3.13 | With the twice-burned periphery off, the reference genome's batch map is repaired by rules 1 to 3, and rule 3 keeps cycle 1 within the burned inventory; it never fires with the periphery on. *(rev 3)* | Δ6.1 | AC-1, AC-9 | UC-006 |
-| B-3.14 | The reference genome's fresh-type genes and its "change fresh type" move range over the fresh types of the problem, in data-file order. *(rev 3 wording; unchanged on the default problem, with the same random draws)* | Δ2.3 item 1; Δ3.4 item 1 | AC-4, AC-5 | UC-004 |
+| B-3.14 | The reference genome's fresh-type genes and its "change fresh type" move range over the fresh types of the problem, in data-file order. *(rev 3 wording; unchanged on the default problem, with the same random draws)* | Δ2.3 item 1; Δ3.4 item 12 | AC-4, AC-5 | UC-004 |
 | B-3.15 | `ss.top_k_elite` and `ss.top_k_final` act separately; with both at 10 the tool reproduces the SSGA. | S§5.6 | AC-1 | UC-003 |
 | B-3.16 | The SPE schedule runs any usable stage list, with either `move` or `fresh` first; the closed move genes are a shared per-seed shuffle or zero (`spe.frozen_move`); debuts use the never-silent mutation (or `random`). | S§5.7; S-Table 10 | AC-1 | UC-002, UC-003 |
 | B-3.17 | `spe.frozen_design` defaults to the first fresh type of the problem in data-file order (A on the default problem). *(rev 3)* | Δ5.1 | AC-1, AC-5 | UC-004 |
 
-### 3.3 Fuel types, selection and descriptors *(rev 3)*
+### 3.3 Fuel types, selection, fuel data and the fresh genes *(rev 3)*
 
 | Id | Behaviour | Spec text | AC | UC |
 |---|---|---|---|---|
@@ -71,11 +73,11 @@ visible_to: [team-lead, liaison, architect, engineer, test-engineer, qa-reviewer
 | B-3.19 | With a selection, both genomes load fresh fuel only from the selected types; the burned fuel is the data file's. | Δ2.3 item 1 | AC-5 | UC-004 |
 | B-3.20 | With a selection, the regions, the CP reference state (cycle 1 and snap order) and the per-core normalizations come from the default model, so they do not depend on the selection. | Δ2.3 item 2 | AC-5 | UC-004 |
 | B-3.21 | With a selection, each run file records `toybwr`'s identifier with the selection part, and such runs are never compared with runs of another identifier. A list given explicitly is a selection, even `["A", "B"]`: it has a selection part and is not the default problem. | Δ2.3 items 3, 4; S§8.2 item 3 | AC-5 | UC-004, UC-005 |
-| B-3.22 | The descriptors are exactly toybwr 2.1.0's three descriptor keys (`enrichment_wt_pct`, `gd2o3_wt_pct`, `n_gd_rods`, in that order) plus any key that `[fuel.<type>]` names; no other key of a fuel type's record (such as its cost or k-inf parameters) is a descriptor. Values come from the data file where it gives a number, with `[fuel.<type>]` filling the values it lacks; where both give a number they must agree (else E12). | Δ3.3 items 1 to 4 | AC-4 | UC-004 |
-| B-3.23 | A descriptor that is null or missing for any fresh type of the problem is dropped; [F-0003] so is a descriptor with one value over all of them. The kept descriptors keep the order of B-3.22, which gives (`enrichment_wt_pct`, `n_gd_rods`) on the default problem. Kept descriptors (with each type's values and their source) and dropped descriptors (with reasons) are printed by `check` and stored in the run file. | Δ3.3 items 5, 6, 8 | AC-4 | UC-004 |
-| B-3.24 | The CP fresh gene has one value per kept descriptor; bounds are each descriptor's minimum and maximum over the fresh types of the problem; values are scaled to [0, 1] for the snap and the never-silent step; in both, ties go to the cheaper type, then the earlier in data-file order, and [F-0009] a tie means exactly equal computed distances. | Δ3.4 items 3 to 8 | AC-4 | UC-004 |
-| B-3.25 | On the default problem, the CP genome's fresh gene equals revision 2's (U, Gd) gene in values, bounds and random-number order, so the presets give the same numbers as revision 2, whether toybwr is 2.0.0 or 2.1.0. | Δ3.4 items 3, 11 | AC-3, AC-4, AC-8 | UC-001 |
-| B-3.26 | [F-0003] With one fresh type of the problem, every fresh location gets that type. CP genome: the fresh gene group is empty, and no descriptor is needed. Reference genome: when the mutation draws the "change fresh type" move, it draws again among the other five moves. | Δ3.4 items 2, 10; Δ3.7 E12 (a) | AC-4, AC-5 | UC-004 |
+| B-3.22 | [D11, D13] The descriptors are exactly the data file's three descriptor keys (`enrichment_wt_pct`, `gd2o3_wt_pct`, `n_gd_rods`, in that order); no other key of a fuel type's record (such as its cost or k-inf parameters) is a descriptor. For each fresh type of the problem each value comes from the data file where it gives a number, else from `[fuel.<type>]`, else it is shown as missing (not an error); where both give a number they must agree (else E12). No descriptor is ever dropped. `check` prints them with their sources and every run file records them; they set no gene except the presets' old gene (B-3.25). | Δ3.3 items 1, 5, 6 | AC-4 | UC-004 |
+| B-3.23 | [D13] Each fuel type's assembly loading is its U-235 and Gd2O3 mass per metre of active height (kg/m). Loadings come from the data file (toybwr 2.2.0, *provisional* names) or from `[fuel.<type>]`; where both give a number they must agree (else E12 (b)). With the loading gene every fuel type of the data file needs both loadings (else E12 (a), naming the types), so on toybwr 2.0.0 or 2.1.0 the loading gene runs only when `[fuel.<type>]` gives them for every type. `check` prints each fresh type's loadings with their sources; every run file records them. | Δ3.3 items 2 to 6 | AC-4 (as amended, F-0051) | UC-004 |
+| B-3.24 | [D13] With the loading gene, each fresh location has two genes, its U-235 and Gd2O3 loadings; their bounds and scale are the minimum and maximum over every fuel type of the data file, so they are the same under any selection of that file; the snap gives each fresh location the fresh type of the problem with the closest loadings in the scaled space, and the never-silent step moves it to the nearest other fresh type with different values. [D8] In both, ties go to the cheaper type, then the earlier in data-file order, and a tie means exactly equal computed distances. | Δ3.4 items 1 to 6, 9, 11 | AC-4 (as amended, F-0051) | UC-004 |
+| B-3.25 | [D13] The old gene is exactly revision 2's (`enrichment_wt_pct`, `n_gd_rods`) gene, whatever other descriptors the data file has (A and B gain a `gd2o3_wt_pct` in toybwr 2.2.0), with revision 2's values, bounds and random-number order; so the `cpga` and `specpga` presets give the same numbers as revision 2 on toybwr 2.0.0, 2.1.0 and 2.2.0 wherever the default problem is unchanged. | Δ3.4 item 10 | AC-3, AC-8 | UC-001 |
+| B-3.26 | [D13] With one fresh type of the problem, every fresh location gets that type and the genes are kept. CP genome: the fresh genes are drawn, crossed, written back and recorded, but no mutation or SPE debut changes them (an SPE first stage that opens only `fresh` is E4); the same holds when every fresh type has the same two gene values. Reference genome: every fresh-type gene is 0, and when the mutation draws the "change fresh type" move it draws again among the other five moves. | Δ3.4 items 8, 13 | AC-4, AC-5 | UC-004 |
 
 ### 3.4 Running, resuming and verification
 
@@ -86,21 +88,25 @@ visible_to: [team-lead, liaison, architect, engineer, test-engineer, qa-reviewer
 | B-3.29 | Seeds may be added to a folder that holds the same configuration; the summary is rewritten over every complete seed in it. | Δ7.1 items 6, 7; S§8.2 item 2 | AC-6 | UC-001 |
 | B-3.30 | An error inside one seed's process is written to that seed's error file, the other seeds finish, the summary covers the complete seeds, and the tool ends with exit code 1 naming the failed seeds; the next run of the same command reruns them. *(rev 3)* | Δ11 item 2 | AC-9 | UC-001 |
 | B-3.31 | The five presets match the stored 240-core results: Welch \|t\| < 2.1 on F_ref, EFPD, cost, PBPR and SDM of the reported designs, and the mean best F_ref at generations 10, 25, 50 and 75 within two standard errors of the stored mean. A failed figure may be rerun with 10 more seeds. | S§9.1 | AC-3 | UC-001 |
-| B-3.32 | If the runs use a model identifier other than the stored results', the match crosses identifiers only after one seed per preset gives bit-identical results on both versions. | Δ11 item 4; F-0001 | AC-3 | UC-001 |
+| B-3.32 | The match crosses model identifiers only after the presets give bit-identical results on toybwr 2.0.0 (the stored results' version) and on the frozen toybwr version (2.2.0 or later), with `cpga` and `specpga` on the old gene: one seed per preset, or more where a preset's runs reach past the depletion window. *(rev 3 for the frozen version and the old gene)* | Δ11 item 4; F-0001; F-0053 | AC-3 | UC-001 |
 | B-3.33 | On the 560- and 764-bundle cores, every valid combination gives loadings that meet the decoder rules in every equilibrium cycle, settled cycles, and a best F_ref above the core's reference pattern through the same fitness. | S§9.2 | AC-6 | UC-002 |
-| B-3.34 | [F-0014] A resume after the code changed is neither refused nor warned about; each run file records the `gatool` version and git commit that made it. *(rev 3)* | Δ7.1 item 8; S§8.2 item 1 | AC-6 | UC-001 |
+| B-3.34 | [D9] A resume after the code changed is neither refused nor warned about; each run file records the `gatool` version and git commit that made it. *(rev 3)* | Δ7.1 item 8; S§8.2 item 1 | AC-6 | UC-001 |
+| B-3.35 | [D13] With `cp`, when two or more fresh types of the problem have exactly the same two gene values, the run goes on and warns (W6), naming each type the snap can never pick and the type picked in its place. *(rev 3)* | Δ3.4 item 7; Δ3.7 W6 | AC-2, AC-4 (as amended, F-0051) | UC-004 |
+| B-3.36 | [D13] Any configuration with `cp` may use the old gene, but only without a fresh-type selection (else E17); with it, each fresh type of the problem needs `enrichment_wt_pct` and `n_gd_rods` (else E12 (a)). *(rev 3)* | Δ3.4 item 10; Δ3.7 E17 | AC-3, AC-4 (as amended, F-0051) | UC-001, UC-004 |
+| B-3.37 | [F-0050] A `cp` configuration with the loading gene has no stored results (W1); the stored `cp` and `cp+spe` results count only for the `cpga` and `specpga` presets on the old gene. *(rev 3)* | Δ3.8 | AC-2, AC-3 | UC-001, UC-002 |
+| B-3.38 | [D12, D14] The figures of merit use the cycle length the toy model gives, unchanged, including a cycle length that toybwr 2.2.0 extrapolates linearly past the depletion window; the tool adds no limit or correction. Only `eoc`, F_ref, `cost_per_efpd` and the reported EFPD and cost per 100 EFPD use the cycle length; no figure uses the toy model's shortfall. *(rev 3)* | Δ9.1; Δ9.2 | — (D14; AC-4 as amended, F-0051) | UC-002, UC-005 |
 
 ## 4. Outputs
 
 | Id | Behaviour | Spec text | AC | UC |
 |---|---|---|---|---|
-| B-4.1 | Each seed writes `run_seed<k>.json` and `.txt` with everything S§8.2 item 1 lists: resolved configuration, hash, model identifier, core, gatool version, git commit, warnings, reported and fittest design, hall of fame and per-generation history. With `cp`, the resolved configuration holds the descriptor table, and each genome's fresh part is recorded under the descriptor names. *(rev 3 for the descriptor record)* | S§8.2 item 1; Δ3.3 item 8; Δ3.4 item 9 | AC-1 | UC-001, UC-003 |
+| B-4.1 | Each seed writes `run_seed<k>.json` and `.txt` with everything S§8.2 item 1 lists: resolved configuration, hash, model identifier, core, gatool version, git commit, warnings, reported and fittest design, hall of fame and per-generation history. The resolved configuration holds the fuel data of each fresh type (descriptors and loadings with their sources) and, with `cp`, the gene in use with its names and bounds; each genome's fresh part is recorded under the gene's two names. *(rev 3 for the fuel-data record)* | S§8.2 item 1; Δ3.3 item 6; Δ3.4 item 11 | AC-1 | UC-001, UC-003 |
 | B-4.2 | Each design in a run file carries `n_fresh_by_type`: one count per fresh type of the problem, in data-file order, zeros included, summing to the fresh count. *(rev 3)* | Δ8.1 | AC-4 | UC-004 |
-| B-4.3 | Each configuration writes `summary.json` and `.txt` with the mean and standard deviation over seeds of every run-file quantity, one count statistic per fresh type, the count of designs over the PBPR limit, and [F-0015] the wall time of the last command (labelled so) and the total compute time (the sum of the seeds' run times). | S§8.2 item 2; Δ8.1; Δ7.1 item 7 | AC-1, AC-4 | UC-001, UC-004 |
+| B-4.3 | Each configuration writes `summary.json` and `.txt` with the mean and standard deviation over seeds of every run-file quantity, one count statistic per fresh type, the count of designs over the PBPR limit, and [D10] the wall time of the last command (labelled so) and the total compute time (the sum of the seeds' run times). | S§8.2 item 2; Δ8.1; Δ7.1 item 7 | AC-1, AC-4 | UC-001, UC-004 |
 | B-4.4 | `compare` writes a table in the form of `results/specpga/comparison/comparison.txt`: F_ref, EFPD, cost, PBPR, SDM, one column per fresh type, cost per 100 EFPD, the thermal-limit block, Welch t against the first configuration, and the mean best F_ref by generation; plus a fitness-versus-generation figure when matplotlib is installed. | S§8.2 item 3; Δ8.1 | AC-1, AC-4 | UC-005 |
 | B-4.5 | `compare` reads gatool runs and stored module runs, pools folders given as one argument, takes stored per-type counts from `n_fresh_by_type` or from `n_<Name>` keys that sum to `n_fresh`, and marks configurations with W3. *(rev 3 for the stored-count rule)* | S§8.2 item 3; Δ8.1 | AC-4 | UC-005 |
 | B-4.6 | Every summary and comparison reports how many reported designs exceed the PBPR limit in any state up to the target, the largest PBPR, and the mean F_ref of the designs within the limit. | S§4.2 rule 6 | AC-1 | UC-002, UC-005 |
-| B-4.7 | [F-0025] Each design carries `efpd_beyond_window` (cycle length extrapolated past the model's depletion window) and `efpd_at_cap` (cycle length at the cap); at the cap, EFPD and cost per EFPD are neither values nor bounds. The run file records the window and the cap that `toybwr`'s model gives for the problem (7 or 11 depletion steps at toybwr 2.1.0); summaries and comparisons count and mark such designs. *(rev 3; a new output that rests on F-0002 and the delta only, not on an acceptance criterion)* | Δ9; F-0002 | — | UC-002, UC-004, UC-005 |
+| B-4.7 | [D12, D14] Each design carries `efpd_extrapolated`, true when the toy model extrapolated its cycle length past the depletion window (toybwr's own per-design flag, *provisional*, when the model gives one; otherwise the hot all-rods-out k-eff at the last depletion state is at or above the model's critical target). The run file records the end of the window in EFPD that the model gives for the problem. If toybwr 2.2.0 keeps a cap on the extrapolation, each design also carries `efpd_at_cap`, the run file records the cap, and at the cap EFPD and cost per EFPD are neither values nor bounds. Summaries and comparisons count and mark extrapolated designs (and designs at a cap). *(rev 3)* | Δ9.3; Δ9.4; F-0002 | — (D14; AC-4 as amended, F-0051) | UC-002, UC-004, UC-005 |
 | B-4.8 | The history's feasibility count is the number of designs within both limits of S-Table 4 (no PBPR excess up to the target, SDM ≥ SDM_min). *(rev 3)* | Δ10 | AC-1, AC-9 | UC-003 |
 | B-4.9 | Warnings are printed once per run and stored in every run file. | S-Table 15 caption | AC-2, AC-9 | UC-003, UC-006 |
 | B-4.10 | The verification and performance report compiles S§10.2, the preset match of S§9.1, every valid combination with 10 seeds on each core at default parameters, and the four parameter-set demonstrations of S§10.3 item 4, each table with its parameter set and one model identifier. | S§10.1 to S§10.3 | AC-6, AC-7 | UC-002, UC-005 |
@@ -115,26 +121,28 @@ Every error below is found before any seed starts, listed together with all othe
 | B-5.1 | E1 | `spe` without `cp` | S-Table 14 | AC-2 | UC-002 |
 | B-5.2 | E2 | `ref.relax = true` with `cp` | S-Table 14 | AC-2 | UC-003 |
 | B-5.3 | E3 | `cp.mutation = gaussian` with `spe` | S-Table 14 | AC-2 | UC-003 |
-| B-5.4 | E4 | SPE schedule not usable; [F-0003] also a first stage that opens only an empty `fresh` group | S-Table 14; Δ3.4 item 10 | AC-2 | UC-003 |
+| B-5.4 | E4 | SPE schedule not usable; also a first stage that opens only `fresh` when the fresh genes cannot change the loading (one fresh type, or all with the same gene values) | S-Table 14; Δ3.4 item 8 | AC-2 | UC-003 |
 | B-5.5 | E5 | `cp.freeze_dmax` set explicitly with `spe` | S-Table 14 | AC-2 | UC-003 |
-| B-5.6 | E6 | A parameter of a concept that is off, an unknown parameter, a user's `[fuel.<type>]` for a type not in the data file, or revision 2's descriptor names `u235_wt`, `n_gd` (the message gives the new names) | S-Table 14; Δ3.6 | AC-2 | UC-003 |
+| B-5.6 | E6 | A parameter of a concept that is off, an unknown parameter, a user's `[fuel.<type>]` for a type not in the data file, a `[fuel.<type>]` key that is not one of the five fuel-data names, or revision 2's descriptor names `u235_wt`, `n_gd` (the message gives the new names) | S-Table 14; Δ3.6 | AC-2 | UC-003 |
 | B-5.7 | E7 | A value out of range | S-Table 14 | AC-2 | UC-003 |
 | B-5.8 | E8 | A data file `toybwr` cannot load (with `toybwr`'s message), or a default model with no reference pattern or no checkerboard while the checkerboard is on | Δ2.5 | AC-2 | UC-002 |
 | B-5.9 | E9 | The output folder holds a foreign seed (a `run_seed<k>.json` with another configuration hash or another model identifier) or an unreadable one; nothing in the folder is removed or changed | Δ7.2; Δ7.1 items 1, 2 | AC-2 | UC-001 |
 | B-5.10 | E10 | `ss` with no figure in the appeal | S-Table 14 | AC-2 | UC-003 |
 | B-5.11 | E11 | The asymmetric form on a figure with no limit | S-Table 14 | AC-2 | UC-003 |
-| B-5.12 | E12 | With `cp`: [F-0003] with two or more fresh types, a fresh type with no descriptor value; a data-file / table conflict; [F-0003] fresh types the kept descriptors cannot tell apart; a descriptor value that is neither a number nor null. With `spe`: a frozen design not in the data file | Δ3.7 | AC-2, AC-4 | UC-004 |
+| B-5.12 | E12 | (a) With `cp`, a value the gene in use needs is missing (loading gene: a fuel type of the data file without both loadings; old gene: a fresh type without `enrichment_wt_pct` or `n_gd_rods`); (b) a data-file / table conflict; (d) with `spe`, a frozen design not in the data file; (e) a descriptor or loading that is neither a number nor null, or a negative loading. Identical gene values no longer stop the run (W6) | Δ3.7 | AC-2, AC-4 | UC-004 |
 | B-5.13 | E13 | `fuel.fresh_types` names an unknown type, a type twice, or is not `"all"` or a list; the message lists the defined types *(rev 3)* | Δ2.4 | AC-2, AC-5 | UC-004 |
 | B-5.14 | E14 | `fuel.fresh_types` is empty *(rev 3)* | Δ2.4 | AC-2, AC-5 | UC-004 |
 | B-5.15 | E15 | With `spe`: `spe.frozen_design` is not selected *(rev 3)* | Δ2.4 | AC-2, AC-5 | UC-004 |
 | B-5.16 | E16 | `fuel.fresh_types` set, but the installed `toybwr` has no selection *(rev 3)* | Δ2.4 | AC-2, AC-5 | UC-004 |
-| B-5.17 | W1 | The combination has no stored results under this model identifier; the stored 2.0.0 results count under another identifier only once the one-seed check has shown every preset bit-identical under it | S-Table 15; Δ2.6; Δ11 item 4 | AC-2 | UC-002, UC-004 |
+| B-5.17 | W1 | The combination has no stored results under this model identifier, or [F-0050] it uses `cp` with the loading gene; the stored 2.0.0 results count under another identifier only once the identity check has shown every preset bit-identical under it (at the freeze, on toybwr 2.2.0 or later) | S-Table 15; Δ2.6; Δ3.8; Δ11 item 4 | AC-2 | UC-002, UC-004 |
 | B-5.18 | W2 | A figure is in both the fitness and the appeal | S-Table 15 | AC-2 | UC-003 |
 | B-5.19 | W3 | Any parameter differs from its preset default, including `fom.pbpr.states = worst`, any heuristic off and a fresh-type selection; the default `spe.frozen_design` does not count | S-Table 15; Δ2.3 item 5; Δ5.1 | AC-2 | UC-003, UC-006 |
 | B-5.20 | W4 | Fewer than 5 seeds | S-Table 15 | AC-2 | UC-001 |
 | B-5.21 | W5 | `af` named but every figure linear, or the reverse; the run is named by the table | S-Table 15 | AC-2 | UC-003 |
 | B-5.22 | — | `compare` refuses configurations with different model identifiers (exit code 2, naming them); it stops with exit code 2 when a stored row's per-type counts do not sum to its fresh count | S§8.2 item 3; Δ8.1 | AC-2, AC-4 | UC-005 |
 | B-5.23 | — | An unreadable configuration file, TOML file or run folder ends with exit code 2 and a message that names the file and the reason | S§7.1 | AC-2, AC-9 | UC-003, UC-005 |
+| B-5.24 | E17 | `cp.fresh_gene = "enrichment_gd"` (the old gene) with `fuel.fresh_types` set *(rev 3)* | Δ3.7 | AC-2, AC-3 | UC-004 |
+| B-5.25 | W6 | With `cp`, two or more fresh types of the problem have the same two gene values; the warning names each type that can never be picked and the type picked instead *(rev 3)* | Δ3.7; Δ3.4 item 7 | AC-2, AC-4 (as amended, F-0051) | UC-004 |
 
 ## 6. Constraints
 
@@ -144,7 +152,7 @@ Every error below is found before any seed starts, listed together with all othe
 | B-6.2 | `toybwr` is used and never changed; the tool stays separate from the model. | Brief constraints; S§2.2 item 1 | brief constraint | all |
 | B-6.3 | The variant modules' results at default arguments are unchanged, and the repo's existing tests pass. | S§2.2 item 2 | AC-8 | UC-001 |
 | B-6.4 | Every result file records the toy model identifier, and results from different identifiers are never mixed in one folder, one summary or one comparison table. | Brief constraints; S§8.2 | AC-3, AC-6 | UC-005 |
-| B-6.5 | The depletion window and the EFPD cap come from `toybwr`'s model of the problem (at toybwr 2.1.0, 7 depletion steps, or 11 on a selection that holds a library type); the tool fixes neither. | Δ2.3 item 6; Δ9; F-0002 | AC-4, AC-5, AC-6 | UC-004 |
+| B-6.5 | The depletion window comes from `toybwr`'s model of the problem (at toybwr 2.1.0, 7 depletion steps, or 11 on a selection that holds a library type), and so does any cap on the extrapolated cycle length; the tool fixes neither. | Δ2.3 item 6; Δ9.3; F-0002 | AC-4, AC-5, AC-6 | UC-004 |
 | B-6.6 | Long runs run in the cloud and can be resumed (B-3.28). | Brief constraints | AC-6 | UC-001 |
 | B-6.7 | SPE on the reference genome stays out of scope (E1). | S§2.2 item 3; S§11 | AC-1 | UC-002 |
 | B-6.8 | Every README §4 shortcut of the quick-dev bundle is replaced or kept with a written reason. | Brief AC-9 | AC-9 | — |
@@ -157,15 +165,19 @@ Every error below is found before any seed starts, listed together with all othe
 | Fresh type of the problem | A fuel type the GA may load fresh in this run: the data file's fresh inventory types without a selection, the selected types with one. |
 | Selection (fresh-type selection) | The per-problem list of fresh types the user allows (`fuel.fresh_types`). A list given explicitly is always a selection, even `["A", "B"]`. |
 | Default model | `ToyBWR(path)` with no selection; it holds the data file's reference pattern. |
-| Descriptor | A number that describes a fuel type's design: one of toybwr 2.1.0's three descriptor keys (`enrichment_wt_pct`, `gd2o3_wt_pct`, `n_gd_rods`) or a key named in `[fuel.<type>]`. The CP fresh gene has one value per kept descriptor. |
-| Kept / dropped descriptor | A descriptor every fresh type has a value for is kept; one that is null or missing for any of them (or, [F-0003], has one value for all) is dropped. |
+| Descriptor | A number that describes a fuel type's design: one of the data file's three descriptor keys (`enrichment_wt_pct`, `gd2o3_wt_pct`, `n_gd_rods`). Descriptors are read and recorded, never dropped, and set no gene except the presets' old gene. |
+| Assembly loading | The mass of U-235, and the mass of Gd2O3, in one fuel assembly per metre of its active height (kg/m). |
+| Loading gene | The CP genome's fresh gene: two numbers per fresh location, the assembly U-235 and Gd2O3 loadings, scaled over every fuel type of the data file. |
+| Old gene | Revision 2's CP fresh gene, (`enrichment_wt_pct`, `n_gd_rods`), kept for the `cpga` and `specpga` presets on problems without a selection. |
+| Library-wide scale | The loading gene's bounds and scale, the minimum and maximum of each loading over every fuel type of the data file, never over the selection. |
 | Data-file order | The order of the types in the data file's `fuel_types` section. |
-| Snap | The CP decoder's step that turns a gene into a loading: each moved bundle is placed in a location, and each fresh location gets the fresh type nearest to its descriptor values. |
+| Snap | The CP decoder's step that turns a gene into a loading: each moved bundle is placed in a location, and each fresh location gets the fresh type of the problem nearest to its two gene values (with the loading gene, the type with the closest loadings). |
 | Snap order | The order in which the CP decoder places the burned bundles of cycle 2 in the snap, taken from their state at the end of cycle 1 (exposures and k-inf); it follows from the CP reference state. |
 | Seed states | For resume, each seed in an output folder is one of: **complete** (its JSON file belongs to this run and its text file is there), **foreign** (its JSON file belongs to another configuration hash or model identifier), **unreadable** (its JSON file cannot be read), **partial** (some of its files but no JSON file, or this run's JSON file without its text file) or **absent** (no file). |
 | Resume | Repeating the same command into the same folder: complete seeds are skipped, partial ones rerun from scratch, absent ones run; a foreign or unreadable seed stops the tool (E9). |
 | Depletion window | The exposure range the toy model depletes a cycle over, up to its last depletion state; the model sets it per problem (7 or 11 steps of 2.5 GWd/t at toybwr 2.1.0). |
-| Cap; cap hit | The cap is the longest cycle length the toy model reports, two depletion steps past the end of its window (880.43 EFPD with 7 steps, 1271.74 EFPD with 11). A design at the cap has an EFPD and a cost per EFPD that are neither values nor bounds: its true cycle length is at least the window's end and may be below or above the cap. |
+| Extrapolated cycle length | A cycle length the toy model estimates past the end of its depletion window, because the core is still supercritical at the last depletion state; toybwr 2.2.0 extrapolates linearly. It is an estimate, not a depletion result. |
+| Cap; cap hit | An upper limit on the extrapolated cycle length. toybwr 2.1.0 has one, two depletion steps past the end of its window (880.43 EFPD with 7 steps, 1271.74 EFPD with 11); whether 2.2.0 keeps one is not known yet. A design at a cap has an EFPD and a cost per EFPD that are neither values nor bounds. |
 | ARO | All rods out: the control rods fully withdrawn. |
 | Model identifier | `toybwr`'s identifier of the model version, the data file and any selection, written in every result. |
 
@@ -176,16 +188,17 @@ Every error below is found before any seed starts, listed together with all othe
 | AC | Behaviours |
 |---|---|
 | AC-1 | B-2.1 to B-2.6, B-2.9, B-3.1 to B-3.13, B-3.15 to B-3.17, B-4.1, B-4.3, B-4.4, B-4.6, B-4.8, B-6.7 |
-| AC-2 | B-3.27, B-4.9, B-5.1 to B-5.23 |
-| AC-3 | B-3.25, B-3.31, B-3.32, B-6.4 |
-| AC-4 | B-2.8, B-3.14, B-3.18, B-3.22 to B-3.26, B-4.2 to B-4.5, B-5.12, B-5.22, B-6.5 |
+| AC-2 | B-3.27, B-3.35, B-3.37, B-4.9, B-5.1 to B-5.25 |
+| AC-3 | B-3.25, B-3.31, B-3.32, B-3.36, B-3.37, B-5.24, B-6.4 |
+| AC-4 | B-2.8, B-3.14, B-3.18, B-3.22, B-3.26, B-4.2 to B-4.5, B-5.12, B-5.22, B-6.5 |
+| AC-4 as amended (F-0051; Pete confirms at check-in 1, part 2) | B-2.10, B-3.23, B-3.24, B-3.35, B-3.36, B-3.38, B-4.7, B-5.25 |
 | AC-5 | B-2.7, B-3.11, B-3.14, B-3.17, B-3.19 to B-3.21, B-3.26, B-5.13 to B-5.16, B-6.5 |
 | AC-6 | B-2.9, B-3.1, B-3.28, B-3.29, B-3.33, B-3.34, B-4.10, B-6.4 to B-6.6 |
 | AC-7 | B-4.10, B-4.11 |
 | AC-8 | B-3.25, B-6.3 |
 | AC-9 | B-3.13, B-3.30, B-4.8, B-4.9, B-5.23, B-6.8 |
 | Brief constraints | B-6.1, B-6.2, B-6.9 |
-| No AC | B-4.7: a new output from F-0002 and Δ9, for Pete to confirm or decline at check-in 1 ([F-0025]) |
+| Decisions only, until the amended AC-4 is confirmed | B-3.38 and B-4.7: Pete's decisions #12 and #14 (extrapolation used, extrapolated cycle lengths flagged), from F-0002 and Δ9 |
 
 ### 8.2 Use cases to behaviours
 
@@ -193,9 +206,9 @@ Rows whose UC column reads "all" (B-4.11, B-6.1, B-6.2) apply to every use case 
 
 | UC | Behaviours |
 |---|---|
-| UC-001 Run a preset | B-2.1, B-2.3, B-2.9, B-3.8, B-3.25, B-3.28 to B-3.32, B-3.34, B-4.1, B-4.3, B-5.9, B-5.20, B-6.3, B-6.6 |
-| UC-002 Run a combination on a larger core | B-2.1, B-2.3, B-2.4, B-3.1, B-3.2, B-3.4 to B-3.6, B-3.11, B-3.16, B-3.27, B-3.33, B-4.6, B-4.7, B-4.10, B-5.1, B-5.8, B-5.17, B-6.7 |
+| UC-001 Run a preset | B-2.1, B-2.3, B-2.9, B-2.10, B-3.8, B-3.25, B-3.28 to B-3.32, B-3.34, B-3.36, B-3.37, B-4.1, B-4.3, B-5.9, B-5.20, B-6.3, B-6.6 |
+| UC-002 Run a combination on a larger core | B-2.1, B-2.3, B-2.4, B-3.1, B-3.2, B-3.4 to B-3.6, B-3.11, B-3.16, B-3.27, B-3.33, B-3.37, B-3.38, B-4.6, B-4.7, B-4.10, B-5.1, B-5.8, B-5.17, B-6.7 |
 | UC-003 Change parameters and figures of merit | B-2.2, B-2.5, B-2.6, B-3.3, B-3.7, B-3.9, B-3.10, B-3.15, B-3.16, B-3.27, B-4.1, B-4.8, B-4.9, B-5.2 to B-5.7, B-5.10, B-5.11, B-5.18, B-5.19, B-5.21, B-5.23 |
-| UC-004 Choose the available fuel types | B-2.7, B-2.8, B-3.11, B-3.14, B-3.17 to B-3.24, B-3.26, B-3.27, B-4.2, B-4.3, B-4.7, B-5.12 to B-5.17, B-6.5 |
-| UC-005 Compare runs | B-2.1, B-3.6, B-3.7, B-3.21, B-4.4 to B-4.7, B-4.10, B-5.22, B-5.23, B-6.4 |
+| UC-004 Choose the available fuel types | B-2.7, B-2.8, B-2.10, B-3.11, B-3.14, B-3.17 to B-3.24, B-3.26, B-3.27, B-3.35, B-3.36, B-4.2, B-4.3, B-4.7, B-5.12 to B-5.17, B-5.24, B-5.25, B-6.5 |
+| UC-005 Compare runs | B-2.1, B-3.6, B-3.7, B-3.21, B-3.38, B-4.4 to B-4.7, B-4.10, B-5.22, B-5.23, B-6.4 |
 | UC-006 Switch off a heuristic | B-3.12, B-3.13, B-4.9, B-5.19 |
