@@ -213,7 +213,10 @@ def _seed(cfg, seed, warns, meta, verbose):
     comp = out["component"]
     rec = dict(meta, seed=seed, time_s=out["time_s"], n_eval=out["n_eval"], warnings=warns,
                reported=_design(model, comp, *out["reported"], ss), fittest=_design(model, comp, *out["fittest"], ss),
-               hof=[dict(F=r["F"], F_ref=r["F_ref"], genome=g.as_dict()) for g, r in out["hof"]],
+               # R12 (F-0125): the CP genome's hall of fame in the same record as its reported and fittest designs
+               hof=[dict(F=r["F"], F_ref=r["F_ref"],
+                         genome=comp.genome_record(g) if hasattr(comp, "genome_record") else g.as_dict())
+                    for g, r in out["hof"]],
                history=out["history"], stages=out["stages"], debuts=out["debuts"],
                debut_draws=dict(mean=float(np.mean(out["debut_draws"])), max=int(max(out["debut_draws"])))
                if out["debut_draws"] else None)

@@ -332,7 +332,8 @@ def test_w1_and_verified_follow_the_gene(monkeypatch):
 # R12: the run file -------------------------------------------------------------------------------------
 def test_genome_record_in_run_file(tmp_path):
     """R11, R12: a cp run file records fuel.gene and writes the genome's fresh part as ``fresh`` under the
-    gene's two names (no ``u``, ``d``), and the map names each fresh location's type."""
+    gene's two names (no ``u``, ``d``) in the reported and fittest designs and in every hall-of-fame member
+    (F-0125), and the map names each fresh location's type."""
     out = tmp_path / "o"
     gatool.run(gatool.config(variant="cp", seeds=[0], ga=SHORT, run={"out": str(out)}))
     rec = json.loads((out / "run_seed0.json").read_text())
@@ -344,6 +345,11 @@ def test_genome_record_in_run_file(tmp_path):
         fresh = rec["config"]["fuel"]["fresh"]
         assert [fresh[j] if j >= 0 else None for j in d["map"]["design"]] == d["map"]["design_type"]
         assert sum(t is not None for t in d["map"]["design_type"]) == d["n_fresh"]
+    assert rec["hof"] and rec["hof"][0]["genome"] == rec["fittest"]["genome"]
+    for h in rec["hof"]:
+        g = h["genome"]
+        assert set(g) == {"dr", "dth", "fresh", "dmax"} and list(g["fresh"]) == gene["names"]
+        assert all(len(v) == len(g["dr"]) for v in g["fresh"].values())
 
 
 # Test 8b: the CP genome under a selection ---------------------------------------------------------------

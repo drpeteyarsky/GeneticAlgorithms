@@ -170,6 +170,21 @@ def test_cli_lists_all_errors_exit_2(tmp_path):
     assert not out.exists()
 
 
+def test_list_old_gene_rows():
+    """F-0139: ``gatool list`` says that the stored 240 results of ``cp`` and ``cp+spe`` are the ``cpga`` and
+    ``specpga`` presets' (old gene) and that the default loading gene is new; the other verified rows keep
+    their status."""
+    p = subprocess.run([sys.executable, "-m", "gatool", "list"], cwd=SRC, capture_output=True, text=True)
+    assert p.returncode == 0, p.stderr
+    rows = {ln.split()[1]: ln.split(None, 2)[2] for ln in p.stdout.splitlines() if ln[:4].strip().isdigit()}
+    assert rows["cp"] == ("verified on 240 as the cpga preset (old gene, 10 seeds); "
+                          "new with the default loading gene")
+    assert rows["cp+spe"] == ("verified on 240 as the specpga preset (old gene, 10 seeds); "
+                              "new with the default loading gene")
+    assert rows["ref"] == "verified on 240 (10 seeds)" and rows["af"] == "verified on 240 (5 seeds)"
+    assert len(rows) == 16
+
+
 def test_warnings_stored_in_run_file(tmp_path):
     """Warnings are printed and stored in the run file."""
     out = tmp_path / "o"

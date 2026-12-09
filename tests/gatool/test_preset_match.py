@@ -20,8 +20,8 @@ Both sides are read with the tool's own loader (``gatool.compare.load``); the hi
 used (technical Section 8, item 6).  The same computation, with every number, is in
 ``.devteam/gatool/build/calcs/preset_match.md`` (M4.4).
 
-Slow (about 50 minutes with 4 workers, longer with fewer): runs only with GATOOL_SLOW=1.  The worker count is
-GATOOL_SLOW_WORKERS (default 2), so a reviewer on a 2-worker budget can run it.
+Slow (about 31 minutes with 4 workers, about an hour with 2; measured in M4.4, F-0138): runs only with
+GATOOL_SLOW=1.  The worker count is GATOOL_SLOW_WORKERS (default 2), so a reviewer on a 2-worker budget can run it.
 Run from the repository root:  GATOOL_SLOW=1 python3 -m pytest -q -s tests/gatool/test_preset_match.py
 """
 import os

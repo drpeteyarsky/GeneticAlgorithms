@@ -189,13 +189,20 @@ def variant_name(tokens):
 
 
 def all_combinations():
-    """The 16 combinations in the order of spec Table 2, as (name, valid, status) rows."""
+    """The 16 combinations in the order of spec Table 2, as (name, valid, status) rows.
+
+    A combination whose stored results are those of a preset on the old gene (``cpga``, ``specpga``) says so,
+    and that it is new with the default loading gene (F-0139; technical Section 8, item 4: a ``cp`` run with
+    the loading gene has no stored results)."""
     names = ["ref", "cp", "af", "ss", "cp+spe", "cp+af", "cp+ss", "af+ss", "cp+af+ss", "cp+af+spe", "cp+ss+spe",
              "cp+af+ss+spe", "spe", "af+spe", "ss+spe", "af+ss+spe"]
+    old_gene = {p["variant"]: k for k, p in PRESETS.items() if "cp" in p.get("changes", {})}
     rows = []
     for n in names:
         valid = "spe" not in n or "cp" in n
-        status = (f"verified on 240 ({VERIFIED_240[n]} seeds)" if n in VERIFIED_240 else
+        status = (f"verified on 240 as the {old_gene[n]} preset (old gene, {VERIFIED_240[n]} seeds); "
+                  "new with the default loading gene" if n in old_gene else
+                  f"verified on 240 ({VERIFIED_240[n]} seeds)" if n in VERIFIED_240 else
                   "new" if valid else "rejected (E1: SPE needs the CP genome)")
         rows.append((n, valid, status))
     return rows
