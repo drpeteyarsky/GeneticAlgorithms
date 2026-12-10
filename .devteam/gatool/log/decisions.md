@@ -32,3 +32,9 @@ visible_to: [team-lead, liaison, release-manager]
 | 18 | 2026-12-09 | M3 gate (go-ahead) | The prototypes are done. May we go ahead with the full build? | Chose "Go ahead" | Full build authorised: M4.2b (loading gene, even draw, override warning), M4.3b (extrapolation flags), then the M4.4 freeze and check-in 2. |
 | 19 | 2026-12-09 | M4 (check-in 2) | The numbers are frozen (88d908d; M4.5 commit 73bf5bc). Start the long runs (all 12 combinations, three cores, about 10 hours)? (SPECPGA passed; W1 for specpga dropped as the team's reading of #16, Pete invited to object) | Chose "Go ahead" | M4.5b starts in the cloud on the M4.5 commit 73bf5bc in a detached worktree. F-0097 moot (AC-3 met for all five presets). |
 | 20 | 2026-12-10 | M4 (check-in 3) | How should we record the 560 and 764 cores failing your Section 9.2 check? (A record as is, recommended; B rerun with more equilibrium cycles; C read the check differently) | Chose "A: Record it as it is" | S§9.2 recorded as not met on 560 and 764 with the numbers and reasons; settling reported as a measurement; no more runs. F-0155 to F-0158 answered. Next: M5 verification and the report. |
+
+## Liaison log 2026-12-10 (D-0015)
+- M5->M6 gate passed (D-0015): P-9 passes at 5255b47 and b0a6184; F-0243, F-0244, F-0246 closed.
+- M6.3 accepted: REV-M6-docs v5 verdict "pass"; F-0241, F-0242, F-0249 closed. F-0249 (polish) was folded into the group K Writer loop with F-0224; QA confirmed it.
+- Voice check (AC-7): one miss (F-0224, rule 25 spacing in the user guide), fixed and closed by the Liaison. Fifth docs commit b0a6184.
+- Walk-through package sent to Pete: /mnt/project-files/gatool/walkthrough/.
