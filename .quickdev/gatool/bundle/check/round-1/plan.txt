@@ -1,0 +1,107 @@
+Commands ran in rerun/round-1/, a copy of bundle/; paths are relative to that folder.
+
+Checker plan, round 1.  Written before the rerun copy was made.  Each check names the one success-test
+item (core or secondary, from mission.md) or the one constraint it tests, and its pass condition.
+"Short configuration" below means: ga.pop_size=10, ga.n_gen=3, ga.n_cycles=2, seed 0, and for any
+variant with spe also spe.debuts=[2].  "Stored originals" means the user originals in results/ that
+mission.md lists, read only.
+
+C1a  S1 (core).  My own script runs `python3 -m gatool run --variant <v> --core <c> --seeds 0 --set ...`
+     (short configuration) for each of the 12 valid combinations of spec Table 2 rows 1 to 12 on each
+     of the cores 240, 560 and 764 (36 runs).
+     Pass: all 36 commands exit 0 and each writes run_seed0.json.
+C1b  S1 (core).  For each of the 36 run files of C1a: the stored config holds the sections run, ga,
+     heuristics, fom, fuel, ref, cp, ss and spe; run.variant is the variant asked for; ga.pop_size=10,
+     ga.n_gen=3, ga.n_cycles=2; for spe variants spe.debuts=[2]; every key of spec Table 3 [ga] is
+     present; and model_version equals ToyBWR(<that core's data file in src/toybwr/data>).version, which
+     I compute myself; the three cores give three different identifiers.
+     Pass: all 36 files meet every condition.
+
+C2a  S2 (core).  From the README long run (rerun-out), for each preset (reference, cpga, afga, ssga,
+     specpga), my own script computes the Welch t between the gatool reported designs and the stored
+     originals (results/ssga-bwr/reference-ga, results/cpga plus results/specpga/cpga-seeds5-9,
+     results/afga, results/ssga-bwr, results/specpga multiseed_summary.json) on the mean of F_ref, EFPD
+     (L_efpd), cost, PBPR and SDM.  F_ref of the stored side is the stored F (reference GA, CPGA,
+     SPECPGA, SSGA) or F_ref (AFGA).  t is taken as 0 when both sides have zero spread and equal means.
+     The gatool seeds must be the stored seeds (10; 5 for afga).
+     Pass: |t| < 2.1 for all 25 figures (a failed figure may first be rerun with seeds 10 to 19, as
+     the item allows).
+C2b  S2 (core).  The README long run's own preset match output (out/preset_match.txt of my rerun)
+     ends with "Overall: every preset passes".
+     Pass: that line is present and every preset row says PASS.
+
+C3a  S3 (core).  For each error E1 to E12 I make one configuration that triggers it (CLI `check` or
+     `run`, TOML files and data files I make in check/round-1/), and run it.
+     Pass: for each, exit code 2, the error code appears in the output, and with `run` no run_seed file
+     is written in the output folder.
+C3b  S3 (core).  One configuration that triggers at least three different errors at once.
+     Pass: exit code 2 and every one of those error codes is listed.
+C3c  S3 (core).  For each warning W1 to W5 I make one configuration that triggers it, and `run` it with
+     the short configuration.
+     Pass: for each, exit code 0, the warning code is printed, and it is in the run file's warnings.
+
+C4a  S4(a) (core).  Python probe: one fixed population of 8 genomes (seed 0) evaluated with the tool's
+     genome component and make_fitness under the default fom and under (i) fom.sdm.w=300,
+     (ii) fom.sdm.form=asym, (iii) with variant ss, fom.sdm.role=appeal.
+     Pass: (i) and (ii) change the selection fitness F of at least one genome and leave F_ref of every
+     genome equal (to 1e-9); (iii) changes the appeal of at least one genome and leaves F_ref equal.
+C4b  S4(b) (core).  Short runs of ref and cp on the 240 core with heuristics.checkerboard=false, then
+     with heuristics.twice_burned_periphery=false, against the default; and cp with
+     heuristics.no_adjacent_once=false.
+     Pass: each run exits 0 with reported and fittest valid=true; for checkerboard and periphery the
+     run file's region map differs from the default run's on both genomes.
+C4c  S4(c) (core).  cp+spe short run with spe.stages=[["fresh"],["move","fresh","dmax"]], once with
+     spe.frozen_move=shared and once with zero.
+     Pass: both exit 0, with valid reported designs and the stage history showing stage 0 then stage 1.
+C4d  S4(d) (core).  ss runs on the 240 core, pop 20, 5 generations, 2 cycles, seed 0: default,
+     ss.top_k_final=1 only, ss.top_k_elite=1 only.
+     Pass: top_k_final=1 leaves the generation history identical to the default and makes the reported
+     design equal the fittest design (same F_ref); top_k_elite=1 changes the history.
+C4e  S4(e) (core).  `python3 -m gatool check --variant ref` and the Python call
+     gatool.config(variant="ref") resolved by the tool.
+     Pass: run.seeds resolves to [0..9] (10 seeds) in both.
+
+C5a  S5 (core).  I make my own synthetic data file from src/toybwr/data/bwr_toy_data.json with a third
+     fuel type C (a copy of B with other k-inf numbers and cost) and a TOML giving [fuel.C]
+     descriptors, then run all 12 valid combinations in the short configuration on it.
+     Pass: all 12 exit 0, and each run file's reported n_fresh_by_type has exactly the keys A, B, C,
+     with values summing to n_fresh.
+C5b  S5 (core).  The README rerun's short runs on the Builder's three-type file (out/short_runs.txt).
+     Pass: the line "passed 48 of 48".
+
+C6a  S6 (core).  From the README long run: out/long/cp+ss+spe holds run files for seeds 0 to 9, each
+     config with ga, ss and spe at the spec defaults (Tables 3, 9, 10) and variant cp+ss+spe.
+     Pass: all 10 present and at defaults.
+C6b  S6 (core).  out/long/compare/comparison.txt of the rerun has rows for cp+ss+spe, Reference GA, CPGA,
+     SSGA and SPECPGA, and a thermal-limit block giving, per row, designs over the PBPR limit, max PBPR
+     and mean F_ref within the limit.  My script recomputes these three for cp+ss+spe from its run
+     files and for the four stored ones from the stored originals.
+     Pass: the rows and block are present and every value agrees with mine to the printed precision.
+     Also the data/stored copies the compare read hash-equal the originals they were copied from.
+C6c  S6 (core).  `gatool compare` on a 240-core run and a 560-core run, and on a stored 240 folder and
+     a 560-core run.
+     Pass: both exit non-zero (2) with a message about different model identifiers.
+
+C7a  S7 (secondary).  README test step: src/tests (copies of the repo's GA tests) pass against src/ssga.
+     Also the copies are byte-identical to the repo's tests/ files.
+     Pass: no failures in src/tests; cmp shows identical files.
+C8a  S8 (secondary).  cp+ss+spe and ref short runs, seeds 0-3, with --workers 1 and --workers 4 in two
+     folders.
+     Pass: each seed's run file is identical apart from time_s, run.workers and run.out (and the
+     config hash only if it includes them).
+C9a  S9 (secondary).  README step 4, calcs/frozen_move_repairs.py.
+     Pass: it exits 0 and prints a decoder-repair count for both shared and zero on each core.
+
+K1   Constraint: Python 3.13; numpy, matplotlib, pytest only (no new packages).
+     Pass: python3 --version is 3.13.x; the imports in src/gatool, src/gatool_tests and calcs are only
+     standard library, numpy, pytest, toybwr, ssga, gatool (matplotlib optional).
+K2   Constraint: toybwr is used, never changed.
+     Pass: src/toybwr equals the repo's toybwr/ (diff -r, caches ignored) and the original model.py
+     hash is unchanged.
+K3   Constraint: variant modules' behaviour at default arguments unchanged.
+     Pass: C2a passes and C7a passes.
+K4   Constraint: long runs run here in the cloud.
+     Pass: the long run of the README ran in this session (log present in the rerun).
+
+User originals: SHA-256 of every original listed in mission.md recomputed and compared (no success
+test item names it; logged as the originals check).

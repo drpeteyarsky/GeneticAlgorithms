@@ -1,0 +1,14 @@
+gatool summary: variant cp+ss+spe, core 764, seeds [0], model bwr-toy-2.0.0+data.7aee4f6596df, config hash 6487559e16b3833b, wall time 3.9 s
+seed    F_ref        F    PBPR      SDM    EFPD   cost  fresh by type   valid  time_s
+   0  706.960  707.142  2.4702 +0.01534   880.4  83.00  {'A': 63, 'B': 1}  True     3.6
+F_ref   mean  706.9595  std   0.0000  min  706.9595  max  706.9595
+F       mean  707.1416  std   0.0000  min  707.1416  max  707.1416
+pbpr    mean    2.4702  std   0.0000  min    2.4702  max    2.4702
+sdm     mean    0.0153  std   0.0000  min    0.0153  max    0.0153
+L_efpd  mean  880.4348  std   0.0000  min  880.4348  max  880.4348
+cost    mean   83.0000  std   0.0000  min   83.0000  max   83.0000
+n_fresh mean   64.0000  std   0.0000  min   64.0000  max   64.0000
+designs over the PBPR limit 1 of 1; max PBPR 2.4702; mean F_ref within the limit n/a
+warning W1: cp+ss+spe has no stored results on this core (bwr-toy-2.0.0+data.7aee4f6596df)
+warning W3: differs from the verified/preset configuration in ga.n_cycles, ga.n_gen, ga.pop_size, spe.debuts: results are not comparable with the verified baseline without a rerun of it
+warning W4: 1 seed(s): the seed-to-seed scatter of F_ref (about 0.3 on the 240 core) is as large as most differences between GAs

@@ -70,28 +70,45 @@ class Layout:
     Attributes: region (n_pos,) region number 0-3; fixed (n_pos,) batch of Regions 0-2 (-1 in
     Region 3); r3 (n_r3,) Region 3 positions in scan order; Lf, L1, L2 padded lengths of the
     fresh-type genes and the once- and twice-burned permutations; once0 / twice0 the cycle-1
-    supplies (dicts of type, E, id arrays ordered by candidate number); cells (n_pos,) control cell.
+    supplies (dicts of type, E, id arrays ordered by candidate number); cells (n_pos,) control cell;
+    fresh_types (names a fresh-type gene may take, in gene-value order), fresh_idx (their indices into
+    m.types) and n_types (their number: a fresh-type gene is an integer in [0, n_types)).
     """
 
-    def __init__(self, m):
-        """Build the layout for ToyBWR ``m`` from its reference pattern and node grid."""
+    def __init__(self, m, checkerboard=True, twice_burned_periphery=True, region_model=None, fresh_types=None):
+        """Build the layout for ToyBWR ``m`` from a reference pattern and the node grid.
+
+        checkerboard / twice_burned_periphery (optional, default True, the module's behaviour): with
+        False, the central 4 x 4 block (Regions 0 and 1) or the twice-burned periphery (Region 2) joins
+        Region 3 (gatool heuristic switches).
+        region_model (optional, default m): the model whose reference pattern gives the regions.  gatool
+        passes the default model when ``m`` has a fresh-type selection (toybwr 2.1.0), which has no
+        reference pattern of its own.
+        fresh_types (optional, default every type of m, the module's behaviour): the fuel types a
+        fresh-type gene names, in this order (gatool: the fresh types of the problem in data-file order).
+        Raises ValueError if the region model has no reference pattern, the target lies outside m's
+        depletion states, a region rule fails, or fresh_types is empty or names a type not in m.types."""
         self.m = m
         n = m.n_pos
-        if m.reference_pattern is None:
+        rm = m if region_model is None else region_model
+        if rm.reference_pattern is None:
             raise ValueError("the data file has no reference_pattern; the regions are taken from it")
         if not (0 < m.target_E <= m.n_steps * m.dE):
             raise ValueError(f"the target exposure {m.target_E:.2f} GWd/t must lie within the depletion states "
                              f"(0, {m.n_steps * m.dE:.2f}] GWd/t")
-        ref_batch = m.cand_batch[m.reference_pattern]
+        ref_batch = rm.cand_batch[rm.reference_pattern]
         region = np.full(n, 3)
-        region[ref_batch == "twice"] = 2
+        if twice_burned_periphery:
+            region[ref_batch == "twice"] = 2
         centre = (m.nodes[:, 0] < CENTRE) & (m.nodes[:, 1] < CENTRE)
-        if np.any(centre & (region == 2)):
-            raise ValueError("the central block overlaps the twice-burned periphery")
-        region[centre & (ref_batch == "fresh")] = 0
-        region[centre & (ref_batch == "once")] = 1
-        if (region == 0).sum() + (region == 1).sum() != CENTRE * CENTRE:
-            raise ValueError("the reference pattern's centre block is not a fresh/once checkerboard")
+        if checkerboard:
+            if np.any(centre & (region == 2)):
+                raise ValueError("the central block overlaps the twice-burned periphery")
+            region[centre & (ref_batch == "fresh")] = 0
+            region[centre & (ref_batch == "once")] = 1
+            if (region == 0).sum() + (region == 1).sum() != CENTRE * CENTRE:
+                raise ValueError("the reference pattern's centre block is not a fresh/once checkerboard")
+        self.checkerboard, self.twice_burned_periphery = bool(checkerboard), bool(twice_burned_periphery)
         self.region = region
         self.fixed = np.where(region < 3, region, -1)
         self.r3 = np.flatnonzero(region == 3)
@@ -105,8 +122,13 @@ class Layout:
         self.L1 = max(len(once_ids), n - self.n_r[1])
         self.L2 = max(len(twice_ids), n - self.n_r[0])
         self.L = {0: self.Lf, 1: self.L1, 2: self.L2}
+        self.cap1, self.cap2 = len(once_ids), len(twice_ids)     # cycle-1 supplies (fixed_batch_map rule 3)
         self.cells = m.cell
-        self.n_types = len(m.types)
+        self.fresh_types = list(m.types if fresh_types is None else fresh_types)
+        if not self.fresh_types or any(t not in m.types for t in self.fresh_types):
+            raise ValueError(f"fresh types {self.fresh_types} must be a non-empty list of types of the model {m.types}")
+        self.fresh_idx = np.array([m.types.index(t) for t in self.fresh_types])   # gene value -> index in m.types
+        self.n_types = len(self.fresh_types)
 
 
 class Genome:
@@ -227,11 +249,16 @@ def fixed_batch_map(lay, g):
       1. if n2 > n1: the last Region 3 twice-burned position in scan order becomes once-burned;
          if Region 3 has no twice-burned position, the last Region 3 fresh position becomes
          once-burned instead;
-      2. else if n1 > nf: the last Region 3 once-burned position in scan order becomes fresh.
+      2. else if n1 > nf: the last Region 3 once-burned position in scan order becomes fresh;
+      3. else if n1 or n2 exceeds the cycle-1 supply (lay.cap1, lay.cap2): the last Region 3
+         once-burned position becomes fresh, or the last Region 3 twice-burned one once-burned.
+         Rule 3 never fires with the twice-burned periphery on (the counts above cap n1 and n2 at
+         the supply); it keeps cycle 1 loadable when a gatool heuristic switch removes Region 2.
     Regions 0-2 never change.  Returns (batch map (n_pos,), number of single-position changes).
     """
     b = nominal_batch(lay, g)
     r3 = lay.r3
+    cap1, cap2 = getattr(lay, "cap1", None), getattr(lay, "cap2", None)
     changes = 0
     while True:
         n = np.bincount(b, minlength=3)
@@ -242,6 +269,10 @@ def fixed_batch_map(lay, g):
             b[src[-1]] = 1
         elif n[1] > n[0]:
             b[r3[b[r3] == 1][-1]] = 0
+        elif cap1 is not None and n[1] > cap1:
+            b[r3[b[r3] == 1][-1]] = 0
+        elif cap2 is not None and n[2] > cap2:
+            b[r3[b[r3] == 2][-1]] = 1
         else:
             return b, changes
         changes += 1
@@ -266,7 +297,7 @@ def decode_cycle(lay, g, once, twice, b=None):
     ids = np.full(n, -1)
     lab = np.full(n, -1)
     fpos = np.flatnonzero(b == 0)
-    typ[fpos] = g.ftype[:len(fpos)]
+    typ[fpos] = lay.fresh_idx[g.ftype[:len(fpos)]]       # the identity with the default fresh_types
     for c, perm, sup in ((1, g.perm1, once), (2, g.perm2, twice)):
         pos = np.flatnonzero(b == c)
         if len(pos) > len(sup["id"]):
@@ -322,10 +353,10 @@ def evaluate_population(lay, genomes, n_cycles=N_CYCLES, keep_loadings=False, re
     carry out of cycle 1 is cycle 1's own).  Fitness uses the last cycle only.
     Returns a list (one per genome) of dicts with scalar results: F, F_raw, the five terms, pbpr
     (worst state up to the target), sdm, L_efpd, cost, n_fresh / n_once / n_twice and n_A / n_B
-    fresh of the last cycle, n_repair (positions changed when the map was repaired), relax,
-    resid_max and resid_mean (BOC exposure change between the last two cycles, GWd/t), per-cycle
-    lists cyc_L_efpd, cyc_pbpr, cyc_sdm, cyc_n_fresh, and (if keep_loadings) the decoded loadings,
-    each with E_eoc (this cycle's EOC exposures at the target) and E_carry (the exposures carried on,
+    fresh of the last cycle, n_fresh_by_type (last-cycle fresh count per entry of lay.fresh_types),
+    n_repair (positions changed when the map was repaired), relax, resid_max and resid_mean (BOC
+    exposure change between the last two cycles, GWd/t), per-cycle lists cyc_L_efpd, cyc_pbpr,
+    cyc_sdm, cyc_n_fresh, and (if keep_loadings) the decoded loadings, each with E_eoc (this cycle's EOC exposures at the target) and E_carry (the exposures carried on,
     by position; equal to E_eoc where carried unless relax is on).
     """
     m = lay.m
@@ -378,6 +409,8 @@ def evaluate_population(lay, genomes, n_cycles=N_CYCLES, keep_loadings=False, re
                  cost=float(r["cost"][i]), n_fresh=int((b == 0).sum()), n_once=int((b == 1).sum()),
                  n_twice=int((b == 2).sum()), n_A=int(((b == 0) & (loads[i]["type"] == 0)).sum()),
                  n_B=int(((b == 0) & (loads[i]["type"] == 1)).sum()),
+                 n_fresh_by_type=np.bincount(loads[i]["type"][b == 0],
+                                             minlength=len(m.types))[lay.fresh_idx].tolist(),
                  n_repair=int(maps[i][1]), relax=bool(relax),
                  resid_max=float(np.abs(boc[i] - boc_prev[i]).max()) if boc_prev is not None else float("nan"),
                  resid_mean=float(np.abs(boc[i] - boc_prev[i]).mean()) if boc_prev is not None else float("nan"),
@@ -455,7 +488,9 @@ MOVES = ("change fresh type", "swap once labels", "swap twice labels", "add fres
 def mutate(lay, rng, g, move=None):
     """Apply one mutation move (random if move is None) to a copy of g.
 
-    0: change the type of one fresh bundle (a random nominal fresh position);
+    0: change the type of one fresh bundle (a random nominal fresh position); with one fresh type
+       there is no other type, so a drawn move 0 is drawn again uniformly among moves 1 to 5 (gatool's
+       one-type rule, technical Section 3.2, R9; never taken with two or more types);
     1 / 2: swap two once- / twice-burned shuffle genes (one at a loaded place in the permutation,
            the other anywhere in the padded permutation);
     3 / 4 / 5: one Region 3 position not already of that batch becomes fresh / once / twice
@@ -463,6 +498,8 @@ def mutate(lay, rng, g, move=None):
     Returns (new Genome, move number).
     """
     move = int(rng.integers(6)) if move is None else move
+    if move == 0 and lay.n_types == 1:
+        move = 1 + int(rng.integers(5))
     g = g.copy()
     b = nominal_batch(lay, g)
     if move == 0:

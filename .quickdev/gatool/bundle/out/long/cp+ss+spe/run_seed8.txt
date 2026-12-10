@@ -1,0 +1,16 @@
+gatool 0.1.0-poc  variant cp+ss+spe  seed 8  core 240  model bwr-toy-2.0.0+data.4b40e548443b
+config hash 3ea2947ceb44bc5a  verified combination: False  git 06e53ff799d1
+run time 147.5 s, distinct designs evaluated 4184
+warning W1: cp+ss+spe has no stored results on this core (bwr-toy-2.0.0+data.4b40e548443b)
+
+REPORTED DESIGN
+  F_ref 800.8893  selection F 801.0880  appeal -0.7229
+  EFPD 851.7  cost 28.60 M$  PBPR 1.0132  SDM +0.01096  fresh 22 {'A': 22, 'B': 0}  valid loadings True
+  terms k -0.0222  pbpr -0.2636  sdm -0.0000  eoc +1.3737  cost -0.1986  cost_per_efpd -0.7229
+
+FITTEST DESIGN (hall-of-fame best)
+  F_ref 801.0820  selection F 801.2806  appeal -0.7637
+  EFPD 806.2  cost 28.60 M$  PBPR 0.9985  SDM +0.01337  fresh 22 {'A': 22, 'B': 0}  valid loadings True
+  terms k -0.0197  pbpr -0.0000  sdm -0.0000  eoc +1.3002  cost -0.1986  cost_per_efpd -0.7637
+
+best F_ref (of the selection-best design) every 5th generation: 800.072 800.476 800.476 800.510 800.598 800.787 800.854 800.903 800.998 800.998 801.080 801.080 801.080 801.080 801.082 801.082

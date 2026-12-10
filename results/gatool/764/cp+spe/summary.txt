@@ -1,0 +1,26 @@
+gatool summary: variant cp+spe, core 764, seeds [0, 1, 2, 3, 4, 5, 6, 7, 8, 9], model bwr-toy-2.2.0+data.8493e4f321f0, config hash 7c1fc8bf96005c69
+wall time of the last command 1222.3 s; total compute time 12093.4 s (sum of the seeds' run times)
+seed    F_ref        F    PBPR      SDM    EFPD   cost  fresh by type   valid  extrapolated  time_s
+   0  748.379  748.379  1.8369 +0.02550  1228.5  82.40  {'A': 60, 'B': 4}  True           yes  1170.9
+   1  754.802  754.802  1.8448 +0.02624  1229.4  83.20  {'A': 64, 'B': 0}  True           yes  1211.3
+   2  758.997  758.997  1.6835 +0.02371  1089.3  82.60  {'A': 61, 'B': 3}  True           yes  1240.4
+   3  763.955  763.955  1.6723 +0.01408  1051.7  83.00  {'A': 63, 'B': 1}  True           yes  1196.0
+   4  752.944  752.944  1.6838 +0.01175  1239.7  83.20  {'A': 64, 'B': 0}  True           yes  1205.3
+   5  763.362  763.362  1.6090 +0.01862  1125.4  83.20  {'A': 64, 'B': 0}  True           yes  1210.4
+   6  758.276  758.276  1.7017 +0.02894  1280.4  83.20  {'A': 64, 'B': 0}  True           yes  1232.4
+   7  749.611  749.611  1.6648 +0.03873  1219.9  82.80  {'A': 62, 'B': 2}  True           yes  1243.5
+   8  750.635  750.635  1.6378 +0.02901  1157.5  83.00  {'A': 63, 'B': 1}  True           yes  1162.7
+   9  761.790  761.790  1.6598 +0.01782  1223.8  83.00  {'A': 63, 'B': 1}  True           yes  1220.7
+F_ref   mean  756.2751  std   5.8010  min  748.3791  max  763.9546
+F       mean  756.2751  std   5.8010  min  748.3791  max  763.9546
+pbpr    mean    1.6994  std   0.0789  min    1.6090  max    1.8448
+sdm     mean    0.0234  std   0.0081  min    0.0117  max    0.0387
+L_efpd  mean 1184.5609  std  74.4813  min 1051.6866  max 1280.4374
+cost    mean   82.9600  std   0.2797  min   82.4000  max   83.2000
+n_fresh mean   64.0000  std   0.0000  min   64.0000  max   64.0000
+n_fresh_A mean   62.8000  std   1.3984  min   60.0000  max   64.0000
+n_fresh_B mean    1.2000  std   1.3984  min    0.0000  max    4.0000
+designs over the PBPR limit 10 of 10; max PBPR 1.8448; mean F_ref within the limit n/a
+designs with a cycle length extrapolated past the depletion window 10 of 10
+warning W1: cp+spe has no stored results on this core (bwr-toy-2.2.0+data.8493e4f321f0, cp.fresh_gene = loading)
+warning W4: 4 seed(s): the seed-to-seed scatter of F_ref (about 0.3 on the 240 core) is as large as most differences between GAs

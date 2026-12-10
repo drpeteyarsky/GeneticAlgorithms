@@ -1,0 +1,18 @@
+gatool 0.1.0-poc  variant cp+af+ss+spe  seed 0  core 240  model bwr-toy-2.0.0+data.ed15c6101be6.local
+config hash 827bc1bee81d0710  verified combination: False  git 06e53ff799d1
+run time 0.5 s, distinct designs evaluated 31
+warning W1: cp+af+ss+spe has no stored results on this core (bwr-toy-2.0.0+data.ed15c6101be6.local)
+warning W3: differs from the verified/preset configuration in fuel.C.n_gd, fuel.C.u235_wt, ga.n_cycles, ga.n_gen, ga.pop_size, spe.debuts: results are not comparable with the verified baseline without a rerun of it
+warning W4: 1 seed(s): the seed-to-seed scatter of F_ref (about 0.3 on the 240 core) is as large as most differences between GAs
+
+REPORTED DESIGN
+  F_ref 697.3484  selection F 644.7498  appeal -0.8336
+  EFPD 772.1  cost 29.90 M$  PBPR 1.0934  SDM +0.00364  fresh 23 {'A': 23, 'B': 0, 'C': 0}  valid loadings True
+  terms k -0.0113  pbpr -1.9615  sdm -154.5228  eoc +1.2454  cost -0.2076  cost_per_efpd -0.8336
+
+FITTEST DESIGN (hall-of-fame best)
+  F_ref 793.3555  selection F 792.2253  appeal -0.8501
+  EFPD 716.7  cost 28.30 M$  PBPR 1.3297  SDM +0.01697  fresh 22 {'A': 19, 'B': 0, 'C': 3}  valid loadings True
+  terms k -0.0065  pbpr -9.0299  sdm +0.1058  eoc +1.1559  cost -0.1965  cost_per_efpd -0.8501
+
+best F_ref (of the selection-best design) every 5th generation: 793.098

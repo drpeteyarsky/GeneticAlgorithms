@@ -1,0 +1,5 @@
+Check: how often a reference-genome batch map needs more burned bundles than the cycle-1 inventory (24 once, 24 twice
+on the 240 core) when the twice-burned periphery is off, without the added repair rule (caps switched off).
+$ cd src && python3 -c "...2000 random genomes, Layout(m, True, False), lay.cap1 = lay.cap2 = None, count maps with n1 or n2 > 24..."
+maps over the inventory without rule 3: 106 of 2000
+Without the rule, decode_cycle raises RuntimeError in cycle 1 for these genomes.

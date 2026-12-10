@@ -1,0 +1,86 @@
+gatool comparison, seeds [0, 1, 2, 3, 4, 5, 6, 7, 8, 9]; model bwr-toy-2.2.0+data.dcbc85aa4eff
+Reported design: best of the hall of fame; with SS the most appealing of the top_k_final fittest of the final generation.  F_ref = reference GA fitness (default table, per-core normalizations).
+Configurations: ref = ref (10 seeds); cp = cp (10 seeds); af = af (10 seeds); ss = ss (10 seeds); cp+spe = cp+spe (10 seeds); cp+af = cp+af (10 seeds); cp+ss = cp+ss (10 seeds); af+ss = af+ss (10 seeds); cp+af+ss = cp+af+ss (10 seeds); cp+af+spe = cp+af+spe (10 seeds); cp+ss+spe = cp+ss+spe (10 seeds); cp+af+ss+spe = cp+af+ss+spe (10 seeds)
+
+GA                           F_ref            L_efpd              cost              pbpr               sdm           n_fresh               n_A               n_B    M$/100 EFPD
+ref                779.626+- 4.767   458.510+-24.851    55.880+- 0.973     1.314+- 0.109     0.049+- 0.012    47.000+- 0.000    20.900+- 4.864    26.100+- 4.864   12.209+-0.447
+cp                 764.876+- 4.482   544.033+-123.756    56.590+- 2.568     1.736+- 0.130     0.053+- 0.017    47.700+- 1.889    20.600+- 4.115    27.100+- 3.635   10.682+-1.405
+af                 779.890+- 7.155   463.155+-33.620    56.000+- 0.891     1.298+- 0.115     0.054+- 0.009    47.000+- 0.000    21.500+- 4.453    25.500+- 4.453   12.133+-0.652
+ss                 782.684+-13.582   472.505+-32.473    56.120+- 0.791     1.250+- 0.131     0.051+- 0.012    47.000+- 0.000    22.100+- 3.957    24.900+- 3.957   11.916+-0.633
+cp+spe             779.798+- 3.143  1147.563+-75.837    61.990+- 1.351     1.472+- 0.099     0.015+- 0.005    47.700+- 1.059    47.600+- 0.966     0.100+- 0.316    5.422+-0.363
+cp+af              765.256+- 5.903   591.672+-219.789    57.250+- 3.843     1.677+- 0.103     0.047+- 0.020    48.300+- 2.751    20.600+- 4.766    27.700+- 2.983   10.391+-2.180
+cp+ss              747.135+-12.233   596.789+-49.949    57.020+- 0.761     2.162+- 0.276     0.047+- 0.011    47.000+- 0.000    26.600+- 3.806    20.400+- 3.806    9.604+-0.657
+af+ss              779.494+- 6.448   470.091+-27.300    56.320+- 0.950     1.302+- 0.083     0.049+- 0.009    47.000+- 0.000    23.100+- 4.748    23.900+- 4.748   12.007+-0.510
+cp+af+ss           748.720+-10.014   583.175+-63.069    57.120+- 1.610     2.008+- 0.204     0.044+- 0.015    47.600+- 1.075    23.800+- 4.315    23.800+- 4.211    9.882+-0.915
+cp+af+spe          780.809+- 3.070  1182.113+-57.916    62.280+- 1.275     1.420+- 0.080     0.017+- 0.006    48.000+- 1.054    47.400+- 0.966     0.600+- 0.966    5.282+-0.319
+cp+ss+spe          765.879+-14.033  1286.981+-43.064    61.040+- 0.097     1.579+- 0.150     0.013+- 0.004    47.000+- 0.000    46.700+- 0.483     0.300+- 0.483    4.748+-0.162
+cp+af+ss+spe       773.299+- 8.276  1284.048+-38.148    61.260+- 0.883     1.535+- 0.120     0.012+- 0.003    47.200+- 0.632    46.700+- 1.337     0.500+- 1.080    4.776+-0.188
+
+Thermal limit and criticality of the reported designs (over the limit = PBPR above 1.0 in some state up to the target):
+  ref              designs over the limit 10 of 10; max PBPR 1.473; mean f_k 0.0145 (F penalty 1.45); mean 160 f_pbpr 19.50; mean F_ref of designs within the limit n/a
+  cp               designs over the limit 10 of 10; max PBPR 1.874; mean f_k 0.0115 (F penalty 1.15); mean 160 f_pbpr 34.68; mean F_ref of designs within the limit n/a
+  af               designs over the limit 10 of 10; max PBPR 1.496; mean f_k 0.0139 (F penalty 1.39); mean 160 f_pbpr 19.30; mean F_ref of designs within the limit n/a
+  ss               designs over the limit 10 of 10; max PBPR 1.561; mean f_k 0.0129 (F penalty 1.29); mean 160 f_pbpr 16.62; mean F_ref of designs within the limit n/a
+  cp+spe           designs over the limit 10 of 10; max PBPR 1.636; mean f_k 0.0002 (F penalty 0.02); mean 160 f_pbpr 21.85; mean F_ref of designs within the limit n/a
+  cp+af            designs over the limit 10 of 10; max PBPR 1.861; mean f_k 0.0113 (F penalty 1.13); mean 160 f_pbpr 34.40; mean F_ref of designs within the limit n/a
+  cp+ss            designs over the limit 10 of 10; max PBPR 2.683; mean f_k 0.0059 (F penalty 0.59); mean 160 f_pbpr 53.07; mean F_ref of designs within the limit n/a
+  af+ss            designs over the limit 10 of 10; max PBPR 1.442; mean f_k 0.0130 (F penalty 1.30); mean 160 f_pbpr 19.79; mean F_ref of designs within the limit n/a
+  cp+af+ss         designs over the limit 10 of 10; max PBPR 2.272; mean f_k 0.0074 (F penalty 0.74); mean 160 f_pbpr 51.31; mean F_ref of designs within the limit n/a
+  cp+af+spe        designs over the limit 10 of 10; max PBPR 1.549; mean f_k 0.0002 (F penalty 0.02); mean 160 f_pbpr 20.90; mean F_ref of designs within the limit n/a
+  cp+ss+spe        designs over the limit 10 of 10; max PBPR 1.916; mean f_k 0.0002 (F penalty 0.02); mean 160 f_pbpr 35.80; mean F_ref of designs within the limit n/a
+  cp+af+ss+spe     designs over the limit 10 of 10; max PBPR 1.822; mean f_k 0.0002 (F penalty 0.02); mean 160 f_pbpr 28.02; mean F_ref of designs within the limit n/a
+
+Reported designs with a cycle length extrapolated past the depletion window (efpd_extrapolated; marked [x] per seed below):
+  ref              0 of 10
+  cp               1 of 10
+  af               0 of 10
+  ss               0 of 10
+  cp+spe           10 of 10
+  cp+af            2 of 10
+  cp+ss            0 of 10
+  af+ss            0 of 10
+  cp+af+ss         0 of 10
+  cp+af+spe        10 of 10
+  cp+ss+spe        10 of 10
+  cp+af+ss+spe     10 of 10
+
+Welch t of each configuration against ref (|t| > 2.1 is roughly significant at 5% for 10 vs 10 seeds):
+  cp              F_ref -7.13   L_efpd +2.14   cost +0.82   pbpr +7.88   sdm +0.56   M$/100 EFPD -3.27
+  af              F_ref +0.10   L_efpd +0.35   cost +0.29   pbpr -0.33   sdm +0.99   M$/100 EFPD -0.30
+  ss              F_ref +0.67   L_efpd +1.08   cost +0.61   pbpr -1.20   sdm +0.31   M$/100 EFPD -1.19
+  cp+spe          F_ref +0.10   L_efpd +27.30   cost +11.61   pbpr +3.39   sdm -8.06   M$/100 EFPD -37.26
+  cp+af           F_ref -5.99   L_efpd +1.90   cost +1.09   pbpr +7.67   sdm -0.31   M$/100 EFPD -2.58
+  cp+ss           F_ref -7.83   L_efpd +7.84   cost +2.92   pbpr +9.04   sdm -0.34   M$/100 EFPD -10.37
+  af+ss           F_ref -0.05   L_efpd +0.99   cost +1.02   pbpr -0.29   sdm +0.04   M$/100 EFPD -0.94
+  cp+af+ss        F_ref -8.81   L_efpd +5.82   cost +2.08   pbpr +9.51   sdm -0.78   M$/100 EFPD -7.22
+  cp+af+spe       F_ref +0.66   L_efpd +36.31   cost +12.62   pbpr +2.47   sdm -7.55   M$/100 EFPD -39.89
+  cp+ss+spe       F_ref -2.93   L_efpd +52.69   cost +16.69   pbpr +4.51   sdm -9.02   M$/100 EFPD -49.60
+  cp+af+ss+spe    F_ref -2.09   L_efpd +57.34   cost +12.95   pbpr +4.32   sdm -9.39   M$/100 EFPD -48.47
+
+Mean best F_ref by generation        0       10       20       24       25       26       30       40       50       60       70       75
+  ref               744.725  766.909  771.023  772.598  772.691  772.727  775.267  777.447  778.255  778.591  779.003  779.630
+  cp                750.784  757.316  758.216  758.262  758.262  759.775  760.679  763.670  764.414  764.776  764.876  764.876
+  af                744.603  762.816  768.926  771.311  771.606  771.606  774.122  774.955  775.907  777.575  779.186  780.233
+  ss                744.725  769.240  775.356  776.641  776.649  778.269  779.239  779.859  781.771  783.071  784.517  784.802
+  cp+spe            764.647  772.181  777.528  777.957  777.957  777.957  778.278  778.596  778.878  779.246  779.506  779.798
+  cp+af             750.621  753.864  757.772  759.006  759.006  760.202  760.255  761.881  762.191  764.142  765.006  765.256
+  cp+ss             750.784  761.369  763.353  766.577  767.172  767.398  768.560  770.308  770.893  771.693  774.439  774.722
+  af+ss             744.603  765.443  770.686  771.705  772.101  772.101  772.641  774.634  775.677  778.345  779.085  780.425
+  cp+af+ss          750.621  764.547  768.183  769.522  769.522  769.522  769.904  770.848  771.956  772.319  773.198  773.322
+  cp+af+spe         764.313  775.341  776.111  778.006  778.006  778.121  778.974  779.769  780.586  780.478  780.599  780.809
+  cp+ss+spe         764.647  775.112  779.268  779.900  779.900  779.962  780.875  781.632  782.429  782.469  782.970  783.152
+  cp+af+ss+spe      764.313  777.521  779.538  780.008  780.341  780.341  780.477  781.164  781.328  781.737  782.130  782.679
+
+Per seed (F_ref, EFPD, cost; [x] = cycle length extrapolated past the depletion window):
+  seed 0: ref      788.965 454.0 56.1 | cp       766.595 536.2 56.5 | af       785.969 455.3 55.9 | ss       745.145 528.9 56.9 | cp+spe   777.987 969.1 61.1 [x] | cp+af    759.012 517.8 55.7 | cp+ss    759.100 552.9 56.7 | af+ss    779.910 435.8 55.1 | cp+af+ss 744.379 528.9 56.1 | cp+af+sp 773.947 1210.4 63.1 [x] | cp+ss+sp 769.761 1286.5 61.1 [x] | cp+af+ss 756.926 1300.2 61.1 [x]
+  seed 1: ref      775.293 472.3 56.1 | cp       757.247 537.0 57.0 | af       787.970 443.4 55.7 | ss       785.450 470.1 55.9 | cp+spe   782.617 1134.5 61.1 [x] | cp+af    763.272 470.5 55.1 | cp+ss    726.666 654.9 57.7 | af+ss    784.196 473.4 56.1 | cp+af+ss 754.850 544.8 55.9 | cp+af+sp 783.578 1225.1 62.4 [x] | cp+ss+sp 770.238 1330.1 61.1 [x] | cp+af+ss 767.329 1306.3 60.7 [x]
+  seed 2: ref      782.954 445.0 54.9 | cp       766.744 466.1 55.3 | af       767.241 456.2 55.7 | ss       787.275 434.3 55.3 | cp+spe   780.726 1257.1 62.4 [x] | cp+af    771.258 445.9 55.7 | cp+ss    731.508 637.6 57.5 | af+ss    768.627 499.7 57.5 | cp+af+ss 746.642 643.5 58.9 | cp+af+sp 784.286 1114.9 62.2 [x] | cp+ss+sp 730.925 1271.8 61.1 [x] | cp+af+ss 770.229 1320.7 61.1 [x]
+  seed 3: ref      786.108 437.7 54.7 | cp       757.660 539.4 56.5 | af       785.537 446.7 55.5 | ss       788.341 469.9 56.1 | cp+spe   784.894 1166.2 63.5 [x] | cp+af    755.302 521.9 55.3 | cp+ss    749.609 556.7 56.5 | af+ss    780.110 440.5 55.3 | cp+af+ss 747.012 650.2 60.0 | cp+af+sp 782.419 1159.8 61.1 [x] | cp+ss+sp 767.518 1316.8 61.1 [x] | cp+af+ss 780.698 1333.5 61.1 [x]
+  seed 4: ref      775.610 435.6 55.5 | cp       764.879 512.8 55.3 | af       775.118 527.7 57.1 | ss       781.625 481.9 56.5 | cp+spe   773.108 1131.4 61.1 [x] | cp+af    775.915 1080.0 65.0 [x] | cp+ss    754.595 624.4 57.7 | af+ss    775.660 483.1 56.7 | cp+af+ss 751.620 601.6 57.1 | cp+af+sp 780.375 1137.5 64.8 [x] | cp+ss+sp 756.747 1315.9 60.9 [x] | cp+af+ss 766.214 1294.0 60.5 [x]
+  seed 5: ref      778.251 461.9 56.3 | cp       763.423 880.5 63.5 [x] | af       778.575 447.4 56.1 | ss       788.117 459.3 55.7 | cp+spe   777.814 1168.0 61.1 [x] | cp+af    765.844 913.6 63.9 [x] | cp+ss    734.537 560.1 56.3 | af+ss    790.962 448.8 55.5 | cp+af+ss 741.133 625.7 57.1 | cp+af+sp 780.374 1204.6 61.1 [x] | cp+ss+sp 771.894 1300.7 61.1 [x] | cp+af+ss 777.484 1236.0 61.1 [x]
+  seed 6: ref      778.266 445.5 55.3 | cp       769.009 434.5 54.5 | af       786.470 427.8 54.5 | ss       788.885 441.8 55.5 | cp+spe   781.192 1106.3 61.1 [x] | cp+af    765.609 455.1 54.9 | cp+ss    744.200 684.2 58.3 | af+ss    785.239 438.8 55.5 | cp+af+ss 766.367 453.2 54.3 | cp+af+sp 780.915 1269.9 62.2 [x] | cp+ss+sp 767.704 1191.5 60.9 [x] | cp+af+ss 780.506 1291.0 61.1 [x]
+  seed 7: ref      775.475 519.2 57.7 | cp       766.939 526.0 56.3 | af       777.372 522.2 57.7 | ss       792.758 527.0 57.9 | cp+spe   779.573 1210.3 61.1 [x] | cp+af    763.284 551.3 56.7 | cp+ss    758.608 542.5 55.9 | af+ss    772.883 508.7 57.7 | cp+af+ss 730.716 575.2 56.7 | cp+af+sp 781.746 1097.6 63.7 [x] | cp+ss+sp 765.171 1282.6 60.9 [x] | cp+af+ss 782.344 1224.3 61.1 [x]
+  seed 8: ref      777.082 443.8 55.1 | cp       765.018 473.2 54.7 | af       771.027 455.2 56.3 | ss       782.152 463.8 55.9 | cp+spe   779.924 1152.6 62.4 [x] | cp+af    763.855 455.3 54.7 | cp+ss    753.707 562.6 56.5 | af+ss    780.826 495.2 56.7 | cp+af+ss 744.742 644.5 58.2 | cp+af+sp 782.817 1248.0 61.1 [x] | cp+ss+sp 782.866 1244.8 61.1 [x] | cp+af+ss 771.380 1298.5 61.1 [x]
+  seed 9: ref      778.257 470.1 57.1 | cp       771.249 534.5 56.3 | af       783.623 449.5 55.5 | ss       787.095 448.2 55.5 | cp+spe   780.146 1180.1 65.0 [x] | cp+af    769.206 505.2 55.5 | cp+ss    758.820 592.1 57.1 | af+ss    776.529 477.0 57.1 | cp+af+ss 759.740 564.1 56.9 | cp+af+sp 777.635 1153.4 61.1 [x] | cp+ss+sp 775.965 1329.1 61.1 [x] | cp+af+ss 779.882 1236.0 63.7 [x]
+
+model: bwr-toy-2.2.0+data.dcbc85aa4eff

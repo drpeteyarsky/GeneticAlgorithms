@@ -1,0 +1,53 @@
+gatool comparison, seeds [0, 1, 2, 3, 4, 5, 6, 7, 8, 9]; model bwr-toy-2.2.0+data.ad4809074f80
+Reported design: best of the hall of fame; with SS the most appealing of the top_k_final fittest of the final generation.  F_ref = reference GA fitness (default table, per-core normalizations).
+Configurations: cp+ss+spe_pbpr-worst * = cp+ss+spe (10 seeds); cp+ss+spe_fresh-first * = cp+ss+spe (10 seeds); cp+ss+spe_top-k-elite-3 * = cp+ss+spe (10 seeds); ref_heuristics-off * = ref (10 seeds); cp_heuristics-off * = cp (10 seeds)
+
+GA                                     F_ref            L_efpd              cost              pbpr               sdm           n_fresh               n_A               n_B    M$/100 EFPD
+cp+ss+spe_pbpr-worst *       800.886+- 0.699   849.922+-52.696    28.820+- 0.473     0.997+- 0.031     0.013+- 0.003    22.200+- 0.422    22.000+- 0.471     0.200+- 0.632    3.400+-0.167
+cp+ss+spe_fresh-first *      798.345+- 1.158   529.593+-16.873    25.340+- 0.493     1.070+- 0.060     0.034+- 0.007    20.800+- 0.632    12.300+- 1.337     8.500+- 1.900    4.788+-0.135
+cp+ss+spe_top-k-elite-3 *    800.083+- 1.821   817.787+-76.482    28.500+- 0.950     1.040+- 0.079     0.013+- 0.002    22.000+- 0.816    21.500+- 1.080     0.500+- 1.269    3.506+-0.252
+ref_heuristics-off *         801.105+- 0.167   857.088+-100.997    38.070+- 2.694     0.962+- 0.031     0.013+- 0.002    30.500+- 2.550    22.600+- 2.836     7.900+- 4.332    4.500+-0.626
+cp_heuristics-off *          800.916+- 0.480   817.785+-192.436    31.600+- 1.351     0.980+- 0.029     0.016+- 0.006    26.000+- 1.054    15.000+- 3.464    11.000+- 3.621    4.035+-0.809
+
+Thermal limit and criticality of the reported designs (over the limit = PBPR above 1.0 in some state up to the target):
+  cp+ss+spe_pbpr-worst *     designs over the limit 2 of 10; max PBPR 1.058; mean f_k 0.0001 (F penalty 0.01); mean 160 f_pbpr 0.27; mean F_ref of designs within the limit 801.157
+  cp+ss+spe_fresh-first *    designs over the limit 8 of 10; max PBPR 1.148; mean f_k 0.0083 (F penalty 0.83); mean 160 f_pbpr 1.51; mean F_ref of designs within the limit 799.872
+  cp+ss+spe_top-k-elite-3 *  designs over the limit 5 of 10; max PBPR 1.243; mean f_k 0.0003 (F penalty 0.03); mean 160 f_pbpr 1.01; mean F_ref of designs within the limit 801.166
+  ref_heuristics-off *       designs over the limit 0 of 10; max PBPR 0.995; mean f_k 0.0001 (F penalty 0.01); mean 160 f_pbpr 0.00; mean F_ref of designs within the limit 801.105
+  cp_heuristics-off *        designs over the limit 1 of 10; max PBPR 1.032; mean f_k 0.0011 (F penalty 0.11); mean 160 f_pbpr 0.07; mean F_ref of designs within the limit 800.992
+
+Reported designs with a cycle length extrapolated past the depletion window (efpd_extrapolated; marked [x] per seed below):
+  cp+ss+spe_pbpr-worst *     10 of 10
+  cp+ss+spe_fresh-first *    0 of 10
+  cp+ss+spe_top-k-elite-3 *  9 of 10
+  ref_heuristics-off *       10 of 10
+  cp_heuristics-off *        6 of 10
+
+Welch t of each configuration against cp+ss+spe_pbpr-worst * (|t| > 2.1 is roughly significant at 5% for 10 vs 10 seeds):
+  cp+ss+spe_fresh-first *   F_ref -5.94   L_efpd -18.31   cost -16.11   pbpr +3.42   sdm +9.27   M$/100 EFPD +20.44
+  cp+ss+spe_top-k-elite-3 * F_ref -1.30   L_efpd -1.09   cost -0.95   pbpr +1.63   sdm -0.32   M$/100 EFPD +1.11
+  ref_heuristics-off *      F_ref +0.97   L_efpd +0.20   cost +10.69   pbpr -2.51   sdm +0.26   M$/100 EFPD +5.37
+  cp_heuristics-off *       F_ref +0.11   L_efpd -0.51   cost +6.14   pbpr -1.23   sdm +1.37   M$/100 EFPD +2.43
+
+Mean best F_ref by generation        0       10       20       24       25       26       30       40       50       60       70       75
+  cp+ss+spe_pbpr-worst *      795.772  799.528  800.377  800.491  800.491  800.491  800.671  800.640  801.036  801.099  801.109  801.112
+  cp+ss+spe_fresh-first *     796.775  797.730  797.990  798.058  798.468  798.607  798.952  799.352  799.455  799.456  799.508  799.517
+  cp+ss+spe_top-k-elite-3 *   797.057  799.021  800.018  800.073  800.256  800.256  800.265  800.312  800.327  800.522  800.634  800.690
+  ref_heuristics-off *        799.970  800.376  800.544  800.617  800.630  800.630  800.678  800.818  800.935  801.005  801.058  801.105
+  cp_heuristics-off *         799.768  799.996  800.546  800.614  800.614  800.614  800.711  800.740  800.821  800.873  800.914  800.916
+
+Per seed (F_ref, EFPD, cost; [x] = cycle length extrapolated past the depletion window):
+  seed 0: cp+ss+sp 801.265 925.5 29.9 [x] | cp+ss+sp 797.143 537.2 25.5 | cp+ss+sp 801.304 943.7 29.7 [x] | ref_heur 800.871 714.4 38.7 [x] | cp_heuri 801.432 1037.2 32.4 [x]
+  seed 1: cp+ss+sp 801.091 808.4 28.6 [x] | cp+ss+sp 798.457 522.8 24.6 | cp+ss+sp 799.740 810.0 28.6 [x] | ref_heur 801.066 819.9 35.7 [x] | cp_heuri 800.505 612.2 29.6
+  seed 2: cp+ss+sp 801.103 815.4 28.6 [x] | cp+ss+sp 796.962 542.0 25.5 | cp+ss+sp 801.067 790.4 28.6 [x] | ref_heur 801.075 848.0 40.2 [x] | cp_heuri 801.360 989.0 32.0 [x]
+  seed 3: cp+ss+sp 798.967 854.7 28.6 [x] | cp+ss+sp 797.694 519.8 25.3 | cp+ss+sp 799.715 831.1 28.6 [x] | ref_heur 801.075 842.6 38.2 [x] | cp_heuri 800.453 605.1 30.4
+  seed 4: cp+ss+sp 801.280 934.2 29.5 [x] | cp+ss+sp 798.959 549.0 25.0 | cp+ss+sp 795.264 654.6 26.0 | ref_heur 801.128 894.0 43.4 [x] | cp_heuri 800.640 641.4 30.8
+  seed 5: cp+ss+sp 801.251 905.2 28.6 [x] | cp+ss+sp 797.123 552.9 25.7 | cp+ss+sp 801.202 874.9 28.6 [x] | ref_heur 801.421 1041.6 35.6 [x] | cp_heuri 801.154 871.6 33.8 [x]
+  seed 6: cp+ss+sp 801.072 795.0 28.6 [x] | cp+ss+sp 797.815 495.3 24.6 | cp+ss+sp 801.097 806.2 28.6 [x] | ref_heur 801.366 1012.4 35.9 [x] | cp_heuri 800.235 752.1 32.5 [x]
+  seed 7: cp+ss+sp 801.089 807.3 28.6 [x] | cp+ss+sp 799.903 531.7 26.2 | cp+ss+sp 800.615 858.3 28.6 [x] | ref_heur 800.988 787.6 39.3 [x] | cp_heuri 801.285 948.6 32.2 [x]
+  seed 8: cp+ss+sp 801.107 814.8 28.6 [x] | cp+ss+sp 799.840 524.8 25.5 | cp+ss+sp 801.159 847.8 28.6 [x] | ref_heur 801.016 808.5 39.2 [x] | cp_heuri 801.527 1094.1 32.4 [x]
+  seed 9: cp+ss+sp 800.634 838.8 28.6 [x] | cp+ss+sp 799.553 520.5 25.5 | cp+ss+sp 799.668 760.9 29.1 [x] | ref_heur 801.045 801.8 34.5 [x] | cp_heuri 800.570 626.6 29.9
+
+* W3: the configuration differs from the verified one; not comparable with the verified baseline without a rerun of it.
+
+model: bwr-toy-2.2.0+data.ad4809074f80

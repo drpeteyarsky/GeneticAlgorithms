@@ -58,8 +58,8 @@ def default_genome(cl, rng, design=DEFAULT_DESIGN, dmax=C.DMAX_FROZEN):
     """Initial slice genome: (dr, dth) drawn as in the CPGA; (u, d) at the default design's values
     at every location; D_max at its frozen value.  Not yet decoded."""
     n = cl.n
-    u, d = C.DESIGN_UD[design]
-    return C.Genome(rng.uniform(-C.DR_INIT, C.DR_INIT, n), rng.uniform(*C.DTH_B, n), np.full(n, u), np.full(n, d),
+    u, d = cl.design_ud[cl.fresh_types.index(design)]
+    return C.Genome(rng.uniform(-cl.dr_init, cl.dr_init, n), rng.uniform(*C.DTH_B, n), np.full(n, u), np.full(n, d),
                     dmax)
 
 
@@ -86,7 +86,7 @@ def open_parts(cl, g, open_):
     parts = []
     if "move" in open_:
         parts += [("move", int(k)) for k in np.flatnonzero(g.dec["reason"] != C.FORCED)]
-    if "fresh" in open_:
+    if "fresh" in open_ and not cl.one_pickable:     # gatool R9: one pickable fresh type, nothing to change
         parts += [("fresh", int(k)) for k in np.flatnonzero(g.dec["fresh"])]
     if "dmax" in open_:
         parts.append(("dmax", -1))
@@ -97,11 +97,11 @@ def mutate_open(cl, rng, g, open_):
     """CPGA never-silent mutation (Section 5.2, revision 3) restricted to the open groups.  Returns
     (expressed Genome, (kind, location))."""
     parts = open_parts(cl, g, open_)
-    order = rng.permutation(len(parts))[:C.MUT_PARTS]
+    order = rng.permutation(len(parts))[:cl.mut_parts]
     e, kind, k = g, None, None
     for i in order:
         kind, k = parts[int(i)]
-        for _ in range(1 if kind == "fresh" else C.MUT_DRAWS):
+        for _ in range(1 if kind == "fresh" else cl.mut_draws):
             e = C.express(cl, C._step(cl, rng, g, kind, k))
             if e.dec["key"] != g.dec["key"]:
                 return e, (kind, k)
@@ -116,19 +116,22 @@ def debut_genome(cl, rng, elite, open_, mode="mutated", taken=None):
     D_max too if its group is open), and the mutation is never silent: the whole draw is repeated, up
     to C.MUT_DRAWS times, until the decoded loading differs from the elite's and from every loading in
     ``taken`` (keys of the debut individuals made so far).  mode "random": every gene drawn at random,
-    the CPGA's initial draw (D_max drawn in [0.5, 4] if open, else kept frozen).
+    the CPGA's initial draw (D_max drawn in [0.5, 4] if open, else kept frozen; the fresh genes by
+    ``cpga.fresh_draw``, so gatool's loading gene takes its even draw there).  With one pickable fresh
+    type (gatool R9) the mutated debut still draws the fresh genes' steps, so the random stream is that
+    of a problem with more types; the values snap to the one type.
     Returns (expressed Genome, number of draws)."""
     n = cl.n
     taken = set() if taken is None else taken
     if mode == "random":
         return C.express(cl, C.random_genome(cl, rng, elite.dmax, freeze="dmax" not in open_)), 1
-    su, sd = C.SIG_FRESH * (C.U_B[1] - C.U_B[0]), C.SIG_FRESH * (C.D_B[1] - C.D_B[0])
-    for draw in range(1, C.MUT_DRAWS + 1):
-        h = C.Genome(np.clip(elite.dr + rng.normal(0, C.SIG_DR, n), *C.DR_B),
-                     np.clip(elite.dth + rng.normal(0, C.SIG_DTH, n), *C.DTH_B),
-                     np.clip(elite.u + rng.normal(0, su, n), *C.U_B),
-                     np.clip(elite.d + rng.normal(0, sd, n), *C.D_B),
-                     float(np.clip(elite.dmax + rng.normal(0, C.SIG_DMAX), *C.DMAX_B)) if "dmax" in open_ else elite.dmax)
+    su, sd = cl.sig_fresh * (cl.u_b[1] - cl.u_b[0]), cl.sig_fresh * (cl.d_b[1] - cl.d_b[0])
+    for draw in range(1, cl.mut_draws + 1):
+        h = C.Genome(np.clip(elite.dr + rng.normal(0, cl.sig_dr, n), *C.DR_B),
+                     np.clip(elite.dth + rng.normal(0, cl.sig_dth, n), *C.DTH_B),
+                     np.clip(elite.u + rng.normal(0, su, n), *cl.u_b),
+                     np.clip(elite.d + rng.normal(0, sd, n), *cl.d_b),
+                     float(np.clip(elite.dmax + rng.normal(0, cl.sig_dmax), *C.DMAX_B)) if "dmax" in open_ else elite.dmax)
         e = C.express(cl, h)
         if e.dec["key"] != elite.dec["key"] and e.dec["key"] not in taken:
             break

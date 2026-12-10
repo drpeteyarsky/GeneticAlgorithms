@@ -1,0 +1,52 @@
+$ python3 -m gatool list
+Axes: genome (ref | cp), fitness form (linear | af), mating (roulette | ss), schedule (single | spe)
+Presets: reference = ref, cpga = cp, afga = af, ssga = ss, specpga = cp+spe
+Figures of merit (default role, form, weights):
+  k              {"role": "fitness", "form": "linear", "w": 100.0}
+  pbpr           {"role": "fitness", "form": "linear", "w": 160.0, "w_minus": 160.0, "w_plus": 1.0, "x_c": 0.5, "states": "mean"}
+  sdm            {"role": "fitness", "form": "linear", "w": 160.0, "w_minus": 160.0, "w_plus": 0.2, "x_c": 0.5}
+  eoc            {"role": "fitness", "form": "linear", "w": 1.0}
+  cost           {"role": "fitness", "form": "linear", "w": 0.2}
+  cost_per_efpd  {"role": "off", "form": "linear", "w": 1.0}
+Combinations (spec Table 2):
+   1  ref            verified on 240 (10 seeds)
+   2  cp             verified on 240 (10 seeds)
+   3  af             verified on 240 (5 seeds)
+   4  ss             verified on 240 (10 seeds)
+   5  cp+spe         verified on 240 (10 seeds)
+   6  cp+af          new
+   7  cp+ss          new
+   8  af+ss          new
+   9  cp+af+ss       new
+  10  cp+af+spe      new
+  11  cp+ss+spe      new
+  12  cp+af+ss+spe   new
+  13  spe            rejected (E1: SPE needs the CP genome)
+  14  af+spe         rejected (E1: SPE needs the CP genome)
+  15  ss+spe         rejected (E1: SPE needs the CP genome)
+  16  af+ss+spe      rejected (E1: SPE needs the CP genome)
+exit: 0
+
+$ python3 -m gatool check --preset ssga --set ss.top_k_elite=5 | head -8
+warning W3: differs from the verified/preset configuration in ss.top_k_elite: results are not comparable with the verified baseline without a rerun of it
+model: bwr-toy-2.0.0+data.4b40e548443b
+config hash: 9f201423ba451035
+{
+ "run": {
+  "variant": "ss",
+  "seeds": [
+   0,
+
+$ python3 -m gatool check --variant ss+spe --set ga.p_mut=2 --set fom.cost.form=asym --set ss.k_mate=80
+error E7: ga.p_mut = 2 is out of range (in [0, 1])
+error E7: ss.k_mate = 80 must be < pop_size (75)
+error E1: spe without cp (ss+spe): the SPE slice is defined only on the CP genome's gene groups (future work, spec Section 11)
+error E11: fom.cost.form = asym: the log form needs a limit; only ('pbpr', 'sdm') have one
+warning W1: af+ss+spe has no stored results on this core (bwr-toy-2.0.0+data.4b40e548443b)
+warning W3: differs from the verified/preset configuration in fom.cost.form, ga.p_mut, ss.k_mate: results are not comparable with the verified baseline without a rerun of it
+warning W5: a figure uses the asym form but af is not named; the run is named by the table: af+ss+spe
+exit: 2
+
+$ python3 -m gatool compare out/short/240/cp+ss+spe out/short/560/cp+ss+spe
+error: refusing to compare runs with different toy model identifiers: cp+ss+spe: ['bwr-toy-2.0.0+data.4b40e548443b']; cp+ss+spe: ['bwr-toy-2.0.0+data.563ac062b072']
+exit: 2

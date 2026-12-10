@@ -1,0 +1,534 @@
+"""Configuration of gatool: defaults, presets, variant tokens, resolution and validation.
+
+A configuration is a nested dict of sections ([run], [ga], [heuristics], [fom], [fuel], [ref], [cp],
+[ss], [spe]).  The user gives only what changes (a TOML file, keyword arguments or --set overrides);
+``resolve`` fills in the defaults, the preset and the variant tokens; ``validate`` lists every error
+(E1 to E12) and warning (W1 to W5) of the spec, Section 7, at once.
+"""
+import copy
+import datetime
+import hashlib
+import json
+import os
+import tomllib
+
+TOKENS = ("cp", "af", "ss", "spe")                       # canonical order of the variant tokens
+GROUPS = ("move", "fresh", "dmax")                       # CP gene groups for the SPE schedule
+FIGURES = ("k", "pbpr", "sdm", "eoc", "cost", "cost_per_efpd")
+LIMITED = ("pbpr", "sdm")                                # figures with a limit (may use the asym form)
+ROLES = ("fitness", "appeal", "both", "off")
+SIGN = dict(k=-1, pbpr=-1, sdm=-1, eoc=+1, cost=-1, cost_per_efpd=-1)   # penalty -1, reward +1 (fixed)
+
+PRESETS = {                                              # spec Table 11
+    "reference": dict(variant="ref"),
+    "cpga": dict(variant="cp"),
+    "afga": dict(variant="af"),
+    "ssga": dict(variant="ss"),
+    "specpga": dict(variant="cp+spe"),
+}
+# combinations with stored 240-core results on toy model 2.0.0 (spec Table 2) and their stored seeds
+VERIFIED_240 = {"ref": 10, "cp": 10, "af": 5, "ss": 10, "cp+spe": 10}
+RELEASED_240_ID = "bwr-toy-2.0.0+data.4b40e548443b"
+
+DEFAULTS = {
+    "run": dict(variant="ref", seeds=list(range(10)), workers=1, out=None, core=240, data=None),
+    "ga": dict(pop_size=75, n_gen=75, p_cross=0.8, p_mut=0.2, n_elite=1, n_hof=5, n_cycles=8),
+    "heuristics": dict(checkerboard=True, twice_burned_periphery=True, no_adjacent_once=True),
+    "fom": dict(
+        f0=800.0, f_floor=1e-3,
+        k=dict(role="fitness", form="linear", w=100.0),
+        pbpr=dict(role="fitness", form="linear", w=160.0, w_minus=160.0, w_plus=1.0, x_c=0.5, states="mean"),
+        sdm=dict(role="fitness", form="linear", w=160.0, w_minus=160.0, w_plus=0.2, x_c=0.5),
+        eoc=dict(role="fitness", form="linear", w=1.0),
+        cost=dict(role="fitness", form="linear", w=0.2),
+        cost_per_efpd=dict(role="off", form="linear", w=1.0)),
+    # shortcut: two numeric descriptors per fuel type (u235_wt, n_gd), as the CP genome's (u, d) genes;
+    # a library described by other or more numbers needs an n-dimensional fresh gene in ssga/cpga.py
+    "fuel": {"A": dict(u235_wt=4.2, n_gd=8), "B": dict(u235_wt=3.6, n_gd=5)},
+    "ref": dict(relax=False),
+    "cp": dict(mutation="never_silent", sig_dr=1.0, sig_dth=15.0, sig_fresh=0.25, sig_dmax=0.5, mut_draws=20,
+               mut_parts=10, dmax=2.0, freeze_dmax=True, dr_init=3.0),
+    "ss": dict(top_k_elite=10, top_k_final=10, p_elite=0.2, k_mate=3, rest_k=1),
+    "spe": dict(stages=[["move"], ["move", "fresh", "dmax"]], debuts=[25], frozen_design=None,
+                frozen_move="shared", debut_mode="mutated", debut_parent="fitness_elite"),
+}
+ASYM_ONLY = ("w_minus", "w_plus", "x_c")                 # figure keys used only by the asym form
+LINEAR_ONLY = ("w",)
+SECTION_CONCEPT = {"ref": None, "cp": "cp", "ss": "ss", "spe": "spe"}   # None = reference genome only
+
+# Table 5: what the af and ss tokens change in the figures-of-merit table
+TOKEN_FOM = {
+    "af": {"pbpr": dict(form="asym", w_minus=160.0, w_plus=1.0, x_c=0.5),
+           "sdm": dict(form="asym", w_minus=160.0, w_plus=0.2, x_c=0.5)},
+    "ss": {"cost": dict(role="off"), "cost_per_efpd": dict(role="appeal", w=1.0)},
+}
+
+# ranges, spec Tables 3 to 10: key -> (type, check, text)
+_RANGES = {
+    ("ga", "pop_size"): (int, lambda v: v >= 4, ">= 4"),
+    ("ga", "n_gen"): (int, lambda v: v >= 1, ">= 1"),
+    ("ga", "p_cross"): (float, lambda v: 0 <= v <= 1, "in [0, 1]"),
+    ("ga", "p_mut"): (float, lambda v: 0 <= v <= 1, "in [0, 1]"),
+    ("ga", "n_elite"): (int, lambda v: v >= 1, ">= 1 and < pop_size"),
+    ("ga", "n_hof"): (int, lambda v: v >= 1, ">= 1"),
+    ("ga", "n_cycles"): (int, lambda v: v >= 2, ">= 2"),
+    ("run", "workers"): (int, lambda v: v >= 1, ">= 1"),
+    ("run", "core"): (int, lambda v: v in (240, 560, 764), "240, 560 or 764"),
+    ("fom", "f0"): (float, lambda v: True, "a number"),
+    ("fom", "f_floor"): (float, lambda v: v > 0, "> 0"),
+    ("ref", "relax"): (bool, lambda v: True, "true or false"),
+    ("cp", "mutation"): (str, lambda v: v in ("never_silent", "gaussian"), "never_silent or gaussian"),
+    ("cp", "sig_dr"): (float, lambda v: v > 0, "> 0"),
+    ("cp", "sig_dth"): (float, lambda v: v > 0, "> 0"),
+    ("cp", "sig_fresh"): (float, lambda v: v > 0, "> 0"),
+    ("cp", "sig_dmax"): (float, lambda v: v > 0, "> 0"),
+    ("cp", "mut_draws"): (int, lambda v: v >= 1, ">= 1"),
+    ("cp", "mut_parts"): (int, lambda v: v >= 1, ">= 1"),
+    ("cp", "dmax"): (float, lambda v: 0.5 <= v <= 4.0, "in [0.5, 4] pitches"),
+    ("cp", "freeze_dmax"): (bool, lambda v: True, "true or false"),
+    ("cp", "dr_init"): (float, lambda v: 0 < v <= 9.0, "in (0, 9] pitches"),
+    ("ss", "top_k_elite"): (int, lambda v: v >= 1, ">= 1 and <= pop_size"),
+    ("ss", "top_k_final"): (int, lambda v: v >= 1, ">= 1 and <= pop_size"),
+    ("ss", "p_elite"): (float, lambda v: 0 <= v <= 1, "in [0, 1]"),
+    ("ss", "k_mate"): (int, lambda v: v >= 1, ">= 1 and < pop_size"),
+    ("ss", "rest_k"): (int, lambda v: v >= 1, ">= 1 and < pop_size"),
+    ("spe", "frozen_move"): (str, lambda v: v in ("shared", "zero"), "shared or zero"),
+    ("spe", "debut_mode"): (str, lambda v: v in ("mutated", "random"), "mutated or random"),
+    ("spe", "debut_parent"): (str, lambda v: v in ("fitness_elite", "both"), "fitness_elite or both"),
+}
+_FIG_RANGES = {
+    "role": (str, lambda v: v in ROLES, "fitness, appeal, both or off"),
+    "form": (str, lambda v: v in ("linear", "asym"), "linear or asym"),
+    "w": (float, lambda v: v >= 0, ">= 0"),
+    "w_minus": (float, lambda v: v >= 0, ">= 0"),
+    "w_plus": (float, lambda v: v >= 0, ">= 0"),
+    "x_c": (float, lambda v: 0 < v < 1, "in (0, 1)"),
+    "states": (str, lambda v: v in ("mean", "worst"), "mean or worst"),
+}
+
+
+class ConfigError(Exception):
+    """Validation failed; ``errors`` and ``warnings`` are lists of (code, message)."""
+
+    def __init__(self, errors, warnings=()):
+        """Store the error and warning lists."""
+        super().__init__("; ".join(f"{c}: {m}" for c, m in errors))
+        self.errors, self.warnings = list(errors), list(warnings)
+
+
+# ---------------------------------------------------------------------------------------------
+# Variant names
+# ---------------------------------------------------------------------------------------------
+def parse_variant(name):
+    """Token tuple of a variant name ('ref', 'cp+ss+spe', a preset name).  Raises ValueError."""
+    name = str(name).strip()
+    if name in PRESETS:
+        name = PRESETS[name]["variant"]
+    if name == "ref":
+        return ()
+    toks = name.split("+")
+    if any(t not in TOKENS for t in toks) or len(set(toks)) != len(toks):
+        raise ValueError(f"unknown variant {name!r}: use 'ref', tokens {TOKENS} joined with '+', or a preset "
+                         f"{tuple(PRESETS)}")
+    return tuple(t for t in TOKENS if t in toks)
+
+
+def variant_name(tokens):
+    """Canonical name of a token tuple ('ref' for none)."""
+    return "+".join(t for t in TOKENS if t in tokens) or "ref"
+
+
+def all_combinations():
+    """The 16 combinations in the order of spec Table 2, as (name, valid, status) rows."""
+    names = ["ref", "cp", "af", "ss", "cp+spe", "cp+af", "cp+ss", "af+ss", "cp+af+ss", "cp+af+spe", "cp+ss+spe",
+             "cp+af+ss+spe", "spe", "af+spe", "ss+spe", "af+ss+spe"]
+    rows = []
+    for n in names:
+        valid = "spe" not in n or "cp" in n
+        status = (f"verified on 240 ({VERIFIED_240[n]} seeds)" if n in VERIFIED_240 else
+                  "new" if valid else "rejected (E1: SPE needs the CP genome)")
+        rows.append((n, valid, status))
+    return rows
+
+
+# ---------------------------------------------------------------------------------------------
+# User configuration: TOML, keyword arguments, --set overrides
+# ---------------------------------------------------------------------------------------------
+def load_toml(path):
+    """Read a TOML configuration file into a nested dict."""
+    with open(path, "rb") as f:
+        return tomllib.load(f)
+
+
+def parse_set(item):
+    """Parse one --set override 'a.b.c=value' into (['a','b','c'], value); the value is read as TOML,
+    else kept as a string."""
+    if "=" not in item:
+        raise ValueError(f"--set needs key=value, got {item!r}")
+    key, val = item.split("=", 1)
+    try:
+        v = tomllib.loads(f"x = {val}")["x"]
+    except tomllib.TOMLDecodeError:
+        v = val
+    return key.strip().split("."), v
+
+
+def set_path(d, path, value):
+    """Set d[path[0]][path[1]]... = value, creating dicts on the way."""
+    for p in path[:-1]:
+        d = d.setdefault(p, {})
+    d[path[-1]] = value
+
+
+def merge(a, b):
+    """Deep-merge dict b into a copy of a (b wins)."""
+    out = copy.deepcopy(a)
+    for k, v in b.items():
+        if isinstance(v, dict) and isinstance(out.get(k), dict):
+            out[k] = merge(out[k], v)
+        else:
+            out[k] = copy.deepcopy(v)
+    return out
+
+
+def flatten(d, prefix=()):
+    """List of (path tuple, value) for every leaf of a nested dict."""
+    out = []
+    for k, v in d.items():
+        if isinstance(v, dict):
+            out += flatten(v, prefix + (k,))
+        else:
+            out.append((prefix + (k,), v))
+    return out
+
+
+def config(variant=None, preset=None, core=None, seeds=None, **sections):
+    """Build a user configuration dict for ``gatool.run`` (Python interface).
+
+    variant / preset / core / seeds go to [run]; every other keyword is a section dict, e.g.
+    ss={"top_k_elite": 5}, run={"workers": 4, "out": "out/x"}.  Returns the user dict (unresolved)."""
+    user = {k: copy.deepcopy(v) for k, v in sections.items()}
+    run = user.setdefault("run", {})
+    if preset is not None:
+        user["preset"] = preset
+    for k, v in (("variant", variant), ("core", core), ("seeds", seeds)):
+        if v is not None:
+            run[k] = v
+    return user
+
+
+# ---------------------------------------------------------------------------------------------
+# Resolution
+# ---------------------------------------------------------------------------------------------
+def variant_defaults(tokens):
+    """Defaults for a variant: DEFAULTS with the token changes of spec Table 5."""
+    base = copy.deepcopy(DEFAULTS)
+    for t in ("af", "ss"):
+        if t in tokens:
+            base["fom"] = merge(base["fom"], TOKEN_FOM[t])
+    base["run"]["variant"] = variant_name(tokens)
+    return base
+
+
+def resolve(user):
+    """Resolve a user configuration into the full configuration.
+
+    Returns (cfg, info): cfg is the full nested dict; info holds tokens, the user-set paths, the
+    preset name, the named-af flag, the table-af flag and the parse errors (code, message)."""
+    user = copy.deepcopy(user)
+    errors = []
+    preset = user.pop("preset", None)
+    run_u = user.get("run", {}) if isinstance(user.get("run"), dict) else {}
+    vname = run_u.get("variant")
+    if preset is not None:
+        if preset not in PRESETS:
+            errors.append(("E7", f"unknown preset {preset!r}; presets are {tuple(PRESETS)}"))
+            preset = None
+        elif vname is None:
+            vname = PRESETS[preset]["variant"]
+    if vname is None:
+        vname = "ref"
+    try:
+        tokens = parse_variant(vname)
+    except ValueError as e:
+        errors.append(("E7", f"run.variant: {e}"))
+        tokens = ()
+    if vname in PRESETS and preset is None:
+        preset = vname
+    base = variant_defaults(tokens)
+    cfg = merge(base, {k: v for k, v in user.items()})
+    cfg["run"]["variant"] = variant_name(tokens)
+    if cfg["spe"]["frozen_design"] is None:
+        cfg["spe"]["frozen_design"] = "A"     # replaced by the library's first type in validate
+    paths = [p for p, _ in flatten(user)]
+    table_af = any(cfg["fom"][f].get("form") == "asym" for f in FIGURES if isinstance(cfg["fom"].get(f), dict))
+    info = dict(tokens=tokens, user_paths=paths, preset=preset, named_af="af" in tokens, table_af=table_af,
+                parse_errors=errors, base=base)
+    return cfg, info
+
+
+def effective_tokens(cfg, info):
+    """Tokens the run actually uses: the af token follows the figures-of-merit table (spec Section 3)."""
+    t = set(info["tokens"]) - {"af"}
+    if info["table_af"]:
+        t.add("af")
+    return tuple(x for x in TOKENS if x in t)
+
+
+def config_hash(cfg):
+    """SHA-256 (first 16 hex digits) of the resolved configuration without run.seeds, run.workers and
+    run.out, so seeds may be added to one output folder."""
+    c = copy.deepcopy(cfg)
+    for k in ("seeds", "workers", "out"):
+        c["run"].pop(k, None)
+    return hashlib.sha256(json.dumps(c, sort_keys=True).encode()).hexdigest()[:16]
+
+
+def data_path(cfg):
+    """Data file of the run: run.data if given, else toybwr's released file for run.core."""
+    if cfg["run"].get("data"):
+        return os.path.abspath(cfg["run"]["data"])
+    from toybwr.model import core_data_path
+    return core_data_path(int(cfg["run"]["core"]))
+
+
+def default_out(cfg):
+    """Default output folder runs/<variant>-<core>-<date>."""
+    core = cfg["run"]["core"] if not cfg["run"].get("data") else os.path.splitext(os.path.basename(cfg["run"]["data"]))[0]
+    return os.path.join("runs", f"{cfg['run']['variant']}-{core}-{datetime.date.today().isoformat()}")
+
+
+# ---------------------------------------------------------------------------------------------
+# Validation
+# ---------------------------------------------------------------------------------------------
+def _typed(v, typ):
+    """True if v has the type typ (int accepts no bool; float accepts int)."""
+    if typ is bool:
+        return isinstance(v, bool)
+    if typ is int:
+        return isinstance(v, int) and not isinstance(v, bool)
+    if typ is float:
+        return isinstance(v, (int, float)) and not isinstance(v, bool)
+    return isinstance(v, typ)
+
+
+def validate(cfg, info, model=None):
+    """Check a resolved configuration.  Returns (errors, warnings, model), each a list of (code, text).
+
+    model: a ToyBWR already built from the data file, or None to build it here (needed for E8, E12,
+    W1 and the model identifier).  The model is returned so the caller need not build it again."""
+    errors = list(info["parse_errors"])
+    warns = []
+    tokens = effective_tokens(cfg, info)
+    cp, ss, spe = "cp" in tokens, "ss" in tokens, "spe" in tokens
+    user = set(info["user_paths"])
+    base = variant_defaults(info["tokens"])
+
+    # E6: unknown sections and parameters, parameters of switched-off concepts
+    for path in sorted(user):
+        sec = path[0]
+        if sec not in DEFAULTS:
+            errors.append(("E6", f"unknown section or parameter {'.'.join(path)}"))
+            continue
+        if sec == "fuel":
+            if len(path) != 3 or path[2] not in ("u235_wt", "n_gd"):
+                errors.append(("E6", f"unknown parameter {'.'.join(path)} (fuel.<type>.u235_wt or .n_gd)"))
+            continue
+        if sec == "fom" and len(path) >= 2 and path[1] in FIGURES:
+            if len(path) != 3 or path[2] not in DEFAULTS["fom"][path[1]]:
+                errors.append(("E6", f"unknown parameter {'.'.join(path)}"))
+            continue
+        if len(path) != 2 or path[1] not in DEFAULTS[sec]:
+            errors.append(("E6", f"unknown parameter {'.'.join(path)}"))
+            continue
+        if sec == "ref" and cp:
+            if path[1] == "relax":
+                if cfg["ref"]["relax"]:
+                    errors.append(("E2", "ref.relax = true with cp: under-relaxation exists only for the reference genome"))
+                else:
+                    errors.append(("E6", "ref.relax set with cp (the CP genome has no relaxation)"))
+            continue
+        concept = SECTION_CONCEPT.get(sec)
+        if concept and concept not in tokens:
+            errors.append(("E6", f"{'.'.join(path)} is a parameter of '{concept}', which this variant "
+                                 f"({variant_name(tokens)}) does not use"))
+        if sec == "cp" and path[1] == "freeze_dmax" and spe:
+            errors.append(("E5", "cp.freeze_dmax set with spe: the stage schedule decides when D_max is free"))
+
+    # E7: types and ranges
+    def chk(sec, key, val, rng):
+        typ, ok, text = rng
+        if not _typed(val, typ) or not ok(val):
+            errors.append(("E7", f"{sec}.{key} = {val!r} is out of range ({text})"))
+            return False
+        return True
+
+    for (sec, key), rng in _RANGES.items():
+        if sec in cfg and key in cfg[sec]:
+            chk(sec, key, cfg[sec][key], rng)
+    seeds = cfg["run"]["seeds"]
+    if not isinstance(seeds, list) or not seeds or not all(_typed(s, int) and s >= 0 for s in seeds):
+        errors.append(("E7", f"run.seeds = {seeds!r} must be a non-empty list of integers >= 0"))
+        seeds = [0]
+    ga = cfg["ga"]
+    pop = ga["pop_size"] if _typed(ga["pop_size"], int) else 0
+    if _typed(ga["n_elite"], int) and pop and ga["n_elite"] >= pop:
+        errors.append(("E7", f"ga.n_elite = {ga['n_elite']} must be < pop_size ({pop})"))
+    for f in FIGURES:
+        fig = cfg["fom"].get(f)
+        if not isinstance(fig, dict):
+            errors.append(("E6", f"fom.{f} must be a table"))
+            continue
+        for k, v in fig.items():
+            if k in _FIG_RANGES:
+                chk(f"fom.{f}", k, v, _FIG_RANGES[k])
+    if ss and pop:
+        sc = cfg["ss"]
+        for k in ("top_k_elite", "top_k_final"):
+            if _typed(sc[k], int) and sc[k] > pop:
+                errors.append(("E7", f"ss.{k} = {sc[k]} must be <= pop_size ({pop})"))
+        for k in ("k_mate", "rest_k"):
+            if _typed(sc[k], int) and sc[k] >= pop:
+                errors.append(("E7", f"ss.{k} = {sc[k]} must be < pop_size ({pop})"))
+        if _typed(ga["n_elite"], int) and ga["n_elite"] + 1 > pop - 1:
+            errors.append(("E7", f"ga.n_elite + the appeal elite ({ga['n_elite'] + 1}) must be <= pop_size - 1"))
+
+    # E1, E3, E4
+    if "spe" in info["tokens"] and "cp" not in info["tokens"]:
+        errors.append(("E1", f"spe without cp ({variant_name(info['tokens'])}): the SPE slice is defined only on "
+                             "the CP genome's gene groups (future work, spec Section 11)"))
+    if spe and cp and cfg["cp"]["mutation"] == "gaussian":
+        errors.append(("E3", "cp.mutation = gaussian with spe: the SPE slice and debut use the never-silent mutation"))
+    if spe:
+        st, db = cfg["spe"]["stages"], cfg["spe"]["debuts"]
+        msg = None
+        n_gen = ga["n_gen"] if _typed(ga["n_gen"], int) else 0
+        if not isinstance(st, list) or not st or not all(isinstance(s, list) and s for s in st):
+            msg = "spe.stages must be a list of non-empty lists of gene groups"
+        elif not isinstance(db, list) or not all(_typed(d, int) for d in db):
+            msg = "spe.debuts must be a list of integers"
+        elif len(st) != len(db) + 1:
+            msg = f"need one debut per later stage ({len(st)} stages, {len(db)} debuts)"
+        elif any(g not in GROUPS for s in st for g in s):
+            msg = f"gene groups must be from {GROUPS}"
+        elif not ({"move", "fresh"} & set(st[0])):
+            msg = "the first stage must open 'move' or 'fresh'"
+        elif set(st[-1]) != set(GROUPS):
+            msg = "the last stage must open every gene group"
+        elif any(not set(a) < set(b) for a, b in zip(st, st[1:])):
+            msg = "each stage must add at least one group to the previous one"
+        elif db != sorted(set(db)) or (db and (db[0] < 1 or db[-1] > n_gen)):
+            msg = f"debuts must increase and lie in 1 .. n_gen ({n_gen})"
+        if msg:
+            errors.append(("E4", f"SPE schedule not usable: {msg}"))
+
+    # fom: E6 (appeal without ss, asym-only keys with the linear form), E10, E11
+    for f in FIGURES:
+        fig = cfg["fom"].get(f)
+        if not isinstance(fig, dict):
+            continue
+        if fig.get("role") in ("appeal", "both") and not ss:
+            errors.append(("E6", f"fom.{f}.role = {fig['role']} without ss (an appeal needs sexual selection)"))
+        if fig.get("form") == "asym" and f not in LIMITED:
+            errors.append(("E11", f"fom.{f}.form = asym: the log form needs a limit; only {LIMITED} have one"))
+        for k in ASYM_ONLY:
+            if ("fom", f, k) in user and fig.get("form") != "asym":
+                errors.append(("E6", f"fom.{f}.{k} is used only by the asym form, but fom.{f}.form = {fig.get('form')}"))
+        if ("fom", f, "w") in user and fig.get("form") == "asym":
+            errors.append(("E6", f"fom.{f}.w is used only by the linear form, but fom.{f}.form = asym"))
+        if ("fom", f, "states") in user and f != "pbpr":
+            errors.append(("E6", f"fom.{f}.states exists only for pbpr"))
+    if ss and not any(cfg["fom"][f].get("role") in ("appeal", "both") for f in FIGURES
+                      if isinstance(cfg["fom"].get(f), dict)):
+        errors.append(("E10", "ss with no figure in the appeal"))
+
+    # E9: output folder
+    out = cfg["run"].get("out")
+    if out and os.path.isdir(out):     # shortcut: E9 reads run_seed*.json only; a folder of other files is accepted
+        h = config_hash(cfg)
+        for fn in sorted(os.listdir(out)):
+            if fn.startswith("run_seed") and fn.endswith(".json"):
+                try:
+                    with open(os.path.join(out, fn)) as f:
+                        old = json.load(f)
+                except (OSError, ValueError):
+                    errors.append(("E9", f"{out}/{fn} cannot be read"))
+                    break
+                if old.get("config_hash") != h:
+                    errors.append(("E9", f"output folder {out} holds results of another configuration "
+                                         f"(hash {old.get('config_hash')} vs {h})"))
+                    break
+
+    # E8, E12 and the model
+    if model is None:
+        path = None
+        try:
+            from toybwr import ToyBWR
+            path = data_path(cfg)
+            model = ToyBWR(path)
+        except Exception as e:      # shortcut: any data-file load failure is reported as E8, with toybwr's message
+            if path is not None:
+                errors.append(("E8", f"data file {path} cannot be loaded: {type(e).__name__}: {e}"))
+            model = None
+    if model is not None:
+        from ssga import reference_ga as R
+        h = cfg["heuristics"]
+        if model.reference_pattern is None:
+            errors.append(("E8", "the data file has no reference pattern (the regions are taken from it)"))
+        else:
+            try:
+                R.Layout(model, bool(h["checkerboard"]), bool(h["twice_burned_periphery"]))
+            except ValueError as e:
+                errors.append(("E8", f"data file: {e}"))
+        if ("spe", "frozen_design") not in user:
+            cfg["spe"]["frozen_design"] = model.types[0]     # the first fuel type in the data file
+        if spe and cfg["spe"]["frozen_design"] not in model.types:
+            errors.append(("E12", f"spe.frozen_design = {cfg['spe']['frozen_design']!r} is not in the fuel library "
+                                  f"{model.types}"))
+        if cp:
+            fuel = cfg["fuel"]
+            for t in model.types:
+                d = fuel.get(t)
+                if not isinstance(d, dict) or not all(_typed(d.get(k), float) for k in ("u235_wt", "n_gd")):
+                    errors.append(("E12", f"fuel type {t!r} in the data file has no descriptors: add [fuel.{t}] "
+                                          f"u235_wt and n_gd"))
+            ud = [(fuel[t]["u235_wt"], fuel[t]["n_gd"]) for t in model.types
+                  if isinstance(fuel.get(t), dict) and all(_typed(fuel[t].get(k), float) for k in ("u235_wt", "n_gd"))]
+            if len(ud) == len(model.types) and (len({u for u, _ in ud}) < 2 or len({d for _, d in ud}) < 2):
+                errors.append(("E12", "the fuel descriptors must span a range in both u235_wt and n_gd"))
+        # W1
+        name = variant_name(tokens)
+        if not (name in VERIFIED_240 and model.version == RELEASED_240_ID):
+            warns.append(("W1", f"{name} has no stored results on this core ({model.version})"))
+
+    # warnings W2 to W5
+    for f in FIGURES:
+        fig = cfg["fom"].get(f)
+        if isinstance(fig, dict) and fig.get("role") == "both":
+            warns.append(("W2", f"fom.{f} is in both the fitness and the appeal: it is counted twice"))
+    diff = [".".join(p) for p, v in flatten({k: v for k, v in cfg.items() if k != "run"})
+            if _get(base, p, _MISSING) != v and p[:2] != ("spe", "frozen_design")]
+    if diff:
+        warns.append(("W3", "differs from the verified/preset configuration in " + ", ".join(sorted(diff))
+                      + ": results are not comparable with the verified baseline without a rerun of it"))
+    if len(seeds) < 5:
+        warns.append(("W4", f"{len(seeds)} seed(s): the seed-to-seed scatter of F_ref (about 0.3 on the 240 core) is "
+                            "as large as most differences between GAs"))
+    if info["named_af"] != info["table_af"]:
+        warns.append(("W5", ("af named in run.variant but every figure is linear" if info["named_af"] else
+                             "a figure uses the asym form but af is not named") +
+                      f"; the run is named by the table: {variant_name(tokens)}"))
+    cfg["run"]["variant"] = variant_name(tokens)
+    return errors, warns, model
+
+
+_MISSING = object()
+
+
+def _get(d, path, default):
+    """d[path[0]][path[1]]... or default."""
+    for p in path:
+        if not isinstance(d, dict) or p not in d:
+            return default
+        d = d[p]
+    return d

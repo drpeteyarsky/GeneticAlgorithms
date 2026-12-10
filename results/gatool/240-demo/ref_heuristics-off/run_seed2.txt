@@ -1,0 +1,17 @@
+gatool 1.0.0.dev0  variant ref  seed 2  core 240  model bwr-toy-2.2.0+data.ad4809074f80  depletion window ends at 684.78 EFPD
+config hash 38bf1547569eb12b  verified combination: False  git 73bf5bc96c2f
+run time 88.7 s, distinct designs evaluated 4694
+warning W3: differs from the verified/preset configuration in heuristics.checkerboard, heuristics.twice_burned_periphery: results are not comparable with the verified baseline without a rerun of it
+warning W4: 4 seed(s): the seed-to-seed scatter of F_ref (about 0.3 on the 240 core) is as large as most differences between GAs
+
+REPORTED DESIGN
+  F_ref 801.0753  selection F 801.0753
+  EFPD 848.0 (extrapolated)  cost 40.20 M$  PBPR 0.9826  SDM +0.01180  fresh 32 {'A': 25, 'B': 7}  valid loadings True
+  terms k -0.0132  pbpr -0.0000  sdm -0.0000  eoc +1.3677  cost -0.2792  cost_per_efpd -1.0205
+
+FITTEST DESIGN (hall-of-fame best)
+  F_ref 801.0753  selection F 801.0753
+  EFPD 848.0 (extrapolated)  cost 40.20 M$  PBPR 0.9826  SDM +0.01180  fresh 32 {'A': 25, 'B': 7}  valid loadings True
+  terms k -0.0132  pbpr -0.0000  sdm -0.0000  eoc +1.3677  cost -0.2792  cost_per_efpd -1.0205
+
+best F_ref (of the selection-best design) every 5th generation: 799.816 800.155 800.470 800.485 800.620 800.620 800.712 800.974 800.974 800.974 800.974 800.974 801.038 801.075 801.075 801.075

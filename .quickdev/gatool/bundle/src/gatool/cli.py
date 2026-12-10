@@ -1,0 +1,151 @@
+"""Command line of gatool (spec Section 8.1).
+
+    python -m gatool list
+    python -m gatool check [config.toml] [options]       validate and print the resolved configuration
+    python -m gatool run   [config.toml] [options]       run every seed
+    python -m gatool compare [LABEL=]DIR[,DIR...] ...  [--out DIR]
+Options of check and run: --preset P, --variant V, --core N, --data PATH, --seeds 0-4,7, --workers N,
+--out DIR, --set section.key=value (repeatable; the value is read as TOML), --verbose.
+Exit codes: 0 done, 2 configuration or input error (every error listed).
+"""
+import argparse
+import json
+import sys
+
+from . import settings as K
+from .settings import ConfigError
+
+
+def parse_seeds(text):
+    """'0-4,7' -> [0, 1, 2, 3, 4, 7]."""
+    out = []
+    try:
+        for part in str(text).split(","):
+            part = part.strip()
+            if "-" in part:
+                a, b = part.split("-", 1)
+                out += list(range(int(a), int(b) + 1))
+            elif part:
+                out.append(int(part))
+    except ValueError:
+        raise ValueError(f"--seeds {text!r}: give integers >= 0 and ranges, for example 0-4,7") from None
+    return out
+
+
+def user_config(a):
+    """User configuration dict from a parsed check/run command line: file, then options, then --set."""
+    user = K.load_toml(a.config) if a.config else {}
+    run = user.setdefault("run", {})
+    if a.preset:
+        user["preset"] = a.preset
+    if a.variant:
+        run["variant"] = a.variant
+    if a.core is not None:
+        run["core"] = a.core
+    if a.data:
+        run["data"] = a.data
+    if a.seeds is not None:
+        run["seeds"] = parse_seeds(a.seeds)
+    if a.workers is not None:
+        run["workers"] = a.workers
+    if a.out:
+        run["out"] = a.out
+    for item in a.set or []:
+        path, v = K.parse_set(item)
+        K.set_path(user, path, v)
+    if not run:
+        user.pop("run")
+    return user
+
+
+def print_errors(e):
+    """Print every error and warning of a ConfigError to stderr."""
+    for c, m in e.errors:
+        print(f"error {c}: {m}", file=sys.stderr)
+    for c, m in e.warnings:
+        print(f"warning {c}: {m}", file=sys.stderr)
+
+
+def cmd_list(a):
+    """Print the axes, presets, figures of merit and the 16 combinations."""
+    print("Axes: genome (ref | cp), fitness form (linear | af), mating (roulette | ss), schedule (single | spe)")
+    print("Presets: " + ", ".join(f"{k} = {v['variant']}" for k, v in K.PRESETS.items()))
+    print("Figures of merit (default role, form, weights):")
+    for f in K.FIGURES:
+        print(f"  {f:14s} {json.dumps(K.DEFAULTS['fom'][f])}")
+    print("Combinations (spec Table 2):")
+    for i, (n, valid, status) in enumerate(K.all_combinations(), 1):
+        print(f"  {i:2d}  {n:14s} {status}")
+    return 0
+
+
+def cmd_check(a):
+    """Validate and print the resolved configuration."""
+    from .runner import prepare
+    try:
+        user = user_config(a)
+        cfg, warns, model = prepare(user, check_out=bool(a.out))
+    except ConfigError as e:
+        print_errors(e)
+        return 2
+    except (OSError, ValueError) as e:
+        print(f"error: {type(e).__name__}: {e}", file=sys.stderr)
+        return 2
+    for c, m in warns:
+        print(f"warning {c}: {m}")
+    print(f"model: {model.version}")
+    print(f"config hash: {K.config_hash(cfg)}")
+    print(json.dumps(cfg, indent=1))
+    return 0
+
+
+def cmd_run(a):
+    """Run every seed of the configuration."""
+    from .runner import run
+    try:
+        run(user_config(a), verbose=a.verbose)
+    except ConfigError as e:
+        print_errors(e)
+        return 2
+    except (OSError, ValueError) as e:      # shortcut: generic message (type and text) for file and parse errors
+        print(f"error: {type(e).__name__}: {e}", file=sys.stderr)
+        return 2
+    return 0
+
+
+def cmd_compare(a):
+    """Comparison table of several run folders (gatool or stored module results)."""
+    from .compare import CompareError, compare
+    try:
+        compare(a.runs, a.out)
+    except CompareError as e:
+        print(f"error: {e}", file=sys.stderr)
+        return 2
+    except (OSError, ValueError, KeyError, TypeError, IndexError) as e:
+        print(f"error: a run file cannot be read: {type(e).__name__}: {e}", file=sys.stderr)
+        return 2
+    return 0
+
+
+def main(argv=None):
+    """Parse the command line and run the sub-command.  Returns the exit code."""
+    ap = argparse.ArgumentParser(prog="python -m gatool", description="Configurable GA tool for the toy BWR")
+    sub = ap.add_subparsers(dest="cmd", required=True)
+    sub.add_parser("list", help="axes, presets, figures of merit and the 16 combinations")
+    for name in ("check", "run"):
+        p = sub.add_parser(name)
+        p.add_argument("config", nargs="?")
+        p.add_argument("--preset")
+        p.add_argument("--variant")
+        p.add_argument("--core", type=int)
+        p.add_argument("--data")
+        p.add_argument("--seeds")
+        p.add_argument("--workers", type=int)
+        p.add_argument("--out")
+        p.add_argument("--set", action="append", metavar="KEY=VALUE")
+        p.add_argument("--verbose", action="store_true")
+    p = sub.add_parser("compare")
+    p.add_argument("runs", nargs="+", metavar="[LABEL=]DIR[,DIR...]")
+    p.add_argument("--out", help="folder for comparison.txt and the figure (default: print only)")
+    a = ap.parse_args(argv)
+    return dict(list=cmd_list, check=cmd_check, run=cmd_run, compare=cmd_compare)[a.cmd](a)
