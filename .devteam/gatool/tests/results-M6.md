@@ -3,15 +3,15 @@ id: TEST-RESULTS-M6
 type: test-results
 author_role: test-engineer
 milestone: M6.3
-version: 3
+version: 4
 status: draft
 owner: team
-inputs: [D-0014 (M5.5 and M6.3 confirmations, N1), TEST-PLAN-001 v8 (P-9, P-10), DOCS-GEN-003 v4, DOCS-GEN-002 v8, docs/appendices/ (make_listings.py), CALC-run_matrix v5 (Section 7.3), F-0230, F-0232, F-0236, M5.5d tests commit db54290, third docs commit 1a02008, D-0013 (M5.5 and M6.3 confirmations), TEST-PLAN-001 v7 (P-9, P-10), DOCS-GEN-003 v3, DOCS-GEN-002 v7, CALC-run_matrix v4, F-0214, F-0215, F-0222, F-0223, F-0231, tests commit e8460ad, docs commit b3da7a8, results/specpga/, results/ssga-bwr/ and results/afga/ at 981212c, docs/gatool/spec.md at 1673cee (Section 8.5.1, Table 20), D-0012 (M6.3 part 2), TEST-PLAN-001 v6 (Section 13, P-10), DOCS-GEN-003 v2 (docs/general/report.md), CALC-run_matrix v3, CALC-PRESET-MATCH, CALC-TOYBWR-IDENTITY, results/gatool/ at 981212c]
+inputs: [D-0015 (M5.5 confirmation, P1), fourth docs commit 5255b47 (user guide v7, manual v9, report v5), DOCS-GEN-001 v7, F-0243, F-0244, D-0014 (M5.5 and M6.3 confirmations, N1), TEST-PLAN-001 v8 (P-9, P-10), DOCS-GEN-003 v4, DOCS-GEN-002 v8, docs/appendices/ (make_listings.py), CALC-run_matrix v5 (Section 7.3), F-0230, F-0232, F-0236, M5.5d tests commit db54290, third docs commit 1a02008, D-0013 (M5.5 and M6.3 confirmations), TEST-PLAN-001 v7 (P-9, P-10), DOCS-GEN-003 v3, DOCS-GEN-002 v7, CALC-run_matrix v4, F-0214, F-0215, F-0222, F-0223, F-0231, tests commit e8460ad, docs commit b3da7a8, results/specpga/, results/ssga-bwr/ and results/afga/ at 981212c, docs/gatool/spec.md at 1673cee (Section 8.5.1, Table 20), D-0012 (M6.3 part 2), TEST-PLAN-001 v6 (Section 13, P-10), DOCS-GEN-003 v2 (docs/general/report.md), CALC-run_matrix v3, CALC-PRESET-MATCH, CALC-TOYBWR-IDENTITY, results/gatool/ at 981212c]
 visible_to: [team-lead, test-engineer, engineer, qa-reviewer, liaison, technical-writer, release-manager]
 ---
 # Results M6
 
-This file holds the M6 test rows. Each procedure has its own section. Version 1 (D-0012) holds P-10 on report version 2. Version 2 (D-0013) adds, at the end, the dated section "D-0013 confirmation": P-9 at the second docs commit and P-10 on report version 3, under test plan version 7. Version 3 (D-0014) adds, at the end, the dated section "D-0014 confirmation": P-9 at the third docs commit and the P-10 rows for the numbers report version 4 changed, under test plan version 8. Earlier sections are unchanged; where a later section differs, the later one governs.
+This file holds the M6 test rows. Each procedure has its own section. Version 1 (D-0012) holds P-10 on report version 2. Version 2 (D-0013) adds, at the end, the dated section "D-0013 confirmation": P-9 at the second docs commit and P-10 on report version 3, under test plan version 7. Version 3 (D-0014) adds, at the end, the dated section "D-0014 confirmation": P-9 at the third docs commit and the P-10 rows for the numbers report version 4 changed, under test plan version 8. Version 4 (D-0015) adds, at the end, the dated section "D-0015 confirmation": P-9 at the fourth docs commit, under test plan version 8. Earlier sections are unchanged; where a later section differs, the later one governs.
 
 ## P-10 C-6: report numbers spot-checked (B-4.10; AC-6, AC-7)
 
@@ -243,3 +243,38 @@ I recomputed the ratio on my own, from my inputs: the `time_s` of every run file
 - **Findings:** new F-0243 (docs-gap, minor, Technical Writer): user guide v6 line 379's line reference is "not checked" by P-9. F-0236: the regression check passes; I leave its confirmation to QA, the finder. F-0230: the report part matches the notebook; the Engineer, the finder, confirms it. F-0232 is closed by its finder; P-9 step 3 passes. I did not look at F-0241 or F-0242; they are for the Team Lead.
 - **Not checked by me:** user guide v6 Section 11.4 and lessons v2 also quote "1.5 to 2.2" (F-0230's Resolution). They are outside P-10, which covers the report.
 - **To close P-9:** after F-0243 is fixed (user guide wording, or a script change if the Team Lead rules so), I rerun step 2 at the new docs commit.
+
+## D-0015 confirmation (2026-12-10)
+
+Under TEST-PLAN-001 version 8. I ran P-9 at the fourth docs commit, to confirm F-0243 (mine as finder) and the P-9 side of its duplicate F-0244. I ran no P-10 rows: report version 5 changes no number (see the Record). I changed no product, test or document file, and committed nothing.
+
+### Record
+
+| Item | Value |
+|---|---|
+| Commits | Fourth docs commit 5255b47 (report v5, user guide v7, manual v9, glossary v6, lessons v3). db54290 and 1a02008 are its ancestors (`git merge-base --is-ancestor`). `git diff --stat 1a02008 5255b47 -- tests gatool ssga benchmarks toybwr` and `git diff --stat 73bf5bc 5255b47 -- gatool ssga toybwr benchmarks` print nothing, so the tests are those of db54290 and the product code is that of 73bf5bc. Between 1a02008 and 5255b47 no file of `docs/appendices/` changes. |
+| Worktree (detached, outside the repo tree, read only) | `/home/user/gatool-proto/d0015-te-p1/wt-525` at 5255b47. `git status --porcelain` was empty before and after every run. |
+| Documents | At 5255b47, the user guide, the manual, the test plan, results-M6 (version 3) and F-0243 and F-0244 equal the workspace files (`cmp`); the workspace user guide and manual equal my dispatch copies. User guide frontmatter: version 7. |
+| Scripts | `tests/gatool/check_listings.py` at 5255b47 has sha256 ea78db5b…, the file of db54290, used as committed with no supplement. `make_listings.py` at 5255b47 has sha256 c8f22801…, as at 1a02008. |
+| No P-10 rows | A word diff of `docs/general/report.md` between 1a02008 and 5255b47 shows only the version field, the version note and Appendix A's glossary sentence (no glossary version). No number changes. |
+| Environment | Python 3.13.18, standard library only; no model run. |
+| Logs | In `/home/user/gatool-proto/d0015-te-p1/`: `logs/p9-525.log` (step 2), `logs/make_listings-check-525.log` (step 3), `logs/p9-neg-badline.log` and `logs/p9-neg-outside-decode.log` (negative checks, on copies in `out/`, with their diffs). |
+
+### P-9 C-5: the source listings (B-4.11; AC-7)
+
+Step 2, from the root of `wt-525` (`W`): `python3 -I tests/gatool/check_listings.py $W --manual $W/.devteam/gatool/docs/general/programmers-manual.md --docs $W/.devteam/gatool/docs/appendices/PM-*.md $W/.devteam/gatool/docs/general/user-guide.md`. Step 3, from the same root: `python3 -I .devteam/gatool/docs/appendices/make_listings.py --check` (I added `-I` only).
+
+| Test | Pass/Fail | Evidence | Finding |
+|---|---|---|---|
+| P-9 listings | Pass | 14 modules, 11 appendices: each module has one whole listing, equal to its file line for line (`OK` for all 14). | – |
+| P-9 cross-references, manual v9 | Pass | 130 cross-references read and resolved, and 11 line-count rows checked, as at 1a02008. The two `READ` lines show `tests/gatool/test_validation.py` line 123 of 325 and `tests/gatool/test_presets.py` line 131 of 148 (manual lines 374 and 375), each a `# shortcut:` comment. The two notes (manual lines 157 and 174, `debut` and `genome_record`) are notes, as before. | – |
+| P-9 cross-references, user guide v7 (F-0243) | Pass | The script reads 1 cross-reference in the user guide: line 379, Section 6.7, now "(`ssga/cpga.py` at 73bf5bc, function `decode`, Appendix J, lines 336 to 338; F-0233)". No "not checked" entry. Lines 336 to 338 of `ssga/cpga.py` are `if age == 2 and dist[j] > g.dmax:`, `reason[k] = POOR`, `continue`, the D_max discharge rule; Appendix J's listing shows the same line 336. | – (F-0243 closed) |
+| P-9 step 2 result | Pass | `cross-references read: 131; line-count rows checked: 11; not checked: 0` and `failures: 0; not checked: 0`; exit 0. | – |
+| P-9 regression for F-0243 (negative checks) | Pass | Each on a copy of user guide v7 with one change at line 379, same command with the copy in place of the user guide: (1) lines 9336 to 9338: "FAIL … Appendix J, lines 9336 to 9338: lines 9336 to 9338 lie outside the listing of ssga/cpga.py (1 to 793)"; (2) lines 200 to 202: "FAIL … lie outside decode (lines 291 to 439 of ssga/cpga.py)". Both `failures: 1; not checked: 0`, exit 1. So the reference is checked against both the Appendix J listing and the span of `decode`, and a wrong range is now a failure, not a "not checked" entry. | – |
+| P-9 step 3 (`make_listings.py --check`) | Pass | Exit 0. It prints "note: 2 test-tree reference(s) (`tests/...:N`) left out; they are checked by tests/gatool/check_listings.py at P-9" and "== 0 table row(s) do not match". `git status --porcelain` stays empty afterwards, so the rewritten appendices are byte-identical to the committed ones. | – |
+
+### Summary (version 4)
+
+- **P-9 at 5255b47: met.** Step 2 gives `failures: 0; not checked: 0`, exit 0, with 131 cross-references read (130 in the manual, 1 in the user guide) and all 14 listings equal to their files. Step 3 exits 0 with its `tests/` note. This replaces version 3's "not met" for P-9.
+- **P-10:** no rows run; report v5 changes no number. Every P-10 row stands as in versions 2 and 3.
+- **Findings:** F-0243 closed (2026-12-10): user guide v7 line 379 is read and checked, and the negative checks show a wrong range fails. F-0244 is its duplicate; I leave its confirmation to QA, the finder. No Fail, so no new finding.
