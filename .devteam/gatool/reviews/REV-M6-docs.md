@@ -3,13 +3,15 @@ id: REV-M6-docs
 type: review
 author_role: qa-reviewer
 milestone: M6.3
-version: 2
+version: 3
 status: draft
 owner: team
-inputs: [D-0013 (M6.3 confirmations and calculation audit), DOCS-GEN-003 v3 (report), DOCS-GEN-002 v7 (manual), GLOSSARY v4, DOCS-GEN-001 v5, CALC-run_matrix v4, TEST-PLAN-001 v7 (P-9), TEST-RESULTS-M5 v2, F-0204, F-0205, F-0215, F-0218 to F-0220, F-0229, F-0231, tests/gatool/check_listings.py at 5a6748e and e8460ad, commits 37af2ca, 981212c and b3da7a8 (read only), D-0012 (M6.3 part 2, M5.5 confirmations), DOCS-GEN-001 v5 (user guide), DOCS-GEN-002 v6 (programmer's manual), docs/appendices/, GLOSSARY v3, DOCS-GEN-003 v2 (report), TEST-PLAN-001 v6 (C-4, C-6, P-13), TEST-RESULTS-M5 v2, REV-M5, CALC-run_matrix v3, CALC-PRESET-MATCH, CALC-TOYBWR-IDENTITY, BN-M4.4 with its addendum, BN-M4.5, BN-M6-spec-rev3 v3, SPEC-REV3-DELTA v11, docs/gatool/spec.md at 0d2c745 and 1673cee, REV-M4.6, F-0164, F-0174, F-0184, F-0185, F-0199, F-0210 to F-0213, BRIEF-001 v2, UC-001]
+inputs: [D-0014 (M6.3 confirmations and calculation audit, N2), DOCS-GEN-003 v4 (report), DOCS-GEN-001 v6 (user guide), DOCS-GEN-002 v8 (manual), GLOSSARY v5, CALC-run_matrix v5, TEST-PLAN-001 v8 (P-9), F-0230, F-0233, F-0236, F-0237, tests/gatool/check_listings.py at e8460ad and db54290, commits 981212c, 1a02008 and 73bf5bc (ssga/cpga.py) (read only), docs/gatool/spec.md at 1673cee (Table 20), D-0013 (M6.3 confirmations and calculation audit), DOCS-GEN-003 v3 (report), DOCS-GEN-002 v7 (manual), GLOSSARY v4, DOCS-GEN-001 v5, CALC-run_matrix v4, TEST-PLAN-001 v7 (P-9), TEST-RESULTS-M5 v2, F-0204, F-0205, F-0215, F-0218 to F-0220, F-0229, F-0231, tests/gatool/check_listings.py at 5a6748e and e8460ad, commits 37af2ca, 981212c and b3da7a8 (read only), D-0012 (M6.3 part 2, M5.5 confirmations), DOCS-GEN-001 v5 (user guide), DOCS-GEN-002 v6 (programmer's manual), docs/appendices/, GLOSSARY v3, DOCS-GEN-003 v2 (report), TEST-PLAN-001 v6 (C-4, C-6, P-13), TEST-RESULTS-M5 v2, REV-M5, CALC-run_matrix v3, CALC-PRESET-MATCH, CALC-TOYBWR-IDENTITY, BN-M4.4 with its addendum, BN-M4.5, BN-M6-spec-rev3 v3, SPEC-REV3-DELTA v11, docs/gatool/spec.md at 0d2c745 and 1673cee, REV-M4.6, F-0164, F-0174, F-0184, F-0185, F-0199, F-0210 to F-0213, BRIEF-001 v2, UC-001]
 visible_to: [team-lead, qa-reviewer, technical-writer, test-engineer, liaison]
 ---
 # QA review REV-M6-docs of the general documentation, the glossary and the report (M6.3 part 2)
+
+Version 3 (2026-12-10, D-0014) adds the section "D-0014 confirmations (2026-12-10)" at the end, with its own verdict, **pass with fixes**. Nothing above that section has changed since version 2.
 
 Version 2 (2026-12-10, D-0013) adds the section "D-0013 confirmations (2026-12-10)" at the end, with its own verdict, **pass with fixes**. Nothing above that section has changed since version 1.
 
@@ -283,3 +285,117 @@ I assumed one reader of each document, and one person who runs `check_listings.p
 - **Closed:** F-0218, F-0219, F-0220 (a dated line in each finding).
 - **Raised:** **F-0236** (minor, defect, product, test-engineer): `check_listings.py` does not read `<module>.py:<n>` references, so 12 references of manual v7 are neither checked nor listed as "not checked". **F-0237** (polish, docs-gap, documentation, technical-writer): manual v7's opening paragraph repeats "Version 6 lists".
 - **Not closed by me:** F-0215 (its finder closes it; my reading of the diff is in item 4), F-0229 (Engineer) and F-0231 (Test Engineer).
+
+## D-0014 confirmations (2026-12-10)
+
+Verdict (version 3): pass with fixes
+
+No blocker or major problem. I closed F-0236 and F-0237. The F-0230 cell of CALC-run_matrix v5 reproduces at every printed digit, and its basis sentence describes what it does. The parts of report v4 and user guide v6 that changed equal run_matrix v5 and name its basis. The D_max sentence in user guide v6 and glossary v5 says no more than F-0233's Resolution and `ssga/cpga.py`. I raised one minor finding, F-0244: the new D_max source in user guide v6 is a line reference that `check_listings.py` lists as "not checked", so P-9 does not pass at the third docs commit 1a02008. It is a text fix. F-0245 is not used.
+
+### Summary (first person)
+
+I did four things:
+1. I read the `check_listings.py` diff for F-0236 and reran my two cases and the real manual v8 with the new script.
+2. I read manual v8's opening for F-0237.
+3. I reran run_matrix v5's new Section 7.3 cell `ratio_s.py` from a clean start (F-0230).
+4. I applied C-6 to the parts of report v4, user guide v6 and glossary v5 that changed, and read the D_max sentence against its source.
+
+Environment:
+- Worktrees, all made with `git worktree add --detach` under `/home/user/gatool-proto/qa-d0014-n2/`: `wt-981212c`, `wt-db54290`, `wt-1a02008` and `wt-73bf5bc`. `git status --porcelain` was empty in each before and after every run.
+- Software: Python 3.13.18. No cell I ran imports numpy or scipy.
+- Scripts and outputs: `scripts/ratio_s.py`, which I cut from the text printed in the notebook, and `out/` (logs, manual copies and both runs of the cell). I did not use the Engineer's or the Test Engineer's run folders.
+- The workspace files I read equal commit 1a02008 (I checked the manual by `cmp`). Product code is unchanged from 73bf5bc to 1a02008 (`git diff --quiet 73bf5bc 1a02008 -- gatool ssga toybwr` exits 0). I committed nothing.
+
+### 1. F-0236: `check_listings.py`, e8460ad to db54290
+
+**What the diff does.** `git diff e8460ad db54290` changes only `tests/gatool/check_listings.py`:
+- It adds rule 4 (d) and the function `path_refs`. These read a backquoted `<path>.py:<n>` or `<path>.py:<a>-<b>` in prose or in a table body row, outside headings and fenced blocks.
+- A path that names a listed module (`settings.py` is `gatool/settings.py`) resolves inside that module's listing through `Docs.resolve`, the same range check as a bare reference with a known module, with no symbol check.
+- Any other path is taken from the checkout's root. A file with no listing passes when the range lies within its length, and the script prints a `READ` line with the line it read. A missing file or a line past the end is a FAIL.
+- A backquoted text with `.py:` and a digit that is not in that form, or a short path that matches more than one module, is "not checked".
+- The docstrings of the module, `check_refs` and `path_refs` describe this. The second blank line before `if __name__` is restored.
+
+This is what F-0236's Expected asked for, and what test plan v8 (Section 0, version 8 item 1, and P-9 step 2) records.
+
+**My reruns** (db54290 script, run from the root of `wt-1a02008`, with `--docs` the eleven `PM-*.md` files; the script at 1a02008 equals db54290's by `cmp`):
+
+| Document | Result | Exit |
+|---|---|---|
+| Real manual v8 | 130 cross-references, 11 line-count rows, `failures: 0; not checked: 0`; two `READ` lines: `test_validation.py` line 123 of 325 and `test_presets.py` line 131 of 148, each a `# shortcut:` comment; the two usual NOTE lines (`debut`, `genome_record`) | 0 |
+| Real manual v7 (b3da7a8) | Same counts, `failures: 0; not checked: 0` | 0 |
+| My case 1 on v7 and on v8: `settings.py:9641` in Section 4.4 | One FAIL: "lines 9641 to 9641 lie outside the listing of gatool/settings.py (1 to 708)" | 1 |
+| My case 2 on v7 and on v8: `settings.py:9039` in register row 2a | One FAIL, the same message for 9039 | 1 |
+| v8 with `tests/gatool/test_presets.py:149` | One FAIL: "past the end of tests/gatool/test_presets.py (148 lines)" | 1 |
+| v8 with `tests/gatool/test_missing.py:123` | One FAIL: "no such file in the checkout" | 1 |
+
+Each copy differs from its source manual in one line only (`diff`). So both of my cases are now caught, in prose and in the register table, and the real manual passes. **F-0236 closed.**
+
+**The full P-9 command.** Test plan v8 P-9 step 2 also passes the user guide in `--docs`, and these paths are the script's defaults. With them, the script at 1a02008 gives `failures: 0; not checked: 1`, exit 1. The one entry is user guide v6 line 379, "lines 336 to 338: no module or appendix named or implied". That is the new D_max paragraph (F-0233), whose source reads "`ssga/cpga.py` at 73bf5bc, function `decode`, lines 336 to 338". The script cannot tie a bare range to a backquoted path with a slash. With user guide v5 the same run gives 0 and 0. This is not F-0236's defect: the script reports the reference, as F-0215 asked, and does not skip it silently. The fix is in the text, so I raised **F-0244** (minor, docs-gap, Technical Writer). I checked on a copy of user guide v6 that "function `decode`, Appendix J, lines 336 to 338" is read and checked inside `decode`, and that the run then gives 0 and 0, exit 0. P-9 step 3, `make_listings.py --check`, exits 0 at 1a02008. It prints "2 test-tree reference(s) ... left out" and "0 table row(s) do not match".
+
+Points with no finding:
+- `path_refs` is not called on a table's header row, because `check_refs` reads the header and moves on. A `path:N` reference in a header row would go unseen. No header row in the P-9 documents holds one.
+- A path is joined to the checkout's root as written, so a path with `..` would be read from outside the checkout. The script only reads and prints one line, and the docs are the team's own, so I see no harm at the expected load.
+
+### 2. F-0237: manual v8's opening
+
+The opening paragraph now reads "Version 6 lists the three `ssga/` modules of Appendix J whole, ...", and "Version 6 lists Version 6 lists" no longer occurs anywhere in the manual. `git diff b3da7a8 1a02008` of the manual changes the frontmatter (version 8; D-0014 and F-0237 among the inputs), the deleted words, and the new version 8 note at the head of the paragraph, which says what changed. No other text changes. **F-0237 closed.**
+
+### 3. Calculation audit of CALC-run_matrix v5, Section 7.3 cell `ratio_s.py` (F-0230)
+
+**Reproduced.** I cut `ratio_s.py` from the notebook text and ran `python3 -I ratio_s.py <wt-981212c>` twice from a clean start, from `/tmp`, into `out/run1/` and `out/run2/`. The two outputs are byte-identical (`cmp`). Each equals the notebook's printed output exactly (`diff` empty, 12 lines):
+
+| Row | Core | Measured mean (min) | Estimate midpoint (min) | Ratio (unrounded) |
+|---|---|---|---|---|
+| `ref`, `af`, `ss` | 560 | 9.14 | 5 | 1.8 (1.8286) |
+| `ref`, `af`, `ss` | 764 | 16.78 | 7.5 | 2.2 (2.2373) |
+| `cp` | 560 | 10.16 | 6 | 1.7 (1.6932) |
+| `cp` | 764 | 18.12 | 9.5 | 1.9 (1.9075) |
+| `cp+spe` | 560 | 11.79 | 8 | 1.5 (1.4744) |
+| `cp+spe` | 764 | 20.16 | 12.5 | 1.6 (1.6125) |
+
+Range: 1.5 to 2.2 (unrounded 1.4744 to 2.2373).
+
+**Independent check.** With a separate short script (standard library only), I read `time_s` from the same 100 run files, pooled each row as the cell does, and divided by the midpoints. All six means, unrounded ratios and two-digit ratios came out the same. Rounding the means to 0.01 min first would not change any two-digit ratio.
+
+**Inputs.** The cell's estimate strings equal spec revision 3 Table 20 at 1673cee (`git show`): "about 5", "about 6", "about 8" on 560, and "about 7 to 8", "about 9 to 10", "about 12 to 13" on 764. Its six means equal the 560 and 764 means of the S-Table 20 table above it and of `times_s.py`'s printed output.
+
+**Basis sentence.** The cell's lead-in, its docstring, Section 5 item 8 and the Section 7.3 sentence all say that the cell divides each row's measured mean per-seed time from `time_s` (pooled as in `times_s.py`) by the midpoint of the row's estimate as spec Table 20 prints it, with "about a" taken as a and "about a to b" as (a + b) / 2. That is what the code does (`midpoint`, `main`). The cell rounds once, at the end, to two significant digits. The lead-in puts "rounded once at the end" right after "the row's measured mean per-seed time", where it could be read as rounding the mean. Section 5 item 8 and the docstring say plainly that the ratio is rounded, and either reading gives the same six figures, so I raise nothing. The sentence "1.5 to 2.2" equals the cell's printed range. Section 8 item 9 says the same. The change note's statement that no other figure changes agrees with the diff from v4 (`git diff 80be07e 40159a8`): only the header, the version 5 lines of Sections 2, 3, 5 and 8, the Section 7.3 sentence, the new cell, and Section 9's command, script folder and record of the version 5 run are added or changed.
+
+This confirms the cell. The Engineer, as finder, closes F-0230 (its triage), so I leave its status as it is.
+
+### 4. C-6 on the parts of report v4, user guide v6 and glossary v5 that changed
+
+I read `git diff db54290 1a02008` of the three documents (word diff).
+
+| Changed part | Source | Result |
+|---|---|---|
+| Report v4 Section 3.2: "each spec Table 20 row's measured mean per-seed time is 1.5 to 2.2 times the midpoint of that row's estimate (CALC-run_matrix v5, Section 7.3)" | run_matrix v5 Section 7.3, cell `ratio_s.py` | Equal. It names the basis (row mean over the estimate's midpoint) and the cell's section. The old "1.5 to 2.3" and the "v3" citation are gone |
+| Report v4: Table 1 source, Table 7 source, the Section 3.2 source line, the Files table row and reference 6 now name v5 | run_matrix v5 | Correct. Reference 6 adds that a "v4" citation refers to a section v5 does not change. I checked all 27 remaining "v4" citations in the body (the frontmatter's input list aside): they cite Section 4 (assumptions 1 and 6), Sections 7.1, 7.2 and 7.4 to 7.7, and Section 8 items 6 and 8. `git diff 80be07e 40159a8` of the notebook changes none of these; v5 changes only the header and Sections 2, 3, 5 (item 8), 7.3, 8 (item 9) and 9. Table 1's source cites "v5, Sections 3 and 7.1", and v5 changes Section 3 but not 7.1. That citation is still true, so I raise nothing |
+| User guide v6 Section 11.4: "Per spec Table 20 row, the measured mean per-seed time is 1.5 to 2.2 times the midpoint of the row's estimate (CALC-run_matrix v5, Section 7.3)" | Same cell | Equal; names the basis and the source. The sentence before it ("7.55 to 11.79" and "13.90 to 21.65" minutes over the 12 combinations) did not change, and it equals the per-configuration list of `times_s.py` (minimum `af+ss`, maximum `cp+spe` on 560; `af+ss` and `cp+af+ss+spe` on 764) |
+| User guide v6 and report v4: any other ratio to spec Table 20 | grep of "times the", "2.3 times", "1.5 to 2." | None. No "1.5 to 2.3" remains in the report, the user guide, the manual or the glossary |
+| User guide v6 Section 6.7, new D_max paragraph, right after the `[cp]` table | F-0233's Resolution | The two sentences equal the Architect's sentence word for word, with only "center-to-center" and "neighboring" in American spelling (script, after joining lines). The parenthesis adds the source: `ssga/cpga.py` at 73bf5bc, `decode`, lines 336 to 338, F-0233 |
+| Glossary v5, D_max entry | F-0233's Resolution | The new text equals the same two sentences. It replaces only "The sources define it by these settings only." Its source adds "PM Appendix J", which holds `ssga/cpga.py` whole. The version 5 note says no other entry changes, and the diff agrees |
+
+**The D_max sentence against its source** (`ssga/cpga.py` at 73bf5bc, read in `wt-73bf5bc`):
+- `decode` spans lines 291 to 485 (manual Section 5 table; the listing in Appendix J agrees). Lines 336 to 338 are `if age == 2 and dist[j] > g.dmax:`, `reason[k] = POOR` and `continue`. So a bundle is not placed when the chosen location is farther than `g.dmax` from its target.
+- `age` is `cl.ref_age[k]`, and the module docstring (lines 10 to 18) defines reference age 2 as "loaded once-burned". A once-burned bundle in the reference cycle is one finishing its second cycle, so the sentence's wording fits.
+- `dist` (line 323) is the straight-line distance from the bundle's target (`tx`, `ty`, folded into the quarter core) to each location centre. `j` is the nearest free location allowed by rule (3), or by its fallback. The centres are `ii + 0.5` and `jj + 0.5` in node units (`CLayout`, lines 125 to 127), and the class docstring says they are in pitches. So D_max is a distance in pitches, and one pitch is the spacing of two neighbouring locations.
+- `Genome` holds one `dmax` float (lines 216 to 218), and `DMAX_B` is 0.5 to 4.0 pitches (line 53), which matches spec Table 8's range [0.5, 4].
+- The sentence ends with "discharged instead". The module docstring's rule (4) says the same. Rule (5) (lines 347 to 357) can still put such a bundle into an empty Region 2 location. The sentence does not say the bundle is never placed later, so it says no more than its source. The Writer left out the Architect's rule (5) detail, as F-0233 records.
+
+So the sentence says no more than F-0233's Resolution and its source. **Not checked:** that `gatool`'s `cp` genome decodes through `ssga/cpga.py`'s `decode`, which the Architect asked QA to confirm. `gatool`'s genome code is not among my inputs. Manual v8 says that `CPGenome` wraps `cpga.CLayout` and that the `ssga/` modules own the decoders (Sections 2 and 3), which is consistent, but I did not read that code. The glossary entry now begins "The CP genome's one gene per design" and then says "the CP genome's one global gene". That clash is F-0242's subject (the Writer raised it), so I raise nothing on it.
+
+### Notebook audit (reproduced: yes, Section 7.3 cell `ratio_s.py`)
+
+The cell gives the notebook's output from a clean start, twice, byte-identical. It names its inputs (the committed run files at 981212c, `time_s` in seconds, and spec Table 20's strings copied from 1673cee), states its basis and rounding, and Section 9 gives its command. Its docstring covers usage, what it prints and the errors it raises. I did not rerun any other cell, because version 5 changes none of their figures.
+
+### Load and lean (the load I assumed; lean findings)
+
+I assumed one reader of each document and one person who runs `check_listings.py` before a docs commit. No load issue applies: `path_refs` reads each referenced test file once per reference, and the manual has two. The new script code adds one function and two patterns, with no unused option, so I found no lean issue. `ratio_s.py` repeats `times` from `times_s.py`. A notebook cell must stand alone, so this is not a lean finding.
+
+### Findings (version 3)
+
+- **Closed:** F-0236 and F-0237 (a dated line in each finding).
+- **Raised:** **F-0244** (minor, docs-gap, documentation, technical-writer): user guide v6 line 379 cites "lines 336 to 338" with no appendix, so `check_listings.py` lists it as "not checked" and P-9 does not pass at 1a02008. The smallest fix is to add "Appendix J,".
+- **Confirmed, not closed by me:** F-0230 (the cell reproduces; the Engineer closes it). F-0233 is closed by its finder, and my reading of the D_max sentence against its source is in item 4.
+- F-0245 is not used.

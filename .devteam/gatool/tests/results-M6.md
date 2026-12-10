@@ -3,15 +3,15 @@ id: TEST-RESULTS-M6
 type: test-results
 author_role: test-engineer
 milestone: M6.3
-version: 2
+version: 3
 status: draft
 owner: team
-inputs: [D-0013 (M5.5 and M6.3 confirmations), TEST-PLAN-001 v7 (P-9, P-10), DOCS-GEN-003 v3, DOCS-GEN-002 v7, CALC-run_matrix v4, F-0214, F-0215, F-0222, F-0223, F-0231, tests commit e8460ad, docs commit b3da7a8, results/specpga/, results/ssga-bwr/ and results/afga/ at 981212c, docs/gatool/spec.md at 1673cee (Section 8.5.1, Table 20), D-0012 (M6.3 part 2), TEST-PLAN-001 v6 (Section 13, P-10), DOCS-GEN-003 v2 (docs/general/report.md), CALC-run_matrix v3, CALC-PRESET-MATCH, CALC-TOYBWR-IDENTITY, results/gatool/ at 981212c]
+inputs: [D-0014 (M5.5 and M6.3 confirmations, N1), TEST-PLAN-001 v8 (P-9, P-10), DOCS-GEN-003 v4, DOCS-GEN-002 v8, docs/appendices/ (make_listings.py), CALC-run_matrix v5 (Section 7.3), F-0230, F-0232, F-0236, M5.5d tests commit db54290, third docs commit 1a02008, D-0013 (M5.5 and M6.3 confirmations), TEST-PLAN-001 v7 (P-9, P-10), DOCS-GEN-003 v3, DOCS-GEN-002 v7, CALC-run_matrix v4, F-0214, F-0215, F-0222, F-0223, F-0231, tests commit e8460ad, docs commit b3da7a8, results/specpga/, results/ssga-bwr/ and results/afga/ at 981212c, docs/gatool/spec.md at 1673cee (Section 8.5.1, Table 20), D-0012 (M6.3 part 2), TEST-PLAN-001 v6 (Section 13, P-10), DOCS-GEN-003 v2 (docs/general/report.md), CALC-run_matrix v3, CALC-PRESET-MATCH, CALC-TOYBWR-IDENTITY, results/gatool/ at 981212c]
 visible_to: [team-lead, test-engineer, engineer, qa-reviewer, liaison, technical-writer, release-manager]
 ---
 # Results M6
 
-This file holds the M6 test rows. Each procedure has its own section. Version 1 (D-0012) holds P-10 on report version 2. Version 2 (D-0013) adds, at the end, the dated section "D-0013 confirmation": P-9 at the second docs commit and P-10 on report version 3, under test plan version 7. Version 1's sections are unchanged; where version 2 differs, its section governs.
+This file holds the M6 test rows. Each procedure has its own section. Version 1 (D-0012) holds P-10 on report version 2. Version 2 (D-0013) adds, at the end, the dated section "D-0013 confirmation": P-9 at the second docs commit and P-10 on report version 3, under test plan version 7. Version 3 (D-0014) adds, at the end, the dated section "D-0014 confirmation": P-9 at the third docs commit and the P-10 rows for the numbers report version 4 changed, under test plan version 8. Earlier sections are unchanged; where a later section differs, the later one governs.
 
 ## P-10 C-6: report numbers spot-checked (B-4.10; AC-6, AC-7)
 
@@ -193,3 +193,53 @@ The inputs are now widened (test plan v7, Section 0, item 2), so I rechecked eve
 - **Pass rule of P-10:** met on report v3.
 - **Findings:** F-0215, F-0214 and F-0231 closed by P-9; F-0222 and F-0223 closed by P-10. No new finding (F-0234 and F-0235 not used).
 - **Outside P-10's scope, noted only:** report v3 Section 3.2 still cites "CALC-run_matrix v3" for "1.5 to 2.3 times the spec's estimates". This is prose, not a table, and F-0229's Resolution leaves it to the Team Lead's ruling under F-0230.
+
+## D-0014 confirmation (2026-12-10)
+
+Under TEST-PLAN-001 version 8. I ran P-9 at the third docs commit and the P-10 rows for the numbers report version 4 changed. These confirm the P-9 side of F-0232 (`make_listings.py --check`) and F-0236 (`<path>.py:<n>` references), and the report side of F-0230. I changed no product, test or document file, and committed nothing.
+
+### Record
+
+| Item | Value |
+|---|---|
+| Commits | M5.5d tests commit db54290 (`check_listings.py`, F-0236); third docs commit 1a02008 (report v4, user guide v6, manual v8, `make_listings.py` fix, F-0232). 1a02008 is the later: db54290 is its ancestor (`git merge-base --is-ancestor`). `git diff --stat db54290 1a02008 -- tests gatool ssga benchmarks toybwr` and `git diff --stat 73bf5bc 1a02008 -- gatool ssga toybwr benchmarks` print nothing, so the tests and the product code at 1a02008 are those of db54290 and 73bf5bc. |
+| Worktrees (detached, outside the repo tree, read only) | `/home/user/gatool-proto/d0014-te-n1/wt-1a0` at 1a02008 (P-9); `/home/user/gatool-proto/d0014-te-n1/wt-981` at 981212c (P-10). `git status --porcelain` was empty in both before and after every run. |
+| Documents | At 1a02008, the manual, the report, CALC-run_matrix and the test plan equal the workspace files (`cmp`), and the workspace report equals my dispatch copy. `check_listings.py` at 1a02008 equals the repo working tree's (sha256 ea78db5b…). `make_listings.py` at 1a02008 has sha256 c8f22801…, the "after" hash of F-0232's Resolution. |
+| Spec | `docs/gatool/spec.md` at 1673cee, Table 20 only, read with `git show`. |
+| Environment | Python 3.13.18, standard library only; no model run. |
+| Scripts and logs | In `/home/user/gatool-proto/d0014-te-n1/`: `logs/p9-1a0.log` (P-9 step 2), `logs/make_listings-check-1a0.log` (P-9 step 3), `logs/p9-probe-*.log` and `logs/p9-neg-f0236.log` (probes and negative check, on copies in `out/`, with diffs), `scripts/p10_ratio.py` (docstring; run as `python3 -I scripts/p10_ratio.py wt-981 /home/user/GeneticAlgorithms`) with its output `logs/p10_ratio.out`. |
+
+### P-9 C-5: the source listings (B-4.11; AC-7)
+
+Step 2, from the root of `wt-1a0` (`W`): `python3 -I tests/gatool/check_listings.py $W --manual $W/.devteam/gatool/docs/general/programmers-manual.md --docs $W/.devteam/gatool/docs/appendices/PM-*.md $W/.devteam/gatool/docs/general/user-guide.md`. This is the fixed script of db54290, with no supplement. Step 3, from the same root: `python3 -I .devteam/gatool/docs/appendices/make_listings.py --check` (I added `-I` only; the script imports the standard library alone).
+
+| Test | Pass/Fail | Evidence | Finding |
+|---|---|---|---|
+| P-9 listings | Pass | 14 modules, 11 appendices: each module has one whole listing, equal to its file line for line (`OK` for all 14). | – |
+| P-9 cross-references, manual v8 | Pass | 130 cross-references read and resolved (version 2's 118 plus the 12 `<path>.py:<n>` references of Section 4.4 and the Section 12 register), and 11 line-count rows checked. The two `READ` lines show `tests/gatool/test_validation.py` line 123 of 325 and `tests/gatool/test_presets.py` line 131 of 148, each a `# shortcut:` comment. Two notes (manual lines 157 and 174, `debut` and `genome_record`) are notes, as in version 2. | – |
+| P-9 cross-references, user guide v6 | **Fail** | One "not checked": `user-guide.md:379: lines 336 to 338: no module or appendix named or implied`. The sentence, new in user guide v6 Section 6.7 (F-0233), reads "(`ssga/cpga.py` at 73bf5bc, function `decode`, lines 336 to 338; F-0233)". The nearest backquoted name before the range is `decode`, so rule 4 (b) finds no module. The reference itself is right: `ssga/cpga.py` is unchanged from 73bf5bc, `decode` runs from line 291 past line 338, and lines 336 to 338 are the D_max discharge rule the sentence describes. On scratch copies, three rewordings (`ssga/cpga.py:336-338`; `cpga.decode` … lines 336 to 338; "Appendix J, lines 336 to 338") each give `failures: 0; not checked: 0`, and lines 9336 to 9338 in the current wording still give only "not checked", so a wrong range there would not be caught. | F-0243 |
+| P-9 step 2 result | **Fail** | `failures: 0; not checked: 1`; exit 1. The pass rule needs no "not checked" entry. | F-0243 |
+| P-9 step 3 (`make_listings.py --check`, F-0232) | Pass | Exit 0. The review list holds no `tests/` reference; it prints "note: 2 test-tree reference(s) (`tests/...:N`) left out; they are checked by tests/gatool/check_listings.py at P-9", and "== 0 table row(s) do not match". The script rewrites `PM-A.md` to `PM-K.md` at the default commit 73bf5bc; `git status --porcelain` stays empty afterwards, so they are byte-identical to the committed appendices. | – |
+| P-9 regression for F-0236 (negative check) | Pass | A copy of manual v8 with `settings.py:641` → `9641` (Section 4.4, line 250, and register row 3d, line 368), `settings.py:39` → `9039` (row 2a) and `tests/gatool/test_presets.py:131` → `:149` (`out/pm-neg-f0236.md`): four FAIL lines, "lie outside the listing of gatool/settings.py (1 to 708)" three times and "past the end of tests/gatool/test_presets.py (148 lines)"; exit 1. The fix holds at db54290. QA, the finder, confirms F-0236. | – |
+
+### P-10 C-6: the numbers report version 4 changed (B-4.10; AC-6, AC-7)
+
+Report v4 changes one number: Section 3.2's ratio of measured time to spec Table 20's estimate, now "1.5 to 2.2 times the midpoint of that row's estimate (CALC-run_matrix v5, Section 7.3)", in place of v3's "1.5 to 2.3 times the spec's estimates". The rest of v4's changes are citation versions (Table 1's and Table 7's Source lines, the Files table, reference 6). I took this from F-0230's Resolution (the Writer's part) and the report's own Files table and reference 6. As a cross-check, a word diff of `docs/general/report.md` between the second docs commit b3da7a8 (version 2's report commit) and 1a02008 shows only those changes and the frontmatter. Report v4 states the ratio in prose, not in a table, so these rows apply P-10's recompute rule to one sentence, as the dispatch asks.
+
+I recomputed the ratio on my own, from my inputs: the `time_s` of every run file in `results/gatool/560/` and `764/` at 981212c, pooled per spec Table 20 row (`ref`, `af`, `ss`: 30 seeds; `cp`: 10; `cp+spe`: 10), as minutes and unrounded, divided by the midpoint of the row's estimate as spec Table 20 at 1673cee prints it ("about 5" counts as 5, "about 7 to 8" as 7.5). This is the basis the Team Lead ruled under F-0230. My script parses Table 20 from the spec text, not from the notebook.
+
+| Test | Pass/Fail | Evidence | Finding |
+|---|---|---|---|
+| P-10 S3.2 ratio, `ref`/`af`/`ss` | Pass | 560: 9.1428 / 5 = 1.8286 → 1.8; 764: 16.7797 / 7.5 = 2.2373 → 2.2. Equal to CALC-run_matrix v5 Section 7.3, cell `ratio_s.py`, at its printed and unrounded digits. | – (F-0230) |
+| P-10 S3.2 ratio, `cp` | Pass | 560: 10.1592 / 6 = 1.6932 → 1.7; 764: 18.1216 / 9.5 = 1.9075 → 1.9. Equal to the cell. | – (F-0230) |
+| P-10 S3.2 ratio, `cp+spe` | Pass | 560: 11.7950 / 8 = 1.4744 → 1.5; 764: 20.1557 / 12.5 = 1.6125 → 1.6. Equal to the cell. | – (F-0230) |
+| P-10 S3.2 range "1.5 to 2.2" | Pass | Minimum 1.4744 (`cp+spe`, 560), maximum 2.2373 (`ref`/`af`/`ss`, 764); "1.5 to 2.2" at two significant digits, as the report and the notebook print it. Neither end is near a rounding boundary. The report's basis words ("each spec Table 20 row's measured mean per-seed time … the midpoint of that row's estimate") match the cell's basis. The six measured means at 0.01 min (9.14, 16.78, 10.16, 18.12, 11.79, 20.16) equal report Table 7 and notebook v5 Section 7.3. | – (F-0230) |
+| P-10 T7 Source (now v5) | Pass | Report Table 7's body equals CALC-run_matrix v5 Section 7.3's S-Table 20 table cell for cell (only the column heading wording differs: "spec Table 20" for "S-Table 20"). v5's change note says no other figure changes; Table 7's numbers were confirmed in version 2 of this file. | – |
+
+### Summary (version 3)
+
+- **P-9 at 1a02008: not met.** Step 2 gives `failures: 0; not checked: 1`, exit 1. The listings and all 130 manual references pass, including the 12 `<path>.py:<n>` references (F-0236). The one "not checked" entry is a new reference in user guide v6 Section 6.7, in a wording the script cannot tie to a module. The reference is right by hand, but P-9's rule needs it checked. Step 3, `make_listings.py --check`, exits 0 with its `tests/` note (F-0232's P-9 part met).
+- **P-10 on report v4: met for the changed numbers.** Section 3.2's "1.5 to 2.2" and the six ratios behind it equal my own recomputation and CALC-run_matrix v5 Section 7.3. Table 7 is unchanged and equals its new v5 source. Every other P-10 row stands as in version 2.
+- **Findings:** new F-0243 (docs-gap, minor, Technical Writer): user guide v6 line 379's line reference is "not checked" by P-9. F-0236: the regression check passes; I leave its confirmation to QA, the finder. F-0230: the report part matches the notebook; the Engineer, the finder, confirms it. F-0232 is closed by its finder; P-9 step 3 passes. I did not look at F-0241 or F-0242; they are for the Team Lead.
+- **Not checked by me:** user guide v6 Section 11.4 and lessons v2 also quote "1.5 to 2.2" (F-0230's Resolution). They are outside P-10, which covers the report.
+- **To close P-9:** after F-0243 is fixed (user guide wording, or a script change if the Team Lead rules so), I rerun step 2 at the new docs commit.
