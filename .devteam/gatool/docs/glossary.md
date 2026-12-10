@@ -3,15 +3,17 @@ id: GLOSSARY
 type: glossary
 author_role: writer
 milestone: M6
-version: 6
+version: 7
 status: draft
 owner: team
-inputs: [D-0014 (M6.1: F-0233), F-0233 (the Architect's D_max sentence and its source, `ssga/cpga.py` at 73bf5bc), D-0013 (F-0220 items 1 and 2), F-0220, REV-M6-docs, DOCS-GEN-001 v5 (Sections 3.1, 3.3, 3.4, 6.2, 6.3, 6.7 to 6.9, 7.3, 7.5, 7.6, 7.9, 8.1 to 8.3, 10.2), DOCS-GEN-003 v2 (Appendix B), docs/gatool/spec.md revision 3 at 1673cee (Sections 3, 4.1, 5.1 to 5.7, 6.2, 6.4, 9.2, 11), D-0011 (D1), TEST-PLAN-001 v5 (Section 1 item 5, Section 12 item 4), SPEC-REV3-DELTA v10 (Section 0 item 7), docs/gatool/spec.md revision 3 (working tree), BN-M6-spec-rev3 v2, DOCS-GEN-003 v1 (Appendix B), F-0171, F-0187, D-0010 (A3), DOCS-GEN-001 v4, DOCS-GEN-002 v4, SPEC-TECH-001 v9 Section 13, CALC run_matrix v2, DOCS-GEN-001 v1 (glossary proposals), DOCS-GEN-002 v1 (glossary proposals), SPEC-TECH-001 v8 Section 13, SPEC-REV3-DELTA v8, BN-M4.4 (freeze record, with its addendum), BN-M4.5a]
+inputs: [D-0015 (group K: F-0249), F-0249, D-0015 (F-0242), F-0242, D-0014 (M6.1: F-0233), F-0233 (the Architect's D_max sentence and its source, `ssga/cpga.py` at 73bf5bc), D-0013 (F-0220 items 1 and 2), F-0220, REV-M6-docs, DOCS-GEN-001 v5 (Sections 3.1, 3.3, 3.4, 6.2, 6.3, 6.7 to 6.9, 7.3, 7.5, 7.6, 7.9, 8.1 to 8.3, 10.2), DOCS-GEN-003 v2 (Appendix B), docs/gatool/spec.md revision 3 at 1673cee (Sections 3, 4.1, 5.1 to 5.7, 6.2, 6.4, 9.2, 11), D-0011 (D1), TEST-PLAN-001 v5 (Section 1 item 5, Section 12 item 4), SPEC-REV3-DELTA v10 (Section 0 item 7), docs/gatool/spec.md revision 3 (working tree), BN-M6-spec-rev3 v2, DOCS-GEN-003 v1 (Appendix B), F-0171, F-0187, D-0010 (A3), DOCS-GEN-001 v4, DOCS-GEN-002 v4, SPEC-TECH-001 v9 Section 13, CALC run_matrix v2, DOCS-GEN-001 v1 (glossary proposals), DOCS-GEN-002 v1 (glossary proposals), SPEC-TECH-001 v8 Section 13, SPEC-REV3-DELTA v8, BN-M4.4 (freeze record, with its addendum), BN-M4.5a]
 visible_to: [team-lead, technical-writer, beta-tester, liaison, release-manager, qa-reviewer, test-engineer]
 ---
 # Glossary
 
 The glossary of the GA Improvement project's `gatool`.  It ships as an appendix to the user guide (`docs/general/user-guide.md`), the programmer's manual (`docs/general/programmers-manual.md`) and the verification and performance report (`docs/general/report.md`).  "UG" cites the user guide and "PM" the programmer's manual.
+
+Version 7 (D-0015) names the D-0015 sources in the frontmatter (F-0249).  No entry changes.
 
 Version 6 (D-0015) says that the CP genome has one D_max gene per genome, in the entries "CP genome" and "D_max" (F-0242).  No other entry changes.
 
