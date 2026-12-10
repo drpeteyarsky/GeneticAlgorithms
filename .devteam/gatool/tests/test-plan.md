@@ -3,15 +3,22 @@ id: TEST-PLAN-001
 type: test-plan
 author_role: test-engineer
 milestone: M5.5
-version: 6
+version: 7
 status: approved
 owner: team
-inputs: [TEST-PLAN-001 v5, D-0012, D-0011 (ruling on F-0177), F-0173, F-0174, F-0177, F-0182, F-0188 (ruling), F-0201 (ruling), F-0213, TEST-RESULTS-M5 v1 (notes 1 and 3), REV-M5, SPEC-TECH-001 v11 (Section 5), SPEC-BEH-001 v8 (B-3.29, B-4.3), docs/gatool/spec.md revision 3 (Section 8.2), TEST-PLAN-001 v4, D-0010, decision #20 (check-in 3), CALC-run_matrix v2, F-0148, F-0167, TEST-PLAN-001 v3, SPEC-TECH-001 v9, D-0009, F-0141, F-0154, F-0155, F-0156, F-0157, F-0158, BRIEF-001 version 2, UC-001, SPEC-REV3-DELTA v8, SPEC-BEH-001 v8, SPEC-TECH-001 v8, PLAN-MS-001 v9, docs/gatool/spec.md rev 2, docs/cpga/report.md, TEST-PLAN-001 v2, BN-M4.4 (with its addendum), BN-M4.5a, D-0008, F-0097, F-0122, F-0128, F-0136]
+inputs: [TEST-PLAN-001 v6, D-0013 (with the Team Lead's ruling on my P-10 note), F-0214, F-0215, TEST-RESULTS-M5 v2, TEST-RESULTS-M6 v1, TEST-PLAN-001 v5, D-0012, D-0011 (ruling on F-0177), F-0173, F-0174, F-0177, F-0182, F-0188 (ruling), F-0201 (ruling), F-0213, TEST-RESULTS-M5 v1 (notes 1 and 3), REV-M5, SPEC-TECH-001 v11 (Section 5), SPEC-BEH-001 v8 (B-3.29, B-4.3), docs/gatool/spec.md revision 3 (Section 8.2), TEST-PLAN-001 v4, D-0010, decision #20 (check-in 3), CALC-run_matrix v2, F-0148, F-0167, TEST-PLAN-001 v3, SPEC-TECH-001 v9, D-0009, F-0141, F-0154, F-0155, F-0156, F-0157, F-0158, BRIEF-001 version 2, UC-001, SPEC-REV3-DELTA v8, SPEC-BEH-001 v8, SPEC-TECH-001 v8, PLAN-MS-001 v9, docs/gatool/spec.md rev 2, docs/cpga/report.md, TEST-PLAN-001 v2, BN-M4.4 (with its addendum), BN-M4.5a, D-0008, F-0097, F-0122, F-0128, F-0136]
 visible_to: [team-lead, test-engineer, engineer, qa-reviewer, liaison, technical-writer, release-manager]
 ---
-# Test plan: gatool, full scope (version 6, D-0012)
+# Test plan: gatool, full scope (version 7, D-0013)
 
 ## 0. Changes
+
+### Version 7 (D-0013)
+
+A text change only. I changed only the items the dispatch names. Every other row and procedure is as in version 6.
+1. **F-0215.** P-9's pass rule adds "and the script reports no table or reference as not checked". `tests/gatool/check_listings.py` now reads a table whose line column heading starts with "Lines" (for example "Lines (Appendix J)"), lists every table or reference it cannot read as "not checked", and exits non-zero on any "not checked" entry.
+2. **P-10 inputs (the Team Lead's ruling on my P-10 note in results-M6 v1).** P-10 also reads, read only, the stored module folders `results/specpga/`, `results/ssga-bwr/` and `results/afga/` at 981212c, and spec revision 3 at 1673cee (Section 8.5.1 and Table 20).
+3. **Section 12.** Lines for F-0214, F-0215, F-0218 to F-0220, F-0222 and F-0223.
 
 ### Version 6 (D-0012)
 
@@ -393,6 +400,11 @@ All run on the frozen toybwr except W-2.0's side of FZ-3a. Nothing runs on toybw
    - **F-0201** (spec-gap-technical, polish): **closed (the Team Lead's ruling in D-0012).** The `fuel3` check names the delivered paths (P-8 step 3, version 6).
    - **F-0210** to **F-0213** (QA's REV-M5 findings on `tests/results-M5.md` v1; mine to fix): **fixed-pending-confirmation** in `tests/results-M5.md` version 2 ("M5.5 corrections"). QA confirms at F1. F-0213's plan part needs no change: the decision #20 line has one form here (Section 0, version 6 item 8).
    - No new finding in version 6 (F-0214 to F-0217 unused by this plan).
+   - **F-0214** (docs-gap, minor, Technical Writer; my finding): **open (queued).** The manual version 6 still names `tests/gatool/data/fuel3.toml` in Section 11 and in its table of `shortcut:` markers, though the M5.5 tests commit 37af2ca deleted the file and moved row 4's marker to `tests/gatool/test_validation.py`. P-8 already maps row 4 to that marker (version 6); no row of this plan changes.
+   - **F-0215** (defect, minor; mine to fix): **fixed-pending-confirmation (version 7).** `check_listings.py` skipped the manual's Section 5 table, headed "Lines (Appendix J)", without saying so. The fixed script reads it and lists any table or reference it cannot read as "not checked"; P-9's pass rule requires none (Section 0, version 7 item 1). I confirm it by P-9 in group J. At 28baf1f the script still lists two prose references with no module (manual lines 250 and 347) as "not checked"; F-0231 raises them to the Technical Writer.
+   - **F-0218** to **F-0220**: not among my inputs for version 7, so I record no status for them here. No row of this plan changes for them.
+   - **F-0222** (calc-notebook, polish; my finding in results-M6 v1): **open.** Two 240-core lower bounds of report Table 7 and `run_matrix` version 3, Section 7.3. P-10's pass rule is not met until it is resolved; P-10's procedure is unchanged.
+   - **F-0223** (docs-gap, minor; my finding in results-M6 v1): **open.** Report Tables 7 and 19 to 23 name neither their parameter set nor a model identifier. P-10's pass rule is not met until it is resolved; P-10's procedure is unchanged.
    - No new finding in version 3 (F-0150 and F-0151 unused).
 2. **Tolerances and readings I chose.** The Team Lead may change any of them.
    - ED-1's "within sampling scatter" is not quantified in the spec; I set a 4-sigma band per type at N ≥ 10,000 seeded draws.
@@ -497,10 +509,10 @@ Pass: every row of step 2 holds and every marker of step 3 maps. A row or marker
 Inputs: the programmer's manual and its appendices at the commit that holds them (the **docs commit**); the code at that commit.
 1. Before the M5 commit, I write `tests/gatool/check_listings.py` (docstrings; read only).
 2. From the root of a detached worktree `<W>` at the docs commit: `python3 tests/gatool/check_listings.py <W> --manual <W>/.devteam/gatool/docs/general/programmers-manual.md --docs <W>/.devteam/gatool/docs/appendices/PM-*.md <W>/.devteam/gatool/docs/general/user-guide.md` (these doc paths are also the script's defaults). It lists the modules (every `gatool/*.py`, the three `ssga` modules the tool changed, T§3.9 and T§3.10, `benchmarks/gatool_matrix.py`, and any other module the manual lists), finds each module's listing, strips the line numbers and compares each listing with the file at the docs commit, then resolves every cross-reference (appendix and line range) against the listing and, where the reference names a function or class, against that symbol's span.
-Pass: every listed module has exactly one whole listing, under its own heading that names the module (an appendix may hold more than one module, each under its own sub-heading; an excerpt is not a listing); every listing equals its file line for line with numbers from 1; every cross-reference resolves: its range lies inside the listing and, where it names a function or class, inside that symbol's span; the script reports zero failures. A failure is a docs-gap finding to the Technical Writer.
+Pass: every listed module has exactly one whole listing, under its own heading that names the module (an appendix may hold more than one module, each under its own sub-heading; an excerpt is not a listing); every listing equals its file line for line with numbers from 1; every cross-reference resolves: its range lies inside the listing and, where it names a function or class, inside that symbol's span; the script reports zero failures, and the script reports no table or reference as not checked. A failure is a docs-gap finding to the Technical Writer.
 
 **P-10 C-6, report numbers spot-checked** (C-6; B-4.10; AC-6, AC-7). Runs at M6, when the report exists.
-Inputs: the verification and performance report; the notebooks; `results/gatool/`.
+Inputs: the verification and performance report; the notebooks; `results/gatool/`; and, read only, the stored module folders `results/specpga/`, `results/ssga-bwr/` and `results/afga/` at 981212c, and spec revision 3 (`docs/gatool/spec.md`) at 1673cee, Section 8.5.1 and Table 20.
 1. For each table of the report, take the first row, the last row and one row picked with `random.Random(<table number>)`, and every number in them.
 2. Recompute each from the notebook outputs or the run files.
 Pass: every number equals its source at the printed digits, and each table names its parameter set and one identifier. A difference is a docs-gap finding (or a calc-notebook finding if the notebook is wrong).
