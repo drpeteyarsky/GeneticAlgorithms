@@ -38,3 +38,13 @@ visible_to: [team-lead, liaison, release-manager]
 - M6.3 accepted: REV-M6-docs v5 verdict "pass"; F-0241, F-0242, F-0249 closed. F-0249 (polish) was folded into the group K Writer loop with F-0224; QA confirmed it.
 - Voice check (AC-7): one miss (F-0224, rule 25 spacing in the user guide), fixed and closed by the Liaison. Fifth docs commit b0a6184.
 - Walk-through package sent to Pete: /mnt/project-files/gatool/walkthrough/.
+
+### Decisions 21-26 (2026-12-10 21:17Z, M6 walk-through)
+Question (card): "Confirm the final GA tool docs and spec revision 3 placements?" Options: "Confirm all; write CPGA revision" (recommended) / "Confirm all; leave revision wording" / "I have changes".
+Pete's answer (verbatim card tap): Chose "Confirm all; write CPGA revision".
+- 21: Report v5 confirmed.
+- 22: User guide v8 confirmed (Pete tries it himself at M7).
+- 23: Programmer's manual v10 with Appendices A to K confirmed; Appendix A (2 modules) and Appendix J (3 ssga modules) meet "one source-listing appendix per module" (risk 17 closed).
+- 24: Glossary v7 confirmed.
+- 25: Spec revision 3's 15 placements keep what Pete confirmed.
+- 26: F-0209: yes. Spec Table 8 and Section 10.2 say "CPGA revision 3" and "CPGA revisions 1 and 2" (wording only). Routed to the Team Lead (delta v12, third spec commit, user guide Section 6.7 row) before M7.
