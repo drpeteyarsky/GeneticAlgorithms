@@ -3,13 +3,15 @@ id: REV-M6-docs
 type: review
 author_role: qa-reviewer
 milestone: M6.3
-version: 4
+version: 5
 status: draft
 owner: team
-inputs: [D-0015 (M6.3 confirmations: F-0244 and C-4 on the changed text), DOCS-GEN-003 v5 (report), DOCS-GEN-001 v7 (user guide), DOCS-GEN-002 v9 (manual), GLOSSARY v6, docs/appendices/ (make_listings.py, PM-J.md), F-0241, F-0242, F-0243, F-0244, commits 1a02008 and 5255b47 and 73bf5bc (ssga/cpga.py) (read only), D-0014 (M6.3 confirmations and calculation audit, N2), DOCS-GEN-003 v4 (report), DOCS-GEN-001 v6 (user guide), DOCS-GEN-002 v8 (manual), GLOSSARY v5, CALC-run_matrix v5, TEST-PLAN-001 v8 (P-9), F-0230, F-0233, F-0236, F-0237, tests/gatool/check_listings.py at e8460ad and db54290, commits 981212c, 1a02008 and 73bf5bc (ssga/cpga.py) (read only), docs/gatool/spec.md at 1673cee (Table 20), D-0013 (M6.3 confirmations and calculation audit), DOCS-GEN-003 v3 (report), DOCS-GEN-002 v7 (manual), GLOSSARY v4, DOCS-GEN-001 v5, CALC-run_matrix v4, TEST-PLAN-001 v7 (P-9), TEST-RESULTS-M5 v2, F-0204, F-0205, F-0215, F-0218 to F-0220, F-0229, F-0231, tests/gatool/check_listings.py at 5a6748e and e8460ad, commits 37af2ca, 981212c and b3da7a8 (read only), D-0012 (M6.3 part 2, M5.5 confirmations), DOCS-GEN-001 v5 (user guide), DOCS-GEN-002 v6 (programmer's manual), docs/appendices/, GLOSSARY v3, DOCS-GEN-003 v2 (report), TEST-PLAN-001 v6 (C-4, C-6, P-13), TEST-RESULTS-M5 v2, REV-M5, CALC-run_matrix v3, CALC-PRESET-MATCH, CALC-TOYBWR-IDENTITY, BN-M4.4 with its addendum, BN-M4.5, BN-M6-spec-rev3 v3, SPEC-REV3-DELTA v11, docs/gatool/spec.md at 0d2c745 and 1673cee, REV-M4.6, F-0164, F-0174, F-0184, F-0185, F-0199, F-0210 to F-0213, BRIEF-001 v2, UC-001]
+inputs: [D-0015 (group K closeout: F-0249 and C-4 on the whitespace edits), DOCS-GEN-001 v8 (user guide), DOCS-GEN-002 v10 (manual), GLOSSARY v7, F-0249, F-0224, commits 5255b47 and b0a6184 (read only), D-0015 (M6.3 confirmations: F-0244 and C-4 on the changed text), DOCS-GEN-003 v5 (report), DOCS-GEN-001 v7 (user guide), DOCS-GEN-002 v9 (manual), GLOSSARY v6, docs/appendices/ (make_listings.py, PM-J.md), F-0241, F-0242, F-0243, F-0244, commits 1a02008 and 5255b47 and 73bf5bc (ssga/cpga.py) (read only), D-0014 (M6.3 confirmations and calculation audit, N2), DOCS-GEN-003 v4 (report), DOCS-GEN-001 v6 (user guide), DOCS-GEN-002 v8 (manual), GLOSSARY v5, CALC-run_matrix v5, TEST-PLAN-001 v8 (P-9), F-0230, F-0233, F-0236, F-0237, tests/gatool/check_listings.py at e8460ad and db54290, commits 981212c, 1a02008 and 73bf5bc (ssga/cpga.py) (read only), docs/gatool/spec.md at 1673cee (Table 20), D-0013 (M6.3 confirmations and calculation audit), DOCS-GEN-003 v3 (report), DOCS-GEN-002 v7 (manual), GLOSSARY v4, DOCS-GEN-001 v5, CALC-run_matrix v4, TEST-PLAN-001 v7 (P-9), TEST-RESULTS-M5 v2, F-0204, F-0205, F-0215, F-0218 to F-0220, F-0229, F-0231, tests/gatool/check_listings.py at 5a6748e and e8460ad, commits 37af2ca, 981212c and b3da7a8 (read only), D-0012 (M6.3 part 2, M5.5 confirmations), DOCS-GEN-001 v5 (user guide), DOCS-GEN-002 v6 (programmer's manual), docs/appendices/, GLOSSARY v3, DOCS-GEN-003 v2 (report), TEST-PLAN-001 v6 (C-4, C-6, P-13), TEST-RESULTS-M5 v2, REV-M5, CALC-run_matrix v3, CALC-PRESET-MATCH, CALC-TOYBWR-IDENTITY, BN-M4.4 with its addendum, BN-M4.5, BN-M6-spec-rev3 v3, SPEC-REV3-DELTA v11, docs/gatool/spec.md at 0d2c745 and 1673cee, REV-M4.6, F-0164, F-0174, F-0184, F-0185, F-0199, F-0210 to F-0213, BRIEF-001 v2, UC-001]
 visible_to: [team-lead, qa-reviewer, technical-writer, test-engineer, liaison]
 ---
 # QA review REV-M6-docs of the general documentation, the glossary and the report (M6.3 part 2)
+
+Version 5 (2026-12-10, D-0015 group K) adds the section "Group K closeout (2026-12-10)" at the end. It closes F-0249 and gives the overall verdict for the M6 docs: **pass**. Nothing above that section has changed since version 4.
 
 Version 4 (2026-12-10, D-0015) adds the section "D-0015 confirmations (2026-12-10)" at the end, with its own verdict, **pass with fixes**. Nothing above that section has changed since version 3.
 
@@ -468,3 +470,70 @@ I assumed one reader of each document and one person who runs P-9 before a docs 
 - **Confirmed by reading, already closed by their finder:** F-0241 (items 1 and 2) and F-0242.
 - **Supported, not closed by me:** F-0243 (the Test Engineer confirms by P-9; my run above passes).
 - F-0250 is not used.
+
+## Group K closeout (2026-12-10)
+
+Overall verdict for the M6 docs (version 5): **pass**
+
+F-0249 is closed, and I found nothing new. No finding I raised in this review is open. The fifth docs commit b0a6184 changes only frontmatter, version notes and sentence spacing.
+
+### Summary (first person)
+
+I did three things:
+1. I confirmed F-0249 by reading the frontmatter `inputs` of user guide v8, manual v10 and glossary v7.
+2. I applied C-4 to what changed between the fourth docs commit 5255b47 and the fifth, b0a6184, in these three documents.
+3. I reran P-9 step 2 and step 3 at b0a6184.
+
+Environment:
+- Worktree: `/home/user/gatool-proto/qa-d0015-k2/wt-b0a6184`, made with `git worktree add --detach` at b0a6184. `git status --porcelain` was empty after every run. I removed the worktree when done. The logs stay in `/home/user/gatool-proto/qa-d0015-k2/logs/`.
+- Software: Python 3.13.18.
+- The workspace files I reviewed equal commit b0a6184 (`git diff --quiet b0a6184 --` on each file). I committed nothing.
+
+### 1. F-0249: the frontmatter `inputs`
+
+| Document | `inputs` at b0a6184 now starts | Result |
+|---|---|---|
+| User guide v8 | "D-0015 (group K: F-0224, F-0249), F-0224, F-0249, D-0015 (F-0242, F-0243, F-0244), F-0242, F-0243, F-0244, D-0014 (M6.1: ..." | Pass |
+| Manual v10 | "D-0015 (group K: F-0249), F-0249, D-0015 (F-0241 item 1), F-0241, D-0014 (M6.3: ..." | Pass |
+| Glossary v7 | "D-0015 (group K: F-0249), F-0249, D-0015 (F-0242), F-0242, D-0014 (M6.1: ..." | Pass |
+
+Each holds the words the Expected section of F-0249 proposed, at the head of the field, after its own group K sources. The rest of each field is unchanged. **F-0249 closed** (a dated line in the finding).
+
+### 2. C-4 on the changes from 5255b47 to b0a6184
+
+**`git diff -w`.** For each of the three documents, `git diff -w 5255b47 b0a6184` shows only these lines:
+- the `version` line (user guide 7 to 8, manual 9 to 10, glossary 6 to 7);
+- the `inputs` line (item 1 above);
+- the version note. In the user guide (line 14) and the manual (line 14), the note is a new sentence pair at the head of the existing version paragraph. In the glossary it is a new paragraph of two lines (a note and a blank line) above the version 6 note.
+
+Each note says what changed and names its findings, and the diff agrees with it. The user guide note's "Sections 7.6 and 9.3" is right: line 480 lies in Section 7.6 and lines 599 to 605 lie in Section 9.3.
+
+**The whitespace.** Apart from those lines, only the user guide changes, on lines 480, 599 to 601, 603 and 605. By a character comparison of each changed line (a short script), every edit inserts one space after a full stop that ends a sentence. There are 16 insertions: 3 on line 480 and 13 on lines 599 to 605, two of them after a bold lead-in ("fitness.**" and "**The default problem.**"). No character is removed or replaced. This is what F-0224's Resolution describes.
+
+**No number, line range or citation changed.** Line counts are unchanged in the user guide (853) and the manual (427), so no line reference into them moves. The glossary grows from 142 to 144 lines, and P-9 does not read it. No line-number reference into the glossary exists in the documents P-9 reads.
+
+### 3. P-9 at b0a6184
+
+From the root of the worktree:
+
+| Run | Result | Exit |
+|---|---|---|
+| Step 2: `python3 -I tests/gatool/check_listings.py . --manual .devteam/gatool/docs/general/programmers-manual.md --docs .devteam/gatool/docs/appendices/PM-*.md .devteam/gatool/docs/general/user-guide.md` | 131 cross-references (130 in the manual, 1 in the user guide), 11 line-count rows, `failures: 0; not checked: 0`. The two `READ` lines (`test_validation.py:123`, `test_presets.py:131`) and the two usual NOTE lines (`debut`, `genome_record`) are as in version 4 | 0 |
+| Step 2 with the script's defaults (`check_listings.py .`) | Same result | 0 |
+| Step 3: `make_listings.py --check` | "note: 2 test-tree reference(s) ... left out" and "== 0 table row(s) do not match" | 0 |
+
+This equals my version 4 results at 5255b47.
+
+### House standards
+
+The new version notes are plain and short, in the third person ("Version 8 puts ..."), with no "you" or "we". They add no term of art. The Liaison's AC-7 voice check on these versions is recorded in F-0224.
+
+### Load and lean (the load I assumed; lean findings)
+
+I assumed one reader of each document and one person who runs P-9 before a docs commit. The change is frontmatter, notes and whitespace only, so no load or lean issue applies.
+
+### Findings (version 5)
+
+- **Closed:** F-0249 (a dated line in the finding).
+- **Raised:** none. F-0250 is not used.
+- F-0224 was closed by its finder, the Liaison. My diff check above agrees with its Resolution.
