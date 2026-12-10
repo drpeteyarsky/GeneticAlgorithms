@@ -48,3 +48,9 @@ Pete's answer (verbatim card tap): Chose "Confirm all; write CPGA revision".
 - 24: Glossary v7 confirmed.
 - 25: Spec revision 3's 15 placements keep what Pete confirmed.
 - 26: F-0209: yes. Spec Table 8 and Section 10.2 say "CPGA revision 3" and "CPGA revisions 1 and 2" (wording only). Routed to the Team Lead (delta v12, third spec commit, user guide Section 6.7 row) before M7.
+
+## Liaison log 2026-12-10 (D-0016): M6->M7 gate passed
+- Third spec commit 50d228f: `git diff 1673cee` shows exactly decision 26's two replacements (Table 8 cp.mutation row; Section 10.2 sentence after Table 19).
+- F-0209 closed by the Writer; F-0252 deferred. Technical v13 Section 3.8 / row 1f: "`1.0.0.dev0` in the first release (73bf5bc); `1.0.0` with the first product-code change after it (F-0252)". Manual v11 Section 3: "`__version__` (`"1.0.0.dev0"` in this release; `1.0.0` comes with the first product-code change after it (F-0252))".
+- R1 P-9 at 50d228f + docs: failures 0, not checked 0, exit 0; make_listings --check exit 0.
+- Product code equals 73bf5bc; tests and benchmarks equal db54290. No finding open (deferred: F-0152, F-0198, F-0252). AC-7 read of the changed lines: clean.
