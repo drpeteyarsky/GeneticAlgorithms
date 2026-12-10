@@ -3,10 +3,10 @@ id: BN-M6-spec-rev3
 type: build-note
 author_role: architect
 milestone: M6.2
-version: 3
+version: 4
 status: draft
 owner: team
-inputs: [D-0012 (F-0199, option A), SPEC-REV3-DELTA v11, F-0199, docs/gatool/spec.md first spec commit 0d2c745, D-0011 (F-0186, F-0187 rulings), SPEC-REV3-DELTA v10, D-0010 (A5), SPEC-REV3-DELTA v9, docs/gatool/spec.md revision 2, F-0143, F-0186, F-0187]
+inputs: [D-0016 (decision 26, F-0209), SPEC-REV3-DELTA v12, F-0209, decision 26 (2026-12-10), docs/gatool/spec.md second spec commit 1673cee, D-0012 (F-0199, option A), SPEC-REV3-DELTA v11, F-0199, docs/gatool/spec.md first spec commit 0d2c745, D-0011 (F-0186, F-0187 rulings), SPEC-REV3-DELTA v10, D-0010 (A5), SPEC-REV3-DELTA v9, docs/gatool/spec.md revision 2, F-0143, F-0186, F-0187]
 visible_to: [team-lead, architect, engineer, test-engineer, qa-reviewer, technical-writer, liaison]
 ---
 # Build note M6.2: spec revision 3 from delta version 10
@@ -14,6 +14,8 @@ visible_to: [team-lead, architect, engineer, test-engineer, qa-reviewer, technic
 Version 2 (D-0011).  The developers applied delta version 10's new and changed items to revision 3.  Every row of Section 2 now lands in the spec, or is a note by the delta's own marking.  Section 5 lists each placement and editorial edit for Pete's walk-through.
 
 Version 3 (D-0012).  Delta version 11 adds one editorial edit, Δ12 edit 9 (F-0199, option A).  The developers applied it to revision 3 after its first commit (0d2c745), and nothing else.  `git diff 0d2c745 -- docs/gatool/spec.md` shows exactly its two replacements, in S6.4 item 10.  The spec is not committed.
+
+Version 4 (D-0016).  Delta version 12 adds one editorial edit, Δ12 edit 10 (F-0209), which Pete confirmed in decision 26 (2026-12-10).  The developers applied it to revision 3 after its second commit (1673cee), and nothing else.  `git diff 1673cee -- docs/gatool/spec.md` shows exactly its two replacements, in Table 8 (row `cp.mutation`) and in S10.2 (the sentence after Table 19).  The spec is not committed.
 
 ## 1. What was done
 
@@ -81,6 +83,7 @@ Version 2 (D-0011).  The Team Lead ruled on F-0186 and F-0187 in D-0011.  The de
 | Δ12, edit 7 | heading replaced | S12 heading: "Pete's Decisions (2026-12-08 to 2026-12-10)" | Version 2 |
 | Δ12, edit 8 | status note added | End of S13, item 1 | Version 2.  Revision 2's words are kept |
 | Δ12, edit 9 | two references replaced | S6.4 item 10: "Section 9.1, item (c)" and "Section 9.1, item (b)" | Version 3 (F-0199, option A).  Made after the first spec commit, 0d2c745 |
+| Δ12, edit 10 | two phrases replaced | Table 8, row `cp.mutation`: "(CPGA revision 3)" and "(CPGA revisions 1 and 2)"; S10.2, the sentence after Table 19: "(CPGA revision 2)", "reproduces CPGA revision 3" and "reproduces CPGA revision 2" | Version 4 (F-0209, decision 26).  Made after the second spec commit, 1673cee.  Table 19's row label "CPGA (revision 2)" is unchanged |
 
 ## 3. Checks
 
@@ -114,3 +117,4 @@ Pete confirms these at the M6 walk-through.  None changes a meaning.
 13. Section 12's heading becomes "Pete's Decisions (2026-12-08 to 2026-12-10)".
 14. Section 13 item 1 gets a dated status note: "this revision" is revision 2.
 15. Section 6.4 item 10 now cites "Section 9.1, item (c)" and "Section 9.1, item (b)" in place of the delta numbers "Section 11, item 4 (c)" and "Section 11, item 4 (b)" (F-0199).
+16. Table 8 (row `cp.mutation`) and Section 10.2 (the sentence after Table 19) now say "CPGA revision 3", "CPGA revisions 1 and 2" and "CPGA revision 2" where they name revisions of the CPGA, not of the spec (F-0209).  Confirmed by Pete in decision 26 (2026-12-10).
