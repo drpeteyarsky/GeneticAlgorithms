@@ -195,7 +195,7 @@ The user guide shows the rule with a worked example, and the verification report
 
 | Parameter | Default | Meaning |
 |---|---|---|
-| `cp.mutation` | `never_silent` | `never_silent` (revision 3) or `gaussian` (revisions 1 and 2) |
+| `cp.mutation` | `never_silent` | `never_silent` (CPGA revision 3) or `gaussian` (CPGA revisions 1 and 2) |
 | `cp.sig_dr` | 1.0 pitch | Mutation standard deviation of Δr |
 | `cp.sig_dth` | 15° | Mutation standard deviation of Δθ |
 | `cp.fresh_gene` | `loading` [D17] | The CP fresh gene (Section 6.4, items 1 and 2): `loading` (the assembly U-235 and Gd2O3 loadings, kg/m, with the even first-generation draw) or `enrichment_gd` (revision 2's enrichment and Gd-rod gene; only without a selection, E17) |
@@ -581,7 +581,7 @@ Table 19 compiles the AFGA comparison (`results/afga/comparison/comparison.txt`,
 | CPGA (revision 2) | 799.106 ± 0.519 | 799.375 | 1.0236 | 0.0416 | 500.8 | 25.4 | 2 of 5 |
 | AFGA (`af`) | 799.048 ± 0.426 | 799.353 | 0.9926 | 0.0448 | 447.9 | 24.6 | 5 of 5 |
 
-Table 19 shows that the AFGA's best design met both limits in all five seeds, against 3 of 5 for the reference GA, but the difference is within the seed scatter.  The CPGA row of Table 19 predates the never-silent mutation (revision 2); the tool's `cp` preset reproduces revision 3, and `cp.mutation = gaussian` reproduces revision 2.
+Table 19 shows that the AFGA's best design met both limits in all five seeds, against 3 of 5 for the reference GA, but the difference is within the seed scatter.  The CPGA row of Table 19 predates the never-silent mutation (CPGA revision 2); the tool's `cp` preset reproduces CPGA revision 3, and `cp.mutation = gaussian` reproduces CPGA revision 2.
 
 Table 20 lists the run time of one seed, which sets the cost of the new runs.
 
