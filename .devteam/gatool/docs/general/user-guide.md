@@ -2,22 +2,22 @@
 id: DOCS-GEN-001
 type: docs
 author_role: technical-writer
-milestone: M4.6
-version: 3
+milestone: M5.4
+version: 4
 status: draft
 owner: team
-inputs: [D-0008b (text fixes), F-0141, F-0146, BRIEF-001 version 2, UC-001, SPEC-REV3-DELTA v8 (Section 9.1), SPEC-BEH-001 v8, SPEC-TECH-001 v8 (Sections 3.7, 8, 13), BN-M4.4 (freeze record, with its addendum), BN-M4.5a, F-0123, F-0137, F-0139, F-0140, gatool at 73bf5bc (the M4.5 commit; `--help` of each command and `list` checked there), SPEC-REV3-DELTA v7, SPEC-BEH-001 v7, SPEC-TECH-001 v7, docs/gatool/spec.md rev 2, BN-M3.3, BN-M4.1, BN-M4.1b, BN-M4.1d, BN-M4.2a, BN-M4.2b, BN-M4.3a, BN-M4.3b, NOTE-TOYBWR-220, F-0015, F-0100, F-0105, gatool at 3bee2b0 (M4.3b; CLI help and runs checked at 025f323, whose gatool/, ssga/ and toybwr/ equal 3bee2b0's)]
+inputs: [D-0010 (A3: F-0164, per-seed times, spec Section 9.2 status), F-0164, F-0152 (deferred), REV-M4.6, SPEC-TECH-001 v9 (Sections 7.3, 9.1, 11, 13), CALC run_matrix v2 (Sections 7.1 to 7.3), decision #20, benchmarks/gatool_matrix.py at 73bf5bc, D-0008b (text fixes), F-0141, F-0146, BRIEF-001 version 2, UC-001, SPEC-REV3-DELTA v8 (Section 9.1), SPEC-BEH-001 v8, SPEC-TECH-001 v8 (Sections 3.7, 8, 13), BN-M4.4 (freeze record, with its addendum), BN-M4.5a, F-0123, F-0137, F-0139, F-0140, gatool at 73bf5bc (the M4.5 commit; `--help` of each command and `list` checked there), SPEC-REV3-DELTA v7, SPEC-BEH-001 v7, SPEC-TECH-001 v7, docs/gatool/spec.md rev 2, BN-M3.3, BN-M4.1, BN-M4.1b, BN-M4.1d, BN-M4.2a, BN-M4.2b, BN-M4.3a, BN-M4.3b, NOTE-TOYBWR-220, F-0015, F-0100, F-0105, gatool at 3bee2b0 (M4.3b; CLI help and runs checked at 025f323, whose gatool/, ssga/ and toybwr/ equal 3bee2b0's)]
 visible_to: [test-engineer, team-lead, technical-writer, liaison, beta-tester, engineer, qa-reviewer, release-manager]
 ---
 # gatool User Guide (draft)
 
-Draft for milestone M4.6, version 3 (text fixes, D-0008b).  The numerics were frozen at commit 88d908d on toybwr 2.2.0 (commit 576c314); Section 12 gives the freeze record.  The long runs of M4.5 run on the M4.5 commit 73bf5bc, which changes no number against 88d908d.  The developers checked every command and every printed line in this guide against the code at commit 3bee2b0 (M4.3b) on toybwr 2.2.0, and checked the command-line help, the `list` output, the hall-of-fame record and the comparison display of Section 8.4 again at 73bf5bc.
+Draft for milestone M5.4, version 4 (D-0010).  Version 4 narrows the driver's W4 sentence (F-0164), gives the measured per-seed times on the 560 and 764 cores beside spec Table 20's estimates (Section 11.4), and records that the long runs do not meet spec Section 9.2 on those cores (Sections 12 and 15); it changes no command, option or printed line.  The numerics were frozen at commit 88d908d on toybwr 2.2.0 (commit 576c314); Section 12 gives the freeze record.  The long runs of M4.5 run on the M4.5 commit 73bf5bc, which changes no number against 88d908d.  The developers checked every command and every printed line in this guide against the code at commit 3bee2b0 (M4.3b) on toybwr 2.2.0, and checked the command-line help, the `list` output, the hall-of-fame record and the comparison display of Section 8.4 again at 73bf5bc.
 
 ## 1. Purpose and Scope
 
 The purpose of the current work is to describe how a user configures, runs, resumes and compares genetic algorithm (GA) studies on the toy boiling water reactor (BWR) model with `gatool`.  `gatool` is one tool that runs every GA variant the developers built for the toy BWR (the reference GA, the correlated phenotype GA (CPGA), the asymmetric fitness GA (AFGA), the sexual-selection GA (SSGA) and the slicing with punctuated equilibrium CPGA (SPECPGA)) and every compatible combination of them, on the 240-, 560- and 764-bundle cores, with any subset of the toy model's fresh fuel types.  Every parameter has a default, and every run records its full configuration and the toy model identifier.
 
-The guide is written for Pete and the developers of the GA Improvement project, who run GA studies from the command line or from Python.  The programmer's manual (`docs/general/programmers-manual.md`) describes the code; the verification and performance report (milestone M6) gives the results.
+The guide is written for Pete and the developers of the GA Improvement project, who run GA studies from the command line or from Python.  The programmer's manual (`docs/general/programmers-manual.md`) describes the code; the verification and performance report (`docs/general/report.md`) gives the results.
 
 The approved behavior is spec revision 2 (`docs/gatool/spec.md`) with the revision 3 changes that Pete confirmed (decisions #15 to #17).  This guide cites the spec as "spec Section n" and the revision 3 changes as "revision 3".
 
@@ -680,11 +680,19 @@ The cloud session stops background work after 2 hours.  The developers run long 
 3. When a chunk ends (its budget spent, or the session stopped it), launch the same command again: complete seeds are skipped and interrupted seeds rerun from scratch.
 4. Do not change or commit the code between chunks of one block, and check afterwards that every run file of the block carries the same `git_commit`.
 
-On the 560- and 764-bundle cores a seed takes about 5 to 13 minutes (spec Table 20), so an interruption costs at most the seeds in progress.
+On the 560- and 764-bundle cores a seed takes several times longer than on the 240.  Spec Table 20 estimates the time per seed; the M4.5 long runs measured it, from each run file's `time_s`, with 4 seeds running at once on 4 cores:
 
-The developers' driver for the M4.5 long runs, `benchmarks/gatool_matrix.py`, follows these rules for a whole block of runs: `python3 benchmarks/gatool_matrix.py --block {240,240-demo,560,764} --budget-min 95 --workers 4` runs the missing seeds of a block in waves of 4 seeds, starts a wave only while it fits in the budget, writes each configuration into `results/gatool/<block>/<name>/` under its checkout, and ends with exit code 0 (the block is complete), 3 (seeds still missing: launch the same command again) or 2 (a configuration error).  The programmer's manual (Section 3.11) describes it.
+| Spec Table 20 row (configurations) | 560: spec Table 20 estimate | 560: measured mean (range) | 764: spec Table 20 estimate | 764: measured mean (range) |
+|---|---|---|---|---|
+| Reference GA, AFGA, SSGA (`ref`, `af`, `ss`) | about 5 min | 9.14 min (7.03–10.26) | about 7 to 8 min | 16.78 min (13.34–18.70) |
+| CPGA (`cp`) | about 6 min | 10.16 min (10.06–10.31) | about 9 to 10 min | 18.12 min (17.81–18.55) |
+| SPECPGA (`cp+spe`) | about 8 min | 11.79 min (11.29–12.17) | about 12 to 13 min | 20.16 min (19.38–20.72) |
 
-Because the driver runs each wave as its own call, each run file it writes carries warning W4 and that wave's seed list; the configuration's seed count is the number of complete run files in its folder.
+Over all 12 combinations the measured mean is 7.55 to 11.79 minutes per seed on the 560 core and 13.90 to 21.65 minutes on the 764 core, 1.5 to 2.3 times the spec's estimates.  The user should plan long runs on the measured times.  Because the unit of work is one seed, an interruption costs at most the seeds in progress.
+
+The developers' driver for the M4.5 long runs, `benchmarks/gatool_matrix.py`, follows these rules for a whole block of runs: `python3 benchmarks/gatool_matrix.py --block {240,240-demo,560,764} --budget-min 95 --workers 4` runs the missing seeds of a block in waves of 4 seeds, starts a wave only while it fits in the budget, writes each configuration into `results/gatool/<block>/<name>/` under its checkout, and ends with exit code 0 (the block is complete), 3 (seeds still missing: launch the same command again) or 2 (a configuration error).  The programmer's manual (Section 3.11) describes it.  The driver estimates the first wave of a chunk from spec Table 20's slowest time per seed, as built at 73bf5bc: 8 minutes on the 560 core and 13 on the 764, below the measured times above.  After one wave it uses the measured mean instead, so every M4.5 chunk that ended on its own still ended within 91 minutes.  For any later block, the technical specification (Section 7.3) gives the measured slowest seed as the first-wave estimate: 12.2 minutes on the 560 core and 22.7 on the 764.
+
+Because the driver runs each configuration's seeds of a wave as its own call, a run file it writes carries that call's seed list and, when the call has fewer than 5 seeds (always so at `--workers 4`), warning W4; the configuration's seed count is the number of complete run files in its folder.
 
 **Do not run two commands into one folder at the same time.**  The tool has no lock, and two runs into one folder at once could remove each other's files.
 
@@ -705,6 +713,8 @@ The developers ran the statistical match again as test 16 on the freeze commit, 
 | Model identifiers (default problems) | 240: `bwr-toy-2.2.0+data.ad4809074f80`; 560: `bwr-toy-2.2.0+data.dcbc85aa4eff`; 764: `bwr-toy-2.2.0+data.8493e4f321f0` |
 | `VERIFIED_240_IDS` | `bwr-toy-2.0.0+data.4b40e548443b`: `ref`, `cp`, `af`, `ss`, `cp+spe`; `bwr-toy-2.2.0+data.ad4809074f80`: `ref`, `cp`, `af`, `ss`, `cp+spe` (`cp+spe` by `specpga`'s pass, decision #16) |
 | Statistical match on the frozen toybwr (spec Section 9.1) | `reference`, `cpga`, `afga`, `ssga`: pass; `specpga`: pass (9 of 10 reported designs extrapolated) |
+
+The long runs of M4.5 do not meet spec Section 9.2 on the 560 and 764 cores for any combination, a result that Pete decided to record as it is (decision #20); the verification and performance report (`docs/general/report.md`) gives the figures.
 
 Every run file records `git_commit` and `model_version`, so a user can check that a result was made on the frozen setup: a run file of the M4.5 matrix carries 73bf5bc (without `-dirty`) and its core's identifier above.
 
@@ -822,7 +832,7 @@ See Section 10.1.
 ## 15. Limitations
 
 1. SPE runs only on the CP genome (E1).
-2. Stored results exist only on the 240-bundle core, for the five presets, made on toybwr 2.0.0; they also count under the frozen toybwr 2.2.0 identifier (Section 12).  The larger cores, the selections, the seven new combinations and `cp` on the loading gene have no stored results; the 560 and 764 cores are checked internally (spec Section 9.2).
+2. Stored results exist only on the 240-bundle core, for the five presets, made on toybwr 2.0.0; they also count under the frozen toybwr 2.2.0 identifier (Section 12).  The larger cores, the selections, the seven new combinations and `cp` on the loading gene have no stored results; the 560 and 764 cores are checked by spec Section 9.2, which the long runs of M4.5 do not meet for any combination; Pete decided to record this result as it is (decision #20), and the verification and performance report (`docs/general/report.md`) gives the figures.
 3. `compare` refuses mixed identifiers.  Therefore, runs on toybwr 2.2.0 cannot be put in one table with the stored 2.0.0 results; the developers' preset match does that comparison in a notebook.
 4. An extrapolated cycle length is an estimate that tends to be too long, and the fitness rewards it with no limit (Section 9.3).
 5. A selection is a different problem from the default one, with its own identifier and window; it cannot be compared with the default problem.

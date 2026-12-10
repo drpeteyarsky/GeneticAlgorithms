@@ -2,16 +2,25 @@
 id: TEST-PLAN-001
 type: test-plan
 author_role: test-engineer
-milestone: M4
-version: 4
-status: draft
+milestone: M5.1
+version: 5
+status: approved
 owner: team
-inputs: [TEST-PLAN-001 v3, SPEC-TECH-001 v9, D-0009, F-0141, F-0154, F-0155, F-0156, F-0157, F-0158, BRIEF-001 version 2, UC-001, SPEC-REV3-DELTA v8, SPEC-BEH-001 v8, SPEC-TECH-001 v8, PLAN-MS-001 v9, docs/gatool/spec.md rev 2, docs/cpga/report.md, TEST-PLAN-001 v2, BN-M4.4 (with its addendum), BN-M4.5a, D-0008, F-0097, F-0122, F-0128, F-0136]
+inputs: [TEST-PLAN-001 v4, D-0010, decision #20 (check-in 3), CALC-run_matrix v2, F-0148, F-0167, TEST-PLAN-001 v3, SPEC-TECH-001 v9, D-0009, F-0141, F-0154, F-0155, F-0156, F-0157, F-0158, BRIEF-001 version 2, UC-001, SPEC-REV3-DELTA v8, SPEC-BEH-001 v8, SPEC-TECH-001 v8, PLAN-MS-001 v9, docs/gatool/spec.md rev 2, docs/cpga/report.md, TEST-PLAN-001 v2, BN-M4.4 (with its addendum), BN-M4.5a, D-0008, F-0097, F-0122, F-0128, F-0136]
 visible_to: [team-lead, test-engineer, engineer, qa-reviewer, liaison, technical-writer, release-manager]
 ---
-# Test plan: gatool, full scope (version 4, D-0009)
+# Test plan: gatool, full scope (version 5, D-0010)
 
 ## 0. Changes
+
+### Version 5 (D-0010)
+
+The Team Lead accepts this version as the basis of M5 (`status: approved`). I changed only the three items the dispatch names, and the citation of the technical layer. Every other row and procedure is as in version 4.
+1. **Decision #20.** Pete answered check-in 3 with "A: Record it as it is". S§9.2 is recorded as not met on the 560 and 764 cores, with the numbers and the reasons; settling is reported as a measurement, as his CPGA report did; there are no more runs. Section 8.1's pass rule item 2 and P-5 step 5 follow: a cell that C-1.2 or C-1.3 does not pass is recorded as "not met; recorded as Pete decided (decision 20; F-0155 to F-0158, closed)". It is not a test failure, and I raise no finding for it. C-1.1 stays a pass/fail check (a failure is a defect), and C-1.2's consistency step stays a defect check.
+2. **Expected C-1 figures.** The notebook I compare with at M5 is `run_matrix` version 2 (Section 8.1, pass rule item 1): all 240 designs consistent, and part 1 a plain "pass" in all 24 cells.
+3. **Section 12.** F-0141 is closed (option 1, D-0008b). New lines for F-0148, F-0154, F-0155 to F-0158 and F-0167. Section 1 item 2 cites technical v9 (T§ is SPEC-TECH-001 v9).
+
+### Version 4 (D-0009)
 
 ### Version 4 (D-0009)
 
@@ -45,7 +54,7 @@ I checked version 1 against the approved version 7 of the three spec layers (SPE
 ## 1. How to read this plan
 
 1. This plan maps every acceptance criterion of the brief (BRIEF-001 version 2, AC-1 to AC-9), every behaviour row of the behaviour layer (SPEC-BEH-001 v8, B-2.1 to B-6.9) and every use case (UC-001 to UC-006) to at least one test or check, with the milestone of plan v9 (PLAN-MS-001) in which it is written or run, the role that runs it, and its M5 procedure. Sections 9, 10 and 11 give the three traceability tables; Section 13 gives the M5 procedures.
-2. I verify from the outside: each test states what goes in (a configuration, a command, a data file) and what must come out (exit code, message, run file, summary, comparison, notebook cell). Where a test needs a named internal function, I take the name from the technical layer (SPEC-TECH-001 v8, cited as **T§n**) and do not assume anything else about the code.
+2. I verify from the outside: each test states what goes in (a configuration, a command, a data file) and what must come out (exit code, message, run file, summary, comparison, notebook cell). Where a test needs a named internal function, I take the name from the technical layer (SPEC-TECH-001 v9, cited as **T§n**) and do not assume anything else about the code.
 3. Spec citations: **S§n** is `docs/gatool/spec.md` revision 2; **Δn** is the revision 3 delta, version 8; **B-x.y** is a behaviour row; **[Dn]** is Pete's decision #n as written into those documents; **Tn** in the technical layer's Section 9 table is "technical test n".
 4. **Test ids.** `T1` to `T20` are the technical layer's tests (T§9), kept with their numbers so that build notes and this plan use the same names; I split T1 by milestone (T1.a to T1.d). `T21` to `T37` are tests I add to close behaviour rows that T§9 does not reach. `FZ-n` are the M4.4 freeze checks (T§8). `ED-n` are the even first-generation draw's checks inside T9b. `GI-1` is M4.2b's Gaussian information check. `C-n` are review or notebook checks that are not pytest tests. `UW-n` are the use-case walks of M5, and `P-n` the M5 procedures (Section 13).
 5. **Terms of art used here.**
@@ -209,12 +218,11 @@ All run on the frozen toybwr except W-2.0's side of FZ-3a. Nothing runs on toybw
 | C-1.5 Generation-0 improvement (part 5) | B-3.33 (S§9.2 last sentence); AC-6, AC-7 | notebook; TE script | Per seed: history's best F_ref at the last generation minus that at generation 0. Per combination and core: mean and SD over the 10 seeds, beside the mean best F_ref at generation 0 and at the last generation | Every history has a generation-0 entry (a missing one is a defect); the 24 cells are reported; a negative improvement is listed by seed. **Report, not a pass criterion** | M4.5c | Engineer; QA; TE (M5) |
 
 **Pass rule for C-1.**
-1. **C-1 passes** when: C-1.0 passes; C-1.1 passes; every seed passes C-1.2's consistency step; the lines of C-1.2 to C-1.5 are present for every combination and core; and every figure I recompute at M5 equals the notebook's to the digits the notebook prints. A disagreement between my figures and the notebook's is a calc-notebook finding.
+1. **C-1 passes** when: C-1.0 passes; C-1.1 passes; every seed passes C-1.2's consistency step; the lines of C-1.2 to C-1.5 are present for every combination and core; and every figure I recompute at M5 equals the notebook's to the digits the notebook prints. A disagreement between my figures and the notebook's is a calc-notebook finding. The notebook is `run_matrix` version 2, so the expected C-1 figures are its figures: all 240 designs consistent, and part 1 a plain "pass" in all 24 cells.
 2. **S§9.2 verdict per combination and core** (B-3.33; AC-6's S§9.2 part).
    - **Part 1 (C-1.1) is a pass/fail check.** A failure is a defect finding citing S§9.2 and B-3.33, and the cell is *not met*.
-   - **Parts 2 and 3 (C-1.2, C-1.3) until decision #20.** The M4.5 results of parts 2 and 3 on 560 and 764 went to Pete at check-in 3 (F-0155 to F-0158, escalated; T§9.1 v9, "What a failure does"). Until he answers, M5 reports parts 2 and 3 as measured, with every line of C-1.2 and C-1.3 and each combination's result under item 3's reading. A cell that C-1.2 or C-1.3 does not pass is recorded as "escalated to the customer (F-0155 to F-0158)", not as a test failure, and I raise no new finding for it. I still check that `run_matrix` reports it as T§9.1 says and that one of F-0155 to F-0158 covers it; if either is missing, I raise a defect finding. A C-1.2 consistency failure stays a defect (item 1).
-   - *Met* when C-1.1, C-1.2 and C-1.3 pass. `tests/results-M5.md` lists every *not met* cell with its defect finding, and every escalated cell with the finding that covers it.
-   - The pass rule for parts 2 and 3 follows decision #20 when it exists.
+   - **Parts 2 and 3 (C-1.2, C-1.3): decision #20.** The M4.5 results of parts 2 and 3 on 560 and 764 went to Pete at check-in 3 (F-0155 to F-0158). He chose "A: Record it as it is" (decision #20): S§9.2 is recorded as not met on the 560 and 764 cores, with the numbers and the reasons; settling is reported as a measurement, as his CPGA report did; there are no more runs. So M5 reports parts 2 and 3 as measured, with every line of C-1.2 and C-1.3 and each combination's result under item 3's reading. A cell that C-1.2 or C-1.3 does not pass is recorded as "not met; recorded as Pete decided (decision 20; F-0155 to F-0158, closed)". It is not a test failure, and I raise no finding for it. I still check that `run_matrix` reports it as T§9.1 says and that one of F-0155 to F-0158 covers it; if either is missing, I raise a defect finding. A C-1.2 consistency failure stays a defect (item 1).
+   - *Met* when C-1.1, C-1.2 and C-1.3 pass. `tests/results-M5.md` lists every *not met* cell: with its defect finding where C-1.1 or C-1.2's consistency step fails, and otherwise with the decision #20 line above and the finding of F-0155 to F-0158 that covers it.
 3. **F-0128 (closed; option 1, the Team Lead's ruling in D-0008, cited in T§9.1 v8).** C-1.2 and C-1.3 pass a combination on a core only when every one of its 10 seeds passes. The other readings (a mean over the seeds; settling as a reported measurement) are Pete's, and would change these pass rules only through a new decision.
 
 ## 9. Traceability: acceptance criteria (brief version 2)
@@ -352,7 +360,11 @@ All run on the frozen toybwr except W-2.0's side of FZ-3a. Nothing runs on toybw
    - F-0122 (closed by its finder, the Engineer, at 73bf5bc): T10 states option 1, the 1e-9 reading for `ssga`'s selection F, as T§9 v8 test 10 does.
    - F-0128 (closed by its finder, the Architect): option 1. C-1.2 and C-1.3 require every seed (Section 8.1, pass rule item 3).
    - **F-0136** (spec-gap-technical, minor): **closed 2026-12-09.** T§9.1 v8 part 1 gives option 2 as ruled, names the callable (`report(g)` with `check_ref` or `check_cp`) and the cycles it checks, and says the run file stores `valid` and `invalid_reasons`. C-1.1 keeps (b) and redefines (a) as the comparison with the stored fields.
-   - F-0141 (raised by the Engineer at M4.5a; not among my inputs, known from BN-M4.5a): every M4.5 run file carries W4 and its wave's `config.run.seeds`. C-1.0 and P-6 do not count either against a file, pending the Team Lead's ruling, which I will follow.
+   - **F-0141** (design-concern, minor): **closed (option 1, D-0008b).** Every M4.5 run file carries W4 and its wave's `config.run.seeds`; C-1.0 and P-6 count neither against a file, and `run_matrix` states why.
+   - **F-0148** (calc-notebook, polish): open (fixed-pending-confirmation); QA, its finder, confirms it. It is moot in `run_matrix` version 2: part 1 is a plain "pass" in all 24 cells, so the verdict table agrees with the part 1 tables.
+   - **F-0154** (spec-gap-technical, minor): **closed (technical v9).** T§9.1 v9 part 1 rebuilds the CP genome with `decode`, not `express`; C-1.1 step 1 and `check_s92.py` follow.
+   - **F-0155 to F-0158** (requirement-mismatch, major, owner customer): **closed on decision #20** ("A: Record it as it is"). Section 8.1's pass rule item 2 and P-5 step 5 follow.
+   - **F-0167** (spec-gap-technical, minor): the third line of the CP rebuild, `g.dec["converged"]` = the reported design's `express_converged`, confirmed in D-0010; the Architect, its finder, closes it. C-1.1 step 1 and `check_s92.py` use it.
    - No new finding in version 3 (F-0150 and F-0151 unused).
 2. **Tolerances and readings I chose.** The Team Lead may change any of them.
    - ED-1's "within sampling scatter" is not quantified in the spec; I set a 4-sigma band per type at N ≥ 10,000 seeded draws.
@@ -430,7 +442,7 @@ Inputs: `results/gatool/` and `build/calcs/run_matrix.md` at the results commit;
 2. `nohup python3 tests/gatool/check_s92.py /home/user/gatool-proto/m5/wt/results/gatool /home/user/gatool-proto/m5/out/s92.json > /home/user/gatool-proto/m5/logs/p5.log 2>&1` (a few minutes per core: 120 designs at 8 and at 24 cycles per core, T§9.1).
 3. The script prints C-1.0's counts, then per core and combination C-1.1 to C-1.5's lines in `run_matrix`'s layout.
 4. I compare every figure of step 3 with `run_matrix.md`, number by number, to the digits the notebook prints.
-5. For each cell that C-1.2 or C-1.3 does not pass, I check that `run_matrix` reports it as T§9.1 says and that one of F-0155 to F-0158 covers it; I record the cell as "escalated to the customer (F-0155 to F-0158)" until decision #20 exists, and then by that decision (Section 8.1, pass rule item 2).
+5. For each cell that C-1.2 or C-1.3 does not pass, I check that `run_matrix` reports it as T§9.1 says and that one of F-0155 to F-0158 covers it; I record the cell as "not met; recorded as Pete decided (decision 20; F-0155 to F-0158, closed)". It is not a test failure, and I raise no finding for it (Section 8.1, pass rule item 2).
 Pass: Section 8.1's pass rule.
 
 **P-6 C-2, the parameter-set demonstrations** (C-2; B-3.10, B-3.12, B-3.15, B-3.16, B-4.10, B-5.19; AC-6; UC-003, UC-006).
