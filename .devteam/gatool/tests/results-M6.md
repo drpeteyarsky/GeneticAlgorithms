@@ -3,15 +3,15 @@ id: TEST-RESULTS-M6
 type: test-results
 author_role: test-engineer
 milestone: M6.3
-version: 1
+version: 2
 status: draft
 owner: team
-inputs: [D-0012 (M6.3 part 2), TEST-PLAN-001 v6 (Section 13, P-10), DOCS-GEN-003 v2 (docs/general/report.md), CALC-run_matrix v3, CALC-PRESET-MATCH, CALC-TOYBWR-IDENTITY, results/gatool/ at 981212c]
+inputs: [D-0013 (M5.5 and M6.3 confirmations), TEST-PLAN-001 v7 (P-9, P-10), DOCS-GEN-003 v3, DOCS-GEN-002 v7, CALC-run_matrix v4, F-0214, F-0215, F-0222, F-0223, F-0231, tests commit e8460ad, docs commit b3da7a8, results/specpga/, results/ssga-bwr/ and results/afga/ at 981212c, docs/gatool/spec.md at 1673cee (Section 8.5.1, Table 20), D-0012 (M6.3 part 2), TEST-PLAN-001 v6 (Section 13, P-10), DOCS-GEN-003 v2 (docs/general/report.md), CALC-run_matrix v3, CALC-PRESET-MATCH, CALC-TOYBWR-IDENTITY, results/gatool/ at 981212c]
 visible_to: [team-lead, test-engineer, engineer, qa-reviewer, liaison, technical-writer, release-manager]
 ---
 # Results M6
 
-This file holds the M6 test rows. Each procedure has its own section. Another procedure of M6.3 (P-9, E2 stage 2) may add its own section here; this version holds P-10 only.
+This file holds the M6 test rows. Each procedure has its own section. Version 1 (D-0012) holds P-10 on report version 2. Version 2 (D-0013) adds, at the end, the dated section "D-0013 confirmation": P-9 at the second docs commit and P-10 on report version 3, under test plan version 7. Version 1's sections are unchanged; where version 2 differs, its section governs.
 
 ## P-10 C-6: report numbers spot-checked (B-4.10; AC-6, AC-7)
 
@@ -125,3 +125,71 @@ This file holds the M6 test rows. Each procedure has its own section. Another pr
 - **Naming:** Tables 7 and 19 to 23 do not name their parameter set or model identifier (F-0223). Every other result table does, in its caption or, for Tables 3 to 6, in the opening of Section 3.1. Table 18 names its parameter sets by configuration name, and Table 17 gives them.
 - **Findings:** F-0222 (calc-notebook, polish; Table 7 and CALC-run_matrix v3 Section 7.3, two 240-core lower bounds). F-0223 (docs-gap, minor; parameter set and identifier missing at Tables 7 and 19 to 23).
 - **Pass rule of P-10:** not met until F-0222 and F-0223 are resolved. Every other number I could check equals its source at the printed digits.
+
+## D-0013 confirmation (2026-12-10)
+
+Under TEST-PLAN-001 version 7. I ran P-9 at the second docs commit and P-10 on report version 3, to confirm F-0214, F-0215, F-0222, F-0223 and F-0231 (all mine as finder). I changed no product, test or document file, and committed nothing.
+
+### Record
+
+| Item | Value |
+|---|---|
+| Commits | M5.5c tests commit e8460ad (`check_listings.py`, F-0215); second docs commit b3da7a8 (report v3, manual v7, glossary v4). b3da7a8 is the later: e8460ad is its ancestor, and `git diff --stat e8460ad b3da7a8 -- tests gatool ssga benchmarks toybwr` prints nothing. |
+| Worktrees (detached, outside the repo tree, read only) | `/home/user/gatool-proto/d0013-te-j1/wt-b3d` at b3da7a8 (P-9; `git status --porcelain` empty); `/home/user/gatool-proto/d0013-te-j1/wt-981` at 981212c (P-10; `git status --porcelain` empty before and after). |
+| Spec | `docs/gatool/spec.md` at 1673cee, read with `git show 1673cee:docs/gatool/spec.md` (Section 8.5.1 and Table 20 only). |
+| Report and manual | DOCS-GEN-003 v3 and DOCS-GEN-002 v7. The workspace files equal my dispatch copies, and the manual in the b3da7a8 worktree equals the workspace manual (`cmp`). |
+| Environment | Python 3.13.18, standard library only; no model run. |
+| Scripts and logs | In `/home/user/gatool-proto/d0013-te-j1/`: `scripts/p10_widened.py` (output `logs/p10_widened.out`) and `scripts/p10_v3.py` (output `logs/p10_v3.out`), each with a docstring, run as `python3 -I <script> <wt-981>/results` and `python3 -I <script> <wt-981>/results/gatool`; P-9 log `logs/p9-b3d.log`; F-0215 negative checks `logs/f0215-negative-b3d.log` (modified manual copies in `out/`). |
+
+### P-9 C-5: the source listings (B-4.11; AC-7)
+
+Command, from the root of `wt-b3d` (`W`): `python3 -I tests/gatool/check_listings.py $W --manual $W/.devteam/gatool/docs/general/programmers-manual.md --docs $W/.devteam/gatool/docs/appendices/PM-*.md $W/.devteam/gatool/docs/general/user-guide.md`. This is the fixed script of e8460ad, with no supplement.
+
+| Test | Pass/Fail | Evidence | Finding |
+|---|---|---|---|
+| P-9 listings | Pass | 14 modules, 11 appendices: each module has one whole listing, equal to its file line for line (`OK` for all 14, including `ssga/cpga.py`, `ssga/reference_ga.py` and `ssga/specpga.py` in Appendix J). | – |
+| P-9 cross-references | Pass | Manual: 118 cross-references read and resolved, and 11 line-count rows of the appendix index checked. The 118 include the 11 rows of Section 5's table headed "Lines (Appendix J)" (manual lines 258 to 268): with that heading changed to "Line no." the script reads 107 (negative check 2 below). The other documents hold no reference. Two notes (manual lines 157 and 174: `debut` and `genome_record` are not symbols of their module, so the range alone is checked) are notes, not failures. | – |
+| P-9 result | Pass | `failures: 0; not checked: 0`; exit 0. | – |
+| P-9 regression for F-0215 (negative checks) | Pass | Each on a copy of the v7 manual with one change, same command with `--manual <copy>`; all exit 1: (1) Section 5 row `Layout` 67–132, one line past the symbol: "FAIL … lie outside Layout (lines 67 to 131 of ssga/reference_ga.py)"; (2) heading "Line no.": "NOT CHECKED … table not read"; (3) heading "Span": "NOT CHECKED … column 'Span' holds line ranges but its heading does not start with 'Lines'"; (4) line 250 back to "at line 641": "NOT CHECKED … no module or appendix named or implied". | – |
+| P-9 manual Sections 11 and 12 against the test tree at b3da7a8 (F-0214) | Pass | `tests/gatool/data/` holds only `bwr_toy_data_3types.json`, as Section 11 says. Every test file and script Section 11 names exists, and no other file is in `tests/gatool/`. The `shortcut:` marker of `tests/gatool/test_validation.py` is at line 123, where `bwr_toy_data_3types.json` is loaded, as Section 12 says for register row 4; `tests/gatool/test_presets.py:131` also matches. The 9 product-code markers of Section 12 equal `git grep -n "shortcut:" 73bf5bc -- gatool` line for line, and are the same at b3da7a8. `git grep -n fuel3 b3da7a8 -- gatool ssga toybwr tests benchmarks` finds nothing. The manual names `fuel3.toml` only in the two historical sentences (line 14, the version note, and line 374, "At 73bf5bc it was on `fuel3.toml`, which 37af2ca deletes"). | – |
+
+### P-10 C-6: report version 3 (B-4.10; AC-6, AC-7)
+
+The inputs are now widened (test plan v7, Section 0, item 2), so I rechecked every number that version 1 could not check. I picked the rows as in version 1. Report v3 changes the numbers of Table 7, and adds Table 18b. I took these from the report's own notes (Section 10 item 9, the Files table, the Source lines), the notebook v4 change note ("No other figure, table or verdict changes") and the Resolutions of F-0222, F-0223 and F-0229. Report v2 is not among my inputs, so I did not diff v2 against v3. As a partial check, I searched report v3 for 21 numbers of version 1's checked rows, from Tables 10, 13 to 16, 18, 18a and 22 to 25; each is still there.
+
+| Test | Pass/Fail | Evidence | Finding |
+|---|---|---|---|
+| P-10 T3 r2 (CPGA), Fresh | Pass | `results/specpga/comparison/comparison.txt` (the Source of Table 3), CPGA `n_fresh` 20.800 ± 0.789. The CPGA run files of seeds 5 to 9 (`results/specpga/cpga-seeds5-9/`) agree: `best.F` 798.936, 799.402, 798.754, 799.603, 799.313 (the comparison's per-seed lines), `n_fresh` 20, 20, 21, 21, 21. Seeds 0 to 4 of the stored CPGA are not in the listed folders, so I took the mean from the comparison file and did not recompute it from run files. The other 13 numbers passed in version 1. | – |
+| P-10 T3 r4 (SPECPGA), Fresh | Pass | `results/specpga/run_seed0..9.json`, mean `best.n_fresh` 21.6. Cross-check: F 800.0533 ± 0.5872. | – |
+| P-10 T4 r2 (CPGA), gens 0, 20, 30, 40, 60 | Pass | The comparison file's CPGA row: 797.940, 798.889, 798.954, 799.124, 799.152, the report's values. Its gens 10, 25, 50 and 75 equal version 1's values from R1 (798.769, 798.946, 799.137, 799.234). Run files exist only for seeds 5 to 9, as for T3 r2. | – |
+| P-10 T4 r4 (SPECPGA), gens 0, 20, 30, 40, 60 | Pass | Mean of `history[g].best_F` over `results/specpga/run_seed0..9.json`: 797.0569, 798.8236, 799.4976, 799.6876, 799.8861. Gens 10, 25, 50 and 75 (798.5013, 799.0545, 799.7022, 800.0533) also equal version 1's values. | – |
+| P-10 T5 r1 (Elite mating only) | Pass | `results/ssga-bwr/run_seed0..9_noappeal.json`, `final` design: F 799.7221 ± 0.2717; EFPD 510.724 ± 27.693; cost 25.540; M$ per 100 EFPD (mean of 100 × cost / EFPD per seed) 5.01149; Welch t against `ssga-bwr/reference-ga/run_seed0..9.json` (F 799.2361 ± 0.2774) +3.958. `settings`: `top_k` 1, `k_mate` 1, others as the default. Identifier `bwr-toy-2.0.0+data.4b40e548443b`. The stored comparison file gives the same line. | – |
+| P-10 T5 r3 (Strong cost appeal) | Pass | `run_seed0..9_strong.json`: F 798.7181 ± 0.6227; EFPD 423.421 ± 41.473; cost 24.240; 5.77143; t −2.403. `settings`: `p_elite` 0.4, `k_mate` 5, `rest_k` 2. The run files' `settings` do not record which appeal was used. "`cost` in the appeal" matches the stored comparison file's label for this run ("SSGA, strong cost appeal"). | – |
+| P-10 T6 r1 (Reference GA), F_AF | Pass | `results/afga/rescore/reference_designs_seed0..4.json`, generation-75 elite (the largest F_ref of each file): F_AF mean 799.4442. The other numbers of the row equal version 1's (F_ref 799.1703 ± 0.2819, 0.99668, 0.03870, 467.047, 25.44, 3 of 5). The afga comparison file gives 799.444 (0.247). | – |
+| P-10 T6 r2 (CPGA revision 2) | Pass | `results/afga/rescore/cpga_designs_seed0..4.json`, generation-75 elite: F_ref 799.1055 ± 0.5186; F_AF 799.3746; PBPR 1.02359; SDM 0.04164; EFPD 500.836; cost 25.400; 2 of 5 meeting PBPR ≤ 1 and SDM ≥ 0.01. The afga comparison file gives the same line. | – |
+| P-10 T5 r1, r3 and T6 r2 naming | Pass (N/A as in version 1) | Section 3.1 names the parameter set and the identifier of Tables 3 to 6. The run files carry `bwr-toy-2.0.0+data.4b40e548443b`. | – |
+| P-10 T7 r1 (`ref`, `af`, `ss`) | Pass | Pooled `time_s` of 30 run files per core (`results/gatool/<core>/{ref,af,ss}`): 240 mean 66.92 s, min 56.667, max 73.121 → 67 s (57–73 s) ✓; 560 9.1428 min (7.0264–10.2557) → 9.14 (7.03–10.26) ✓; 764 16.7797 (13.3382–18.7043) → 16.78 (13.34–18.70) ✓. Spec Table 20 at 1673cee: 63–81, about 5, about 7 to 8 ✓. | – (F-0222 confirmed) |
+| P-10 T7 r2 (`cp`), the `random.Random(7)` row | Pass | 240: 95.298 s (89.603–99.787) → 95 s (90–100 s) ✓; 560: 10.1592 (10.0570–10.3094) ✓; 764: 18.1216 (17.8149–18.5521) ✓. Spec Table 20: 93–95, about 6, about 9 to 10 ✓. | – (F-0222 confirmed) |
+| P-10 T7 r3 (`cp+spe`) | Pass | 240: 110.524 s (106.850–116.496) → 111 s (107–116 s) ✓; 560: 11.79496 (11.2858–12.1747) → 11.79 (11.29–12.17) ✓; 764: 20.1557 (19.3787–20.7243) ✓. Spec Table 20: 118–127, about 8, about 12 to 13 ✓. | – |
+| P-10 T7 naming | Pass | Caption: "Parameter set: Table 2 (M4.5 columns)", and the three identifiers of Table 1. The run files carry those identifiers (version 1, T10, T13, T15). | – (F-0223 confirmed) |
+| P-10 T18b r1 (F_ref) | Pass | `results/gatool/240-demo/cp+ss+spe_pbpr-worst` against `results/gatool/240/ref`, `reported.F_ref`: 800.8859 ± 0.6986; 799.2361 ± 0.2774; Welch t +6.941. | – |
+| P-10 T18b r4 (PBPR), the `random.Random("18b")` row | Pass | 0.99664 ± 0.03090; 0.99764 ± 0.01038; t −0.097 (prints −0.10). | – |
+| P-10 T18b r5 (SDM) | Pass | 0.01291 ± 0.00280; 0.03895 ± 0.00714; t −10.743. The two rows not drawn also equal their sources: EFPD 849.922 ± 52.696, 470.523 ± 35.126, +18.945; cost 28.820 ± 0.473, 25.030 ± 1.447, +7.873. | – |
+| P-10 T18b naming and caption | Pass | The caption names the parameter sets (Table 2 with `fom.pbpr.states = "worst"`; Table 2) and `bwr-toy-2.2.0+data.ad4809074f80`, which all 20 run files carry. Extrapolated: 10 of 10 and 0 of 10, as the run files give (`reported.efpd_extrapolated`). The Source's check line, `cp+ss+spe` against `ref` F_ref +0.51, recomputes to +0.512. | – |
+| P-10 T19 naming | Pass | Caption: "Parameter set: Table 2. Identifiers: 560 `bwr-toy-2.2.0+data.dcbc85aa4eff`; 764 `bwr-toy-2.2.0+data.8493e4f321f0`." | – (F-0223 confirmed) |
+| P-10 T20 naming | Pass | Caption: Table 2; `bwr-toy-2.2.0+data.dcbc85aa4eff`. | – (F-0223 confirmed) |
+| P-10 T21 naming | Pass | Caption: Table 2; `bwr-toy-2.2.0+data.8493e4f321f0`. | – (F-0223 confirmed) |
+| P-10 T22 naming | Pass | Caption: Table 2 and both identifiers, as T19. | – (F-0223 confirmed) |
+| P-10 T23 naming | Pass | Caption: Table 2 and both identifiers, as T19. | – (F-0223 confirmed) |
+| P-10 T26 r1 (Default problem) | Pass | Spec Section 8.5.1 at 1673cee: 14, 92, 187, 300, 370 EFPD in the five step bins; no value beyond six steps; rank correlation 0.970 (560) and 0.962 (764); none for 240. The report's "–" cells match the spec, which gives no such values. | – |
+| P-10 T26 r2 (Selection of A and B) | Pass | Spec Section 8.5.1: 7, 52, 127, 189, 291 and 406 EFPD; 0.969 (240), 0.692 (560), 0.526 (764); a 7-step window. | – |
+
+### Summary (version 2)
+
+- **P-9:** pass at b3da7a8, using the fixed script of e8460ad with no supplement: 14 modules, 118 cross-references and 11 line-count rows, `failures: 0; not checked: 0`.
+- **P-10 rows:** report v3 has 29 tables (Table 18b is new) and I checked 86 rows. Every number of every row equals its source at the printed digits. That is version 1's 83 rows, with T3 r2, T3 r4, T4 r2, T4 r4, T5 r1, T5 r3, T6 r1, T6 r2, T7 r1 to r3 and T26 r1, r2 rechecked here, plus T18b r1, r4 and r5. No row fails, and no number is left not checkable.
+- **Numbers taken from a stored file, not recomputed from run files:** T3 r2 Fresh (20.8) and T4 r2's generations 0, 20, 30, 40 and 60. Seeds 0 to 4 of the stored CPGA run files are not in the listed folders, so I took these numbers from `results/specpga/comparison/comparison.txt`, the file the report cites as their Source, and they equal it. T5 r3's appeal setting likewise rests on the stored comparison file's label, because the run files' `settings` do not record it.
+- **Naming:** every result table now names its parameter set and its identifier or identifiers. That includes Tables 7 and 19 to 23 (fixed by F-0223) and the new Table 18b.
+- **Pass rule of P-10:** met on report v3.
+- **Findings:** F-0215, F-0214 and F-0231 closed by P-9; F-0222 and F-0223 closed by P-10. No new finding (F-0234 and F-0235 not used).
+- **Outside P-10's scope, noted only:** report v3 Section 3.2 still cites "CALC-run_matrix v3" for "1.5 to 2.3 times the spec's estimates". This is prose, not a table, and F-0229's Resolution leaves it to the Team Lead's ruling under F-0230.

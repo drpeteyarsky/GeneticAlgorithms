@@ -3,13 +3,15 @@ id: REV-M6-docs
 type: review
 author_role: qa-reviewer
 milestone: M6.3
-version: 1
+version: 2
 status: draft
 owner: team
-inputs: [D-0012 (M6.3 part 2, M5.5 confirmations), DOCS-GEN-001 v5 (user guide), DOCS-GEN-002 v6 (programmer's manual), docs/appendices/, GLOSSARY v3, DOCS-GEN-003 v2 (report), TEST-PLAN-001 v6 (C-4, C-6, P-13), TEST-RESULTS-M5 v2, REV-M5, CALC-run_matrix v3, CALC-PRESET-MATCH, CALC-TOYBWR-IDENTITY, BN-M4.4 with its addendum, BN-M4.5, BN-M6-spec-rev3 v3, SPEC-REV3-DELTA v11, docs/gatool/spec.md at 0d2c745 and 1673cee, REV-M4.6, F-0164, F-0174, F-0184, F-0185, F-0199, F-0210 to F-0213, BRIEF-001 v2, UC-001]
+inputs: [D-0013 (M6.3 confirmations and calculation audit), DOCS-GEN-003 v3 (report), DOCS-GEN-002 v7 (manual), GLOSSARY v4, DOCS-GEN-001 v5, CALC-run_matrix v4, TEST-PLAN-001 v7 (P-9), TEST-RESULTS-M5 v2, F-0204, F-0205, F-0215, F-0218 to F-0220, F-0229, F-0231, tests/gatool/check_listings.py at 5a6748e and e8460ad, commits 37af2ca, 981212c and b3da7a8 (read only), D-0012 (M6.3 part 2, M5.5 confirmations), DOCS-GEN-001 v5 (user guide), DOCS-GEN-002 v6 (programmer's manual), docs/appendices/, GLOSSARY v3, DOCS-GEN-003 v2 (report), TEST-PLAN-001 v6 (C-4, C-6, P-13), TEST-RESULTS-M5 v2, REV-M5, CALC-run_matrix v3, CALC-PRESET-MATCH, CALC-TOYBWR-IDENTITY, BN-M4.4 with its addendum, BN-M4.5, BN-M6-spec-rev3 v3, SPEC-REV3-DELTA v11, docs/gatool/spec.md at 0d2c745 and 1673cee, REV-M4.6, F-0164, F-0174, F-0184, F-0185, F-0199, F-0210 to F-0213, BRIEF-001 v2, UC-001]
 visible_to: [team-lead, qa-reviewer, technical-writer, test-engineer, liaison]
 ---
 # QA review REV-M6-docs of the general documentation, the glossary and the report (M6.3 part 2)
+
+Version 2 (2026-12-10, D-0013) adds the section "D-0013 confirmations (2026-12-10)" at the end, with its own verdict, **pass with fixes**. Nothing above that section has changed since version 1.
 
 Verdict: pass with fixes
 
@@ -171,3 +173,113 @@ This review adds no tests. P-13 (C-4) and C-6 are review checks, and I ran them 
 - **F-0220** (minor, docs-gap, documentation, technical-writer): about 20 terms of art are missing from glossary v3, including three from report Appendix B. The "Data-file order" entry has a wrong citation. Report Appendix A names GLOSSARY v2.
 - **Closed:** F-0164, F-0174, F-0210, F-0211, F-0212, F-0213 (dated lines in each finding).
 - F-0221 is not used.
+
+## D-0013 confirmations (2026-12-10)
+
+Verdict (version 2): pass with fixes
+
+No blocker or major problem. I closed F-0218, F-0219 and F-0220. The F-0204 cell of CALC-run_matrix v4 reproduces at every printed digit. The parts of report v3 that changed equal the notebook. I raised one new minor finding (F-0236, the P-9 script) and one polish finding (F-0237, a repeated phrase in the manual). I did not close F-0215, because its finder closes it. My reading of its diff is in item 4 below.
+
+### Summary (first person)
+
+I did four things:
+1. I read the three fixes the Writer made for my M6.3 findings.
+2. I reran the new notebook cell in my own detached worktree.
+3. I applied C-6 to the parts of the report that changed.
+4. I read the `check_listings.py` diff against F-0215 and P-9.
+
+Environment:
+- Worktrees: `/home/user/gatool-proto/qa-d0013-j2/wt-981` at 981212c and `/home/user/gatool-proto/qa-d0013-j2/wt-e84` at e8460ad, both made with `git worktree add --detach`. `git status --porcelain` was empty in both before and after every run.
+- Software: Python 3.13.18, numpy 2.5.3 and scipy 1.18.1, the versions in the notebook's Section 9.
+- Scripts: I took `welch_ref.py` and `times_s.py` from the text printed in the notebook, and did not use the Engineer's run folder. They are in `/home/user/gatool-proto/qa-d0013-j2/scripts/`, with outputs in `.../out/` and `.../out/run2/`.
+
+The documents I read are at b3da7a8. The workspace files are the same as that commit; `git status` is clean. I committed nothing.
+
+### 1. Confirmations by reading
+
+| Finding | What I read | Result |
+|---|---|---|
+| F-0218 (manual Sections 11 and 12) | Manual v7, Sections 11, 12 and 13, against `git ls-tree` and `git show` of `tests/gatool/` at 37af2ca, and `git grep -n "shortcut:"` at 73bf5bc and 37af2ca; `test_plan_m5.py` docstring and tests at 37af2ca; the usage lines of `check_s92.py` and `check_listings.py` at 37af2ca; Results M5 v2 (P-1 steps 1 and 4) | **Closed.** `data/` holds only `bwr_toy_data_3types.json`. Row 4's marker is at `test_validation.py:123`, and that line holds the comment. All 11 register markers are at the lines the manual gives. The `test_plan_m5.py` row matches the file (T21 to T37, ED-8, ED-9, T5's rule-3 check, the skips, T29 and T37). 656 passed, 6 skipped and 5 deselected in 1083 s with 2 workers equals Results M5 v2. Both script rows match their usage lines |
+| F-0219 (report captions, Section 3.1, sweep) | Report v3, all 27 captions (Tables 1 to 26, 9a, 18a, 18b) and Section 3.1; UG Section 8.4 item 3; run_matrix v4 Section 7.5 part 4 | **Closed.** Tables 19 to 22 give the parameter set, both identifiers and the pointer to Tables 14 and 16. "The same at 8 and at 24 cycles" equals part 4, where the stored flag and the flags at 8 and 24 cycles agree in all 24 rows. Table 7 and the Section 3.1 sentence are as F-0219 asked. The Writer's sweep list matches every caption: each gives P, I and X, or says why one does not apply |
+| F-0220 (glossary v4, report Appendices A and B) | Glossary v4 diff against v3; spec revision 3 Sections 3, 5.2, 5.3, 5.5 to 5.7, 6.2, 6.4, 10.3 and 11; UG Sections 3.4, 8.1 to 8.3 and 10.2; PM Sections 7 and 10; report v3 Section 4.2 and Appendix A; report v2 Appendix B at 28baf1f | **Closed.** All 25 new entries cover every term in item 1, plus seed scatter, SE and generation offset. Each agrees with the place it is defined, examples included: `top_k_elite` 10; w_minus 160 and x_c 0.5; `cp.dmax` 2.0; 20 draws and 10 parts; the debut at 25; (25, 25, 10) to (26, 24, 10); regions 8, 8, 0 and 44; SE 0.1857 is consistent with −1.43 SE and the gap 799.7874 − 800.0533. By script, the glossary has 117 entries and no term twice. "Data-file order" cites Sections 5.7 (Table 10) and 6.4, and both use the term. Appendix A names GLOSSARY v4. Appendix B is gone, and all 16 of its v2 terms have entries |
+
+A note on F-0220, not a finding: the three entries taken from the report cite "report version 2, Appendix B", and report v3 no longer has that appendix. The glossary already cites "report version 1, Appendix B" this way for 10 entries as a record of where a term was proposed. Report v3 Section 4.2 defines SE and the generation offset, if the glossary owner wants a source a reader can open.
+
+### 2. Calculation audit of CALC-run_matrix v4
+
+**Section 7.7 cell (c) (F-0204): reproduced.** I ran `python3 -I welch_ref.py <wt-981>` twice from a clean start, into `out/` and `out/run2/`, and the two outputs were byte-identical (`cmp`). Each output equals the notebook's printed output line for line. The only difference is the worktree path in the first line. The cell's own sanity check passed: it rebuilt the committed Welch line of `cp+ss+spe` against `ref`, F_ref +0.51. Every printed figure equals the notebook:
+
+| Figure | `cp+ss+spe_pbpr-worst` | `ref` | t (mine = notebook) |
+|---|---|---|---|
+| F_ref | 800.886 ± 0.699 | 799.236 ± 0.277 | +6.94 |
+| EFPD | 849.922 ± 52.696 | 470.523 ± 35.126 | +18.94 |
+| cost | 28.820 ± 0.473 | 25.030 ± 1.447 | +7.87 |
+| PBPR | 0.997 ± 0.031 | 0.998 ± 0.010 | −0.10 |
+| SDM | 0.013 ± 0.003 | 0.039 ± 0.007 | −10.74 |
+
+I also checked the result without `gatool.compare`. I read `reported` from the 20 run files with the standard library and computed t = (mean_a − mean_b) / sqrt(s_a²/10 + s_b²/10). All 15 means and SDs and all 5 t values come out the same. From the same files: the demonstration has 10 of 10 designs extrapolated and 2 of 10 over the PBPR limit. `cp+ss+spe` has 9 of 10 extrapolated and 7 of 10 over the limit. `ref` has 0 of 10 extrapolated and 4 of 10 over the limit.
+
+**F-0205 sentences.** The last bullet of Section 7.7 "What the cells show" and Section 8 item 7 match cell (b)'s printed row:
+- `ref_heuristics-off`: the smallest \|t\| is 3.46 (PBPR); the others are 18.25, 11.43, 13.48 and 11.09.
+- `cp_heuristics-off`: +8.62, +5.26, +12.77 and −9.22 pass the line; PBPR −2.08 does not.
+
+**Section 7.3 (F-0222).** The cell takes seconds, so I reran `times_s.py` too, twice. Its output is byte-identical between runs and equals the notebook's printed output exactly (`diff` empty). The S-Table 20 table of Section 7.3 equals the cell's first table, including the two new lower bounds of 57 and 90 s. The text's 56.667 s and 89.603 s equal the unrounded lines. The seed-hours 19.7 and 36.5 equal the cell. By script, all 41 "Minutes per seed" figures of Section 7.2 equal the cell's last list.
+
+### 3. C-6 on the parts of report v3 that changed
+
+I read `git diff 28baf1f b3da7a8` of the report and checked each changed number against run_matrix v4 or the run files.
+
+| Changed part | Source | Result |
+|---|---|---|
+| Table 7, 240 column ("57–73 s", "90–100 s") | run_matrix v4 Section 7.3, cell `times_s.py` | Equal |
+| Table 18b (15 means ± SD, 5 t values) | Section 7.7 cell (c) | Equal at every printed digit. The extrapolated counts (10 of 10, 0 of 10) equal the run files and Table 18 |
+| Section 6 item 1 (t +6.94, +18.94, +7.87, −10.74, −0.10; +0.51) | Cell (c); 240 `comparison.txt` | Equal |
+| Summary (800.886 against 799.236, t +6.94; 0.997 against 0.998, t −0.10; 2 of 10 against 7 of 10; +1.96 and −2.04) | Cells (b) and (c); run files | Equal |
+| Section 10 items 5 and 9 | Cell (c); Section 8 item 8 | Equal; item 9 lists no open request |
+| Every "CALC-run_matrix v4" citation | The sections cited exist in v4 with those contents | Equal. One "v3" citation remains, in Section 3.2 ("1.5 to 2.3 times"). F-0229 records it as left for the Team Lead's ruling under F-0230, so I raise nothing on it |
+
+**Do Section 6 item 1 and the Summary say more than the cell shows?** No. Both say the demonstration leads `ref` in F_ref beyond the seed scatter, with PBPR within it, which is what cell (c) shows. Both limit the claim to this one demonstration, spec Section 10.3 item 4 (a). Both say the worst-state rule is a penalty, with 2 of 10 designs still over the limit, and that all 10 designs are extrapolated. Run_matrix v4 Section 8 item 8 limits the claim the same way. One point of reading, with no finding: the Summary says SPE on the CP genome "keeps a lead", which is the spec's own word. With the default averaging, `cp+ss+spe`'s lead over `ref` is within the scatter (t +0.51). Section 6 item 1 says so, and the Summary does not. The Summary's claim is still true as written, because it is about the worst-state demonstration only.
+
+### 4. `tests/gatool/check_listings.py`, 5a6748e to e8460ad (F-0215, P-9 v7)
+
+**What the diff does.**
+- `table_kind` reads a table's line column when its heading is "Lines" or "Line", alone or with a note in brackets, and takes an appendix named in the note.
+- It reads a "Lines at <commit>" heading as whole-listing line counts. `count_row` checks each count.
+- It lists as "not checked": a table it cannot read (another "Line..." heading, or a column of ranges under another heading); a row whose cell is not a range, whose cell count is wrong, or whose counts cannot be paired with its modules; and, as before, a bare "line" reference with no module.
+- It prints the cross-references read per document. It exits 1 on any failure or "not checked" entry, 0 otherwise, and 2 on a usage error.
+- The docstrings of the module, `table_kind`, `count_row` and `check_refs` describe this behaviour.
+
+**Against F-0215's Expected and P-9 v7.** The diff does what F-0215 asks: it reads "Lines (Appendix J)", takes the appendix from the heading, and reports any table it cannot read. The exit rule matches v7's added pass clause, "no table or reference as not checked". I ran the e8460ad script in `wt-e84` on manual v7 (the workspace file, equal to b3da7a8) with the e8460ad appendices. The appendices are unchanged between e8460ad and b3da7a8 (`git diff --stat` empty). The run gave:
+- 14 modules, each listing OK;
+- 118 cross-references read, and 11 line-count rows checked;
+- `failures: 0; not checked: 0`, exit 0;
+- two NOTE lines (`debut`, `genome_record`), as at 28baf1f.
+
+In a negative check, I changed the manual's Section 5 `Layout` row to 9000–9001. The script then gives one FAIL and exits 1, so the Section 5 table is now read. As far as I can judge, F-0215's own fix holds. Its finder confirms it by P-9.
+
+**What the script still does not see (F-0236, minor, test engineer).**
+- The script has no rule for a reference in the `<module>.py:<n>` form. Manual v7 uses that form for Section 4.4 (`settings.py:641`, rewritten by F-0231) and for the 11 rows of the Section 12 register.
+- A copy of manual v7 with `settings.py:9641` and `settings.py:9039` passes with `failures: 0; not checked: 0`. `settings.py` has 708 lines.
+- So the reference that F-0215's run listed as "not checked" at line 250 is now not seen at all. It is not checked.
+- The values in the manual are right today, because I checked all 11 markers by `git grep`. The gap is that P-9 cannot catch drift in them later.
+- This also bears on the Test Engineer's confirmation of F-0231. "Not checked: 0" at e8460ad does not mean that line 250 is checked.
+
+Minor points with no finding: the patch drops one of the two blank lines before `if __name__`. `table_kind`'s second loop marks as "not read" any table with a column of number ranges such as "2 to 4". That would fail loudly, not silently, and it fires on nothing in the current docs.
+
+### F-0229 and F-0231
+
+Neither is mine to confirm. The Engineer confirms F-0229, and the Test Engineer confirms F-0231 by P-9. My item 3 covers the report figures that F-0229 names, and all of them equal run_matrix v4. For F-0231, see the last bullets of item 4 and F-0236.
+
+### Notebook audit (reproduced: yes, Section 7.7 cell (c) and Section 7.3 cell `times_s.py`)
+
+Both cells give the notebook's output from a clean start, twice, byte-identical. The new cells name their inputs (the committed run files at 981212c, with `time_s` in seconds), state their method (Section 5 item 7) and keep their sanity checks. Section 9 gives the commands. I did not rerun any other cell, and version 4 changes none of their figures.
+
+### Load and lean (the load I assumed; lean findings)
+
+I assumed one reader of each document, and one person who runs `check_listings.py` before a docs commit. No load issue applies. The script's new code is the smallest code that reads the two table kinds and lists the rest, with no unused option, so I found no lean issue in it. The report's removal of Appendix B takes out a copy of the glossary.
+
+### Findings (version 2)
+
+- **Closed:** F-0218, F-0219, F-0220 (a dated line in each finding).
+- **Raised:** **F-0236** (minor, defect, product, test-engineer): `check_listings.py` does not read `<module>.py:<n>` references, so 12 references of manual v7 are neither checked nor listed as "not checked". **F-0237** (polish, docs-gap, documentation, technical-writer): manual v7's opening paragraph repeats "Version 6 lists".
+- **Not closed by me:** F-0215 (its finder closes it; my reading of the diff is in item 4), F-0229 (Engineer) and F-0231 (Test Engineer).
