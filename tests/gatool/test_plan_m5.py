@@ -732,11 +732,17 @@ def test_t35_toybwr_untouched():
 
 
 def test_t36_variant_modules_unchanged():
-    """T36 (B-6.3; AC-8): the variant modules (``ssga/``) equal the M4.5 commit's, so T10 (preset identity) and
+    """T36 (B-6.3; AC-8): the variant modules (``ssga/``) and ``gatool/`` equal the M4.5 commit's, apart from the
+    1.0.0 version line of ``gatool/__init__.py`` (F-0252), so T10 (preset identity) and
     T17 (the repo's tests) run at the frozen numbers; T10 and T17 themselves run in P-1."""
     if not git_ok(M45):
         pytest.skip("no git history with the M4.5 commit: T36's diff part runs in P-3")
-    assert git_diff_empty(M45, "ssga", "gatool")
+    assert git_diff_empty(M45, "ssga", "gatool", ":(exclude)gatool/__init__.py")
+    # Release 1.0.0 (F-0252) changes only the version line of gatool/__init__.py.
+    d = subprocess.run(["git", "-C", SRC, "diff", "-U0", M45, "--", "gatool/__init__.py"],
+                       capture_output=True, text=True).stdout
+    changed = [ln for ln in d.splitlines() if ln[:1] in "+-" and not ln.startswith(("+++", "---"))]
+    assert all(ln[1:].startswith("__version__ = ") for ln in changed) and len(changed) <= 2, changed
 
 
 # ------------------------------------------------------------------------------------------------ T37

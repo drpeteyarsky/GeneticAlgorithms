@@ -24,7 +24,7 @@ import os  # noqa: E402
 for _v in ("OMP_NUM_THREADS", "OPENBLAS_NUM_THREADS", "MKL_NUM_THREADS"):
     os.environ.setdefault(_v, "1")          # one BLAS thread per process; seeds run in parallel processes
 
-__version__ = "1.0.0.dev0"          # 1.0.0 at release (M7)
+__version__ = "1.0.0"               # first release; the M4.5 runs (73bf5bc) recorded "1.0.0.dev0" (F-0252)
 
 from .settings import ConfigError, config  # noqa: E402
 from .runner import run  # noqa: E402
