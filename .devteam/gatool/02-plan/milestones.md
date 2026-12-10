@@ -2,16 +2,29 @@
 id: PLAN-MS-001
 type: plan
 author_role: team-lead
-milestone: M4
-version: 10
+milestone: M5.5
+version: 11
 status: approved
 owner: team
-inputs: [D-0010, decision 20 (check-in 3 option A), REV-M4.5, CALC run_matrix v2, SPEC-TECH-001 v9, TEST-PLAN-001 v4, F-0143, F-0148, F-0152 to F-0158, F-0164, F-0167, F-0168, BRIEF-001 version 2, UC-001, DECISIONS (1 to 20), docs/gatool/spec.md rev 2, .quickdev/gatool/bundle, SPEC-REV3-DELTA v4, SPEC-BEH-001 v4, SPEC-TECH-001 v4, REV-M2-spec v3, REV-M3-prototypes, REV-M4.1, BN-M3.4, BN-M3.5, BN-M4.1 v2, BN-M4.2a, NOTE-TOYBWR-220 (with its 03:41Z update), CALC extrapolation_exposure, CALC loading_gene, F-0001 to F-0086, F-0100, BN-M3.4b, BN-M3.5b, BN-M4.3a, CALC extrapolation_220_build, CALC loading_gene_draw, NOTE-TOYBWR-220 (05:10Z update), D-0004, D-0005, D-0006, D-0007, D-0008, REV-M2-spec v4, REV-M2-spec v5, REV-M4.2b, REV-M4.3b, REV-M4.4, BN-M4.4, NOTE-TOYBWR-220 (08:18Z update), F-0122 to F-0140, REV-M3-prototypes v4, REV-M4.2a, REV-M4.3a, TEST-PLAN-001 v1, BN-M4.1d, BN-M4.2b, CALC extrapolation_220_build v2, CALC loading_gene_gaussian, F-0095 to F-0117]
+inputs: [D-0012, D-0011, TEST-RESULTS-M5 v1, REV-M5, REV-M5-reruns, F-0188, F-0199, F-0201, F-0210 to F-0213, D-0010, decision 20 (check-in 3 option A), REV-M4.5, CALC run_matrix v2, SPEC-TECH-001 v9, TEST-PLAN-001 v4, F-0143, F-0148, F-0152 to F-0158, F-0164, F-0167, F-0168, BRIEF-001 version 2, UC-001, DECISIONS (1 to 20), docs/gatool/spec.md rev 2, .quickdev/gatool/bundle, SPEC-REV3-DELTA v4, SPEC-BEH-001 v4, SPEC-TECH-001 v4, REV-M2-spec v3, REV-M3-prototypes, REV-M4.1, BN-M3.4, BN-M3.5, BN-M4.1 v2, BN-M4.2a, NOTE-TOYBWR-220 (with its 03:41Z update), CALC extrapolation_exposure, CALC loading_gene, F-0001 to F-0086, F-0100, BN-M3.4b, BN-M3.5b, BN-M4.3a, CALC extrapolation_220_build, CALC loading_gene_draw, NOTE-TOYBWR-220 (05:10Z update), D-0004, D-0005, D-0006, D-0007, D-0008, REV-M2-spec v4, REV-M2-spec v5, REV-M4.2b, REV-M4.3b, REV-M4.4, BN-M4.4, NOTE-TOYBWR-220 (08:18Z update), F-0122 to F-0140, REV-M3-prototypes v4, REV-M4.2a, REV-M4.3a, TEST-PLAN-001 v1, BN-M4.1d, BN-M4.2b, CALC extrapolation_220_build v2, CALC loading_gene_gaussian, F-0095 to F-0117]
 visible_to: [team-lead, liaison, architect, engineer, test-engineer, qa-reviewer, technical-writer, release-manager]
 ---
 # Milestones
 Track: **standard** from D-0005 (fast track of decision #7 left on a trigger set in plan v5; reasons below)
 Team: lean (decision #7) — roster in 02-plan/team.md (no Researcher, no Planner, no Beta Tester; Technical Writer kept)
+
+Version 11 (D-0012). M5.1 to M5.4 are done, and M5.5 is under way. No re-plan: the work follows version 10 and D-0011, with these changes.
+
+**What changed.**
+- **M5.2 done.** Test plan v5 ran at the M5 commit 531e477: every id passes except P-9 (C-5). P-1: 656 passed, 6 skipped. P-2 5/5, so AC-3 is met. P-5 reproduces `run_matrix` v2 with 0 differences. S§9.2 on 560 and 764 is recorded as decision #20 says. REV-M5: pass with fixes (F-0210 to F-0213, text only).
+- **P-9 fails on one real gap, F-0188 (raised to major).** The three `ssga` modules have excerpts only in Appendix J. AC-7 asks for one listing appendix per module, so the Writer lists them whole (D-0012 G1), and the Test Engineer reruns P-9 with a widened `check_listings.py` (E2). AC-7 is not met until then. Grouping several modules under one appendix letter (A, J) goes to Pete as a walk-through question.
+- **No product-code change.** Risk 14 did not happen at M5. The listings stay generated from 73bf5bc, and nothing is rerun.
+- **M6.2:** spec revision 3 is complete in the working tree (delta v10, technical v11). F-0199 adds one editorial edit (delta v11), made after a first spec commit, so that the second commit's diff shows exactly that edit (G2).
+- **Commits added:** the M5.5b tests commit (`check_listings.py` only) and the second spec commit. The docs commit now also waits for G1.
+- **Rulings.** F-0201: checks for `fuel3` name the delivered paths; the quick-dev bundle stays (closed). F-0210 to F-0213: fixed in results-M5 v2 and confirmed by QA at F1.
+- **The M5→M6 gate** moves to D-0013, when every M5 finding is closed by its finder.
+
+Version 10's text follows; where it differs from the above, version 11 holds.
 
 Version 10 (D-0010). M4 is done, and M5 starts. Pete answered check-in 3 (decision #20, option A). No re-plan: the work follows version 9, with these changes.
 
@@ -143,17 +156,17 @@ Notebook format: Jupyter is not installed, so calculation notebooks are Markdown
 | M4.5b | M4.5 | The 410 seeds of AC-6 and S§10.3 item 4 exist on the M4.5 commit. | Blocks 240, 240-demo, 560, 764 complete in a detached worktree at the M4.5 commit, in chunks under 2 hours with resume; every run file carries the M4.5 commit (no `-dirty`) and its core's frozen identifier; chunk log in `build/notes/M4.5.md`. | done: 410 seeds, 15.8 h of chunk wall time (seeds on 560 and 764 took 1.5 to 2.3 times S-Table 20's estimates; F-0153 closed) |
 | M4.5c | M4.5 | The matrix is checked and reported. | `build/calcs/run_matrix.md` (C13) as technical v8 Sections 9.1 and 11 define it (F-0128 option 1; F-0136 option 2); compare tables per block; S§9.2 failures reported and raised as findings; `results/gatool/` committed; REV-M4.5 (QA reran one cell per core) with no open major. | done: `run_matrix` v2 (D-0009 J); REV-M4.5 pass with fixes; F-0154 closed; F-0155 to F-0158 closed on decision #20 |
 | M4.6 | M4 | The general docs exist. | Version 5's criteria, plus: the default gene and its even first-generation draw (decision #17, with the delta's plain sentence on generation 0), the override and W7, the extrapolation's measured accuracy (05:10Z figures) and its effect on the fitness (F-0056), how `specpga` is verified (decision #16); F-0100 (README §4 rows 1e, 6e, 8, 9, 10; resume; summary times). | drafts accepted (D-0008); **accepted** at v3 (D-0009; REV-M4.6, F-0145 to F-0147 closed); v4 at M5.4 (F-0164, measured times, decision #20 sentence) |
-| M5 | — | The product is verified and no finding is open. | Test plan executed; QA reran the preset-match and run-matrix notebooks; all findings closed by their finders (`deferred` polish counts as not open); source-listing appendices generated by script from the final code. | in progress (D-0010) |
-| M5.1 | M5 | The M5 tests exist and the plan follows decision #20. | Test plan v5 (approved): decision #20 in Section 8.1 item 2 and P-5 step 5; run_matrix v2's figures; Section 12 current. `tests/gatool/test_plan_m5.py` (T21 to T37), `check_s92.py`, `check_listings.py` with docstrings, dry-run in a scratch worktree; P-1 steps 1 to 3 map every id; no product file changed; the Liaison makes the M5 commit. | ordered (D-0010 A1) |
-| M5.2 | M5 | Test plan v5 is executed on the M5 commit. | P-0 to P-9 and P-11 by Section 13, in a detached worktree at the M5 commit; `tests/results-M5.md` (C11) with one row per id, the commits and identifiers, and an AC-by-AC verdict; S§9.2 cells on 560 and 764 recorded "not met; recorded as Pete decided (decision #20)"; a finding for each failure. | ordered (D-0010 B), after the M5 commit |
-| M5.3 | M5 | QA's reruns confirm the frozen numbers and the matrix. | P-12: FZ-2a, one FZ-2b case, FZ-2c, FZ-3b, FZ-4 equal to the notebooks and BN-M4.4; C-1 of `run_matrix` v2 for 240 `cp+spe`, 560 `cp+af`, 764 `cp+ss+spe` equal at the printed digits; C-3 register reviewed; F-0148 closed or reopened. `reviews/REV-M5-reruns.md`. | ordered (D-0010 A2) |
-| M5.4 | M5 | The listings and docs are final for the frozen code. | Appendices A to K generated by script from 73bf5bc, each stating its commit; every cross-reference resolves (P-9 confirms); user guide and manual v4 (F-0164; measured times beside S-Table 20; decision #20 sentence); glossary v2. | ordered (D-0010 A3) |
-| M5.5 | M5 | Every M5 finding is fixed and confirmed by its finder. | Fixes routed by triage; finders confirm by rerunning their check; regression tests where useful; QA's REV-M5 of `tests/results-M5.md` with no open major; any product-code fix forces the affected reruns (T§8 item 3) and new listings. | planned (D-0011) |
+| M5 | — | The product is verified and no finding is open. | Test plan executed; QA reran the preset-match and run-matrix notebooks; all findings closed by their finders (`deferred` polish counts as not open); source-listing appendices generated by script from the final code. | in progress: M5.1 to M5.4 done; M5.5 under way (D-0011, D-0012); gate in D-0013 |
+| M5.1 | M5 | The M5 tests exist and the plan follows decision #20. | Test plan v5 (approved): decision #20 in Section 8.1 item 2 and P-5 step 5; run_matrix v2's figures; Section 12 current. `tests/gatool/test_plan_m5.py` (T21 to T37), `check_s92.py`, `check_listings.py` with docstrings, dry-run in a scratch worktree; P-1 steps 1 to 3 map every id; no product file changed; the Liaison makes the M5 commit. | done: M5 commit 531e477 |
+| M5.2 | M5 | Test plan v5 is executed on the M5 commit. | P-0 to P-9 and P-11 by Section 13, in a detached worktree at the M5 commit; `tests/results-M5.md` (C11) with one row per id, the commits and identifiers, and an AC-by-AC verdict; S§9.2 cells on 560 and 764 recorded "not met; recorded as Pete decided (decision #20)"; a finding for each failure. | done: all pass but P-9 (F-0188); REV-M5 pass with fixes (F-0210 to F-0213) |
+| M5.3 | M5 | QA's reruns confirm the frozen numbers and the matrix. | P-12: FZ-2a, one FZ-2b case, FZ-2c, FZ-3b, FZ-4 equal to the notebooks and BN-M4.4; C-1 of `run_matrix` v2 for 240 `cp+spe`, 560 `cp+af`, 764 `cp+ss+spe` equal at the printed digits; C-3 register reviewed; F-0148 closed or reopened. `reviews/REV-M5-reruns.md`. | done: every rerun reproduced its notebook (REV-M5-reruns) |
+| M5.4 | M5 | The listings and docs are final for the frozen code. | Appendices A to K generated by script from 73bf5bc, each stating its commit; every cross-reference resolves (P-9 confirms); user guide and manual v4 (F-0164; measured times beside S-Table 20; decision #20 sentence); glossary v2. | done (docs commit fab0dbf), except Appendix J: excerpts only (F-0188, major); manual v6 lists the three `ssga` modules whole (D-0012 G1) |
+| M5.5 | M5 | Every M5 finding is fixed and confirmed by its finder. | Fixes routed by triage; finders confirm by rerunning their check; regression tests where useful; QA's REV-M5 of `tests/results-M5.md` with no open major; any product-code fix forces the affected reruns (T§8 item 3) and new listings. | in progress: C2 back (fixed-pending: F-0182 to F-0184); D3 confirms; E2 (test plan v6, results-M5 v2, widened `check_listings.py`, P-0, P-1, P-8, then P-9); G1 (F-0188); no product-code fix needed |
 | M6 | — | Appendices and the report are walked through and confirmed. | Verification and performance report compiles Tables 16 to 20 and all new results; glossary appendix; lessons learned in `docs/appendices/_lessons.md`. | M6.1 and M6.2 started beside M5 (D-0010) |
-| M6.1 | M6 | The verification and performance report exists. | `docs/general/report.md` (DOCS-GEN-003) in Pete's voice: S§10.2 Tables 16 to 20 (Table 20 with measured times beside the estimates); the freeze and preset match; 12 x 10 seeds on three cores with one identifier and extrapolation counts per table; the S§10.3 item 4 demonstrations; S§9.2 on 560 and 764 as not met, with numbers and reasons (decision #20); generation-0 improvement; extrapolation accuracy; glossary appendix; every number sourced, none computed in the report. | draft ordered (D-0010 A4) |
-| M6.2 | M6 | The spec is revision 3. | Delta v9 (F-0143; Section 12 item 16 recording decision #20) applied verbatim to `docs/gatool/spec.md`; mapping note `build/notes/M6-spec-rev3.md`; technical v10 (F-0168 recorded; decision #20 line); F-0143, F-0167, F-0168 closed by the Architect. | ordered (D-0010 A5) |
-| M6.3 | M6 | The documents are checked. | QA: C-4 (docs; F-0164 confirmed), C-6 (report against the notebooks), spec revision 3 against delta v9; Test Engineer: P-10 spot-check; no open major. | planned (D-0011) |
-| M6.4 | M6 | Pete walks the package through. | Liaison's voice check (AC-7); walk-through of the report, user guide, programmer's manual with listings and glossary, spec revision 3; my lessons learned. | planned |
+| M6.1 | M6 | The verification and performance report exists. | `docs/general/report.md` (DOCS-GEN-003) in Pete's voice: S§10.2 Tables 16 to 20 (Table 20 with measured times beside the estimates); the freeze and preset match; 12 x 10 seeds on three cores with one identifier and extrapolation counts per table; the S§10.3 item 4 demonstrations; S§9.2 on 560 and 764 as not met, with numbers and reasons (decision #20); generation-0 improvement; extrapolation accuracy; glossary appendix; every number sourced, none computed in the report. | v1 done; v2 in progress (D-0011 D2) |
+| M6.2 | M6 | The spec is revision 3. | Delta v9 (F-0143; Section 12 item 16 recording decision #20) applied verbatim to `docs/gatool/spec.md`; mapping note `build/notes/M6-spec-rev3.md`; technical v10 (F-0168 recorded; decision #20 line); F-0143, F-0167, F-0168 closed by the Architect. | revision 3 complete in the working tree (delta v10, technical v11; F-0186, F-0187 closed); QA checks it (D3); first spec commit, then F-0199's edit (delta v11, G2) and a second spec commit |
+| M6.3 | M6 | The documents are checked. | QA: C-4 (docs; F-0164 confirmed), C-6 (report against the notebooks), spec revision 3 against delta v9; Test Engineer: P-10 spot-check; no open major. | part 1 running (D3, REV-M6-spec); part 2 after the docs commit and the second spec commit (D-0012 F1, F2) |
+| M6.4 | M6 | Pete walks the package through. | Liaison's voice check (AC-7); walk-through of the report, user guide, programmer's manual with listings and glossary, spec revision 3; my lessons learned. | planned (D-0011 Notes, with D-0012's two changes) |
 | M7 | — | The customer signs off the delivery. | PR 18 open with code, tests, results and docs; release notes; customer sign-off logged. | planned |
 
 ## Single task per minor milestone (lean team, no Planner)
@@ -198,9 +211,17 @@ Rows of tasks already done are in versions 4 and 5.
 | M5.4 | Technical Writer | docs v3, glossary v1; F-0152, F-0164; REV-M4.6; technical v9 Sections 7.3, 11, 13; test plan v4 Section 12; `run_matrix` v2 Section 7.3; BN-M4.5, BN-M4.5a; 73bf5bc read only | `docs/appendices/` and their script; docs v4; glossary v2 | Criteria in the table above. |
 | M6.1 | Technical Writer (second agent) | brief v2, use cases; spec rev 2 Sections 9, 10; delta v8 Section 9.1; technical v9; behaviour B-4.10; `run_matrix` v2, `preset_match.md`, `toybwr_identity.md`; BN-M4.4, BN-M4.5a, BN-M4.5; REV-M4.5; `results/gatool/` (read only); the CPGA and SPECPGA reports (form) | `docs/general/report.md` v1 | Criteria in the table above. |
 | M6.2 | Architect | delta v8, technical v9, behaviour v8; spec rev 2; F-0143, F-0167, F-0168; BN-M4.5; `run_matrix` v2; 73bf5bc's driver (read only) | delta v9; spec rev 3 (repo tree, uncommitted); mapping note; technical v10; three findings closed | Criteria in the table above. |
-| M5.5, M6.3, M6.4, M7 | as D-0011 orders | as D-0011 lists | as the table above | as the table above |
+| M5.5, M6.3, M6.4, M7 | as D-0011 and D-0012 order (D-0012's E2, F1 and F2 supersede D-0011's) | as those dispatches list | as the table above | as the table above |
 
 ## Parallel work
+**Version 11 (D-0012):**
+- **Now:** E2 stage 1 (Test Engineer; computing, at most 2 workers) beside group D (D1, D2 documents; D3 QA, 1 worker).
+- **G1** (Writer, Appendix J) after D1; **G2** (Architect, F-0199) after the first spec commit.
+- **Commits by the Liaison, kept apart:** the first spec commit (after D3), the second spec commit (after G2), the M5.5b tests commit (`check_listings.py` only, after E2 stage 1), the docs commit (after D1, D2 and G1).
+- **Then, in parallel:** E2 stage 2 (P-9) and F2 (P-10), which may share one spawn (at most 2 workers in all), and F1 (QA, reading only).
+- **D-0013:** the M5→M6 gate, then the voice check, my lessons appendix and the walk-through (M6.4).
+- At most two computing agents at once, as before.
+
 **Version 10 (D-0010):**
 - **Group A, now, in parallel:** M5.1 (Test Engineer; computing, 2 workers), M5.3 (QA; computing, 2 workers), M5.4 (Technical Writer), M6.1 (a second Technical Writer agent), M6.2 (Architect). Only M5.1 and M5.3 compute.
 - **Commits by the Liaison only, kept apart:** the M5 commit (M5.1's three test files), the docs commit (M5.4), the spec commit (M6.2). Before the M5 commit, `gatool/`, `ssga/`, `toybwr/` and `requirements.txt` equal 73bf5bc.
@@ -281,7 +302,13 @@ No block uses a fuel selection (S§10.3, AC-6). Linear extrapolation adds no dep
 
 Escalations go to the customer whenever they arise.
 
-## Risks (ranked, D-0010)
+## Risks (ranked, D-0012)
+Version 11 changes:
+- Risk 14 did not happen at M5: no defect needed a code change. It stays open until M7 (F-0152 and F-0198 stay deferred).
+- Risk 16 is partly realised as wording only: placements and editorial edits (F-0186, F-0187, F-0199). Mitigation: each is listed for Pete at M6.4; QA checks revision 3 (D3) and the F-0199 diff (F1).
+- New risk 17: **Pete reads AC-7's "one appendix per module" strictly** and objects to appendices that group modules (A, J). Effect: the Writer splits them and the manual's references change; P-9 runs again. Mitigation: a walk-through question; the split is a scripted change of the listings.
+- Risk 10 (documentation volume) stays the main schedule risk: the docs commit now waits for G1 as well as D1 and D2.
+
 Version 10 changes:
 - Risk 5a closed: it happened (S§9.2 part 3 fails on 560 for all 12 and on 764 for 2), went to Pete at check-in 3, and decision #20 records it.
 - Risks 12 and 13 closed: all 410 run files carry 73bf5bc, and the matrix is complete (C-1.0 passes).

@@ -2,16 +2,16 @@
 id: DOCS-GEN-001
 type: docs
 author_role: technical-writer
-milestone: M5.4
-version: 4
+milestone: M6
+version: 5
 status: draft
 owner: team
-inputs: [D-0010 (A3: F-0164, per-seed times, spec Section 9.2 status), F-0164, F-0152 (deferred), REV-M4.6, SPEC-TECH-001 v9 (Sections 7.3, 9.1, 11, 13), CALC run_matrix v2 (Sections 7.1 to 7.3), decision #20, benchmarks/gatool_matrix.py at 73bf5bc, D-0008b (text fixes), F-0141, F-0146, BRIEF-001 version 2, UC-001, SPEC-REV3-DELTA v8 (Section 9.1), SPEC-BEH-001 v8, SPEC-TECH-001 v8 (Sections 3.7, 8, 13), BN-M4.4 (freeze record, with its addendum), BN-M4.5a, F-0123, F-0137, F-0139, F-0140, gatool at 73bf5bc (the M4.5 commit; `--help` of each command and `list` checked there), SPEC-REV3-DELTA v7, SPEC-BEH-001 v7, SPEC-TECH-001 v7, docs/gatool/spec.md rev 2, BN-M3.3, BN-M4.1, BN-M4.1b, BN-M4.1d, BN-M4.2a, BN-M4.2b, BN-M4.3a, BN-M4.3b, NOTE-TOYBWR-220, F-0015, F-0100, F-0105, gatool at 3bee2b0 (M4.3b; CLI help and runs checked at 025f323, whose gatool/, ssga/ and toybwr/ equal 3bee2b0's)]
+inputs: [D-0011 (D1: delta citations to spec revision 3), docs/gatool/spec.md revision 3 (working tree), BN-M6-spec-rev3 v2, SPEC-REV3-DELTA v10, D-0010 (A3: F-0164, per-seed times, spec Section 9.2 status), F-0164, F-0152 (deferred), REV-M4.6, SPEC-TECH-001 v9 (Sections 7.3, 9.1, 11, 13), CALC run_matrix v2 (Sections 7.1 to 7.3), decision #20, benchmarks/gatool_matrix.py at 73bf5bc, D-0008b (text fixes), F-0141, F-0146, BRIEF-001 version 2, UC-001, SPEC-REV3-DELTA v8 (Section 9.1), SPEC-BEH-001 v8, SPEC-TECH-001 v8 (Sections 3.7, 8, 13), BN-M4.4 (freeze record, with its addendum), BN-M4.5a, F-0123, F-0137, F-0139, F-0140, gatool at 73bf5bc (the M4.5 commit; `--help` of each command and `list` checked there), SPEC-REV3-DELTA v7, SPEC-BEH-001 v7, SPEC-TECH-001 v7, docs/gatool/spec.md rev 2, BN-M3.3, BN-M4.1, BN-M4.1b, BN-M4.1d, BN-M4.2a, BN-M4.2b, BN-M4.3a, BN-M4.3b, NOTE-TOYBWR-220, F-0015, F-0100, F-0105, gatool at 3bee2b0 (M4.3b; CLI help and runs checked at 025f323, whose gatool/, ssga/ and toybwr/ equal 3bee2b0's)]
 visible_to: [test-engineer, team-lead, technical-writer, liaison, beta-tester, engineer, qa-reviewer, release-manager]
 ---
 # gatool User Guide (draft)
 
-Draft for milestone M5.4, version 4 (D-0010).  Version 4 narrows the driver's W4 sentence (F-0164), gives the measured per-seed times on the 560 and 764 cores beside spec Table 20's estimates (Section 11.4), and records that the long runs do not meet spec Section 9.2 on those cores (Sections 12 and 15); it changes no command, option or printed line.  The numerics were frozen at commit 88d908d on toybwr 2.2.0 (commit 576c314); Section 12 gives the freeze record.  The long runs of M4.5 run on the M4.5 commit 73bf5bc, which changes no number against 88d908d.  The developers checked every command and every printed line in this guide against the code at commit 3bee2b0 (M4.3b) on toybwr 2.2.0, and checked the command-line help, the `list` output, the hall-of-fame record and the comparison display of Section 8.4 again at 73bf5bc.
+Draft for milestone M6, version 5 (D-0011).  Version 5 cites spec revision 3's own sections where version 4 cited the revision 3 delta (Sections 1, 7.6, 9.3 and 10.2), and quotes revision 3's words in Section 9.3; it changes no command, option, printed line or number.  Version 4 narrows the driver's W4 sentence (F-0164), gives the measured per-seed times on the 560 and 764 cores beside spec Table 20's estimates (Section 11.4), and records that the long runs do not meet spec Section 9.2 on those cores (Sections 12 and 15); it changes no command, option or printed line.  The numerics were frozen at commit 88d908d on toybwr 2.2.0 (commit 576c314); Section 12 gives the freeze record.  The long runs of M4.5 run on the M4.5 commit 73bf5bc, which changes no number against 88d908d.  The developers checked every command and every printed line in this guide against the code at commit 3bee2b0 (M4.3b) on toybwr 2.2.0, and checked the command-line help, the `list` output, the hall-of-fame record and the comparison display of Section 8.4 again at 73bf5bc.
 
 ## 1. Purpose and Scope
 
@@ -19,7 +19,7 @@ The purpose of the current work is to describe how a user configures, runs, resu
 
 The guide is written for Pete and the developers of the GA Improvement project, who run GA studies from the command line or from Python.  The programmer's manual (`docs/general/programmers-manual.md`) describes the code; the verification and performance report (`docs/general/report.md`) gives the results.
 
-The approved behavior is spec revision 2 (`docs/gatool/spec.md`) with the revision 3 changes that Pete confirmed (decisions #15 to #17).  This guide cites the spec as "spec Section n" and the revision 3 changes as "revision 3".
+The approved behavior is spec revision 3 (`docs/gatool/spec.md`), which Pete confirmed (decisions #15 to #17).  This guide cites the spec as "spec Section n", in revision 3's numbering.
 
 ## 2. Setup
 
@@ -473,7 +473,7 @@ With the CP genome, each quarter-core location has one gene: a move (Δr, Δθ) 
 - **Never-silent fresh step.**  A fresh mutation moves the location to the nearest other fresh type whose loadings differ, so the loading changes at the first draw.  Ties are broken as for the snap.
 - **Even first-generation draw.**  Wherever the loading gene is drawn from scratch, the tool first draws a fuel type, each pickable fresh type of the problem (Section 7.8) being equally likely, and then sets the two genes exactly to that type's loadings.  This happens in generation 0 when the fresh genes are open (every `cp` run without `spe`, and an SPE schedule whose first stage opens `fresh`), and for the newcomers of the SPE `random` debut.  It does not happen in the `mutated` debut, which adds random steps to the elite's genes, nor where the fresh genes are closed.  The draw takes the same random numbers as revision 2's uniform draw, so every later random number of the run is unchanged.  On the 240-bundle default problem, generation 0 is therefore about half A and half B.
 
-The spec states what generation 0 is in these words (revision 3, Section 6.4 item 2, as version 8 of the delta words it):
+The spec states what generation 0 is in these words (spec Section 6.4 item 2):
 
 > **What generation 0 is** [D17]. Generation 0 is a set of random designs, made under the same rules as every later generation. The checkerboard (Region 0) and twice-burned periphery (Region 2) rules apply from generation 0 when they are on. The fresh fuel depends on the gene and on SPE:
 > - with the loading gene and open fresh genes (every `cp` run without `spe`, and an SPE schedule whose first stage opens `fresh`), each fresh location's fuel type is drawn evenly from the pickable fresh types of the problem (item 7), and its two genes are set from that type's loadings;
@@ -592,7 +592,7 @@ The summary counts the flagged reported designs and marks each seed; `compare` c
 
 ### 9.3 How Good the Estimate Is, and What It Does to the Fitness
 
-An extrapolated cycle length is an estimate from the linear-reactivity assumption, not a depletion result.  The toybwr team measured it against lengths resolved by depleting further, and answered at 08:18Z on 2026-12-09 which designs their figures cover (F-0105).  The spec states the result in these words (revision 3, Section 9.1, as version 8 of the delta words it):
+An extrapolated cycle length is an estimate from the linear-reactivity assumption, not a depletion result.  The toybwr team measured it against lengths resolved by depleting further, and answered at 08:18Z on 2026-12-09 which designs their figures cover (F-0105).  The spec states the result in these words (spec Section 8.5.1):
 
 > **How good the estimate is, and what it does to the fitness.** [F-0056] The toybwr team measured the extrapolated cycle lengths against lengths resolved by depleting further (final figures, 2026-12-09). On each core, the designs they measured are the shipped reference and regression loadings plus 300 loadings from random keys; no design found by a GA is among them. Two of their sets matter here, and both stand:
 > - **The default problem.** The estimate is too long, and more so the further it reaches. Pooled over the three cores, the median overestimate is 14 EFPD up to one depletion step past the window, 92 EFPD at one to two steps, 187 EFPD at two to three, 300 EFPD at three to four and 370 EFPD at four to six steps (one step is 97.83 EFPD on the default problem). The ranking of these designs by cycle length holds well: over the extrapolated designs, the rank correlation (Spearman) between extrapolated and resolved cycle lengths is 0.970 on the 560 core and 0.962 on the 764 core.
@@ -600,9 +600,9 @@ An extrapolated cycle length is an estimate from the linear-reactivity assumptio
 >
 > The toybwr team's view is that designs a GA finds on the 560 and 764 cores, far past the window, probably behave like the A and B set, because their gadolinia is still burning at the last depletion state. There, the amount past the window is better read as a measure of how reactive a design still is than as a predicted cycle length.
 >
-> The tool's fitness rewards the cycle length through `eoc` (cycle length / target, Section 9.2) with no upper limit, so an extrapolated cycle length raises a design's score, and an overestimate raises it more than the design deserves. On the 240 core, among the stored preset runs only `specpga`'s reach more than two steps past the window, where toybwr 2.2.0 differs from 2.1.0 (prototype M3.4). On the 560 and 764 cores, whose reference patterns are already past the window, many designs will be extrapolated, and some may rank higher partly because of an overestimate. The tool changes nothing here: it flags and counts every extrapolated cycle length (Sections 9.3 and 9.4), and the report states these figures. A limit on the `eoc` reward would be a new decision.
+> The tool's fitness rewards the cycle length through `eoc` (cycle length / target, Section 8.5.2) with no upper limit, so an extrapolated cycle length raises a design's score, and an overestimate raises it more than the design deserves. On the 240 core, among the stored preset runs only `specpga`'s reach more than two steps past the window, where toybwr 2.2.0 differs from 2.1.0 (prototype M3.4). On the 560 and 764 cores, whose reference patterns are already past the window, many designs will be extrapolated, and some may rank higher partly because of an overestimate. The tool changes nothing here: it flags and counts every extrapolated cycle length (Section 8.2), and the report states these figures. A limit on the `eoc` reward would be a new decision.
 
-The quote's Sections 9.2 to 9.4 are the delta's; in this guide the flag and its counts are in Sections 8.2 to 8.4 and 9.2.  `cost_per_efpd` (off by default; the appeal with `ss`) falls as the cycle length grows, and no figure uses the toy model's shortfall.  The user should read the extrapolated count beside every result on the 560 and 764 cores, and read the amount past the window (the EFPD minus `window_efpd`) there as how reactive a design still is.
+The quote's Sections 8.2 and 8.5.2 are the spec's; in this guide the flag and its counts are in Sections 8.2 to 8.4 and 9.2.  `cost_per_efpd` (off by default; the appeal with `ss`) falls as the cycle length grows, and no figure uses the toy model's shortfall.  The user should read the extrapolated count beside every result on the 560 and 764 cores, and read the amount past the window (the EFPD minus `window_efpd`) there as how reactive a design still is.
 
 ## 10. Heuristics and the Batch-Map Repair
 
@@ -622,7 +622,7 @@ The reference genome repairs its batch map once, against the map's own counts, b
 2. else if n1 > nf: the last Region 3 once-burned location becomes fresh;
 3. else if n1 is larger than the cycle-1 once-burned supply: the last Region 3 once-burned location becomes fresh; else if n2 is larger than the cycle-1 twice-burned supply: the last Region 3 twice-burned location becomes once-burned.
 
-Rules 1 and 2 are the reference GA's.  Rule 3 is new in the tool (revision 3).  With the periphery on, the fixed Region 2 keeps n1 and n2 within the supply, so rule 3 never fires.  With the periphery off, a random map can ask for more burned bundles than cycle 1 has, and cycle 1 could not be loaded; rule 3 moves the excess to the next younger batch, in the same scan order, so the map stays as close as possible to the genome.  Without the periphery, the rule of at least 12 once-burned bundles no longer holds, and the map still has once ≤ fresh and twice ≤ once.
+Rules 1 and 2 are the reference GA's.  Rule 3 is new in the tool (spec Section 5.3).  With the periphery on, the fixed Region 2 keeps n1 and n2 within the supply, so rule 3 never fires.  With the periphery off, a random map can ask for more burned bundles than cycle 1 has, and cycle 1 could not be loaded; rule 3 moves the excess to the next younger batch, in the same scan order, so the map stays as close as possible to the genome.  Without the periphery, the rule of at least 12 once-burned bundles no longer holds, and the map still has once ≤ fresh and twice ≤ once.
 
 **Worked example (240-bundle core, checkerboard on, periphery off).**  The quarter core has 60 locations: 8 in Region 0, 8 in Region 1, none in Region 2 and 44 in Region 3.  The cycle-1 supply is 24 once-burned and 24 twice-burned bundles.
 1. A random reference genome gives the map (nf, n1, n2) = (25, 25, 10).

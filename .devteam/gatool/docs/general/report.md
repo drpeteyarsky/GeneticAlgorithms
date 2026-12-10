@@ -3,21 +3,23 @@ id: DOCS-GEN-003
 type: docs
 author_role: technical-writer
 milestone: M6.1
-version: 1
-status: draft
+version: 2
+status: in-review
 owner: team
-inputs: [BRIEF-001 v2, docs/gatool/spec.md rev 2 (Sections 3 to 5, 9, 10), SPEC-REV3-DELTA v8 (Sections 0, 9), CALC-run_matrix v2, BN-M4.4 with its addendum, REV-M4.5, results/gatool/ at the results commit 981212c (four compare tables and the run files), docs/cpga/report.md, docs/specpga/report.md, GLOSSARY v1]
+inputs: [D-0011 (M6.1), BRIEF-001 v2, SPEC-BEH-001 v8 (B-4.10), docs/gatool/spec.md revision 3 (working tree; Sections 3 to 6, 8.2, 8.5, 9 to 12), BN-M6-spec-rev3 v2, CALC-run_matrix v3 (Sections 3, 4, 7.1 to 7.7, 8), CALC-PRESET-MATCH v1 (Cells R1 to R3), CALC-TOYBWR-IDENTITY v1, BN-M4.4 with its addendum, BN-M4.5, REV-M4.5 (as cited in version 1), results/gatool/ at the results commit 981212c (four compare tables and the run files), docs/cpga/report.md, docs/specpga/report.md, GLOSSARY v2, F-0184, F-0185]
 visible_to: [team-lead, technical-writer, beta-tester, liaison, release-manager, qa-reviewer, test-engineer]
 ---
 # The Configurable GA Tool (gatool) on the Toy BWR Model: Verification and Performance Report
 
 ## 1. Summary
 
-The purpose of the current work is to verify the configurable genetic algorithm (GA) tool `gatool` against the results the developers already hold, and to show how its 12 valid combinations of concepts perform on the 240-, 560- and 764-bundle cores of the toy boiling water reactor (BWR) model.  The tool runs every GA variant the developers have built for the toy model: the reference GA, the correlated phenotype GA (CPGA, token `cp`), the asymmetric fitness GA (AFGA, `af`), the sexual-selection GA (SSGA, `ss`) and slicing with punctuated equilibrium (SPE, `spe`), alone and combined.  This report compiles the 2.0.0 results to date (spec Section 10.2), the freeze of the toy model and the statistical reproduction of the five presets (spec Section 9.1), 10 seeds of all 12 combinations on each core at the default parameters, five parameter-set demonstrations on the 240-bundle core (spec Section 10.3), and the internal verification on the larger cores (spec Section 9.2).
+The purpose of the current work is to verify the configurable genetic algorithm (GA) tool `gatool` against the results the developers already hold, and to show how its 12 valid combinations of concepts perform on the 240-, 560- and 764-bundle cores of the toy boiling water reactor (BWR) model.  The tool runs every GA variant the developers have built for the toy model: the reference GA, the correlated phenotype GA (CPGA, token `cp`), the asymmetric fitness GA (AFGA, `af`), the sexual-selection GA (SSGA, `ss`) and slicing with punctuated equilibrium (SPE, `spe`), alone and combined.  This report compiles the 2.0.0 results to date (spec Section 10.2), the freeze of the toy model and the statistical reproduction of the five presets (spec Section 9.1), 10 seeds of all 12 combinations on each core at the default parameters, five parameter-set demonstrations on the 240-bundle core (spec Section 10.3), and the internal verification on the larger cores (spec Section 9.2).  Every spec citation in this report is to revision 3 of the specification, `docs/gatool/spec.md`, which holds the whole revision 3 delta (build note BN-M6-spec-rev3, version 2); "S§" abbreviates a spec section.
 
 The developers froze the numbers on toybwr 2.2.0 (gatool freeze commit 88d908d) and ran all new results on one commit, 73bf5bc.  On the frozen toy model, all five presets pass the statistical match of spec Section 9.1.  The `reference`, `cpga`, `afga` and `ssga` presets reproduce their stored runs exactly (every Welch t 0.00), and `specpga` passes with Welch t between −0.90 and +0.85, with 9 of its 10 reported designs extrapolated past the depletion window.  The matrix of 410 run files is complete, each table carries one model identifier, and an independent rerun of one cell per core reproduced the committed run files exactly.
 
-On the 240-bundle core, the combinations with SPE reach the highest mean F_ref, the reference GA fitness on which every combination is ranked (800.398 for `cp+af+spe` against 799.236 for the reference GA).  However, most of their reported designs have cycle lengths extrapolated past the depletion window, and 6 to 8 of 10 exceed the peak bundle power ratio (PBPR) limit.  On the 560- and 764-bundle cores, spec Section 9.2 is not met for any combination.  Every reported design meets the decoder rules in every cycle, but almost no design settles between 8 and 24 equilibrium cycles (4 of 120 on the 560 core and 0 of 120 on the 764 core), and on the 560 core no combination places all 10 seeds above the reference pattern's F_ref.  Pete decided to record this result as it is (decision #20, option A).  The 8 equilibrium cycles of the defaults were set on the 240-bundle core, and they do not reach equilibrium on the larger cores; the CP designs settle by cycle 24.  Every combination improves on its random generation 0 on the larger cores, by a mean of +14 to +52 in F_ref.
+On the 240-bundle core, the combinations with SPE reach the highest mean F_ref, the reference GA fitness on which every combination is ranked (800.398 for `cp+af+spe` against 799.236 for the reference GA).  However, most of their reported designs have cycle lengths extrapolated past the depletion window, and 6 to 8 of 10 exceed the peak bundle power ratio (PBPR) limit.  On the 560- and 764-bundle cores, spec Section 9.2 is not met for any combination.  Every reported design meets the decoder rules in every cycle, but almost no design settles between 8 and 24 equilibrium cycles (4 of 120 on the 560 core and 0 of 120 on the 764 core), and on the 560 core no combination places all 10 seeds above the reference pattern's F_ref.  Pete decided to record this result as it is (decision #20, option A).  The 8 equilibrium cycles of the defaults were set on the 240-bundle core, and they do not reach equilibrium on the larger cores; the CP designs settle by cycle 24.  Every combination improves on its random generation 0 on the larger cores, by a mean of +14 to +52 in F_ref.  On the 240-bundle core, every seed of every combination and demonstration improves on its generation 0, by a mean of +1.39 to +5.34.
+
+Of the five parameter-set demonstrations on the 240-bundle core, the two with the heuristics off differ from their default configurations by more than the seed scatter on F_ref, cycle length, cost and shutdown margin (and, for `ref`, on PBPR), and the fresh slice first differs on cycle length, cost and shutdown margin but not on F_ref.  With the PBPR penalty taken in the worst state, the mean F_ref of `cp+ss+spe` rises from 799.565 to 800.886 and its mean PBPR falls from 1.049 to 0.997, and 2 of its 10 reported designs exceed the PBPR limit, against 7 of 10.  However, neither change exceeds the seed scatter (Welch t of +1.96 and −2.04).  Therefore, on this one combination, the stricter thermal rule costs SPE on the CP genome no F_ref, which bears on spec Section 11's condition for revisiting SPE on the reference genome; its lead over the reference GA under that rule is not yet tested against the seed scatter (Section 6).
 
 ## 2. What Was Run
 
@@ -45,7 +47,7 @@ A model identifier names the toy model version and the data file of one problem.
 | One depletion step | 97.83 EFPD |
 | Stored results' identifier (toybwr 2.0.0) | `bwr-toy-2.0.0+data.4b40e548443b` |
 
-Source: BN-M4.4 (step 1 and the addendum); CALC-run_matrix v2, Sections 3 and 7.1.
+Source: BN-M4.4 (step 1 and the addendum); CALC-run_matrix v3, Sections 3 and 7.1.
 
 The addendum to BN-M4.4 records that the M4.5 commit changes only the run-file record of the hall of fame, status and help text, and tests.  The developers reran seed 0 of the five presets and three other configurations on both commits and found 0 differences outside the commit, run-time and output-folder fields and the new genome record.
 
@@ -66,15 +68,15 @@ All new results in Sections 5 to 9 use the parameter set of Table 2, unless a ta
 | With `cp` | loading gene (U-235 and Gd2O3 kg per metre, decision #17), never-silent mutation, `sig_dr` 1.0, `sig_dth` 15°, `sig_fresh` 0.25, `sig_dmax` 0.5, 20 draws, 10 parts, D_max 2.0 pitches frozen, `dr_init` 3.0 |
 | With `spe` | stages `[["move"], ["move", "fresh", "dmax"]]`, debut at generation 25, frozen design A, `shared` frozen shuffle, `mutated` debut, newcomers from the fitness elite |
 
-Source: spec Tables 3 to 10 and Table 5; SPEC-REV3-DELTA Section 0, item 5 (decision #17); the `config` record of `results/gatool/240/cp+ss+spe/run_seed0.json` and `results/gatool/560/cp/run_seed0.json`; REV-M4.5 item 2 (each run file's configuration equals the driver's).
+Source: spec Tables 3 to 10 and Table 5; spec Section 6.4, items 1 and 2, and Section 12, item 15 (decision #17); the `config` record of `results/gatool/240/cp+ss+spe/run_seed0.json` and `results/gatool/560/cp/run_seed0.json`; REV-M4.5 item 2 (each run file's configuration equals the driver's).
 
-Because every `cp` combination uses the loading gene, the matrix's `cp` and `cp+spe` are not the `cpga` and `specpga` presets, which keep revision 2's (enrichment, Gd-rod) gene.  Their 240-core results are therefore first results, and their run files carry warning W1 and `verified` false (Section 5.1).
+Because every `cp` combination uses the loading gene, the matrix's `cp` and `cp+spe` are not the `cpga` and `specpga` presets, which keep revision 2's (enrichment, Gd-rod) gene (spec Section 6.4 and spec Table 11).  Their 240-core results are therefore first results, and their run files carry warning W1 and `verified` false (Section 5.1).
 
 ### 2.4 Completeness of the Matrix
 
 The developers checked the matrix before any table was made (test plan C-1.0).  There are 410 run files: 41 configurations of seeds 0 to 9, in the blocks 240 (120 files), 240-demo (50), 560 (120) and 764 (120).  Every file is complete, carries the M4.5 commit with no uncommitted change, its core's frozen identifier, the expected configuration hash and a depletion window of 684.7826 EFPD.  Each compare table therefore has one identifier.  The QA Reviewer independently checked all 410 files with 0 problems, and reran one cell per core (240 `cp+spe` seed 9, 560 `cp` seed 5, 764 `cp+spe` seed 2), which reproduced the committed run files leaf by leaf apart from the run time and the output folder.
 
-Source: CALC-run_matrix v2, Sections 7.1 and 7.2; REV-M4.5, items 1 and 2.
+Source: CALC-run_matrix v3, Sections 7.1 and 7.2; REV-M4.5, items 1 and 2.
 
 ## 3. Results to Date: the Verified Baseline on Toy Model 2.0.0
 
@@ -139,17 +141,17 @@ Spec Table 20 gave the run time of one seed measured on the 240-bundle core, and
 | CPGA (`cp`) | 93–95 s | 95 s (89–100 s) | about 6 min | 10.16 min (10.06–10.31) | about 9 to 10 min | 18.12 min (17.81–18.55) |
 | SPECPGA (`cp+spe`) | 118–127 s | 111 s (107–116 s) | about 8 min | 11.79 min (11.29–12.17) | about 12 to 13 min | 20.16 min (19.38–20.72) |
 
-Source: spec Table 20; CALC-run_matrix v2, Section 7.3 (from BN-M4.5).
+Source: spec Table 20; CALC-run_matrix v3, Section 7.3 (from BN-M4.5).
 
-On the 560- and 764-bundle cores, the measured times are 1.5 to 2.3 times the spec's estimates (CALC-run_matrix v2, Section 7.3; F-0153).  Spec Section 10.3, item 3, estimated the 240 runs on the 560 and 764 cores at "about 32 hours of computing on one core, or about 8 hours on four".  As measured, they took about 56 seed-hours (19.7 on the 560 core and 36.5 on the 764 core), and about 14.6 hours of 4-worker wall time (307 minutes on the 560 core and 567 minutes on the 764 core).  The whole matrix of 410 seeds took about 15.8 hours of wall time.
+On the 560- and 764-bundle cores, the measured times are 1.5 to 2.3 times the spec's estimates (CALC-run_matrix v3, Section 7.3; F-0153).  Spec Section 10.3, item 3, estimated the 240 runs on the 560 and 764 cores at "about 32 hours of computing on one core, or about 8 hours on four".  As measured, they took about 56 seed-hours (19.7 on the 560 core and 36.5 on the 764 core), and about 14.6 hours of 4-worker wall time (307 minutes on the 560 core and 567 minutes on the 764 core).  The whole matrix of 410 seeds took about 15.8 hours of wall time.
 
-Source: CALC-run_matrix v2, Section 7.3.
+Source: CALC-run_matrix v3, Section 7.3.
 
 ## 4. The Freeze and the Statistical Reproduction of the Presets
 
 ### 4.1 The Checks at the Freeze
 
-toybwr 2.2.0 changes a cycle length only where toybwr 2.1.0 stopped at its old cap, two depletion steps past the window (880.43 EFPD on the default problem).  Before the statistical match, the developers checked the frozen toybwr against the earlier versions (SPEC-REV3-DELTA Section 11, item 4).  Table 8 gives the results.
+toybwr 2.2.0 changes a cycle length only where toybwr 2.1.0 stopped at its old cap, two depletion steps past the window (880.43 EFPD on the default problem).  Before the statistical match, the developers checked the frozen toybwr against the earlier versions (spec Section 9.1, checks (a) and (b)).  Table 8 gives the results.
 
 **Table 8.** Checks at the freeze.
 
@@ -160,25 +162,37 @@ toybwr 2.2.0 changes a cycle length only where toybwr 2.1.0 stopped at its old c
 | 2 (c) | Seed 0 of `reference`, `cpga`, `afga` and `ssga` reaches the old cap | pass; no evaluation at or above the old cap |
 | 3 (a) | Seed 0 of `reference`, `cpga`, `afga` and `ssga` on toybwr 2.0.0 and on the frozen toybwr | pass; bit-identical apart from the fields that name the version |
 
-Source: BN-M4.4, steps 2 and 3 (a).
+Source: BN-M4.4, steps 2 and 3 (a); CALC-TOYBWR-IDENTITY, Cells R2, R3a, R3b, R4 and R5.
 
 ### 4.2 The Statistical Match
 
-Spec Section 9.1 requires a statistical match of each preset with its stored 240-core runs: Welch |t| < 2.1 on F_ref, EFPD, cost, PBPR and SDM of the reported designs, and the mean best F_ref at generations 10, 25, 50 and 75 within two standard errors of the stored mean.  Pete decided that `specpga` is verified by this match on the frozen toybwr only, with no exact check, and that a failure would be reported as toybwr's change (decision #16).  Table 9 gives the results.
+Spec Section 9.1 requires a statistical match of each preset with its stored 240-core runs: Welch |t| < 2.1 on F_ref, EFPD, cost, PBPR and SDM of the reported designs, and the mean best F_ref at generations 10, 25, 50 and 75 within two standard errors of the stored mean.  The standard error (SE) of a generation is the stored standard deviation divided by the square root of the number of stored seeds, and the generation offset is the tool's mean minus the stored mean, in standard errors (CALC-PRESET-MATCH, Section 3).  Pete decided that `specpga` is verified by this match on the frozen toybwr only, with no exact check, and that a failure would be reported as toybwr's change (decision #16; spec Section 9.1, item (c), and Section 12, item 14).  Table 9 gives the results.
 
-**Table 9.** The statistical match of the five presets on the frozen toybwr (240-bundle core).
+**Table 9.** The statistical match of the five presets on the frozen toybwr (240-bundle core): Welch t of each figure (tool minus stored) and generation offset of the mean best F_ref.  Parameter set: each preset at its defaults (spec Table 11; `cpga` and `specpga` on revision 2's gene), 240-bundle core default problem.  Tool runs: identifier `bwr-toy-2.2.0+data.ad4809074f80`; stored runs: `bwr-toy-2.0.0+data.4b40e548443b` (the cross-identifier comparison that spec Section 9.1 sets).
 
-| Preset | Seeds | Welch t (five figures) | Generations 10, 25, 50, 75 (standard errors) | Rerun needed | Reported designs extrapolated | S§9.1 |
-|---|---|---|---|---|---|---|
-| `reference` | 10 | all +0.00 | all +0.00 | no | not given in the sources | pass |
-| `cpga` | 10 | all +0.00 | all +0.00 | no | not given in the sources | pass |
-| `afga` | 5 | all +0.00 | all +0.00 | no | not given in the sources | pass |
-| `ssga` | 10 | all +0.00 | all +0.00 | no | not given in the sources | pass |
-| `specpga` | 10 | −0.90, +0.78, +0.85, +0.68, −0.63 | +0.10, −0.23, −0.37, −1.43 | no | 9 of 10 | pass |
+| Preset | Seeds (tool / stored) | t: F_ref | t: EFPD | t: cost | t: PBPR | t: SDM | Offset at gen 10 (SE) | Gen 25 | Gen 50 | Gen 75 | Rerun needed | Reported designs extrapolated | S§9.1 |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| `reference` | 10 / 10 | +0.00 | +0.00 | +0.00 | +0.00 | +0.00 | +0.00 | +0.00 | +0.00 | +0.00 | no | 0 of 10 | pass |
+| `cpga` | 10 / 10 | +0.00 | +0.00 | +0.00 | +0.00 | +0.00 | +0.00 | +0.00 | +0.00 | +0.00 | no | 0 of 10 | pass |
+| `afga` | 5 / 5 | +0.00 | +0.00 | +0.00 | +0.00 | +0.00 | +0.00 | +0.00 | +0.00 | +0.00 | no | 0 of 5 | pass |
+| `ssga` | 10 / 10 | +0.00 | +0.00 | +0.00 | +0.00 | +0.00 | +0.00 | +0.00 | +0.00 | +0.00 | no | 0 of 10 | pass |
+| `specpga` | 10 / 10 | −0.90 | +0.78 | +0.85 | +0.68 | −0.63 | +0.10 | −0.23 | −0.37 | −1.43 | no | 9 of 10 | pass |
 
-Source: BN-M4.4, steps 3 (b) and 4, and test 16 on the freeze commit; the seed counts follow spec Section 9.1.  BN-M4.4 gives the `specpga` values in the order test 16 prints them; the per-figure table is in `build/calcs/preset_match.md` (CALC-PRESET-MATCH), which was not among this report's sources **[PLACEHOLDER: F-0185; the per-figure means of `specpga` on the frozen toybwr]**.
+Source: CALC-PRESET-MATCH, Cell R1 (the per-preset tables and the summary table); Cell R3, test 16 on the freeze commit 88d908d, prints the same t values and offsets; BN-M4.4, steps 3 (b) and 4.
 
-The four presets other than `specpga` reproduce each stored seed exactly, so every Welch t is 0.00 and every generation mean equals the stored one.  This holds because the tool imports the same GA code and draws random numbers in the same order, and because none of their runs reaches the old cap (Table 8, step 2 (c)).  `specpga` passes with no rerun, although 9 of its 10 reported designs have cycle lengths extrapolated past the window, where toybwr 2.2.0 differs from 2.1.0.  Therefore, by decision #16, the stored results of all five presets also count under the frozen 240 identifier, and `VERIFIED_240_IDS` lists `ref`, `cp`, `af`, `ss` and `cp+spe` under `bwr-toy-2.2.0+data.ad4809074f80`, with the presets' old gene (BN-M4.4, step 5).  On the freeze commit, the full test suite passed (561 passed, 6 skipped), and so did test 16, the preset match (5 passed).
+**Table 9a.** `specpga` on the frozen toybwr against its stored runs, reported designs (mean ± standard deviation over seeds 0 to 9), in the form of the first five figure columns of spec Table 16 (Table 3).  Parameter set and identifiers: as Table 9.
+
+| Runs | F_ref | EFPD | Cost (M$) | PBPR | SDM |
+|---|---|---|---|---|---|
+| `specpga`, tool on the frozen toybwr | 799.7874 ± 0.7234 | 795.2625 ± 78.8197 | 28.4100 ± 0.9243 | 1.0539 ± 0.0446 | 0.0130 ± 0.0040 |
+| SPECPGA, stored runs (toybwr 2.0.0) | 800.0533 ± 0.5872 | 765.7899 ± 90.2324 | 28.0200 ± 1.1213 | 1.0405 ± 0.0435 | 0.0145 ± 0.0065 |
+| Welch t (tool minus stored) | −0.90 | +0.78 | +0.85 | +0.68 | −0.63 |
+
+Source: CALC-PRESET-MATCH, Cell R1 (`specpga`).  Table 3 gives the stored SPECPGA row at the precision of the spec's table.  The four other presets have tool means equal to their stored means in every figure (Cell R1).
+
+The four presets other than `specpga` reproduce each stored seed exactly: in every seed, all five figures of the reported design and the whole history of best F_ref equal the stored ones (CALC-PRESET-MATCH, Cell R2).  Therefore, every Welch t is 0.00 and every generation mean equals the stored one.  This holds because the tool imports the same GA code and draws random numbers in the same order, and because none of their runs reaches the old cap (Table 8, step 2 (c)).
+
+`specpga` passes with no rerun.  Its figure furthest from the stored mean is F_ref (t = −0.90), and its generation furthest from the stored mean is generation 75 (−1.43 standard errors: a mean best F_ref of 799.7874 against the stored 800.0533).  Per seed, `specpga` gives the stored reported design in seeds 1, 3, 4, 5 and 7, and other designs in seeds 0, 2, 6, 8 and 9.  All its reported designs except seed 4's have cycle lengths extrapolated past the window, where toybwr 2.2.0 differs from 2.1.0, and seed 8's (926.47 EFPD) lies past the old cap (CALC-PRESET-MATCH, Cell R2).  Therefore, by decision #16, the stored results of all five presets also count under the frozen 240 identifier, and `VERIFIED_240_IDS` lists `ref`, `cp`, `af`, `ss` and `cp+spe` under `bwr-toy-2.2.0+data.ad4809074f80`, with the presets' old gene (BN-M4.4, step 5).  On the freeze commit, the full test suite passed (561 passed, 6 skipped), and so did test 16, the preset match (5 passed).
 
 ## 5. The 12 Combinations on the 240-, 560- and 764-Bundle Cores
 
@@ -329,7 +343,7 @@ Source: `results/gatool/764/comparison/comparison.txt`.
 
 ### 5.4 What the Larger Cores Show
 
-On the 560- and 764-bundle cores, every reported design of every combination exceeds the PBPR limit (10 of 10 in every row of Tables 14 and 16), with a largest PBPR of 1.442 to 2.683.  The PBPR penalty in F is large (16.62 to 80.19 on average), and the GAs still trade it for criticality and cycle length.  This is a result for the report, not a criterion of spec Section 9.2 (CALC-run_matrix v2, Section 7.4).  F_ref is not comparable across cores, because the normalizations differ by core (spec Section 4.2, rule 5).
+On the 560- and 764-bundle cores, every reported design of every combination exceeds the PBPR limit (10 of 10 in every row of Tables 14 and 16), with a largest PBPR of 1.442 to 2.683.  The PBPR penalty in F is large (16.62 to 80.19 on average), and the GAs still trade it for criticality and cycle length.  This is a result for the report, not a criterion of spec Section 9.2 (CALC-run_matrix v3, Section 7.4).  F_ref is not comparable across cores, because the normalizations differ by core (spec Section 4.2, rule 5).
 
 No combination leads `ref` by more than the scatter on the larger cores: the largest Welch t of F_ref against `ref` is +0.67 (`ss`) on the 560 core and +1.97 (`af+ss`) on the 764 core.  The combinations of the CP genome with `ss` but without `spe` (`cp+ss`, `cp+af+ss`) fall well below `ref` on both cores (t −7.83 and −8.81 on the 560 core, −11.24 and −5.46 on the 764 core), with the largest PBPR of any combination.  As on the 240 core, the SPE combinations load almost only design A and run the longest cycles (1147.563 to 1341.558 EFPD on average), and all 10 of their reported designs are extrapolated on both cores.  Their F_ref therefore rests partly on extrapolated cycle lengths, whose accuracy Section 9 discusses.  The scatter between seeds is much larger than on the 240 core (standard deviations of F_ref of 3.070 to 15.033), so 10 seeds resolve only large differences.
 
@@ -347,7 +361,7 @@ Spec Section 10.3, item 4, asks for four parameter-set demonstrations on the 240
 | `ref_heuristics-off` | `ref` | `heuristics.checkerboard = false`, `heuristics.twice_burned_periphery = false` | (d) |
 | `cp_heuristics-off` | `cp` | `heuristics.checkerboard = false`, `heuristics.twice_burned_periphery = false` | (d) |
 
-Source: spec Section 10.3, item 4; the `config` record of each folder's `run_seed0.json` against the same combination's folder in `results/gatool/240/` (the only other differences are the wave's seeds, workers and output folder, which no number depends on; CALC-run_matrix v2, Section 4, assumption 1).
+Source: spec Section 10.3, item 4; the `config` record of each folder's `run_seed0.json` against the same combination's folder in `results/gatool/240/` (the only other differences are the wave's seeds, workers and output folder, which no number depends on; CALC-run_matrix v3, Section 4, assumption 1).
 
 **Table 18.** The five demonstrations, reported designs (mean ± standard deviation over 10 seeds), with the default rows of Tables 10 and 11 for reference.  Identifier `bwr-toy-2.2.0+data.ad4809074f80`.
 
@@ -364,12 +378,26 @@ Source: spec Section 10.3, item 4; the `config` record of each folder's `run_see
 
 Source: `results/gatool/240-demo/comparison/comparison.txt`; default rows from `results/gatool/240/comparison/comparison.txt`.  Both tables have the same identifier, the same seeds and the same commit.
 
-The compare table of the demonstrations gives the Welch t of each demonstration against `cp+ss+spe_pbpr-worst`, not against its default configuration.  Against `cp+ss+spe_pbpr-worst`, the F_ref t is −5.94 for the fresh slice first, −1.30 for `top_k_elite` = 3, +0.97 for `ref` with the heuristics off and +0.11 for `cp` with the heuristics off (`results/gatool/240-demo/comparison/comparison.txt`).  The Welch t of each demonstration against its default configuration is not in any committed table or notebook **[PLACEHOLDER: F-0184]**.  Therefore, the observations below compare means and counts only, and do not say whether a difference exceeds the seed scatter.
+Table 18a gives the Welch t of each demonstration against its default configuration: the three `cp+ss+spe` demonstrations against `cp+ss+spe`, and each heuristics-off demonstration against its own combination, all from the same commit, seeds and identifier.  As in Section 3.1, a |t| above about 2.1 is roughly significant at 5% for 10 seeds against 10, and the developers call a difference with |t| below 2.1 within the seed scatter.  The committed compare table of the demonstrations gives the Welch t against its first folder, `cp+ss+spe_pbpr-worst`, which is not a default; CALC-run_matrix v3 reproduces its four Welch lines exactly with the same code (its Section 7.7, cell (b)).
 
-1. **Worst-state PBPR (a).**  With the PBPR penalty taken in the worst state, 2 of 10 reported designs exceed the limit (largest PBPR 1.058), against 7 of 10 (1.204) with the default averaging, and the mean F_ref is 800.886 against 799.565, above every default combination of Table 10.  The designs remain nearly all design A with extrapolated cycle lengths (10 of 10).  Spec Section 11 names this test as the condition for revisiting SPE on the reference genome; without a Welch t against the default rows (F-0184), the developers do not judge that condition here.
-2. **Fresh slice first (b).**  With the fresh designs sliced first under the shared frozen shuffle, the GA loads a mix of A and B (12.300 / 8.500), runs 529.593 EFPD with no extrapolated design, and reaches a mean F_ref of 798.345, the lowest of the five.
-3. **Picky appeal elite (c).**  With `ss.top_k_elite` = 3, the mean F_ref is 800.083 against 799.565, and 5 of 10 designs exceed the PBPR limit against 7 of 10.
-4. **Heuristics off (d).**  Without the checkerboard and the twice-burned periphery, both genomes load more fresh fuel (30.500 and 26.000 bundles, against 20.700 and 21.000), cost more (38.070 and 31.600 M$), run longer cycles, and reach higher F_ref (801.105 and 800.916) with fewer designs over the PBPR limit (0 and 1 of 10).  `ref` with the heuristics off has the smallest scatter of any 240-core configuration (0.167), and all 10 of its reported designs are extrapolated.  The heuristics therefore limit the batch size, and the fitness as defined rewards the larger batches, as the CPGA report found for its first (v0) comparison.
+**Table 18a.** Welch t of each demonstration against its default configuration (demonstration minus default), reported designs, 10 seeds each.  Parameter set: Table 2 with the change of Table 17.  Identifier `bwr-toy-2.2.0+data.ad4809074f80`.
+
+| Demonstration | Default | t: F_ref | t: EFPD | t: cost | t: PBPR | t: SDM |
+|---|---|---|---|---|---|---|
+| `cp+ss+spe_pbpr-worst` (a) | `cp+ss+spe` | +1.96 | +1.42 | +1.57 | −2.04 | −0.18 |
+| `cp+ss+spe_fresh-first` (b) | `cp+ss+spe` | −1.66 | −9.01 | −6.94 | +0.67 | +6.98 |
+| `cp+ss+spe_top-k-elite-3` (c) | `cp+ss+spe` | +0.60 | +0.42 | +0.66 | −0.26 | −0.34 |
+| `ref_heuristics-off` (d) | `ref` | +18.25 | +11.43 | +13.48 | −3.46 | −11.09 |
+| `cp_heuristics-off` (d) | `cp` | +8.62 | +5.26 | +12.77 | −2.08 | −9.22 |
+
+Source: CALC-run_matrix v3, Section 7.7, cell (b) (`welch_demo.py`, `gatool.compare.welch` on the committed run files at the results commit 981212c).  The means and standard deviations beside each t in that cell equal the rows of Table 18.
+
+1. **Worst-state PBPR (a).**  With the PBPR penalty taken in the worst state, 2 of 10 reported designs exceed the limit (largest PBPR 1.058), against 7 of 10 (1.204) with the default averaging.  The mean PBPR falls from 1.049 to 0.997 (t = −2.04), and the mean F_ref rises from 799.565 to 800.886 (t = +1.96), above every default combination of Table 10.  However, both differences lie just within the seed scatter, and no figure differs from the default by more than it.  The designs remain nearly all design A (22.000 of 22.200 fresh bundles), with every cycle length extrapolated (10 of 10).
+
+   Spec Section 11 recommends revisiting SPE on the reference genome only if SPE on the CP genome keeps its lead once the thermal limit is enforced (spec Section 10.3, item 4a).  On this demonstration, taking the PBPR penalty in the worst state brings most `cp+ss+spe` designs within the PBPR limit, and the mean F_ref does not fall.  Therefore, the developers find that, within the seed scatter, the SPE combination loses no F_ref to the stricter thermal rule.  However, three qualifiers apply.  First, the worst-state rule is a penalty in the fitness, not a hard limit, so 2 of 10 designs still exceed the limit.  Second, all 10 reported designs are extrapolated past the window, so their F_ref rests partly on extrapolated cycle lengths (Section 9).  Third, the demonstration covers `cp+ss+spe` only, and with the default averaging `cp+ss+spe` leads `ref` by less than the seed scatter (t = +0.51, Table 11).  No committed table or notebook gives the Welch t of the worst-state demonstration against `ref`, so its lead over the reference GA (800.886 against 799.236 in mean F_ref) is not yet measured against the seed scatter (F-0204).
+2. **Fresh slice first (b).**  With the fresh designs sliced first under the shared frozen shuffle, the GA loads a mix of A and B (12.300 / 8.500), runs 529.593 EFPD with no extrapolated design, and reaches a mean F_ref of 798.345, the lowest of the five.  The cycle is shorter, the cost lower and the SDM higher than with the default slice order, each by more than the seed scatter (t = −9.01, −6.94 and +6.98).  The lower F_ref (t = −1.66) and the higher PBPR (t = +0.67) are within the scatter.
+3. **Picky appeal elite (c).**  With `ss.top_k_elite` = 3, the mean F_ref is 800.083 against 799.565, and 5 of 10 designs exceed the PBPR limit against 7 of 10.  No figure differs from the default by more than the seed scatter (the largest |t| is 0.66, on cost).
+4. **Heuristics off (d).**  Without the checkerboard and the twice-burned periphery, both genomes load more fresh fuel (30.500 and 26.000 bundles, against 20.700 and 21.000), cost more (38.070 and 31.600 M$), run longer cycles, and reach higher F_ref (801.105 and 800.916) with fewer designs over the PBPR limit (0 and 1 of 10).  `ref` with the heuristics off has the smallest scatter of any 240-core configuration (0.167), and all 10 of its reported designs are extrapolated.  The heuristics therefore limit the batch size, and the fitness as defined rewards the larger batches, as the CPGA report found for its first (v0) comparison.  For `ref`, every figure differs from the default by more than the seed scatter (t = +18.25 on F_ref, +11.43 on EFPD, +13.48 on cost, −3.46 on PBPR and −11.09 on SDM).  For `cp`, F_ref, EFPD, cost and SDM do too (t = +8.62, +5.26, +12.77 and −9.22), and the lower PBPR (t = −2.08) lies just within the scatter.
 
 ## 7. Verification on the Larger Cores (Spec Section 9.2)
 
@@ -381,7 +409,7 @@ No stored results exist on the 560- and 764-bundle cores.  Therefore, spec Secti
 2. **Settled equilibrium cycles.**  Each reported design passes the settling test of the CPGA report: the design is evaluated for the run's 8 cycles and for 24 cycles, and it is settled when F_ref changes by less than 0.01 and the cycle length by less than 2 EFPD.  The settling residual is the largest change in beginning-of-cycle exposure between the last two cycles, in GWd/t.
 3. **Improvement on the reference pattern.**  The best F_ref at generation 75 lies above the core's reference pattern evaluated through the same fitness (the bar).
 
-A combination meets S§9.2 on a core when parts 1, 2 and 3 pass, and parts 2 and 3 pass only when all 10 seeds pass (F-0128, option 1).  Pete decided to record the result as it is (decision #20, option A, "Record it as it is").  **S§9.2 is not met on the 560- and 764-bundle cores, for any of the 12 combinations.**  Part 1 passes everywhere.  Part 2 fails for every combination on both cores.  Part 3 fails for every combination on the 560 core and for `af` and `cp+af` on the 764 core.  The developers report settling as a measurement, as the CPGA report did, and the figures follow.
+A combination meets S§9.2 on a core when parts 1, 2 and 3 pass, and parts 2 and 3 pass only when all 10 seeds pass (F-0128, option 1).  Pete decided to record the result as it is (decision #20, option A, "Record it as it is"; spec Section 12, item 16).  **S§9.2 is not met on the 560- and 764-bundle cores, for any of the 12 combinations.**  Part 1 passes everywhere.  Part 2 fails for every combination on both cores.  Part 3 fails for every combination on the 560 core and for `af` and `cp+af` on the 764 core.  The developers report settling as a measurement, as the CPGA report did, and the figures follow.
 
 **Table 19.** S§9.2 verdict per combination and core.
 
@@ -400,13 +428,13 @@ A combination meets S§9.2 on a core when parts 1, 2 and 3 pass, and parts 2 and
 | `cp+ss+spe` | pass | FAIL | FAIL | not met | pass | FAIL | pass | not met |
 | `cp+af+ss+spe` | pass | FAIL | FAIL | not met | pass | FAIL | pass | not met |
 
-Source: CALC-run_matrix v2, Section 7.5 ("S§9.2 verdict per combination and core"); findings F-0155 and F-0156 (part 2) and F-0157 and F-0158 (part 3).
+Source: CALC-run_matrix v3, Section 7.5 ("S§9.2 verdict per combination and core"); findings F-0155 and F-0156 (part 2) and F-0157 and F-0158 (part 3).
 
 ### 7.2 Part 1: Decoder Rules
 
 On both cores, the developers applied the decoder checker again to each of the 120 reported designs at the run's 8 cycles.  All 240 designs are valid, and every re-applied record equals the stored one.  Each design was first rebuilt from its stored genome, and its 8-cycle evaluation gave the run file's F_ref and cycle length exactly (the consistency check; largest difference 0.0).  All 240 designs are also valid over 24 cycles.  Part 1 is the only criterion that would show a defect in the tool, and it passes on all 10 seeds of every combination.
 
-Source: CALC-run_matrix v2, Sections 7.1, 7.5 (part 1 tables) and 7.6, item 2.
+Source: CALC-run_matrix v3, Sections 7.1, 7.5 (part 1 tables) and 7.6, item 2.
 
 ### 7.3 Part 2: Settling
 
@@ -427,7 +455,7 @@ Source: CALC-run_matrix v2, Sections 7.1, 7.5 (part 1 tables) and 7.6, item 2.
 | `cp+ss+spe` | 0 of 10 | 3.5653 | 11.80 | 1.3914 | 0.0001 | FAIL |
 | `cp+af+ss+spe` | 0 of 10 | 1.8982 | 6.47 | 1.2577 | 0.0001 | FAIL |
 
-Source: CALC-run_matrix v2, Section 7.5, core 560, part 2.  ΔF = F_ref(24) − F_ref(8); ΔEFPD = EFPD(24) − EFPD(8).  The per-seed figures of every unsettled design are in the same section.
+Source: CALC-run_matrix v3, Section 7.5, core 560, part 2.  ΔF = F_ref(24) − F_ref(8); ΔEFPD = EFPD(24) − EFPD(8).  The per-seed figures of every unsettled design are in the same section.
 
 **Table 21.** Settling test on the 764-bundle core (10 seeds per combination; 8 against 24 cycles).
 
@@ -446,7 +474,7 @@ Source: CALC-run_matrix v2, Section 7.5, core 560, part 2.  ΔF = F_ref(24) − 
 | `cp+ss+spe` | 0 of 10 | 4.0861 | 23.29 | 2.7838 | 0.0014 | FAIL |
 | `cp+af+ss+spe` | 0 of 10 | 17.9554 | 12.35 | 2.4033 | 0.0220 | FAIL |
 
-Source: CALC-run_matrix v2, Section 7.5, core 764, part 2.
+Source: CALC-run_matrix v3, Section 7.5, core 764, part 2.
 
 Settling is the broad failure.  Of the 240 designs, 4 settle on the 560 core and none on the 764 core.  Most failures are in F_ref: 235 of the 236 unsettled designs fail \|ΔF\| < 0.01, and 130 fail \|ΔEFPD\| < 2.  The developers see three reasons in the figures.
 
@@ -454,7 +482,7 @@ Settling is the broad failure.  Of the 240 designs, 4 settle on the 560 core and
 2. **The CP designs settle by cycle 24.**  The residual at 24 cycles of every CP-genome design is at most 0.05 GWd/t, so the CP designs reach a settled cycle between cycle 8 and cycle 24.  Several reference-genome designs (`ref`, `af`, `ss`, `af+ss`) still have residuals of 1 to 11 GWd/t at 24 cycles.
 3. **The same test on the 240-bundle core reproduces the CPGA report.**  Applied to the 240 core's `ref` and `cp` folders, the procedure settles 10 of 10 `ref` designs (largest \|ΔF\| 0.0079, residual at 8 cycles 0.014 to 0.109 GWd/t) and 9 of 10 `cp` designs (largest \|ΔF\| 0.0298, largest \|ΔEFPD\| 1.33).  The CPGA report found every reference GA design settled (residual 0.01 to 0.11) and 3 of 5 CPGA designs settled.  Therefore, the failures on the larger cores are not an artifact of the procedure.
 
-Source: CALC-run_matrix v2, Sections 7.6 (item 1) and 8 (item 3); CPGA report, Section 3.1.
+Source: CALC-run_matrix v3, Sections 7.6 (item 1) and 8 (item 3); CPGA report, Section 3.1.
 
 The settling test is a measurement here, as it was in the CPGA report: the scored cycle of a design on the larger cores is cycle 8 of a sequence that has not yet settled, and its F_ref can differ from that of its settled cycle by more than the differences between combinations.
 
@@ -477,9 +505,9 @@ The settling test is a measurement here, as it was in the CPGA report: the score
 | `cp+ss+spe` | 783.1524 | 1.7360 | +1.2509 | −1.3142 | 7 | FAIL | 757.9752 | 4.6492 | +14.0386 | +4.3757 | 10 | pass |
 | `cp+af+ss+spe` | 782.6790 | 3.1823 | +0.7775 | −3.4560 | 6 | FAIL | 762.9904 | 4.4540 | +19.0539 | +13.2273 | 10 | pass |
 
-Source: CALC-run_matrix v2, Section 7.5, part 3 tables.  Bar: 781.9015 on the 560 core and 743.9366 on the 764 core.  Best F_ref is the history's best F_ref at generation 75 (the quantity of Table 4); with `ss` it is the fitness elite's, so it can differ from the reported design's F_ref in Tables 13 and 15.  Margin = best F_ref − bar.
+Source: CALC-run_matrix v3, Section 7.5, part 3 tables.  Bar: 781.9015 on the 560 core and 743.9366 on the 764 core.  Best F_ref is the history's best F_ref at generation 75 (the quantity of Table 4); with `ss` it is the fitness elite's, so it can differ from the reported design's F_ref in Tables 13 and 15.  Margin = best F_ref − bar.
 
-The bar is high on the 560-bundle core.  The reference pattern scores an F_ref of 781.9015 with a cycle length of 1081.68 EFPD, extrapolated 396.90 EFPD (4.06 steps) past the window.  On the 764-bundle core, the reference pattern scores 743.9366 with 1146.28 EFPD, extrapolated 461.49 EFPD (4.72 steps) past the window.  Both are evaluated as one cycle with the data file's exposures, not as an equilibrium cycle, and both F_ref values include the `eoc` reward of the extrapolated cycle length (CALC-run_matrix v2, Section 4, assumption 6).
+The bar is high on the 560-bundle core.  The reference pattern scores an F_ref of 781.9015 with a cycle length of 1081.68 EFPD, extrapolated 396.90 EFPD (4.06 steps) past the window.  On the 764-bundle core, the reference pattern scores 743.9366 with 1146.28 EFPD, extrapolated 461.49 EFPD (4.72 steps) past the window.  Both are evaluated as one cycle with the data file's exposures, not as an equilibrium cycle, and both F_ref values include the `eoc` reward of the extrapolated cycle length (CALC-run_matrix v3, Section 4, assumption 6).
 
 The extrapolation explains only part of the gap on the 560 core.  The window-end line replaces the reference pattern's cycle length by the end of the window (684.78 EFPD) and evaluates its F_ref again; it explains a failure but never turns it into a pass.  At the window end, the bar would be 781.2613 on the 560 core and 743.1922 on the 764 core.  Table 23 shows that, even at the window end, the lowest seed of every combination stays below the 560 bar, and only `ss`, `cp+ss+spe` and `cp+af+ss+spe` have a mean above it.
 
@@ -502,7 +530,7 @@ The extrapolation explains only part of the gap on the 560 core.  The window-end
 | 764 | `af` | 0 of 10 | above (+17.4838) | below (−0.8095) |
 | 764 | `cp+af` | 0 of 10 | above (+9.0223) | below (−6.1280) |
 
-Source: CALC-run_matrix v2, Section 7.5, part 4 tables (window-end F_ref 781.2613 on the 560 core and 743.1922 on the 764 core; f_eoc 1.1045 in place of 1.7447 and 1.8488).
+Source: CALC-run_matrix v3, Section 7.5, part 4 tables (window-end F_ref 781.2613 on the 560 core and 743.1922 on the 764 core; f_eoc 1.1045 in place of 1.7447 and 1.8488).
 
 On the 764-bundle core, 10 of the 12 combinations place all 10 seeds above the bar; `af` fails by one seed (−1.5538) and `cp+af` by five.  The QA Reviewer recomputed parts 3, 4 and 5 for all 24 combination-core cells and part 2 for two cells, and matched all 511 printed cells of the notebook (REV-M4.5, item 3).
 
@@ -510,44 +538,46 @@ On the 764-bundle core, 10 of the 12 combinations place all 10 seeds above the b
 
 Generation 0 is the first generation of a run, made of random designs before any selection, crossover or mutation.  The generation-0 improvement of one seed is the best F_ref at generation 75 minus the best F_ref at generation 0, from the run's history.  Spec Section 9.2 asks the developers to report it per combination and core; it is a report, not a pass criterion.
 
-**Table 24.** Improvement on generation 0 per combination and core (mean over 10 seeds of the best F_ref).
+**Table 24.** Improvement on generation 0 per combination and core (mean over 10 seeds of the best F_ref).  Parameter set: Table 2.  Identifiers: those of Tables 10, 13 and 15, one per core.
 
 | Combination | 240: gen 0 | 240: gen 75 | 240: mean improvement (SD) | 560: gen 0 | 560: gen 75 | 560: mean improvement (SD) | 764: gen 0 | 764: gen 75 | 764: mean improvement (SD) |
 |---|---|---|---|---|---|---|---|---|---|
-| `ref` | 796.965 | 799.236 | **[PLACEHOLDER: F-0184]** | 744.7253 | 779.6298 | +34.9045 (15.7499) | 715.9519 | 757.7851 | +41.8332 (9.7563) |
-| `cp` | 797.854 | 799.291 | **[PLACEHOLDER: F-0184]** | 750.7836 | 764.8763 | +14.0927 (7.1517) | 737.4092 | 753.4537 | +16.0445 (7.8504) |
-| `af` | 796.965 | 799.077 | **[PLACEHOLDER: F-0184]** | 744.6034 | 780.2328 | +35.6294 (13.1957) | 715.9519 | 760.6760 | +44.7241 (10.3777) |
-| `ss` | 796.965 | 799.796 | **[PLACEHOLDER: F-0184]** | 744.7253 | 784.8019 | +40.0766 (14.2294) | 715.9519 | 762.1498 | +46.1979 (14.0586) |
-| `cp+spe` | 797.057 | 799.838 | **[PLACEHOLDER: F-0184]** | 764.6466 | 779.7980 | +15.1514 (6.9541) | 730.7185 | 756.2750 | +25.5565 (13.3896) |
-| `cp+af` | 797.840 | 799.226 | **[PLACEHOLDER: F-0184]** | 750.6207 | 765.2555 | +14.6348 (8.1003) | 737.1936 | 752.2145 | +15.0209 (14.3925) |
-| `cp+ss` | 797.854 | 799.745 | **[PLACEHOLDER: F-0184]** | 750.7836 | 774.7215 | +23.9380 (9.7785) | 737.4092 | 763.6977 | +26.2885 (12.7818) |
-| `af+ss` | 796.965 | 799.715 | **[PLACEHOLDER: F-0184]** | 744.6034 | 780.4249 | +35.8215 (13.8496) | 715.9519 | 768.1551 | +52.2031 (18.9286) |
-| `cp+af+ss` | 797.840 | 799.979 | **[PLACEHOLDER: F-0184]** | 750.6207 | 773.3224 | +22.7017 (9.8773) | 737.1936 | 766.3303 | +29.1367 (9.8751) |
-| `cp+af+spe` | 797.057 | 800.398 | **[PLACEHOLDER: F-0184]** | 764.3129 | 780.8093 | +16.4964 (6.9509) | 730.0268 | 756.2201 | +26.1932 (11.0344) |
-| `cp+ss+spe` | 797.057 | 800.200 | **[PLACEHOLDER: F-0184]** | 764.6466 | 783.1524 | +18.5058 (7.9667) | 730.7185 | 757.9752 | +27.2567 (10.8454) |
-| `cp+af+ss+spe` | 797.057 | 800.836 | **[PLACEHOLDER: F-0184]** | 764.3129 | 782.6790 | +18.3661 (7.1894) | 730.0268 | 762.9904 | +32.9636 (10.3968) |
+| `ref` | 796.9654 | 799.2361 | +2.2708 (0.9824) | 744.7253 | 779.6298 | +34.9045 (15.7499) | 715.9519 | 757.7851 | +41.8332 (9.7563) |
+| `cp` | 797.8540 | 799.2906 | +1.4366 (1.0229) | 750.7836 | 764.8763 | +14.0927 (7.1517) | 737.4092 | 753.4537 | +16.0445 (7.8504) |
+| `af` | 796.9654 | 799.0768 | +2.1114 (1.0953) | 744.6034 | 780.2328 | +35.6294 (13.1957) | 715.9519 | 760.6760 | +44.7241 (10.3777) |
+| `ss` | 796.9654 | 799.7964 | +2.8310 (1.0274) | 744.7253 | 784.8019 | +40.0766 (14.2294) | 715.9519 | 762.1498 | +46.1979 (14.0586) |
+| `cp+spe` | 797.0569 | 799.8378 | +2.7808 (2.0057) | 764.6466 | 779.7980 | +15.1514 (6.9541) | 730.7185 | 756.2750 | +25.5565 (13.3896) |
+| `cp+af` | 797.8397 | 799.2256 | +1.3859 (0.9980) | 750.6207 | 765.2555 | +14.6348 (8.1003) | 737.1936 | 752.2145 | +15.0209 (14.3925) |
+| `cp+ss` | 797.8540 | 799.7454 | +1.8914 (1.0874) | 750.7836 | 774.7215 | +23.9380 (9.7785) | 737.4092 | 763.6977 | +26.2885 (12.7818) |
+| `af+ss` | 796.9654 | 799.7145 | +2.7492 (0.9685) | 744.6034 | 780.4249 | +35.8215 (13.8496) | 715.9519 | 768.1551 | +52.2031 (18.9286) |
+| `cp+af+ss` | 797.8397 | 799.9787 | +2.1390 (1.0592) | 750.6207 | 773.3224 | +22.7017 (9.8773) | 737.1936 | 766.3303 | +29.1367 (9.8751) |
+| `cp+af+spe` | 797.0569 | 800.3984 | +3.3415 (2.3328) | 764.3129 | 780.8093 | +16.4964 (6.9509) | 730.0268 | 756.2201 | +26.1932 (11.0344) |
+| `cp+ss+spe` | 797.0569 | 800.1998 | +3.1429 (1.5574) | 764.6466 | 783.1524 | +18.5058 (7.9667) | 730.7185 | 757.9752 | +27.2567 (10.8454) |
+| `cp+af+ss+spe` | 797.0569 | 800.8358 | +3.7789 (2.0182) | 764.3129 | 782.6790 | +18.3661 (7.1894) | 730.0268 | 762.9904 | +32.9636 (10.3968) |
 
-Source: 560 and 764: CALC-run_matrix v2, Section 7.5, part 5 tables (generation 0 and 75 means equal the compare tables' "Mean best F_ref by generation", Section 7.6 item 5).  240: generation 0 and 75 means from `results/gatool/240/comparison/comparison.txt`; no notebook gives the 240 improvement and its standard deviation.
+Source: 240: CALC-run_matrix v3, Section 7.7, cell (a) (`part5_240.py`, block 240).  560 and 764: CALC-run_matrix v3, Section 7.5, part 5 tables.  On all three cores, the generation 0 and 75 means equal the compare tables' "Mean best F_ref by generation" (CALC-run_matrix v3, Section 7.6, item 5, and Section 7.7, sanity check 1), which Table 12 gives for the 240 core at three decimals.  With `ss`, the best F_ref is the fitness elite's, as in Table 4.
 
-**Table 25.** Improvement on generation 0 of the five demonstrations (240-bundle core).
+**Table 25.** Improvement on generation 0 of the five demonstrations (240-bundle core, mean over 10 seeds of the best F_ref).  Parameter set: Table 2 with the change of Table 17.  Identifier `bwr-toy-2.2.0+data.ad4809074f80`.
 
-| Configuration | Mean best F_ref, gen 0 | Mean best F_ref, gen 75 | Mean improvement (SD) |
-|---|---|---|---|
-| `cp+ss+spe_pbpr-worst` | 795.772 | 801.112 | **[PLACEHOLDER: F-0184]** |
-| `cp+ss+spe_fresh-first` | 796.775 | 799.517 | **[PLACEHOLDER: F-0184]** |
-| `cp+ss+spe_top-k-elite-3` | 797.057 | 800.690 | **[PLACEHOLDER: F-0184]** |
-| `ref_heuristics-off` | 799.970 | 801.105 | **[PLACEHOLDER: F-0184]** |
-| `cp_heuristics-off` | 799.768 | 800.916 | **[PLACEHOLDER: F-0184]** |
+| Configuration | Mean best F_ref, gen 0 | Mean best F_ref, gen 75 | Mean improvement (SD) | Seeds with a negative improvement |
+|---|---|---|---|---|
+| `cp+ss+spe_pbpr-worst` | 795.7719 | 801.1124 | +5.3405 (3.5180) | none |
+| `cp+ss+spe_fresh-first` | 796.7751 | 799.5173 | +2.7422 (1.0711) | none |
+| `cp+ss+spe_top-k-elite-3` | 797.0569 | 800.6896 | +3.6326 (1.8930) | none |
+| `ref_heuristics-off` | 799.9702 | 801.1051 | +1.1349 (0.3080) | none |
+| `cp_heuristics-off` | 799.7675 | 800.9161 | +1.1486 (0.5334) | none |
 
-Source: `results/gatool/240-demo/comparison/comparison.txt`.
+Source: CALC-run_matrix v3, Section 7.7, cell (a) (`part5_240.py`, block 240-demo).  The generation 0 and 75 means equal the "Mean best F_ref by generation" of `results/gatool/240-demo/comparison/comparison.txt` at its three decimals (Section 7.7, sanity check 1).
 
-On the 560- and 764-bundle cores, every combination improves on its generation 0, with mean improvements of +14 to +52.  One seed of the 240 designs is negative: 764 `cp+af` seed 0 (CALC-run_matrix v2, Section 8, item 6).  The CP genome starts higher than the reference genome, because its cycle 1 is the reference pattern, and improves less: on the 560 core, `cp` starts at 750.7836 and gains +14.0927, against 744.7253 and +34.9045 for `ref`.  The SPE combinations start higher still on the 560 core (764.3129 to 764.6466), because their generation 0 loads the frozen design A.  The reference genome with `ss` improves the most on both cores (`ss` +40.0766 on the 560 core; `af+ss` +52.2031 on the 764 core).  The combinations that share a genome and seeds start from the same generation 0 (for example, `ref` and `ss`, and `af` and `af+ss` on the 560 core), so their improvements differ only through the search.
+On the 560- and 764-bundle cores, every combination improves on its generation 0, with mean improvements of +14 to +52.  One of the 240 seeds on these two cores is negative: 764 `cp+af` seed 0 (CALC-run_matrix v3, Section 8, item 6).  The CP genome starts higher than the reference genome, because its cycle 1 is the reference pattern, and improves less: on the 560 core, `cp` starts at 750.7836 and gains +14.0927, against 744.7253 and +34.9045 for `ref`.  The SPE combinations start higher still on the 560 core (764.3129 to 764.6466), because their generation 0 loads the frozen design A.  The reference genome with `ss` improves the most on both cores (`ss` +40.0766 on the 560 core; `af+ss` +52.2031 on the 764 core).  The combinations that share a genome and seeds start from the same generation 0 (for example, `ref` and `ss`, and `af` and `af+ss` on the 560 core), so their improvements differ only through the search.
+
+On the 240-bundle core, every one of the 170 seeds of the 12 combinations and the five demonstrations improves on its generation 0; no seed is negative (CALC-run_matrix v3, Section 7.7, cell (a)).  The mean improvement is +1.39 to +3.78 for the combinations and +1.13 to +5.34 for the demonstrations.  These gains are much smaller than on the larger cores, because the 240 core's random generation 0 already scores 795.7719 to 799.9702 (CALC-run_matrix v3, Section 7.7).  The SPE combinations have the widest scatter of improvement between seeds (standard deviations of 1.5574 to 2.3328, against 0.9685 to 1.0953 without SPE).  With the heuristics off, generation 0 already scores 799.9702 (`ref`) and 799.7675 (`cp`), above the generation-75 means of the default `ref` and `cp` (799.2361 and 799.2906).  Therefore, these two demonstrations improve the least of any 240-core configuration (+1.1349 and +1.1486), which suggests that the heuristics constrain generation 0 as well as the search.
 
 ## 9. Extrapolated Cycle Lengths: Accuracy and What They Mean
 
 ### 9.1 How the Toy Model Extrapolates
 
-The depletion window is the exposure range over which the toy model follows a cycle: 7 steps of 97.83 EFPD, ending at 684.78 EFPD on all three cores.  When the core is still supercritical at the last depletion state (the hot all-rods-out k-eff is at or above the critical target), toybwr 2.2.0 estimates the cycle length by linear extrapolation past the end of the window, with no upper limit.  An extrapolated cycle length is an estimate from the assumption that reactivity falls linearly with exposure, not a depletion result.  The tool uses it unchanged in every figure of merit and flags it on each design (`efpd_extrapolated`, from toybwr's `L_extrapolated`), as Pete decided (decisions #12 and #14).
+The depletion window is the exposure range over which the toy model follows a cycle: 7 steps of 97.83 EFPD, ending at 684.78 EFPD on all three cores.  When the core is still supercritical at the last depletion state (the hot all-rods-out k-eff is at or above the critical target), toybwr 2.2.0 estimates the cycle length by linear extrapolation past the end of the window, with no upper limit.  An extrapolated cycle length is an estimate from the assumption that reactivity falls linearly with exposure, not a depletion result.  The tool uses it unchanged in every figure of merit and flags it on each design (`efpd_extrapolated`, from toybwr's `L_extrapolated`), as Pete decided (decisions #12 and #14; spec Sections 8.2, item 1, 8.5.1 and 12, item 12).
 
 ### 9.2 Measured Accuracy
 
@@ -560,9 +590,9 @@ The toybwr team measured the extrapolated cycle lengths against lengths resolved
 | Default problem | 14 | 92 | 187 | 300 | 370 | – | – | 0.970 | 0.962 |
 | Selection of A and B (`["A", "B"]`, 7-step window) | 7 | 52 | 127 | 189 | 291 | 406 | 0.969 | 0.692 | 0.526 |
 
-Source: SPEC-REV3-DELTA Section 9.1 (toybwr's final figures of 2026-12-09, NOTE-TOYBWR-220 and its updates).  The rank correlation is Spearman's, between the extrapolated and the resolved cycle lengths over the extrapolated designs.  The delta gives no 240 value for the default problem.
+Source: spec Section 8.5.1 (toybwr's final figures of 2026-12-09).  The rank correlation is Spearman's, between the extrapolated and the resolved cycle lengths over the extrapolated designs.  The spec gives no 240 value for the default problem.
 
-The estimate is too long, and more so the further it reaches.  On the default problem, the ranking of designs by cycle length holds well on the larger cores (0.970 and 0.962).  On the A and B set, the ranking is much weaker on the larger cores (0.692 and 0.526).  The toybwr team's view is that designs a GA finds on the 560 and 764 cores, far past the window, probably behave like the A and B set, because their gadolinia is still burning at the last depletion state.  There, the amount past the window is better read as a measure of how reactive a design still is than as a predicted cycle length (SPEC-REV3-DELTA Section 9.1).
+The estimate is too long, and more so the further it reaches.  On the default problem, the ranking of designs by cycle length holds well on the larger cores (0.970 and 0.962).  On the A and B set, the ranking is much weaker on the larger cores (0.692 and 0.526).  The toybwr team's view is that designs a GA finds on the 560 and 764 cores, far past the window, probably behave like the A and B set, because their gadolinia is still burning at the last depletion state.  There, the amount past the window is better read as a measure of how reactive a design still is than as a predicted cycle length (spec Section 8.5.1).
 
 ### 9.3 What It Means for These Results
 
@@ -571,21 +601,21 @@ The fitness rewards the cycle length through `eoc` (cycle length / target) with 
 1. **The SPE combinations depend most on the extrapolation.**  All 10 reported designs of every SPE combination are extrapolated on the 560 and 764 cores, and 7 to 10 of 10 on the 240 core (Tables 11, 14 and 16).  Without SPE, at most 2 of 10 are (`cp+af` on the 560 core).  Their mean cycle lengths (741.073 to 829.523 EFPD on the 240 core, 1147.563 to 1341.558 EFPD on the larger cores) lie well past the 684.78 EFPD window end.  Their F_ref, and their rank against the combinations without SPE, are therefore less certain than the table values suggest, by an amount the measured accuracy does not settle for GA designs.
 2. **The demonstrations are affected too.**  `ref` with the heuristics off has 10 of 10 reported designs extrapolated, `cp+ss+spe` with the worst-state PBPR 10 of 10, and `cp` with the heuristics off 6 of 10 (Table 18).  Their higher F_ref rests partly on extrapolated cycle lengths.
 3. **The reference patterns of the larger cores are in the 4 to 6 step bin.**  The 560 and 764 reference patterns are extrapolated 4.06 and 4.72 steps past the window, where the median overestimate on the default problem is 370 EFPD.  Their F_ref, the bar of part 3, includes this reward.  The window-end line (Table 23) bounds the effect: at the window end the bar is 781.2613 in place of 781.9015 on the 560 core, and 743.1922 in place of 743.9366 on the 764 core, which explains only part of the 560 gap.
-4. **Extrapolation is stable between 8 and 24 cycles.**  The extrapolation flag of each reported design on the larger cores is the same at 8 and at 24 cycles (CALC-run_matrix v2, Section 7.5, part 4).
+4. **Extrapolation is stable between 8 and 24 cycles.**  The extrapolation flag of each reported design on the larger cores is the same at 8 and at 24 cycles (CALC-run_matrix v3, Section 7.5, part 4).
 
-The tool changes nothing here: it flags and counts every extrapolated cycle length, and this report states the figures.  A limit on the `eoc` reward would be a new decision (SPEC-REV3-DELTA Section 9.1).
+The tool changes nothing here: it flags and counts every extrapolated cycle length, and this report states the figures.  A limit on the `eoc` reward would be a new decision (spec Section 8.5.1).
 
 ## 10. Limitations
 
 1. **One frozen toy model.**  Every new result is on toybwr 2.2.0 and the frozen identifiers.  The 2.0.0 results of Section 3 count under the frozen 240 identifier only for the five presets that passed the statistical match (Section 4); the other tables are not mixed across identifiers.
-2. **The presets' gene and the default gene differ.**  The matrix's `cp` and `cp+spe` use the loading gene, and the verified `cpga` and `specpga` presets use revision 2's gene.  No committed table compares the two genes directly on the frozen toybwr.
+2. **The presets' gene and the default gene differ.**  The matrix's `cp` and `cp+spe` use the loading gene, and the verified `cpga` and `specpga` presets use revision 2's gene.  Table 9a (`specpga`, old gene) and Table 10 (`cp+spe`, loading gene) give both on the frozen 240 identifier with seeds 0 to 9, but no notebook or committed table compares the two genes by a Welch t.
 3. **Unsettled cycles on the larger cores.**  With the default 8 equilibrium cycles, the scored cycle of almost every design on the 560 and 764 cores has not settled (Section 7.3), and F_ref can move by more than the differences between combinations.
 4. **Extrapolated cycle lengths.**  The SPE combinations and several demonstrations rest on cycle lengths estimated past the window, whose accuracy for GA designs is not measured (Section 9).
-5. **The thermal limit.**  The default fitness averages the PBPR penalty over the states.  On the 560 and 764 cores, every reported design exceeds the PBPR limit, and on the 240 core most SPE designs do.  Only the worst-state demonstration (Section 6) tested a stricter rule, on one combination and one core.
+5. **The thermal limit.**  The default fitness averages the PBPR penalty over the states.  On the 560 and 764 cores, every reported design exceeds the PBPR limit, and on the 240 core most SPE designs do.  Only the worst-state demonstration (Section 6) tested a stricter rule, on one combination and one core, and its lead over the reference GA under that rule is not yet tested against the seed scatter (F-0204).
 6. **Ten seeds.**  Ten seeds resolve differences of about 0.3 in mean F_ref on the 240 core.  On the larger cores the standard deviation of F_ref is 3 to 15, so only large differences are resolved.
 7. **Two fresh types.**  The matrix uses the default problem with fresh types A and B; no run uses a fuel selection from the toybwr 2.2.0 library.
 8. **Run times** were measured with 4 seeds running at once on a 4-core machine (Section 3.2).
-9. **Open placeholders.**  The 240 generation-0 improvements (Tables 24 and 25) and the Welch t of each demonstration against its default configuration (Section 6) wait on F-0184.  The per-figure means of `specpga` on the frozen toybwr (Table 9) wait on F-0185.
+9. **Open placeholders.**  None.  Version 2 fills the places that version 1 left open (F-0184 and F-0185).  One request is open: F-0204 asks for the Welch t of the worst-state demonstration against `ref` (Section 6, item 1).
 
 ## 11. Files
 
@@ -597,8 +627,10 @@ The tool changes nothing here: it flags and counts every extrapolated cycle leng
 | `results/gatool/240-demo/` | The five parameter-set demonstrations, 10 seeds each |
 | `results/gatool/<block>/comparison/` | `comparison.txt` and `fitness_vs_generation.png` for each block (results commit 981212c) |
 | `tests/gatool/test_preset_match.py` | Test 16: the statistical match of the five presets |
-| `build/calcs/run_matrix.md` | CALC-run_matrix v2: completeness, extrapolation counts, run times and S§9.2 parts 1 to 5 |
-| `build/calcs/preset_match.md`, `build/calcs/toybwr_identity.md` | The preset match and the toybwr freeze checks (BN-M4.4) |
+| `build/calcs/run_matrix.md` | CALC-run_matrix v3: completeness, extrapolation counts, run times and S§9.2 parts 1 to 5; in version 3 (Section 7.7), part 5 on the 240 and 240-demo blocks and the Welch t of each demonstration against its default |
+| `build/calcs/preset_match.md` | CALC-PRESET-MATCH: the S§9.1 preset match per preset (Cell R1), per seed (Cell R2) and test 16 (Cell R3) |
+| `build/calcs/toybwr_identity.md` | CALC-TOYBWR-IDENTITY: the toybwr freeze checks (BN-M4.4, steps 1 to 3) |
+| `docs/gatool/spec.md` | The specification, revision 3 |
 | `docs/glossary.md` | The glossary (Appendix A) |
 
 Every run file and compare table records its toy model identifier, and `gatool compare` refuses to mix identifiers.
@@ -606,20 +638,22 @@ Every run file and compare table records its toy model identifier, and `gatool c
 ## 12. References
 
 1. Mueterthies et al., "Design of BWR Equilibrium Cycles Using GAs with PARCS and Neural Network Surrogates," Nuclear Technology (2026).
-2. `docs/gatool/spec.md`, revision 2, with the revision 3 delta (SPEC-REV3-DELTA v8).
+2. `docs/gatool/spec.md`, revision 3 (confirmed by Pete on 2026-12-09, decision #15), built from the revision 3 delta, version 10; build note BN-M6-spec-rev3, version 2, records where each delta item lands, and Pete confirms its placements at the M6 walk-through.
 3. CPGA report, `docs/cpga/report.md`.
 4. SPECPGA report, `docs/specpga/report.md`.
 5. Build note M4.4, the numerics and toybwr freeze record, with its addendum (BN-M4.4).
-6. Calculation notebook `run_matrix`, version 2 (CALC-run_matrix).
+6. Calculation notebook `run_matrix`, version 3 (CALC-run_matrix).
 7. QA review of the M4.5 run matrix (REV-M4.5).
+8. Calculation notebook `preset_match`, the S§9.1 preset match at the M4.4 freeze (CALC-PRESET-MATCH).
+9. Calculation notebook `toybwr_identity`, toybwr identity at the M4.4 freeze (CALC-TOYBWR-IDENTITY).
 
 ## Appendix A. Glossary
 
-The glossary of `gatool` is `docs/glossary.md` (GLOSSARY v1).  It ships as an appendix to this report, the user guide and the programmer's manual, and the terms this report uses are defined there, among them F_ref, extrapolated cycle length, depletion window, settling test, settling residual, generation 0, generation-0 improvement, statistical match, frozen identifier, freeze record, M4.5 commit, stored results, verified, Welch t, chunk and wave.
+The glossary of `gatool` is `docs/glossary.md` (GLOSSARY v2).  It ships as an appendix to this report, the user guide and the programmer's manual, and the terms this report uses are defined there, among them F_ref, extrapolated cycle length, depletion window, settling test, settling residual, generation 0, generation-0 improvement, statistical match, frozen identifier, freeze record, M4.5 commit, stored results, verified, Welch t, chunk and wave.
 
 ## Appendix B. Terms This Report Adds (for the Glossary Owner)
 
-The following terms are used in this report and are not in GLOSSARY v1.  The definitions are proposals for the glossary owner.
+The following terms are used in this report and are not in GLOSSARY v2.  The definitions are proposals for the glossary owner.
 
 | Term | Proposed definition (plain language) | Example |
 |---|---|---|
@@ -636,3 +670,6 @@ The following terms are used in this report and are not in GLOSSARY v1.  The def
 | Parameter-set demonstration | A configuration that changes one setting from the defaults to show its effect (spec Section 10.3 item 4); it carries W3. | `cp+ss+spe` with `ss.top_k_elite` = 3 |
 | Rank correlation (Spearman) | A number from −1 to 1 that measures how well two lists put the same items in the same order; 1 means the same order. | 0.526 between extrapolated and resolved cycle lengths, A and B set, 764 core |
 | Seed-hour | One hour of computing for one seed on one processor core; the sum of the seeds' run times. | About 56 seed-hours for the 560 and 764 matrix |
+| Seed scatter | The spread of a result between seeds of the same configuration; a difference is within the seed scatter when its Welch \|t\| is below about 2.1 for 10 seeds against 10. | `cp+ss+spe` with the worst-state PBPR against `cp+ss+spe`: F_ref t = +1.96, within the scatter |
+| Standard error (SE) | In the statistical match, the stored standard deviation of the mean best F_ref at one generation divided by the square root of the number of stored seeds. | 0.1857 for `specpga` at generation 75 |
+| Generation offset | In the statistical match, the tool's mean best F_ref at one generation minus the stored mean, in standard errors; it passes within ±2. | −1.43 for `specpga` at generation 75 |
