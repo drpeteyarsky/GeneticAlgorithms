@@ -1,5 +1,5 @@
-"""C-5: check the programmer's manual's source-listing appendices against the code (TEST-PLAN-001 v6,
-Section 8 C-5; procedure P-9).  Read only.
+"""C-5: check the programmer's manual's source-listing appendices against the code (TEST-PLAN-001 v7,
+Section 8 C-5; procedure P-9; F-0215).  Read only.
 
 Usage:
     python3 tests/gatool/check_listings.py <checkout> [--manual PATH] [--docs PATH ...] [--module PATH ...]
@@ -10,7 +10,7 @@ files are ``.devteam/gatool/docs/appendices/PM-*.md`` and ``.devteam/gatool/docs
 (where the docs live); ``--manual`` and ``--docs`` override them.
 
 What it checks (AC-7, B-4.11: one source-listing appendix per module, with line numbers, cross-referenced by
-appendix and line range; P-9 pass rule of test plan v6):
+appendix and line range; P-9 pass rule of test plan v7):
   1. The modules: every ``gatool/*.py``, the three ``ssga`` modules the tool changed (T§3.9 and T§3.10:
      ``ssga/reference_ga.py``, ``ssga/cpga.py``, ``ssga/specpga.py``), ``benchmarks/gatool_matrix.py``, any
      ``--module`` given, and any other ``.py`` path of the checkout that a heading of the manual or of an
@@ -32,17 +32,28 @@ appendix and line range; P-9 pass rule of test plan v6):
      (b) a bare "line(s) <a>[–<b>]" whose module is clear from its context: the nearest backquoted name
          before it starts with a module's name (``runner._seed``), or an "Appendix <id>" reference comes
          earlier on the same line, or the nearest heading above it names a module or an appendix;
-     (c) a row of a Markdown table with a "Lines" column, under a heading that names a module or an
-         appendix, or with a "Module" column; its names are the backquoted names of its name column.
+     (c) a row of a Markdown table whose line column heading is "Lines" (or "Line"), alone or with a note
+         in brackets ("Lines (Appendix J)"; an appendix named in the note is the row's appendix), under a
+         heading that names a module or an appendix, or with a "Module" column; its names are the
+         backquoted names of its name column.  A column headed "Lines at <commit>" holds whole-listing line
+         counts: each count in a row must equal the length of the whole listing of the module the row names
+         in the same place ("32 and 6" for two modules).
      A reference resolves when its range lies inside the module's whole listing (or, for a module that has
      only excerpts, inside one excerpt) and, where it names a function, class or module-level assignment of
      that module, inside that symbol's span (first line, decorators included, to last line; for a table row
-     that names several, from the first one's start to the last one's end).  A bare "line" reference with no
-     clear module is printed as "not checked" and is not a failure.  A named symbol that the module does not
-     define is printed as a note for prose (the range is still checked) and is a failure for a table row.
+     that names several, from the first one's start to the last one's end).  A named symbol that the module
+     does not define is printed as a note for prose (the range is still checked) and is a failure for a table
+     row.
+  5. "Not checked", by file and line, so that nothing is skipped silently: a table whose line column has
+     another heading starting with "Line", or a table with a column of line ranges ("12-30") whose heading
+     does not start with "Lines"; a table row whose line cell is not a range, whose cell count differs from
+     the header's, or whose line counts cannot be paired with the modules it names; a bare "line" reference
+     with no clear module.
 
-Prints one line per module, the excerpts, the notes and a summary, and exits 0 when there are no failures,
-1 otherwise, 2 on a usage error.  A failure is a docs-gap finding to the Technical Writer (P-9).
+Prints one line per module, the excerpts, the number of cross-references read per document, the "not
+checked" list, the notes, the failures and a summary.  Exits 0 when there is no failure and nothing is "not
+checked", 1 otherwise, 2 on a usage error.  A failure or a "not checked" entry is a docs-gap finding to the
+Technical Writer (P-9).
 Assumes the appendices are Markdown with fenced listings, as AC-7 describes them, and that the modules parse
 with this Python's ``ast``.  Raises OSError on an unreadable file and SyntaxError on a module that does not
 parse.
@@ -68,6 +79,10 @@ XREF = re.compile(r"Appendix\s+([A-Z]{1,3}|\d+)\s*,?\s*\(?\s*lines?\s+" + RANGE)
 BARE = re.compile(r"\blines?\s+" + RANGE)
 NAME = re.compile(r"`([A-Za-z_][A-Za-z0-9_]*(?:\.[A-Za-z_][A-Za-z0-9_]*)*)(?:\(\))?`")
 CELL_RANGE = re.compile(r"^\s*" + RANGE + r"\s*$")
+LINE_HEAD = re.compile(r"^Lines?\b")                     # a table column about source lines
+RANGE_HEAD = re.compile(r"^Lines?\s*(?:\((.*)\))?\s*$")   # "Lines" or "Lines (Appendix J)": ranges
+COUNT_HEAD = re.compile(r"^Lines at\b")                  # "Lines at 73bf5bc": whole-listing line counts
+RANGE_LIKE = re.compile(r"^\s*\d+\s*(?:-|–|—|to)\s*\d+\s*$")
 
 
 def headings(lines):
@@ -309,6 +324,34 @@ def module_of_heading(text, docs, app_modules):
     return None, None
 
 
+def table_kind(header, body):
+    """Decide how a Markdown table's line column is read (rule 4 (c) of the module docstring).
+
+    Args:
+        header: the header row's cells.
+        body: the body rows' cells (separator row left out).
+    Returns:
+        (kind, column, appendix, reason).  kind is "range" (a "Lines" heading, alone or with a note in
+        brackets, from which an appendix id is taken), "count" (a "Lines at <commit>" heading: whole-listing
+        line counts), "unread" (a line-range-like column the script cannot read; reason says why) or None (no
+        line column).  column is the line column's index or None; appendix the id or None.
+    """
+    for c, h in enumerate(header):
+        if not LINE_HEAD.match(h):
+            continue
+        m = RANGE_HEAD.match(h)
+        if m:
+            ap = APPX_ANY.search(m.group(1) or "")
+            return "range", c, (ap.group(1) if ap else None), ""
+        if COUNT_HEAD.match(h):
+            return "count", c, None, ""
+        return "unread", c, None, f"line column heading {h!r} is neither 'Lines', 'Lines (...)' nor 'Lines at ...'"
+    for c, h in enumerate(header):
+        if any(c < len(r) and RANGE_LIKE.match(r[c]) for r in body):
+            return "unread", c, None, f"column {h!r} holds line ranges but its heading does not start with 'Lines'"
+    return None, None, None, ""
+
+
 def check_refs(lines, src_name, docs, app_modules):
     """Every cross-reference of one file (rules 4 (a) to (c) of the module docstring).
 
@@ -318,9 +361,10 @@ def check_refs(lines, src_name, docs, app_modules):
         docs: the Docs object.
         app_modules: appendix id -> list of module paths with a block in it.
     Returns:
-        (number checked, failures, notes, not checked): counts and lists of texts.
+        (number read, failures, notes, not checked, counts read): the number of cross-references read
+        (prose and table rows), lists of texts, and the number of line-count table rows checked.
     """
-    n, fails, notes, skipped = 0, [], [], []
+    n, fails, notes, skipped, n_count = 0, [], [], [], 0
     head_mod, fenced, table = (None, None), False, None
     for i, ln in enumerate(lines, 1):
         where = f"{src_name}:{i}"
@@ -336,25 +380,46 @@ def check_refs(lines, src_name, docs, app_modules):
         if ln.lstrip().startswith("|"):
             cells = [c.strip() for c in ln.strip().strip("|").split("|")]
             if table is None:
-                table = cells if "Lines" in cells else False
+                # A header row: read the whole table body ahead to decide how its line column is read.
+                body = []
+                for nxt in lines[i:]:
+                    if not nxt.lstrip().startswith("|"):
+                        break
+                    row = [c.strip() for c in nxt.strip().strip("|").split("|")]
+                    if not set("".join(row)) <= set("-: "):
+                        body.append(row)
+                kind, col, aid0, why = table_kind(cells, body)
+                if kind == "unread":
+                    skipped.append(f"{where}: table not read: {why}")
+                table = dict(kind=kind, col=col, aid=aid0, cells=cells) if kind in ("range", "count") else False
                 continue
-            if table and not set("".join(cells)) <= set("-: ") and len(cells) == len(table):
-                rng = CELL_RANGE.match(cells[table.index("Lines")])
-                if rng:
-                    a = int(rng.group(1))
-                    b = int(rng.group(2)) if rng.group(2) else a
-                    mod, aid = head_mod
-                    if "Module" in table:
-                        mod, aid = docs.by_name(cells[table.index("Module")].strip("`")), None
-                    col = 1 if "Module" in table and table.index("Module") == 0 else 0
-                    names = NAME.findall(cells[col])
-                    n += 1
-                    if mod is None:
-                        fails.append(f"{where}: table row lines {a} to {b}: no module or appendix above it")
+            if table and not set("".join(cells)) <= set("-: "):
+                if len(cells) != len(table["cells"]):
+                    skipped.append(f"{where}: table row has {len(cells)} cells, the header {len(table['cells'])}")
+                elif table["kind"] == "count":
+                    n_count += count_row(where, cells, table, docs, fails, skipped)
+                else:
+                    hdr = table["cells"]
+                    rng = CELL_RANGE.match(cells[table["col"]])
+                    if not rng:
+                        skipped.append(f"{where}: table row: {cells[table['col']]!r} is not a line range")
                     else:
-                        f, t = docs.resolve(f"{where}: table row {', '.join(names)}", mod, aid, a, b, names, True)
-                        fails += f
-                        notes += t
+                        a = int(rng.group(1))
+                        b = int(rng.group(2)) if rng.group(2) else a
+                        mod, aid = head_mod
+                        if "Module" in hdr:
+                            mod, aid = docs.by_name(cells[hdr.index("Module")].strip("`")), None
+                        aid = table["aid"] or aid
+                        col = 1 if "Module" in hdr and hdr.index("Module") == 0 else 0
+                        names = NAME.findall(cells[col])
+                        n += 1
+                        if mod is None:
+                            fails.append(f"{where}: table row lines {a} to {b}: no module or appendix above it")
+                        else:
+                            f, t = docs.resolve(f"{where}: table row {', '.join(names)}", mod, aid, a, b, names,
+                                                True)
+                            fails += f
+                            notes += t
         else:
             table = None
         explicit = [(m.start(), m.end(), m.group(1), m.group(2), m.group(3)) for m in XREF.finditer(ln)]
@@ -399,7 +464,35 @@ def check_refs(lines, src_name, docs, app_modules):
             f, t = docs.resolve(text, mod, aid, a, b, names[:1], False)
             fails += f
             notes += t
-    return n, fails, notes, skipped
+    return n, fails, notes, skipped, n_count
+
+
+def count_row(where, cells, table, docs, fails, skipped):
+    """Check one row of a "Lines at <commit>" table: each count equals its module's whole listing length.
+
+    Args:
+        where: text for messages.
+        cells: the row's cells.
+        table: the table dict of ``check_refs`` (kind "count").
+        docs: the Docs object.
+        fails, skipped: lists that this function appends failure and "not checked" texts to.
+    Returns:
+        1 when the row was checked (pass or fail), 0 when it was put on the "not checked" list.
+    Assumes the counts are given in the order the row names the modules ("32 and 6" for two modules).
+    """
+    hdr = table["cells"]
+    src = cells[hdr.index("Module")] if "Module" in hdr else " ".join(cells)
+    mods = [docs.by_name(p) for p in PATH.findall(src)]
+    counts = [int(x) for x in re.findall(r"\d+", cells[table["col"]])]
+    if not mods or None in mods or len(mods) != len(counts):
+        skipped.append(f"{where}: line-count row: cannot pair counts {cells[table['col']]!r} with modules {mods}")
+        return 0
+    for mod, c in zip(mods, counts):
+        whole = [s for s in docs.secs if s["module"] == mod and s["first"] == 1]
+        if len(whole) != 1 or len(whole[0]["block"]) != c:
+            got = len(whole[0]["block"]) if len(whole) == 1 else f"{len(whole)} whole listings"
+            fails.append(f"{where}: line count {c} for {mod}; the listing has {got}")
+    return 1
 
 
 def main(argv=None):
@@ -472,23 +565,27 @@ def main(argv=None):
         if s["module"] not in app_modules.setdefault(s["appendix"], []):
             app_modules[s["appendix"]].append(s["module"])
     d = Docs(root, modules, secs)
-    n_x, notes, skipped = 0, [], []
+    n_x, n_c, notes, skipped, per_doc = 0, 0, [], [], []
     for f in files:
-        n, fx, nt, sk = check_refs(texts[f], os.path.relpath(f, root), d, app_modules)
+        n, fx, nt, sk, nc = check_refs(texts[f], os.path.relpath(f, root), d, app_modules)
         n_x += n
+        n_c += nc
         fails += fx
         notes += nt
         skipped += sk
-    print(f"cross-references checked: {n_x}; not checked (no module): {len(skipped)}")
+        per_doc.append((os.path.relpath(f, root), n, nc))
+    print("cross-references read, per document:")
+    for name, n, nc in per_doc:
+        print(f"  {name}: {n}" + (f" (and {nc} line-count rows)" if nc else ""))
+    print(f"cross-references read: {n_x}; line-count rows checked: {n_c}; not checked: {len(skipped)}")
     for t in skipped:
         print("NOT CHECKED", t)
     for t in notes:
         print("NOTE", t)
     for t in fails:
         print("FAIL", t)
-    print(f"failures: {len(fails)}")
-    return 0 if not fails else 1
-
+    print(f"failures: {len(fails)}; not checked: {len(skipped)}")
+    return 0 if not fails and not skipped else 1
 
 if __name__ == "__main__":
     sys.exit(main())
