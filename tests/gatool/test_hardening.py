@@ -343,9 +343,9 @@ def test_one_pbpr_limit():
 
 
 def test_version_and_git_flag():
-    """Version 1.0.0.dev0; git_commit carries -dirty exactly when gatool/, ssga/ or toybwr/ has uncommitted
+    """Version 1.0.0; git_commit carries -dirty exactly when gatool/, ssga/ or toybwr/ has uncommitted
     changes."""
-    assert gatool.__version__ == "1.0.0.dev0"
+    assert gatool.__version__ == "1.0.0"
     head = subprocess.run(["git", "-C", SRC, "rev-parse", "HEAD"], capture_output=True, text=True).stdout.strip()
     if not head:
         pytest.skip("not a git checkout")
