@@ -3,10 +3,10 @@ id: DOCS-GEN-003
 type: docs
 author_role: technical-writer
 milestone: M6.1
-version: 3
+version: 4
 status: in-review
 owner: team
-inputs: [D-0013 (M6.1 and M5.5), D-0011 (M6.1), BRIEF-001 v2, SPEC-BEH-001 v8 (B-4.10), docs/gatool/spec.md revision 3 (working tree; Sections 3 to 6, 8.2, 8.5, 9 to 12), BN-M6-spec-rev3 v2, CALC-run_matrix v4 (Sections 3, 4, 7.1 to 7.7, 8; new in version 4: the Section 7.3 cell `times_s.py` and Section 7.7 cell (c)), CALC-PRESET-MATCH v1 (Cells R1 to R3), CALC-TOYBWR-IDENTITY v1, BN-M4.4 with its addendum, BN-M4.5, REV-M4.5 (as cited in version 1), results/gatool/ at the results commit 981212c (four compare tables and the run files), docs/cpga/report.md, docs/specpga/report.md, GLOSSARY v4, UG Section 8.4, F-0184, F-0185, F-0204, F-0205, F-0219, F-0220, F-0222, F-0223, F-0229]
+inputs: [D-0014 (M6.1: F-0230), CALC-run_matrix v5 (Section 7.3, cell `ratio_s.py`; Section 3), F-0230, D-0013 (M6.1 and M5.5), D-0011 (M6.1), BRIEF-001 v2, SPEC-BEH-001 v8 (B-4.10), docs/gatool/spec.md revision 3 (working tree; Sections 3 to 6, 8.2, 8.5, 9 to 12), BN-M6-spec-rev3 v2, CALC-run_matrix v4 (Sections 3, 4, 7.1 to 7.7, 8; new in version 4: the Section 7.3 cell `times_s.py` and Section 7.7 cell (c)), CALC-PRESET-MATCH v1 (Cells R1 to R3), CALC-TOYBWR-IDENTITY v1, BN-M4.4 with its addendum, BN-M4.5, REV-M4.5 (as cited in version 1), results/gatool/ at the results commit 981212c (four compare tables and the run files), docs/cpga/report.md, docs/specpga/report.md, GLOSSARY v4, UG Section 8.4, F-0184, F-0185, F-0204, F-0205, F-0219, F-0220, F-0222, F-0223, F-0229]
 visible_to: [team-lead, technical-writer, beta-tester, liaison, release-manager, qa-reviewer, test-engineer]
 ---
 # The Configurable GA Tool (gatool) on the Toy BWR Model: Verification and Performance Report
@@ -47,7 +47,7 @@ A model identifier names the toy model version and the data file of one problem.
 | One depletion step | 97.83 EFPD |
 | Stored results' identifier (toybwr 2.0.0) | `bwr-toy-2.0.0+data.4b40e548443b` |
 
-Source: BN-M4.4 (step 1 and the addendum); CALC-run_matrix v4, Sections 3 and 7.1.
+Source: BN-M4.4 (step 1 and the addendum); CALC-run_matrix v5, Sections 3 and 7.1.
 
 The addendum to BN-M4.4 records that the M4.5 commit changes only the run-file record of the hall of fame, status and help text, and tests.  The developers reran seed 0 of the five presets and three other configurations on both commits and found 0 differences outside the commit, run-time and output-folder fields and the new genome record.
 
@@ -141,11 +141,11 @@ Spec Table 20 gave the run time of one seed measured on the 240-bundle core, and
 | CPGA (`cp`) | 93–95 s | 95 s (90–100 s) | about 6 min | 10.16 min (10.06–10.31) | about 9 to 10 min | 18.12 min (17.81–18.55) |
 | SPECPGA (`cp+spe`) | 118–127 s | 111 s (107–116 s) | about 8 min | 11.79 min (11.29–12.17) | about 12 to 13 min | 20.16 min (19.38–20.72) |
 
-Source: spec Table 20; CALC-run_matrix v4, Section 7.3 (cell `times_s.py`: each run file's `time_s`, pooled per row and rounded once).
+Source: spec Table 20; CALC-run_matrix v5, Section 7.3 (cell `times_s.py`: each run file's `time_s`, pooled per row and rounded once).
 
-On the 560- and 764-bundle cores, the measured times are 1.5 to 2.3 times the spec's estimates (CALC-run_matrix v3, Section 7.3; F-0153).  Spec Section 10.3, item 3, estimated the 240 runs on the 560 and 764 cores at "about 32 hours of computing on one core, or about 8 hours on four".  As measured, they took about 56 seed-hours (19.7 on the 560 core and 36.5 on the 764 core), and about 14.6 hours of 4-worker wall time (307 minutes on the 560 core and 567 minutes on the 764 core).  The whole matrix of 410 seeds took about 15.8 hours of wall time.
+On the 560- and 764-bundle cores, each spec Table 20 row's measured mean per-seed time is 1.5 to 2.2 times the midpoint of that row's estimate (CALC-run_matrix v5, Section 7.3).  Spec Section 10.3, item 3, estimated the 240 runs on the 560 and 764 cores at "about 32 hours of computing on one core, or about 8 hours on four".  As measured, they took about 56 seed-hours (19.7 on the 560 core and 36.5 on the 764 core), and about 14.6 hours of 4-worker wall time (307 minutes on the 560 core and 567 minutes on the 764 core).  The whole matrix of 410 seeds took about 15.8 hours of wall time.
 
-Source: CALC-run_matrix v4, Section 7.3.
+Source: CALC-run_matrix v5, Section 7.3.
 
 ## 4. The Freeze and the Statistical Reproduction of the Presets
 
@@ -641,7 +641,7 @@ The tool changes nothing here: it flags and counts every extrapolated cycle leng
 | `results/gatool/240-demo/` | The five parameter-set demonstrations, 10 seeds each |
 | `results/gatool/<block>/comparison/` | `comparison.txt` and `fitness_vs_generation.png` for each block (results commit 981212c) |
 | `tests/gatool/test_preset_match.py` | Test 16: the statistical match of the five presets |
-| `build/calcs/run_matrix.md` | CALC-run_matrix v4: completeness, extrapolation counts, run times and S§9.2 parts 1 to 5; in version 3 (Section 7.7), part 5 on the 240 and 240-demo blocks and the Welch t of each demonstration against its default; in version 4, the Welch t of the worst-state demonstration against `ref` (Section 7.7, cell (c)) and the measured times from `time_s` (Section 7.3) |
+| `build/calcs/run_matrix.md` | CALC-run_matrix v5: completeness, extrapolation counts, run times and S§9.2 parts 1 to 5; in version 3 (Section 7.7), part 5 on the 240 and 240-demo blocks and the Welch t of each demonstration against its default; in version 4, the Welch t of the worst-state demonstration against `ref` (Section 7.7, cell (c)) and the measured times from `time_s` (Section 7.3); in version 5, the measured times over spec Table 20's estimates (Section 7.3, cell `ratio_s.py`) |
 | `build/calcs/preset_match.md` | CALC-PRESET-MATCH: the S§9.1 preset match per preset (Cell R1), per seed (Cell R2) and test 16 (Cell R3) |
 | `build/calcs/toybwr_identity.md` | CALC-TOYBWR-IDENTITY: the toybwr freeze checks (BN-M4.4, steps 1 to 3) |
 | `docs/gatool/spec.md` | The specification, revision 3 |
@@ -656,7 +656,7 @@ Every run file and compare table records its toy model identifier, and `gatool c
 3. CPGA report, `docs/cpga/report.md`.
 4. SPECPGA report, `docs/specpga/report.md`.
 5. Build note M4.4, the numerics and toybwr freeze record, with its addendum (BN-M4.4).
-6. Calculation notebook `run_matrix`, version 4 (CALC-run_matrix).
+6. Calculation notebook `run_matrix`, version 5 (CALC-run_matrix).  A citation of version 4 refers to a section that version 5 does not change.
 7. QA review of the M4.5 run matrix (REV-M4.5).
 8. Calculation notebook `preset_match`, the S§9.1 preset match at the M4.4 freeze (CALC-PRESET-MATCH).
 9. Calculation notebook `toybwr_identity`, toybwr identity at the M4.4 freeze (CALC-TOYBWR-IDENTITY).

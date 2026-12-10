@@ -14,6 +14,9 @@ What it does:
     from the first name's first line, decorators included, to the last name's last line), and every
     appendix, line, and ``file.py:N`` reference in the text, which it prints with the first and last line it
     points at, for a reader to confirm.  The table check is automatic; the text check is a printed review list.
+    References into the test tree (backquoted ``tests/...:N``) are left out of the review list, because the
+    manual gives them at the tests commit, not at ``--commit``; one printed note line says how many there are
+    and that ``tests/gatool/check_listings.py`` checks them at P-9.
 
 Usage (from anywhere inside the repository):
     python3 make_listings.py                 # write PM-A.md to PM-K.md
@@ -218,7 +221,8 @@ def check_manual(repo, commit, manual):
     Returns:
         The number of table rows whose range does not equal the span of the names they list.
 
-    Prints one line per table row (OK or MISMATCH) and one review line per text reference.
+    Prints one line per table row (OK or MISMATCH), one review line per text reference into product code,
+    and one note line for the test-tree references, which it leaves out (``git show`` is never run on them).
     """
     text = open(manual).read()
     cache = {}
@@ -281,10 +285,11 @@ def check_manual(repo, commit, manual):
     for m in re.finditer(r"\blines? (\d+)(?:" + DASH + r"(\d+))?", text):
         if not any(s <= m.start() < s + 40 for s in seen):
             print(f"  ...{text[max(0, m.start() - 70):m.end()]!r}".replace("\\n", " "))
-    for m in re.finditer(r"`(tests/gatool/[\w/]+\.(?:py|toml)):(\d+)`", text):
-        src = git_show(repo, commit, m.group(1)).splitlines()
-        i = int(m.group(2))
-        print(f"  {m.group(0)!r}\n      {i}: {src[i - 1].strip()[:90]}")
+    # Test-tree references refer to the tests commit, not to ``commit``, so they are left out of the review
+    # list (F-0232); tests/gatool/check_listings.py checks them at P-9.
+    n_tests = len(re.findall(r"`tests/[\w/.]+:\d+`", text))
+    print(f"  note: {n_tests} test-tree reference(s) (`tests/...:N`) left out; they are checked by "
+          f"tests/gatool/check_listings.py at P-9")
     return bad
 
 
