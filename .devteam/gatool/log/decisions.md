@@ -57,3 +57,8 @@ Pete's answer (verbatim card tap): Chose "Confirm all; write CPGA revision".
 
 ### Record-edit approval (not a numbered decision)
 (Pete, 2026-12-10 21:58Z, card: "May I make the routine record edits the team's automatic check blocked?" chose "Yes, make the edits". Liaison applied D-0017 triage frontmatter to F-0255..F-0258 and added release-manager to visible_to of 8 reviews.)
+
+### Decision 27 (2026-12-10 22:20Z, M7 sign-off)
+Question (card): "Sign off the gatool release (PR 18)?" Options: "Sign off as is" / "I'll try the user guide first" (recommended) / "Set version 1.0.0 first".
+Pete's answer (verbatim card tap): Chose "Sign off as is".
+Result: release accepted with __version__ "1.0.0.dev0" and known gaps F-0152, F-0198, F-0252, F-0257, F-0258 deferred to the first product-code change; Pete chose not to run his own guide trial before signing. PR 18 marked ready for review for Pete to merge. Workspace kept in the repository at .devteam/gatool/ on branch claude/project-thread-7dl3lh (merges to main with PR 18).

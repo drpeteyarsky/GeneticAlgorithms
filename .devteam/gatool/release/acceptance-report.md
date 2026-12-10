@@ -4,7 +4,7 @@ type: acceptance-report
 author_role: liaison
 milestone: M7
 version: 1
-status: for-sign-off
+status: signed-off
 owner: team
 inputs: [BRIEF-001 v2 (AC-1 to AC-9), log/decisions.md (decisions 1 to 26 and the Liaison logs), release/release-notes.md v2, release/manifest.md v2, release/PR-18.md v2, tests/results-M5.md v2, tests/results-M6.md v4, reviews/REV-M5.md, REV-M6-spec.md, REV-M6-docs.md v5, REV-M7-docstrings.md, D-0017]
 visible_to: [team-lead, liaison, release-manager]
@@ -50,3 +50,5 @@ Five findings are deferred.  None of them changes what the tool computes, and al
 ## 4. Open Conditions
 
 Two conditions remain.  First, Pete tries the user guide himself (decision 22; the lean team has no Beta Tester).  Second, Pete signs off.  Any problem from the trial becomes a finding and goes to the Team Lead before the sign-off.  The workspace is kept in the repository under `.devteam/gatool/` on the release branch.
+
+Signed off by Pete, 2026-12-10 22:20Z (decision 27): "Sign off as is".
