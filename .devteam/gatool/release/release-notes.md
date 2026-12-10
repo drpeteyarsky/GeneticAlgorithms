@@ -3,13 +3,15 @@ id: RELEASE-NOTES-001
 type: release-notes
 author_role: release-manager
 milestone: M7
-version: 1
+version: 2
 status: draft
 owner: team
-inputs: [D-0016 (M7 release package), BRIEF-001 v2, DECISIONS (1 to 26 and the D-0015 and D-0016 Liaison logs), TEST-RESULTS-M5 v2, TEST-RESULTS-M6 v4, TEST-PLAN-001 v8, REV-M5, DOCS-GEN-001 v9 (user guide), DOCS-GEN-002 v11 (programmer's manual), DOCS-GEN-003 v5 (report), GLOSSARY v8, SPEC-TECH-001 v13, SPEC-BEH-001 v8, PLAN milestones v12, TEAM, F-0152, F-0198, F-0252, F-0209 (the Writer's R1 P-9 output, quoted by the Liaison), repo at 73bf5bc, 981212c, db54290, 37af2ca, 50d228f and d846cd2 (read only)]
+inputs: [D-0017 (M7: F-0257 and F-0258 as known gaps), F-0257, F-0258, REV-M7-docstrings, D-0016 (M7 release package), BRIEF-001 v2, DECISIONS (1 to 26 and the D-0015 and D-0016 Liaison logs), TEST-RESULTS-M5 v2, TEST-RESULTS-M6 v4, TEST-PLAN-001 v8, REV-M5, DOCS-GEN-001 v9 (user guide), DOCS-GEN-002 v11 (programmer's manual), DOCS-GEN-003 v5 (report), GLOSSARY v8, SPEC-TECH-001 v13, SPEC-BEH-001 v8, PLAN milestones v12, TEAM, F-0152, F-0198, F-0252, F-0209 (the Writer's R1 P-9 output, quoted by the Liaison), repo at 73bf5bc, 981212c, db54290, 37af2ca, 50d228f and d846cd2 (read only)]
 visible_to: [team-lead, liaison, architect, engineer, test-engineer, qa-reviewer, technical-writer, release-manager]
 ---
 # Release notes: gatool, first release (product code 73bf5bc, `__version__` "1.0.0.dev0")
+
+Version 2 (2026-12-10, D-0017) adds two deferred findings, F-0257 and F-0258 (docstrings in the product code), to the known gaps. Nothing else changes.
 
 These notes describe the first release of `gatool`. Each statement names the document or commit it comes from, in brackets. "Results M5" is `tests/results-M5.md` version 2; "Results M6" is `tests/results-M6.md` version 4; "the log" is the decision log `log/decisions.md`.
 
@@ -74,13 +76,15 @@ Follow the user guide, version 9:
 
 ### Known gaps in this release
 
-Three deferred findings are known gaps. All three wait for the first product-code change after this release, and are fixed together in it [F-0152, F-0198 and F-0252 triage; technical specification v13, Section 3.8].
+Five deferred findings are known gaps. All five wait for the first product-code change after this release, and are fixed together in it [F-0152, F-0198, F-0252, F-0257 and F-0258 triage; technical specification v13, Section 3.8]. A *docstring* is the description written at the start of a module, class or function in the code; Python's `help()` shows it.
 
 | Finding | The gap | What it means for you |
 |---|---|---|
 | F-0152 (polish) | `python3 -m gatool --help` describes only `list`. The `check`, `run` and `compare` commands have no help line of their own, and `compare`'s folder argument (`[LABEL=]DIR[,DIR...]`) has no description. | From `--help` alone, you cannot tell what `check` does as against `run`, or that folders joined with commas are pooled into one configuration. Read user guide v9 Sections 5.2 to 5.5 instead; Section 15 item 14 states the gap. The option help of `check` and `run` is complete. |
 | F-0198 (polish) | The `shortcut:` comment at `gatool/loop.py:119` names its limit but not its upgrade trigger. | Nothing changes in how the tool runs. The rule it documents (with `spe.debut_parent = "both"` and an odd number of newcomers, the fitness elite builds one more) is in user guide v9 Section 15 item 10. The missing trigger, "change only if the spec defines the split", is recorded in technical specification v13, register row 6d. |
 | F-0252 (minor) | `gatool.__version__` reads `"1.0.0.dev0"`, not `"1.0.0"`. The comment beside it at `gatool/__init__.py:27` still says "1.0.0 at release (M7)". | Every run file of this release records "1.0.0.dev0". Use the commit (`git_commit` in each run file, 73bf5bc) to identify this release, not the version string. Runs made after the version change will record "1.0.0". |
+| F-0257 (minor) | Two small helper functions inside other functions have no docstring: `chk` inside `validate` (`gatool/settings.py:455`) and `mix` inside `blend_open` (`ssga/specpga.py:73`). The other 195 of the 197 modules, classes and functions have one [REV-M7-docstrings]. | Nothing changes in how the tool runs, and you never call these helpers yourself. If you read or change `settings.validate`, note that `chk` adds an E7 error to the list of errors as it checks each setting; no docstring says so. |
+| F-0258 (minor) | 28 docstrings leave out a parameter, a return value or an error that the function raises; for example `cpga.decode` does not say that it raises `RuntimeError` when the equilibrium repair does not converge [REV-M7-docstrings; F-0258 lists all 28]. None of them is wrong about what the code does. | Nothing changes in how the tool runs. If you call these functions from Python, or read `help()` on them, you may need to read the code to learn a parameter's meaning, the exit code of a command function, or which error to catch. |
 
 ### Shortcuts kept in the product code
 
