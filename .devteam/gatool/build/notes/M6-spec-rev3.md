@@ -3,15 +3,17 @@ id: BN-M6-spec-rev3
 type: build-note
 author_role: architect
 milestone: M6.2
-version: 2
+version: 3
 status: draft
 owner: team
-inputs: [D-0011 (F-0186, F-0187 rulings), SPEC-REV3-DELTA v10, D-0010 (A5), SPEC-REV3-DELTA v9, docs/gatool/spec.md revision 2, F-0143, F-0186, F-0187]
+inputs: [D-0012 (F-0199, option A), SPEC-REV3-DELTA v11, F-0199, docs/gatool/spec.md first spec commit 0d2c745, D-0011 (F-0186, F-0187 rulings), SPEC-REV3-DELTA v10, D-0010 (A5), SPEC-REV3-DELTA v9, docs/gatool/spec.md revision 2, F-0143, F-0186, F-0187]
 visible_to: [team-lead, architect, engineer, test-engineer, qa-reviewer, technical-writer, liaison]
 ---
 # Build note M6.2: spec revision 3 from delta version 10
 
 Version 2 (D-0011).  The developers applied delta version 10's new and changed items to revision 3.  Every row of Section 2 now lands in the spec, or is a note by the delta's own marking.  Section 5 lists each placement and editorial edit for Pete's walk-through.
+
+Version 3 (D-0012).  Delta version 11 adds one editorial edit, Δ12 edit 9 (F-0199, option A).  The developers applied it to revision 3 after its first commit (0d2c745), and nothing else.  `git diff 0d2c745 -- docs/gatool/spec.md` shows exactly its two replacements, in S6.4 item 10.  The spec is not committed.
 
 ## 1. What was done
 
@@ -40,7 +42,7 @@ Version 2 (D-0011).  The Team Lead ruled on F-0186 and F-0187 in D-0011.  The de
 | Δ3.1 | first clause replaced | Table 1, CP genome row, "What it sets" | The delta's "; ..." keeps the semicolon before the rest of the cell |
 | Δ3.2 | seven cells replaced | Table 12, "In the tool" column | The delta's short label "`n_A`, `n_B` in results" is revision 2's row "`n_A`, `n_B` in the CPGA, reference GA and SPECPGA results".  The "Today" column is unchanged, except the dated status note of Δ12, edit 6 |
 | Δ3.3 | added | New S6.3, "Fuel Data: Descriptors and Assembly Loadings", after S6.2 | |
-| Δ3.4 | added | New S6.4, "The Fresh Genes", after S6.3 | A blank line before item 12 is added so that the list renders.  This is formatting only.  Version 2: item 10 reads "(Section 8.5)" (F-0186, item 1), and item 2 no longer ends with "(Wording limited ... F-0111.)", which delta version 10 keeps as a note (F-0187, item 2).  Item 10's "Section 11, item 4 (c)" and "Section 11, item 4 (b)" are delta numbers too; F-0199 holds them |
+| Δ3.4 | added | New S6.4, "The Fresh Genes", after S6.3 | A blank line before item 12 is added so that the list renders.  This is formatting only.  Version 2: item 10 reads "(Section 8.5)" (F-0186, item 1), and item 2 no longer ends with "(Wording limited ... F-0111.)", which delta version 10 keeps as a note (F-0187, item 2).  Version 3: item 10 reads "Section 9.1, item (c)" and "Section 9.1, item (b)" (Δ12, edit 9; F-0199) |
 | Δ3.4, note after the quoted text (version 10) | none | none | A note to the reader by the delta's own marking (F-0187, item 2) |
 | Δ3.5, row `cp.fresh_gene` | added | Table 8, directly before `cp.sig_fresh` | The delta gives no position.  The row order follows the delta's table |
 | Δ3.5, `cp.sig_fresh` | meaning replaced | Table 8 | |
@@ -78,6 +80,7 @@ Version 2 (D-0011).  The Team Lead ruled on F-0186 and F-0187 in D-0011.  The de
 | Δ12, edit 6 | status note added | Table 12, `DESIGN_UD` row, end of the "Today" cell | Version 2.  Revision 2's words are kept |
 | Δ12, edit 7 | heading replaced | S12 heading: "Pete's Decisions (2026-12-08 to 2026-12-10)" | Version 2 |
 | Δ12, edit 8 | status note added | End of S13, item 1 | Version 2.  Revision 2's words are kept |
+| Δ12, edit 9 | two references replaced | S6.4 item 10: "Section 9.1, item (c)" and "Section 9.1, item (b)" | Version 3 (F-0199, option A).  Made after the first spec commit, 0d2c745 |
 
 ## 3. Checks
 
@@ -89,7 +92,7 @@ Version 2 (D-0011).  The Team Lead ruled on F-0186 and F-0187 in D-0011.  The de
 
 ## 4. Known limitations
 
-- S6.4 item 10 still cites "Section 11, item 4 (c)" and "Section 11, item 4 (b)", which are delta numbers.  The spec's place for that text is S9.1, items (c) and (b).  Neither D-0010 nor D-0011 covers this, so it is left as it is and held by F-0199.
+- Version 3: S6.4 item 10 no longer cites the delta numbers "Section 11, item 4 (c)" and "Section 11, item 4 (b)".  Δ12 edit 9 replaced them with "Section 9.1, item (c)" and "Section 9.1, item (b)" (F-0199, closed).
 - F-0187 item 3: the terms that only delta Section 0 item 7 defines ("old cap", "default model", "snap order", "depletion window", "fresh type of the problem" and "data-file order") are not defined in the spec.  The glossary, version 3, defines them (D-0011, assignment D1).
 
 ## 5. Placements for Pete
@@ -110,3 +113,4 @@ Pete confirms these at the M6 walk-through.  None changes a meaning.
 12. Table 12's `DESIGN_UD` "Today" cell gets a dated status note: the data files now hold the values as numbers.
 13. Section 12's heading becomes "Pete's Decisions (2026-12-08 to 2026-12-10)".
 14. Section 13 item 1 gets a dated status note: "this revision" is revision 2.
+15. Section 6.4 item 10 now cites "Section 9.1, item (c)" and "Section 9.1, item (b)" in place of the delta numbers "Section 11, item 4 (c)" and "Section 11, item 4 (b)" (F-0199).

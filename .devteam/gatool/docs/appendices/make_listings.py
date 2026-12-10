@@ -5,9 +5,9 @@ What it does:
     For each appendix of the manual's appendix table, the script runs ``git show <commit>:<path> | cat -n``
     in the repository, exactly as the manual says, and writes the numbered listing to one Markdown file in
     this folder (``PM-A.md`` to ``PM-K.md``).  Each file states its commit (full hash) and its module.  No
-    listing is typed by hand.  Appendix J holds excerpts of ``ssga/``: one excerpt per row of the manual's
-    Section 5 table, cut from the same ``cat -n`` output, so every line keeps its number in the whole module.
-    The excerpt ranges are found by parsing the module at the commit (``ast``), not typed.
+    listing is typed by hand.  Every module is listed whole, numbered from 1.  Appendix J holds the three
+    ``ssga/`` modules the tool changed, each whole under its own sub-heading that names the module and the
+    commit (full hash).
 
     With ``--check``, the script also checks the manual's cross-references against the code at the commit:
     every function table of Sections 3 and 5 (each row's range must equal the span of the names it lists,
@@ -47,7 +47,7 @@ import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 
-# The manual's appendix table: letter -> (title, [paths]).  Appendix J is built from SSGA_EXCERPTS instead.
+# The manual's appendix table: letter -> (title, [paths]).
 APPENDICES = {
     "A": ("`gatool/__init__.py` and `gatool/__main__.py`", ["gatool/__init__.py", "gatool/__main__.py"]),
     "B": ("`gatool/cli.py`", ["gatool/cli.py"]),
@@ -58,25 +58,13 @@ APPENDICES = {
     "G": ("`gatool/loop.py`", ["gatool/loop.py"]),
     "H": ("`gatool/runner.py`", ["gatool/runner.py"]),
     "I": ("`gatool/compare.py`", ["gatool/compare.py"]),
-    "J": ("`ssga/` changes: `reference_ga.py`, `cpga.py`, `specpga.py` (excerpts)", []),
+    "J": ("`ssga/` changes: `reference_ga.py`, `cpga.py` and `specpga.py`",
+          ["ssga/reference_ga.py", "ssga/cpga.py", "ssga/specpga.py"]),
     "K": ("`benchmarks/gatool_matrix.py`", ["benchmarks/gatool_matrix.py"]),
 }
 
-# Appendix J: the rows of the manual's Section 5 table, as (module, first name, last name).  The line range of
-# each excerpt is computed from the module at the commit.
-SSGA_EXCERPTS = [
-    ("ssga/reference_ga.py", "Layout", "Layout"),
-    ("ssga/reference_ga.py", "fixed_batch_map", "fixed_batch_map"),
-    ("ssga/reference_ga.py", "mutate", "mutate"),
-    ("ssga/cpga.py", "CLayout", "CLayout"),
-    ("ssga/cpga.py", "_scaled", "snap_design"),
-    ("ssga/cpga.py", "Genome", "Genome"),
-    ("ssga/cpga.py", "fresh_draw", "random_genome"),
-    ("ssga/cpga.py", "decode", "express"),
-    ("ssga/cpga.py", "mutable_parts", "mutate_never_silent"),
-    ("ssga/cpga.py", "evaluate_population", "Evaluator"),
-    ("ssga/specpga.py", "check_schedule", "debut_genome"),
-]
+# Front matter (milestone, version) of each appendix file; an appendix not named here keeps M5.4, version 1.
+REVISION = {"J": ("M5.5", 2)}
 
 # Appendix letter of each module, for the text-reference check.
 LETTER_OF = {p: k for k, (_, ps) in APPENDICES.items() for p in ps}
@@ -160,8 +148,9 @@ def fence(text):
 
 def header(letter, title, commit_full, paths, note):
     """Return the front matter and opening text of one appendix file."""
-    return (f"---\nid: DOCS-GEN-002-APP-{letter}\ntype: docs\nauthor_role: technical-writer\nmilestone: M5.4\n"
-            f"version: 1\nstatus: draft\nowner: team\ninputs: [gatool at {commit_full[:7]} (the M4.5 commit), "
+    milestone, version = REVISION.get(letter, ("M5.4", 1))
+    return (f"---\nid: DOCS-GEN-002-APP-{letter}\ntype: docs\nauthor_role: technical-writer\nmilestone: {milestone}\n"
+            f"version: {version}\nstatus: draft\nowner: team\ninputs: [gatool at {commit_full[:7]} (the M4.5 commit), "
             f"docs/appendices/make_listings.py]\nvisible_to: [team-lead, technical-writer, liaison, engineer, "
             f"qa-reviewer, test-engineer, release-manager]\n---\n"
             f"# Appendix {letter}: {title}\n\n"
@@ -181,7 +170,7 @@ def write_listings(repo, commit):
         commit: commit id.
 
     Returns:
-        dict path -> number of lines, for every listed module (Appendix J's modules included).
+        dict path -> number of lines, for every listed module.
 
     Raises:
         subprocess.CalledProcessError: git or cat fails.
@@ -190,38 +179,22 @@ def write_listings(repo, commit):
                           check=True).stdout.strip()
     counts = {}
     for letter, (title, paths) in APPENDICES.items():
-        if letter == "J":
-            continue
         parts = []
         for p in paths:
             body = numbered(repo, commit, p)
             counts[p] = body.count("\n")
             f = fence(body)
-            parts.append(f"## `{p}` ({counts[p]} lines)\n\n{f}text\n{body}{f}\n")
+            # Appendix J's sub-headings also name the commit (F-0188); the others keep their form.
+            at = f" at {full[:7]} (`{full}`)" if letter == "J" else ""
+            parts.append(f"## `{p}`{at} ({counts[p]} lines)\n\n{f}text\n{body}{f}\n")
         note = "- **Line numbers** are those of the module at this commit; the manual's line ranges refer to them.\n"
+        if letter == "J":
+            note += ("- **Whole modules:** each of the three `ssga/` modules the tool changed is listed whole, "
+                     "numbered from 1.  The manual's Section 5 table gives the changed names and their ranges.  "
+                     "`ssga/` is unchanged between 3bee2b0 (M4.3b) and this commit.\n")
         with open(os.path.join(HERE, f"PM-{letter}.md"), "w") as fh:
             fh.write(header(letter, title, full, paths, note) + "\n" + "\n".join(parts))
 
-    # Appendix J: excerpts of ssga/, cut from the full numbered listing so that line numbers are the module's.
-    parts, mods = [], []
-    for path, first, last in SSGA_EXCERPTS:
-        src = git_show(repo, commit, path)
-        sp = spans(src)
-        a, b = sp[first][0], sp[last][1]
-        lines = numbered(repo, commit, path).splitlines(keepends=True)
-        counts[path] = len(lines)
-        if path not in mods:
-            mods.append(path)
-        body = "".join(lines[a - 1:b])
-        names = f"`{first}`" if first == last else f"`{first}` to `{last}`"
-        f = fence(body)
-        parts.append(f"## `{path}`: {names}, lines {a}{DASH}{b}\n\n{f}text\n{body}{f}\n")
-    note = ("- **Excerpts:** one per row of the manual's Section 5 table, each with its lines' numbers in the whole "
-            "module (" + "; ".join(f"`{m}` {counts[m]} lines" for m in mods) + ").  The ranges are found by "
-            "parsing each module at this commit.  `ssga/` is unchanged between 3bee2b0 (M4.3b) and this commit.  "
-            "The complete modules are in the repository at this commit.\n")
-    with open(os.path.join(HERE, "PM-J.md"), "w") as fh:
-        fh.write(header("J", APPENDICES["J"][0], full, mods, note) + "\n" + "\n".join(parts))
     return counts
 
 
@@ -295,10 +268,12 @@ def check_manual(repo, commit, manual):
     short = {"settings.py": "gatool/settings.py", "fom.py": "gatool/fom.py", "loop.py": "gatool/loop.py",
              "runner.py": "gatool/runner.py"}
     seen = set()
-    for m in re.finditer(r"Appendix ([A-K]), lines? (\d+)(?:" + DASH + r"(\d+))?|`(\w+\.py):(\d+)`", text):
-        path = letter_path.get(m.group(1)) if m.group(1) else short.get(m.group(4))
-        a = int(m.group(2) or m.group(5))
-        b = int(m.group(3) or a)
+    # "Appendix X, lines a–b"; in an appendix of several modules, "Appendix J, `ssga/cpga.py`, lines a–b".
+    for m in re.finditer(r"Appendix ([A-K]), (?:`([\w/]+\.py)`, )?lines? (\d+)(?:" + DASH
+                         + r"(\d+))?|`(\w+\.py):(\d+)`", text):
+        path = (m.group(2) or letter_path.get(m.group(1))) if m.group(1) else short.get(m.group(5))
+        a = int(m.group(3) or m.group(6))
+        b = int(m.group(4) or a)
         seen.add(m.start())
         src = mod(path)[1]
         print(f"  {m.group(0)!r} -> {path} {a}{DASH}{b}\n      {a}: {show(src, a)}\n      {b}: {show(src, b)}")
