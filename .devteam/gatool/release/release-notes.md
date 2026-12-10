@@ -3,13 +3,17 @@ id: RELEASE-NOTES-001
 type: release-notes
 author_role: release-manager
 milestone: M7
-version: 2
+version: 3
 status: draft
 owner: team
 inputs: [D-0017 (M7: F-0257 and F-0258 as known gaps), F-0257, F-0258, REV-M7-docstrings, D-0016 (M7 release package), BRIEF-001 v2, DECISIONS (1 to 26 and the D-0015 and D-0016 Liaison logs), TEST-RESULTS-M5 v2, TEST-RESULTS-M6 v4, TEST-PLAN-001 v8, REV-M5, DOCS-GEN-001 v9 (user guide), DOCS-GEN-002 v11 (programmer's manual), DOCS-GEN-003 v5 (report), GLOSSARY v8, SPEC-TECH-001 v13, SPEC-BEH-001 v8, PLAN milestones v12, TEAM, F-0152, F-0198, F-0252, F-0209 (the Writer's R1 P-9 output, quoted by the Liaison), repo at 73bf5bc, 981212c, db54290, 37af2ca, 50d228f and d846cd2 (read only)]
 visible_to: [team-lead, liaison, architect, engineer, test-engineer, qa-reviewer, technical-writer, release-manager]
 ---
-# Release notes: gatool, first release (product code 73bf5bc, `__version__` "1.0.0.dev0")
+# Release notes: gatool 1.0.0, first release (product code 73bf5bc with `__version__` "1.0.0")
+
+## Release 1.0.0 (2026-12-10)
+
+Pete asked for the first release to be tagged 1.0.0 after his sign-off (decision 28).  Therefore, the developers set `__version__` to "1.0.0" in `gatool/__init__.py` and in its test, and closed F-0252.  This is the only change to the product code since 73bf5bc.  The 410 run files of the M4.5 runs, the results at 981212c and the listings in Appendices A to K were made at 73bf5bc, so they carry "1.0.0.dev0"; they hold the same code apart from that string.  The full test suite passes at the 1.0.0 commit.  The other four known gaps (F-0152, F-0198, F-0257 and F-0258) remain.
 
 Version 2 (2026-12-10, D-0017) uses the third person for the user (the Liaison's AC-7 read) and adds two deferred findings, F-0257 and F-0258 (docstrings in the product code), to the known gaps.  Nothing else changes.
 

@@ -62,3 +62,7 @@ Pete's answer (verbatim card tap): Chose "Confirm all; write CPGA revision".
 Question (card): "Sign off the gatool release (PR 18)?" Options: "Sign off as is" / "I'll try the user guide first" (recommended) / "Set version 1.0.0 first".
 Pete's answer (verbatim card tap): Chose "Sign off as is".
 Result: release accepted with __version__ "1.0.0.dev0" and known gaps F-0152, F-0198, F-0252, F-0257, F-0258 deferred to the first product-code change; Pete chose not to run his own guide trial before signing. PR 18 marked ready for review for Pete to merge. Workspace kept in the repository at .devteam/gatool/ on branch claude/project-thread-7dl3lh (merges to main with PR 18).
+
+### Decision 28 (2026-12-10 22:22Z, after sign-off)
+Pete (via the coordinator, verbatim): "yes, let's push the tag 1.0.0 for gatool"
+Result: `__version__` set to "1.0.0" (F-0252 closed) in a small follow-up PR; Pete creates the 1.0.0 tag and GitHub release himself (tag pushes are refused from sessions).
