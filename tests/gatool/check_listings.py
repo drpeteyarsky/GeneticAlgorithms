@@ -1,5 +1,5 @@
-"""C-5: check the programmer's manual's source-listing appendices against the code (TEST-PLAN-001 v7,
-Section 8 C-5; procedure P-9; F-0215).  Read only.
+"""C-5: check the programmer's manual's source-listing appendices against the code (TEST-PLAN-001 v8,
+Section 8 C-5; procedure P-9; F-0215, F-0236).  Read only.
 
 Usage:
     python3 tests/gatool/check_listings.py <checkout> [--manual PATH] [--docs PATH ...] [--module PATH ...]
@@ -37,7 +37,14 @@ appendix and line range; P-9 pass rule of test plan v7):
          heading that names a module or an appendix, or with a "Module" column; its names are the
          backquoted names of its name column.  A column headed "Lines at <commit>" holds whole-listing line
          counts: each count in a row must equal the length of the whole listing of the module the row names
-         in the same place ("32 and 6" for two modules).
+         in the same place ("32 and 6" for two modules);
+     (d) a backquoted ``<path>.py:<n>`` (or ``<path>.py:<a>-<b>``), in prose or in a table cell (F-0236).
+         When the path names one of the modules (``settings.py`` is ``gatool/settings.py``), the line
+         resolves inside that module's listing as in the next paragraph; a ``path:N`` reference names a
+         file and a line, not a symbol, so no symbol span is checked.  Otherwise the path is taken from the
+         checkout's root: a file there with no listing (for example ``tests/gatool/test_validation.py``)
+         resolves when the range lies within the file's length at the checkout, and the script prints the
+         line(s) it read, for the record; a file absent at the checkout is a failure.
      A reference resolves when its range lies inside the module's whole listing (or, for a module that has
      only excerpts, inside one excerpt) and, where it names a function, class or module-level assignment of
      that module, inside that symbol's span (first line, decorators included, to last line; for a table row
@@ -48,10 +55,11 @@ appendix and line range; P-9 pass rule of test plan v7):
      another heading starting with "Line", or a table with a column of line ranges ("12-30") whose heading
      does not start with "Lines"; a table row whose line cell is not a range, whose cell count differs from
      the header's, or whose line counts cannot be paired with the modules it names; a bare "line" reference
-     with no clear module.
+     with no clear module; a backquoted name with ``.py:`` and a digit that is not in the form of rule 4 (d)
+     (for example ``settings.py:641,700``), or whose short path matches more than one module.
 
-Prints one line per module, the excerpts, the number of cross-references read per document, the "not
-checked" list, the notes, the failures and a summary.  Exits 0 when there is no failure and nothing is "not
+Prints one line per module, the excerpts, the number of cross-references read per document, the lines read
+for rule 4 (d) references into files with no listing, the "not checked" list, the notes, the failures and a summary.  Exits 0 when there is no failure and nothing is "not
 checked", 1 otherwise, 2 on a usage error.  A failure or a "not checked" entry is a docs-gap finding to the
 Technical Writer (P-9).
 Assumes the appendices are Markdown with fenced listings, as AC-7 describes them, and that the modules parse
@@ -83,6 +91,8 @@ LINE_HEAD = re.compile(r"^Lines?\b")                     # a table column about 
 RANGE_HEAD = re.compile(r"^Lines?\s*(?:\((.*)\))?\s*$")   # "Lines" or "Lines (Appendix J)": ranges
 COUNT_HEAD = re.compile(r"^Lines at\b")                  # "Lines at 73bf5bc": whole-listing line counts
 RANGE_LIKE = re.compile(r"^\s*\d+\s*(?:-|–|—|to)\s*\d+\s*$")
+PATH_REF = re.compile(r"`((?:[\w.-]+/)*[\w.-]+\.py):(\d+)(?:(?:-|–)(\d+))?`")   # rule 4 (d): `settings.py:641`
+PATH_REF_LOOSE = re.compile(r"`[^`\s]*\.py:\d[^`]*`")      # anything that looks like rule 4 (d), to catch misses
 
 
 def headings(lines):
@@ -361,10 +371,12 @@ def check_refs(lines, src_name, docs, app_modules):
         docs: the Docs object.
         app_modules: appendix id -> list of module paths with a block in it.
     Returns:
-        (number read, failures, notes, not checked, counts read): the number of cross-references read
-        (prose and table rows), lists of texts, and the number of line-count table rows checked.
+        (number read, failures, notes, not checked, counts read, lines read): the number of
+        cross-references read (prose, table rows and ``path:N`` references), lists of texts, the number of
+        line-count table rows checked, and the texts of the lines read for ``path:N`` references into
+        files with no listing.
     """
-    n, fails, notes, skipped, n_count = 0, [], [], [], 0
+    n, fails, notes, skipped, n_count, read = 0, [], [], [], 0, []
     head_mod, fenced, table = (None, None), False, None
     for i, ln in enumerate(lines, 1):
         where = f"{src_name}:{i}"
@@ -422,6 +434,11 @@ def check_refs(lines, src_name, docs, app_modules):
                             notes += t
         else:
             table = None
+        k, fx, sk, rd = path_refs(ln, where, docs)
+        n += k
+        fails += fx
+        skipped += sk
+        read += rd
         explicit = [(m.start(), m.end(), m.group(1), m.group(2), m.group(3)) for m in XREF.finditer(ln)]
         events = list(explicit)
         for m in BARE.finditer(ln):
@@ -464,7 +481,55 @@ def check_refs(lines, src_name, docs, app_modules):
             f, t = docs.resolve(text, mod, aid, a, b, names[:1], False)
             fails += f
             notes += t
-    return n, fails, notes, skipped, n_count
+    return n, fails, notes, skipped, n_count, read
+
+
+def path_refs(ln, where, docs):
+    """Read the backquoted ``<path>.py:<n>`` references of one line (rule 4 (d) of the module docstring).
+
+    Args:
+        ln: the line's text (outside headings and fenced blocks).
+        where: "<file>:<line>" of the line, for messages.
+        docs: the Docs object.
+    Returns:
+        (number read, failures, not checked, lines read): the number of references checked, lists of
+        failure and "not checked" texts, and, for each reference into a file with no listing, a text that
+        gives the line(s) read at the checkout.
+    Assumes a path that is not a module's is relative to the checkout's root.  Raises OSError on an
+    unreadable file in the checkout.
+    """
+    n, fails, skipped, read = 0, [], [], []
+    strict = list(PATH_REF.finditer(ln))
+    for m in PATH_REF_LOOSE.finditer(ln):
+        if not any(s.start() == m.start() and s.end() == m.end() for s in strict):
+            skipped.append(f"{where}: {m.group(0)}: not in the form `<path>.py:<n>`")
+    for m in strict:
+        path, a = m.group(1), int(m.group(2))
+        b = int(m.group(3)) if m.group(3) else a
+        text = f"{where}: `{path}:{a}" + (f"-{b}`" if b != a else "`")
+        hits = [x for x in docs.modules if x == path or x.endswith("/" + path)]
+        if len(hits) > 1:
+            skipped.append(f"{text}: {path} matches {len(hits)} modules ({', '.join(hits)})")
+            continue
+        n += 1
+        if not 1 <= a <= b:
+            fails.append(f"{text}: not a line range")
+        elif hits:
+            # A listed module: the same range check as a bare reference with a known module, no symbol.
+            fails += docs.resolve(text, hits[0], None, a, b, [], False)[0]
+        else:
+            p = os.path.join(docs.root, path)
+            if not os.path.isfile(p):
+                fails.append(f"{text}: no such file in the checkout")
+                continue
+            with open(p) as fh:
+                src = fh.read().splitlines()
+            if b > len(src):
+                fails.append(f"{text}: past the end of {path} ({len(src)} lines)")
+            else:
+                read += [f"{text}: {path} line {j} ({len(src)} lines): {src[j - 1].strip()[:100]!r}"
+                         for j in range(a, b + 1)]
+    return n, fails, skipped, read
 
 
 def count_row(where, cells, table, docs, fails, skipped):
@@ -565,19 +630,22 @@ def main(argv=None):
         if s["module"] not in app_modules.setdefault(s["appendix"], []):
             app_modules[s["appendix"]].append(s["module"])
     d = Docs(root, modules, secs)
-    n_x, n_c, notes, skipped, per_doc = 0, 0, [], [], []
+    n_x, n_c, notes, skipped, per_doc, read = 0, 0, [], [], [], []
     for f in files:
-        n, fx, nt, sk, nc = check_refs(texts[f], os.path.relpath(f, root), d, app_modules)
+        n, fx, nt, sk, nc, rd = check_refs(texts[f], os.path.relpath(f, root), d, app_modules)
         n_x += n
         n_c += nc
         fails += fx
         notes += nt
         skipped += sk
+        read += rd
         per_doc.append((os.path.relpath(f, root), n, nc))
     print("cross-references read, per document:")
     for name, n, nc in per_doc:
         print(f"  {name}: {n}" + (f" (and {nc} line-count rows)" if nc else ""))
     print(f"cross-references read: {n_x}; line-count rows checked: {n_c}; not checked: {len(skipped)}")
+    for t in read:
+        print("READ", t)          # rule 4 (d): a file with no listing, the line printed for the record
     for t in skipped:
         print("NOT CHECKED", t)
     for t in notes:
@@ -586,6 +654,7 @@ def main(argv=None):
         print("FAIL", t)
     print(f"failures: {len(fails)}; not checked: {len(skipped)}")
     return 0 if not fails and not skipped else 1
+
 
 if __name__ == "__main__":
     sys.exit(main())
