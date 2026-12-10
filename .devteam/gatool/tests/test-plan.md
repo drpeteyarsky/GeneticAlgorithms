@@ -3,15 +3,22 @@ id: TEST-PLAN-001
 type: test-plan
 author_role: test-engineer
 milestone: M5.5
-version: 7
+version: 8
 status: approved
 owner: team
-inputs: [TEST-PLAN-001 v6, D-0013 (with the Team Lead's ruling on my P-10 note), F-0214, F-0215, TEST-RESULTS-M5 v2, TEST-RESULTS-M6 v1, TEST-PLAN-001 v5, D-0012, D-0011 (ruling on F-0177), F-0173, F-0174, F-0177, F-0182, F-0188 (ruling), F-0201 (ruling), F-0213, TEST-RESULTS-M5 v1 (notes 1 and 3), REV-M5, SPEC-TECH-001 v11 (Section 5), SPEC-BEH-001 v8 (B-3.29, B-4.3), docs/gatool/spec.md revision 3 (Section 8.2), TEST-PLAN-001 v4, D-0010, decision #20 (check-in 3), CALC-run_matrix v2, F-0148, F-0167, TEST-PLAN-001 v3, SPEC-TECH-001 v9, D-0009, F-0141, F-0154, F-0155, F-0156, F-0157, F-0158, BRIEF-001 version 2, UC-001, SPEC-REV3-DELTA v8, SPEC-BEH-001 v8, SPEC-TECH-001 v8, PLAN-MS-001 v9, docs/gatool/spec.md rev 2, docs/cpga/report.md, TEST-PLAN-001 v2, BN-M4.4 (with its addendum), BN-M4.5a, D-0008, F-0097, F-0122, F-0128, F-0136]
+inputs: [TEST-PLAN-001 v7, D-0014, F-0236, F-0232, REV-M6-docs v2, TEST-RESULTS-M6 v2, TEST-PLAN-001 v6, D-0013 (with the Team Lead's ruling on my P-10 note), F-0214, F-0215, TEST-RESULTS-M5 v2, TEST-RESULTS-M6 v1, TEST-PLAN-001 v5, D-0012, D-0011 (ruling on F-0177), F-0173, F-0174, F-0177, F-0182, F-0188 (ruling), F-0201 (ruling), F-0213, TEST-RESULTS-M5 v1 (notes 1 and 3), REV-M5, SPEC-TECH-001 v11 (Section 5), SPEC-BEH-001 v8 (B-3.29, B-4.3), docs/gatool/spec.md revision 3 (Section 8.2), TEST-PLAN-001 v4, D-0010, decision #20 (check-in 3), CALC-run_matrix v2, F-0148, F-0167, TEST-PLAN-001 v3, SPEC-TECH-001 v9, D-0009, F-0141, F-0154, F-0155, F-0156, F-0157, F-0158, BRIEF-001 version 2, UC-001, SPEC-REV3-DELTA v8, SPEC-BEH-001 v8, SPEC-TECH-001 v8, PLAN-MS-001 v9, docs/gatool/spec.md rev 2, docs/cpga/report.md, TEST-PLAN-001 v2, BN-M4.4 (with its addendum), BN-M4.5a, D-0008, F-0097, F-0122, F-0128, F-0136]
 visible_to: [team-lead, test-engineer, engineer, qa-reviewer, liaison, technical-writer, release-manager]
 ---
-# Test plan: gatool, full scope (version 7, D-0013)
+# Test plan: gatool, full scope (version 8, D-0014)
 
 ## 0. Changes
+
+### Version 8 (D-0014)
+
+A text change only.  The test engineer changed only the items the dispatch names.  Every other row and procedure is as in version 7.
+1. **F-0236.**  P-9 names the backquoted `<path>.py:<n>` form among the references `tests/gatool/check_listings.py` checks.  A reference into a module with a listing resolves inside that listing; a reference into a file of the checkout with no listing (the `tests/gatool/` markers) passes when the line lies within the file, and the script prints the line it read; a missing file or a line past the end is a failure.
+2. **F-0232.**  P-9's steps add `python3 .devteam/gatool/docs/appendices/make_listings.py --check`, and the pass rule adds that it exits 0.
+3. **Section 12.**  Lines for F-0229, F-0230, F-0232, F-0233, F-0236 and F-0237.
 
 ### Version 7 (D-0013)
 
@@ -406,6 +413,13 @@ All run on the frozen toybwr except W-2.0's side of FZ-3a. Nothing runs on toybw
    - **F-0222** (calc-notebook, polish; my finding in results-M6 v1): **open.** Two 240-core lower bounds of report Table 7 and `run_matrix` version 3, Section 7.3. P-10's pass rule is not met until it is resolved; P-10's procedure is unchanged.
    - **F-0223** (docs-gap, minor; my finding in results-M6 v1): **open.** Report Tables 7 and 19 to 23 name neither their parameter set nor a model identifier. P-10's pass rule is not met until it is resolved; P-10's procedure is unchanged.
    - No new finding in version 3 (F-0150 and F-0151 unused).
+   - **F-0229** (Engineer to confirm): not among the test engineer's inputs for version 8, so no status is recorded here.  Results M6 v2 and REV-M6-docs v2 record that its Resolution leaves the "CALC-run_matrix v3" citation of report v3 Section 3.2 to the Team Lead's ruling under F-0230.  No row of this plan changes for it.
+   - **F-0230**: not among the test engineer's inputs for version 8, so no status is recorded here.  No row of this plan changes for it.
+   - **F-0232** (defect, minor, Technical Writer): **queued (D-0014).**  `make_listings.py --check` showed the test-tree references at 73bf5bc.  The Writer fixes the script in D-0014 and, as finder, closes it.  P-9 step 3 runs `make_listings.py --check`, and its pass rule requires exit 0 (Section 0, version 8 item 2).
+   - **F-0233**: not among the test engineer's inputs for version 8, so no status is recorded here.  No row of this plan changes for it.
+   - **F-0236** (defect, minor; the test engineer's to fix): **fixed-pending-confirmation (version 8).**  `check_listings.py` did not read the `<path>.py:<n>` form, so the 12 such references of manual v7 (Section 4.4 and the 11 rows of the Section 12 register) were neither checked nor listed as "not checked".  The fixed script reads them (Section 0, version 8 item 1).  QA, its finder, confirms.
+   - **F-0237** (docs-gap, polish, Technical Writer): **open.**  Manual v7's opening paragraph repeats "Version 6 lists".  No row of this plan changes for it.
+   - No new finding in version 8 (F-0239 unused).
 2. **Tolerances and readings I chose.** The Team Lead may change any of them.
    - ED-1's "within sampling scatter" is not quantified in the spec; I set a 4-sigma band per type at N ≥ 10,000 seeded draws.
    - C-1.2's consistency step: T§9.1 says the re-evaluation "must give" the run file's F_ref and EFPD and that both evaluate the design alone, so I require exact equality of the JSON numbers, with no tolerance. C-1.1 (a) is exact in the same way.
@@ -508,8 +522,9 @@ Pass: every row of step 2 holds and every marker of step 3 maps. A row or marker
 **P-9 C-5, the source listings** (C-5; B-4.11; AC-7). Runs after the Technical Writer generates the listings at M5.
 Inputs: the programmer's manual and its appendices at the commit that holds them (the **docs commit**); the code at that commit.
 1. Before the M5 commit, I write `tests/gatool/check_listings.py` (docstrings; read only).
-2. From the root of a detached worktree `<W>` at the docs commit: `python3 tests/gatool/check_listings.py <W> --manual <W>/.devteam/gatool/docs/general/programmers-manual.md --docs <W>/.devteam/gatool/docs/appendices/PM-*.md <W>/.devteam/gatool/docs/general/user-guide.md` (these doc paths are also the script's defaults). It lists the modules (every `gatool/*.py`, the three `ssga` modules the tool changed, T§3.9 and T§3.10, `benchmarks/gatool_matrix.py`, and any other module the manual lists), finds each module's listing, strips the line numbers and compares each listing with the file at the docs commit, then resolves every cross-reference (appendix and line range) against the listing and, where the reference names a function or class, against that symbol's span.
-Pass: every listed module has exactly one whole listing, under its own heading that names the module (an appendix may hold more than one module, each under its own sub-heading; an excerpt is not a listing); every listing equals its file line for line with numbers from 1; every cross-reference resolves: its range lies inside the listing and, where it names a function or class, inside that symbol's span; the script reports zero failures, and the script reports no table or reference as not checked. A failure is a docs-gap finding to the Technical Writer.
+2. From the root of a detached worktree `<W>` at the docs commit: `python3 tests/gatool/check_listings.py <W> --manual <W>/.devteam/gatool/docs/general/programmers-manual.md --docs <W>/.devteam/gatool/docs/appendices/PM-*.md <W>/.devteam/gatool/docs/general/user-guide.md` (these doc paths are also the script's defaults). It lists the modules (every `gatool/*.py`, the three `ssga` modules the tool changed, T§3.9 and T§3.10, `benchmarks/gatool_matrix.py`, and any other module the manual lists), finds each module's listing, strips the line numbers and compares each listing with the file at the docs commit, then resolves every cross-reference (appendix and line range, and the backquoted `<path>.py:<n>` form) against the listing and, where the reference names a function or class, against that symbol's span.  A `<path>.py:<n>` reference into a file of the checkout with no listing (the `tests/gatool/` markers) resolves when line n lies within the file at the docs commit; the script prints the line it read, for the record.
+3. From the root of `<W>`: `python3 .devteam/gatool/docs/appendices/make_listings.py --check`.
+Pass: every listed module has exactly one whole listing, under its own heading that names the module (an appendix may hold more than one module, each under its own sub-heading; an excerpt is not a listing); every listing equals its file line for line with numbers from 1; every cross-reference resolves: its range lies inside the listing and, where it names a function or class, inside that symbol's span; the script reports zero failures, and the script reports no table or reference as not checked; and `make_listings.py --check` (step 3) exits 0. A failure is a docs-gap finding to the Technical Writer.
 
 **P-10 C-6, report numbers spot-checked** (C-6; B-4.10; AC-6, AC-7). Runs at M6, when the report exists.
 Inputs: the verification and performance report; the notebooks; `results/gatool/`; and, read only, the stored module folders `results/specpga/`, `results/ssga-bwr/` and `results/afga/` at 981212c, and spec revision 3 (`docs/gatool/spec.md`) at 1673cee, Section 8.5.1 and Table 20.

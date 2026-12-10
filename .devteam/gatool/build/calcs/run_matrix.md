@@ -3,10 +3,10 @@ id: CALC-run_matrix
 type: calc-notebook
 author_role: engineer
 milestone: M6.1
-version: 4
+version: 5
 status: draft
 owner: team
-inputs: [D-0013 (M6.1: F-0204, F-0205, F-0222), F-0204, F-0205, F-0222, docs/gatool/spec.md revision 3 at 1673cee (Sections 10.3 and 11), DOCS-GEN-003 v2 (Sections 3.2, 6 and 10, Table 7), D-0011 (M5.5: F-0183, F-0184), F-0183, F-0184, REV-M5-reruns (items 2 and 4), SPEC-TECH-001 v10 (Sections 5 row 4, 9.1), results commit 981212c (read only), D-0009 (group J: F-0154, F-0153), SPEC-TECH-001 v9 (Sections 7.3, 9.1, 11), F-0153, F-0154, F-0167, D-0008 C (M4.5c) with the D-0008b amendment, PLAN-MS-001 v9 (M4.5, M4.5c), SPEC-TECH-001 v8 (Sections 3.7, 3.11, 6, 7.3, 8 item 3, 9.1, 11), TEST-PLAN-001 v3 (C-1.0 to C-1.5), BN-M4.4 (freeze record), BN-M4.5a, BN-M4.5, CALC extrapolation_220_build Cell R1, F-0117, F-0123, F-0128, F-0136, F-0141, docs/gatool/spec.md S§9.2 and Table 17, docs/cpga/report.md Section 3.1, benchmarks/cpga_convergence_check.py, the M4.5 worktree /home/user/gatool-proto/m4.5-wt at 73bf5bc (run only)]
+inputs: [D-0014 (M6.1: F-0230), F-0230, BN-M4.5 (the Section 7.3 sentence's source), docs/gatool/spec.md revision 3 at 1673cee (Table 20), D-0013 (M6.1: F-0204, F-0205, F-0222), F-0204, F-0205, F-0222, docs/gatool/spec.md revision 3 at 1673cee (Sections 10.3 and 11), DOCS-GEN-003 v2 (Sections 3.2, 6 and 10, Table 7), D-0011 (M5.5: F-0183, F-0184), F-0183, F-0184, REV-M5-reruns (items 2 and 4), SPEC-TECH-001 v10 (Sections 5 row 4, 9.1), results commit 981212c (read only), D-0009 (group J: F-0154, F-0153), SPEC-TECH-001 v9 (Sections 7.3, 9.1, 11), F-0153, F-0154, F-0167, D-0008 C (M4.5c) with the D-0008b amendment, PLAN-MS-001 v9 (M4.5, M4.5c), SPEC-TECH-001 v8 (Sections 3.7, 3.11, 6, 7.3, 8 item 3, 9.1, 11), TEST-PLAN-001 v3 (C-1.0 to C-1.5), BN-M4.4 (freeze record), BN-M4.5a, BN-M4.5, CALC extrapolation_220_build Cell R1, F-0117, F-0123, F-0128, F-0136, F-0141, docs/gatool/spec.md S§9.2 and Table 17, docs/cpga/report.md Section 3.1, benchmarks/cpga_convergence_check.py, the M4.5 worktree /home/user/gatool-proto/m4.5-wt at 73bf5bc (run only)]
 visible_to: [team-lead, architect, engineer, test-engineer, qa-reviewer, technical-writer, liaison]
 ---
 # Calculation notebook: the M4.5 run matrix and the S§9.2 checks (`run_matrix`)
@@ -16,11 +16,11 @@ visible_to: [team-lead, architect, engineer, test-engineer, qa-reviewer, technic
 | Field | Value |
 |---|---|
 | id | CALC-run_matrix |
-| purpose | Check that the M4.5 matrix (410 seeds) is complete and frozen, count its extrapolated designs, and run S§9.2 parts 1 to 5 on the 560- and 764-bundle cores; version 3: part 5 on the 240 and 240-demo blocks, and Welch's t of each demonstration against its default configuration; version 4: Welch's t of the worst-state demonstration against `ref`, and S-Table 20's measured times from `time_s` |
-| supports | AC-6; spec S§9.2 and S§10.3 items 2 to 4; technical v9 Sections 7.3 and 9.1 and the Section 11 row for this notebook; test plan v3 C-1.0 to C-1.5; dispatch D-0008 C (M4.5c, items 1 to 5) with the D-0008b amendment; F-0128 (option 1), F-0136 (option 2), F-0141 (option 1), F-0117; version 2: dispatch D-0009 (group J), F-0154, F-0153, F-0167; version 3: dispatch D-0011 (M5.5), F-0183, F-0184, report DOCS-GEN-003 Tables 24 and 25 and Section 6; version 4: dispatch D-0013 (M6.1), F-0204, F-0205, F-0222, spec Sections 10.3 item 4 (a) and 11, report DOCS-GEN-003 v2 Section 6 item 1 and Table 7 |
-| author | Engineer (M4.5c; version 2: D-0009 group J; version 3: D-0011, M5.5; version 4: D-0013, M6.1) |
-| version | 4 |
-| change note | Version 4 (2026-12-10, D-0013): New Section 7.7 cell (c) gives Welch's t of the worst-state demonstration `cp+ss+spe_pbpr-worst` against 240 `ref` on the committed run files (F-0204): F_ref +6.94, EFPD +18.94, cost +7.87, PBPR −0.10, SDM −10.74. Section 7.7's last "What the cells show" bullet and Section 8 item 7 now say that `cp_heuristics-off` passes the \|t\| > 2.1 line on F_ref, EFPD, cost and SDM, and that its PBPR (t −2.08) is just within the seed scatter (F-0205); no cell is rerun for this. Section 7.3 gains the cell `times_s.py`, which computes S-Table 20's measured mean, minimum and maximum from `time_s` and rounds once, at the end (F-0222). Two printed values change: the 240 lower bound of `ref`, `af`, `ss` from 56 to 57 s, and of `cp` from 89 to 90 s. I checked every other time in Sections 7.2 and 7.3 against `time_s` rounded once; none changes (the 41 per-configuration minute figures of Section 7.2, the 560 and 764 columns of S-Table 20, the 240 means and the `cp+spe` row, and the seed-hours 19.7 and 36.5; the chunk times come from BN-M4.5's chunk table, not from `time_s`). No other figure, table or verdict changes. Sections 1, 2, 3, 4, 5, 7.3, 7.7, 8 and 9 change. Version 3 (2026-12-10, D-0011): Section 9 names the worktree a reader can make, at the results commit 981212c (F-0183). New Section 7.7 gives two cells on the committed run files: part 5 on the 240 and 240-demo blocks, and Welch's t of each demonstration against its default configuration (F-0184). No earlier figure, table or verdict changes; Sections 1, 2, 3, 5, 8 and 9 gain the lines that say so. Version 2 (2026-12-10, D-0009): `s92.py` rebuilds the CP genome as technical v9 Section 9.1 part 1 says, with `decode` and without expressing it again, and copies `express_converged` into `g.dec` (F-0154, F-0167). I reran parts 1 to 5 on all 240 designs of 560 and 764. All 240 are now consistent, part 1 passes with no asterisk, and part 2's counts are out of 120 designs per core. No verdict changes. Sections 4, 5, 6.3, 6.4, 6.6, 7.1, 7.5, 7.6, 8 and 9 change; Section 7.3 now gives S-Table 20's estimates beside the measured times (F-0153, technical v9 Section 11 row). Version 1: first version (D-0008, M4.5c). |
+| purpose | Check that the M4.5 matrix (410 seeds) is complete and frozen, count its extrapolated designs, and run S§9.2 parts 1 to 5 on the 560- and 764-bundle cores; version 3: part 5 on the 240 and 240-demo blocks, and Welch's t of each demonstration against its default configuration; version 4: Welch's t of the worst-state demonstration against `ref`, and S-Table 20's measured times from `time_s`; version 5: the ratio of the measured times to S-Table 20's estimates on 560 and 764 |
+| supports | AC-6; spec S§9.2 and S§10.3 items 2 to 4; technical v9 Sections 7.3 and 9.1 and the Section 11 row for this notebook; test plan v3 C-1.0 to C-1.5; dispatch D-0008 C (M4.5c, items 1 to 5) with the D-0008b amendment; F-0128 (option 1), F-0136 (option 2), F-0141 (option 1), F-0117; version 2: dispatch D-0009 (group J), F-0154, F-0153, F-0167; version 3: dispatch D-0011 (M5.5), F-0183, F-0184, report DOCS-GEN-003 Tables 24 and 25 and Section 6; version 4: dispatch D-0013 (M6.1), F-0204, F-0205, F-0222, spec Sections 10.3 item 4 (a) and 11, report DOCS-GEN-003 v2 Section 6 item 1 and Table 7; version 5: dispatch D-0014 (M6.1), F-0230, spec revision 3 Table 20 |
+| author | Engineer (M4.5c; version 2: D-0009 group J; version 3: D-0011, M5.5; version 4: D-0013, M6.1; version 5: D-0014, M6.1) |
+| version | 5 |
+| change note | Version 5 (2026-12-10, D-0014):  Section 7.3 gains the cell `ratio_s.py` (F-0230).  For each of S-Table 20's three rows and each of the 560 and 764 cores, it divides the row's measured mean per-seed time, from the committed `time_s` and rounded once at the end, by the midpoint of the row's estimate as spec revision 3 Table 20 prints it (the Team Lead's ruling, D-0014).  The six ratios are 1.8, 1.7 and 1.5 on 560 and 2.2, 1.9 and 1.6 on 764, so the range is 1.5 to 2.2.  The Section 7.3 sentence "1.5 to 2.3 times S-Table 20's estimates" now gives this printed range and its basis.  The old figure came from BN-M4.5 ("about 1.5 to 2.3 times Table 20's estimates") by way of F-0153; neither states a basis, and no cell computed it.  No other figure, table or verdict changes.  Sections 1, 2, 3, 5, 7.3, 8 and 9 change.  Version 4 (2026-12-10, D-0013): New Section 7.7 cell (c) gives Welch's t of the worst-state demonstration `cp+ss+spe_pbpr-worst` against 240 `ref` on the committed run files (F-0204): F_ref +6.94, EFPD +18.94, cost +7.87, PBPR −0.10, SDM −10.74. Section 7.7's last "What the cells show" bullet and Section 8 item 7 now say that `cp_heuristics-off` passes the \|t\| > 2.1 line on F_ref, EFPD, cost and SDM, and that its PBPR (t −2.08) is just within the seed scatter (F-0205); no cell is rerun for this. Section 7.3 gains the cell `times_s.py`, which computes S-Table 20's measured mean, minimum and maximum from `time_s` and rounds once, at the end (F-0222). Two printed values change: the 240 lower bound of `ref`, `af`, `ss` from 56 to 57 s, and of `cp` from 89 to 90 s. I checked every other time in Sections 7.2 and 7.3 against `time_s` rounded once; none changes (the 41 per-configuration minute figures of Section 7.2, the 560 and 764 columns of S-Table 20, the 240 means and the `cp+spe` row, and the seed-hours 19.7 and 36.5; the chunk times come from BN-M4.5's chunk table, not from `time_s`). No other figure, table or verdict changes. Sections 1, 2, 3, 4, 5, 7.3, 7.7, 8 and 9 change. Version 3 (2026-12-10, D-0011): Section 9 names the worktree a reader can make, at the results commit 981212c (F-0183). New Section 7.7 gives two cells on the committed run files: part 5 on the 240 and 240-demo blocks, and Welch's t of each demonstration against its default configuration (F-0184). No earlier figure, table or verdict changes; Sections 1, 2, 3, 5, 8 and 9 gain the lines that say so. Version 2 (2026-12-10, D-0009): `s92.py` rebuilds the CP genome as technical v9 Section 9.1 part 1 says, with `decode` and without expressing it again, and copies `express_converged` into `g.dec` (F-0154, F-0167). I reran parts 1 to 5 on all 240 designs of 560 and 764. All 240 are now consistent, part 1 passes with no asterisk, and part 2's counts are out of 120 designs per core. No verdict changes. Sections 4, 5, 6.3, 6.4, 6.6, 7.1, 7.5, 7.6, 8 and 9 change; Section 7.3 now gives S-Table 20's estimates beside the measured times (F-0153, technical v9 Section 11 row). Version 1: first version (D-0008, M4.5c). |
 
 ## 2. Purpose
 
@@ -32,6 +32,7 @@ I answer five questions (six from version 3).
 5. For information: how far is each reference pattern extrapolated (part 4, F-0117), and how far does each combination improve on its generation 0 (part 5)?
 6. Version 3, for the report (F-0184): how far does each configuration of the 240 and 240-demo blocks improve on its generation 0 (part 5, as for 560 and 764), and does each demonstration differ from its default configuration by more than the seed scatter (Welch's t)?
 7. Version 4 (F-0204): does the worst-state demonstration `cp+ss+spe_pbpr-worst` (spec Section 10.3 item 4 (a)) differ from the reference GA, 240 `ref`, by more than the seed scatter? This is the lead that spec Section 11 asks about, for this one demonstration.
+8. Version 5 (F-0230): on the 560 and 764 cores, how many times S-Table 20's estimate is each row's measured mean per-seed time?
 
 ## 3. Inputs and sources
 
@@ -49,6 +50,7 @@ I answer five questions (six from version 3).
 | Best F_ref | the history's `F_ref_of_best` at generation 75 (part 3) and 0 (part 5) | F_ref | spec Table 17 and its note (the fitness elite's F_ref); `gatool compare`'s generation table uses the same key | "The quantity of S-Table 17" (Section 9.1 part 3) |
 | Reference pattern | `m.evaluate_patterns(m.reference_pattern)` on the default model, through `fom.make_fitness(DEFAULTS["fom"], m)` | F_ref | technical Section 9.1 part 3 and Section 6 item 5; CALC extrapolation_220_build Cell R1 (`env220.py`) | The core's default-model reference pattern through the same fitness |
 | Step | `m.dE * m.efpd_per_gwdt` = 97.83 | EFPD | technical Section 9.1 part 4 | Step bins of toybwr's accuracy figures |
+| S-Table 20 estimates (version 5) | 560: about 5, about 6, about 8; 764: about 7 to 8, about 9 to 10, about 12 to 13 (rows `ref`/`af`/`ss`, `cp`, `cp+spe`) | min | docs/gatool/spec.md revision 3 at 1673cee, Table 20 | The divisor of the Team Lead's ruling (D-0014, F-0230): the estimate's midpoint as the spec prints it |
 | Chunk log | 13 chunks, start and end times | UTC, minutes | BN-M4.5 chunk table | Chunk times are recorded there; I do not re-read the logs |
 
 ## 4. Assumptions and limitations
@@ -80,6 +82,8 @@ I answer five questions (six from version 3).
 6. **Version 3 (Section 7.7).** Part 5 on the 240 and 240-demo blocks reads the same history key at the same generations and prints the same columns as `s92_report.py` does for 560 and 764. Welch's t uses `gatool.compare.load` and `gatool.compare.welch`, the reader and the function behind compare's Welch lines, on the reported designs: t = (mean_a − mean_b) / sqrt(s_a²/n_a + s_b²/n_b), with a the demonstration, b its default, s the sample SD and n = 10.
 
 7. **Version 4.** Section 7.7 cell (c) applies the same `welch` to the worst-state demonstration (a) against 240 `ref` (b) (F-0204). Section 7.3's cell `times_s.py` pools `time_s` over the configurations of each S-Table 20 row and takes the mean, minimum and maximum in seconds, then rounds once: to whole seconds on 240, and to 0.01 min (after dividing by 60) on 560 and 764 (F-0222).
+
+8. **Version 5.** Section 7.3's cell `ratio_s.py` divides each S-Table 20 row's measured mean per-seed time on 560 and 764 (pooled as in `times_s.py`, in minutes, unrounded) by the estimate's midpoint: a single value "about a" counts as a, and a range "about a to b" as (a + b) / 2.  Ratio = mean / midpoint, rounded once, at the end, to two significant digits (F-0230).
 
 The equations are the ones above: ΔF and ΔEFPD as differences, margin = best F_ref − reference F_ref, improvement = best F_ref(75) − best F_ref(0), and SD = the sample standard deviation (n − 1).
 
@@ -787,7 +791,7 @@ done
 | 560 | 4 (chunk 2 killed by a session restart, resumed) | 307 min | 90.2 min | 120 |
 | 764 | 7 (chunk 1 killed by a machine restart, resumed) | 567 min | 90.8 min | 120 |
 
-Every chunk that ended on its own ended within 91 minutes, under the 2-hour limit. The total is about 15.8 hours. The per-seed times per configuration (table above, from `time_s`) equal BN-M4.5's per-configuration means. On 560 and 764 they are 1.5 to 2.3 times S-Table 20's estimates (F-0153, raised at M4.5b).
+Every chunk that ended on its own ended within 91 minutes, under the 2-hour limit. The total is about 15.8 hours. The per-seed times per configuration (table above, from `time_s`) equal BN-M4.5's per-configuration means. On 560 and 764, each S-Table 20 row's measured mean per-seed time is 1.5 to 2.2 times the midpoint of that row's estimate as spec revision 3 Table 20 prints it (cell `ratio_s.py` below; F-0230; first raised as F-0153 at M4.5b).
 
 **S-Table 20 against the measured times (F-0153; technical v9 Section 11 row).** The 560 and 764 columns of S-Table 20 are the spec's estimates. Beside them are the measured per-seed mean and range of the M4.5 runs, with 4 seeds running at once on 4 cores. From version 4, the cell `times_s.py` below computes them from each run file's `time_s` in seconds and rounds once, at the end (F-0222). Version 3's 240 lower bounds came from Section 7.2's minute figures after rounding, and were 1 s low (56 and 89 s). The spec's words are unchanged.
 
@@ -939,6 +943,98 @@ Section 7.2 check: minutes per seed, mean (min to max), rounded once
 **What the cell shows.** The table above equals the cell's first table at its printed digits. Against version 3, only the two 240 lower bounds change: `ref`, `af` and `ss` 56.667 s rounds to 57 s, and `cp` 89.603 s rounds to 90 s. The 240 means (66.919 and 95.298 s), the upper bounds, the `cp+spe` row and the 560 and 764 columns are unchanged. Every per-configuration figure of Section 7.2 equals the cell's last list, and the seed-hours are 19.7 (560) and 36.5 (764), as below. In Section 7.2 the minute figures were already computed from `time_s` and rounded once, so none of them changes.
 
 **S§10.3 item 3's computing cost, as measured.** The spec estimates the 240 runs on 560 and 764 at "about 32 hours of computing on one core, or about 8 hours on four". Measured: about 56 seed-hours (560 19.7, 764 36.5), and about 14.6 hours of 4-worker chunk wall time (560 307 min, 764 567 min).
+
+**Cell: measured time over S-Table 20's estimate (version 5, F-0230).**  Basis: for each S-Table 20 row and each of the 560 and 764 cores, the row's measured mean per-seed time from the committed `time_s`, rounded once at the end, divided by the midpoint of the row's estimate as spec revision 3 Table 20 prints it ("about 5 min" counts as 5; "about 7 to 8 min" counts as 7.5).  The next cell is `ratio_s.py`.  It reads `time_s` as `times_s.py` does and pools each row's configurations the same way (30 seeds for `ref`, `af` and `ss`; 10 for `cp`; 10 for `cp+spe`).  It prints the six ratios at two significant digits, with the unrounded value beside each, and their minimum and maximum.  It ran on 2026-12-10 in the detached worktree `/home/user/gatool-proto/d0014-l1/wt-981` at 981212c (`git status --porcelain` empty before and after).  The script is kept in `.devteam/gatool/_runs/D-0014-engineer-l1/scripts/`.
+
+```python
+# ratio_s.py
+"""Cell 7.3 of run_matrix (version 5, M6.1; F-0230): measured time over S-Table 20's estimate.  Read only.
+
+Usage:
+    python3 -I ratio_s.py <worktree at 981212c>
+
+Basis (Team Lead's ruling, D-0014): for each S-Table 20 row (``ref``+``af``+``ss``, 30 seeds; ``cp``, 10;
+``cp+spe``, 10) and each of the 560 and 764 cores, the row's measured mean per-seed time, from the committed
+run files' ``time_s``, divided by the midpoint of the row's estimate as spec revision 3 (1673cee) Table 20
+prints it.  A single value ("about 5") counts as itself; a range ("about 7 to 8") counts as its midpoint.
+The ratio is computed unrounded and rounded once, at the end, to two significant digits.
+
+Prints the six ratios (also unrounded, to 4 decimals) and their minimum and maximum.  No model is evaluated.
+Raises AssertionError if a folder lacks seeds 0 to 9, ValueError on an estimate string it cannot read, and
+OSError or KeyError on an unreadable or incomplete run file.
+"""
+import glob
+import json
+import os
+import re
+import sys
+
+ROWS = [("Reference GA, AFGA, SSGA", ("ref", "af", "ss")), ("CPGA", ("cp",)), ("SPECPGA", ("cp+spe",))]
+# S-Table 20's estimates in minutes, copied as spec revision 3 at 1673cee prints them (rows in ROWS order).
+EST = {"560": ("about 5", "about 6", "about 8"),
+       "764": ("about 7 to 8", "about 9 to 10", "about 12 to 13")}
+
+
+def times(wt, block, name):
+    """``time_s`` of seeds 0 to 9 of one folder, in seed order, seeds from the file names (as cell ``times_s.py``)."""
+    out = {}
+    for p in glob.glob(os.path.join(wt, "results", "gatool", block, glob.escape(name), "run_seed*.json")):
+        k = int(re.fullmatch(r"run_seed(\d+)\.json", os.path.basename(p)).group(1))
+        with open(p) as f:
+            out[k] = json.load(f)["time_s"]
+    assert sorted(out) == list(range(10)), (block, name)
+    return [out[k] for k in range(10)]
+
+
+def midpoint(text):
+    """Minutes of an S-Table 20 estimate: "about a" gives a, "about a to b" gives (a + b) / 2."""
+    m = re.fullmatch(r"about (\d+(?:\.\d+)?)(?: to (\d+(?:\.\d+)?))?", text)
+    if not m:
+        raise ValueError(text)
+    a, b = float(m.group(1)), float(m.group(2) or m.group(1))
+    return (a + b) / 2
+
+
+def main(wt):
+    """Print the six ratios, unrounded and at two significant digits, and their minimum and maximum."""
+    print("Measured mean per-seed time over S-Table 20's estimate midpoint\n")
+    print("| Row | Core | Measured mean (min) | Estimate | Midpoint (min) | Ratio | Unrounded |")
+    print("|---|---|---|---|---|---|---|")
+    ratios = []
+    for i, (label, names) in enumerate(ROWS):
+        for block in ("560", "764"):
+            t = [x for n in names for x in times(wt, block, n)]
+            mean_min = sum(t) / len(t) / 60
+            mid = midpoint(EST[block][i])
+            r = mean_min / mid
+            ratios.append(r)
+            print(f"| {label} ({', '.join(names)}) | {block} | {mean_min:.2f} | {EST[block][i]} | {mid:g} "
+                  f"| {r:.2g} | {r:.4f} |")
+    print(f"\nRange: {min(ratios):.2g} to {max(ratios):.2g} (unrounded {min(ratios):.4f} to {max(ratios):.4f})")
+
+
+if __name__ == "__main__":
+    main(sys.argv[1])
+```
+
+Printed output (`python3 -I ratio_s.py <worktree at 981212c>`):
+
+```text
+Measured mean per-seed time over S-Table 20's estimate midpoint
+
+| Row | Core | Measured mean (min) | Estimate | Midpoint (min) | Ratio | Unrounded |
+|---|---|---|---|---|---|---|
+| Reference GA, AFGA, SSGA (ref, af, ss) | 560 | 9.14 | about 5 | 5 | 1.8 | 1.8286 |
+| Reference GA, AFGA, SSGA (ref, af, ss) | 764 | 16.78 | about 7 to 8 | 7.5 | 2.2 | 2.2373 |
+| CPGA (cp) | 560 | 10.16 | about 6 | 6 | 1.7 | 1.6932 |
+| CPGA (cp) | 764 | 18.12 | about 9 to 10 | 9.5 | 1.9 | 1.9075 |
+| SPECPGA (cp+spe) | 560 | 11.79 | about 8 | 8 | 1.5 | 1.4744 |
+| SPECPGA (cp+spe) | 764 | 20.16 | about 12 to 13 | 12.5 | 1.6 | 1.6125 |
+
+Range: 1.5 to 2.2 (unrounded 1.4744 to 2.2373)
+```
+
+**What the cell shows.**  Each measured mean in the cell's table equals the 560 or 764 mean of the S-Table 20 table above at its printed digits.  The six ratios run from 1.5 (`cp+spe` on 560) to 2.2 (`ref`, `af`, `ss` on 764).  No ratio lies near a rounding boundary of two significant digits (unrounded 1.4744 to 2.2373).  The old figure, 1.5 to 2.3, is BN-M4.5's, which states no basis.  It does not follow from this basis, whose upper end is 2.2.  No verdict depends on the ratio.
 
 ### 7.4 Compare tables
 
@@ -1758,6 +1854,7 @@ Sanity check: the Welch line of cp+ss+spe against ref in the committed 240 compa
 6. **Part 5:** every combination improves on its generation 0 on both cores (means +14 to +52). One seed out of 240 is negative (764 `cp+af` seed 0).
 7. **Version 3, for the report (F-0184).** Section 7.7 is the source for the 240 and 240-demo part 5 figures and for the Welch t of each demonstration against its default. Part 5 on 240: every one of the 170 seeds improves on generation 0. Of the three `cp+ss+spe` demonstrations, only `fresh-first` differs from `cp+ss+spe` by more than the seed scatter (EFPD, cost, SDM). Spec Section 11's case, SPE under the worst-state PBPR (`pbpr-worst`), stays within the scatter on every figure, with F_ref (+1.96) and PBPR (−2.04) the nearest to the line. `ref_heuristics-off` differs from `ref` on all five figures. `cp_heuristics-off` differs from `cp` on F_ref, EFPD, cost and SDM, and its PBPR (t −2.08) is just within the seed scatter.
 8. **Version 4, spec Section 11's question (F-0204).** The worst-state demonstration `cp+ss+spe_pbpr-worst` leads 240 `ref` in mean F_ref (800.886 against 799.236) by more than the seed scatter (t +6.94), with PBPR (−0.10) within it. This answers the question for spec Section 10.3 item 4 (a) alone: it is the only worst-state run, and no other SPE combination was run under that rule.
+9. **Version 5, run times against S-Table 20 (F-0230).**  On the 560 and 764 cores, each S-Table 20 row's measured mean per-seed time is 1.5 to 2.2 times the midpoint of the row's estimate (Section 7.3, cell `ratio_s.py`).  This replaces the unsourced "1.5 to 2.3".  No verdict changes.
 
 ## 9. How to reproduce
 
@@ -1765,7 +1862,7 @@ Sanity check: the Welch line of cp+ss+spe against ref in the committed 240 compa
 
 ```bash
 export OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1
-S=<D-0008 scripts folder>; J=<D-0009 scripts folder>; K=<D-0011 scripts folder>; H=<D-0013 scripts folder>; W=<worktree at 981212c>; cd <scratch>
+S=<D-0008 scripts folder>; J=<D-0009 scripts folder>; K=<D-0011 scripts folder>; H=<D-0013 scripts folder>; L=<D-0014 scripts folder>; W=<worktree at 981212c>; cd <scratch>
 python3 -I $S/matrix_check.py $W matrix_check.json > matrix_check.txt        # C-1.0, about 1 min
 python3 -I $S/c10_table.py matrix_check.json > c10_table.md                   # table 7.2
 nohup python3 -I $J/s92.py $W 560 s92_560.json 2 > s92_560.log 2>&1 &         # parts 1 to 5, 3 to 5 min (both at once)
@@ -1776,13 +1873,14 @@ python3 -I $K/part5_240.py $W > part5_240.txt                                # S
 python3 -I $K/welch_demo.py $W > welch_demo.txt                              # Section 7.7 cell (b), seconds
 python3 -I $H/welch_ref.py $W > welch_ref.txt                                # Section 7.7 cell (c), version 4, seconds
 python3 -I $H/times_s.py $W > times_s.txt                                    # Section 7.3 cell, version 4, seconds
+python3 -I $L/ratio_s.py $W > ratio_s.txt                                    # Section 7.3 cell, version 5, seconds
 cd $W && for b in 240 240-demo 560 764; do python3 -m gatool compare <name>=results/gatool/$b/<name> ... \
     --out results/gatool/$b/comparison; done                                  # names in the driver's block order
 ```
 
-For a rerun, give compare's `--out` a scratch folder, so the committed tables stay as they are. The scripts are kept in `.devteam/gatool/_runs/D-0008-engineer-m4.5c/scripts/` (S), `.devteam/gatool/_runs/D-0009-engineer-j/scripts/` (J) `.devteam/gatool/_runs/D-0011-engineer-c2/scripts/` (K, version 3) and `.devteam/gatool/_runs/D-0013-engineer-h1/scripts/` (H, version 4).
+For a rerun, give compare's `--out` a scratch folder, so the committed tables stay as they are. The scripts are kept in `.devteam/gatool/_runs/D-0008-engineer-m4.5c/scripts/` (S), `.devteam/gatool/_runs/D-0009-engineer-j/scripts/` (J) `.devteam/gatool/_runs/D-0011-engineer-c2/scripts/` (K, version 3) `.devteam/gatool/_runs/D-0013-engineer-h1/scripts/` (H, version 4) and `.devteam/gatool/_runs/D-0014-engineer-l1/scripts/` (L, version 5).
 
-Every figure in Sections 7.2, 7.5 and 7.7, and every measured per-seed time and seed-hour figure of Section 7.3, is printed by these commands. The results are deterministic: the evaluations use no random numbers, and each design is evaluated alone.
+Every figure in Sections 7.2, 7.5 and 7.7, and every measured per-seed time, seed-hour figure and ratio to S-Table 20's estimates of Section 7.3, is printed by these commands. The results are deterministic: the evaluations use no random numbers, and each design is evaluated alone.
 
 **Rerun from a clean start.** I moved the first outputs aside and reran every command above on 2026-12-10, from `matrix_check.py` to `s92_report.py`, with the compare tables written to a scratch folder. Every output file was byte-identical to the first run (`cmp`), and so was every block's `comparison.txt` against the committed one.
 
@@ -1791,3 +1889,5 @@ Every figure in Sections 7.2, 7.5 and 7.7, and every measured per-seed time and 
 **Version 3 run and rerun from a clean start.** On 2026-12-10 I made the worktree `/home/user/gatool-proto/m5.5-eng/wt-981` with `git worktree add --detach ... 981212c`. `git diff --stat 73bf5bc 981212c -- gatool ssga toybwr tests benchmarks` was empty there. I ran `part5_240.py` and `welch_demo.py` into `/home/user/gatool-proto/m5.5-eng/out/`, and again into `out/run2/`. Both outputs were byte-identical between the two runs (`cmp`), and `git status --porcelain` in the worktree stayed empty. I did not rerun Sections 7.2 and 7.5; version 3 changes none of their figures. REV-M5-reruns item 2 reran them at 981212c, and they matched.
 
 **Version 4 run and rerun from a clean start.** On 2026-12-10 I made the worktree `/home/user/gatool-proto/d0013-h1/wt-981` with `git worktree add --detach ... 981212c`. I ran `welch_ref.py` and `times_s.py` (1 process each, no GA run, no model evaluation) into `/home/user/gatool-proto/d0013-h1/out/`, and again into `out/run2/`. Both outputs were byte-identical between the two runs (`cmp`), and `git status --porcelain` in the worktree stayed empty. I did not rerun any other cell; version 4 changes none of their figures.
+
+**Version 5 run and rerun from a clean start.**  On 2026-12-10 the Engineer made the worktree `/home/user/gatool-proto/d0014-l1/wt-981` with `git worktree add --detach ... 981212c`.  `ratio_s.py` (1 process, no GA run, no model evaluation) ran into `/home/user/gatool-proto/d0014-l1/out/`, and again into `out/run2/`.  The two outputs were byte-identical (`cmp`), and `git status --porcelain` in the worktree stayed empty.  No other cell was rerun; version 5 changes none of their figures.
