@@ -7,7 +7,7 @@ version: 1
 status: draft
 owner: team
 inputs: [BRIEF-001 v2, docs/gatool/spec.md rev 2 (Sections 3 to 5, 9, 10), SPEC-REV3-DELTA v8 (Sections 0, 9), CALC-run_matrix v2, BN-M4.4 with its addendum, REV-M4.5, results/gatool/ at the results commit 981212c (four compare tables and the run files), docs/cpga/report.md, docs/specpga/report.md, GLOSSARY v1]
-visible_to: [team-lead, technical-writer, beta-tester, liaison, release-manager, qa-reviewer]
+visible_to: [team-lead, technical-writer, beta-tester, liaison, release-manager, qa-reviewer, test-engineer]
 ---
 # The Configurable GA Tool (gatool) on the Toy BWR Model: Verification and Performance Report
 

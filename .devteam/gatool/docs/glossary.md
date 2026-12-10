@@ -7,7 +7,7 @@ version: 2
 status: draft
 owner: team
 inputs: [D-0010 (A3), DOCS-GEN-001 v4, DOCS-GEN-002 v4, SPEC-TECH-001 v9 Section 13, CALC run_matrix v2, DOCS-GEN-001 v1 (glossary proposals), DOCS-GEN-002 v1 (glossary proposals), SPEC-TECH-001 v8 Section 13, SPEC-REV3-DELTA v8, BN-M4.4 (freeze record, with its addendum), BN-M4.5a]
-visible_to: [team-lead, writer, beta-tester, liaison, release-manager]
+visible_to: [team-lead, technical-writer, beta-tester, liaison, release-manager, qa-reviewer, test-engineer]
 ---
 # Glossary
 
