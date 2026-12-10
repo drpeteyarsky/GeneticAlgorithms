@@ -7,7 +7,7 @@ version: 1
 status: draft
 owner: team
 inputs: [D-0011 (M6.3 part 1 and M5.5 confirmations), SPEC-REV3-DELTA v10, BN-M6-spec-rev3 v2, docs/gatool/spec.md revision 3 (working tree) and revision 2 (git show HEAD:docs/gatool/spec.md), F-0173, F-0182, F-0183, F-0184, F-0186, F-0187, SPEC-TECH-001 v11 (Section 5), CALC-run_matrix v3, BN-M5.5, REV-M5-reruns, commits 981212c and 37af2ca (my own detached worktrees)]
-visible_to: [team-lead, architect, engineer, test-engineer, qa-reviewer, liaison]
+visible_to: [team-lead, architect, engineer, test-engineer, qa-reviewer, liaison, release-manager]
 ---
 # QA review REV-M6-spec of spec revision 3 (from delta version 10) and the M5.5 fixes
 Verdict: **pass**

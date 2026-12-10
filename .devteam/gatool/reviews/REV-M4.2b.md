@@ -7,7 +7,7 @@ version: 1
 status: draft
 owner: team
 inputs: [SPEC-TECH-001 v6 (Section 4 rows M4.2b and M4.1d; Sections 3.2 R4, R5, R7 to R10, R12 to R14; 3.4; 3.10; Section 8 item 4; Section 9 tests 1, 3, 4, 8b, 9a, 9b, 10, 18; Section 12 risk 3a), PLAN-MS-001 (milestones), BN-M4.2b, BN-M4.1d, BN-M3.5b, CALC-M4.2b-LOADING-GENE-GAUSSIAN, CALC-M3.5b-LOADING-GENE-DRAW, toybwr 2.2.0 interface note, REV-M4.2a, REV-M2-spec, F-0026, F-0054, F-0065, F-0066, F-0086, F-0095, F-0112, F-0116, commit eb8ba5c (detached worktree), results/, /home/user/gatool-proto/m3.5/proto_out35b (read only)]
-visible_to: [team-lead, liaison, architect, engineer, test-engineer, qa-reviewer]
+visible_to: [team-lead, liaison, architect, engineer, test-engineer, qa-reviewer, release-manager]
 ---
 # QA review REV-M4.2b of M4.2b (commit eb8ba5c), with a check of the M4.1d merge
 Verdict: **pass with fixes**

@@ -7,7 +7,7 @@ version: 1
 status: draft
 owner: team
 inputs: [D-0008 (QA task B, REV-M4.5a), PLAN-MS-001 v9 (M4.5a), SPEC-TECH-001 v8 (Sections 3.11, 7.3, 8 item 3), BN-M4.5a, BN-M4.4 (with its addendum), REV-M4.4, F-0122, F-0138, F-0139, F-0140, `git diff 88d908d 73bf5bc` and `git show` of both commits (read only), /home/user/gatool-proto/m4.5a/item7_cmp.txt and item7.log]
-visible_to: [team-lead, architect, engineer, test-engineer, qa-reviewer, liaison]
+visible_to: [team-lead, architect, engineer, test-engineer, qa-reviewer, liaison, release-manager]
 ---
 # QA review REV-M4.5a of the M4.5 commit 73bf5bc against the freeze commit 88d908d
 Verdict: pass with fixes

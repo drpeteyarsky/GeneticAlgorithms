@@ -7,7 +7,7 @@ version: 1
 status: draft
 owner: team
 inputs: [D-0010 (M5.3, A2), TEST-PLAN-001 v4 (P-12, P-8, C-3, FZ-2a to FZ-4, C-1), SPEC-TECH-001 v9 Section 5, CALC-TOYBWR-IDENTITY, CALC-PRESET-MATCH, CALC-run_matrix v2, BN-M4.4 with its addendum, BN-M4.5a, BN-M4.5, the other build notes (Known limitations), REV-M4.4, REV-M4.5, F-0148, F-0154, commits 88d908d, 73bf5bc and 981212c (my own worktrees), /home/user/gatool-proto/m3.4b-work/rows210/ (read only)]
-visible_to: [team-lead, architect, engineer, test-engineer, qa-reviewer, liaison]
+visible_to: [team-lead, architect, engineer, test-engineer, qa-reviewer, liaison, release-manager]
 ---
 # QA review REV-M5-reruns of the M5 notebook reruns (P-12) and the shortcut register (C-3)
 Verdict: **pass with fixes**

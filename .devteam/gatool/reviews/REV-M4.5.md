@@ -7,7 +7,7 @@ version: 1
 status: draft
 owner: team
 inputs: [D-0008 F (REV-M4.5), PLAN-MS-001 (milestones), SPEC-TECH-001 v8, TEST-PLAN-001 v3, BN-M4.4 with its addendum, BN-M4.5a, BN-M4.5, CALC-run_matrix, F-0125, F-0152 to F-0158, spec (S§9.2, S§10.3), the M4.5 commit 73bf5bc (my own worktree), results/gatool/ at the results commit 981212c]
-visible_to: [team-lead, architect, engineer, test-engineer, qa-reviewer, technical-writer, liaison]
+visible_to: [team-lead, architect, engineer, test-engineer, qa-reviewer, technical-writer, liaison, release-manager]
 ---
 # QA review REV-M4.5 of the M4.5 run matrix (M4.5b runs, M4.5c `run_matrix` and results)
 Verdict: **pass with fixes**

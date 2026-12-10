@@ -7,7 +7,7 @@ version: 4
 status: in-review
 owner: team
 inputs: [PLAN-MS-001 v3, CALC-M3.2b-WINDOW11, BN-M3.2b, CALC-M3.1-ND-GENE v2, CALC-M3.2-FUEL-SELECTION v2, CALC-M3.3-resume-identity v2, F-0018, F-0031, F-0032, F-0033, REV-M3-prototypes v1, worktrees m3.2b a3bea73 / m3.1 4ecda21 / m3.3 99e8e1e / toybwr-2.1.0-119ea0c / toybwr-2.1.0 2a4b439, D-0006: CALC-EXTRAP-EXPOSURE v1, CALC-EXTRAP-220-BUILD v2, CALC-M3.5-LOADING-GENE v1, CALC-M3.5b-LOADING-GENE-DRAW v1, CALC-M3.2b-WINDOW11 v3, BN-M3.4, BN-M3.4b, BN-M3.5, BN-M3.5b, BN-M3.2b v3, F-0061, worktrees m3.4 3cfbf1c / m3.4b 436fc20 with toybwr of 433a6d5 / proto/m3.5 a8863f9 and eedf5f4]
-visible_to: [team-lead, architect, engineer, test-engineer, qa-reviewer]
+visible_to: [team-lead, architect, engineer, test-engineer, qa-reviewer, release-manager]
 ---
 # QA review REV-M3-prototypes of the M3 prototypes (M3.1, M3.2, M3.2b, M3.3, M3.4, M3.4b, M3.5, M3.5b)
 Verdict: **pass** (version 4; versions 2 and 3: pass with fixes)

@@ -7,7 +7,7 @@ version: 1
 status: draft
 owner: team
 inputs: [BN-M4.4 (build/notes/M4.4-freeze.md), CALC-TOYBWR-IDENTITY, CALC-PRESET-MATCH, CALC-EXTRAP-220-BUILD v2, SPEC-TECH-001 v7 (Section 8; Section 9 tests 1 and 16), PLAN-MS-001 v8 (M4.4), docs/gatool/spec.md S§9.1, F-0062, F-0106, F-0107, D-0007 (task F, REV-M4.4), freeze commit 88d908d, results/, /home/user/gatool-proto/m4.4-work and m3.4b-work/rows210 (read only)]
-visible_to: [team-lead, architect, engineer, test-engineer, qa-reviewer, liaison]
+visible_to: [team-lead, architect, engineer, test-engineer, qa-reviewer, liaison, release-manager]
 ---
 # QA review REV-M4.4 of the M4.4 numerics and toybwr freeze (freeze commit 88d908d)
 Verdict: **pass**

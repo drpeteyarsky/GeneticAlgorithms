@@ -54,3 +54,6 @@ Pete's answer (verbatim card tap): Chose "Confirm all; write CPGA revision".
 - F-0209 closed by the Writer; F-0252 deferred. Technical v13 Section 3.8 / row 1f: "`1.0.0.dev0` in the first release (73bf5bc); `1.0.0` with the first product-code change after it (F-0252)". Manual v11 Section 3: "`__version__` (`"1.0.0.dev0"` in this release; `1.0.0` comes with the first product-code change after it (F-0252))".
 - R1 P-9 at 50d228f + docs: failures 0, not checked 0, exit 0; make_listings --check exit 0.
 - Product code equals 73bf5bc; tests and benchmarks equal db54290. No finding open (deferred: F-0152, F-0198, F-0252). AC-7 read of the changed lines: clean.
+
+### Record-edit approval (not a numbered decision)
+(Pete, 2026-12-10 21:58Z, card: "May I make the routine record edits the team's automatic check blocked?" chose "Yes, make the edits". Liaison applied D-0017 triage frontmatter to F-0255..F-0258 and added release-manager to visible_to of 8 reviews.)
