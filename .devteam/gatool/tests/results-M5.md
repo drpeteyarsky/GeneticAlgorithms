@@ -6,7 +6,7 @@ milestone: M5.5
 version: 2
 status: draft
 owner: team
-inputs: [D-0012, TEST-PLAN-001 v6, REV-M5, F-0173, F-0174, F-0182, F-0210, F-0211, F-0212, F-0213, P-1 map (/home/user/gatool-proto/m5/p1-map.md), SPEC-TECH-001 v11 (Section 5), BN-M4.1, BN-M5.5, M5.5 tests commit 37af2ca, TEST-PLAN-001 v5 (Sections 13 and 14), D-0010, decision #20, SPEC-TECH-001 v9, SPEC-BEH-001 v8, BRIEF-001 version 2, BN-M4.4 (with its addendum), BN-M4.5, BN-M4.5a, CALC-run_matrix v2, CALC-loading_gene_gaussian, CALC-preset_match, CALC-toybwr_identity, DOCS-GEN-001 v4 (user guide), DOCS-GEN-002 v4 (programmer's manual, Appendices A to K), P-1 map (M5.1), F-0155 to F-0158]
+inputs: [D-0012, TEST-PLAN-001 v6, REV-M5, F-0188, docs commit 28baf1f (DOCS-GEN-002 v6, PM-J v2), M5.5b tests commit 5a6748e, F-0173, F-0174, F-0182, F-0210, F-0211, F-0212, F-0213, P-1 map (/home/user/gatool-proto/m5/p1-map.md), SPEC-TECH-001 v11 (Section 5), BN-M4.1, BN-M5.5, M5.5 tests commit 37af2ca, TEST-PLAN-001 v5 (Sections 13 and 14), D-0010, decision #20, SPEC-TECH-001 v9, SPEC-BEH-001 v8, BRIEF-001 version 2, BN-M4.4 (with its addendum), BN-M4.5, BN-M4.5a, CALC-run_matrix v2, CALC-loading_gene_gaussian, CALC-preset_match, CALC-toybwr_identity, DOCS-GEN-001 v4 (user guide), DOCS-GEN-002 v4 (programmer's manual, Appendices A to K), P-1 map (M5.1), F-0155 to F-0158]
 visible_to: [team-lead, test-engineer, engineer, qa-reviewer, liaison, technical-writer, release-manager]
 ---
 # Results M5 (M5.2): test plan v5 executed at the M5 commit
@@ -261,7 +261,7 @@ F-0189 to F-0197 are unused. I raised no finding for the S§9.2 cells (decision 
 
 ## M5.5 confirmation (2026-12-10)
 
-D-0012, stage 1: P-0, P-1 and P-8 under test plan version 6, at the M5.5 tests commit. P-9 (C-5) under version 6 is stage 2 and waits for the docs commit with the new Appendix J; its rows will follow here.
+D-0012, stage 1: P-0, P-1 and P-8 under test plan version 6, at the M5.5 tests commit. P-9 (C-5) under version 6 is stage 2; its rows are under "Stage 2: P-9" below.
 
 | Item | Value |
 |---|---|
@@ -286,6 +286,25 @@ D-0012, stage 1: P-0, P-1 and P-8 under test plan version 6, at the M5.5 tests c
 **AC-9 at M5.5: Met (grep part).** P-8 passes under version 6 with no reading of my own, and F-0173 and F-0182 are closed; P-1's T12, T13, T27, T28 and T1.c pass again at 37af2ca. QA reviews the register (C-3). This replaces the M5.2 wording "Met (grep part), pending F-0173 and F-0182".
 
 **Findings at M5.5 (stage 1).** F-0177 is closed (T30 above). F-0174 and F-0210 to F-0213 are fixed-pending-confirmation (QA confirms at F1). I raised no new finding: F-0214 to F-0217 are unused.
+
+### Stage 2: P-9 C-5, the source listings (2026-12-10)
+
+D-0012, stage 2: P-9 under test plan version 6, with the widened `tests/gatool/check_listings.py` of the M5.5b tests commit 5a6748e, on the docs commit 28baf1f, which holds the programmer's manual version 6 and Appendix J version 2 (F-0188).
+
+| Item | Value |
+|---|---|
+| Commit under test | `28baf1ff1dc88ccec049140871a06c04ca06fc45` (docs commit: manual version 6, Appendix J with whole listings). It is the later of the two commits: 5a6748e (`5a6748efbdea…`, M5.5b tests commit) is its ancestor |
+| Worktree | `/home/user/gatool-proto/m5.5-te/wt-28b`, detached at 28baf1f; `status --porcelain` empty |
+| Code and script | `git diff --quiet 73bf5bc 28baf1f -- gatool ssga toybwr benchmarks requirements.txt` exits 0, so the listings (generated from 73bf5bc) are compared with the same code. `git diff 5a6748e 28baf1f -- gatool ssga toybwr benchmarks tests` is empty. `check_listings.py` at 28baf1f equals, byte for byte, the script I widened at stage 1 |
+| Logs and scripts | `/home/user/gatool-proto/m5.5-te/logs/` (`p9-28baf1f.log`, `p9-trace.log`, `p9-table.log`); supplements `/home/user/gatool-proto/m5.5-te/scripts/p9_trace.py` and `p9_table.py` (read only) |
+
+| Test | Pass/Fail | Evidence | Finding |
+|---|---|---|---|
+| C-5 Source listings (P-9, version 6) | Pass | Step 2, from the worktree root: `python3 tests/gatool/check_listings.py /home/user/gatool-proto/m5.5-te/wt-28b --manual <W>/.devteam/gatool/docs/general/programmers-manual.md --docs <W>/.devteam/gatool/docs/appendices/PM-*.md <W>/.devteam/gatool/docs/general/user-guide.md` exits 0 with **failures: 0** (`p9-28baf1f.log`). **Listings:** 14 modules, each with exactly one whole listing under its own heading that names it, equal to its file line for line and numbered from 1: the 10 `gatool/*.py` modules (Appendices A to I; Appendix A holds `__init__` and `__main__`, each under its own sub-heading), `benchmarks/gatool_matrix.py` (K), and in Appendix J `ssga/reference_ga.py` (631 lines), `ssga/cpga.py` (793) and `ssga/specpga.py` (229), each under its own sub-heading. No excerpt remains. **Cross-references:** the script resolves 107, all inside their listing and, where they name a function or class, inside its span; these include Section 6.2's "Appendix J, `ssga/cpga.py`, lines 244–259", inside `fresh_draw` (244 to 259) (`p9-trace.log`). The script does not read the 11 rows of Section 5's table, because the column is headed "Lines (Appendix J)" and not "Lines" (F-0215). I checked them with `p9_table.py`, using the script's own span helper and the strict rule for a table row: all 11 resolve, and each range equals the span from the first name's first line to the last name's last line (`p9-table.log`). The script reports 2 references as not checked and 2 as notes; I checked all 4 by hand at 28baf1f: manual line 250, "line 641", is in `gatool/settings.py` (Section 4.4, Validation Order), and line 641 is the E9 `shortcut:` inside `validate`; manual line 157, "line 119", is the `debut_parent = both` `shortcut:` of `gatool/loop.py` (`debut` is a parameter, not a symbol); manual line 174, "lines 216–219", is the `genome_record` call inside `runner._seed` (187 to 226); manual line 347, "line 2" of `fuel3.toml`, is not a module listing (see F-0214). Every listed module has one whole listing, every listing equals its file, and every cross-reference resolves. F-0188 is closed | F-0188 (closed); F-0214, F-0215 (new) |
+
+**AC-7 at M5 (M5.5): Met for its M5 part.** C-5 (P-9) passes under version 6, and the M5 part of C-4 (the walks UW-1 to UW-6) passed at M5.2. C-4's full review, P-10 and C-6 are M6's. This replaces the M5.2 wording "Not met at M5 (open)".
+
+**Findings at M5.5 (stage 2).** F-0188 is closed (P-9 above). I raised two new findings: **F-0214** (docs-gap, minor, to the Technical Writer): the manual's Section 11 and its shortcut table still name `tests/gatool/data/fuel3.toml`, which the M5.5 tests commit deleted; **F-0215** (design-concern, minor, to me): `check_listings.py` skips a table whose line column carries a qualifier, such as "Lines (Appendix J)", without saying so. F-0216 and F-0217 are unused.
 
 ## Appendix A. The P-1 map: test ids to pytest nodes (M5.5 correction 2, F-0211)
 

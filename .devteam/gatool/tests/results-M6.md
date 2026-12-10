@@ -1,0 +1,127 @@
+---
+id: TEST-RESULTS-M6
+type: test-results
+author_role: test-engineer
+milestone: M6.3
+version: 1
+status: draft
+owner: team
+inputs: [D-0012 (M6.3 part 2), TEST-PLAN-001 v6 (Section 13, P-10), DOCS-GEN-003 v2 (docs/general/report.md), CALC-run_matrix v3, CALC-PRESET-MATCH, CALC-TOYBWR-IDENTITY, results/gatool/ at 981212c]
+visible_to: [team-lead, test-engineer, engineer, qa-reviewer, liaison, technical-writer, release-manager]
+---
+# Results M6
+
+This file holds the M6 test rows. Each procedure has its own section. Another procedure of M6.3 (P-9, E2 stage 2) may add its own section here; this version holds P-10 only.
+
+## P-10 C-6: report numbers spot-checked (B-4.10; AC-6, AC-7)
+
+### Record
+
+| Item | Value |
+|---|---|
+| Report under test | DOCS-GEN-003 version 2, `docs/general/report.md` (the workspace file equals my dispatch copy byte for byte) |
+| Results under test | `results/gatool/` at the results commit 981212c, read in my own detached worktree `/home/user/gatool-proto/m6-te-f2/wt` (outside the repo tree; read only) |
+| Notebooks | CALC-run_matrix v3, CALC-PRESET-MATCH, CALC-TOYBWR-IDENTITY (the dispatch copies) |
+| Environment | Python 3.13.18, standard library only (`json`, `statistics`, `math`, `random`); no model run |
+| Scripts | `pick_rows.py`, `recompute.py`, `welch18a.py`, `misc.py`, `r2_check.py`, with the output `recompute.out`; kept in my run folder `_runs/D-0012-test-engineer-f2/scripts/`. Each has a docstring. Run each as `python3 -I <script> <worktree>/results/gatool` (`pick_rows.py` and `r2_check.py` take the report and `preset_match.md` instead). |
+
+### How I picked and checked the rows
+
+1. **Tables.** Every numbered table of the report: Tables 1 to 26, with 9a and 18a (28 tables). The Section 11 file list and the Appendix B term list have no table number and hold no result, so I left them out.
+2. **Rows.** For each table I took the first body row, the last body row and one row picked by `random.Random(<table number>)`. The test plan does not give the draw. I used `random.Random(n).randrange(1, rows - 1)`, which picks from the rows between the first and the last, so I get three different rows. The seed is the table number as an integer, or the string `"9a"` or `"18a"`. Table 26 has two rows, so I checked both.
+3. **Recomputation.** I recomputed each number from the run files where they hold it: the reported design (`reported`), the history (`F_ref_of_best`, the key CALC-run_matrix uses), `time_s`, `config`, `model_version`, `window_efpd`, `verified` and `warnings`. I used the sample SD (n − 1) and the Welch t with unequal variances. Where a number needs a model evaluation that the run files do not hold (settling, the reference-pattern bar, the freeze checks, the preset match), I took it from the notebook's printed output. Then I compared it with the report at the report's printed digits.
+4. **Over the PBPR limit.** I took a design to be over the limit when the largest entry of its `pbpr_states` is above 1.0. In every 240, 560, 764 and 240-demo folder, this count equals the compare table's.
+5. **Naming.** P-10 also requires each table to name its parameter set and one identifier. I applied this to the result tables. Tables 1, 2, 8 and 17 are records or definitions, and Table 26 is toybwr's own measurement, so the rule is N/A for them.
+6. **Outside my inputs.** Some numbers come only from sources outside P-10's inputs (the report, the notebooks and `results/gatool/`). These are spec Section 8.5.1, spec Table 20, and the stored folders `results/specpga/`, `results/ssga-bwr/` and `results/afga/`. Where a row holds such a number, the row is marked "Not checkable" for that number, and I list the number in the Evidence column. I raise no finding for these numbers.
+
+### Rows
+
+| Test | Pass/Fail | Evidence | Finding |
+|---|---|---|---|
+| P-10 T1 r1 (gatool freeze commit) | Pass | `git rev-parse 88d908d` = 88d908d1f53c41f0323dc8028d7ab900e3aa4850 (CALC-TOYBWR-IDENTITY R1, HEAD at the freeze commit). | – |
+| P-10 T1 r3 (toybwr) | Pass | 2.2.0 and 576c314f2d1a644bb950e01d6f88c56221a1fa87 (TOYBWR-IDENTITY R1: MODEL_VERSION 2.2.0; last commit touching `toybwr/`). | – |
+| P-10 T1 r9 (stored identifier) | Pass | `bwr-toy-2.0.0+data.4b40e548443b` (PRESET-MATCH R1, stored seeds of every preset). | – |
+| P-10 T2 r1 (Run) | Pass | All 410 run files: seeds 0 to 9 per folder; cores 240, 560, 764; `run.data` None (released file); `fuel.fresh_types` None, `fuel.fresh` [A, B]. | – |
+| P-10 T2 r2 (GA) | Pass | One `ga` record in all 410 files: pop_size 75, n_gen 75, p_cross 0.8, p_mut 0.2, n_elite 1, n_hof 5, n_cycles 8. | – |
+| P-10 T2 r8 (With `spe`) | Pass | `spe` record: stages [["move"], ["move","fresh","dmax"]] (the only other form is `fresh-first`'s, Table 17), debuts [25], frozen_design A, frozen_move shared, debut_mode mutated, debut_parent fitness_elite. | – |
+| P-10 T3 r1 (Reference GA) | Pass | 240 `ref` run files (equal to the stored seeds: PRESET-MATCH R2, 10 of 10): 799.236 ± 0.277, 470.5 ± 35.1, 25.03 ± 1.45, 0.998 ± 0.010, 0.039 ± 0.007, Fresh 20.7, 5.331 ± 0.261, 4 of 10, 1.010, 799.159. Identifier and parameter set are named in Section 3.1. | – |
+| P-10 T3 r2 (CPGA) | Pass on 13 of 14 numbers; 1 not checkable | PRESET-MATCH R1 (stored `cpga`): 799.2342 ± 0.3103, 486.4485 ± 33.3051, 24.9400 ± 0.6769, 1.0052 ± 0.0177, 0.0454 ± 0.0057; from R2's stored seeds: M$ per 100 EFPD 5.1427 ± 0.2709, 6 of 10 over, max 1.0271, mean F_ref within the limit 799.37735 (4-decimal inputs). Not checkable: Fresh 20.8 (stored run files only). | – |
+| P-10 T3 r4 (SPECPGA) | Pass on 13 of 14 numbers; 1 not checkable | R1 stored: 800.0533 ± 0.5872, 765.7899 ± 90.2324, 28.0200 ± 1.1213, 1.0405 ± 0.0435, 0.0145 ± 0.0065; from R2's stored seeds: PBPR mean 1.04054, SDM mean 0.01447, 3.6945 ± 0.3354, 7 of 10, max 1.1029, 800.68513 (4-decimal inputs, so the last digit of 1.041 and 3.694 agrees within the inputs' precision). Not checkable: Fresh 21.6. | – |
+| P-10 T4 r1 (Reference GA) | Pass | 240 `ref` histories (`F_ref_of_best`), gens 0 to 75: 796.9654, 798.4035, 798.7744, 798.7935, 798.8282, 798.9436, 798.9704, 799.1342, 799.2361. | – |
+| P-10 T4 r2 (CPGA) | Pass on 4 of 9 numbers; 5 not checkable | R1 stored gens 10, 25, 50, 75: 798.7692, 798.9458, 799.1370, 799.2342. Not checkable: gens 0, 20, 30, 40, 60 (797.940, 798.889, 798.954, 799.124, 799.152). | – |
+| P-10 T4 r4 (SPECPGA) | Pass on 4 of 9 numbers; 5 not checkable | R1 stored gens 10, 25, 50, 75: 798.5013, 799.0545, 799.7022, 800.0533. Not checkable: gens 0, 20, 30, 40, 60. | – |
+| P-10 T5 r1 (Elite mating only) | Not checkable | Every number comes from `results/ssga-bwr/` (spec Table 18), which is outside P-10's inputs. | – |
+| P-10 T5 r3 (Strong cost appeal) | Not checkable | As r1. | – |
+| P-10 T5 r4 (default) | Pass | 240 `ss` run files (equal to the stored `ssga` seeds, R2): 799.651 ± 0.267, 521.7 ± 4.8, 25.79, 4.944; Welch t against 240 `ref` +3.408. | – |
+| P-10 T6 r1 (Reference GA, seeds 0 to 4) | Pass on 7 of 8 numbers; 1 not checkable | 240 `ref` seeds 0 to 4: 799.1703 ± 0.2819, PBPR 0.99668, SDM 0.03870, 467.047 EFPD, 25.44 M$, 3 of 5 meeting PBPR ≤ 1 and SDM ≥ 0.01. Not checkable: F_AF 799.444 (the `ref` run files hold no AF fitness). | – |
+| P-10 T6 r2 (CPGA revision 2) | Not checkable | Not the stored `cpga` seeds 0 to 4 of PRESET-MATCH R2 (their F_ref mean is 799.2668, not 799.106), so its source is `results/afga/` only, which is outside P-10's inputs. | – |
+| P-10 T6 r3 (AFGA) | Pass | 240 `af` seeds 0 to 4 (equal to the stored `afga` seeds, R2): 799.0485 ± 0.4264, F 799.3526, 0.99258, 0.04476, 447.871, 24.62, 5 of 5. | – |
+| P-10 T7 r1 (`ref`, `af`, `ss`) | **Fail** | `time_s` of the 30 seeds per core: 240 mean 66.92 s ✓, max 73.12 s ✓, **min 56.667 s (prints as 57 s; report and notebook give 56 s)**; 560: 9.1428 min (7.0264 to 10.2557) ✓; 764: 16.7797 min (13.3382 to 18.7043) ✓. The spec Table 20 columns equal CALC-run_matrix v3 Section 7.3 (the spec itself is outside my inputs). | F-0222 |
+| P-10 T7 r2 (`cp`) | **Fail** | 240 mean 95.30 s ✓, max 99.79 s ✓, **min 89.603 s (prints as 90 s; report and notebook give 89 s)**; 560: 10.1592 (10.0570 to 10.3094) ✓; 764: 18.1216 (17.8149 to 18.5521) ✓. | F-0222 |
+| P-10 T7 r3 (`cp+spe`) | Pass | 240: 110.52 s (106.85 to 116.4965) ✓; 560: 11.7950 (11.2858 to 12.1747) ✓; 764: 20.1557 (19.3787 to 20.7243) ✓. | – |
+| P-10 T7 naming | **Fail** | The caption and source name no model identifier, and the parameter set only as "75 x 75". | F-0223 |
+| P-10 T8 r1 (2 (a)) | Pass | TOYBWR-IDENTITY R2: 560 reference pattern 1081.68, 764 reference pattern 1146.28; 20 of 20 random keys flagged; no length held at the old cap. | – |
+| P-10 T8 r2 (2 (b)) | Pass | R3a and R3b: rows 32,110 + 32,250 = 64,360; below the cap 32,110 + 31,198 = 63,308, all bit-identical; 1,052 at the cap, all flagged, `L_efpd` 880.4873 to 1194.4838. | – |
+| P-10 T8 r4 (3 (a)) | Pass | R5: `identical: True` for all four presets; differing leaves only in the excepted version fields. | – |
+| P-10 T9 r1 (`reference`) | Pass | PRESET-MATCH R1 and R3: 10 / 10, five t +0.00, four offsets +0.00, no rerun, 0 of 10, pass. Names parameter set and both identifiers (the S§9.1 cross-identifier comparison). | – |
+| P-10 T9 r3 (`afga`) | Pass | R1: 5 / 5, all +0.00, no rerun, 0 of 5, pass. | – |
+| P-10 T9 r5 (`specpga`) | Pass | R1: t −0.90, +0.78, +0.85, +0.68, −0.63; offsets +0.10, −0.23, −0.37, −1.43; no rerun; 9 of 10; pass. Recomputed from R2's per-seed table: t −0.902, +0.778, +0.849, +0.681, −0.629. | – |
+| P-10 T9a r1, r2, r3 | Pass | R1 `specpga`: tool 799.7874 ± 0.7234, 795.2625 ± 78.8197, 28.4100 ± 0.9243, 1.0539 ± 0.0446, 0.0130 ± 0.0040; stored as T3 r4; t as T9 r5. | – |
+| P-10 T10 r1 (`ref`) | Pass | 240 run files: 799.236 ± 0.277, 470.523 ± 35.126, 25.030 ± 1.447, 0.998 ± 0.010, 0.039 ± 0.007, 20.700, 11.300, 9.400, 5.331 ± 0.261. Identifier `…ad4809074f80` in all 120 files. | – |
+| P-10 T10 r11 (`cp+ss+spe`) | Pass | 799.565 ± 2.014, 801.617 ± 93.966, 28.180 ± 1.197, 1.049 ± 0.076, 0.013 ± 0.007, 21.800, 21.000, 0.800, 3.552 ± 0.354. | – |
+| P-10 T10 r12 (`cp+af+ss+spe`) | Pass | 799.565 ± 2.800, 829.523 ± 50.681, 28.580 ± 0.567, 1.060 ± 0.110, 0.013 ± 0.004, 22.000, 21.900, 0.100, 3.453 ± 0.149. | – |
+| P-10 T11 r1 (`ref`) | Pass | 4 of 10, 1.0097, 799.1592, 0 of 10, `verified` true (W4 only). | – |
+| P-10 T11 r9 (`cp+af+ss`) | Pass | 5 of 10, 1.2396, 800.2490, 1 of 10, t −1.001, `verified` false with W1. | – |
+| P-10 T11 r12 (`cp+af+ss+spe`) | Pass | 8 of 10, 1.3541, 801.21148, 10 of 10, t +0.370, `verified` false with W1. | – |
+| P-10 T12 r1 (`ref`) | Pass | 796.9654, 798.4035, 798.7935, 798.9704, 799.2361. | – |
+| P-10 T12 r9 (`cp+af+ss`) | Pass | 797.8397, 799.2091, 799.4893, 799.7787, 799.9787. | – |
+| P-10 T12 r12 (`cp+af+ss+spe`) | Pass | 797.0569, 799.4032, 800.0060, 800.7380, 800.8358. | – |
+| P-10 T13 r1 (`ref`) | Pass | 560 run files: 779.626 ± 4.767, 458.510 ± 24.851, 55.880 ± 0.973, 1.314 ± 0.109, 0.049 ± 0.012, 47.000, 20.900, 26.100, 12.209 ± 0.447. Identifier `…dcbc85aa4eff` in all 120 files. | – |
+| P-10 T13 r6 (`cp+af`) | Pass | 765.256 ± 5.903, 591.672 ± 219.789, 57.250 ± 3.843, 1.677 ± 0.103, 0.047 ± 0.020, 48.300, 20.600, 27.700, 10.391 ± 2.180. | – |
+| P-10 T13 r12 (`cp+af+ss+spe`) | Pass | 773.299 ± 8.276, 1284.048 ± 38.148, 61.260 ± 0.883, 1.535 ± 0.120, 0.012 ± 0.003, 47.200, 46.700, 0.500, 4.776 ± 0.188. | – |
+| P-10 T14 r1 (`ref`) | Pass | 10 of 10, 1.4731, 160 f_pbpr 19.497, 0 of 10. | – |
+| P-10 T14 r3 (`af`) | Pass | 10 of 10, 1.4960, 19.302, 0 of 10, t +0.097. | – |
+| P-10 T14 r12 (`cp+af+ss+spe`) | Pass | 10 of 10, 1.8220, 28.017, 10 of 10, t −2.0949 (prints −2.09). | – |
+| P-10 T15 r1 (`ref`) | Pass | 764 run files: 757.785 ± 5.673, 463.416 ± 46.233, 75.520 ± 0.999, 1.525 ± 0.177, 0.053 ± 0.007, 64.000, 25.600, 38.400, 16.415 ± 1.330. Identifier `…8493e4f321f0` in all 120 files. | – |
+| P-10 T15 r5 (`cp+spe`) | Pass | 756.275 ± 5.801, 1184.561 ± 74.481, 82.960 ± 0.280, 1.699 ± 0.079, 0.023 ± 0.008, 64.000, 62.800, 1.200, 7.029 ± 0.457. | – |
+| P-10 T15 r12 (`cp+af+ss+spe`) | Pass | 739.108 ± 12.907, 1326.816 ± 48.332, 83.060 ± 0.135, 1.759 ± 0.079, 0.014 ± 0.007, 64.000, 63.300, 0.700, 6.268 ± 0.231. | – |
+| P-10 T16 r1 (`ref`) | Pass | 10 of 10, 1.9696, 41.282, 0 of 10. | – |
+| P-10 T16 r7 (`cp+ss`) | Pass | 10 of 10, 2.5284, 80.190, 0 of 10, t −11.243. | – |
+| P-10 T16 r12 (`cp+af+ss+spe`) | Pass | 10 of 10, 1.9303, 58.714, 10 of 10, t −4.189. | – |
+| P-10 T17 r1 (`pbpr-worst`) | Pass | Config diff against 240 `cp+ss+spe` seed 0: `fom.pbpr.states` mean → worst (and `run.out` only). | – |
+| P-10 T17 r4 (`ref_heuristics-off`) | Pass | Diff against 240 `ref`: checkerboard and twice_burned_periphery true → false; otherwise only `run.out`, `run.workers`, `run.seeds`. | – |
+| P-10 T17 r5 (`cp_heuristics-off`) | Pass | As r4, against 240 `cp`. | – |
+| P-10 T18 r1 (`cp+ss+spe` default) | Pass | As T10 r11, and 7 of 10, 1.2039, 801.1736, 9 of 10. | – |
+| P-10 T18 r3 (`fresh-first`) | Pass | 240-demo run files: 798.345 ± 1.158, 529.593 ± 16.873, 25.340 ± 0.493, 1.070 ± 0.060, 0.034 ± 0.007, 20.800 (12.300 / 8.500), 4.788 ± 0.135, 8 of 10, 1.1484, 799.8716, 0 of 10. | – |
+| P-10 T18 r8 (`cp_heuristics-off`) | Pass | 800.916 ± 0.480, 817.785 ± 192.436, 31.600 ± 1.351, 0.980 ± 0.029, 0.016 ± 0.006, 26.000 (15.000 / 11.000), 4.035 ± 0.809, 1 of 10, 1.0324, 800.9918, 6 of 10. | – |
+| P-10 T18a r1 (`pbpr-worst`) | Pass | Welch t (demo minus default) from run files: +1.9591, +1.4179, +1.5723, −2.0417, −0.1825; equal to CALC-run_matrix v3 7.7 cell (b). | – |
+| P-10 T18a r4 (`ref_heuristics-off`) | Pass | +18.2469, +11.4319, +13.4847, −3.4570, −11.0940. | – |
+| P-10 T18a r5 (`cp_heuristics-off`) | Pass | +8.6232, +5.2550, +12.7661, −2.0846, −9.2151. | – |
+| P-10 T19 r1, r2, r12 (`ref`, `cp`, `cp+af+ss+spe`) | Pass | Equal to CALC-run_matrix v3 7.5 verdict table. Part 3 cross-check from run files: 560 seeds above the bar 3, 0, 6 (FAIL); 764: 10, 10, 10 (pass). | – |
+| P-10 T19 naming | **Fail** | Caption and source name neither the parameter set nor the identifiers. | F-0223 |
+| P-10 T20 r1, r4, r12 | Pass | Equal to run_matrix 7.5, core 560, part 2: `ref` 1 of 10, 5.3883, 1.59, 2.8096, 3.6518; `ss` 2, 52.2443, 23.24, 5.9482, 5.9341; `cp+af+ss+spe` 0, 1.8982, 6.47, 1.2577, 0.0001; all FAIL. (A 24-cycle re-evaluation, so the notebook output is the source.) | – |
+| P-10 T20 naming | **Fail** | As T19. | F-0223 |
+| P-10 T21 r1, r4, r12 | Pass | Equal to run_matrix 7.5, core 764, part 2: `ref` 0, 66.5268, 30.41, 8.1819, 11.2711; `ss` 0, 40.7450, 10.47, 6.5396, 6.4975; `cp+af+ss+spe` 0, 17.9554, 12.35, 2.4033, 0.0220. | – |
+| P-10 T21 naming | **Fail** | As T19. | F-0223 |
+| P-10 T22 r1 (`ref`) | Pass | Run files (`F_ref_of_best` at gen 75), bars 781.9015 / 743.9366 from run_matrix 7.5 part 4: 560 779.6298, 4.7617, −2.2717, −6.6088, 3, FAIL; 764 757.7851, 5.6730, +13.8485, +6.3058, 10, pass. | – |
+| P-10 T22 r4 (`ss`) | Pass | 560 784.8019, 7.5062, +2.9004, −16.3065, 8, FAIL; 764 762.1498, 10.7647, +18.2133, +5.2318, 10, pass. | – |
+| P-10 T22 r12 (`cp+af+ss+spe`) | Pass | 560 782.6790, 3.1823, +0.7775, −3.4560, 6, FAIL; 764 762.9904, 4.4540, +19.0539, +13.2273, 10, pass. | – |
+| P-10 T22 naming | **Fail** | As T19. | F-0223 |
+| P-10 T23 r1 (560 `ref`) | Pass | 0 of 10 extrapolated (run files); 779.6298 − 781.2613 = −1.6315; lowest 775.2927 − 781.2613 = −5.9686; equal to run_matrix 7.5 part 4. | – |
+| P-10 T23 r6 (560 `cp+af`) | Pass | 2 of 10; −16.0058; −25.9597. | – |
+| P-10 T23 r14 (764 `cp+af`) | Pass | 0 of 10; 752.2145 − 743.1922 = +9.0223; −6.1280. | – |
+| P-10 T23 naming | **Fail** | As T19. | F-0223 |
+| P-10 T24 r1 (`ref`) | Pass | Run files: 240 796.9654, 799.2361, +2.2708 (0.9824); 560 744.7253, 779.6298, +34.9045 (15.7499); 764 715.9519, 757.7851, +41.8332 (9.7563). | – |
+| P-10 T24 r8 (`af+ss`) | Pass | 240 796.9654, 799.7145, +2.7492 (0.9685); 560 744.6034, 780.4249, +35.8215 (13.8496); 764 715.9519, 768.1551, +52.2031 (18.9286). | – |
+| P-10 T24 r12 (`cp+af+ss+spe`) | Pass | 240 797.0569, 800.8358, +3.7789 (2.0182); 560 764.3129, 782.6790, +18.3661 (7.1894); 764 730.0268, 762.9904, +32.9636 (10.3968). | – |
+| P-10 T25 r1 (`pbpr-worst`) | Pass | 795.7719, 801.1124, +5.3405 (3.5180), no negative seed. | – |
+| P-10 T25 r3 (`top-k-elite-3`) | Pass | 797.0569, 800.6896, +3.6326 (1.8930), none. | – |
+| P-10 T25 r5 (`cp_heuristics-off`) | Pass | 799.7675, 800.9161, +1.1486 (0.5334), none. | – |
+| P-10 T26 r1, r2 | Not checkable | Source is spec Section 8.5.1 (toybwr's figures), outside P-10's inputs. | – |
+
+### Summary
+
+- **Rows:** 28 tables, 83 rows. 71 rows pass in every number. 5 rows pass on the numbers I could check, with some numbers not checkable (T3 r2, r4; T4 r2, r4; T6 r1). 2 rows fail (T7 r1, r2). 5 rows are not checkable at all (T5 r1, r3; T6 r2; T26 r1, r2). The 71 include the merged lines of T9a, T19, T20 and T21, which I count as three rows each.
+- **Naming:** Tables 7 and 19 to 23 do not name their parameter set or model identifier (F-0223). Every other result table does, in its caption or, for Tables 3 to 6, in the opening of Section 3.1. Table 18 names its parameter sets by configuration name, and Table 17 gives them.
+- **Findings:** F-0222 (calc-notebook, polish; Table 7 and CALC-run_matrix v3 Section 7.3, two 240-core lower bounds). F-0223 (docs-gap, minor; parameter set and identifier missing at Tables 7 and 19 to 23).
+- **Pass rule of P-10:** not met until F-0222 and F-0223 are resolved. Every other number I could check equals its source at the printed digits.
