@@ -3,10 +3,10 @@ id: CALC-run_matrix
 type: calc-notebook
 author_role: engineer
 milestone: M4.5c
-version: 1
+version: 2
 status: draft
 owner: team
-inputs: [D-0008 C (M4.5c) with the D-0008b amendment, PLAN-MS-001 v9 (M4.5, M4.5c), SPEC-TECH-001 v8 (Sections 3.7, 3.11, 6, 7.3, 8 item 3, 9.1, 11), TEST-PLAN-001 v3 (C-1.0 to C-1.5), BN-M4.4 (freeze record), BN-M4.5a, BN-M4.5, CALC extrapolation_220_build Cell R1, F-0117, F-0123, F-0128, F-0136, F-0141, docs/gatool/spec.md S§9.2 and Table 17, docs/cpga/report.md Section 3.1, benchmarks/cpga_convergence_check.py, the M4.5 worktree /home/user/gatool-proto/m4.5-wt at 73bf5bc (run only)]
+inputs: [D-0009 (group J: F-0154, F-0153), SPEC-TECH-001 v9 (Sections 7.3, 9.1, 11), F-0153, F-0154, F-0167, D-0008 C (M4.5c) with the D-0008b amendment, PLAN-MS-001 v9 (M4.5, M4.5c), SPEC-TECH-001 v8 (Sections 3.7, 3.11, 6, 7.3, 8 item 3, 9.1, 11), TEST-PLAN-001 v3 (C-1.0 to C-1.5), BN-M4.4 (freeze record), BN-M4.5a, BN-M4.5, CALC extrapolation_220_build Cell R1, F-0117, F-0123, F-0128, F-0136, F-0141, docs/gatool/spec.md S§9.2 and Table 17, docs/cpga/report.md Section 3.1, benchmarks/cpga_convergence_check.py, the M4.5 worktree /home/user/gatool-proto/m4.5-wt at 73bf5bc (run only)]
 visible_to: [team-lead, architect, engineer, test-engineer, qa-reviewer, technical-writer, liaison]
 ---
 # Calculation notebook: the M4.5 run matrix and the S§9.2 checks (`run_matrix`)
@@ -17,10 +17,10 @@ visible_to: [team-lead, architect, engineer, test-engineer, qa-reviewer, technic
 |---|---|
 | id | CALC-run_matrix |
 | purpose | Check that the M4.5 matrix (410 seeds) is complete and frozen, count its extrapolated designs, and run S§9.2 parts 1 to 5 on the 560- and 764-bundle cores |
-| supports | AC-6; spec S§9.2 and S§10.3 items 2 to 4; technical v8 Section 9.1 and the Section 11 row for this notebook; test plan v3 C-1.0 to C-1.5; dispatch D-0008 C (M4.5c, items 1 to 5) with the D-0008b amendment; F-0128 (option 1), F-0136 (option 2), F-0141 (option 1), F-0117 |
-| author | Engineer (M4.5c) |
-| version | 1 |
-| change note | First version. |
+| supports | AC-6; spec S§9.2 and S§10.3 items 2 to 4; technical v9 Sections 7.3 and 9.1 and the Section 11 row for this notebook; test plan v3 C-1.0 to C-1.5; dispatch D-0008 C (M4.5c, items 1 to 5) with the D-0008b amendment; F-0128 (option 1), F-0136 (option 2), F-0141 (option 1), F-0117; version 2: dispatch D-0009 (group J), F-0154, F-0153, F-0167 |
+| author | Engineer (M4.5c; version 2: D-0009 group J) |
+| version | 2 |
+| change note | Version 2 (2026-12-10, D-0009): `s92.py` rebuilds the CP genome as technical v9 Section 9.1 part 1 says, with `decode` and without expressing it again, and copies `express_converged` into `g.dec` (F-0154, F-0167). I reran parts 1 to 5 on all 240 designs of 560 and 764. All 240 are now consistent, part 1 passes with no asterisk, and part 2's counts are out of 120 designs per core. No verdict changes. Sections 4, 5, 6.3, 6.4, 6.6, 7.1, 7.5, 7.6, 8 and 9 change; Section 7.3 now gives S-Table 20's estimates beside the measured times (F-0153, technical v9 Section 11 row). Version 1: first version (D-0008, M4.5c). |
 
 ## 2. Purpose
 
@@ -51,8 +51,8 @@ I answer five questions.
 1. **Seeds come from the folder (F-0141, option 1).** I read each configuration's seeds from the file names `run_seed<k>.json`, the record's `seed`, its history (generations 0 to 75) and `settings.seed_state`, never from `config.run.seeds`. **W4 in every M4.5 run file comes from the driver's waves** (each wave calls `gatool.run` with 4 or fewer seeds of a configuration) **and says nothing about the 10-seed result.** Likewise `config.run.seeds` and `config.run.workers` in a run file are the wave's values, and `config.run.out` is the worktree path where the seed ran. None of these is in the configuration hash, and no number depends on them. The `summary.json` of each folder covers all 10 seeds, but its W4 line repeats the last chunk's wave.
 2. **Pass rules (F-0128, option 1).** Parts 2 and 3 pass a combination on a core only when every one of its 10 seeds passes. A part 2 or 3 failure is a result; I report it and raise a finding per part and core (Section 9.1, "What a failure does"). I did not rerun or tune anything.
 3. **Part 1 (F-0136, option 2).** I apply the checker again through the genome plug-in's `report(g)` at the run's `ga.n_cycles`; no run-file key is read for it except the stored `valid` and `invalid_reasons`, which the re-applied record must equal.
-4. **Consistency.** Both the run and this notebook evaluate the design alone with the same code and model, so I require exact equality of F_ref and EFPD. Where it fails, the seed is left out of parts 1 and 2, as Section 9.1 says, until a finding resolves it.
-5. **Genome rebuild for designs whose decode did not converge (F-0154).** Section 9.1 rebuilds g as `cpga.express(comp.cl, cpga.Genome(...))`. The run file stores the genome that `express` returned, whose map is `cpga.decode` of that genome. When `express` stopped after `MAX_EXPRESS` = 10 passes without a fixed point (`express_converged` false), expressing the stored genome again can give another map. This happened for 7 of the 11 such CP designs on 560 and 764. These seeds are left out (assumption 4). For information only, `s92_alt.py` rebuilds them with `decode` instead of `express`; it reproduces the stored map, F_ref and EFPD exactly. Those figures set no verdict.
+4. **Consistency.** Both the run and this notebook evaluate the design alone with the same code and model, so I require exact equality of F_ref and EFPD. Where it fails, the seed is left out of parts 1 and 2, as Section 9.1 says, until a finding resolves it. In version 2 no seed fails it.
+5. **Genome rebuild (technical v9 Section 9.1 part 1; F-0154, F-0167).** For the CP genome, g = `cpga.Genome(dr, dth, fresh[a], fresh[b], dmax)` from the stored record, with `g.dec = cpga.decode(comp.cl, g)` and `g.dec["converged"]` = the run file's `express_converged`. The stored genome is already written back by `express`, so I do not express it again. `decode` does not set `converged`, and `CPGenome.report` reads it. Version 1 expressed the stored genome again (technical v8); Section 6.4 records why that changed.
 6. **The reference pattern is evaluated as one cycle** with the data file's exposures (`evaluate_patterns`), as M3.4b's Cell R1 does. It is not an equilibrium cycle. Its F_ref includes the `eoc` reward of a cycle length extrapolated 4 to 5 steps past the window (part 4).
 7. **The window-end line (part 4)** replaces only `L_efpd` by `window_efpd` in the reference pattern's result before the fitness. It explains a part 3 failure; it never turns one into a pass.
 8. **Batch versus alone.** The history's best F_ref comes from the GA's batch evaluation, and the reported design's F_ref from the design evaluated alone. They can differ by up to about 1e-5 (runner `_design`). This is far below every margin in part 3.
@@ -64,19 +64,19 @@ I answer five questions.
 2. **Compare tables.** `python3 -m gatool compare <name>=results/gatool/<block>/<name> ... --out results/gatool/<block>/comparison` for each block, in block order. Each block has one identifier, so compare does not refuse.
 3. **S§9.2 (`s92.py`, one process per core, 2 workers each).** For each of the 120 run files of a core:
    - build the genome plug-in from the run file's configuration on the frozen default model, as `loop.run_seed` builds it, at `ga.n_cycles` = 8 and again at 24;
-   - rebuild g from `reported.genome` as Section 9.1 says;
+   - rebuild g from `reported.genome` as technical v9 Section 9.1 says (assumption 5);
    - part 1: `report(g)` at 8 cycles. Its `invalid_reasons` must be empty, and its `valid` and `invalid_reasons` must equal the stored fields;
    - part 2: the same call's result must give the stored F_ref and `L_efpd` exactly (consistency). `report(g)` on the 24-cycle plug-in gives the 24-cycle result. ΔF = F_ref(24) − F_ref(8) and ΔEFPD = EFPD(24) − EFPD(8); the design is settled when \|ΔF\| < 0.01 and \|ΔEFPD\| < 2. Record `resid_max` and `efpd_extrapolated` at both counts;
    - parts 3 and 5: read `F_ref_of_best` at generations 75 and 0 from the history.
    The reference pattern goes through the default fitness, once as it is and once with its cycle length at the window end.
-4. **Information runs.** `s92_alt.py` re-runs parts 1 and 2 for the 11 CP designs with `express_converged` false, rebuilding g with `decode` (assumption 5). `settle240.py` runs the same settling procedure on the 240 core's `ref` and `cp` folders as a sanity check against the CPGA report.
+4. **Information runs.** `settle240.py` runs the same settling procedure on the 240 core's `ref` and `cp` folders as a sanity check against the CPGA report. It imports version 1's `s92.py`; every `cp` design on 240 has `express_converged` true, so both rebuilds give it the same map, and I did not rerun it. Version 1's `s92_alt.py` (F-0154 evidence) is not part of version 2; Section 6.4 keeps its result.
 5. **Tables (`s92_report.py`)** print parts 1 to 5 per core and the verdict per combination and core. S§9.2 is met when parts 1, 2 and 3 pass (test plan C-1, pass rule 2).
 
 The equations are the ones above: ΔF and ΔEFPD as differences, margin = best F_ref − reference F_ref, improvement = best F_ref(75) − best F_ref(0), and SD = the sample standard deviation (n − 1).
 
 ## 6. Calculation cells
 
-Each cell below is preceded by what it does and why. The scripts are kept in `.devteam/gatool/_runs/D-0008-engineer-m4.5c/scripts/`. Their full text is here, so the notebook stands alone.
+Each cell below is preceded by what it does and why. The scripts are kept in `.devteam/gatool/_runs/D-0008-engineer-m4.5c/scripts/`, except version 2's `s92.py` and `s92_report.py`, which are in `.devteam/gatool/_runs/D-0009-engineer-j/scripts/` beside version 1's `s92.py` (as `s92_v1.py`). Their full text is here, so the notebook stands alone.
 
 ### 6.1 C-1.0: completeness, commit, identifier, window, extrapolation counts
 
@@ -238,11 +238,11 @@ for b, x in d["blocks"].items():
 
 ### 6.3 S§9.2 parts 1 to 5
 
-The next cell is `s92.py`. `plugin` builds the genome plug-in as `loop.run_seed` does, with only `ga.n_cycles` changed. `genome` rebuilds g from `reported.genome` as technical Section 9.1 says. `one` calls `report(g)` at 8 and at 24 cycles. That one call per count gives the checker's record (part 1) and the design evaluated alone (part 2), so the two parts check the same evaluation. `one` also reads the history for parts 3 and 5. `reference_pattern` evaluates the core's reference pattern through the default fitness, and again with its cycle length at the window end (part 4). Seeds run in spawned processes with one BLAS thread each; the result does not depend on the process.
+The next cell is `s92.py` (version 2). `plugin` builds the genome plug-in as `loop.run_seed` does, with only `ga.n_cycles` changed. `genome` rebuilds g from `reported.genome` as technical v9 Section 9.1 says: for the CP genome, `decode` of the stored genome, with `express_converged` copied into `g.dec` (assumption 5). `one` calls `report(g)` at 8 and at 24 cycles. That one call per count gives the checker's record (part 1) and the design evaluated alone (part 2), so the two parts check the same evaluation. `one` also records whether the record's genome and map equal the stored ones, and reads the history for parts 3 and 5. `reference_pattern` evaluates the core's reference pattern through the default fitness, and again with its cycle length at the window end (part 4). Seeds run in spawned processes with one BLAS thread each; the result does not depend on the process. The lines changed from version 1 are shown in Section 6.4.
 
 ```python
 # s92.py
-"""S§9.2 parts 1 to 5 on one core for run_matrix (M4.5c; technical v8 Section 9.1, test plan C-1.1 to C-1.5).
+"""S§9.2 parts 1 to 5 on one core for run_matrix (version 2, D-0009; technical v9 Section 9.1, test plan C-1.1 to C-1.5).
 
 Usage (BLAS thread variables at 1):
     python3 -I s92.py <worktree> <core 560|764> <out.json> [workers]
@@ -255,9 +255,11 @@ names, never from ``config.run.seeds``; F-0141) and never writes to them.  For e
     ``loop.run_seed`` builds it: ``fom.make_fitness(cfg["fom"], m)``, then ``CPGenome(m, cfg, fitness,
     spe, None)`` or ``RefGenome(m, cfg, fitness, None)``; once with the run's ``ga.n_cycles`` and once with
     only ``ga.n_cycles`` changed to 24.
-  * Genome (Section 9.1 part 1).  g is rebuilt from ``reported.genome``: ``reference_ga.Genome(batch3,
-    ftype, perm1, perm2)``, or ``cpga.express(comp.cl, cpga.Genome(dr, dth, fresh[a], fresh[b], dmax))`` with
-    (a, b) = ``fuel.gene["names"]`` (expressed on each plug-in's own layout).
+  * Genome (technical v9 Section 9.1 part 1).  g is rebuilt from ``reported.genome``:
+    ``reference_ga.Genome(batch3, ftype, perm1, perm2)``, or g = ``cpga.Genome(dr, dth, fresh[a], fresh[b],
+    dmax)`` with ``g.dec = cpga.decode(comp.cl, g)`` and ``g.dec["converged"] = reported.express_converged``,
+    with (a, b) = ``fuel.gene["names"]`` (decoded on each plug-in's own layout).  The stored genome is not
+    expressed again (F-0154); ``decode`` does not set ``converged``, which ``CPGenome.report`` reads (F-0167).
   * Part 1.  ``comp.report(g)`` at the run's n_cycles: the record's ``invalid_reasons`` must be empty, and
     ``valid`` / ``invalid_reasons`` must equal the two stored fields of the reported design.
   * Part 2.  The same call's result is the evaluation at n_cycles: consistency with the run file's F_ref
@@ -314,16 +316,29 @@ def plugin(cfg, m, n_cycles):
 
 
 def genome(comp, rec):
-    """g rebuilt from the run file's reported genome on plug-in comp (technical v8 Section 9.1 part 1)."""
+    """g rebuilt from the run file's reported genome on plug-in comp (technical v9 Section 9.1 part 1).
+
+    Args:
+        comp: the genome plug-in (``CPGenome`` has the layout ``cl``; ``RefGenome`` has none).
+        rec: the run file's record.
+    Returns:
+        ``reference_ga.Genome`` or ``cpga.Genome`` with its decoded map in ``g.dec``.
+    Raises:
+        KeyError: if the record lacks a genome field.
+    """
     import numpy as np
     from ssga import cpga as C
     from ssga import reference_ga as R
     d = rec["reported"]["genome"]
     if hasattr(comp, "cl"):
         a, b = rec["config"]["fuel"]["gene"]["names"]
-        return C.express(comp.cl, C.Genome(np.array(d["dr"], float), np.array(d["dth"], float),
-                                           np.array(d["fresh"][a], float), np.array(d["fresh"][b], float),
-                                           float(d["dmax"])))
+        g = C.Genome(np.array(d["dr"], float), np.array(d["dth"], float), np.array(d["fresh"][a], float),
+                     np.array(d["fresh"][b], float), float(d["dmax"]))
+        # The stored genome is already written back by express: decode it, do not express it again (F-0154).
+        g.dec = C.decode(comp.cl, g)
+        # decode does not set "converged"; express adds it and CPGenome.report reads it (F-0167).
+        g.dec["converged"] = bool(rec["reported"]["express_converged"])
+        return g
     return R.Genome(np.array(d["batch3"]), np.array(d["ftype"]), np.array(d["perm1"]), np.array(d["perm2"]))
 
 
@@ -346,7 +361,8 @@ def one(args):
         out[cyc] = dict(F_ref=float(res["F_ref"]), EFPD=float(res["L_efpd"]), resid_max=float(res["resid_max"]),
                         ext=bool(res["efpd_extrapolated"]), valid=bool(r_rec["valid"]),
                         invalid_reasons=list(r_rec["invalid_reasons"]),
-                        genome_same=r_rec["genome"] == rec["reported"]["genome"])
+                        genome_same=r_rec["genome"] == rec["reported"]["genome"],
+                        map_same=r_rec.get("map") == rec["reported"].get("map"))
     rp = rec["reported"]
     a, b = out[n], out[LONG]
     dF, dL = b["F_ref"] - a["F_ref"], b["EFPD"] - a["EFPD"]
@@ -356,7 +372,8 @@ def one(args):
         # part 1
         p1_invalid=a["invalid_reasons"], p1_valid=a["valid"],
         p1_equal_stored=(a["valid"] == rp["valid"] and a["invalid_reasons"] == rp["invalid_reasons"]),
-        p1_24_invalid=b["invalid_reasons"], genome_roundtrip=a["genome_same"],
+        p1_24_invalid=b["invalid_reasons"], genome_roundtrip=a["genome_same"], map_roundtrip=a["map_same"],
+        express_converged=rp.get("express_converged"),
         # part 2
         cons_dF=a["F_ref"] - rp["F_ref"], cons_dEFPD=a["EFPD"] - rp["L_efpd"],
         consistent=(a["F_ref"] == rp["F_ref"] and a["EFPD"] == rp["L_efpd"]),
@@ -417,86 +434,58 @@ if __name__ == "__main__":
     main(sys.argv[1], int(sys.argv[2]), sys.argv[3], int(sys.argv[4]) if len(sys.argv) > 4 else 2)
 ```
 
-### 6.4 Information only: the decode rebuild for non-converged designs (F-0154)
+### 6.4 Why the CP genome rebuild changed in version 2 (F-0154)
 
-The next cell is `s92_alt.py`. It repeats parts 1 and 2 for the 11 CP designs whose decode did not converge. It takes the stored (already written-back) genome and its `decode` map, without calling `express` again. It shows whether the 6 inconsistent seeds are the reported designs under another rebuild. It sets no verdict.
+This section is a record. It holds no cell that version 2 runs.
+
+**What version 1 did.** Technical v8 Section 9.1 part 1 rebuilt the CP genome as `cpga.express(comp.cl, cpga.Genome(...))`. The run file stores the genome h that `express` returned during the run, and in every branch of `express`, `h.dec` is `cpga.decode(cl, h)`. When the decode and write-back iteration stops after `MAX_EXPRESS` = 10 passes without a fixed point (`express_converged` false), h is not a fixed point. Expressing it again writes back once more and can decode another map. Of the 11 CP designs on 560 and 764 with `express_converged` false, 6 then gave another F_ref and EFPD than the run file. Version 1 left those 6 out of parts 1 and 2 and marked part 1 "pass*" in five combination-core cells. In 10 of the 11, the re-expressed genome's record also differed from the stored one.
+
+**The evidence.** Version 1's information script `s92_alt.py` (kept in `.devteam/gatool/_runs/D-0008-engineer-m4.5c/scripts/`) rebuilt the same 11 designs with `decode` and no `express`. It reproduced the stored map, the stored genome record, F_ref and EFPD exactly for all 11.
+
+**What changed.** Technical v9 Section 9.1 part 1 adopts that rebuild (F-0154), with one more line from F-0167: `decode` does not set `converged`, which `CPGenome.report` reads, so the rebuild copies `express_converged` from the run file. These are the only changed lines of `s92.py`, apart from its docstrings and two recorded fields (`map_roundtrip`, `express_converged`). Version 1, in part:
 
 ```python
-# s92_alt.py
-"""Information only (finding F-0154): parts 1 and 2 for the CP seeds whose reported design has
-``express_converged`` false, with g rebuilt WITHOUT ``express``.  Read only.
-
-Usage (BLAS thread variables at 1):
-    python3 -I s92_alt.py <worktree> <out.json>
-
-Why: the run file stores the written-back genome h that ``cpga.express`` returned, with h.dec =
-``cpga.decode(cl, h)`` (every branch of ``express`` ends so).  When the decode / write-back iteration did
-not converge (``MAX_EXPRESS`` passes), h is not a fixed point, so ``express(cl, h)`` (technical v8 Section
-9.1's rebuild) can decode another map than the run reported.  Here g = ``cpga.Genome(...)`` from the stored
-record with ``g.dec = cpga.decode(cl, g)``, which is the run's own h.dec.  Everything else is s92.py's
-procedure (plug-ins, ``report(g)`` at 8 and 24 cycles, tolerances).  This is not the Section 9.1 procedure
-and does not set any verdict of run_matrix; it is evidence for F-0154.
-"""
-import glob
-import json
-import os
-import sys
-
-sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-import s92  # noqa: E402
-
-
-def genome_decoded(comp, rec):
-    """The stored reported genome with its map from ``decode`` (no write-back)."""
-    import numpy as np
-    from ssga import cpga as C
-    d = rec["reported"]["genome"]
-    a, b = rec["config"]["fuel"]["gene"]["names"]
-    g = C.Genome(np.array(d["dr"], float), np.array(d["dth"], float), np.array(d["fresh"][a], float),
-                 np.array(d["fresh"][b], float), float(d["dmax"]))
-    g.dec = C.decode(comp.cl, g)
-    g.dec["converged"] = bool(rec["reported"]["express_converged"])   # express's flag; decode does not set it
-    return g
-
-
-def main(wt, out):
-    """Run the non-converged CP seeds of 560 and 764 and write their rows."""
-    s92._setup(wt)
-    from gatool.fuel import build_models
-    rows = []
-    for core in (560, 764):
-        for p in sorted(glob.glob(os.path.join(wt, "results", "gatool", str(core), "cp*", "run_seed*.json"))):
-            with open(p) as f:
-                rec = json.load(f)
-            if rec["reported"]["express_converged"]:
-                continue
-            cfg, rp = rec["config"], rec["reported"]
-            m, _ = build_models(cfg)
-            o = {}
-            for cyc in (cfg["ga"]["n_cycles"], s92.LONG):
-                comp = s92.plugin(cfg, m, cyc)
-                r_rec, res = comp.report(genome_decoded(comp, rec))
-                o[cyc] = (r_rec, res)
-            (r8, x8), (r24, x24) = o[8], o[24]
-            dF, dL = float(x24["F_ref"] - x8["F_ref"]), float(x24["L_efpd"] - x8["L_efpd"])
-            row = dict(core=core, variant=rec["variant"], seed=rec["seed"],
-                       map_equal_stored=r8["map"] == rp["map"], genome_equal_stored=r8["genome"] == rp["genome"],
-                       consistent=float(x8["F_ref"]) == rp["F_ref"] and float(x8["L_efpd"]) == rp["L_efpd"],
-                       valid=r8["valid"], invalid_reasons=r8["invalid_reasons"],
-                       equal_stored=r8["valid"] == rp["valid"] and r8["invalid_reasons"] == rp["invalid_reasons"],
-                       dF=dF, dEFPD=dL, resid8=float(x8["resid_max"]), resid24=float(x24["resid_max"]),
-                       settled=abs(dF) < s92.TOL_F and abs(dL) < s92.TOL_EFPD)
-            rows.append(row)
-            print(row, flush=True)
-    with open(out, "w") as f:
-        json.dump(rows, f, indent=1)
-
-
-if __name__ == "__main__":
-    for _v in ("OMP_NUM_THREADS", "OPENBLAS_NUM_THREADS", "MKL_NUM_THREADS"):
-        os.environ.setdefault(_v, "1")
-    main(sys.argv[1], sys.argv[2])
+def genome(comp, rec):
+    """g rebuilt from the run file's reported genome on plug-in comp (technical v8 Section 9.1 part 1)."""
+    ...
+    if hasattr(comp, "cl"):
+        a, b = rec["config"]["fuel"]["gene"]["names"]
+        return C.express(comp.cl, C.Genome(np.array(d["dr"], float), np.array(d["dth"], float),
+                                           np.array(d["fresh"][a], float), np.array(d["fresh"][b], float),
+                                           float(d["dmax"])))
 ```
+
+Version 2:
+
+```python
+    if hasattr(comp, "cl"):
+        a, b = rec["config"]["fuel"]["gene"]["names"]
+        g = C.Genome(np.array(d["dr"], float), np.array(d["dth"], float), np.array(d["fresh"][a], float),
+                     np.array(d["fresh"][b], float), float(d["dmax"]))
+        # The stored genome is already written back by express: decode it, do not express it again (F-0154).
+        g.dec = C.decode(comp.cl, g)
+        # decode does not set "converged"; express adds it and CPGenome.report reads it (F-0167).
+        g.dec["converged"] = bool(rec["reported"]["express_converged"])
+        return g
+```
+
+**Result of the change.** I reran all 240 designs. The 234 designs that were consistent in version 1 give exactly the same row as in version 1, field for field, except that 4 of them (with `express_converged` false) now also have their genome record round trip. The 11 designs with `express_converged` false:
+
+| Core | Combination | Seed | Version 1: consistent (ΔF_ref, ΔEFPD) | Version 1: genome record round trip | Version 2: consistent | Version 2: genome record and map round trip | Version 2: part 1 valid and equal to stored | ΔF (24 − 8) | ΔEFPD (24 − 8) | Settled |
+|---|---|---|---|---|---|---|---|---|---|---|
+| 560 | `cp` | 6 | yes (+0.0000, +0.00) | yes | yes | yes | yes | -0.4568 | -1.16 | no |
+| 560 | `cp+af` | 7 | no (+1.1672, -6.25) | no | yes | yes | yes | +0.6310 | -3.02 | no |
+| 560 | `cp+af+spe` | 9 | no (-1.6136, -8.55) | no | yes | yes | yes | -0.7297 | -2.08 | no |
+| 560 | `cp+ss` | 3 | no (-22.9696, -21.57) | no | yes | yes | yes | -0.2803 | -6.13 | no |
+| 764 | `cp+af+spe` | 4 | yes (+0.0000, +0.00) | no | yes | yes | yes | +0.3062 | -7.75 | no |
+| 764 | `cp+af+ss+spe` | 3 | yes (+0.0000, +0.00) | no | yes | yes | yes | -1.6399 | +10.13 | no |
+| 764 | `cp+spe` | 7 | no (-11.6257, -58.01) | no | yes | yes | yes | +0.7942 | -0.56 | no |
+| 764 | `cp+ss` | 9 | yes (+0.0000, +0.00) | no | yes | yes | yes | -14.0393 | -9.66 | no |
+| 764 | `cp+ss+spe` | 0 | no (-14.1332, +0.79) | no | yes | yes | yes | -1.2483 | -3.27 | no |
+| 764 | `cp+ss+spe` | 3 | no (-19.6048, +7.92) | no | yes | yes | yes | +1.4875 | -6.23 | no |
+| 764 | `cp+ss+spe` | 5 | yes (+0.0000, +0.00) | no | yes | yes | yes | -1.8248 | -3.90 | no |
+
+Version 2's figures for these 11 equal `s92_alt.py`'s exactly (ΔF, ΔEFPD, both residuals, valid, equal to stored). None of the 11 settles, so no settled count changes.
 
 ### 6.5 Sanity check on the 240 core
 
@@ -531,21 +520,22 @@ if __name__ == "__main__":
 
 ### 6.6 Tables and verdicts
 
-The next cell is `s92_report.py`. It prints Section 7.5: one table per part and core, the unsettled seeds, and the verdict per combination and core. Seeds that fail consistency are left out of parts 1 and 2 and shown with the information figures, marked.
+The next cell is `s92_report.py` (version 2). It prints Section 7.5: one table per part and core, the unsettled seeds, and the verdict per combination and core. A seed that failed consistency would be left out of parts 1 and 2 and listed; in version 2 there is none. Version 1's column of `s92_alt.py` figures is gone; in its place, part 1 gives the stored map round trip and the number of designs with `express_converged` false.
 
 ```python
 # s92_report.py
-"""Tables of S§9.2 parts 1 to 5 for run_matrix (M4.5c), from s92.py's records.  Read only.
+"""Tables of S§9.2 parts 1 to 5 for run_matrix (version 2, D-0009), from s92.py's records.  Read only.
 
 Usage:
-    python3 -I s92_report.py <s92_560.json> <s92_764.json> <matrix_check.json> <s92_alt.json> > s92_tables.md
+    python3 -I s92_report.py <s92_560.json> <s92_764.json> <matrix_check.json> > s92_tables.md
 
 Prints Markdown: per core, the reference pattern (part 4), then one table per part with one row per
 combination (in the driver's block order), the unsettled seeds of part 2, and the verdict per
 combination and core (S§9.2 met when parts 1, 2 and 3 pass; test plan C-1 pass rule 2).  A seed that
 fails part 2's consistency check is left out of parts 1 and 2 (Section 9.1: "not reported until a finding
-resolves it"; F-0154); its figures from s92_alt.py (information only) are shown beside it, marked.  The pass rules
-are technical v8 Section 9.1's with the Team Lead's rulings: every seed must pass parts 2 and 3
+resolves it"); a combination with a left-out seed can pass part 1 only on the checked seeds ("pass*").
+Version 2 drops version 1's s92_alt.py column: s92.py now rebuilds the CP genome as technical v9 says (F-0154).
+The pass rules are technical v9 Section 9.1's with the Team Lead's rulings: every seed must pass parts 2 and 3
 (F-0128 option 1); part 1 by the checker applied again (F-0136 option 2).  Raises on a malformed record.
 """
 import json
@@ -558,12 +548,10 @@ def sd(x):
     return st.stdev(x) if len(x) > 1 else 0.0
 
 
-def main(p560, p764, pmc, palt):
+def main(p560, p764, pmc):
     """Print every table."""
     with open(pmc) as f:
         mc = json.load(f)
-    with open(palt) as f:
-        alt = {(r["core"], r["variant"], r["seed"]): r for r in json.load(f)}
     order = [r["name"] for r in mc["blocks"]["560"]["rows"]]
     print("Combinations in the driver's block order (spec Table 2, rows 1 to 12). Seeds 0 to 9 each.\n")
     verdicts = {}
@@ -587,21 +575,24 @@ def main(p560, p764, pmc, palt):
         print("**Part 1, decoder rules in every cycle** (checker applied again through `report(g)` at the run's "
               "`ga.n_cycles` = 8; pass: `invalid_reasons` empty for all 10 seeds; the record must equal the stored "
               "`valid` and `invalid_reasons`).\n")
-        print("| Combination | seeds checked | valid | equal to stored | left out (F-0154) | valid by the decode "
-              "rebuild (information) | genome record round trip | valid over 24 cycles (information) | Part 1 |")
-        print("|---|---|---|---|---|---|---|---|---|")
+        print("| Combination | seeds checked | valid | equal to stored | left out (inconsistent) | "
+              "genome record round trip | stored map round trip (CP) | decode not converged (`express_converged` "
+              "false) | valid over 24 cycles (information) | Part 1 |")
+        print("|---|---|---|---|---|---|---|---|---|---|")
         p1 = {}
         for v in order:
             rs = [r for r in by[v] if r["consistent"]]
             out = [r for r in by[v] if not r["consistent"]]
             nv = sum(not r["p1_invalid"] and r["p1_valid"] for r in rs)
             ne = sum(r["p1_equal_stored"] for r in rs)
-            na = sum(alt[(core, v, r["seed"])]["valid"] and alt[(core, v, r["seed"])]["equal_stored"] for r in out)
-            # no invalid design anywhere; a left-out seed keeps the combination from a full pass (marked *)
+            # a left-out seed keeps the combination from a full pass (marked *)
             p1[v] = nv == len(rs) and ne == len(rs)
             tag = ("pass" if not out else "pass*") if p1[v] else "FAIL"
+            cp = "cp" in v.split("+")
             print(f"| `{v}` | {len(rs)} | {nv} | {ne} | {', '.join(str(r['seed']) for r in out) or '-'} | "
-                  f"{f'{na} of {len(out)}' if out else '-'} | {sum(r['genome_roundtrip'] for r in by[v])} | "
+                  f"{sum(r['genome_roundtrip'] for r in by[v])} | "
+                  f"{sum(r['map_roundtrip'] for r in by[v]) if cp else '-'} | "
+                  f"{sum(r['express_converged'] is False for r in by[v]) if cp else '-'} | "
                   f"{sum(not r['p1_24_invalid'] for r in by[v])} | {tag} |")
         bad = [(v, r["seed"], r["p1_invalid"]) for v in order for r in by[v] if r["p1_invalid"]]
         print("\nInvalid designs: " + ("none." if not bad else "; ".join(f"`{v}` seed {s}: {w}" for v, s, w in bad))
@@ -624,21 +615,18 @@ def main(p560, p764, pmc, palt):
         cons = max(max(abs(r["cons_dF"]), abs(r["cons_dEFPD"])) for v in order for r in by[v] if r["consistent"])
         bad = [r for v in order for r in by[v] if not r["consistent"]]
         print(f"\nConsistent designs: {120 - len(bad)} of 120, each with F_ref and EFPD equal to the run file's "
-              f"exactly (largest difference {cons:.1e}). Inconsistent (left out, F-0154): "
+              f"exactly (largest difference {cons:.1e}). Inconsistent (left out): "
               + ("; ".join(f"`{r['variant']}` seed {r['seed']} (F_ref {r['cons_dF']:+.4f}, EFPD {r['cons_dEFPD']:+.2f})"
                            for r in bad) or "none") + ".\n")
         print("Unsettled seeds (x8 / x24: cycle length extrapolated at 8 / 24 cycles; rows marked \"left out\" are "
-              "the inconsistent seeds with s92_alt.py's figures, information only):\n")
+              "inconsistent seeds, with no figures):\n")
         print("| Combination | Seed | ΔF | ΔEFPD | residual at 8 | residual at 24 | F_ref(8) | F_ref(24) | EFPD(8) | "
               "EFPD(24) | extrapolated |")
         print("|---|---|---|---|---|---|---|---|---|---|---|")
         for v in order:
             for r in by[v]:
                 if not r["consistent"]:
-                    a = alt[(core, v, r["seed"])]
-                    print(f"| `{v}` | {r['seed']} left out | {a['dF']:+.4f} | {a['dEFPD']:+.2f} | {a['resid8']:.4f} | "
-                          f"{a['resid24']:.4f} | - | - | - | - | settled by the decode rebuild: "
-                          f"{'yes' if a['settled'] else 'no'} |")
+                    print(f"| `{v}` | {r['seed']} left out | - | - | - | - | - | - | - | - | - |")
                 elif not r["settled"]:
                     mark = " ".join(m for m, x in (("x8", r["ext8"]), ("x24", r["ext24"])) if x) or "-"
                     print(f"| `{v}` | {r['seed']} | {r['dF']:+.4f} | {r['dEFPD']:+.2f} | {r['resid8']:.4f} | "
@@ -705,7 +693,7 @@ def main(p560, p764, pmc, palt):
 
 
 if __name__ == "__main__":
-    main(*sys.argv[1:5])
+    main(*sys.argv[1:4])
 ```
 
 ### 6.7 Compare tables
@@ -725,9 +713,9 @@ done
 ### 7.1 Headline
 
 - **C-1.0 passes.** 410 run files, all complete, seeds 0 to 9 in each of the 41 folders. Every file carries `git_commit` 73bf5bc with no `-dirty`, its core's frozen identifier, the expected configuration hash, and a `window_efpd` equal to the data file's 684.7826 EFPD (7 steps on all three cores). No error or temporary file. Each block, and so each compare table, has one identifier. Every `summary.json` covers seeds 0 to 9, and its extrapolated count equals the run files' count.
-- **S§9.2 on 560 and 764: not met for any of the 24 combination-core cells.** Part 1 passes everywhere: no invalid design, and every re-applied record equals the stored one. In five cells this holds on the checked seeds only ("pass*", F-0154). Part 2 fails for all 12 combinations on both cores: 4 of 117 consistent designs settle on 560, and 0 of 117 on 764. Part 3 fails for all 12 combinations on 560 and for `af` and `cp+af` on 764.
-- **6 designs fail the consistency check** (3 per core). In each, the decode did not converge, and the Section 9.1 rebuild decodes another map (F-0154). These seeds are left out of parts 1 and 2, and no verdict changes because of it: every affected combination already fails part 2 on its other seeds. The information rebuild shows all 6 valid and unsettled.
-- **Findings:** F-0154 (consistency failures, the Section 9.1 rebuild); F-0155 and F-0156 (part 2 on 560 and on 764); F-0157 and F-0158 (part 3 on 560 and on 764).
+- **S§9.2 on 560 and 764: not met for any of the 24 combination-core cells.** Part 1 passes everywhere, on all 10 seeds: no invalid design, and every re-applied record equals the stored one. Part 2 fails for all 12 combinations on both cores: 4 of 120 designs settle on 560, and 0 of 120 on 764. Part 3 fails for all 12 combinations on 560 and for `af` and `cp+af` on 764.
+- **All 240 designs are consistent** (version 2). With the CP genome rebuilt as technical v9 Section 9.1 says, every design's 8-cycle re-evaluation gives the run file's F_ref and EFPD exactly. The 6 designs that version 1 left out (F-0154) are valid and unsettled. No verdict changes.
+- **Findings:** F-0154 (version 1's consistency failures, the Section 9.1 rebuild; answered by technical v9); F-0155 and F-0156 (part 2 on 560 and on 764); F-0157 and F-0158 (part 3 on 560 and on 764).
 
 ### 7.2 C-1.0: completeness, commit, identifier, window and extrapolation counts (all four blocks)
 
@@ -792,13 +780,23 @@ done
 
 Every chunk that ended on its own ended within 91 minutes, under the 2-hour limit. The total is about 15.8 hours. The per-seed times per configuration (table above, from `time_s`) equal BN-M4.5's per-configuration means. On 560 and 764 they are 1.5 to 2.3 times S-Table 20's estimates (F-0153, raised at M4.5b).
 
+**S-Table 20 against the measured times (F-0153; technical v9 Section 11 row).** The 560 and 764 columns of S-Table 20 are the spec's estimates. Beside them are the measured per-seed mean and range of BN-M4.5, from each run file's `time_s`, with 4 seeds running at once on 4 cores. The spec's words are unchanged.
+
+| S-Table 20 row (configurations) | 240: S-Table 20 (measured) | 240: M4.5 mean (range) | 560: S-Table 20 estimate | 560: M4.5 mean (range) | 764: S-Table 20 estimate | 764: M4.5 mean (range) |
+|---|---|---|---|---|---|---|
+| Reference GA, AFGA, SSGA (`ref`, `af`, `ss`) | 63–81 s | 67 s (56–73 s) | about 5 min | 9.14 min (7.03–10.26) | about 7 to 8 min | 16.78 min (13.34–18.70) |
+| CPGA (`cp`) | 93–95 s | 95 s (89–100 s) | about 6 min | 10.16 min (10.06–10.31) | about 9 to 10 min | 18.12 min (17.81–18.55) |
+| SPECPGA (`cp+spe`) | 118–127 s | 111 s (107–116 s) | about 8 min | 11.79 min (11.29–12.17) | about 12 to 13 min | 20.16 min (19.38–20.72) |
+
+**S§10.3 item 3's computing cost, as measured.** The spec estimates the 240 runs on 560 and 764 at "about 32 hours of computing on one core, or about 8 hours on four". Measured: about 56 seed-hours (560 19.7, 764 36.5), and about 14.6 hours of 4-worker chunk wall time (560 307 min, 764 567 min).
+
 ### 7.4 Compare tables
 
 `python3 -m gatool compare` with `--out results/gatool/<block>/comparison` wrote `comparison.txt` and `fitness_vs_generation.png` for each of the four blocks (exit 0 each), with the per-configuration count "Reported designs with a cycle length extrapolated past the depletion window" and an `[x]` per extrapolated seed. Its counts equal the "Extrapolated" column above. Its "Mean best F_ref by generation" at generations 0 and 75 equals part 5's means below (for example, 560 `ref`: 744.725 and 779.630). The compare tables also show that on 560 and 764 every reported design of every combination exceeds the PBPR limit (10 of 10 in each row). That is a result for the report, not an S§9.2 criterion.
 
 ### 7.5 S§9.2 parts 1 to 5 on 560 and 764 (`s92_report.py` output)
 
-Part 1 "pass*" means: every checked seed is valid and equal to its stored record, and the seeds left out by F-0154 are valid by the information rebuild. It is a pass of part 1 on the checked seeds. A full pass waits on F-0154.
+Version 2: all 240 designs are reported, and part 1 is "pass" on all 10 seeds wherever it holds. Against version 1, the figures change only where the 6 designs left out by F-0154 now enter: part 1's counts, part 2's consistent counts (now 10 of 10 everywhere), two table maxima (560 `cp+af` largest \|ΔEFPD\| 2.99 to 3.02; 764 `cp+ss+spe` largest residual at 8 cycles 1.7678 to 2.7838), and the 6 unsettled-seed rows, which now carry their own figures.
 
 Combinations in the driver's block order (spec Table 2, rows 1 to 12). Seeds 0 to 9 each.
 
@@ -808,20 +806,20 @@ Combinations in the driver's block order (spec Table 2, rows 1 to 12). Seeds 0 t
 
 **Part 1, decoder rules in every cycle** (checker applied again through `report(g)` at the run's `ga.n_cycles` = 8; pass: `invalid_reasons` empty for all 10 seeds; the record must equal the stored `valid` and `invalid_reasons`).
 
-| Combination | seeds checked | valid | equal to stored | left out (F-0154) | valid by the decode rebuild (information) | genome record round trip | valid over 24 cycles (information) | Part 1 |
-|---|---|---|---|---|---|---|---|---|
-| `ref` | 10 | 10 | 10 | - | - | 10 | 10 | pass |
-| `cp` | 10 | 10 | 10 | - | - | 10 | 10 | pass |
-| `af` | 10 | 10 | 10 | - | - | 10 | 10 | pass |
-| `ss` | 10 | 10 | 10 | - | - | 10 | 10 | pass |
-| `cp+spe` | 10 | 10 | 10 | - | - | 10 | 10 | pass |
-| `cp+af` | 9 | 9 | 9 | 7 | 1 of 1 | 9 | 10 | pass* |
-| `cp+ss` | 9 | 9 | 9 | 3 | 1 of 1 | 9 | 10 | pass* |
-| `af+ss` | 10 | 10 | 10 | - | - | 10 | 10 | pass |
-| `cp+af+ss` | 10 | 10 | 10 | - | - | 10 | 10 | pass |
-| `cp+af+spe` | 9 | 9 | 9 | 9 | 1 of 1 | 9 | 10 | pass* |
-| `cp+ss+spe` | 10 | 10 | 10 | - | - | 10 | 10 | pass |
-| `cp+af+ss+spe` | 10 | 10 | 10 | - | - | 10 | 10 | pass |
+| Combination | seeds checked | valid | equal to stored | left out (inconsistent) | genome record round trip | stored map round trip (CP) | decode not converged (`express_converged` false) | valid over 24 cycles (information) | Part 1 |
+|---|---|---|---|---|---|---|---|---|---|
+| `ref` | 10 | 10 | 10 | - | 10 | - | - | 10 | pass |
+| `cp` | 10 | 10 | 10 | - | 10 | 10 | 1 | 10 | pass |
+| `af` | 10 | 10 | 10 | - | 10 | - | - | 10 | pass |
+| `ss` | 10 | 10 | 10 | - | 10 | - | - | 10 | pass |
+| `cp+spe` | 10 | 10 | 10 | - | 10 | 10 | 0 | 10 | pass |
+| `cp+af` | 10 | 10 | 10 | - | 10 | 10 | 1 | 10 | pass |
+| `cp+ss` | 10 | 10 | 10 | - | 10 | 10 | 1 | 10 | pass |
+| `af+ss` | 10 | 10 | 10 | - | 10 | - | - | 10 | pass |
+| `cp+af+ss` | 10 | 10 | 10 | - | 10 | 10 | 0 | 10 | pass |
+| `cp+af+spe` | 10 | 10 | 10 | - | 10 | 10 | 1 | 10 | pass |
+| `cp+ss+spe` | 10 | 10 | 10 | - | 10 | 10 | 0 | 10 | pass |
+| `cp+af+ss+spe` | 10 | 10 | 10 | - | 10 | 10 | 0 | 10 | pass |
 
 Invalid designs: none.
 
@@ -834,17 +832,17 @@ Invalid designs: none.
 | `af` | 10 | 0 | 13.7843 | 11.19 | 3.6487 | 3.8641 | FAIL |
 | `ss` | 10 | 2 | 52.2443 | 23.24 | 5.9482 | 5.9341 | FAIL |
 | `cp+spe` | 10 | 0 | 1.6437 | 18.53 | 1.0308 | 0.0003 | FAIL |
-| `cp+af` | 9 | 0 | 2.3807 | 2.99 | 2.7140 | 0.0000 | FAIL |
-| `cp+ss` | 9 | 0 | 6.9232 | 13.60 | 2.3367 | 0.0005 | FAIL |
+| `cp+af` | 10 | 0 | 2.3807 | 3.02 | 2.7140 | 0.0000 | FAIL |
+| `cp+ss` | 10 | 0 | 6.9232 | 13.60 | 2.3367 | 0.0005 | FAIL |
 | `af+ss` | 10 | 0 | 13.5585 | 3.82 | 5.4600 | 3.8081 | FAIL |
 | `cp+af+ss` | 10 | 0 | 8.2186 | 17.24 | 3.5404 | 0.0001 | FAIL |
-| `cp+af+spe` | 9 | 1 | 1.2499 | 14.08 | 1.3357 | 0.0002 | FAIL |
+| `cp+af+spe` | 10 | 1 | 1.2499 | 14.08 | 1.3357 | 0.0002 | FAIL |
 | `cp+ss+spe` | 10 | 0 | 3.5653 | 11.80 | 1.3914 | 0.0001 | FAIL |
 | `cp+af+ss+spe` | 10 | 0 | 1.8982 | 6.47 | 1.2577 | 0.0001 | FAIL |
 
-Consistent designs: 117 of 120, each with F_ref and EFPD equal to the run file's exactly (largest difference 0.0e+00). Inconsistent (left out, F-0154): `cp+af` seed 7 (F_ref +1.1672, EFPD -6.25); `cp+ss` seed 3 (F_ref -22.9696, EFPD -21.57); `cp+af+spe` seed 9 (F_ref -1.6136, EFPD -8.55).
+Consistent designs: 120 of 120, each with F_ref and EFPD equal to the run file's exactly (largest difference 0.0e+00). Inconsistent (left out): none.
 
-Unsettled seeds (x8 / x24: cycle length extrapolated at 8 / 24 cycles; rows marked "left out" are the inconsistent seeds with s92_alt.py's figures, information only):
+Unsettled seeds (x8 / x24: cycle length extrapolated at 8 / 24 cycles; rows marked "left out" are inconsistent seeds, with no figures):
 
 | Combination | Seed | ΔF | ΔEFPD | residual at 8 | residual at 24 | F_ref(8) | F_ref(24) | EFPD(8) | EFPD(24) | extrapolated |
 |---|---|---|---|---|---|---|---|---|---|---|
@@ -902,13 +900,13 @@ Unsettled seeds (x8 / x24: cycle length extrapolated at 8 / 24 cycles; rows mark
 | `cp+af` | 4 | +0.0398 | -1.77 | 0.1985 | 0.0000 | 775.9153 | 775.9551 | 1080.0 | 1078.3 | x8 x24 |
 | `cp+af` | 5 | -0.1073 | -1.00 | 0.2140 | 0.0000 | 765.8439 | 765.7366 | 913.6 | 912.6 | x8 x24 |
 | `cp+af` | 6 | +0.0957 | -2.93 | 2.0635 | 0.0000 | 765.6087 | 765.7045 | 455.1 | 452.2 | - |
-| `cp+af` | 7 left out | +0.6310 | -3.02 | 2.3807 | 0.0000 | - | - | - | - | settled by the decode rebuild: no |
+| `cp+af` | 7 | +0.6310 | -3.02 | 2.3807 | 0.0000 | 763.2836 | 763.9146 | 551.3 | 548.3 | - |
 | `cp+af` | 8 | +0.4633 | -2.99 | 1.5359 | 0.0000 | 763.8550 | 764.3183 | 455.3 | 452.3 | - |
 | `cp+af` | 9 | +0.1459 | -0.96 | 0.5866 | 0.0000 | 769.2056 | 769.3516 | 505.2 | 504.2 | - |
 | `cp+ss` | 0 | +3.1131 | -3.79 | 1.9408 | 0.0000 | 759.1000 | 762.2131 | 552.9 | 549.2 | - |
 | `cp+ss` | 1 | -1.3753 | -4.85 | 2.3367 | 0.0001 | 726.6659 | 725.2906 | 654.9 | 650.0 | - |
 | `cp+ss` | 2 | -0.6691 | -6.34 | 2.1486 | 0.0000 | 731.5084 | 730.8393 | 637.6 | 631.2 | - |
-| `cp+ss` | 3 left out | -0.2803 | -6.13 | 2.2721 | 0.0000 | - | - | - | - | settled by the decode rebuild: no |
+| `cp+ss` | 3 | -0.2803 | -6.13 | 2.2721 | 0.0000 | 749.6095 | 749.3291 | 556.7 | 550.5 | - |
 | `cp+ss` | 4 | +0.6650 | -3.06 | 1.2205 | 0.0000 | 754.5953 | 755.2603 | 624.4 | 621.3 | - |
 | `cp+ss` | 5 | +6.9232 | -7.81 | 1.9518 | 0.0000 | 734.5370 | 741.4602 | 560.1 | 552.3 | - |
 | `cp+ss` | 6 | +1.9839 | -13.60 | 1.6269 | 0.0005 | 744.1999 | 746.1837 | 684.2 | 670.6 | - |
@@ -943,7 +941,7 @@ Unsettled seeds (x8 / x24: cycle length extrapolated at 8 / 24 cycles; rows mark
 | `cp+af+spe` | 6 | -0.1413 | -2.65 | 0.3613 | 0.0000 | 780.9152 | 780.7740 | 1269.9 | 1267.3 | x8 x24 |
 | `cp+af+spe` | 7 | +0.1273 | +0.64 | 0.2281 | 0.0000 | 781.7463 | 781.8736 | 1097.6 | 1098.2 | x8 x24 |
 | `cp+af+spe` | 8 | -0.4300 | -6.21 | 1.0523 | 0.0000 | 782.8175 | 782.3875 | 1248.0 | 1241.8 | x8 x24 |
-| `cp+af+spe` | 9 left out | -0.7297 | -2.08 | 1.0926 | 0.0000 | - | - | - | - | settled by the decode rebuild: no |
+| `cp+af+spe` | 9 | -0.7297 | -2.08 | 1.0926 | 0.0000 | 777.6347 | 776.9050 | 1153.4 | 1151.3 | x8 x24 |
 | `cp+ss+spe` | 0 | -3.5653 | -3.54 | 0.9184 | 0.0000 | 769.7610 | 766.1957 | 1286.5 | 1282.9 | x8 x24 |
 | `cp+ss+spe` | 1 | +2.1583 | -1.90 | 0.5847 | 0.0000 | 770.2380 | 772.3964 | 1330.1 | 1328.1 | x8 x24 |
 | `cp+ss+spe` | 2 | +1.1086 | -4.61 | 1.0586 | 0.0001 | 730.9249 | 732.0335 | 1271.8 | 1267.2 | x8 x24 |
@@ -1022,20 +1020,20 @@ Unsettled seeds (x8 / x24: cycle length extrapolated at 8 / 24 cycles; rows mark
 
 **Part 1, decoder rules in every cycle** (checker applied again through `report(g)` at the run's `ga.n_cycles` = 8; pass: `invalid_reasons` empty for all 10 seeds; the record must equal the stored `valid` and `invalid_reasons`).
 
-| Combination | seeds checked | valid | equal to stored | left out (F-0154) | valid by the decode rebuild (information) | genome record round trip | valid over 24 cycles (information) | Part 1 |
-|---|---|---|---|---|---|---|---|---|
-| `ref` | 10 | 10 | 10 | - | - | 10 | 10 | pass |
-| `cp` | 10 | 10 | 10 | - | - | 10 | 10 | pass |
-| `af` | 10 | 10 | 10 | - | - | 10 | 10 | pass |
-| `ss` | 10 | 10 | 10 | - | - | 10 | 10 | pass |
-| `cp+spe` | 9 | 9 | 9 | 7 | 1 of 1 | 9 | 10 | pass* |
-| `cp+af` | 10 | 10 | 10 | - | - | 10 | 10 | pass |
-| `cp+ss` | 10 | 10 | 10 | - | - | 9 | 10 | pass |
-| `af+ss` | 10 | 10 | 10 | - | - | 10 | 10 | pass |
-| `cp+af+ss` | 10 | 10 | 10 | - | - | 10 | 10 | pass |
-| `cp+af+spe` | 10 | 10 | 10 | - | - | 9 | 10 | pass |
-| `cp+ss+spe` | 8 | 8 | 8 | 0, 3 | 2 of 2 | 7 | 10 | pass* |
-| `cp+af+ss+spe` | 10 | 10 | 10 | - | - | 9 | 10 | pass |
+| Combination | seeds checked | valid | equal to stored | left out (inconsistent) | genome record round trip | stored map round trip (CP) | decode not converged (`express_converged` false) | valid over 24 cycles (information) | Part 1 |
+|---|---|---|---|---|---|---|---|---|---|
+| `ref` | 10 | 10 | 10 | - | 10 | - | - | 10 | pass |
+| `cp` | 10 | 10 | 10 | - | 10 | 10 | 0 | 10 | pass |
+| `af` | 10 | 10 | 10 | - | 10 | - | - | 10 | pass |
+| `ss` | 10 | 10 | 10 | - | 10 | - | - | 10 | pass |
+| `cp+spe` | 10 | 10 | 10 | - | 10 | 10 | 1 | 10 | pass |
+| `cp+af` | 10 | 10 | 10 | - | 10 | 10 | 0 | 10 | pass |
+| `cp+ss` | 10 | 10 | 10 | - | 10 | 10 | 1 | 10 | pass |
+| `af+ss` | 10 | 10 | 10 | - | 10 | - | - | 10 | pass |
+| `cp+af+ss` | 10 | 10 | 10 | - | 10 | 10 | 0 | 10 | pass |
+| `cp+af+spe` | 10 | 10 | 10 | - | 10 | 10 | 1 | 10 | pass |
+| `cp+ss+spe` | 10 | 10 | 10 | - | 10 | 10 | 3 | 10 | pass |
+| `cp+af+ss+spe` | 10 | 10 | 10 | - | 10 | 10 | 1 | 10 | pass |
 
 Invalid designs: none.
 
@@ -1047,18 +1045,18 @@ Invalid designs: none.
 | `cp` | 10 | 0 | 29.0338 | 9.77 | 7.4130 | 0.0007 | FAIL |
 | `af` | 10 | 0 | 15.2626 | 1.20 | 2.0020 | 0.1253 | FAIL |
 | `ss` | 10 | 0 | 40.7450 | 10.47 | 6.5396 | 6.4975 | FAIL |
-| `cp+spe` | 9 | 0 | 1.8352 | 15.63 | 2.4567 | 0.0081 | FAIL |
+| `cp+spe` | 10 | 0 | 1.8352 | 15.63 | 2.4567 | 0.0081 | FAIL |
 | `cp+af` | 10 | 0 | 86.4865 | 10.12 | 5.3068 | 0.0007 | FAIL |
 | `cp+ss` | 10 | 0 | 37.7268 | 10.97 | 4.2441 | 0.0001 | FAIL |
 | `af+ss` | 10 | 0 | 61.7643 | 22.25 | 6.2682 | 5.5368 | FAIL |
 | `cp+af+ss` | 10 | 0 | 16.2554 | 13.68 | 5.5427 | 0.0482 | FAIL |
 | `cp+af+spe` | 10 | 0 | 1.8929 | 17.92 | 1.5315 | 0.0004 | FAIL |
-| `cp+ss+spe` | 8 | 0 | 4.0861 | 23.29 | 1.7678 | 0.0014 | FAIL |
+| `cp+ss+spe` | 10 | 0 | 4.0861 | 23.29 | 2.7838 | 0.0014 | FAIL |
 | `cp+af+ss+spe` | 10 | 0 | 17.9554 | 12.35 | 2.4033 | 0.0220 | FAIL |
 
-Consistent designs: 117 of 120, each with F_ref and EFPD equal to the run file's exactly (largest difference 0.0e+00). Inconsistent (left out, F-0154): `cp+spe` seed 7 (F_ref -11.6257, EFPD -58.01); `cp+ss+spe` seed 0 (F_ref -14.1332, EFPD +0.79); `cp+ss+spe` seed 3 (F_ref -19.6048, EFPD +7.92).
+Consistent designs: 120 of 120, each with F_ref and EFPD equal to the run file's exactly (largest difference 0.0e+00). Inconsistent (left out): none.
 
-Unsettled seeds (x8 / x24: cycle length extrapolated at 8 / 24 cycles; rows marked "left out" are the inconsistent seeds with s92_alt.py's figures, information only):
+Unsettled seeds (x8 / x24: cycle length extrapolated at 8 / 24 cycles; rows marked "left out" are inconsistent seeds, with no figures):
 
 | Combination | Seed | ΔF | ΔEFPD | residual at 8 | residual at 24 | F_ref(8) | F_ref(24) | EFPD(8) | EFPD(24) | extrapolated |
 |---|---|---|---|---|---|---|---|---|---|---|
@@ -1109,7 +1107,7 @@ Unsettled seeds (x8 / x24: cycle length extrapolated at 8 / 24 cycles; rows mark
 | `cp+spe` | 4 | +0.2269 | -1.36 | 0.8905 | 0.0003 | 752.9436 | 753.1704 | 1239.7 | 1238.4 | x8 x24 |
 | `cp+spe` | 5 | -0.3654 | +0.68 | 0.9409 | 0.0003 | 763.3625 | 762.9970 | 1125.4 | 1126.1 | x8 x24 |
 | `cp+spe` | 6 | -0.6594 | -1.74 | 1.2413 | 0.0001 | 758.2756 | 757.6162 | 1280.4 | 1278.7 | x8 x24 |
-| `cp+spe` | 7 left out | +0.7942 | -0.56 | 1.0676 | 0.0003 | - | - | - | - | settled by the decode rebuild: no |
+| `cp+spe` | 7 | +0.7942 | -0.56 | 1.0676 | 0.0003 | 749.6111 | 750.4053 | 1219.9 | 1219.3 | x8 x24 |
 | `cp+spe` | 8 | +0.5550 | -8.08 | 1.7614 | 0.0003 | 750.6350 | 751.1900 | 1157.5 | 1149.4 | x8 x24 |
 | `cp+spe` | 9 | -1.7069 | -15.63 | 1.7296 | 0.0081 | 761.7902 | 760.0833 | 1223.8 | 1208.2 | x8 x24 |
 | `cp+af` | 0 | +1.5289 | -3.42 | 1.3356 | 0.0000 | 742.2007 | 743.7296 | 464.9 | 461.5 | - |
@@ -1162,10 +1160,10 @@ Unsettled seeds (x8 / x24: cycle length extrapolated at 8 / 24 cycles; rows mark
 | `cp+af+spe` | 7 | -0.7054 | -1.72 | 0.8310 | 0.0001 | 755.2072 | 754.5018 | 1264.3 | 1262.6 | x8 x24 |
 | `cp+af+spe` | 8 | +0.0573 | -1.54 | 1.3101 | 0.0001 | 754.5376 | 754.5948 | 1320.4 | 1318.9 | x8 x24 |
 | `cp+af+spe` | 9 | -1.8929 | -17.23 | 1.1284 | 0.0003 | 761.9080 | 760.0151 | 1170.6 | 1153.4 | x8 x24 |
-| `cp+ss+spe` | 0 left out | -1.2483 | -3.27 | 2.7838 | 0.0001 | - | - | - | - | settled by the decode rebuild: no |
+| `cp+ss+spe` | 0 | -1.2483 | -3.27 | 2.7838 | 0.0001 | 735.2533 | 734.0051 | 1324.0 | 1320.7 | x8 x24 |
 | `cp+ss+spe` | 1 | -1.8768 | -8.00 | 1.7678 | 0.0006 | 735.8420 | 733.9652 | 1347.0 | 1339.0 | x8 x24 |
 | `cp+ss+spe` | 2 | +2.0970 | -0.81 | 1.2322 | 0.0004 | 723.3873 | 725.4843 | 1340.8 | 1340.0 | x8 x24 |
-| `cp+ss+spe` | 3 left out | +1.4875 | -6.23 | 1.1387 | 0.0000 | - | - | - | - | settled by the decode rebuild: no |
+| `cp+ss+spe` | 3 | +1.4875 | -6.23 | 1.1387 | 0.0000 | 742.8237 | 744.3113 | 1349.8 | 1343.5 | x8 x24 |
 | `cp+ss+spe` | 4 | -0.8014 | -11.68 | 1.5185 | 0.0001 | 738.7218 | 737.9204 | 1283.2 | 1271.6 | x8 x24 |
 | `cp+ss+spe` | 5 | -1.8248 | -3.90 | 1.1935 | 0.0000 | 738.5000 | 736.6752 | 1362.7 | 1358.8 | x8 x24 |
 | `cp+ss+spe` | 6 | -1.9746 | -23.29 | 1.6018 | 0.0014 | 737.3897 | 735.4152 | 1355.2 | 1331.9 | x8 x24 |
@@ -1254,7 +1252,7 @@ Unsettled seeds (x8 / x24: cycle length extrapolated at 8 / 24 cycles; rows mark
 ### 7.6 Sanity checks
 
 1. **The settling procedure reproduces the CPGA report on the 240 core** (`settle240.py`, information). `ref`: 10 of 10 settled, largest \|ΔF\| 0.0079, largest \|ΔEFPD\| 0.42, residual at 8 cycles 0.014 to 0.109 GWd/t (the report: every reference GA design settles, residual 0.01 to 0.11). `cp`: 9 of 10 settled, largest \|ΔF\| 0.0298, largest \|ΔEFPD\| 1.33, residual 0.058 to 0.563 (the report: 3 of 5 CPGA designs settle, ΔF −0.012 and +0.028, every \|ΔEFPD\| below 1.3). So the 560 and 764 failures are not an artefact of the procedure.
-2. **Consistency.** 234 of 240 designs give the run file's F_ref and EFPD exactly (difference 0.0) at 8 cycles. This confirms the plug-in, the configuration and the genome rebuild for them.
+2. **Consistency.** All 240 designs give the run file's F_ref and EFPD exactly (difference 0.0) at 8 cycles, and every re-applied record's genome and map equal the stored ones. This confirms the plug-in, the configuration and the genome rebuild (version 1: 234 of 240, Section 6.4).
 3. **The reference patterns equal M3.4b Cell R1:** 560 `L_efpd` 1081.68 EFPD, 396.90 past the window (4.06 steps); 764 1146.28 EFPD, 461.49 past (4.72 steps); both in the 4 to 6 bin, `L_extrapolated` true. `L_efpd − window_efpd` equals toybwr's `L_extrap_efpd` within 6e-14 EFPD.
 4. **Part 3 does not depend on which history key is used.** With `best_F_ref` (the largest F_ref in the population) in place of `F_ref_of_best`, the count of seeds above the bar is the same in all 24 cells.
 5. **Part 5 agrees with compare.** The generation-0 and generation-75 means equal compare's "Mean best F_ref by generation" (same key).
@@ -1262,26 +1260,25 @@ Unsettled seeds (x8 / x24: cycle length extrapolated at 8 / 24 cycles; rows mark
 ## 8. Conclusions
 
 1. **The matrix is complete and frozen** (C-1.0 passes). Each table has one identifier, and every run file carries the M4.5 commit. `results/gatool/` is committed as it is, with the four compare tables.
-2. **S§9.2 is not met on the 560 and 764 cores for any combination**, by the every-seed reading the Team Lead confirmed (F-0128 option 1). These are results, not tool defects. Part 1, the only defect criterion, passes: no reported design breaks a decoder rule in any cycle.
-3. **Part 2 (settling) is the broad failure.** The 8-cycle designs on the larger cores are far from settled. Their residual at cycle 8 is 0.08 to 8.2 GWd/t, against 0.01 to 0.56 on the 240 core. Over 24 cycles their F_ref moves by up to 86 and their EFPD by up to 30. The CP genome's designs settle by cycle 24 (residual at 24 cycles at most 0.05 GWd/t). Several reference-genome designs (`ref`, `af`, `ss`, `af+ss`) still have residuals of 1 to 11 GWd/t at 24 cycles. Most failures are in ΔF: 229 of the 230 consistent unsettled designs fail \|ΔF\| < 0.01, and 125 fail \|ΔEFPD\| < 2.
+2. **S§9.2 is not met on the 560 and 764 cores for any combination**, by the every-seed reading the Team Lead confirmed (F-0128 option 1). These are results, not tool defects. Part 1, the only defect criterion, passes on all 10 seeds of every combination: no reported design breaks a decoder rule in any cycle.
+3. **Part 2 (settling) is the broad failure.** The 8-cycle designs on the larger cores are far from settled. Their residual at cycle 8 is 0.08 to 8.2 GWd/t, against 0.01 to 0.56 on the 240 core. Over 24 cycles their F_ref moves by up to 86 and their EFPD by up to 30. The CP genome's designs settle by cycle 24 (residual at 24 cycles at most 0.05 GWd/t). Several reference-genome designs (`ref`, `af`, `ss`, `af+ss`) still have residuals of 1 to 11 GWd/t at 24 cycles. Most failures are in ΔF: 235 of the 236 unsettled designs fail \|ΔF\| < 0.01, and 130 fail \|ΔEFPD\| < 2 (version 1, over 234 consistent designs: 229 of 230, and 125).
 4. **Part 3 fails on 560 because the bar is high.** The 560 reference pattern scores F_ref 781.90 with a cycle length extrapolated 4.06 steps past the window. No combination has all 10 seeds above it, and only `ss`, `cp+ss+spe` and `cp+af+ss+spe` have a mean above it. Even at the window end (781.26), the lowest seed of every combination stays below. On 764 the bar is 743.94, and only `af` (one seed, −1.55) and `cp+af` (five seeds) fail.
-5. **What the Team Lead decides** (Section 9.1): whether the part 2 and part 3 findings go to Pete. The other readings (a mean over seeds; settling as a reported measurement) are Pete's, to be put to him only with these numbers. F-0154 asks for the Section 9.1 rebuild to be corrected. That changes no verdict.
+5. **What the Team Lead decides** (Section 9.1): whether the part 2 and part 3 findings go to Pete. The other readings (a mean over seeds; settling as a reported measurement) are Pete's, to be put to him only with these numbers. F-0154's correction of the Section 9.1 rebuild (technical v9) brings all 240 designs into the check and changes no verdict.
 6. **Part 5:** every combination improves on its generation 0 on both cores (means +14 to +52). One seed out of 240 is negative (764 `cp+af` seed 0).
 
 ## 9. How to reproduce
 
-**Environment.** Python 3.13.18, numpy 2.5.3, scipy 1.18.1, matplotlib 3.11.2, a 4-core machine. The worktree `/home/user/gatool-proto/m4.5-wt` is detached at 73bf5bc, with `git status --porcelain -- gatool ssga toybwr` empty, and toybwr 2.2.0 imported from its own `toybwr/` (every script asserts this). Set `OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1`. The scripts above are kept in `.devteam/gatool/_runs/D-0008-engineer-m4.5c/scripts/`. Each one is printed in full in Section 6, so you can recreate them from this notebook. They read the run folders and never write to them. Write their outputs to any scratch folder (mine: `/home/user/gatool-proto/m4.5c/`).
+**Environment.** Python 3.13.18, numpy 2.5.3, scipy 1.18.1, matplotlib 3.11.2, a 4-core machine. The worktree `/home/user/gatool-proto/m4.5-wt` is detached at 73bf5bc, with `git status --porcelain -- gatool ssga toybwr` empty, and toybwr 2.2.0 imported from its own `toybwr/` (every script asserts this). Set `OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1`. The scripts above are kept in `.devteam/gatool/_runs/D-0008-engineer-m4.5c/scripts/` (S below), except version 2's `s92.py` and `s92_report.py`, in `.devteam/gatool/_runs/D-0009-engineer-j/scripts/` (J below). Each one is printed in full in Section 6, so you can recreate them from this notebook. They read the run folders and never write to them. Write their outputs to any scratch folder (mine: `/home/user/gatool-proto/m4.5c/` for version 1, and `/home/user/gatool-proto/d0009j/out/` for version 2's `s92.py` and `s92_report.py`).
 
 ```bash
 export OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1
-S=<scripts folder>; W=/home/user/gatool-proto/m4.5-wt; cd <scratch>
+S=<D-0008 scripts folder>; J=<D-0009 scripts folder>; W=/home/user/gatool-proto/m4.5-wt; cd <scratch>
 python3 -I $S/matrix_check.py $W matrix_check.json > matrix_check.txt        # C-1.0, about 1 min
 python3 -I $S/c10_table.py matrix_check.json > c10_table.md                   # table 7.2
-nohup python3 -I $S/s92.py $W 560 s92_560.json 2 > s92_560.log 2>&1 &         # parts 1 to 5, about 12 min
-nohup python3 -I $S/s92.py $W 764 s92_764.json 2 > s92_764.log 2>&1 &         # about 17 min
-python3 -I $S/s92_alt.py $W s92_alt.json > s92_alt.log                        # F-0154 information, about 1 min
+nohup python3 -I $J/s92.py $W 560 s92_560.json 2 > s92_560.log 2>&1 &         # parts 1 to 5, 3 to 5 min (both at once)
+nohup python3 -I $J/s92.py $W 764 s92_764.json 2 > s92_764.log 2>&1 &         # 3 to 5 min
 python3 -I $S/settle240.py $W settle240.json                                  # sanity check 1, under 1 min
-python3 -I $S/s92_report.py s92_560.json s92_764.json matrix_check.json s92_alt.json > s92_tables.md
+python3 -I $J/s92_report.py s92_560.json s92_764.json matrix_check.json > s92_tables.md
 cd $W && for b in 240 240-demo 560 764; do python3 -m gatool compare <name>=results/gatool/$b/<name> ... \
     --out results/gatool/$b/comparison; done                                  # names in the driver's block order
 ```
@@ -1289,3 +1286,5 @@ cd $W && for b in 240 240-demo 560 764; do python3 -m gatool compare <name>=resu
 Every figure in Sections 7.2 and 7.5 is printed by these commands. The results are deterministic: the evaluations use no random numbers, and each design is evaluated alone.
 
 **Rerun from a clean start.** I moved the first outputs aside and reran every command above on 2026-12-10, from `matrix_check.py` to `s92_report.py`, with the compare tables written to a scratch folder. Every output file was byte-identical to the first run (`cmp`), and so was every block's `comparison.txt` against the committed one.
+
+**Version 2 rerun from a clean start.** On 2026-12-10 I ran version 2's `s92.py` for both cores (2 workers each, at the same time) into `/home/user/gatool-proto/d0009j/out/`, and again, from the copies in `.devteam/gatool/_runs/D-0009-engineer-j/scripts/`, into `/home/user/gatool-proto/d0009j/out/run2/`. Both `s92_560.json` and `s92_764.json`, and `s92_report.py`'s `s92_tables.md`, were byte-identical between the two runs (`cmp`). `matrix_check.json` is version 1's (`/home/user/gatool-proto/m4.5c/`); C-1.0, the compare tables and `settle240.py` were not rerun, since version 2 changes none of them. The worktree stayed at 73bf5bc with `git status --porcelain -- gatool ssga toybwr` empty.
