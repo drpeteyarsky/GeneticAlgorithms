@@ -1,6 +1,0 @@
-# Descriptors of the synthetic fuel type C (data/bwr_toy_data_3types.json); A and B are gatool's defaults.
-# shortcut: made-up three-type file, for tests of generality only (spec Section 6); M4.2b adds a four-type
-# file and loadings (technical Section 5, row 4)
-[fuel.C]
-enrichment_wt_pct = 3.9
-n_gd_rods = 6

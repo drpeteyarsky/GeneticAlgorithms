@@ -120,6 +120,8 @@ def test_e12_missing_descriptors():
     file, in toybwr 2.0.0's format) is refused, naming every type; with the old gene the fresh types of its
     default problem (A, B; C has no fresh candidates) have both values; without cp nothing is needed; a full
     loading table lets the loading gene run (technical R6, R7, R15)."""
+    # shortcut: synthetic type C, for tests of generality only (spec Section 6); the released library cases are
+    # test 4's (test_cores.py::test_fuel_library); replace if toybwr ships a multi-type test file
     p = os.path.join(DATA, "bwr_toy_data_3types.json")
     cfg, info = resolve({"run": {"variant": "cp", "data": p}})
     e, _, _ = validate(cfg, info)
