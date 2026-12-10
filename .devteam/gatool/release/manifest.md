@@ -11,9 +11,9 @@ visible_to: [team-lead, liaison, qa-reviewer, release-manager]
 ---
 # Release manifest: gatool first release (product code 73bf5bc, `__version__` "1.0.0.dev0")
 
-Version 2 (2026-12-10, D-0017) closes F-0255 and F-0256. It fills three checklist rows from the QA records the Team Lead gave me: "QA verdicts are pass" (F-0255, by the Team Lead's ruling in its triage line), "Calculation notebooks included, QA-reproduced ones marked" (F-0256 item 1) and "Docstrings present (per QA)" (F-0256 item 2, from REV-M7-docstrings). It lists the two deferred findings that REV-M7-docstrings raised, F-0257 and F-0258, and records the code-diff check and PR 18's state again. The only open conditions are now Pete's M7 trial and his sign-off. I changed no repo file, and no file group or checksum changed since version 1.
+Version 2 (2026-12-10, D-0017) closes F-0255 and F-0256.  It fills three checklist rows from the QA records the Team Lead gave me: "QA verdicts are pass" (F-0255, by the Team Lead's ruling in its triage line), "Calculation notebooks included, QA-reproduced ones marked" (F-0256 item 1) and "Docstrings present (per QA)" (F-0256 item 2, from REV-M7-docstrings).  It lists the two deferred findings that REV-M7-docstrings raised, F-0257 and F-0258, and records the code-diff check and PR 18's state again.  The only open conditions are now Pete's M7 trial and his sign-off.  I changed no repo file, and no file group or checksum changed since version 1.
 
-I assembled this manifest from the named documents and from read-only git commands in `/home/user/GeneticAlgorithms`. I changed no repo file and computed no result. Every checksum is the SHA-256 of the file as stored at the sixth docs commit, taken with `git show d846cd2:<path> | sha256sum`. For each one I also checked that the workspace file has the same SHA-256 (it does, for all 18).
+I assembled this manifest from the named documents and from read-only git commands in `/home/user/GeneticAlgorithms`.  I changed no repo file and computed no result.  Every checksum is the SHA-256 of the file as stored at the sixth docs commit, taken with `git show d846cd2:<path> | sha256sum`.  For each one I also checked that the workspace file has the same SHA-256 (it does, for all 18).
 
 ## Release identity
 
@@ -65,7 +65,7 @@ Code, tests and results are recorded by commit and by git tree object (the tree 
 | Glossary | `.devteam/gatool/docs/glossary.md` | GLOSSARY v8 | c8f987f3e7007e64b255faeaa6d10f28b955eefcacaf28a9fbd9f8cae1cc8cfa |
 | Lessons learned | `.devteam/gatool/docs/appendices/_lessons.md` | LESSONS-001 v3 | 83b80a70e3d5a37d2b5cae7e9b231e290280c6e3aee59a5ebd406aa559129768 |
 
-The report is version 5. The Writer's F-0209 sweep found that the report needs no version 6 (F-0209, Resolution). The `make_listings.py` checksum equals the "c8f22801…" that Results M6 v4 records at 5255b47.
+The report is version 5.  The Writer's F-0209 sweep found that the report needs no version 6 (F-0209, Resolution).  The `make_listings.py` checksum equals the "c8f22801…" that Results M6 v4 records at 5255b47.
 
 ## Checks I ran (read-only git, 2026-12-10)
 
@@ -103,11 +103,11 @@ All rows are from version 1 (D-0016), except the two rows marked "version 2", wh
 | No secrets or test credentials in the package | **Holds.** See the secrets check above. | my check |
 | Customer sign-off at M7 confirmed by the Liaison | **Not yet.** M7 is "planned" in milestones v12; no sign-off is logged. | milestones v12, M7 row |
 
-**Verdict.** The package is assembled, and the code-diff check exits 0 (run again for version 2). Every checklist item holds except two, and they are the only open conditions: (1) Pete's M7 trial of the user guide, logged by the Liaison, and (2) Pete's sign-off at M7, confirmed by the Liaison. I deliver only after both.
+**Verdict.**  The package is assembled, and the code-diff check exits 0 (run again for version 2).  Every checklist item holds except two, and they are the only open conditions: (1) Pete's M7 trial of the user guide, logged by the Liaison, and (2) Pete's sign-off at M7, confirmed by the Liaison.  I deliver only after both.
 
 ## QA-reproduced notebooks
 
-These are the 12 notebooks in `.devteam/gatool/build/calcs/` at d846cd2, with the version each file states there (`version:` in its frontmatter, read with `git show d846cd2:<path>`). I mark only what a QA review records as rerun. "Match" is the review's own result. Where the delivered version is later than the version QA reran, the last column says how the review covered the change.
+These are the 12 notebooks in `.devteam/gatool/build/calcs/` at d846cd2, with the version each file states there (`version:` in its frontmatter, read with `git show d846cd2:<path>`).  I mark only what a QA review records as rerun. "Match" is the review's own result.  Where the delivered version is later than the version QA reran, the last column says how the review covered the change.
 
 | Notebook (version at d846cd2) | QA rerun: review, version or part rerun | Result | Later changes |
 |---|---|---|---|
@@ -128,15 +128,15 @@ Parts that the reviews name as not rerun stay unmarked: for example REV-M4.4's s
 
 ## Known gaps carried by this release
 
-F-0152, F-0198 and F-0252 (deferred), and F-0257 and F-0258 (deferred, D-0017). All five wait for the first product-code change after the release. The release notes (version 2) give each one's effect on you.
+F-0152, F-0198 and F-0252 (deferred), and F-0257 and F-0258 (deferred, D-0017).  All five wait for the first product-code change after the release.  The release notes (version 2) give each one's effect on the user.
 - F-0257 (defect, minor, engineer): two nested helpers have no docstring, `validate.chk` (`gatool/settings.py:455`) and `blend_open.mix` (`ssga/specpga.py:73`).
 - F-0258 (defect, minor, engineer): 28 docstrings are incomplete against house standard 3 (27 public, 1 private); each leaves out a parameter, a return value or an error.
 
 ## Findings raised by this run
 
-- F-0255 (docs-gap, minor; version 1): no REV-M6-spec verdict in my D-0016 inputs. **Closed** (2026-12-10, D-0017): the QA-verdict row records the verdicts as the Team Lead ruled.
-- F-0256 (docs-gap, minor; version 1): QA's notebook reruns and the docstring check were not in my D-0016 inputs. **Closed** (2026-12-10, D-0017): the notebook marks and the docstring row are filled from the QA reviews.
-- Version 2 raises no new finding. F-0259 is not used.
+- F-0255 (docs-gap, minor; version 1): no REV-M6-spec verdict in my D-0016 inputs.  **Closed** (2026-12-10, D-0017): the QA-verdict row records the verdicts as the Team Lead ruled.
+- F-0256 (docs-gap, minor; version 1): QA's notebook reruns and the docstring check were not in my D-0016 inputs.  **Closed** (2026-12-10, D-0017): the notebook marks and the docstring row are filled from the QA reviews.
+- Version 2 raises no new finding.  F-0259 is not used.
 
 ## Where the workspace is kept
 

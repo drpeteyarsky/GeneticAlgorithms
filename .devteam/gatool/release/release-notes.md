@@ -11,15 +11,15 @@ visible_to: [team-lead, liaison, architect, engineer, test-engineer, qa-reviewer
 ---
 # Release notes: gatool, first release (product code 73bf5bc, `__version__` "1.0.0.dev0")
 
-Version 2 (2026-12-10, D-0017) adds two deferred findings, F-0257 and F-0258 (docstrings in the product code), to the known gaps. Nothing else changes.
+Version 2 (2026-12-10, D-0017) uses the third person for the user (the Liaison's AC-7 read) and adds two deferred findings, F-0257 and F-0258 (docstrings in the product code), to the known gaps.  Nothing else changes.
 
-These notes describe the first release of `gatool`. Each statement names the document or commit it comes from, in brackets. "Results M5" is `tests/results-M5.md` version 2; "Results M6" is `tests/results-M6.md` version 4; "the log" is the decision log `log/decisions.md`.
+These notes describe the first release of `gatool`.  Each statement names the document or commit it comes from, in brackets. "Results M5" is `tests/results-M5.md` version 2; "Results M6" is `tests/results-M6.md` version 4; "the log" is the decision log `log/decisions.md`.
 
-## What this does for you
+## What This Does for the User
 
-`gatool` is one tool that configures and runs genetic algorithm (GA) optimizations of the core loading pattern on the toy boiling water reactor (BWR) model [brief v2, Purpose]. A *core loading pattern* is the placement of fresh and burned fuel assemblies in the core; a *genetic algorithm* searches for good patterns by breeding and mutating a population of candidate patterns over generations.
+`gatool` is one tool that configures and runs genetic algorithm (GA) optimizations of the core loading pattern on the toy boiling water reactor (BWR) model [brief v2, Purpose].  A *core loading pattern* is the placement of fresh and burned fuel assemblies in the core; a *genetic algorithm* searches for good patterns by breeding and mutating a population of candidate patterns over generations.
 
-With `gatool` you can:
+With `gatool`, a user can:
 - pick any valid combination of the five GA concepts the project built: the reference GA, the correlated phenotype GA (CPGA), the asymmetric fitness GA (AFGA), the sexual-selection GA (SSGA) and slicing with punctuated equilibrium (SPE) [brief v2, Success criteria; user guide v9, Section 1];
 - run it on the 240-, 560- or 764-bundle core, with any parameter set (every parameter has a default) and any subset of the toy model's fresh fuel types [brief v2, Success criteria and AC-5];
 - run it with one command, from the command line or from Python [brief v2, Success criteria; user guide v9, Sections 4 and 5];
@@ -27,7 +27,7 @@ With `gatool` you can:
 
 ### What the release delivers against the acceptance criteria
 
-The acceptance criteria (AC) are the customer's tests of the brief. The verdicts below are Results M5's AC-by-AC table, with the later records named where they replace a verdict.
+The acceptance criteria (AC) are the customer's tests of the brief.  The verdicts below are Results M5's AC-by-AC table, with the later records named where they replace a verdict.
 
 | AC | What it asks (brief v2) | Verdict | Source |
 |---|---|---|---|
@@ -41,12 +41,12 @@ The acceptance criteria (AC) are the customer's tests of the brief. The verdicts
 | AC-8 | The repo's existing tests still pass; the variant modules' results are unchanged | Met | Results M5, AC table |
 | AC-9 | Every shortcut of the quick-dev register is replaced or kept with a reason | Met (grep part) at M5.5 | Results M5, "AC-9 at M5.5" |
 
-**What the Section 9.2 record means for you (decision 20).** Spec Section 9.2 is the check the spec sets for the 560- and 764-bundle cores, which have no stored earlier results to match. The long runs do not meet it on either core for any combination [Results M5, P-5, S§9.2 table]:
+**What the Section 9.2 record means for the user (decision 20).**  Spec Section 9.2 is the check the spec sets for the 560- and 764-bundle cores, which have no stored earlier results to match.  The long runs do not meet it on either core for any combination [Results M5, P-5, S§9.2 table]:
 - Part 1, every reported design obeys the decoder rules in every cycle: passes in all 24 cells (12 combinations on 2 cores).
 - Part 2, the settling test: not met in all 24 cells (F-0155 for 560, F-0156 for 764).
 - Part 3, the best F_ref is above the reference pattern's: not met in all 12 cells on 560 (F-0157), and not met on 764 for `af` and `cp+af` (F-0158).
 
-Pete chose to record this result as it is, with the numbers and reasons, and to make no more runs (decision 20). The runs themselves are complete and frozen [Results M5, C-1.0]. The verification and performance report gives the figures [user guide v9, Section 15 item 2]. So you can use the 560 and 764 results as measurements of how each combination behaves, but not as a verified match to a reference.
+Pete chose to record this result as it is, with the numbers and reasons, and to make no more runs (decision 20).  The runs themselves are complete and frozen [Results M5, C-1.0].  The verification and performance report gives the figures [user guide v9, Section 15 item 2].  Therefore, the 560 and 764 results can be used as measurements of how each combination behaves, but not as a verified match to a reference.
 
 ## What's included
 
@@ -58,37 +58,37 @@ Pete chose to record this result as it is, with the numbers and reasons, and to 
 | Spec | `docs/gatool/spec.md`, revision 3 | 50d228f (the third spec commit) | the log, D-0016 Liaison log |
 | Documents | user guide v9, programmer's manual v11 with Appendices A to K, report v5, glossary v8, lessons v3 (all under `.devteam/gatool/docs/`) | d846cd2 (the sixth docs commit) | `release/manifest.md` |
 
-The manifest (`release/manifest.md`) lists every file group with its commit and a SHA-256 checksum for each document. The product code at the sixth docs commit equals 73bf5bc: `git diff --quiet 73bf5bc d846cd2 -- gatool ssga toybwr requirements.txt` exits 0 [manifest, Checks].
+The manifest (`release/manifest.md`) lists every file group with its commit and a SHA-256 checksum for each document.  The product code at the sixth docs commit equals 73bf5bc: `git diff --quiet 73bf5bc d846cd2 -- gatool ssga toybwr requirements.txt` exits 0 [manifest, Checks].
 
-**The toy model.** `gatool` uses the repository's own `toybwr` package, version 2.2.0, at commit 576c314, and never changes it [Results M5, header; brief v2, Constraints]. toybwr 2.2.0 adds the assembly loadings and the extrapolation of cycle energy that `gatool` uses (decisions 13 and 14). The model identifiers of the three cores are `bwr-toy-2.2.0+data.ad4809074f80` (240), `bwr-toy-2.2.0+data.dcbc85aa4eff` (560) and `bwr-toy-2.2.0+data.8493e4f321f0` (764) [Results M5, header]. Results from different identifiers are never mixed [brief v2, Constraints].
+**The toy model.** `gatool` uses the repository's own `toybwr` package, version 2.2.0, at commit 576c314, and never changes it [Results M5, header; brief v2, Constraints]. toybwr 2.2.0 adds the assembly loadings and the extrapolation of cycle energy that `gatool` uses (decisions 13 and 14).  The model identifiers of the three cores are `bwr-toy-2.2.0+data.ad4809074f80` (240), `bwr-toy-2.2.0+data.dcbc85aa4eff` (560) and `bwr-toy-2.2.0+data.8493e4f321f0` (764) [Results M5, header].  Results from different identifiers are never mixed [brief v2, Constraints].
 
-**The version string.** In this release, `gatool.__version__` reads `"1.0.0.dev0"`, and every stored run file records `gatool_version` "1.0.0.dev0" [F-0252; programmer's manual v11, Section 3]. This is the release, not a pre-release build; see Known limitations.
+**The version string.**  In this release, `gatool.__version__` reads `"1.0.0.dev0"`, and every stored run file records `gatool_version` "1.0.0.dev0" [F-0252; programmer's manual v11, Section 3].  This is the release, not a pre-release build; see Known limitations.
 
 ### Install and start
 
 Follow the user guide, version 9:
 - Section 2.1 gives the requirements (Python 3.13, numpy, scipy, matplotlib, pytest).
 - Section 2.2 gives the installation steps and the check that the tool works.
-- Section 4 (Quick Start) gives your first run.
+- Section 4 (Quick Start) gives the first run.
 - Section 14 walks through the six use cases.
 
 ## Known limitations
 
 ### Known gaps in this release
 
-Five deferred findings are known gaps. All five wait for the first product-code change after this release, and are fixed together in it [F-0152, F-0198, F-0252, F-0257 and F-0258 triage; technical specification v13, Section 3.8]. A *docstring* is the description written at the start of a module, class or function in the code; Python's `help()` shows it.
+Five deferred findings are known gaps.  All five wait for the first product-code change after this release, and are fixed together in it [F-0152, F-0198, F-0252, F-0257 and F-0258 triage; technical specification v13, Section 3.8].  A *docstring* is the description written at the start of a module, class or function in the code; Python's `help()` shows it.
 
-| Finding | The gap | What it means for you |
+| Finding | The gap | What it means for the user |
 |---|---|---|
-| F-0152 (polish) | `python3 -m gatool --help` describes only `list`. The `check`, `run` and `compare` commands have no help line of their own, and `compare`'s folder argument (`[LABEL=]DIR[,DIR...]`) has no description. | From `--help` alone, you cannot tell what `check` does as against `run`, or that folders joined with commas are pooled into one configuration. Read user guide v9 Sections 5.2 to 5.5 instead; Section 15 item 14 states the gap. The option help of `check` and `run` is complete. |
+| F-0152 (polish) | `python3 -m gatool --help` describes only `list`. The `check`, `run` and `compare` commands have no help line of their own, and `compare`'s folder argument (`[LABEL=]DIR[,DIR...]`) has no description. | From `--help` alone, a user cannot tell what `check` does as against `run`, or that folders joined with commas are pooled into one configuration. User guide v9 Sections 5.2 to 5.5 give this instead; Section 15 item 14 states the gap. The option help of `check` and `run` is complete. |
 | F-0198 (polish) | The `shortcut:` comment at `gatool/loop.py:119` names its limit but not its upgrade trigger. | Nothing changes in how the tool runs. The rule it documents (with `spe.debut_parent = "both"` and an odd number of newcomers, the fitness elite builds one more) is in user guide v9 Section 15 item 10. The missing trigger, "change only if the spec defines the split", is recorded in technical specification v13, register row 6d. |
 | F-0252 (minor) | `gatool.__version__` reads `"1.0.0.dev0"`, not `"1.0.0"`. The comment beside it at `gatool/__init__.py:27` still says "1.0.0 at release (M7)". | Every run file of this release records "1.0.0.dev0". Use the commit (`git_commit` in each run file, 73bf5bc) to identify this release, not the version string. Runs made after the version change will record "1.0.0". |
-| F-0257 (minor) | Two small helper functions inside other functions have no docstring: `chk` inside `validate` (`gatool/settings.py:455`) and `mix` inside `blend_open` (`ssga/specpga.py:73`). The other 195 of the 197 modules, classes and functions have one [REV-M7-docstrings]. | Nothing changes in how the tool runs, and you never call these helpers yourself. If you read or change `settings.validate`, note that `chk` adds an E7 error to the list of errors as it checks each setting; no docstring says so. |
-| F-0258 (minor) | 28 docstrings leave out a parameter, a return value or an error that the function raises; for example `cpga.decode` does not say that it raises `RuntimeError` when the equilibrium repair does not converge [REV-M7-docstrings; F-0258 lists all 28]. None of them is wrong about what the code does. | Nothing changes in how the tool runs. If you call these functions from Python, or read `help()` on them, you may need to read the code to learn a parameter's meaning, the exit code of a command function, or which error to catch. |
+| F-0257 (minor) | Two small helper functions inside other functions have no docstring: `chk` inside `validate` (`gatool/settings.py:455`) and `mix` inside `blend_open` (`ssga/specpga.py:73`). The other 195 of the 197 modules, classes and functions have one [REV-M7-docstrings]. | Nothing changes in how the tool runs, and a user never calls these helpers directly.  A programmer who reads or changes `settings.validate` should note that `chk` adds an E7 error to the list of errors as it checks each setting; no docstring says so. |
+| F-0258 (minor) | 28 docstrings leave out a parameter, a return value or an error that the function raises; for example `cpga.decode` does not say that it raises `RuntimeError` when the equilibrium repair does not converge [REV-M7-docstrings; F-0258 lists all 28]. None of them is wrong about what the code does. | Nothing changes in how the tool runs. A user who calls these functions from Python, or reads `help()` on them, may need to read the code to learn a parameter's meaning, the exit code of a command function, or which error to catch. |
 
 ### Shortcuts kept in the product code
 
-A *shortcut* is a deliberate simplification with a known limit, marked in the code with a `shortcut:` comment. The product code at 73bf5bc has nine markers [Results M5, M5.5 confirmation, C-3 row: "the 9 product-code markers are those of 73bf5bc"]. Each limit and upgrade trigger below is the marker's own text at 73bf5bc (`git grep -n "shortcut:" 73bf5bc -- gatool`); `ssga/` and `benchmarks/gatool_matrix.py` have none.
+A *shortcut* is a deliberate simplification with a known limit, marked in the code with a `shortcut:` comment.  The product code at 73bf5bc has nine markers [Results M5, M5.5 confirmation, C-3 row: "the 9 product-code markers are those of 73bf5bc"].  Each limit and upgrade trigger below is the marker's own text at 73bf5bc (`git grep -n "shortcut:" 73bf5bc -- gatool`); `ssga/` and `benchmarks/gatool_matrix.py` have none.
 
 | Marker | Limit | Upgrade trigger |
 |---|---|---|
@@ -106,7 +106,7 @@ Two more markers are in the tests, not the product: `tests/gatool/test_validatio
 
 ### Other limitations
 
-User guide v9, Section 15, lists 14 limitations of the tool. Read it before you plan a study. In short: SPE runs only on the CP genome; stored results exist only on the 240-bundle core; `compare` refuses mixed model identifiers; an extrapolated cycle length tends to be too long and the fitness rewards it with no limit; a fresh-type selection is a different problem from the default one; and a resume has no folder lock.
+User guide v9, Section 15, lists 14 limitations of the tool.  It should be read before a study is planned.  In short: SPE runs only on the CP genome; stored results exist only on the 240-bundle core; `compare` refuses mixed model identifiers; an extrapolated cycle length tends to be too long and the fitness rewards it with no limit; a fresh-type selection is a different problem from the default one; and a resume has no folder lock.
 
 ## Notable decisions
 
@@ -114,7 +114,7 @@ These customer decisions shaped the release [the log].
 
 - **Decision 3:** 10 seeds for every combination on every core; the number of seeds is configurable.
 - **Decision 4:** with SPE, the frozen shuffle is shared when the fresh slice goes first.
-- **Decision 6:** for any problem, you choose which fresh fuel types are available.
+- **Decision 6:** for any problem, the user chooses which fresh fuel types are available.
 - **Decision 7:** the brief, a lean team (no Researcher, Planner or Beta Tester) and the fast track were approved.
 - **Decision 9:** a run may resume after the code changed; each run file records its code version.
 - **Decisions 13 and 15:** the CP fresh-fuel gene is the assembly's U-235 and Gd2O3 loading in kg per metre, from toybwr 2.2.0 data, which a GA configuration can override with a warning; the `cpga` and `specpga` presets keep the old gene.
