@@ -2,11 +2,11 @@
 id: CALC-run_matrix
 type: calc-notebook
 author_role: engineer
-milestone: M4.5c
-version: 2
+milestone: M5.5
+version: 3
 status: draft
 owner: team
-inputs: [D-0009 (group J: F-0154, F-0153), SPEC-TECH-001 v9 (Sections 7.3, 9.1, 11), F-0153, F-0154, F-0167, D-0008 C (M4.5c) with the D-0008b amendment, PLAN-MS-001 v9 (M4.5, M4.5c), SPEC-TECH-001 v8 (Sections 3.7, 3.11, 6, 7.3, 8 item 3, 9.1, 11), TEST-PLAN-001 v3 (C-1.0 to C-1.5), BN-M4.4 (freeze record), BN-M4.5a, BN-M4.5, CALC extrapolation_220_build Cell R1, F-0117, F-0123, F-0128, F-0136, F-0141, docs/gatool/spec.md S§9.2 and Table 17, docs/cpga/report.md Section 3.1, benchmarks/cpga_convergence_check.py, the M4.5 worktree /home/user/gatool-proto/m4.5-wt at 73bf5bc (run only)]
+inputs: [D-0011 (M5.5: F-0183, F-0184), F-0183, F-0184, REV-M5-reruns (items 2 and 4), SPEC-TECH-001 v10 (Sections 5 row 4, 9.1), results commit 981212c (read only), D-0009 (group J: F-0154, F-0153), SPEC-TECH-001 v9 (Sections 7.3, 9.1, 11), F-0153, F-0154, F-0167, D-0008 C (M4.5c) with the D-0008b amendment, PLAN-MS-001 v9 (M4.5, M4.5c), SPEC-TECH-001 v8 (Sections 3.7, 3.11, 6, 7.3, 8 item 3, 9.1, 11), TEST-PLAN-001 v3 (C-1.0 to C-1.5), BN-M4.4 (freeze record), BN-M4.5a, BN-M4.5, CALC extrapolation_220_build Cell R1, F-0117, F-0123, F-0128, F-0136, F-0141, docs/gatool/spec.md S§9.2 and Table 17, docs/cpga/report.md Section 3.1, benchmarks/cpga_convergence_check.py, the M4.5 worktree /home/user/gatool-proto/m4.5-wt at 73bf5bc (run only)]
 visible_to: [team-lead, architect, engineer, test-engineer, qa-reviewer, technical-writer, liaison]
 ---
 # Calculation notebook: the M4.5 run matrix and the S§9.2 checks (`run_matrix`)
@@ -16,27 +16,30 @@ visible_to: [team-lead, architect, engineer, test-engineer, qa-reviewer, technic
 | Field | Value |
 |---|---|
 | id | CALC-run_matrix |
-| purpose | Check that the M4.5 matrix (410 seeds) is complete and frozen, count its extrapolated designs, and run S§9.2 parts 1 to 5 on the 560- and 764-bundle cores |
-| supports | AC-6; spec S§9.2 and S§10.3 items 2 to 4; technical v9 Sections 7.3 and 9.1 and the Section 11 row for this notebook; test plan v3 C-1.0 to C-1.5; dispatch D-0008 C (M4.5c, items 1 to 5) with the D-0008b amendment; F-0128 (option 1), F-0136 (option 2), F-0141 (option 1), F-0117; version 2: dispatch D-0009 (group J), F-0154, F-0153, F-0167 |
-| author | Engineer (M4.5c; version 2: D-0009 group J) |
-| version | 2 |
-| change note | Version 2 (2026-12-10, D-0009): `s92.py` rebuilds the CP genome as technical v9 Section 9.1 part 1 says, with `decode` and without expressing it again, and copies `express_converged` into `g.dec` (F-0154, F-0167). I reran parts 1 to 5 on all 240 designs of 560 and 764. All 240 are now consistent, part 1 passes with no asterisk, and part 2's counts are out of 120 designs per core. No verdict changes. Sections 4, 5, 6.3, 6.4, 6.6, 7.1, 7.5, 7.6, 8 and 9 change; Section 7.3 now gives S-Table 20's estimates beside the measured times (F-0153, technical v9 Section 11 row). Version 1: first version (D-0008, M4.5c). |
+| purpose | Check that the M4.5 matrix (410 seeds) is complete and frozen, count its extrapolated designs, and run S§9.2 parts 1 to 5 on the 560- and 764-bundle cores; version 3: part 5 on the 240 and 240-demo blocks, and Welch's t of each demonstration against its default configuration |
+| supports | AC-6; spec S§9.2 and S§10.3 items 2 to 4; technical v9 Sections 7.3 and 9.1 and the Section 11 row for this notebook; test plan v3 C-1.0 to C-1.5; dispatch D-0008 C (M4.5c, items 1 to 5) with the D-0008b amendment; F-0128 (option 1), F-0136 (option 2), F-0141 (option 1), F-0117; version 2: dispatch D-0009 (group J), F-0154, F-0153, F-0167; version 3: dispatch D-0011 (M5.5), F-0183, F-0184, report DOCS-GEN-003 Tables 24 and 25 and Section 6 |
+| author | Engineer (M4.5c; version 2: D-0009 group J; version 3: D-0011, M5.5) |
+| version | 3 |
+| change note | Version 3 (2026-12-10, D-0011): Section 9 names the worktree a reader can make, at the results commit 981212c (F-0183). New Section 7.7 gives two cells on the committed run files: part 5 on the 240 and 240-demo blocks, and Welch's t of each demonstration against its default configuration (F-0184). No earlier figure, table or verdict changes; Sections 1, 2, 3, 5, 8 and 9 gain the lines that say so. Version 2 (2026-12-10, D-0009): `s92.py` rebuilds the CP genome as technical v9 Section 9.1 part 1 says, with `decode` and without expressing it again, and copies `express_converged` into `g.dec` (F-0154, F-0167). I reran parts 1 to 5 on all 240 designs of 560 and 764. All 240 are now consistent, part 1 passes with no asterisk, and part 2's counts are out of 120 designs per core. No verdict changes. Sections 4, 5, 6.3, 6.4, 6.6, 7.1, 7.5, 7.6, 8 and 9 change; Section 7.3 now gives S-Table 20's estimates beside the measured times (F-0153, technical v9 Section 11 row). Version 1: first version (D-0008, M4.5c). |
 
 ## 2. Purpose
 
-I answer five questions.
+I answer five questions (six from version 3).
 1. Is the matrix complete and frozen? Are all 410 run files present and complete, does each carry the M4.5 commit with no `-dirty` and its core's frozen model identifier, and does each table have one identifier? (test plan C-1.0; technical Section 8 item 3)
 2. How many reported designs per configuration have a cycle length extrapolated past the depletion window, and does `window_efpd` in each run file equal the value computed from the data file? (technical Section 6; the Section 11 row)
 3. How long did the chunks and seeds take? (technical Section 7.3 item 4)
 4. On the 560 and 764 cores, does each of the 12 valid combinations meet S§9.2: valid loadings in every cycle (part 1), settled equilibrium cycles (part 2), and a best F_ref above the core's reference pattern (part 3)? (technical Section 9.1)
 5. For information: how far is each reference pattern extrapolated (part 4, F-0117), and how far does each combination improve on its generation 0 (part 5)?
+6. Version 3, for the report (F-0184): how far does each configuration of the 240 and 240-demo blocks improve on its generation 0 (part 5, as for 560 and 764), and does each demonstration differ from its default configuration by more than the seed scatter (Welch's t)?
 
 ## 3. Inputs and sources
 
 | Name | Value | Units | Source | Why chosen |
 |---|---|---|---|---|
-| Run folders | `results/gatool/{240,240-demo,560,764}/<configuration>/`, 41 configurations × seeds 0 to 9 | files | M4.5b (BN-M4.5), worktree `/home/user/gatool-proto/m4.5-wt` | The matrix of AC-6 and S§10.3 items 2 to 4 |
+| Run folders | `results/gatool/{240,240-demo,560,764}/<configuration>/`, 41 configurations × seeds 0 to 9 | files | M4.5b (BN-M4.5), worktree `/home/user/gatool-proto/m4.5-wt`; committed in the results commit 981212c (Section 9) | The matrix of AC-6 and S§10.3 items 2 to 4 |
 | M4.5 commit | `73bf5bc96c2fc9827e382d15fbe3c0326798d35d` | git id | BN-M4.4 addendum; BN-M4.5a | Every M4.5 run file must carry it (technical Section 8 item 3) |
+| Results commit (version 3) | `981212c074f6a4f9a29159e92c67b335362b3a14` | git id | REV-M5-reruns item 2; F-0183 | It holds `results/gatool/`; its `gatool/`, `ssga/`, `toybwr/`, `tests/` and `benchmarks/` equal 73bf5bc's |
+| Demonstration pairs (version 3) | `cp+ss+spe_pbpr-worst`, `cp+ss+spe_fresh-first`, `cp+ss+spe_top-k-elite-3` against 240 `cp+ss+spe`; `ref_heuristics-off` against 240 `ref`; `cp_heuristics-off` against 240 `cp` | | dispatch D-0011; F-0184 | Each demonstration changes one setting of its default configuration |
 | Frozen identifiers | 240 `bwr-toy-2.2.0+data.ad4809074f80`; 560 `...dcbc85aa4eff`; 764 `...8493e4f321f0` | | BN-M4.4 step 1 | One identifier per core |
 | Window | `n_steps * dE_step_GWd_t * 1000 * assembly_mass_tHM / assembly_power_MWt` from each data file's `cycle` section: 7 × 2.5 × 1000 × 0.18 / 4.6 | EFPD | technical Section 6 item 1; toybwr's data files | "Recomputed from the data file" (Section 11 row) |
 | Settling tolerances | \|ΔF\| < 0.01, \|ΔEFPD\| < 2 | F_ref units, EFPD | `benchmarks/cpga_convergence_check.py` (`TOL_F`, `TOL_EFPD`); technical Section 9.1 part 2 | The CPGA report's settling test |
@@ -71,6 +74,8 @@ I answer five questions.
    The reference pattern goes through the default fitness, once as it is and once with its cycle length at the window end.
 4. **Information runs.** `settle240.py` runs the same settling procedure on the 240 core's `ref` and `cp` folders as a sanity check against the CPGA report. It imports version 1's `s92.py`; every `cp` design on 240 has `express_converged` true, so both rebuilds give it the same map, and I did not rerun it. Version 1's `s92_alt.py` (F-0154 evidence) is not part of version 2; Section 6.4 keeps its result.
 5. **Tables (`s92_report.py`)** print parts 1 to 5 per core and the verdict per combination and core. S§9.2 is met when parts 1, 2 and 3 pass (test plan C-1, pass rule 2).
+
+6. **Version 3 (Section 7.7).** Part 5 on the 240 and 240-demo blocks reads the same history key at the same generations and prints the same columns as `s92_report.py` does for 560 and 764. Welch's t uses `gatool.compare.load` and `gatool.compare.welch`, the reader and the function behind compare's Welch lines, on the reported designs: t = (mean_a − mean_b) / sqrt(s_a²/n_a + s_b²/n_b), with a the demonstration, b its default, s the sample SD and n = 10.
 
 The equations are the ones above: ΔF and ΔEFPD as differences, margin = best F_ref − reference F_ref, improvement = best F_ref(75) − best F_ref(0), and SD = the sample standard deviation (n − 1).
 
@@ -1257,6 +1262,246 @@ Unsettled seeds (x8 / x24: cycle length extrapolated at 8 / 24 cycles; rows mark
 4. **Part 3 does not depend on which history key is used.** With `best_F_ref` (the largest F_ref in the population) in place of `F_ref_of_best`, the count of seeds above the bar is the same in all 24 cells.
 5. **Part 5 agrees with compare.** The generation-0 and generation-75 means equal compare's "Mean best F_ref by generation" (same key).
 
+### 7.7 Version 3: part 5 on the 240 and 240-demo blocks, and each demonstration against its default (F-0184)
+
+Both cells ran on 2026-12-10 in a detached worktree at the results commit **981212c** (`/home/user/gatool-proto/m5.5-eng/wt-981`, `git status --porcelain` empty before and after). Every run file they read carries `git_commit` **73bf5bc**, and each cell prints both ids. They read the committed run files only. No GA run and no model evaluation is made. The scripts are kept in `.devteam/gatool/_runs/D-0011-engineer-c2/scripts/` and are printed in full below.
+
+**Cell (a): part 5 on the 240 and 240-demo blocks.** The next cell is `part5_240.py`. It computes part 5 the way `s92.py` and `s92_report.py` do for 560 and 764 (Section 7.5): per seed, the history's `F_ref_of_best` at generation 75 minus that at generation 0; per configuration, the mean best F_ref at both generations, the mean improvement, its sample SD and the seeds with a negative improvement. The seeds come from the file names (F-0141), and the configurations are in the driver's block order.
+
+```python
+# part5_240.py
+"""Cell 7.7 (a) of run_matrix (version 3, M5.5; F-0184): S§9.2 part 5 on the 240 and 240-demo blocks.  Read only.
+
+Usage:
+    python3 -I part5_240.py <worktree at 981212c>
+
+For every configuration of the blocks 240 (the 12 valid combinations) and 240-demo (the five
+demonstrations), in the driver's block order (``benchmarks/gatool_matrix.py``, imported from <worktree>),
+reads the committed run files ``<worktree>/results/gatool/<block>/<name>/run_seed<k>.json``, with the
+seeds taken from the file names (F-0141), and computes part 5 exactly as ``s92.py`` and
+``s92_report.py`` do for 560 and 764: per seed, the history's ``F_ref_of_best`` at generation 75 minus
+that at generation 0; per configuration, the mean best F_ref at generations 0 and 75, the mean
+improvement, its sample SD (n - 1, ``statistics.stdev``) and the seeds with a negative improvement.
+No model is evaluated, so no BLAS setting matters.
+
+Prints the commit the worktree is at, the set of ``git_commit`` values of the run files read, and one
+Markdown table per block.  Raises AssertionError if a folder lacks seeds 0 to 9 or a history does not
+run from generation 0 to 75, and OSError or KeyError on an unreadable or incomplete run file.
+"""
+import glob
+import json
+import os
+import re
+import statistics as st
+import subprocess
+import sys
+
+
+def sd(x):
+    """Sample standard deviation (n - 1), as s92_report.py, the summary and compare give it."""
+    return st.stdev(x) if len(x) > 1 else 0.0
+
+
+def rows_of(folder):
+    """Per-seed (seed, best F_ref at gen 0, at the last gen, first gen, last gen) of one folder, seeds from the names."""
+    out = []
+    for p in glob.glob(os.path.join(glob.escape(folder), "run_seed*.json")):
+        k = int(re.fullmatch(r"run_seed(\d+)\.json", os.path.basename(p)).group(1))
+        with open(p) as f:
+            r = json.load(f)
+        h = r["history"]
+        out.append(dict(seed=k, best_0=h[0]["F_ref_of_best"], best_last=h[-1]["F_ref_of_best"],
+                        first_gen=h[0]["gen"], last_gen=h[-1]["gen"], commit=r["git_commit"]))
+    return sorted(out, key=lambda r: r["seed"])
+
+
+def main(wt):
+    """Print the commit and the part 5 table of each block."""
+    sys.path[:0] = [wt, os.path.join(wt, "benchmarks")]
+    import gatool_matrix as D
+    head = subprocess.run(["git", "-C", wt, "rev-parse", "HEAD"], capture_output=True, text=True, check=True).stdout.strip()
+    print(f"worktree {wt} at {head}")
+    commits = set()
+    for block in ("240", "240-demo"):
+        _, items = D.block_configs(block)
+        print(f"\nBlock {block}: part 5, improvement on generation 0 (per seed: best F_ref at generation 75 minus best "
+              "F_ref at generation 0, `F_ref_of_best`; a report, not a pass criterion).\n")
+        print("| Configuration | mean best F_ref, gen 0 | mean best F_ref, gen 75 | mean improvement | SD | "
+              "negative (seeds) |")
+        print("|---|---|---|---|---|---|")
+        for name, _ in items:
+            rs = rows_of(os.path.join(wt, "results", "gatool", block, name))
+            assert [r["seed"] for r in rs] == list(range(10)), (block, name)
+            assert all(r["first_gen"] == 0 and r["last_gen"] == 75 for r in rs), (block, name)
+            commits |= {r["commit"] for r in rs}
+            imp = [r["best_last"] - r["best_0"] for r in rs]
+            neg = [r["seed"] for r, d in zip(rs, imp) if d < 0]
+            print(f"| `{name}` | {st.mean(r['best_0'] for r in rs):.4f} | {st.mean(r['best_last'] for r in rs):.4f} | "
+                  f"{st.mean(imp):+.4f} | {sd(imp):.4f} | {', '.join(map(str, neg)) or 'none'} |")
+    print(f"\ngit_commit of the run files read: {sorted(commits)}")
+
+
+if __name__ == "__main__":
+    main(sys.argv[1])
+```
+
+Printed output (`python3 -I part5_240.py <worktree at 981212c>`):
+
+```text
+worktree /home/user/gatool-proto/m5.5-eng/wt-981 at 981212c074f6a4f9a29159e92c67b335362b3a14
+
+Block 240: part 5, improvement on generation 0 (per seed: best F_ref at generation 75 minus best F_ref at generation 0, `F_ref_of_best`; a report, not a pass criterion).
+
+| Configuration | mean best F_ref, gen 0 | mean best F_ref, gen 75 | mean improvement | SD | negative (seeds) |
+|---|---|---|---|---|---|
+| `ref` | 796.9654 | 799.2361 | +2.2708 | 0.9824 | none |
+| `cp` | 797.8540 | 799.2906 | +1.4366 | 1.0229 | none |
+| `af` | 796.9654 | 799.0768 | +2.1114 | 1.0953 | none |
+| `ss` | 796.9654 | 799.7964 | +2.8310 | 1.0274 | none |
+| `cp+spe` | 797.0569 | 799.8378 | +2.7808 | 2.0057 | none |
+| `cp+af` | 797.8397 | 799.2256 | +1.3859 | 0.9980 | none |
+| `cp+ss` | 797.8540 | 799.7454 | +1.8914 | 1.0874 | none |
+| `af+ss` | 796.9654 | 799.7145 | +2.7492 | 0.9685 | none |
+| `cp+af+ss` | 797.8397 | 799.9787 | +2.1390 | 1.0592 | none |
+| `cp+af+spe` | 797.0569 | 800.3984 | +3.3415 | 2.3328 | none |
+| `cp+ss+spe` | 797.0569 | 800.1998 | +3.1429 | 1.5574 | none |
+| `cp+af+ss+spe` | 797.0569 | 800.8358 | +3.7789 | 2.0182 | none |
+
+Block 240-demo: part 5, improvement on generation 0 (per seed: best F_ref at generation 75 minus best F_ref at generation 0, `F_ref_of_best`; a report, not a pass criterion).
+
+| Configuration | mean best F_ref, gen 0 | mean best F_ref, gen 75 | mean improvement | SD | negative (seeds) |
+|---|---|---|---|---|---|
+| `cp+ss+spe_pbpr-worst` | 795.7719 | 801.1124 | +5.3405 | 3.5180 | none |
+| `cp+ss+spe_fresh-first` | 796.7751 | 799.5173 | +2.7422 | 1.0711 | none |
+| `cp+ss+spe_top-k-elite-3` | 797.0569 | 800.6896 | +3.6326 | 1.8930 | none |
+| `ref_heuristics-off` | 799.9702 | 801.1051 | +1.1349 | 0.3080 | none |
+| `cp_heuristics-off` | 799.7675 | 800.9161 | +1.1486 | 0.5334 | none |
+
+git_commit of the run files read: ['73bf5bc96c2fc9827e382d15fbe3c0326798d35d']
+```
+
+**Cell (b): Welch's t of each demonstration against its default configuration.** The next cell is `welch_demo.py`. It loads each folder with `gatool.compare.load` and computes `gatool.compare.welch` (demonstration minus default) on F_ref, EFPD, cost, PBPR and SDM, with the mean and SD of both samples beside each t. As a check of the method, it recomputes the four Welch lines of the committed 240-demo `comparison.txt` (each demonstration against `cp+ss+spe_pbpr-worst`) and asserts that they are equal to the printed text.
+
+```python
+# welch_demo.py
+"""Cell 7.7 (b) of run_matrix (version 3, M5.5; F-0184): Welch's t of each demonstration against its default.  Read only.
+
+Usage:
+    python3 -I welch_demo.py <worktree at 981212c>
+
+Loads each folder with ``gatool.compare.load`` (the reader ``gatool compare`` uses, so the reported-design
+figures are the compare table's) and computes ``gatool.compare.welch(demo, default)`` (demonstration minus
+default, the sign convention of compare's Welch lines) on F_ref, EFPD (``L_efpd``), cost, PBPR and SDM,
+with ``gatool.compare._col`` giving each column.  Pairs (dispatch D-0011, F-0184):
+    240-demo cp+ss+spe_pbpr-worst, cp+ss+spe_fresh-first, cp+ss+spe_top-k-elite-3  against 240 cp+ss+spe;
+    240-demo ref_heuristics-off  against 240 ref;
+    240-demo cp_heuristics-off   against 240 cp.
+Beside each t it prints the mean and sample SD (n - 1) of both samples, as compare prints them.
+
+Sanity check: it recomputes, the same way, compare's committed Welch lines of the 240-demo block (each
+demonstration against cp+ss+spe_pbpr-worst) and asserts they equal the lines in
+``results/gatool/240-demo/comparison/comparison.txt`` at their printed digits.
+
+Prints the commit the worktree is at and the run files' ``git_commit`` values.  Raises
+``gatool.compare.CompareError`` on an unreadable folder and AssertionError if a folder lacks seeds 0 to 9,
+the two blocks' model identifiers differ, or the sanity check fails.
+"""
+import os
+import subprocess
+import sys
+
+PAIRS = [("cp+ss+spe_pbpr-worst", "cp+ss+spe"), ("cp+ss+spe_fresh-first", "cp+ss+spe"),
+         ("cp+ss+spe_top-k-elite-3", "cp+ss+spe"), ("ref_heuristics-off", "ref"), ("cp_heuristics-off", "cp")]
+KEYS = [("F_ref", "F_ref"), ("EFPD", "L_efpd"), ("cost", "cost"), ("PBPR", "pbpr"), ("SDM", "sdm")]
+
+
+def main(wt):
+    """Print the commit, the Welch table and the sanity check."""
+    sys.path.insert(0, wt)
+    import json
+    import glob
+    import gatool
+    from gatool.compare import _col, load, welch
+    assert os.path.dirname(os.path.abspath(gatool.__file__)) == os.path.join(os.path.abspath(wt), "gatool")
+    head = subprocess.run(["git", "-C", wt, "rev-parse", "HEAD"], capture_output=True, text=True, check=True).stdout.strip()
+    print(f"worktree {wt} at {head}")
+    res = os.path.join(wt, "results", "gatool")
+    cfg = {}
+    for demo, base in PAIRS:
+        cfg[demo] = load(f"{demo}={os.path.join(res, '240-demo', demo)}")
+        cfg[base] = cfg.get(base) or load(f"{base}={os.path.join(res, '240', base)}")
+    for c in cfg.values():
+        assert [x["seed"] for x in c["rows"]] == list(range(10)), c["label"]
+    models = set().union(*(c["models"] for c in cfg.values()))
+    assert len(models) == 1, models
+    commits = {json.load(open(p))["git_commit"] for c in cfg
+               for p in glob.glob(os.path.join(res, "240-demo" if "_" in c else "240", glob.escape(c), "run_seed*.json"))}
+    print(f"model {models.pop()}; git_commit of the run files read: {sorted(commits)}\n")
+    print("Welch t of each demonstration against its default configuration (demonstration minus default; "
+          "mean ± SD over seeds 0 to 9 of the reported designs; |t| > 2.1 is roughly significant at 5% for "
+          "10 against 10 seeds, as compare states).\n")
+    print("| Demonstration (240-demo) | Default (240) | " + " | ".join(
+        f"{k}: demo | {k}: default | {k}: t" for k, _ in KEYS) + " |")
+    print("|---|---|" + "---|---|---|" * len(KEYS))
+    for demo, base in PAIRS:
+        cells = []
+        for _, k in KEYS:
+            a, b = _col(cfg[demo], k), _col(cfg[base], k)
+            cells += [f"{a.mean():.3f} ± {a.std(ddof=1):.3f}", f"{b.mean():.3f} ± {b.std(ddof=1):.3f}",
+                      f"{welch(a, b):+.2f}"]
+        print(f"| `{demo}` | `{base}` | " + " | ".join(cells) + " |")
+    # sanity check against the committed compare table of the 240-demo block (baseline: its first folder)
+    with open(os.path.join(res, "240-demo", "comparison", "comparison.txt")) as f:
+        # only the Welch section: the configuration names also start the thermal and extrapolation lines
+        text = f.read().split("Welch t of each configuration", 1)[1]
+    first = cfg["cp+ss+spe_pbpr-worst"]
+    n = 0
+    for demo, _ in PAIRS[1:]:
+        ts = "   ".join(f"{lab} {welch(_col(cfg[demo], k), _col(first, k)):+.2f}" for lab, k in
+                        (("F_ref", "F_ref"), ("L_efpd", "L_efpd"), ("cost", "cost"), ("pbpr", "pbpr"),
+                         ("sdm", "sdm"), ("M$/100 EFPD", "cpe")))
+        line = next(l for l in text.splitlines() if l.startswith(f"  {demo} *"))
+        assert line.split("*", 1)[1].strip() == ts, (line, ts)
+        n += 1
+    print(f"\nSanity check: {n} of 4 Welch lines of the committed 240-demo comparison.txt (against "
+          "cp+ss+spe_pbpr-worst) reproduced exactly.")
+
+
+if __name__ == "__main__":
+    main(sys.argv[1])
+```
+
+Printed output (`python3 -I welch_demo.py <worktree at 981212c>`):
+
+```text
+worktree /home/user/gatool-proto/m5.5-eng/wt-981 at 981212c074f6a4f9a29159e92c67b335362b3a14
+model bwr-toy-2.2.0+data.ad4809074f80; git_commit of the run files read: ['73bf5bc96c2fc9827e382d15fbe3c0326798d35d']
+
+Welch t of each demonstration against its default configuration (demonstration minus default; mean ± SD over seeds 0 to 9 of the reported designs; |t| > 2.1 is roughly significant at 5% for 10 against 10 seeds, as compare states).
+
+| Demonstration (240-demo) | Default (240) | F_ref: demo | F_ref: default | F_ref: t | EFPD: demo | EFPD: default | EFPD: t | cost: demo | cost: default | cost: t | PBPR: demo | PBPR: default | PBPR: t | SDM: demo | SDM: default | SDM: t |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| `cp+ss+spe_pbpr-worst` | `cp+ss+spe` | 800.886 ± 0.699 | 799.565 ± 2.014 | +1.96 | 849.922 ± 52.696 | 801.617 ± 93.966 | +1.42 | 28.820 ± 0.473 | 28.180 ± 1.197 | +1.57 | 0.997 ± 0.031 | 1.049 ± 0.076 | -2.04 | 0.013 ± 0.003 | 0.013 ± 0.007 | -0.18 |
+| `cp+ss+spe_fresh-first` | `cp+ss+spe` | 798.345 ± 1.158 | 799.565 ± 2.014 | -1.66 | 529.593 ± 16.873 | 801.617 ± 93.966 | -9.01 | 25.340 ± 0.493 | 28.180 ± 1.197 | -6.94 | 1.070 ± 0.060 | 1.049 ± 0.076 | +0.67 | 0.034 ± 0.007 | 0.013 ± 0.007 | +6.98 |
+| `cp+ss+spe_top-k-elite-3` | `cp+ss+spe` | 800.083 ± 1.821 | 799.565 ± 2.014 | +0.60 | 817.787 ± 76.482 | 801.617 ± 93.966 | +0.42 | 28.500 ± 0.950 | 28.180 ± 1.197 | +0.66 | 1.040 ± 0.079 | 1.049 ± 0.076 | -0.26 | 0.013 ± 0.002 | 0.013 ± 0.007 | -0.34 |
+| `ref_heuristics-off` | `ref` | 801.105 ± 0.167 | 799.236 ± 0.277 | +18.25 | 857.088 ± 100.997 | 470.523 ± 35.126 | +11.43 | 38.070 ± 2.694 | 25.030 ± 1.447 | +13.48 | 0.962 ± 0.031 | 0.998 ± 0.010 | -3.46 | 0.013 ± 0.002 | 0.039 ± 0.007 | -11.09 |
+| `cp_heuristics-off` | `cp` | 800.916 ± 0.480 | 799.291 ± 0.354 | +8.62 | 817.785 ± 192.436 | 488.682 ± 46.784 | +5.26 | 31.600 ± 1.351 | 25.080 ± 0.885 | +12.77 | 0.980 ± 0.029 | 1.003 ± 0.019 | -2.08 | 0.016 ± 0.006 | 0.046 ± 0.008 | -9.22 |
+
+Sanity check: 4 of 4 Welch lines of the committed 240-demo comparison.txt (against cp+ss+spe_pbpr-worst) reproduced exactly.
+```
+
+**Sanity checks (version 3).**
+1. Cell (a)'s generation-0 and generation-75 means equal the "Mean best F_ref by generation" rows of the committed `comparison.txt` of both blocks, at compare's 3 decimals, for all 17 configurations (for example, 240 `ref` 796.965 and 799.236; 240-demo `cp+ss+spe_pbpr-worst` 795.772 and 801.112).
+2. Cell (b)'s means and SDs for the three defaults equal the rows of the committed 240 `comparison.txt` (for example, `cp+ss+spe` F_ref 799.565 ± 2.014, EFPD 801.617 ± 93.966). The demonstrations' means and SDs equal the rows of the committed 240-demo table.
+3. Cell (b)'s own check reproduces compare's four committed Welch lines exactly. So the t values above come from the same code and the same data as compare's.
+4. Both cells were run twice from a clean start, into two scratch folders. Their outputs were byte-identical (`cmp`).
+
+**What the cells show.** On the 240 core, every combination and every demonstration improves on its generation 0, on every seed. The mean improvement is +1.39 to +3.78 for the 12 combinations and +1.13 to +5.34 for the demonstrations. These are much smaller than on 560 and 764 (+14 to +52), because the 240 core's random generation 0 already scores 796 to 800. Against their defaults, using |t| > 2.1 as compare's rough 5% line:
+- `cp+ss+spe_pbpr-worst`: no figure passes the line. F_ref is +1.96 and PBPR is −2.04, both just under it.
+- `cp+ss+spe_fresh-first`: shorter cycles, lower cost and higher SDM (EFPD −9.01, cost −6.94, SDM +6.98). F_ref (−1.66) and PBPR (+0.67) are within the scatter.
+- `cp+ss+spe_top-k-elite-3`: no figure passes the line.
+- `ref_heuristics-off` and `cp_heuristics-off`: higher F_ref (+18.25, +8.62), longer cycles, higher cost, and lower PBPR and SDM. Every one of their figures passes the line.
+
 ## 8. Conclusions
 
 1. **The matrix is complete and frozen** (C-1.0 passes). Each table has one identifier, and every run file carries the M4.5 commit. `results/gatool/` is committed as it is, with the four compare tables.
@@ -1265,26 +1510,33 @@ Unsettled seeds (x8 / x24: cycle length extrapolated at 8 / 24 cycles; rows mark
 4. **Part 3 fails on 560 because the bar is high.** The 560 reference pattern scores F_ref 781.90 with a cycle length extrapolated 4.06 steps past the window. No combination has all 10 seeds above it, and only `ss`, `cp+ss+spe` and `cp+af+ss+spe` have a mean above it. Even at the window end (781.26), the lowest seed of every combination stays below. On 764 the bar is 743.94, and only `af` (one seed, −1.55) and `cp+af` (five seeds) fail.
 5. **What the Team Lead decides** (Section 9.1): whether the part 2 and part 3 findings go to Pete. The other readings (a mean over seeds; settling as a reported measurement) are Pete's, to be put to him only with these numbers. F-0154's correction of the Section 9.1 rebuild (technical v9) brings all 240 designs into the check and changes no verdict.
 6. **Part 5:** every combination improves on its generation 0 on both cores (means +14 to +52). One seed out of 240 is negative (764 `cp+af` seed 0).
+7. **Version 3, for the report (F-0184).** Section 7.7 is the source for the 240 and 240-demo part 5 figures and for the Welch t of each demonstration against its default. Part 5 on 240: every one of the 170 seeds improves on generation 0. Of the three `cp+ss+spe` demonstrations, only `fresh-first` differs from `cp+ss+spe` by more than the seed scatter (EFPD, cost, SDM). Spec Section 11's case, SPE under the worst-state PBPR (`pbpr-worst`), stays within the scatter on every figure, with F_ref (+1.96) and PBPR (−2.04) the nearest to the line. Both heuristics-off demonstrations differ from their defaults on all five figures.
 
 ## 9. How to reproduce
 
-**Environment.** Python 3.13.18, numpy 2.5.3, scipy 1.18.1, matplotlib 3.11.2, a 4-core machine. The worktree `/home/user/gatool-proto/m4.5-wt` is detached at 73bf5bc, with `git status --porcelain -- gatool ssga toybwr` empty, and toybwr 2.2.0 imported from its own `toybwr/` (every script asserts this). Set `OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1`. The scripts above are kept in `.devteam/gatool/_runs/D-0008-engineer-m4.5c/scripts/` (S below), except version 2's `s92.py` and `s92_report.py`, in `.devteam/gatool/_runs/D-0009-engineer-j/scripts/` (J below). Each one is printed in full in Section 6, so you can recreate them from this notebook. They read the run folders and never write to them. Write their outputs to any scratch folder (mine: `/home/user/gatool-proto/m4.5c/` for version 1, and `/home/user/gatool-proto/d0009j/out/` for version 2's `s92.py` and `s92_report.py`).
+**Environment.** Python 3.13.18, numpy 2.5.3, scipy 1.18.1, matplotlib 3.11.2, a 4-core machine. **Worktree (version 3, F-0183):** make a detached worktree at 981212c (the results commit; its `gatool/`, `ssga/`, `toybwr/`, `tests/` and `benchmarks/` equal 73bf5bc's, so every run file's `git_commit` is 73bf5bc), with `git worktree add --detach <dir> 981212c`, and use `<dir>` as W below. The commit 73bf5bc itself holds no `results/gatool/`, so a worktree at 73bf5bc has no run files. `git status --porcelain -- gatool ssga toybwr` must be empty, and toybwr 2.2.0 is imported from the worktree's own `toybwr/` (every script asserts this). Versions 1 and 2 ran in `/home/user/gatool-proto/m4.5-wt`, detached at 73bf5bc with the run files present as untracked files before they were committed in 981212c. Set `OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1`. The scripts above are kept in `.devteam/gatool/_runs/D-0008-engineer-m4.5c/scripts/` (S below), except version 2's `s92.py` and `s92_report.py`, in `.devteam/gatool/_runs/D-0009-engineer-j/scripts/` (J below). Each one is printed in full in Section 6, so you can recreate them from this notebook. They read the run folders and never write to them. Write their outputs to any scratch folder (mine: `/home/user/gatool-proto/m4.5c/` for version 1, and `/home/user/gatool-proto/d0009j/out/` for version 2's `s92.py` and `s92_report.py`).
 
 ```bash
 export OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1
-S=<D-0008 scripts folder>; J=<D-0009 scripts folder>; W=/home/user/gatool-proto/m4.5-wt; cd <scratch>
+S=<D-0008 scripts folder>; J=<D-0009 scripts folder>; K=<D-0011 scripts folder>; W=<worktree at 981212c>; cd <scratch>
 python3 -I $S/matrix_check.py $W matrix_check.json > matrix_check.txt        # C-1.0, about 1 min
 python3 -I $S/c10_table.py matrix_check.json > c10_table.md                   # table 7.2
 nohup python3 -I $J/s92.py $W 560 s92_560.json 2 > s92_560.log 2>&1 &         # parts 1 to 5, 3 to 5 min (both at once)
 nohup python3 -I $J/s92.py $W 764 s92_764.json 2 > s92_764.log 2>&1 &         # 3 to 5 min
 python3 -I $S/settle240.py $W settle240.json                                  # sanity check 1, under 1 min
 python3 -I $J/s92_report.py s92_560.json s92_764.json matrix_check.json > s92_tables.md
+python3 -I $K/part5_240.py $W > part5_240.txt                                # Section 7.7 cell (a), seconds
+python3 -I $K/welch_demo.py $W > welch_demo.txt                              # Section 7.7 cell (b), seconds
 cd $W && for b in 240 240-demo 560 764; do python3 -m gatool compare <name>=results/gatool/$b/<name> ... \
     --out results/gatool/$b/comparison; done                                  # names in the driver's block order
 ```
 
-Every figure in Sections 7.2 and 7.5 is printed by these commands. The results are deterministic: the evaluations use no random numbers, and each design is evaluated alone.
+For a rerun, give compare's `--out` a scratch folder, so the committed tables stay as they are. The scripts are kept in `.devteam/gatool/_runs/D-0008-engineer-m4.5c/scripts/` (S), `.devteam/gatool/_runs/D-0009-engineer-j/scripts/` (J) and `.devteam/gatool/_runs/D-0011-engineer-c2/scripts/` (K, version 3).
+
+Every figure in Sections 7.2, 7.5 and 7.7 is printed by these commands. The results are deterministic: the evaluations use no random numbers, and each design is evaluated alone.
 
 **Rerun from a clean start.** I moved the first outputs aside and reran every command above on 2026-12-10, from `matrix_check.py` to `s92_report.py`, with the compare tables written to a scratch folder. Every output file was byte-identical to the first run (`cmp`), and so was every block's `comparison.txt` against the committed one.
 
 **Version 2 rerun from a clean start.** On 2026-12-10 I ran version 2's `s92.py` for both cores (2 workers each, at the same time) into `/home/user/gatool-proto/d0009j/out/`, and again, from the copies in `.devteam/gatool/_runs/D-0009-engineer-j/scripts/`, into `/home/user/gatool-proto/d0009j/out/run2/`. Both `s92_560.json` and `s92_764.json`, and `s92_report.py`'s `s92_tables.md`, were byte-identical between the two runs (`cmp`). `matrix_check.json` is version 1's (`/home/user/gatool-proto/m4.5c/`); C-1.0, the compare tables and `settle240.py` were not rerun, since version 2 changes none of them. The worktree stayed at 73bf5bc with `git status --porcelain -- gatool ssga toybwr` empty.
+
+**Version 3 run and rerun from a clean start.** On 2026-12-10 I made the worktree `/home/user/gatool-proto/m5.5-eng/wt-981` with `git worktree add --detach ... 981212c`. `git diff --stat 73bf5bc 981212c -- gatool ssga toybwr tests benchmarks` was empty there. I ran `part5_240.py` and `welch_demo.py` into `/home/user/gatool-proto/m5.5-eng/out/`, and again into `out/run2/`. Both outputs were byte-identical between the two runs (`cmp`), and `git status --porcelain` in the worktree stayed empty. I did not rerun Sections 7.2 and 7.5; version 3 changes none of their figures. REV-M5-reruns item 2 reran them at 981212c, and they matched.
