@@ -3,13 +3,15 @@ id: DOCS-GEN-003
 type: docs
 author_role: technical-writer
 milestone: M6.1
-version: 4
+version: 5
 status: in-review
 owner: team
 inputs: [D-0014 (M6.1: F-0230), CALC-run_matrix v5 (Section 7.3, cell `ratio_s.py`; Section 3), F-0230, D-0013 (M6.1 and M5.5), D-0011 (M6.1), BRIEF-001 v2, SPEC-BEH-001 v8 (B-4.10), docs/gatool/spec.md revision 3 (working tree; Sections 3 to 6, 8.2, 8.5, 9 to 12), BN-M6-spec-rev3 v2, CALC-run_matrix v4 (Sections 3, 4, 7.1 to 7.7, 8; new in version 4: the Section 7.3 cell `times_s.py` and Section 7.7 cell (c)), CALC-PRESET-MATCH v1 (Cells R1 to R3), CALC-TOYBWR-IDENTITY v1, BN-M4.4 with its addendum, BN-M4.5, REV-M4.5 (as cited in version 1), results/gatool/ at the results commit 981212c (four compare tables and the run files), docs/cpga/report.md, docs/specpga/report.md, GLOSSARY v4, UG Section 8.4, F-0184, F-0185, F-0204, F-0205, F-0219, F-0220, F-0222, F-0223, F-0229]
 visible_to: [team-lead, technical-writer, beta-tester, liaison, release-manager, qa-reviewer, test-engineer]
 ---
 # The Configurable GA Tool (gatool) on the Toy BWR Model: Verification and Performance Report
+
+Version 5 (D-0015) names the glossary in Appendix A without a version (F-0241 item 2); it changes no number.
 
 ## 1. Summary
 
@@ -663,4 +665,4 @@ Every run file and compare table records its toy model identifier, and `gatool c
 
 ## Appendix A. Glossary
 
-The glossary of `gatool` is `docs/glossary.md` (GLOSSARY v4).  It ships as an appendix to this report, the user guide and the programmer's manual, and the terms this report uses are defined there, among them F_ref, extrapolated cycle length, depletion window, settling test, settling residual, generation 0, generation-0 improvement, statistical match, frozen identifier, freeze record, M4.5 commit, stored results, verified, Welch t, chunk and wave.  GLOSSARY v4 also holds every term that version 2 of this report proposed in its Appendix B, among them the bar, the margin, the window-end line, seed scatter, standard error (SE) and generation offset.  Therefore, this report no longer has an Appendix B.
+The glossary of `gatool` is `docs/glossary.md`.  It ships as an appendix to this report, the user guide and the programmer's manual, and the terms this report uses are defined there, among them F_ref, extrapolated cycle length, depletion window, settling test, settling residual, generation 0, generation-0 improvement, statistical match, frozen identifier, freeze record, M4.5 commit, stored results, verified, Welch t, chunk and wave.  The glossary also holds every term that version 2 of this report proposed in its Appendix B, among them the bar, the margin, the window-end line, seed scatter, standard error (SE) and generation offset.  Therefore, this report no longer has an Appendix B.

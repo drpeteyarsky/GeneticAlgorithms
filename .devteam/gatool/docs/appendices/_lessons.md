@@ -3,7 +3,7 @@ id: LESSONS-001
 type: appendix
 author_role: team-lead
 milestone: M6
-version: 2
+version: 3
 status: in-review
 owner: team
 inputs: [PLAN-MS-001 v12, D-0005, D-0007, D-0010, D-0011, D-0012, D-0013, decision log 1 to 20, REV-M5, REV-M5-reruns, REV-M6-docs, TEST-RESULTS-M6 v1, D-0014 (F-0230), CALC-run_matrix v5 (Section 7.3)]
@@ -12,6 +12,8 @@ visible_to: [team-lead, liaison, technical-writer, qa-reviewer, release-manager]
 # Lessons learned (gatool, M1 to M6)
 
 I wrote this at D-0013, after the M6.3 reviews and before the last fixes. Each lesson says what happened, what it cost or saved, and what I would do on the next project. Finding and decision numbers point to the record.
+
+Version 3 (D-0015): the Writer made this edit for the Team Lead.  Item 6 says "took on average 1.5 to 2.2 times" in place of "took 1.5 to 2.2 times" (F-0246).  No other text changes.
 
 Version 2 (D-0014): the Writer made this edit for the Team Lead.  Item 6 gives the ratio of CALC-run_matrix v5, Section 7.3, in place of "1.5 to 2.3 times" (F-0230).  No other text changes.
 
@@ -32,7 +34,7 @@ Version 2 (D-0014): the Writer made this edit for the Team Lead.  Item 6 gives t
 
 ## What I would do differently
 
-6. **Measure one seed per core before budgeting long runs.** Seeds on 560 and 764 took 1.5 to 2.2 times the spec's estimates, row by row against each estimate's midpoint (CALC-run_matrix v5, Section 7.3; F-0153). The budget held, but only because it had slack.
+6. **Measure one seed per core before budgeting long runs.** Seeds on 560 and 764 took on average 1.5 to 2.2 times the spec's estimates, row by row against each estimate's midpoint (CALC-run_matrix v5, Section 7.3; F-0153). The budget held, but only because it had slack.
 
 7. **Check bookkeeping files against the code at every build milestone.** The shortcut register was first checked against the code markers at M5. Four findings followed (F-0173, F-0174, F-0182, F-0198). A one-line check at each M4 milestone would have caught them when they were cheap.
 
