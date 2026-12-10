@@ -7,7 +7,7 @@ version: 1
 status: draft
 owner: team
 inputs: [SPEC-TECH-001 v7 Section 8 (steps 1 to 3, items 1, 4, 6), PLAN-MS-001 v8 (M4.4), test plan v2 (FZ-1 to FZ-3b, FZ-5), D-0007 (freeze declared in advance on conditions; F-0106 and F-0107 rulings), decision #7, decision #16, F-0053, F-0062, F-0106, BN-M3.4, BN-M3.4b, BN-M4.1d, BN-M4.3b, CALC-EXTRAP-EXPOSURE, CALC-EXTRAP-220-BUILD v2 (Cells R2, R7, Section 9), M3.4b's recordings and scripts in /home/user/gatool-proto/m3.4b-work, repo at 025f323 and the freeze commit 88d908d]
-visible_to: [team-lead, architect, engineer, test-engineer, qa-reviewer, liaison]
+visible_to: [technical-writer, team-lead, architect, engineer, test-engineer, qa-reviewer, liaison]
 ---
 # Calculation notebook: toybwr identity at the M4.4 freeze
 

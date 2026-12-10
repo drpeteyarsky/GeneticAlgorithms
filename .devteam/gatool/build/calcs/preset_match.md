@@ -7,7 +7,7 @@ version: 1
 status: draft
 owner: team
 inputs: [SPEC-TECH-001 v7 Section 8 (step 3 (b), step 4, items 4 and 6) and Section 9 (tests 1 and 16), docs/gatool/spec.md S§9.1 (as quoted in F-0107), PLAN-MS-001 v8 (M4.4), test plan v2 (FZ-3b, FZ-4, T16, T1.d), D-0007 (freeze declared in advance on conditions; F-0107 option 1), decision #16, F-0053, F-0107, CALC-TOYBWR-IDENTITY, CALC-EXTRAP-220-BUILD v2 (Cells R3, R4, R4b), results/ (stored runs), repo at 025f323 and the freeze commit 88d908d]
-visible_to: [team-lead, architect, engineer, test-engineer, qa-reviewer, liaison]
+visible_to: [technical-writer, team-lead, architect, engineer, test-engineer, qa-reviewer, liaison]
 ---
 # Calculation notebook: the S§9.1 preset match at the M4.4 freeze
 

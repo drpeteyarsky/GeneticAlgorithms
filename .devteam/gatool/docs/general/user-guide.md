@@ -7,7 +7,7 @@ version: 3
 status: draft
 owner: team
 inputs: [D-0008b (text fixes), F-0141, F-0146, BRIEF-001 version 2, UC-001, SPEC-REV3-DELTA v8 (Section 9.1), SPEC-BEH-001 v8, SPEC-TECH-001 v8 (Sections 3.7, 8, 13), BN-M4.4 (freeze record, with its addendum), BN-M4.5a, F-0123, F-0137, F-0139, F-0140, gatool at 73bf5bc (the M4.5 commit; `--help` of each command and `list` checked there), SPEC-REV3-DELTA v7, SPEC-BEH-001 v7, SPEC-TECH-001 v7, docs/gatool/spec.md rev 2, BN-M3.3, BN-M4.1, BN-M4.1b, BN-M4.1d, BN-M4.2a, BN-M4.2b, BN-M4.3a, BN-M4.3b, NOTE-TOYBWR-220, F-0015, F-0100, F-0105, gatool at 3bee2b0 (M4.3b; CLI help and runs checked at 025f323, whose gatool/, ssga/ and toybwr/ equal 3bee2b0's)]
-visible_to: [team-lead, technical-writer, liaison, beta-tester, engineer, qa-reviewer, release-manager]
+visible_to: [test-engineer, team-lead, technical-writer, liaison, beta-tester, engineer, qa-reviewer, release-manager]
 ---
 # gatool User Guide (draft)
 
